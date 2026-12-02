@@ -1,0 +1,25 @@
+{
+  "name": "BuyerBrief — 다국어 바이어 메일·회의록 정리기",
+  "short_name": "BuyerBrief",
+  "description": "해외 바이어 메일·회의록을 1분 만에 요약·협상시그널·액션·다국어 회신으로 정리하는 오프라인 웹 앱.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fb",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

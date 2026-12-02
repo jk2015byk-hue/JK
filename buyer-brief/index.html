@@ -1,0 +1,2747 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 홈 화면에 추가(PWA) 설정 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="BuyerBrief">
+<meta name="application-name" content="BuyerBrief">
+<meta name="theme-color" content="#2563eb">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<!-- 보안: 인라인 스크립트/스타일만 허용(이 파일은 단일 파일 앱), 외부 연결은 AI 제공자 2곳으로 제한 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://api.openai.com https://api.anthropic.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; manifest-src 'self'">
+<meta name="referrer" content="no-referrer">
+<title>BuyerBrief — 다국어 바이어 메일·회의록 1분 정리기 (프로토타입 v0.2)</title>
+<style>
+  :root{
+    --bg:#f2f5fb; --card:#ffffff; --ink:#0f172a; --ink-2:#334155; --muted:#64748b;
+    --line:#e2e8f0; --line-2:#eef2f7;
+    --brand:#2563eb; --brand-2:#4f46e5; --brand-soft:#eef4ff;
+    --ok:#0f9d58; --ok-soft:#e8f7ef;
+    --warn:#c2740b; --warn-soft:#fff6e5;
+    --danger:#d92d20; --danger-soft:#fdeceb;
+    --violet:#7c3aed; --violet-soft:#f3eeff;
+    --radius:16px; --shadow:0 1px 2px rgba(15,23,42,.04), 0 8px 24px rgba(15,23,42,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Segoe UI",Roboto,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #e8efff 0%, rgba(232,239,255,0) 60%),
+      radial-gradient(900px 500px at 100% 0%, #eef7ff 0%, rgba(238,247,255,0) 55%),
+      var(--bg);
+    color:var(--ink); line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:#c7d7ff}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  a{color:var(--brand)}
+
+  /* top bar */
+  .topbar{
+    position:sticky; top:0; z-index:40; display:flex; align-items:center; gap:14px;
+    padding:12px 22px; background:rgba(255,255,255,.9); backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex; align-items:center; gap:11px; min-width:0}
+  .logo{
+    width:38px; height:38px; border-radius:11px; flex:none;
+    background:linear-gradient(140deg,var(--brand),var(--brand-2));
+    display:grid; place-items:center; color:#fff; font-size:19px;
+    box-shadow:0 6px 14px rgba(37,99,235,.28);
+  }
+  .brand h1{font-size:16px; margin:0; letter-spacing:-.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .brand p{margin:0; font-size:11.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .top-actions{margin-left:auto; display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end}
+  .pill{
+    display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:700;
+    padding:5px 10px; border-radius:999px; background:var(--ok-soft); color:#0b7a45; border:1px solid #cdeedd;
+    white-space:nowrap;
+  }
+  .pill.demo{background:#f1f5f9; color:#475569; border-color:#e2e8f0}
+  .pill.lock{background:var(--violet-soft); color:#5b21b6; border-color:#ddd0f7}
+  .ghost{
+    background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px 12px;
+    font-size:12.5px; font-weight:600; color:var(--ink-2); display:inline-flex; align-items:center; gap:7px;
+  }
+  .ghost:hover{border-color:#cbd5e1; background:#f8fafc}
+  .ghost.danger:hover{border-color:#f5c2bd; background:#fff7f6; color:var(--danger)}
+
+  /* how-to line */
+  .howto{
+    max-width:1440px; margin:12px auto -6px; padding:0 22px; font-size:12px; color:#3f5373;
+    display:flex; gap:8px; align-items:center; flex-wrap:wrap;
+  }
+  .howto b{color:var(--brand)}
+  .howto .sep{color:#c3cddc}
+
+  .shell{max-width:1440px; margin:0 auto; padding:20px; display:grid; gap:20px; grid-template-columns:390px minmax(0,1fr); align-items:start}
+
+  /* input panel */
+  .panel{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:18px; position:sticky; top:78px;
+    max-height:calc(100vh - 96px); overflow:auto;
+  }
+  .panel h2{margin:0 0 4px; font-size:15px; letter-spacing:-.2px; display:flex; align-items:center; gap:8px}
+  .panel .hint{margin:0 0 14px; font-size:11.5px; color:var(--muted)}
+  .seg{display:flex; background:#f1f5f9; padding:3px; border-radius:10px; margin-bottom:10px}
+  .seg button{
+    flex:1; border:0; background:transparent; padding:7px 6px; border-radius:8px;
+    font-size:12px; font-weight:600; color:var(--muted);
+  }
+  .seg button.on{background:#fff; color:var(--ink); box-shadow:0 1px 2px rgba(15,23,42,.12)}
+  .samples{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px}
+  .chip{
+    border:1px solid var(--line); background:#fff; border-radius:999px; padding:6px 10px;
+    font-size:11.5px; font-weight:600; color:var(--ink-2); display:inline-flex; align-items:center; gap:5px;
+  }
+  .chip:hover{border-color:#bcd0f7; background:var(--brand-soft); color:var(--brand)}
+  .chip.on{border-color:#bcd0f7; background:var(--brand-soft); color:var(--brand)}
+  textarea#srcText{
+    width:100%; min-height:200px; resize:vertical; padding:12px 13px; border-radius:12px;
+    border:1px solid var(--line); background:#fbfdff; font-size:12.5px; line-height:1.65; color:var(--ink);
+    outline:none;
+  }
+  textarea#srcText:focus{border-color:#93b4f8; box-shadow:0 0 0 3px rgba(37,99,235,.12); background:#fff}
+  textarea#srcText.rec{border-color:#f0a3a3; box-shadow:0 0 0 3px rgba(217,45,32,.1); background:#fffafa}
+  .meta-row{display:flex; justify-content:space-between; align-items:center; margin:7px 2px 10px; font-size:11px; color:var(--muted)}
+  .mic-row{display:flex; gap:6px; align-items:center; margin-bottom:10px}
+  .mic{
+    flex:1; border:1px solid var(--line); background:#fff; border-radius:10px; padding:8px 10px;
+    font-size:12px; font-weight:700; color:var(--ink-2); display:inline-flex; align-items:center; gap:6px; justify-content:center;
+  }
+  .mic:hover{border-color:#c7d6ee; background:#f8fafc}
+  .mic.rec{background:var(--danger-soft); border-color:#f3b6b1; color:var(--danger)}
+  .mic:disabled{opacity:.55; cursor:not-allowed}
+  .mic-lang{border:1px solid var(--line); border-radius:10px; padding:8px 6px; font-size:11.5px; background:#fff; max-width:104px}
+  .field{margin-bottom:10px}
+  .field label{display:block; font-size:11px; font-weight:700; color:var(--ink-2); margin-bottom:4px}
+  .field select{
+    width:100%; padding:8px 10px; border-radius:9px; border:1px solid var(--line); background:#fff; font-size:12.5px;
+  }
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .run{
+    width:100%; margin-top:6px; border:0; border-radius:12px; padding:13px 16px;
+    background:linear-gradient(135deg,var(--brand),var(--brand-2)); color:#fff;
+    font-size:14px; font-weight:800; letter-spacing:-.2px; display:flex; align-items:center; justify-content:center; gap:8px;
+    box-shadow:0 10px 22px rgba(37,99,235,.28);
+  }
+  .run:hover{filter:brightness(1.05)}
+  .run:disabled{opacity:.6; cursor:progress}
+  .run small{font-weight:500; opacity:.85; font-size:11px}
+  .under{font-size:10.5px; color:var(--muted); text-align:center; margin:8px 0 0}
+  details.ai{margin-top:14px; border-top:1px dashed var(--line); padding-top:12px}
+  details.ai summary{font-size:12px; font-weight:700; color:var(--ink-2); cursor:pointer; list-style:none; display:flex; align-items:center; gap:6px}
+  details.ai summary::-webkit-details-marker{display:none}
+  details.ai summary:after{content:"▾"; margin-left:auto; color:var(--muted); font-size:11px}
+  details.ai[open] summary:after{content:"▴"}
+  .ai-body{margin-top:10px; padding:11px; border-radius:11px; background:#f8fafc; border:1px solid var(--line-2)}
+  .ai-body input[type=text],.ai-body input[type=password]{width:100%; padding:8px 9px; border:1px solid var(--line); border-radius:8px; font-size:12px; background:#fff}
+  .ai-body .row{display:flex; gap:8px; align-items:center; margin-top:8px; flex-wrap:wrap}
+  .ai-note{font-size:10.5px; color:var(--muted); margin:8px 0 0; line-height:1.55}
+  .check{display:flex; gap:7px; align-items:flex-start; font-size:11.5px; color:var(--ink-2); margin-top:9px; line-height:1.45; cursor:pointer}
+  .check input{margin:2px 0 0; accent-color:var(--brand); flex:none}
+  .check b{color:var(--ink)}
+  .linkbtn{border:0; background:none; color:var(--brand); font-size:11px; font-weight:700; padding:0}
+  .linkbtn.warn{color:var(--danger)}
+
+  /* results */
+  .results{min-width:0}
+  #resultBox{scroll-margin-top:88px}
+  .empty{
+    background:var(--card); border:1px dashed #cfd9e8; border-radius:var(--radius); padding:46px 28px;
+    text-align:center; color:var(--muted);
+    min-height:calc(100vh - 250px); display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  .empty .big{font-size:38px; margin-bottom:8px}
+  .empty h3{margin:0 0 6px; color:var(--ink); font-size:16px}
+  .empty p{margin:0 auto; max-width:470px; font-size:12.5px; line-height:1.7}
+  .empty .steps{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:18px}
+  .empty .steps span{font-size:11px; background:#f1f5f9; border:1px solid var(--line); padding:5px 9px; border-radius:999px}
+  .empty .quick{display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:16px}
+  .empty .quick button{
+    border:1px solid #bcd0f7; background:var(--brand-soft); color:var(--brand); font-weight:700;
+    border-radius:999px; padding:7px 13px; font-size:12px;
+  }
+
+  .stats{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-bottom:14px}
+  .stat{background:var(--card); border:1px solid var(--line); border-radius:13px; padding:12px 14px; box-shadow:var(--shadow)}
+  .stat .k{font-size:10.5px; color:var(--muted); font-weight:700; letter-spacing:.02em}
+  .stat .v{font-size:19px; font-weight:800; letter-spacing:-.4px; margin-top:2px}
+  .stat .s{font-size:10.5px; color:var(--muted); margin-top:1px}
+  .stat .v em{font-style:normal; font-size:11px; font-weight:600; color:var(--muted); margin-left:2px}
+
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:18px 20px; margin-bottom:14px;
+  }
+  .card-head{display:flex; align-items:center; gap:9px; margin-bottom:12px; flex-wrap:wrap}
+  .card-head h3{margin:0; font-size:14px; letter-spacing:-.2px; display:flex; align-items:center; gap:7px}
+  .card-head .tag{
+    font-size:10px; font-weight:800; letter-spacing:.03em; text-transform:uppercase; color:var(--brand);
+    background:var(--brand-soft); padding:3px 7px; border-radius:6px;
+  }
+  .card-head .tag.v{color:#5b21b6; background:var(--violet-soft)}
+  .card-head .right{margin-left:auto; display:flex; gap:6px; flex-wrap:wrap}
+  .mini{
+    border:1px solid var(--line); background:#fff; border-radius:8px; padding:5px 9px; font-size:11px; font-weight:700; color:var(--ink-2);
+  }
+  .mini:hover{border-color:#c7d6ee; background:#f8fafc}
+  .mini.primary{background:var(--brand); border-color:var(--brand); color:#fff}
+  .mini.primary:hover{filter:brightness(1.05); background:var(--brand)}
+  .mini.tiny{padding:2px 6px; font-size:10.5px; border-radius:6px}
+
+  .overview{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px}
+  .ov .k{font-size:10.5px; color:var(--muted); font-weight:700}
+  .ov .v{font-size:12.5px; font-weight:700; margin-top:2px; word-break:break-word}
+  .oneline{
+    margin-top:14px; padding:13px 15px; border-radius:12px; background:linear-gradient(135deg,#f5f8ff,#eef4ff);
+    border:1px solid #dbe7ff; font-size:13px; font-weight:650; color:#16336b; line-height:1.6;
+  }
+  .oneline b{color:var(--brand)}
+  .badge{display:inline-flex; align-items:center; gap:4px; font-size:10.5px; font-weight:800; padding:3px 8px; border-radius:999px; white-space:nowrap}
+  .badge.high{background:var(--danger-soft); color:var(--danger)}
+  .badge.mid{background:var(--warn-soft); color:var(--warn)}
+  .badge.low{background:#eef2f7; color:#475569}
+  .badge.ok{background:var(--ok-soft); color:#0b7a45}
+  .badge.v{background:var(--violet-soft); color:#5b21b6}
+
+  /* deal health + signals */
+  .health{display:grid; grid-template-columns:132px minmax(0,1fr); gap:18px; align-items:center}
+  .gauge{
+    --p:60; --c:var(--brand);
+    width:120px; height:120px; border-radius:50%; position:relative; flex:none;
+    background:conic-gradient(var(--c) calc(var(--p) * 1%), #eef2f7 0);
+    display:grid; place-items:center;
+  }
+  .gauge:before{content:""; position:absolute; inset:11px; border-radius:50%; background:#fff; box-shadow:inset 0 1px 3px rgba(15,23,42,.06)}
+  .gauge .val{position:relative; text-align:center; line-height:1.1}
+  .gauge .val b{font-size:26px; letter-spacing:-1px; display:block}
+  .gauge .val span{font-size:10px; color:var(--muted); font-weight:700}
+  .hfacts{display:grid; gap:8px; min-width:0}
+  .hrow{display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:12.5px; color:var(--ink-2); min-width:0}
+  .hrow .lb{font-size:10.5px; font-weight:800; color:var(--muted); letter-spacing:.03em; min-width:52px}
+  .factors{display:flex; gap:6px; flex-wrap:wrap}
+  .factor{font-size:10.5px; font-weight:700; border-radius:999px; padding:3px 8px; border:1px solid var(--line); background:#f8fafc; color:var(--ink-2)}
+  .factor.up{background:var(--ok-soft); border-color:#cdeedd; color:#0b7a45}
+  .factor.down{background:var(--danger-soft); border-color:#f7d2cf; color:var(--danger)}
+
+  .sig-grid{display:grid; gap:9px}
+  .sig{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 10px; padding:11px 13px; border-radius:11px; border:1px solid var(--line-2); background:#fcfdff; border-left:3px solid #94a3b8}
+  .sig.press{border-left-color:#e0912a; background:#fffdf7}
+  .sig.risk{border-left-color:var(--danger); background:#fffafa}
+  .sig.good{border-left-color:var(--ok); background:#fbfffc}
+  .sig.bet{border-left-color:#7c3aed; background:#fdfbff}
+  .sig .t{font-size:12.5px; font-weight:750; color:var(--ink); display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+  .sig .kind{font-size:9.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); border:1px solid var(--line); border-radius:5px; padding:1px 5px; background:#fff}
+  .sig .d{font-size:11.5px; color:var(--ink-2); line-height:1.55; grid-column:1/-1}
+  .sig .q{grid-column:1/-1; font-size:10.5px; color:var(--muted); font-style:italic; border-left:2px solid var(--line); padding-left:8px; margin-top:2px}
+  .sig .q:before{content:"“"} .sig .q:after{content:"”"}
+
+  ul.sum{list-style:none; margin:0; padding:0; display:grid; gap:9px}
+  ul.sum li{display:flex; gap:10px; font-size:13px; color:var(--ink-2); line-height:1.65}
+  ul.sum li .n{
+    flex:none; width:20px; height:20px; border-radius:6px; background:var(--brand-soft); color:var(--brand);
+    font-size:11px; font-weight:800; display:grid; place-items:center; margin-top:2px;
+  }
+
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+  .list{display:grid; gap:9px}
+  .item{display:flex; gap:9px; font-size:12.5px; line-height:1.6; padding:10px 11px; border-radius:10px; border:1px solid var(--line-2); background:#fcfdff}
+  .item .ico{flex:none; font-size:13px; line-height:1.5}
+  .item .ev{display:block; font-size:10.5px; color:var(--muted); margin-top:4px; font-style:italic}
+  .item.dec{border-left:3px solid #34a853}
+  .item.rk{border-left:3px solid #f0a11a}
+  .item.rk.high{border-left-color:var(--danger); background:#fffafa}
+  .empty-line{font-size:12px; color:var(--muted); padding:8px 0}
+
+  .tablewrap{overflow-x:auto; border:1px solid var(--line); border-radius:12px}
+  table.actions{width:100%; border-collapse:collapse; font-size:12.5px; min-width:760px}
+  table.actions th{
+    text-align:left; font-size:10.5px; letter-spacing:.03em; text-transform:uppercase; color:var(--muted);
+    background:#f8fafc; padding:9px 11px; border-bottom:1px solid var(--line); white-space:nowrap;
+  }
+  table.actions td{padding:10px 11px; border-bottom:1px solid var(--line-2); vertical-align:top}
+  table.actions tr:last-child td{border-bottom:0}
+  table.actions tr.done td{opacity:.5}
+  table.actions tr.done .task{text-decoration:line-through}
+  table.actions .task{font-weight:650; color:var(--ink)}
+  table.actions .ev{display:block; font-size:10.5px; color:var(--muted); margin-top:3px; font-weight:400}
+  table.actions .who{white-space:nowrap; font-weight:650; color:var(--ink-2)}
+  table.actions .due{white-space:nowrap; font-variant-numeric:tabular-nums; font-weight:650}
+  table.actions .due .mini{margin-left:4px; vertical-align:middle}
+  .cb{width:16px; height:16px; accent-color:var(--brand); cursor:pointer}
+
+  /* reply */
+  .tabs{display:flex; gap:6px; flex-wrap:wrap}
+  .tabs button{
+    border:1px solid var(--line); background:#fff; border-radius:8px; padding:5px 10px; font-size:11.5px; font-weight:700; color:var(--muted);
+  }
+  .tabs button.on{background:var(--brand); border-color:var(--brand); color:#fff}
+  .stratbar{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-bottom:10px}
+  .strat{
+    text-align:left; border:1px solid var(--line); background:#fff; border-radius:11px; padding:9px 11px;
+    display:grid; gap:1px;
+  }
+  .strat b{font-size:12px; letter-spacing:-.2px}
+  .strat span{font-size:10.5px; color:var(--muted)}
+  .strat:hover{border-color:#c7d6ee; background:#f8fafc}
+  .strat.on{border-color:var(--brand); background:var(--brand-soft); box-shadow:0 0 0 2px rgba(37,99,235,.1)}
+  .strat.on b{color:var(--brand)}
+  .lenbar{display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:10px; font-size:11px; color:var(--muted)}
+  .lenbar .lb{font-weight:800; letter-spacing:.02em}
+  .len{display:flex; background:#f1f5f9; border-radius:9px; padding:2px}
+  .len button{border:0; background:transparent; border-radius:7px; padding:4px 10px; font-size:11px; font-weight:700; color:var(--muted)}
+  .len button.on{background:#fff; color:var(--ink); box-shadow:0 1px 2px rgba(15,23,42,.12)}
+  .lenbar .hint{margin-left:auto}
+  .mail{border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#fff}
+  .mail .head{padding:11px 14px; background:#f8fafc; border-bottom:1px solid var(--line); font-size:11.5px; color:var(--muted)}
+  .mail .head b{color:var(--ink-2); font-weight:700}
+  .mail pre{
+    margin:0; padding:15px 16px; max-width:920px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    font-size:12.3px; line-height:1.7; white-space:pre-wrap; word-break:break-word; color:#1e293b; background:#fff;
+  }
+  .attach{margin-top:10px; font-size:11.5px; color:var(--muted); display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+  .attach span{background:#f1f5f9; border-radius:6px; padding:3px 8px; font-weight:600}
+  .plannote{font-size:10.5px; color:var(--warn); margin-top:8px}
+
+  /* internal report */
+  .report{display:grid; gap:9px}
+  .rep{
+    border:1px solid var(--line); border-radius:11px; background:#fcfdff; padding:10px 12px;
+    display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:start;
+  }
+  .rep .ch{font-size:10px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); margin-bottom:4px}
+  .rep pre{
+    margin:0; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:11.8px; line-height:1.65;
+    white-space:pre-wrap; word-break:break-word; color:#1e293b;
+  }
+  .rep .copy-col{display:flex; flex-direction:column; gap:5px}
+
+  .tr-row{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0; border-bottom:1px solid var(--line-2)}
+  .tr-row:last-child{border-bottom:0}
+  .tr-c{padding:11px 13px; font-size:12.3px; line-height:1.65}
+  .tr-c.orig{background:#fcfdff; border-right:1px solid var(--line-2); color:var(--ink-2)}
+  .tr-c.ko{color:var(--ink)}
+  .tr-sp{display:block; font-size:10px; font-weight:800; color:var(--brand); text-transform:uppercase; letter-spacing:.04em; margin-bottom:3px}
+  .tr-row.hide-ko .tr-c.ko{display:none}
+  .tr-row.hide-ko{grid-template-columns:1fr}
+  .gloss{display:flex; gap:6px; flex-wrap:wrap; margin-top:6px}
+  .gloss span{font-size:10.5px; background:var(--warn-soft); color:#8a5a00; border-radius:5px; padding:2px 6px}
+
+  .archive{display:flex; gap:10px; flex-wrap:wrap; align-items:center; padding:14px 16px}
+  .archive .t{font-size:12px; color:var(--muted); margin-right:auto}
+  .archive .t b{color:var(--ink)}
+
+  /* security */
+  .sec-list{display:grid; grid-template-columns:1fr 1fr; gap:8px 16px; margin:0; padding:0; list-style:none}
+  .sec-list li{font-size:11.8px; color:var(--ink-2); display:flex; gap:7px; line-height:1.55}
+  .sec-list li .ok{color:var(--ok); font-weight:900; flex:none}
+  .sec-meta{display:flex; gap:6px; flex-wrap:wrap; margin-top:12px}
+  .sec-meta span{font-size:10.5px; font-weight:700; background:#f1f5f9; border:1px solid var(--line); border-radius:999px; padding:3px 8px; color:#475569}
+  .sec-meta span.good{background:var(--ok-soft); border-color:#cdeedd; color:#0b7a45}
+
+  /* progress */
+  .progress{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:26px}
+  .progress h3{margin:0 0 4px; font-size:15px}
+  .progress p{margin:0 0 16px; font-size:12px; color:var(--muted)}
+  .bar{height:7px; border-radius:999px; background:#eef2f7; overflow:hidden}
+  .bar i{display:block; height:100%; width:0%; border-radius:999px; background:linear-gradient(90deg,var(--brand),var(--brand-2)); transition:width .25s ease}
+  .plist{list-style:none; margin:18px 0 0; padding:0; display:grid; gap:9px}
+  .plist li{display:flex; align-items:center; gap:9px; font-size:12.5px; color:var(--muted)}
+  .plist li .dot{width:16px; height:16px; border-radius:50%; border:2px solid #dbe3ef; flex:none; display:grid; place-items:center; font-size:9px; color:#fff}
+  .plist li.on{color:var(--ink); font-weight:650}
+  .plist li.on .dot{border-color:var(--brand); background:var(--brand)}
+  .plist li.ok .dot{border-color:var(--ok); background:var(--ok)}
+
+  .toast{
+    position:fixed; right:22px; bottom:22px; z-index:90; background:#0f172a; color:#fff; font-size:12.5px;
+    padding:11px 15px; border-radius:11px; box-shadow:0 12px 30px rgba(15,23,42,.35); opacity:0; transform:translateY(10px);
+    transition:opacity .2s, transform .2s; pointer-events:none; max-width:340px;
+  }
+  .toast.show{opacity:1; transform:translateY(0)}
+
+  .foot{max-width:1440px; margin:0 auto; padding:0 22px 34px; font-size:10.5px; color:#94a3b8; text-align:center}
+
+  /* responsive */
+  @media (max-width:1080px){
+    .shell{grid-template-columns:1fr}
+    .panel{position:static; max-height:none}
+    .two, .overview{grid-template-columns:1fr 1fr}
+    .stats{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width:640px){
+    .shell{padding:12px; gap:14px}
+    .howto{padding:0 14px; font-size:11px}
+    table.actions{min-width:600px; font-size:11.5px}
+    table.actions th, table.actions td{padding:8px 7px}
+    .empty{min-height:50vh; padding:32px 18px}
+    .brand p{display:none}
+    .brand h1 .sub{display:none}
+    .brand h1{font-size:15px}
+    .logo{width:32px;height:32px;font-size:16px}
+    .topbar{padding:9px 12px; gap:8px; row-gap:8px; flex-wrap:wrap}
+    .brand{flex:1 1 100%}
+    .pill{font-size:10px; padding:4px 7px}
+    .pill#engineBadge{max-width:none; flex:1 1 120px; min-width:0; justify-content:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+    #cspBadge{display:none}
+    .ghost{padding:7px 9px}
+    .top-actions{margin-left:0; width:100%; flex-wrap:nowrap; gap:6px; justify-content:flex-end}
+    .top-actions .ghost span{display:none}
+    .health{grid-template-columns:1fr; gap:10px}
+    .gauge{margin:0 auto}
+    .howto{font-size:10.5px; line-height:1.6}
+    .overview{grid-template-columns:1fr 1fr}
+    .two{grid-template-columns:1fr}
+    .card{padding:15px}
+    .health{grid-template-columns:1fr; gap:10px}
+    .gauge{width:104px;height:104px; margin:0 auto}
+    .gauge .val b{font-size:21px}
+    .gauge:before{inset:9px}
+    .stratbar{grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px}
+    .strat{justify-items:center; text-align:center; padding:8px 4px}
+    .strat b{font-size:11px}
+    .strat span{display:none}
+    .tr-row{grid-template-columns:1fr}
+    .tr-c.orig{border-right:0; border-bottom:1px dashed var(--line)}
+    .sec-list{grid-template-columns:1fr}
+    .rep{grid-template-columns:1fr}
+    .rep .copy-col{flex-direction:row; flex-wrap:wrap}
+  }
+  @media print{
+    body{background:#fff}
+    .topbar,.panel,.foot,.archive,.card-head .right,.tabs,.stratbar,.lenbar,.howto,.toast,#progressBox{display:none !important}
+    .shell{display:block; padding:0; max-width:none}
+    .card{box-shadow:none; break-inside:avoid; border-color:#ccc}
+    .stats{break-inside:avoid}
+    .sig,.item,.mail pre{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">✳</div>
+    <div>
+      <h1>BuyerBrief <span class="sub" style="font-weight:500;color:#94a3b8">/ 다국어 바이어 정리기</span></h1>
+      <p>메일·회의록 → 요약 · 협상시그널 · 액션 · 다국어 회신 · 보고 3줄</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span class="pill" id="engineBadge" title="현재 처리 방식과 외부 전송 여부">● 로컬 모드 · 외부 전송 0건</span>
+    <span class="pill lock" id="cspBadge" title="Content-Security-Policy 적용됨">🛡 CSP 적용</span>
+    <button class="ghost" id="wipeBtn" title="이 브라우저에 저장된 키·설정·분석 데이터를 모두 삭제" aria-label="저장된 데이터 전체 삭제">🗑 <span id="wipeLbl">데이터 삭제</span></button>
+    <button class="ghost" id="printBtn" title="결과를 PDF로 저장" aria-label="결과를 PDF로 저장">🖨 <span>PDF</span></button>
+    <button class="ghost" id="resetBtn" title="화면을 처음 상태로" aria-label="화면 초기화">↺ <span>초기화</span></button>
+  </div>
+</header>
+
+<div class="howto" id="howto">
+  <b>바로 사용:</b> ① 샘플 선택 → ② <b>1분 정리 실행</b> → ③ 회신 초안 복사 · 일정은 <b>📅 캘린더</b> 저장
+  <span class="sep">|</span> 설치·로그인·서버 없이 이 파일 하나로 동작합니다 (PC·모바일).
+</div>
+
+<noscript>
+  <div style="max-width:1440px;margin:0 auto;padding:0 22px 12px;font-size:12.5px;color:#b42318">
+    이 앱은 브라우저의 JavaScript가 필요합니다. Chrome·Edge·Safari에서 JavaScript를 켜고 다시 열어 주세요.
+  </div>
+</noscript>
+
+<main class="shell">
+  <!-- input -->
+  <aside class="panel">
+    <h2>1. 입력 <span style="font-size:11px;font-weight:500;color:var(--muted)">붙여넣기 · 음성 · 샘플</span></h2>
+    <p class="hint">바이어 메일 원문이나 회의 녹취(STT) 텍스트를 그대로 넣으세요. 언어는 자동 감지합니다.</p>
+
+    <div class="seg" role="tablist">
+      <button id="tabMail" class="on" role="tab" aria-selected="true">바이어 메일</button>
+      <button id="tabMeeting" role="tab" aria-selected="false">회의 녹취</button>
+    </div>
+
+    <div class="samples" id="sampleBtns"></div>
+
+    <textarea id="srcText" spellcheck="false" aria-label="바이어 메일 또는 회의록 원문" placeholder="예) Dear Mr. Kim, Thank you for the quotation. We can accept the price increase only if the delivery moves to Week 50..."></textarea>
+    <div class="meta-row">
+      <span id="charCount">0자 · 0단어</span>
+      <span id="langGuess">언어 자동 감지</span>
+    </div>
+
+    <div class="mic-row">
+      <button class="mic" id="micBtn" type="button">🎙 음성 입력</button>
+      <select class="mic-lang" id="micLang" aria-label="음성 인식 언어">
+        <option value="ko-KR">한국어</option>
+        <option value="en-US">English</option>
+        <option value="zh-CN">中文</option>
+        <option value="ja-JP">日本語</option>
+      </select>
+    </div>
+    <p class="under" id="micNote" style="text-align:left;margin:-4px 0 10px">말로 녹취를 입력합니다. 음성은 브라우저 음성인식으로 처리됩니다.</p>
+
+    <div class="grid2">
+      <div class="field">
+        <label for="replyLang">답장 언어</label>
+        <select id="replyLang">
+          <option value="en">영어 (EN)</option>
+          <option value="zh">중국어 (ZH)</option>
+          <option value="ja">일본어 (JA)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="stratSel">회신 전략</label>
+        <select id="stratSel">
+          <option value="warm">우호적 수용</option>
+          <option value="balance" selected>조건부 협상</option>
+          <option value="hold">정중한 재확인</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="run" id="runBtn">⚡ 1분 정리 실행 <small>Ctrl/⌘+Enter</small></button>
+    <p class="under">API 키 없이도 샘플·붙여넣기로 즉시 동작합니다.</p>
+
+    <details class="ai" id="aiDetails">
+      <summary>🔑 AI 설정 · 보안 (선택)</summary>
+      <div class="ai-body">
+        <div class="field" style="margin-bottom:8px">
+          <label for="provSel">제공자</label>
+          <select id="provSel">
+            <option value="openai">OpenAI</option>
+            <option value="anthropic">Anthropic (Claude)</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:8px">
+          <label for="keyInput">API 키</label>
+          <input id="keyInput" type="password" placeholder="sk-..." autocomplete="off" spellcheck="false">
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="modelInput">모델</label>
+          <input id="modelInput" type="text" placeholder="gpt-4o-mini" value="gpt-4o-mini" autocomplete="off" spellcheck="false">
+        </div>
+
+        <label class="check" for="rememberKey">
+          <input type="checkbox" id="rememberKey">
+          <span>이 브라우저에 키 저장 <b>(다음 방문에도 사용)</b> — 체크하지 않으면 <b>탭을 닫을 때 사라집니다</b>.</span>
+        </label>
+        <label class="check" for="maskToggle">
+          <input type="checkbox" id="maskToggle" checked>
+          <span>AI 전송 시 <b>민감정보 자동 마스킹</b> — 이메일·전화번호·금액/단가를 <b>[EMAIL] · [PHONE] · [AMOUNT]</b>로 치환해 전송 <span id="maskCount" class="badge low" style="display:none"></span></span>
+        </label>
+
+        <div class="row">
+          <button class="mini" id="saveKey">키 저장</button>
+          <button class="linkbtn" id="clearKey">키 삭제</button>
+          <button class="linkbtn warn" id="wipeAll2">저장된 키·데이터 전체 삭제</button>
+        </div>
+        <p class="ai-note">
+          · 키는 <b>세션 메모리(탭 종료 시 소멸)</b>가 기본이고, 위 체크박스를 직접 선택한 경우에만 이 브라우저에 남습니다.<br>
+          · 키가 없으면 <b>로컬 모드</b>로 동작하며 <b>외부 전송은 0건</b>입니다. AI 연결 시 원문(마스킹 적용)이 선택한 제공자에게만 전송됩니다.<br>
+          · 이 화면은 서버로 아무것도 보내지 않습니다. 사내 규정을 확인하세요.
+        </p>
+      </div>
+    </details>
+  </aside>
+
+  <!-- results -->
+  <section class="results" id="results">
+    <div class="empty" id="emptyState">
+      <div class="big">🗂️</div>
+      <h3>바이어 메일을 붙여넣고 <b>1분 정리 실행</b>을 눌러보세요</h3>
+      <p>영어·중국어·일본어 원문에서 <b>핵심 요약 → 협상 시그널·딜 헬스 → 결정·리스크 → 담당자별 액션 → 다국어 회신 초안(전략 3종) → 사내 보고 3줄 → 원문·번역 대조</b>를 한 화면에 만듭니다.</p>
+      <div class="quick">
+        <button type="button" data-quick="mail-en">🇳🇱 바이어 메일로 해보기</button>
+        <button type="button" data-quick="meeting-zh">🇨🇳 중국 회의록으로 해보기</button>
+        <button type="button" data-quick="meeting-en">🇩🇪 영어 회의록으로 해보기</button>
+      </div>
+      <div class="steps">
+        <span>① 원문 입력</span><span>② 정리·시그널</span><span>③ 액션·캘린더</span><span>④ 회신 초안</span><span>⑤ 보고 3줄</span>
+      </div>
+    </div>
+    <div id="progressBox" class="progress" style="display:none">
+      <h3 id="progTitle">1분 정리 중…</h3>
+      <p id="progSub">원문을 분석하고 있습니다.</p>
+      <div class="bar"><i id="progBar"></i></div>
+      <ul class="plist" id="progList"></ul>
+    </div>
+    <div id="resultBox" style="display:none"></div>
+  </section>
+</main>
+
+<div class="foot">BuyerBrief 프로토타입 v0.2 · 2026-12-02 · 데모 데이터는 실제와 유사하게 작성한 가상 사례입니다. 실제 발송 전 사람이 반드시 확인하세요.</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script id="engine">
+/* =========================================================
+   BuyerBrief v0.2 — 데이터 (샘플 3종 · 용어집)
+   모든 사용자/AI 텍스트는 렌더링 시 이스케이프됩니다.
+   ========================================================= */
+var LANG_LABEL = { en: '영어 (EN)', zh: '중국어 (ZH)', ja: '일본어 (JA)', ko: '한국어 (KO)' };
+
+var STRATEGIES = {
+  warm:    { label: '우호적 수용', hint: '관계 우선 · 요청 대부분 수용' },
+  balance: { label: '조건부 협상', hint: '대안 제시 · 맞교환' },
+  hold:    { label: '정중한 재확인', hint: '보류·거절 포함 · 확인 후 회신' }
+};
+var LENGTHS = {
+  short: '짧게',
+  normal: '보통',
+  long: '자세히'
+};
+
+var SAMPLES = [
+  {
+    id: 'mail-en',
+    label: '🇳🇱 바이어 메일',
+    kind: 'mail',
+    replyDefault: 'en',
+    text: 'From: Jan de Vries <j.devries@vanderberg-coatings.nl>\nTo: Dohyun Kim <dhkim@hanseo-materials.co.kr>\nSubject: RE: PO-2411-087 / Delivery schedule & sample approval\nDate: 2026-12-01\n\nDear Dohyun,\n\nThank you for the updated quotation dated 24 November. We have reviewed it with our production team and would like to confirm a few points before we release the order.\n\n1. Price: we can accept the 3% increase, but only if the delivery is moved from Week 48 to Week 50 and you cover the pallet cost. Please send the revised PI by 5 December so that we can open the L/C.\n2. Quantity: the current MOQ of 500 kg is too high for our first trial. Could you supply 200 kg at the same unit price for this initial order?\n3. Documents: please attach the COA and TDS for lot 24K-1180 with the shipment. Our customs broker also needs the HS code and a certificate of origin before arrival.\n4. Sample: we received the 60 ml sample on 27 November and our lab has approved it. Please confirm whether you can ship a 500 g sample to our Rotterdam lab by 12 December.\n5. Payment: our standard terms are T/T 60 days after B/L. We cannot accept 30 days for this order.\n\nOne more thing — our quality team would like to audit your production site in Daejeon in Q1 next year. Could you propose two possible weeks in February?\n\nWe need your reply by 5 December, otherwise the delivery slot will move to Week 2 of next year.\n\nBest regards,\nJan de Vries\nPurchasing Manager, Vanderberg Coatings B.V.\n+31 10 555 0182',
+    analysis: {
+      source: '샘플 프리셋',
+      meta: {
+        docType: '바이어 메일', language: '영어 (EN)', party: 'Jan de Vries · Vanderberg Coatings B.V.',
+        ref: 'PO-2411-087', urgency: '높음 · 회신 기한 12/05', words: 236, processTime: '47초'
+      },
+      oneLine: '가격 3% 인상은 <b>납기 W50·팔레트 비용 우리 부담</b>을 조건으로 수용. MOQ 200kg 인하·500g 샘플·60일 T/T·2월 감사까지 6개 요청, <b>12/5 회신 필수</b>.',
+      health: {
+        kind: 'deal', score: 68, sentiment: '중립', momentum: '진행',
+        factors: [
+          { label: '샘플 품질 승인', delta: 12 },
+          { label: '가격·납기 맞교환', delta: -8 },
+          { label: '12/5 데드라인', delta: -6 },
+          { label: '2월 감사 요청', delta: 6 }
+        ],
+        note: '기술 검증은 통과, 남은 것은 조건 협상. 회신 기한을 넘기면 납기 슬롯이 내년 W2로 이동합니다.'
+      },
+      signals: [
+        { kind: '가격', dir: '압박', level: '높음', title: '3% 인상은 조건부 — 납기 이동 + 팔레트 비용 부담 요구', detail: '인상 폭 3%를 그대로 받는 대신 납기를 2주 미루고 팔레트 비용을 우리가 떠안아야 합니다. 실질 단가 인하 효과가 있어 수용 전 마진 재계산이 필요합니다.', quote: 'we can accept the 3% increase, but only if the delivery is moved from Week 48 to Week 50 and you cover the pallet cost' },
+        { kind: '수량', dir: '압박', level: '중간', title: 'MOQ 500kg → 200kg 축소 요청', detail: '초도 물량을 40%로 줄이자는 요청. 소분 포장·물류 단위경제가 나빠지므로 소분비 반영 또는 정상 MOQ 복귀 조건을 걸어야 합니다.', quote: 'the current MOQ of 500 kg is too high for our first trial' },
+        { kind: '결제', dir: '압박', level: '중간', title: 'T/T 60일 고수 — 30일 불가', detail: '자금 회수가 30일 늦어집니다. 이번 건만 예외로 두고 다음 건부터 30일로 되돌리는 조건이 필요합니다.', quote: 'We cannot accept 30 days for this order.' },
+        { kind: '품질', dir: '기회', level: '높음', title: '60ml 샘플 바이어 랩 승인 완료', detail: '기술 검증이 끝났다는 확정 신호. 가격 협상에서 가장 강한 카드이므로 첫 문단에서 먼저 인정해 주면 협상 온도가 내려갑니다.', quote: 'our lab has approved it' },
+        { kind: '납기', dir: '리스크', level: '높음', title: '12/5 회신 실패 시 납기 W2로 이동', detail: '연말 생산·재고 계획과 크리스마스 물류 휴무가 겹칩니다. 회신 자체를 늦추는 것이 가장 큰 손실입니다.', quote: 'otherwise the delivery slot will move to Week 2 of next year' },
+        { kind: '관계', dir: '기회', level: '중간', title: '2월 대전 공장 품질 감사 요청', detail: '단발 주문이 아니라 장기 공급을 전제로 한 신호. 감사 일정을 먼저 잡아 주면 레퍼런스로도 쓸 수 있습니다.', quote: 'our quality team would like to audit your production site in Daejeon' }
+      ],
+      summary: [
+        '3% 인상은 조건부 수용 — 납기를 W48에서 W50으로 미루고, 팔레트 비용은 우리가 부담해야 한다.',
+        '첫 시험 주문에 한해 MOQ를 500kg에서 200kg으로 낮춰 달라는 요청(단가는 동일).',
+        '60ml 샘플은 바이어 랩 승인 완료. 500g 샘플을 12/12까지 로테르담 랩으로 추가 발송 요청.',
+        'COA·TDS(로트 24K-1180), HS코드, 원산지증명을 도착 전까지 제출해야 한다. 결제는 B/L 기준 T/T 60일 고수.',
+        '2월 중 대전 공장 품질 감사 후보 주 2개를 요청. 12/5까지 회신하지 않으면 납기가 내년 W2로 밀린다.'
+      ],
+      decisions: [
+        { text: '60ml 샘플 품질 승인 완료(바이어 랩)', evidence: 'our lab has approved it' },
+        { text: '3% 인상 조건부 수용 — 납기 W50·팔레트 비용 부담 전제', evidence: 'we can accept the 3% increase, but only if…' },
+        { text: '이번 주문 결제조건은 T/T 60일로 요구(아직 미합의)', evidence: 'We cannot accept 30 days for this order.' }
+      ],
+      risks: [
+        { level: '높음', text: '12/5 회신 실패 시 납기가 내년 W2로 이동 — 연말 생산·재고 계획 차질' },
+        { level: '중간', text: '팔레트 비용 부담 주체가 PI에 명시되지 않으면 추후 분쟁 소지' },
+        { level: '중간', text: '200kg 소분은 표준 포장(25kg×8)으로 가능하나 소분 라인 비용·리드타임 확인 필요' },
+        { level: '낮음', text: '2월 사이트 감사 대응 인력·일정 조율 필요' }
+      ],
+      actions: [
+        { owner: '김도현', task: '조건 반영한 수정 PI 발송 (3% 인상, W50, 팔레트 부담 명시)', due: '2026-12-05', priority: '높음', evidence: 'Please send the revised PI by 5 December' },
+        { owner: '김도현', task: '200kg 단가·소분 가능 여부 생산팀 확인 후 회신', due: '2026-12-04', priority: '높음', evidence: 'Could you supply 200 kg at the same unit price' },
+        { owner: '품질팀', task: '로트 24K-1180 COA·TDS 발급', due: '2026-12-04', priority: '높음', evidence: 'attach the COA and TDS for lot 24K-1180' },
+        { owner: '김도현', task: '500g 샘플 12/12 발송 가능 여부 확인 및 회신', due: '2026-12-05', priority: '높음', evidence: 'ship a 500 g sample … by 12 December' },
+        { owner: '이대리', task: 'HS코드·원산지증명 서류 준비', due: '2026-12-08', priority: '보통', evidence: 'needs the HS code and a certificate of origin' },
+        { owner: '박팀장', task: '2월 사이트 감사 후보 주 2개 제안', due: '2026-12-10', priority: '보통', evidence: 'propose two possible weeks in February' }
+      ],
+      replyPlan: {
+        subject: {
+          en: 'RE: PO-2411-087 / Delivery schedule & sample approval',
+          zh: '回复：PO-2411-087 / 交货期与样品确认',
+          ja: 'RE: PO-2411-087 / 納期とサンプル承認について'
+        },
+        greet: { en: 'Dear Jan,', zh: '德弗里斯先生，您好：', ja: 'ヤン・デ・フリース様' },
+        intro: {
+          en: 'Thank you for your detailed reply and for confirming that your lab has approved the 60 ml sample. We have reviewed each point and respond as follows.',
+          zh: '感谢您的详细回复，也感谢贵司实验室确认60毫升样品合格。我们就各点答复如下。',
+          ja: 'ご丁寧なご返信と、60mlサンプルの試験合格のご連絡をありがとうございます。各項目について以下のとおり回答いたします。'
+        },
+        introBy: {
+          warm: {
+            en: 'Thank you — and we are glad your lab has approved the 60 ml sample. We would like to get this order moving, and we can meet every point you raised.',
+            zh: '感谢您的回复，也很高兴贵司实验室通过了60毫升样品。我们希望尽快推进本单，贵司提出的各点我方均可配合。',
+            ja: 'ありがとうございます。60mlサンプルの試験合格、うれしく存じます。本件を前に進めたいと考えており、ご指摘の各点に対応いたします。'
+          },
+          hold: {
+            en: 'Thank you for your detailed reply. Three points need internal confirmation on our side before we can commit; everything else we can confirm today.',
+            zh: '感谢您的详细回复。其中三点需我方内部确认后才能答复，其余今日即可确认。',
+            ja: 'ご返信ありがとうございます。3点は社内確認が必要です。それ以外は本日確定できます。'
+          }
+        },
+        items: [
+          {
+            label: { en: 'Price and delivery', zh: '价格与交期', ja: '価格・納期' },
+            clause: {
+              en: 'the 3% increase, with delivery moved to Week 50 and the pallet cost carried by us',
+              zh: '3%的涨幅，即改为第50周交货、托盘费用由我方承担',
+              ja: '3%の値上げ（第50週納品・パレット費用は当社負担）'
+            },
+            next: {
+              en: 'Revised PI by 5 December so you can open the L/C.',
+              zh: '12月5日前发送修改版PI，以便贵司开立信用证。',
+              ja: '12月5日までに修正PIを送付し、L/C開設に間に合わせます。'
+            },
+            stance: { warm: 'accept', balance: 'condition', hold: 'hold' }
+          },
+          {
+            label: { en: 'MOQ for the trial order', zh: '试单起订量', ja: '初回注文のMOQ' },
+            clause: {
+              en: '200 kg at the agreed unit price for this first trial, with the 500 kg MOQ unchanged for regular orders',
+              zh: '本次试单按原单价供应200公斤，常规订单起订量仍为500公斤',
+              ja: '今回の初回のみ同一単価で200kg、通常注文は500kgのまま'
+            },
+            next: {
+              en: 'Production to confirm the 200 kg packing and release date this week.',
+              zh: '本周确认200公斤分装的包装与排产日期。',
+              ja: '200kgの梱包・出荷可能日を今週中に生産で確認します。'
+            },
+            stance: { warm: 'accept', balance: 'condition', hold: 'hold' }
+          },
+          {
+            label: { en: 'Shipping documents', zh: '随货文件', ja: '船積書類' },
+            clause: {
+              en: 'the COA and TDS for lot 24K-1180 with the shipment, and the HS code and certificate of origin to your broker before arrival',
+              zh: '批号24K-1180的COA、TDS随货，HS编码与原产地证在到港前发送给贵司报关行',
+              ja: 'ロット24K-1180のCOA・TDSを船積書類に添付し、HSコードと原産地証明書は到港前に通関業者へ送付'
+            },
+            next: {
+              en: 'Document pack completed by 8 December and checked against your broker\'s list.',
+              zh: '12月8日前备齐文件，并按贵司报关行清单核对。',
+              ja: '12月8日までに書類一式を揃え、通関業者のリストと照合します。'
+            },
+            stance: { warm: 'accept', balance: 'accept', hold: 'accept' }
+          },
+          {
+            label: { en: '500 g sample', zh: '500克样品', ja: '500gサンプル' },
+            clause: {
+              en: 'a 500 g sample to your Rotterdam lab by 12 December in reinforced packaging',
+              zh: '12月12日前以加固包装将500克样品寄至贵司鹿特丹实验室',
+              ja: '12月12日までに補強梱包で500gサンプルをロッテルダム研究所へ発送'
+            },
+            next: {
+              en: 'Tracking number to you as soon as the sample leaves Daejeon.',
+              zh: '样品从大田发出后立即提供运单号。',
+              ja: '大田出荷後すぐに追跡番号をお送りします。'
+            },
+            stance: { warm: 'accept', balance: 'accept', hold: 'accept' }
+          },
+          {
+            label: { en: 'Payment terms', zh: '付款条件', ja: '支払条件' },
+            clause: {
+              en: 'T/T 60 days after B/L for this order',
+              zh: '本单采用提单后60天电汇',
+              ja: '本件はB/L後60日TTでの決済'
+            },
+            next: {
+              en: 'Payment clause to be written into the PI exactly as agreed.',
+              zh: '付款条款将按约定原文写入PI。',
+              ja: '支払条件は合意どおりの文言でPIに明記します。'
+            },
+            stance: { warm: 'accept', balance: 'accept', hold: 'hold' }
+          },
+          {
+            label: { en: 'Quality audit in Daejeon', zh: '大田工厂审核', ja: '大田工場の監査' },
+            clause: {
+              en: 'a site audit in the weeks of 9 or 16 February',
+              zh: '2月9日当周或2月16日当周进行工厂审核',
+              ja: '2月9日週または16日週の工場監査'
+            },
+            next: {
+              en: 'We will hold both weeks and send a visit agenda one month ahead.',
+              zh: '两个时间均予保留，并提前一个月发送访问议程。',
+              ja: '両週を確保し、1か月前に訪問アジェンダをお送りします。'
+            },
+            stance: { warm: 'accept', balance: 'accept', hold: 'accept' }
+          }
+        ],
+        closing: {
+          en: 'Please confirm the points above so that we can release the order. We will hold the Week 50 slot until 5 December.',
+          zh: '请确认以上内容，以便我方安排订单。第50周舱位保留至12月5日。',
+          ja: '上記をご確認のうえご連絡ください。第50週の枠は12月5日まで確保いたします。'
+        },
+        closingShort: {
+          en: 'Please confirm so we can release the order.',
+          zh: '请确认后我方即安排订单。',
+          ja: 'ご確認のほどお願いいたします。'
+        },
+        closingBy: {
+          warm: {
+            en: 'We value this partnership and will keep the Week 50 slot open for you. Just confirm and we will start.',
+            zh: '我们重视与贵司的合作，第50周舱位将继续为贵司保留。确认后我方立即启动。',
+            ja: 'このお取引を大切に考えており、第50週の枠は確保しておきます。ご確認次第、着手いたします。'
+          },
+          hold: {
+            en: 'For the three items under confirmation we will come back to you by 4 December at the latest. Nothing will be shipped before your written confirmation.',
+            zh: '需确认的三项最迟于12月4日前回复。在收到贵司书面确认前不会安排出货。',
+            ja: '確認中の3点は12月4日までにご回答いたします。書面でのご確認前に出荷することはありません。'
+          }
+        },
+        sign: {
+          en: 'Dohyun Kim\nOverseas Sales, Hanseo Materials Co., Ltd.\n+82 42 000 0000',
+          zh: '金度贤\n韩瑞材料 海外营业部',
+          ja: '金度賢\n韓瑞マテリアルズ 海外営業部'
+        },
+        attach: {
+          en: ['Revised PI', 'COA (lot 24K-1180)', 'TDS', 'Certificate of origin'],
+          zh: ['修改版PI', 'COA (24K-1180)', 'TDS', '原产地证'],
+          ja: ['修正PI', 'COA (24K-1180)', 'TDS', '原産地証明書']
+        }
+      },
+      translation: [
+        { speaker: '바이어', orig: 'Thank you for the updated quotation dated 24 November. We have reviewed it with our production team and would like to confirm a few points before we release the order.', ko: '11월 24일자 수정 견적서 감사합니다. 생산팀과 검토했고, 주문을 확정하기 전에 몇 가지를 확인하고 싶습니다.' },
+        { speaker: '바이어', orig: 'Price: we can accept the 3% increase, but only if the delivery is moved from Week 48 to Week 50 and you cover the pallet cost.', ko: '가격: 3% 인상은 수용할 수 있습니다. 단, 납기를 48주차에서 50주차로 미루고 팔레트 비용을 귀사가 부담하는 조건입니다.' },
+        { speaker: '바이어', orig: 'Please send the revised PI by 5 December so that we can open the L/C.', ko: '12월 5일까지 수정된 형식송장(PI)을 보내주시면 신용장(L/C)을 개설하겠습니다.' },
+        { speaker: '바이어', orig: 'Quantity: the current MOQ of 500 kg is too high for our first trial. Could you supply 200 kg at the same unit price for this initial order?', ko: '수량: 현재 최소주문량 500kg은 첫 시험 주문에는 너무 많습니다. 이번 초도 주문은 같은 단가로 200kg 공급이 가능한가요?' },
+        { speaker: '바이어', orig: 'Documents: please attach the COA and TDS for lot 24K-1180 with the shipment. Our customs broker also needs the HS code and a certificate of origin before arrival.', ko: '서류: 로트 24K-1180의 COA와 TDS를 선적 서류에 첨부해 주세요. 통관 대행사가 도착 전까지 HS코드와 원산지증명서도 필요로 합니다.' },
+        { speaker: '바이어', orig: 'Sample: we received the 60 ml sample on 27 November and our lab has approved it.', ko: '샘플: 11월 27일 60ml 샘플을 받았고, 저희 연구소가 승인했습니다.' },
+        { speaker: '바이어', orig: 'Please confirm whether you can ship a 500 g sample to our Rotterdam lab by 12 December.', ko: '12월 12일까지 로테르담 연구소로 500g 샘플을 보낼 수 있는지 확인해 주세요.' },
+        { speaker: '바이어', orig: 'Payment: our standard terms are T/T 60 days after B/L. We cannot accept 30 days for this order.', ko: '결제: 저희 표준 조건은 선하증권(B/L) 발행 후 60일 전신환(T/T)입니다. 이번 주문은 30일 조건을 받아들일 수 없습니다.' },
+        { speaker: '바이어', orig: 'Our quality team would like to audit your production site in Daejeon in Q1 next year. Could you propose two possible weeks in February?', ko: '저희 품질팀이 내년 1분기에 대전 생산 현장을 감사하고 싶어 합니다. 2월 중 가능한 주 2개를 제안해 주시겠어요?' },
+        { speaker: '바이어', orig: 'We need your reply by 5 December, otherwise the delivery slot will move to Week 2 of next year.', ko: '12월 5일까지 회신이 필요합니다. 그렇지 않으면 납기 슬롯이 내년 2주차로 넘어갑니다.' }
+      ]
+    }
+  },
+  {
+    id: 'meeting-zh',
+    label: '🇨🇳 중국 회의록',
+    kind: 'meeting',
+    replyDefault: 'zh',
+    text: '통화 일시: 2026-12-01 15:00 (CST) · 참석: 王磊(상하이 눠차이 무역 구매), 张敏浩(해외영업), 李薇(통역)\n\n[00:02] 王磊: 张经理，您好。上次寄来的两个样品我们都收到了，但是其中一瓶在运输中破损了，外包装也有挤压。我们希望重新寄一次，最好用更结实的包装。\n[00:40] 张敏浩: 好的，很抱歉。我们会用泡沫箱加固，三天内重新寄出。按照公司规定，500克的分装样品不能提供，我们寄60毫升的原装样品，可以吗？\n[01:15] 王磊: 可以，但是请寄三瓶，我们实验室和客户各一份。另外，关于第一个订单，我们希望最小起订量从2吨降到1吨。\n[02:03] 张敏浩: 1吨我们可以安排，但是交货期需要6周，因为要排产。价格方面，1吨的单价要比2吨高4%左右。\n[02:40] 王磊: 4%太高了。如果3月份第一周能发货，我们可以接受2%的上调。付款还是T/T 30天，CIF上海。\n[03:12] 张敏浩: 2%我需要跟总部确认，明天给您答复。3月第一周发货没有问题，但信用证或者30%预付款我们需要一个保障。\n[04:05] 王磊: 我们可以先付30%，剩下的见提单副本付款。另外请把COA、MSDS和REACH声明一起寄来，标签要用中文。\n[04:50] 张敏浩: 没问题。COA和MSDS随货，REACH声明下周先发电子版。中文标签我们来做，请把公司名称和地址的准确写法发给我。\n[05:30] 王磊: 好的，我发给你。合同请在12月10日之前给我，我们要走内部审批。\n[05:52] 张敏浩: 明白，合同草案12月10日前发您。',
+    analysis: {
+      source: '샘플 프리셋',
+      meta: {
+        docType: '회의 녹취 (중국어)', language: '중국어 (ZH)', party: '왕레이 · 상하이 눠차이 무역',
+        ref: '첫 주문 1톤 협의', urgency: '보통 · 계약 12/10', words: 312, processTime: '52초'
+      },
+      oneLine: '파손 샘플 재발송(60ml 3병)과 1톤 첫 주문 협의. <b>가격 2% 인상은 본사 승인 대기</b>, 3월 첫 주 선적·30% 선불 합의, <b>계약서 12/10까지</b>.',
+      health: {
+        kind: 'deal', score: 64, sentiment: '중립', momentum: '진행',
+        factors: [
+          { label: '첫 주문 수량 확보', delta: 10 },
+          { label: '2% 인상 미승인', delta: -9 },
+          { label: '샘플 파손 불만', delta: -5 },
+          { label: '30% 선불 수용', delta: 8 }
+        ],
+        note: '거래는 성사 방향. 본사 승인만 남았고, 샘플 파손 대응이 신뢰 회복의 첫 관문입니다.'
+      },
+      signals: [
+        { kind: '가격', dir: '압박', level: '높음', title: '4% → 2% 인상으로 압박 완화 요구', detail: '1톤 소량 주문이라 단가를 올릴 수밖에 없는 구조를 설명하지 않으면, 인상 자체가 계속 깎입니다. 소분·포장 비용 근거를 숫자로 제시하세요.', quote: '4%太高了。如果3月份第一周能发货，我们可以接受2%的上调。' },
+        { kind: '수량', dir: '압박', level: '중간', title: 'MOQ 2톤 → 1톤 축소', detail: '물량은 줄고 단가는 낮아지는 조합. 6주 리드타임과 4% 인상을 맞교환 카드로 쓰기 좋습니다.', quote: '我们希望最小起订量从2吨降到1吨' },
+        { kind: '불만', dir: '리스크', level: '중간', title: '샘플 1병 파손 · 외포장 압착', detail: '제품 품질이 아니라 포장 문제로 인한 불만. 재발송 속도와 포장 사진으로 신뢰를 회복해야 하며, 첫 인상이 걸려 있습니다.', quote: '其中一瓶在运输中破损了，外包装也有挤压' },
+        { kind: '승인', dir: '리스크', level: '높음', title: '2% 인상은 본사 승인 대기', detail: '미승인 시 4%로 되돌아가면 협상이 결렬될 수 있습니다. 회신 기한(다음 날)을 지키는 것이 신뢰의 핵심입니다.', quote: '2%我需要跟总部确认，明天给您答复' },
+        { kind: '결제', dir: '기회', level: '높음', title: '30% 선불 + 잔액 B/L 사본 제안 수용', detail: '신규 바이어 리스크를 크게 줄이는 조건. 계약서에 결제 조건을 명문화하면 사실상 확정입니다.', quote: '我们可以先付30%，剩下的见提单副本付款' },
+        { kind: '납기', dir: '기회', level: '중간', title: '3월 첫 주 선적 합의', detail: '설 연휴 이후 생산 일정과 겹치므로, 6주 리드타임을 역산해 생산팀과 먼저 확인해야 합니다.', quote: '3月第一周发货没有问题' }
+      ],
+      summary: [
+        '샘플 2병 중 1병이 파손 — 60ml 정품 3병을 폼박스로 보강해 3일 내 재발송하기로 했다(500g 소분은 불가).',
+        '첫 주문 수량을 2톤에서 1톤으로 낮추는 안을 바이어가 제안, 우리는 6주 리드타임과 4% 인상 조건을 제시.',
+        '바이어는 3월 첫 주 선적 조건으로 2% 인상 수용 의사를 밝힘. 본사 승인 필요, 12/2까지 회신 예정.',
+        '결제는 30% 선불 + 잔액 B/L 사본 조건으로 합의 방향. COA·MSDS 동봉, REACH는 전자본 먼저.',
+        '중국어 라벨은 우리가 제작 — 바이어가 회사명·주소 표기를 전달하기로. 계약 초안은 12/10까지.'
+      ],
+      decisions: [
+        { text: '500g 소분 불가 — 60ml 정품 3병으로 재발송', evidence: '按照公司规定，500克的分装样品不能提供' },
+        { text: '1톤 주문 가능, 리드타임 6주', evidence: '1吨我们可以安排，但是交货期需要6周' },
+        { text: '3월 첫 주 선적 합의', evidence: '3月第一周发货没有问题' },
+        { text: '결제 방식: 30% 선불 + 잔액 B/L 사본 (바이어 제안)', evidence: '我们可以先付30%，剩下的见提单副本付款' }
+      ],
+      risks: [
+        { level: '높음', text: '2% 인상은 본사 승인 필요 — 미승인 시 4% 요구로 되돌아가 협상 결렬 위험' },
+        { level: '중간', text: '3월 첫 주 선적은 설 연휴 이후 생산 일정과 겹침 — 6주 리드타임 재확인 필요' },
+        { level: '중간', text: '중국어 라벨 표기 오류 시 통관 반송 위험' },
+        { level: '낮음', text: '신규 바이어 30% 선불 조건은 계약서에 명시해야 효력 발생' }
+      ],
+      actions: [
+        { owner: '장민호', task: '60ml 샘플 3병 폼박스 보강하여 3일 내 재발송', due: '2026-12-04', priority: '높음', evidence: '三天内重新寄出' },
+        { owner: '장민호', task: '1톤 단가 2% 인상안 본사 확인 후 회신', due: '2026-12-02', priority: '높음', evidence: '2%我需要跟总部确认，明天给您答复' },
+        { owner: '리웨이', task: '중국어 라벨용 회사명·주소 정확 표기 전달', due: '2026-12-02', priority: '보통', evidence: '请把公司名称和地址的准确写法发给我' },
+        { owner: '장민호', task: 'COA·MSDS 동봉, REACH 선언 전자본 송부', due: '2026-12-08', priority: '보통', evidence: 'COA和MSDS随货，REACH声明下周先发电子版' },
+        { owner: '장민호', task: '계약 초안 송부 (1톤, 3월 1주 선적, 30% 선불)', due: '2026-12-10', priority: '높음', evidence: '合同草案12月10日前发您' },
+        { owner: '재무팀', task: '30% 선수금 인보이스 발행 조건 확인', due: '2026-12-05', priority: '보통', evidence: '30%预付款' }
+      ],
+      replyPlan: {
+        subject: {
+          zh: '回复：12月1日通话确认事项 / 1吨订单与样品',
+          en: 'RE: Call on 1 December — 1 ton order & sample reshipment',
+          ja: 'RE: 12月1日のお打ち合わせ — 1トン注文・サンプル再送'
+        },
+        greet: { zh: '王先生，您好：', en: 'Dear Mr. Wang,', ja: '王様' },
+        intro: {
+          zh: '感谢今天的通话，确认事项如下。',
+          en: 'Thank you for your time today. Please find the confirmed points below.',
+          ja: '本日はお時間をいただきありがとうございました。確認事項は以下のとおりです。'
+        },
+        introBy: {
+          warm: {
+            zh: '感谢今天的通话。我们希望尽快推进首单，贵司提出的条件我方基本都可以配合。',
+            en: 'Thank you for your time today. We would like to move the first order forward, and we can meet almost everything you asked for.',
+            ja: '本日はありがとうございました。初回注文を前に進めたいと考えており、ご要望の大半に対応できます。'
+          },
+          hold: {
+            zh: '感谢今天的通话。其中价格、起订量与合同三项需我方内部确认后答复，其余今日可以确认。',
+            en: 'Thank you for your time today. The price point needs confirmation from our head office; the other points we can confirm today.',
+            ja: '本日はありがとうございました。価格のみ本社確認が必要で、それ以外は本日確定できます。'
+          }
+        },
+        items: [
+          {
+            label: { zh: '样品重寄', en: 'Sample reshipment', ja: 'サンプル再送' },
+            clause: {
+              zh: '3日内以加固泡沫箱重寄60毫升原装样品3瓶（实验室、客户各一份，另备一瓶）',
+              en: 'resending three 60 ml original samples within three days in a reinforced foam box — one for your lab, one for your customer, one spare',
+              ja: '3日以内に60ml原装サンプル3本を補強発泡箱で再送（研究所様・お客様用各1本、予備1本）'
+            },
+            next: {
+              zh: '发出后立即发送运单号和包装照片。',
+              en: 'Tracking number and packing photos sent as soon as it leaves.',
+              ja: '出荷後すぐに追跡番号と梱包写真をお送りします。'
+            },
+            stance: { warm: 'accept', balance: 'accept', hold: 'accept' }
+          },
+          {
+            label: { zh: '起订量与交期', en: 'Order quantity and lead time', ja: '数量とリードタイム' },
+            clause: {
+              zh: '1吨起订、订单确认后6周交货',
+              en: '1 ton with a six-week lead time after order confirmation',
+              ja: '1トン、ご注文確定後6週間のリードタイム'
+            },
+            next: {
+              zh: '本周内与生产确认3月第一周的排产窗口。',
+              en: 'Production to confirm the first week of March slot this week.',
+              ja: '3月第1週の生産枠を今週中に確認します。'
+            },
+            stance: { warm: 'accept', balance: 'condition', hold: 'hold' }
+          },
+          {
+            label: { zh: '价格（2%上调）', en: 'Price (2% increase)', ja: '価格（2%値上げ）' },
+            clause: {
+              zh: '1吨订单2%的涨幅',
+              en: 'the 2% increase for the 1 ton order',
+              ja: '1トンにつき2%の値上げ'
+            },
+            next: {
+              zh: '总部答复后立即书面确认，确认前不调整报价单。',
+              en: 'Written confirmation as soon as head office replies; the quotation stays unchanged until then.',
+              ja: '本社回答後すぐに書面確認します。それまで見積は変更しません。'
+            },
+            stance: { warm: 'hold', balance: 'hold', hold: 'decline' }
+          },
+          {
+            label: { zh: '付款条件', en: 'Payment terms', ja: '支払条件' },
+            clause: {
+              zh: '30%预付款、余额见提单副本支付',
+              en: '30% advance payment with the balance against a copy of the B/L',
+              ja: '30%前払い、残額はB/Lコピーによる決済'
+            },
+            next: {
+              zh: '预付款发票与合同同时发送。',
+              en: 'Advance invoice issued together with the contract.',
+              ja: '前払い請求書は契約書と同時に発行します。'
+            },
+            stance: { warm: 'accept', balance: 'accept', hold: 'accept' }
+          },
+          {
+            label: { zh: '文件与中文标签', en: 'Documents and Chinese labels', ja: '書類と中国語ラベル' },
+            clause: {
+              zh: 'COA、MSDS随货，REACH声明先发电子版，中文标签由我方制作',
+              en: 'the COA and MSDS with the shipment, the REACH declaration electronically first, and the Chinese labels produced by us',
+              ja: 'COA・MSDSは貨物に同梱、REACH宣言は電子版を先行送付、中国語ラベルは当社で作成'
+            },
+            next: {
+              zh: '请提供公司名称和地址的准确写法，标签打样后先发照片确认。',
+              en: 'Please send the exact company name and address; we will share a label proof before printing.',
+              ja: '会社名・住所の正確な表記をお送りください。ラベルは校正刷りを先にお送りします。'
+            },
+            stance: { warm: 'accept', balance: 'accept', hold: 'accept' }
+          },
+          {
+            label: { zh: '合同', en: 'Contract', ja: '契約書' },
+            clause: {
+              zh: '12月10日前发送合同草案，供贵司内部审批',
+              en: 'the draft contract by 10 December for your internal approval',
+              ja: '12月10日までに契約書ドラフトを送付'
+            },
+            next: {
+              zh: '草案中会写明1吨、3月第一周交货和30%预付款。',
+              en: 'The draft will state 1 ton, first week of March delivery and the 30% advance.',
+              ja: 'ドラフトには1トン、3月第1週納品、30%前払いを明記します。'
+            },
+            stance: { warm: 'accept', balance: 'condition', hold: 'hold' }
+          }
+        ],
+        closing: {
+          zh: '如有遗漏请随时告知。合同草案将于12月10日前发送。',
+          en: 'Please let us know if anything is missing. The draft contract will follow by 10 December.',
+          ja: '不足がありましたらお知らせください。契約書ドラフトは12月10日までにお送りします。'
+        },
+        closingShort: {
+          zh: '如有问题请随时告知。',
+          en: 'Please let us know if anything is missing.',
+          ja: 'ご不明な点があればお知らせください。'
+        },
+        closingBy: {
+          warm: {
+            zh: '我们重视与贵司的首次合作，样品与合同都会按约定时间完成。',
+            en: 'We value this first order and will keep to the dates above on both the samples and the contract.',
+            ja: '初めてのお取引を大切に考え、サンプルも契約も上記の日程どおり進めます。'
+          },
+          hold: {
+            zh: '价格等三项确认后立即书面回复，其他事项按上述执行。',
+            en: 'We will confirm the price in writing as soon as head office replies; the other points stand as above.',
+            ja: '価格は本社回答後に書面でご連絡します。その他の項目は上記のとおりです。'
+          }
+        },
+        sign: {
+          zh: '张敏浩\n韩瑞材料 海外营业部',
+          en: 'Minho Chang\nOverseas Sales, Hanseo Materials Co., Ltd.',
+          ja: '張敏浩\n韓瑞マテリアルズ 海外営業部'
+        },
+        attach: {
+          zh: ['合同草案', 'REACH声明(电子版)', 'COA', 'MSDS'],
+          en: ['Draft contract', 'REACH declaration', 'COA', 'MSDS'],
+          ja: ['契約書ドラフト', 'REACH宣言', 'COA', 'MSDS']
+        }
+      },
+      translation: [
+        { speaker: '王磊', orig: '上次寄来的两个样品我们都收到了，但是其中一瓶在运输中破损了，外包装也有挤压。我们希望重新寄一次，最好用更结实的包装。', ko: '지난번 보낸 샘플 두 병은 모두 받았는데, 그중 한 병이 운송 중 파손됐고 외포장도 눌렸습니다. 다시 보내주시면 좋겠고, 더 튼튼한 포장이면 합니다.' },
+        { speaker: '张敏浩', orig: '好的，很抱歉。我们会用泡沫箱加固，三天内重新寄出。按照公司规定，500克的分装样品不能提供，我们寄60毫升的原装样品，可以吗？', ko: '네, 죄송합니다. 폼박스로 보강해서 3일 안에 다시 보내겠습니다. 회사 규정상 500g 소분 샘플은 제공할 수 없고, 60ml 정품 샘플로 보내드려도 될까요?' },
+        { speaker: '王磊', orig: '可以，但是请寄三瓶，我们实验室和客户各一份。另外，关于第一个订单，我们希望最小起订量从2吨降到1吨。', ko: '좋습니다. 다만 3병 보내주세요. 저희 연구소와 고객사에 각 하나씩입니다. 그리고 첫 주문은 최소주문량을 2톤에서 1톤으로 낮추고 싶습니다.' },
+        { speaker: '张敏浩', orig: '1吨我们可以安排，但是交货期需要6周，因为要排产。价格方面，1吨的单价要比2吨高4%左右。', ko: '1톤은 가능하지만 생산 일정 때문에 리드타임이 6주 필요합니다. 가격은 1톤 단가가 2톤보다 4% 정도 높습니다.' },
+        { speaker: '王磊', orig: '4%太高了。如果3月份第一周能发货，我们可以接受2%的上调。付款还是T/T 30天，CIF上海。', ko: '4%는 너무 높습니다. 3월 첫 주에 출하할 수 있다면 2% 인상은 받아들일 수 있습니다. 결제는 T/T 30일, CIF 상하이입니다.' },
+        { speaker: '张敏浩', orig: '2%我需要跟总部确认，明天给您答复。3月第一周发货没有问题，但信用证或者30%预付款我们需要一个保障。', ko: '2%는 본사와 확인해야 하며 내일 답변드리겠습니다. 3월 첫 주 출하는 문제없지만, 신용장이나 30% 선불 같은 보장이 필요합니다.' },
+        { speaker: '王磊', orig: '我们可以先付30%，剩下的见提单副本付款。另外请把COA、MSDS和REACH声明一起寄来，标签要用中文。', ko: '30%를 먼저 지불하고 나머지는 선하증권 사본을 보고 결제하겠습니다. 그리고 COA, MSDS, REACH 선언을 함께 보내주시고 라벨은 중국어여야 합니다.' },
+        { speaker: '张敏浩', orig: '没问题。COA和MSDS随货，REACH声明下周先发电子版。中文标签我们来做，请把公司名称和地址的准确写法发给我。', ko: '문제없습니다. COA와 MSDS는 화물에 동봉하고 REACH 선언은 다음 주에 전자본을 먼저 보내겠습니다. 중국어 라벨은 저희가 만들 테니 회사명과 주소의 정확한 표기를 보내주세요.' },
+        { speaker: '王磊', orig: '好的，我发给你。合同请在12月10日之前给我，我们要走内部审批。', ko: '네, 보내드리겠습니다. 계약서는 12월 10일 전까지 주세요. 내부 승인 절차를 거쳐야 합니다.' },
+        { speaker: '张敏浩', orig: '明白，合同草案12月10日前发您。', ko: '알겠습니다. 계약 초안을 12월 10일 전에 보내드리겠습니다.' }
+      ]
+    }
+  },
+  {
+    id: 'meeting-en',
+    label: '🇩🇪 영어 회의록',
+    kind: 'meeting',
+    replyDefault: 'en',
+    text: 'Meeting: Sample process alignment — Asia region\nDate: 2026-11-24 14:00 CET\nAttendees: Thomas Schamberg (Regional Business Line Manager), Diana Keller (Sales Support), JK Jung (Korea)\n\nThomas: Let\'s close the sample topic today. The rule is simple — no repacking. We ship original 60 ml samples only.\nJK: Understood. But Korean customers sometimes ask for 500 g for line trials. Can we still support that?\nThomas: Yes, but only with a valid reason, and it needs Head of Sales approval. Diana handles the request.\nDiana: Please send the request to me with the reason and the customer name. If the approver is in CC from the first email, it is approved automatically unless someone objects.\nJK: That helps. How long does approval usually take?\nDiana: Two to three days if the information is complete. Incomplete requests are the main delay.\nThomas: And please stop sending one request at a time. Collect them quarterly — March and September — and send one list with short reasons.\nJK: Agreed. I will prepare the Q1 list by 15 December. One more thing: Asia warehouse stock. We had a shortage of two products last quarter.\nThomas: Good point. Send me the list of products you expect to need in the first half, and I will check with the warehouse before the end of the year.\nDiana: I will also update the request form so the reason field is mandatory.\nJK: Thank you. I will share the list and the customer requests by 15 December.',
+    analysis: {
+      source: '샘플 프리셋',
+      meta: {
+        docType: '회의 녹취 (영어)', language: '영어 (EN)', party: 'Thomas Schamberg · Diana Keller (본사)',
+        ref: 'Sample process / Asia', urgency: '보통 · 12/15 제출', words: 241, processTime: '44초'
+      },
+      oneLine: '샘플은 <b>60ml 정품 원칙(소분 금지)</b>, 500g는 사유+Head of Sales 승인 시 예외. 건별 요청 대신 <b>분기 1회 리스트</b>, 아시아 창고 재고 사전 확인.',
+      health: {
+        kind: 'process', score: 72, sentiment: '긍정', momentum: '진행',
+        factors: [
+          { label: '원칙 명확화', delta: 12 },
+          { label: '승인 경로 단축', delta: 8 },
+          { label: '긴급 건 경로 없음', delta: -7 },
+          { label: '창고 재고 리스크', delta: -5 }
+        ],
+        note: '정책은 정리됐지만 긴급 건과 재고 두 가지가 미결. 12/15 제출이 첫 실행 관문입니다.'
+      },
+      signals: [
+        { kind: '정책', dir: '리스크', level: '중간', title: '소분 금지 확정 — 500g는 예외 승인만', detail: '표준 60ml만 발송 가능. 고객 라인 테스트가 걸린 건은 승인 리드타임(2~3일)을 일정에 미리 넣어야 합니다.', quote: 'no repacking. We ship original 60 ml samples only.' },
+        { kind: '절차', dir: '기회', level: '높음', title: '승인자를 첫 메일 CC → 자동 승인', detail: '승인 대기 시간을 없앨 수 있는 절차. 요청 템플릿에 승인자 CC를 기본값으로 넣으면 지연의 주원인이 사라집니다.', quote: 'If the approver is in CC from the first email, it is approved automatically' },
+        { kind: '운영', dir: '압박', level: '중간', title: '건별 요청 중단, 분기 1회 통합', detail: '3월·9월 두 번만 제출. 그 사이 긴급 건은 공식 경로가 없어, 별도 규칙을 먼저 합의해야 합니다.', quote: 'Collect them quarterly — March and September — and send one list' },
+        { kind: '공급', dir: '리스크', level: '중간', title: '아시아 창고 지난 분기 2개 제품 부족', detail: '연말 재고 확인이라 1~2월 부족 가능성이 남습니다. 상반기 예상 리스트를 12/15까지 넘겨야 합니다.', quote: 'We had a shortage of two products last quarter.' },
+        { kind: '품질', dir: '기회', level: '중간', title: '요청 양식에 사유 필수화', detail: '반려·지연의 주원인(정보 누락)을 양식으로 막는 개선. 우리 요청서도 같은 항목으로 맞추면 승인률이 올라갑니다.', quote: 'I will also update the request form so the reason field is mandatory.' }
+      ],
+      summary: [
+        '샘플 원칙 확정: 리필·소분 금지, 60ml 정품만 발송. 500g는 타당한 사유가 있을 때만 예외.',
+        '500g 예외는 Head of Sales 승인 필요 — Diana가 접수하며, 승인자를 첫 메일부터 CC에 넣으면 자동 승인.',
+        '건별 요청은 중단. 3월·9월 분기 1회, 사유를 붙인 통합 리스트로 제출.',
+        '아시아 창고 재고 부족 이력(지난 분기 2개 제품) — 상반기 필요 제품 리스트를 연말 전까지 Thomas에게 전달.',
+        'Diana가 요청 양식에 사유 필수 항목을 반영하기로 함.'
+      ],
+      decisions: [
+        { text: '소분·리필 금지, 60ml 정품 샘플 원칙', evidence: 'no repacking. We ship original 60 ml samples only.' },
+        { text: '500g는 사유가 있을 때 Head of Sales 승인 후 예외 허용', evidence: 'only with a valid reason, and it needs Head of Sales approval' },
+        { text: '승인자를 첫 메일부터 CC → 이의 없으면 자동 승인', evidence: 'If the approver is in CC from the first email, it is approved automatically' },
+        { text: '건별 요청 중단, 분기 1회(3월·9월) 통합 리스트', evidence: 'Collect them quarterly — March and September' }
+      ],
+      risks: [
+        { level: '중간', text: '500g 예외 승인이 지연되면 고객 라인 테스트 일정이 밀림 — 사유·수량·고객명을 빠짐없이 기재' },
+        { level: '중간', text: '분기 리스트에 없는 긴급 건의 처리 경로가 아직 불명확' },
+        { level: '낮음', text: '아시아 창고 재고는 연말 확인이라 1~2월 부족 가능성 — 상반기 리스트를 12/15까지 제출' }
+      ],
+      actions: [
+        { owner: 'JK', task: 'Q1 500g 요청 통합 리스트(사유 포함) Diana에게 제출', due: '2026-12-15', priority: '높음', evidence: 'I will prepare the Q1 list by 15 December' },
+        { owner: 'JK', task: '상반기 예상 제품 리스트 Thomas에게 송부', due: '2026-12-15', priority: '높음', evidence: 'Send me the list of products you expect to need in the first half' },
+        { owner: 'Diana', task: '요청 양식에 사유 필수 항목 반영', due: '2026-12-12', priority: '보통', evidence: 'update the request form so the reason field is mandatory' },
+        { owner: 'Thomas', task: '아시아 창고 재고 확인 후 회신', due: '2026-12-20', priority: '보통', evidence: 'I will check with the warehouse before the end of the year' }
+      ],
+      replyPlan: {
+        subject: {
+          en: 'Q1 500 g sample requests — consolidated list & process confirmation',
+          zh: 'Q1 500克样品申请 — 汇总清单与流程确认',
+          ja: 'Q1 500gサンプル申請 — 一括リストと手順の確認'
+        },
+        greet: { en: 'Dear Diana,', zh: '戴安娜女士，您好：', ja: 'ダイアナ様' },
+        intro: {
+          en: 'Thank you for today\'s call. As agreed, I will send one consolidated list for Q1 instead of individual requests.',
+          zh: '感谢今天的通话。按约定，1季度我将改为提交一份汇总清单，不再逐件申请。',
+          ja: '本日はありがとうございました。合意どおり、Q1は個別申請ではなく一括リストで提出します。'
+        },
+        introBy: {
+          warm: {
+            en: 'Thank you for today\'s call — the process is clear now, and this makes my side much faster. Here is what I will do.',
+            zh: '感谢今天的通话。流程已经明确，我方执行会快很多。具体安排如下。',
+            ja: '本日はありがとうございました。手順が明確になり、こちらも動きやすくなりました。以下を進めます。'
+          },
+          hold: {
+            en: 'Thank you for today\'s call. One point — the route for urgent requests outside the quarterly list — still needs your decision before I can commit to the schedule.',
+            zh: '感谢今天的通话。有一点仍需要您确认：季度清单之外的紧急申请走什么流程。',
+            ja: '本日はありがとうございました。四半期リスト外の緊急申請の経路だけ、ご判断をいただきたく存じます。'
+          }
+        },
+        items: [
+          {
+            label: { en: 'Consolidated Q1 list', zh: 'Q1汇总清单', ja: 'Q1一括リスト' },
+            clause: {
+              en: 'sending one consolidated list of 500 g requests, each with customer name, product, quantity and a short reason, by 15 December',
+              zh: '12月15日前提交一份500克申请汇总清单，逐项列明客户名称、产品、数量和简要理由',
+              ja: '12月15日までに、顧客名・製品・数量・ short reason（簡単な理由）を添えた500g申請の一括リストを提出'
+            },
+            next: {
+              en: 'Five requests in the first list, ready for your review on 15 December.',
+              zh: '首批清单5件，12月15日供您审核。',
+              ja: '初回リストは5件、12月15日にご確認いただきます。'
+            },
+            stance: { warm: 'accept', balance: 'accept', hold: 'accept' }
+          },
+          {
+            label: { en: 'Approval routing', zh: '审批路径', ja: '承認ルート' },
+            clause: {
+              en: 'putting the approver in CC from the first email on every request',
+              zh: '每份申请从第一封邮件起即将审批人列入抄送',
+              ja: 'すべての申請で、最初のメールから承認者をCCに入れる'
+            },
+            next: {
+              en: 'A request template with the approver field pre-filled goes out with the list.',
+              zh: '随清单附上审批人栏已预填的申请模板。',
+              ja: 'リストと併せて、承認者欄を事前入力した申請テンプレートをお送りします。'
+            },
+            stance: { warm: 'accept', balance: 'accept', hold: 'hold' }
+          },
+          {
+            label: { en: 'Quarterly cadence', zh: '季度提交节奏', ja: '四半期の提出' },
+            clause: {
+              en: 'collecting requests quarterly in March and September instead of case by case',
+              zh: '改为3月和9月每季度汇总提交，不再逐件申请',
+              ja: '3月と9月の四半期ごとの取りまとめに切り替え'
+            },
+            next: {
+              en: 'Q1 list in December, then the March cycle.',
+              zh: '12月提交Q1清单，之后进入3月周期。',
+              ja: '12月にQ1リスト、以降は3月サイクルです。'
+            },
+            stance: { warm: 'accept', balance: 'accept', hold: 'accept' }
+          },
+          {
+            label: { en: 'Request form', zh: '申请表单', ja: '申請フォーム' },
+            clause: {
+              en: 'the reason field as a mandatory item in the updated request form',
+              zh: '新版申请表中将理由栏设为必填',
+              ja: '更新後の申請フォームで理由欄を必須項目にすること'
+            },
+            next: {
+              en: 'I will use the new form from the Q1 list onward.',
+              zh: '从Q1清单起使用新版表单。',
+              ja: 'Q1リストから新フォームを使用します。'
+            },
+            stance: { warm: 'accept', balance: 'accept', hold: 'accept' }
+          },
+          {
+            label: { en: 'First-half product list', zh: '上半年产品清单', ja: '上期の製品リスト' },
+            clause: {
+              en: 'sending Thomas the list of products we expect to need in the first half, before year-end',
+              zh: '年底前向托马斯提交上半年预计需要的产品清单',
+              ja: '年末までに上期必要製品リストをトーマスへ提出'
+            },
+            next: {
+              en: 'Forecast based on October–November shipments, with a buffer for the two products that ran short.',
+              zh: '按10-11月出货量预测，并对上季度短缺的两个产品预留缓冲。',
+              ja: '10〜11月の出荷実績を基準に、不足した2製品には余裕を上乗せします。'
+            },
+            stance: { warm: 'accept', balance: 'accept', hold: 'hold' }
+          },
+          {
+            label: { en: 'Urgent requests outside the list', zh: '清单外的紧急申请', ja: 'リスト外の緊急申請' },
+            clause: {
+              en: 'the route for urgent 500 g requests that fall between quarterly lists',
+              zh: '为季度清单之间的紧急500克申请设定明确流程',
+              ja: '四半期リストの間に発生する緊急の500g申請の明確な経路'
+            },
+            next: {
+              en: 'Either a named contact for exceptions or a short two-line form; whichever you prefer.',
+              zh: '可指定例外联系人，或使用两行简表，由您选择。',
+              ja: '例外担当者を決めるか、2行の簡易フォームにするか、ご希望に合わせます。'
+            },
+            stance: { warm: 'ask', balance: 'ask', hold: 'ask' }
+          }
+        ],
+        closing: {
+          en: 'Please let me know if the updated request form needs any other field from my side.',
+          zh: '如新版申请表还需我方补充其他字段，请告知。',
+          ja: '新しい申請フォームでこちら側に必要な項目があればお知らせください。'
+        },
+        closingShort: {
+          en: 'Please confirm and I will send the list on 15 December.',
+          zh: '确认后我将于12月15日提交清单。',
+          ja: 'ご確認いただければ12月15日にリストをお送りします。'
+        },
+        closingBy: {
+          warm: {
+            en: 'Thanks again for simplifying this — it removes most of the delay we had on the Korean side.',
+            zh: '再次感谢您简化流程，这解决了我们韩国方面大部分的延迟问题。',
+            ja: '手順を簡素化いただき助かります。韓国側の遅延の大半が解消します。'
+          },
+          hold: {
+            en: 'Once the urgent-request route is settled I will lock the Q1 list and share it with the approver in CC.',
+            zh: '紧急申请流程确定后，我将定稿Q1清单并抄送审批人发送。',
+            ja: '緊急申請の経路が決まり次第、Q1リストを確定し承認者をCCに入れて送付します。'
+          }
+        },
+        sign: {
+          en: 'JK Jung\nKorea Sales, Hanseo Materials Co., Ltd.',
+          zh: 'JK Jung\n韩瑞材料 韩国营业',
+          ja: 'JK Jung\n韓瑞マテリアルズ 韓国営業'
+        },
+        attach: {
+          en: ['Q1 request list', 'First-half product list'],
+          zh: ['Q1申请清单', '上半年产品清单'],
+          ja: ['Q1申請リスト', '上期製品リスト']
+        }
+      },
+      translation: [
+        { speaker: 'Thomas', orig: 'Let\'s close the sample topic today. The rule is simple — no repacking. We ship original 60 ml samples only.', ko: '오늘 샘플 논의를 마무리합시다. 원칙은 간단합니다. 소분은 금지입니다. 60ml 정품 샘플만 보냅니다.' },
+        { speaker: 'JK', orig: 'Understood. But Korean customers sometimes ask for 500 g for line trials. Can we still support that?', ko: '알겠습니다. 그런데 한국 고객은 라인 테스트용으로 500g을 요청할 때가 있습니다. 그것도 지원할 수 있나요?' },
+        { speaker: 'Thomas', orig: 'Yes, but only with a valid reason, and it needs Head of Sales approval. Diana handles the request.', ko: '네, 다만 타당한 사유가 있어야 하고 Head of Sales 승인이 필요합니다. Diana가 요청을 처리합니다.' },
+        { speaker: 'Diana', orig: 'Please send the request to me with the reason and the customer name. If the approver is in CC from the first email, it is approved automatically unless someone objects.', ko: '사유와 고객사 이름을 포함해 저에게 요청을 보내주세요. 첫 메일부터 승인자를 CC에 넣으면, 이의가 없는 한 자동으로 승인됩니다.' },
+        { speaker: 'JK', orig: 'That helps. How long does approval usually take?', ko: '도움이 되네요. 승인은 보통 얼마나 걸리나요?' },
+        { speaker: 'Diana', orig: 'Two to three days if the information is complete. Incomplete requests are the main delay.', ko: '정보가 완비되면 2~3일입니다. 정보가 빠진 요청이 지연의 주된 원인입니다.' },
+        { speaker: 'Thomas', orig: 'And please stop sending one request at a time. Collect them quarterly — March and September — and send one list with short reasons.', ko: '그리고 건별로 하나씩 보내는 것은 그만두세요. 3월과 9월에 분기별로 모아서, 간단한 사유를 붙인 하나의 리스트로 보내주세요.' },
+        { speaker: 'JK', orig: 'Agreed. I will prepare the Q1 list by 15 December. One more thing: Asia warehouse stock. We had a shortage of two products last quarter.', ko: '알겠습니다. 1분기 리스트를 12월 15일까지 준비하겠습니다. 한 가지 더, 아시아 창고 재고입니다. 지난 분기에 두 제품이 부족했습니다.' },
+        { speaker: 'Thomas', orig: 'Good point. Send me the list of products you expect to need in the first half, and I will check with the warehouse before the end of the year.', ko: '좋은 지적입니다. 상반기에 필요할 것으로 예상되는 제품 리스트를 보내주시면 연말 전에 창고와 확인하겠습니다.' },
+        { speaker: 'Diana', orig: 'I will also update the request form so the reason field is mandatory.', ko: '요청 양식도 사유 항목이 필수가 되도록 업데이트하겠습니다.' }
+      ]
+    }
+  }
+];
+
+var TERM_GLOSS = [
+  { re: /\bMOQ\b/gi, ko: 'MOQ = 최소주문량' },
+  { re: /\blead ?time\b/gi, ko: 'lead time = 리드타임' },
+  { re: /\bIncoterms?\b|\bCIF\b|\bFOB\b|\bDDP\b/gi, ko: 'Incoterms = 무역조건' },
+  { re: /\bCOA\b/gi, ko: 'COA = 성적서(품질)' },
+  { re: /\bTDS\b|\bMSDS\b/gi, ko: 'TDS/MSDS = 기술·안전자료' },
+  { re: /\bL\/C\b|\bT\/T\b|\bB\/L\b/gi, ko: 'L/C·T/T·B/L = 결제·선적 서류' },
+  { re: /\bHS code\b/gi, ko: 'HS code = 관세품목번호' },
+  { re: /\bREACH\b|\bPFAS\b|\bRoHS\b/gi, ko: 'REACH/PFAS = 화학규제' },
+  { re: /\bclaim\b/gi, ko: 'claim = 클레임' },
+  { re: /\bsample approval\b/gi, ko: 'sample approval = 샘플 승인' },
+  { re: /最小起订量/g, ko: '最小起订量 = 최소주문량' },
+  { re: /交货期|交期/g, ko: '交货期 = 납기' },
+  { re: /提单/g, ko: '提单 = 선하증권(B/L)' },
+  { re: /样品/g, ko: '样品 = 샘플' },
+  { re: /预付款/g, ko: '预付款 = 선불금' },
+  { re: /合同/g, ko: '合同 = 계약서' }
+];
+
+/* =========================================================
+   BuyerBrief v0.2 — 유틸 / 분석 / 회신 엔진 / UI
+   보안 원칙: 모든 동적 텍스트는 escapeHtml() 또는 textContent로만 출력.
+   ========================================================= */
+
+/* ---------------- 1. 보안 · 문자열 유틸 ---------------- */
+function escapeHtml(value) {
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/* 태그를 모두 제거한 순수 텍스트(복사·요약용) */
+function stripTags(s) {
+  return String(s == null ? '' : s).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+}
+
+/* 허용 태그(b, strong, em, u, br)만 되살리는 안전한 리치 텍스트.
+   먼저 전부 이스케이프하므로 속성이 붙은 태그·script·img 등은 문자로만 남는다. */
+function safeRich(s) {
+  var out = escapeHtml(s);
+  out = out.replace(/&lt;(\/?)(b|strong|em|u)&gt;/gi, '<$1$2>');
+  out = out.replace(/&lt;br\s*\/?&gt;/gi, '<br>');
+  return out;
+}
+
+function countWords(t) {
+  var m = String(t || '').trim().match(/[A-Za-z0-9\uac00-\ud7af\u4e00-\u9fff]+/g);
+  return m ? m.length : 0;
+}
+
+function detectLang(t) {
+  var han = (t.match(/[\u4e00-\u9fff]/g) || []).length;
+  var hangul = (t.match(/[\uac00-\ud7af]/g) || []).length;
+  var latin = (t.match(/[A-Za-z]/g) || []).length;
+  var kana = (t.match(/[\u3040-\u30ff]/g) || []).length;
+  if (kana > han * 0.3 && kana > 10) return 'ja';
+  if (han > hangul * 0.6 && han > 20) return 'zh';
+  if (latin > hangul) return 'en';
+  if (hangul > 0) return 'ko';
+  return 'en';
+}
+
+function splitSentences(t) {
+  var out = [], buf = '', i, ch, next;
+  for (i = 0; i < t.length; i++) {
+    ch = t.charAt(i); buf += ch;
+    next = t.charAt(i + 1);
+    if ((ch === '.' || ch === '!' || ch === '?' || ch === '。' || ch === '！' || ch === '？') && (next === ' ' || next === '\n' || next === '' || /[\u4e00-\u9fff]/.test(next))) {
+      if (buf.trim().length > 1) { out.push(buf.trim()); buf = ''; }
+    } else if (ch === '\n') {
+      if (buf.trim().length > 1) { out.push(buf.trim()); }
+      buf = '';
+    }
+  }
+  if (buf.trim().length > 1) out.push(buf.trim());
+  return out;
+}
+
+function findDue(s) {
+  var m;
+  m = s.match(/(20\d{2})[-.\/](\d{1,2})[-.\/](\d{1,2})/);
+  if (m) return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+  m = s.match(/(\d{1,2})\s*(?:월|月)\s*(\d{1,2})\s*(?:일|日)/);
+  if (m) return '2026-' + ('0' + m[1]).slice(-2) + '-' + ('0' + m[2]).slice(-2);
+  m = s.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})\b/i);
+  if (m) {
+    var mon = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'].indexOf(m[1].toLowerCase().slice(0, 3)) + 1;
+    return '2026-' + ('0' + mon).slice(-2) + '-' + ('0' + m[2]).slice(-2);
+  }
+  m = s.match(/\b(?:by|before|until)\s+(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*/i);
+  if (m) {
+    var mon2 = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'].indexOf(m[2].toLowerCase().slice(0, 3)) + 1;
+    return '2026-' + ('0' + mon2).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+  }
+  m = s.match(/Week\s*(\d{1,2})/i);
+  if (m) return 'W' + m[1];
+  return '';
+}
+
+function fmtDue(d) {
+  if (!d) return '미정';
+  var m = String(d).match(/^20\d{2}-(\d{2})-(\d{2})$/);
+  if (m) return m[1] + '/' + m[2];
+  return String(d);
+}
+function isIsoDate(d) { return /^20\d{2}-\d{2}-\d{2}$/.test(String(d || '')); }
+
+var MONTH_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function fmtDueLong(d, lang) {
+  var m = String(d || '').match(/^20\d{2}-(\d{2})-(\d{2})$/);
+  if (!m) return d ? String(d) : '';
+  var mo = parseInt(m[1], 10), da = parseInt(m[2], 10);
+  if (lang === 'zh' || lang === 'ja') return mo + '月' + da + '日';
+  return da + ' ' + MONTH_EN[mo - 1];
+}
+
+function nextDueIso(a) {
+  var best = '';
+  (a.actions || []).forEach(function (x) {
+    if (isIsoDate(x.due) && (!best || x.due < best)) best = x.due;
+  });
+  return best;
+}
+
+/* 민감정보 마스킹: 이메일 · 전화번호 · 금액/단가 */
+var MASK_RULES = [
+  { re: /[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/g, tag: '[EMAIL]' },
+  { re: /(?:\+\d{1,3}[\s.\-]?\d{1,4}[\s.\-]?\d{3,4}[\s.\-]?\d{4})|(?:0\d{1,2}[\s.\-]?\d{3,4}[\s.\-]?\d{4})/g, tag: '[PHONE]' },
+  { re: /[₩$€¥£]\s?\d[\d,.]*\s?(?:만|천|k|K|M|million|billion)?/g, tag: '[AMOUNT]' },
+  { re: /\b(?:USD|EUR|KRW|JPY|RMB|CNY|GBP)\s?\d[\d,.]*/g, tag: '[AMOUNT]' },
+  { re: /\d[\d,.]*\s?(?:%|percent|원|달러|유로|엔|위안|RMB|USD|EUR|KRW|JPY)/g, tag: '[AMOUNT]' }
+];
+function maskSensitive(text) {
+  var out = String(text || '');
+  var count = 0;
+  MASK_RULES.forEach(function (rule) {
+    out = out.replace(rule.re, function (m) {
+      if (m.indexOf('[') === 0) return m;
+      count++;
+      return rule.tag;
+    });
+  });
+  return { text: out, count: count };
+}
+
+/* ---------------- 2. 분석 (규칙 기반) ---------------- */
+var SIG_RULES = [
+  { kind: '가격', dir: '압박', level: '높음', re: /(too expensive|price is (too )?high|discount|reduce the price|price increase|涨价|太贵|价格高|降价|値下げ|비싸|가격 인하|단가 인하)/i,
+    title: '가격 압박 표현', detail: '가격·단가를 조정하라는 요구입니다. 폭과 맞교환 카드(수량·납기·결제)를 함께 계산하세요.' },
+  { kind: '납기', dir: '리스크', level: '높음', re: /(delay|delayed|postpone|push.{0,10}back|late delivery|delay in|延期|延迟|延误|지연|미루)/i,
+    title: '납기 지연 언급', detail: '납기 변경은 생산·물류 일정과 직결됩니다. 가능 주차를 먼저 확인해 숫자로 답하세요.' },
+  { kind: '이탈', dir: '리스크', level: '높음', re: /(other supplier|alternative supplier|reconsider|cancel the order|switch to|别家|其他供应商|取消订单|다른 업체|취소)/i,
+    title: '이탈·취소 신호', detail: '관계가 흔들리는 신호입니다. 사과·대안·일정 확약을 한 메시지에 담아야 합니다.' },
+  { kind: '승인', dir: '기회', level: '높음', re: /(approved|we accept|confirmed|satisfied|agree to|认可|同意|接受|승인|수용|확정)/i,
+    title: '긍정 확정 신호', detail: '이미 합의된 지점입니다. 회신 첫머리에서 인정해 주면 남은 협상이 부드러워집니다.' },
+  { kind: '기한', dir: '리스크', level: '중간', re: /(deadline|by \d|asap|urgent|immediately|截至|之前|긴급|마감|까지)/i,
+    title: '회신 기한 압박', detail: '기한을 넘기면 조건이 바뀔 수 있습니다. 회신일 자체를 액션으로 고정하세요.' }
+];
+
+function detectSignals(text) {
+  var sents = splitSentences(text);
+  var out = [], seenType = {};
+  SIG_RULES.forEach(function (rule) {
+    for (var i = 0; i < sents.length; i++) {
+      if (seenType[rule.kind]) break;
+      var s = sents[i];
+      if (s.length < 6 || s.length > 320) continue;
+      rule.re.lastIndex = 0;
+      if (rule.re.test(s)) {
+        seenType[rule.kind] = 1;
+        out.push({
+          kind: rule.kind, dir: rule.dir, level: rule.level,
+          title: rule.title, detail: rule.detail,
+          quote: s.length > 160 ? s.slice(0, 160) + '…' : s
+        });
+        break;
+      }
+    }
+  });
+  if (!out.length) {
+    out.push({ kind: '일반', dir: '리스크', level: '낮음', title: '명시적인 협상 시그널 없음', detail: '가격·납기·결제 조건 표현이 감지되지 않았습니다. 원문을 직접 확인하세요.', quote: '' });
+  }
+  return out.slice(0, 6);
+}
+
+function healthFromSignals(signals, kind) {
+  var score = 60, up = 0, down = 0;
+  signals.forEach(function (s) {
+    var w = s.level === '높음' ? 9 : (s.level === '중간' ? 6 : 3);
+    if (s.dir === '기회') { score += w; up++; }
+    else if (s.dir === '압박') { score -= w - 1; down++; }
+    else { score -= w; down++; }
+  });
+  score = Math.max(15, Math.min(95, score));
+  return {
+    kind: kind || 'deal',
+    score: score,
+    sentiment: up > down ? '긍정' : (up === down ? '중립' : '부정'),
+    momentum: score >= 70 ? '진행' : (score >= 50 ? '정체' : '이탈 위험'),
+    factors: [],
+    note: '규칙 기반 추정값입니다. AI 연결 시 발화 근거까지 함께 산출합니다.'
+  };
+}
+
+function heuristicAnalyze(text) {
+  var lang = detectLang(text);
+  var sents = splitSentences(text);
+  var actions = [], decisions = [], risks = [], summary = [];
+  var seen = {};
+  var askRe = /(please|kindly|could you|can you|would you|we need|need by|request|require|please send|let us know|confirm whether|请|希望|需要|麻烦|能不能|是否可以|お願い|ご確認|ご送付|必要)/i;
+  var decRe = /(confirm|confirmed|agree|agreed|accept|accepted|approved|decided|will ship|we will|合意|确认|同意|接受|决定|確定|承認|承知)/i;
+  var riskRe = /(delay|delayed|shortage|increase|claim|cannot|can not|not accept|problem|risk|penalty|cancel|urgent|late|지연|부족|인상|클레임|취소|위험|风险|延迟|延误|涨价|索赔|不能)/i;
+  var impRe = /(urgent|immediately|asap|by (?:mon|tue|wed|thu|fri)|deadline|critical|긴급|즉시|오늘|내일|立即|马上|紧急)/i;
+
+  for (var i = 0; i < sents.length && i < 80; i++) {
+    var s = sents[i].replace(/\s+/g, ' ').trim();
+    if (s.length < 8) continue;
+    if (s.length > 400) s = s.slice(0, 400) + '…';
+    var due = findDue(s);
+    if (askRe.test(s) && actions.length < 8) {
+      var owner = '미지정';
+      if (/(we will|we can|i will|i can|저희가|제가|我们|当社)/i.test(s)) owner = '우리';
+      else if (/(could you|can you|please|请|お願い)/i.test(s)) owner = '우리';
+      var task = s.replace(/^\[?\d{1,2}:\d{2}\]?\s*/, '').replace(/^[^:：]{1,20}[:：]\s*/, '');
+      if (task.length > 110) task = task.slice(0, 110) + '…';
+      var key = task.slice(0, 30);
+      if (!seen[key]) {
+        seen[key] = 1;
+        actions.push({
+          owner: owner, task: task, due: due || '미정',
+          priority: impRe.test(s) ? '높음' : (riskRe.test(s) ? '높음' : '보통'),
+          evidence: s.length > 90 ? s.slice(0, 90) + '…' : s
+        });
+      }
+    }
+    if (decRe.test(s) && !riskRe.test(s) && decisions.length < 5) {
+      decisions.push({ text: s.length > 130 ? s.slice(0, 130) + '…' : s, evidence: '' });
+    }
+    if (riskRe.test(s) && risks.length < 5) {
+      risks.push({ level: impRe.test(s) ? '높음' : '중간', text: s.length > 130 ? s.slice(0, 130) + '…' : s });
+    }
+  }
+  if (!decisions.length) decisions.push({ text: '명시적인 확정 사항이 감지되지 않았습니다. 원문을 확인하세요.', evidence: '' });
+  if (!risks.length) risks.push({ level: '낮음', text: '명시적인 리스크 표현이 감지되지 않았습니다.', evidence: '' });
+
+  var cand = sents.filter(function (x) { return x.length > 25; }).slice(0, 8);
+  cand.sort(function (x, y) { return y.length - x.length; });
+  var first = cand[0] || text.slice(0, 120);
+  var cut = function (v, n) { return v.length > n ? v.slice(0, n) + '…' : v; };
+  summary.push('핵심 문장: ' + cut(first, 150));
+  actions.slice(0, 2).forEach(function (a) {
+    summary.push('요청: ' + cut(a.task, 90) + (a.due && a.due !== '미정' ? ' — ' + a.due : ''));
+  });
+  if (decisions.length && decisions[0].text.indexOf('명시적인') !== 0) summary.push('확인된 합의: ' + cut(decisions[0].text, 90));
+  if (risks.length && risks[0].text.indexOf('명시적인') !== 0) summary.push('주의: ' + cut(risks[0].text, 90));
+  if (actions[0] && actions[0].due !== '미정') summary.push('가장 이른 기한: ' + actions[0].due + ' — 담당·일정을 확인하세요.');
+  if (summary.length < 3) summary.push('요청·약속으로 보이는 문장 ' + actions.length + '건을 액션 후보로 추출했습니다.');
+
+  var partyMatch = text.match(/(?:From|发件人|보낸사람)\s*[:：]\s*([^\n<]{2,40})/i) || text.match(/^([A-Z][a-z]+ [A-Z][a-z]+)\s*$/m);
+  var party = partyMatch ? partyMatch[1].trim() : '미지정 (원문에서 거래처를 확인하세요)';
+
+  var signals = detectSignals(text);
+
+  return {
+    source: '규칙 기반 분석 (API 키 연결 시 정밀 분석)',
+    meta: {
+      docType: lang === 'zh' ? '문서 (중국어)' : (lang === 'ja' ? '문서 (일본어)' : '문서 (영어)'),
+      language: LANG_LABEL[lang] || '자동 감지', party: party, ref: '—',
+      urgency: signals.some(function (r) { return r.level === '높음'; }) ? '높음' : '보통',
+      words: countWords(text), processTime: '3초'
+    },
+    oneLine: '원문에서 <b>요청 ' + actions.length + '건</b>, 결정·합의 ' + decisions.length + '건, 협상 시그널 ' + signals.length + '건을 추출했습니다. 정밀 번역·다국어 초안은 AI 설정에서 API 키를 연결하면 생성됩니다.',
+    health: healthFromSignals(signals, 'deal'),
+    signals: signals,
+    summary: summary,
+    decisions: decisions,
+    risks: risks,
+    actions: actions,
+    translation: sents.slice(0, 30).map(function (s) { return { speaker: '', orig: s, ko: '' }; })
+  };
+}
+
+/* ---------------- 3. 회신 엔진 (전략 × 길이) ---------------- */
+var STANCE_TEXT = {
+  en: {
+    accept: function (c) { return 'We can agree to ' + c + '.'; },
+    condition: function (c) { return 'We can agree to ' + c + ', on the terms you set out.'; },
+    hold: function (c, d) { return 'We need internal confirmation on ' + c + '; you will have our answer by ' + d + '.'; },
+    decline: function (c) { return 'We are not able to accept ' + c + ' as it stands.'; },
+    ask: function (c) { return 'Could you confirm ' + c + '?'; }
+  },
+  zh: {
+    accept: function (c) { return '我方可同意' + c + '。'; },
+    condition: function (c) { return '在贵司提出的条件下，我方可同意' + c + '。'; },
+    hold: function (c, d) { return '关于' + c + '，我方需内部确认，将于' + d + '前答复。'; },
+    decline: function (c) { return '按目前条件，我方无法接受' + c + '。'; },
+    ask: function (c) { return '请确认' + c + '。'; }
+  },
+  ja: {
+    accept: function (c) { return c + '、承知いたしました。'; },
+    condition: function (c) { return '貴社ご提案の条件であれば、' + c + '、承知いたします。'; },
+    hold: function (c, d) { return c + 'という点について社内確認が必要で、' + d + 'までにご回答いたします。'; },
+    decline: function (c) { return '現状の条件では、' + c + 'はお受けできかねます。'; },
+    ask: function (c) { return c + 'についてご確認いただけますか。'; }
+  }
+};
+var NEXT_LABEL = { en: 'Next step: ', zh: '下一步：', ja: '次の対応：' };
+
+function tri(v) {
+  if (v && typeof v === 'object') {
+    var base = v.en || v.ko || v.zh || v.ja || '';
+    return { en: String(v.en || base), zh: String(v.zh || base), ja: String(v.ja || base) };
+  }
+  return { en: String(v == null ? '' : v), zh: String(v == null ? '' : v), ja: String(v == null ? '' : v) };
+}
+function triArr(v) {
+  if (v && typeof v === 'object' && !Array.isArray(v)) {
+    var base = v.en || v.ko || v.zh || v.ja || [];
+    return { en: (v.en || base), zh: (v.zh || base), ja: (v.ja || base) };
+  }
+  var a = Array.isArray(v) ? v : [];
+  return { en: a, zh: a, ja: a };
+}
+
+/* 액션 목록에서 최소 회신 계획을 만든다(붙여넣기·AI 응답에 replyPlan이 없을 때) */
+function planFromActions(a) {
+  var items = (a.actions || []).slice(0, 6).map(function (x) {
+    var t = String(x.task || '').replace(/\s+/g, ' ').trim();
+    var label = t.length > 42 ? t.slice(0, 42) + '…' : (t || '요청 사항');
+    return {
+      label: { en: label, zh: label, ja: label },
+      clause: { en: t, zh: t, ja: t },
+      next: { en: '', zh: '', ja: '' },
+      stance: { warm: 'accept', balance: 'accept', hold: 'hold' }
+    };
+  });
+  if (!items.length) {
+    items.push({
+      label: { en: 'Your request', zh: '贵司的请求', ja: 'ご依頼内容' },
+      clause: { en: 'the points raised in your message', zh: '贵司来函中的各项要求', ja: 'ご連絡いただいた各項目' },
+      next: { en: '', zh: '', ja: '' },
+      stance: { warm: 'accept', balance: 'accept', hold: 'hold' }
+    });
+  }
+  return {
+    _generic: true,
+    subject: tri('RE: ' + (a.meta && a.meta.ref && a.meta.ref !== '—' ? a.meta.ref : 'your message')),
+    greet: { en: 'Dear Sir or Madam,', zh: '尊敬的客户，您好：', ja: 'ご担当者様' },
+    intro: {
+      en: 'Thank you for your message. We have reviewed your points and reply as follows.',
+      zh: '感谢您的来函。我们已确认各点，答复如下。',
+      ja: 'お世話になっております。ご連絡ありがとうございます。以下のとおり回答いたします。'
+    },
+    items: items,
+    closing: {
+      en: 'Please let us know if any point needs clarification.',
+      zh: '如有疑问，请随时告知。',
+      ja: 'ご不明な点がございましたらお知らせください。'
+    },
+    closingShort: { en: 'Please confirm and we will proceed.', zh: '确认后我方即着手处理。', ja: 'ご確認のほどお願いいたします。' },
+    sign: { en: '[Your name]\n[Company]', zh: '[负责人姓名]\n[公司名]', ja: '[担当者名]\n[会社名]' },
+    attach: { en: ['COA', 'TDS'], zh: ['COA', 'TDS'], ja: ['COA', 'TDS'] }
+  };
+}
+
+function normalizePlan(plan, a) {
+  if (!plan || !plan.items || !plan.items.length) return planFromActions(a);
+  var p = {
+    subject: tri(plan.subject),
+    greet: tri(plan.greet),
+    intro: tri(plan.intro),
+    introBy: null,
+    items: plan.items.map(function (it) {
+      return {
+        label: tri(it.label || it.title || ''),
+        clause: tri(it.clause || it.text || ''),
+        next: tri(it.next || ''),
+        stance: it.stance || { warm: 'accept', balance: 'condition', hold: 'hold' }
+      };
+    }),
+    closing: tri(plan.closing),
+    closingShort: tri(plan.closingShort || plan.closing),
+    closingBy: null,
+    sign: tri(plan.sign),
+    attach: triArr(plan.attach)
+  };
+  if (plan.introBy) {
+    p.introBy = {};
+    ['warm', 'balance', 'hold'].forEach(function (k) {
+      if (plan.introBy[k]) p.introBy[k] = tri(plan.introBy[k]);
+    });
+  }
+  if (plan.closingBy) {
+    p.closingBy = {};
+    ['warm', 'balance', 'hold'].forEach(function (k) {
+      if (plan.closingBy[k]) p.closingBy[k] = tri(plan.closingBy[k]);
+    });
+  }
+  return p;
+}
+
+function composeReply(a, lang, strategy, length) {
+  var plan = normalizePlan(a.replyPlan, a);
+  if (!plan.subject[lang]) lang = plan.subject.en ? 'en' : 'zh';
+  if (!STRATEGIES[strategy]) strategy = 'balance';
+  length = length === 'short' || length === 'long' ? length : 'normal';
+
+  var items = plan.items.slice();
+  if (length === 'short') items = items.slice(0, 3);
+
+  var lines = [];
+  lines.push(plan.greet[lang] || plan.greet.en);
+
+  var introSrc = plan.intro[lang] || plan.intro.en;
+  if (plan.introBy && plan.introBy[strategy]) introSrc = plan.introBy[strategy][lang] || plan.introBy[strategy].en || introSrc;
+  lines.push('');
+  lines.push(introSrc);
+  lines.push('');
+
+  var dueTxt = fmtDueLong(nextDueIso(a), lang);
+  if (!dueTxt) dueTxt = lang === 'en' ? 'the date we confirm' : (lang === 'zh' ? '确认后另行告知' : '改めてご連絡する日程');
+
+  items.forEach(function (it, i) {
+    var st = (it.stance && it.stance[strategy]) || 'condition';
+    var fn = STANCE_TEXT[lang][st] || STANCE_TEXT[lang].condition;
+    var clause = it.clause[lang] || it.clause.en || '';
+    if (!clause) return;
+    lines.push((i + 1) + '. ' + (it.label[lang] || it.label.en) + ' — ' + fn(clause, dueTxt));
+    if (length === 'long' && it.next && (it.next[lang] || it.next.en)) {
+      lines.push('   ' + NEXT_LABEL[lang] + (it.next[lang] || it.next.en));
+    }
+  });
+
+  var closingSrc = length === 'short' ? (plan.closingShort[lang] || plan.closing[lang]) : (plan.closing[lang] || plan.closing.en);
+  if (plan.closingBy && plan.closingBy[strategy]) closingSrc = plan.closingBy[strategy][lang] || plan.closingBy[strategy].en || closingSrc;
+
+  lines.push('');
+  lines.push(closingSrc);
+  lines.push('');
+  lines.push(plan.sign[lang] || plan.sign.en);
+
+  var attach = plan.attach[lang] || plan.attach.en || [];
+  return {
+    subject: plan.subject[lang] || plan.subject.en,
+    body: lines.join('\n'),
+    attach: attach.slice(),
+    generic: !!plan._generic
+  };
+}
+
+/* ---------------- 4. 사내 보고 3줄 · 캘린더(.ics) ---------------- */
+function report3(a) {
+  var meta = a.meta || {};
+  var party = meta.party || '거래처';
+  var ref = (meta.ref && meta.ref !== '—') ? ' · ' + meta.ref : '';
+  var core = stripTags(a.oneLine).replace(/\s+/g, ' ').trim();
+  if (core.length > 120) core = core.slice(0, 120) + '…';
+  var act = (a.actions || [])[0] || null;
+  var risk = null;
+  (a.risks || []).forEach(function (r) { if (!risk && r.level === '높음') risk = r; });
+  if (!risk) risk = (a.risks || [])[0] || null;
+  var due = act ? fmtDue(act.due) : '—';
+  var health = a.health || { score: 60 };
+  var urgent = String(meta.urgency || '').indexOf('높음') === 0;
+
+  var kakao = '[' + party + ']' + ref + (urgent ? ' 🚨' : '') + '\n' +
+    '• 핵심: ' + core + '\n' +
+    '• 다음: ' + (act ? act.task + ' (~' + due + ', ' + (act.owner || '미지정') + ')' : '확인 필요');
+
+  var slack = '*[' + party + ']*' + ref + ' · 딜 헬스 ' + health.score + '/100' + (urgent ? ' :rotating_light:' : '') + '\n' +
+    '• ' + core + '\n' +
+    '• *Next:* ' + (act ? act.task + ' — ' + (act.owner || '미지정') + ' (~' + due + ')' : '액션 없음') +
+    (risk ? ' / *Risk:* ' + risk.text : '');
+
+  var mail = '팀장님, ' + party + ref + ' 건 정리했습니다.' + '\n' +
+    '1) ' + core + '\n' +
+    '2) ' + (act ? '다음 액션은 ' + act.task + ' (' + (act.owner || '미지정') + ', ' + due + '까지)입니다.' : '현재 추출된 액션이 없습니다.') +
+    (risk ? ' 리스크는 ' + risk.text + '입니다.' : '');
+
+  return { kakao: kakao, slack: slack, mail: mail };
+}
+
+function pad2(n) { return ('0' + n).slice(-2); }
+function icsStamp() {
+  var d = new Date();
+  return d.getUTCFullYear() + pad2(d.getUTCMonth() + 1) + pad2(d.getUTCDate()) + 'T' + pad2(d.getUTCHours()) + pad2(d.getUTCMinutes()) + pad2(d.getUTCSeconds()) + 'Z';
+}
+function shiftDate(iso, days) {
+  var p = iso.split('-');
+  var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+}
+function icsEscape(s) {
+  return String(s == null ? '' : s)
+    .replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,')
+    .replace(/\r?\n/g, '\\n');
+}
+/* RFC 5545: 75옥텟 초과 줄은 CRLF + 공백으로 접는다(UTF-8 바이트 기준) */
+function foldLine(line) {
+  var bytes = 0, out = '', i, ch, code, size;
+  for (i = 0; i < line.length; i++) {
+    ch = line.charAt(i);
+    code = line.charCodeAt(i);
+    if (code >= 0xDC00 && code <= 0xDFFF) size = 0;
+    else if (code >= 0xD800 && code <= 0xDBFF) size = 4;
+    else if (code < 0x80) size = 1;
+    else if (code < 0x800) size = 2;
+    else size = 3;
+    if (bytes + size > 73) { out += '\r\n '; bytes = 1; }
+    out += ch;
+    bytes += size;
+  }
+  return out;
+}
+
+function actionEvents(a, onlyIdx) {
+  var label = (a.meta && a.meta.party) ? a.meta.party : 'BuyerBrief';
+  var out = [];
+  (a.actions || []).forEach(function (x, i) {
+    if (onlyIdx != null && i !== onlyIdx) return;
+    if (!isIsoDate(x.due)) return;
+    var d = x.due.replace(/-/g, '');
+    var dn = shiftDate(x.due, 1).replace(/-/g, '');
+    out.push([
+      'BEGIN:VEVENT',
+      'UID:bb-' + d + '-' + i + '@buyerbrief.local',
+      'DTSTAMP:' + icsStamp(),
+      'DTSTART;VALUE=DATE:' + d,
+      'DTEND;VALUE=DATE:' + dn,
+      'SUMMARY:' + icsEscape('[' + label + '] ' + x.task),
+      'DESCRIPTION:' + icsEscape((x.owner || '미지정') + (x.evidence ? ' · ' + x.evidence : '')),
+      'CATEGORIES:BuyerBrief',
+      'BEGIN:VALARM',
+      'TRIGGER;VALUE=DATE-TIME:' + d + 'T090000',
+      'ACTION:DISPLAY',
+      'DESCRIPTION:' + icsEscape(x.task),
+      'END:VALARM',
+      'END:VEVENT'
+    ].join('\r\n'));
+  });
+  if (!out.length) return '';
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//BuyerBrief//KO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH']
+    .concat(out).concat(['END:VCALENDAR']).join('\r\n').split('\r\n').map(foldLine).join('\r\n') + '\r\n';
+}
+
+/* ---------------- 5. UI ---------------- */
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var state = {
+    sampleId: null, text: '', analysis: null,
+    replyLang: 'en', strategy: 'balance', length: 'normal',
+    busy: false, apiKey: '', remember: false, mask: true, masked: 0
+  };
+
+  var LS = { key: 'bb.key', prov: 'bb.prov', model: 'bb.model', remember: 'bb.remember' };
+
+  function store(kind, k, v) {
+    try {
+      if (kind === 'local') { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); }
+      else { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); }
+    } catch (e) { /* 저장소 차단 환경 무시 */ }
+  }
+  function read(kind, k) {
+    try {
+      return kind === 'local' ? localStorage.getItem(k) : sessionStorage.getItem(k);
+    } catch (e) { return null; }
+  }
+
+  /* ---- 샘플 ---- */
+  var sampleWrap = $('sampleBtns');
+  SAMPLES.forEach(function (s) {
+    var b = document.createElement('button');
+    b.className = 'chip';
+    b.type = 'button';
+    b.textContent = s.label;
+    b.title = s.kind === 'mail' ? '영어 바이어 메일 샘플 (납기·샘플 승인)' : (s.id === 'meeting-zh' ? '중국어 회의 녹취 샘플' : '영어 회의 녹취 샘플');
+    b.setAttribute('data-id', s.id);
+    b.addEventListener('click', function () { loadSample(s, false); });
+    sampleWrap.appendChild(b);
+  });
+
+  function loadSample(s, autoRun) {
+    state.sampleId = s.id;
+    state.text = s.text;
+    state.replyLang = s.replyDefault || 'en';
+    $('srcText').value = s.text;
+    $('replyLang').value = state.replyLang;
+    $('tabMail').classList.toggle('on', s.kind === 'mail');
+    $('tabMeeting').classList.toggle('on', s.kind !== 'mail');
+    $('tabMail').setAttribute('aria-selected', s.kind === 'mail' ? 'true' : 'false');
+    $('tabMeeting').setAttribute('aria-selected', s.kind !== 'mail' ? 'true' : 'false');
+    Array.prototype.forEach.call(sampleWrap.children, function (c) {
+      c.classList.toggle('on', c.getAttribute('data-id') === s.id);
+    });
+    updateMeta();
+    $('srcText').scrollTop = 0;
+    if (autoRun) run();
+    else toast('샘플을 불러왔습니다. "1분 정리 실행"을 누르세요.');
+  }
+
+  function updateMeta() {
+    var t = $('srcText').value;
+    state.text = t;
+    $('charCount').textContent = t.length + '자 · ' + countWords(t) + '단어';
+    $('langGuess').textContent = t.trim() ? '감지 언어: ' + (LANG_LABEL[detectLang(t)] || '기타') : '언어 자동 감지';
+    updateMaskBadge();
+  }
+
+  function updateMaskBadge() {
+    var el = $('maskCount');
+    if (!el) return;
+    if (!state.mask) { el.style.display = 'none'; el.textContent = ''; return; }
+    var res = maskSensitive($('srcText').value);
+    state.masked = res.count;
+    if (res.count > 0) {
+      el.style.display = 'inline-flex';
+      el.textContent = res.count + '건 치환 예정';
+    } else {
+      el.style.display = 'none';
+      el.textContent = '';
+    }
+  }
+
+  $('srcText').addEventListener('input', function () {
+    state.sampleId = null;
+    Array.prototype.forEach.call(sampleWrap.children, function (c) { c.classList.remove('on'); });
+    updateMeta();
+  });
+  $('srcText').addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(); }
+  });
+
+  $('tabMail').addEventListener('click', function () { switchKind('mail'); });
+  $('tabMeeting').addEventListener('click', function () { switchKind('meeting'); });
+  function switchKind(kind) {
+    $('tabMail').classList.toggle('on', kind === 'mail');
+    $('tabMeeting').classList.toggle('on', kind !== 'mail');
+    $('tabMail').setAttribute('aria-selected', kind === 'mail' ? 'true' : 'false');
+    $('tabMeeting').setAttribute('aria-selected', kind !== 'mail' ? 'true' : 'false');
+    $('srcText').placeholder = kind === 'mail'
+      ? '예) Dear Mr. Kim, Thank you for the quotation. We can accept the price increase only if the delivery moves to Week 50...'
+      : '예) [00:02] Thomas: Let\'s close the sample topic today. No repacking — original 60 ml only...';
+  }
+
+  $('replyLang').addEventListener('change', function () {
+    state.replyLang = $('replyLang').value;
+    if (state.analysis && $('resultBox').style.display !== 'none') renderReply(state.analysis);
+  });
+  $('stratSel').addEventListener('change', function () {
+    state.strategy = $('stratSel').value;
+    if (state.analysis) { syncStrategyUI(); renderReply(state.analysis); }
+  });
+
+  /* ---- 음성 입력 (Web Speech API) ---- */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var recog = null, recording = false;
+  if (!SR) {
+    $('micBtn').disabled = true;
+    $('micBtn').title = '이 브라우저는 음성 인식을 지원하지 않습니다. Chrome·Edge·Safari 최신 버전에서 사용하세요.';
+    $('micNote').textContent = '이 브라우저는 음성 인식을 지원하지 않습니다. Chrome·Edge·Safari에서 사용할 수 있습니다.';
+  } else {
+    $('micBtn').addEventListener('click', function () {
+      if (recording) { stopRec(); return; }
+      startRec();
+    });
+  }
+  function startRec() {
+    try {
+      recog = new SR();
+      recog.lang = $('micLang').value;
+      recog.continuous = true;
+      recog.interimResults = true;
+      var base = $('srcText').value;
+      if (base && !/\n$/.test(base)) base += '\n';
+      var committed = base;
+
+      recog.onresult = function (e) {
+        var interim = '';
+        for (var i = e.resultIndex; i < e.results.length; i++) {
+          var r = e.results[i];
+          if (r.isFinal) committed += r[0].transcript;
+          else interim += r[0].transcript;
+        }
+        $('srcText').value = committed + interim;
+        updateMeta();
+      };
+      recog.onerror = function (e) {
+        var msg = e.error === 'not-allowed' ? '마이크 권한이 필요합니다. 브라우저 주소창의 권한을 허용해 주세요.'
+          : e.error === 'network' ? '음성 인식 서버에 연결할 수 없습니다(오프라인일 수 있음).'
+          : '음성 인식 오류: ' + e.error;
+        toast(msg);
+        stopRec();
+      };
+      recog.onend = function () {
+        if (recording) { recording = false; paintMic(); }
+      };
+      recog.start();
+      recording = true;
+      paintMic();
+      toast('음성 입력을 시작했습니다. 다시 누르면 중지합니다.');
+    } catch (e) {
+      toast('음성 입력을 시작할 수 없습니다.');
+    }
+  }
+  function stopRec() {
+    recording = false;
+    try { if (recog) recog.stop(); } catch (e) {}
+    paintMic();
+    toast('음성 입력을 중지했습니다.');
+  }
+  function paintMic() {
+    var b = $('micBtn');
+    b.classList.toggle('rec', recording);
+    b.textContent = recording ? '⏹ 녹음 중지' : '🎙 음성 입력';
+    $('srcText').classList.toggle('rec', recording);
+  }
+
+  /* ---- AI 설정 · 키 보관 ---- */
+  state.remember = read('local', LS.remember) === '1';
+  $('rememberKey').checked = state.remember;
+  ['prov', 'model'].forEach(function (k) {
+    var v = read('local', LS[k]);
+    if (v) { if (k === 'prov') { $('provSel').value = v; } else { $('modelInput').value = v; } }
+  });
+  var savedKey = state.remember ? read('local', LS.key) : read('session', LS.key);
+  if (savedKey) { state.apiKey = savedKey; $('keyInput').value = savedKey; }
+  syncModelPlaceholder();
+
+  function syncModelPlaceholder() {
+    if ($('provSel').value === 'anthropic') {
+      if ($('modelInput').value === 'gpt-4o-mini' || !$('modelInput').value) $('modelInput').value = 'claude-sonnet-4-5';
+    } else {
+      if ($('modelInput').value === 'claude-sonnet-4-5' || !$('modelInput').value) $('modelInput').value = 'gpt-4o-mini';
+    }
+  }
+  $('provSel').addEventListener('change', function () { syncModelPlaceholder(); persistPrefs(); });
+  $('modelInput').addEventListener('change', persistPrefs);
+  function persistPrefs() {
+    store('local', LS.prov, $('provSel').value);
+    store('local', LS.model, $('modelInput').value);
+  }
+
+  function persistKey() {
+    var key = $('keyInput').value.trim();
+    state.apiKey = key;
+    if (state.remember) {
+      store('local', LS.key, key || null);
+      store('session', LS.key, null);
+      store('local', LS.remember, '1');
+    } else {
+      store('session', LS.key, key || null);
+      store('local', LS.key, null);
+      store('local', LS.remember, null);
+    }
+    updateEngineBadge();
+  }
+
+  $('keyInput').addEventListener('input', function () {
+    state.apiKey = $('keyInput').value.trim();
+    if (state.remember) persistKey();
+    updateEngineBadge();
+  });
+  $('rememberKey').addEventListener('change', function () {
+    state.remember = $('rememberKey').checked;
+    persistKey();
+    toast(state.remember
+      ? '이 브라우저에 키를 저장합니다. 공용 PC에서는 해제하세요.'
+      : '키를 세션에만 보관합니다. 탭을 닫으면 사라집니다.');
+  });
+  $('maskToggle').addEventListener('change', function () {
+    state.mask = $('maskToggle').checked;
+    updateMaskBadge();
+    updateEngineBadge();
+    toast(state.mask ? 'AI 전송 시 민감정보를 마스킹합니다.' : '마스킹을 해제했습니다. 원문이 그대로 전송됩니다.');
+  });
+  $('maskToggle').checked = true;
+  state.mask = true;
+
+  $('saveKey').addEventListener('click', function () {
+    state.remember = $('rememberKey').checked;
+    persistKey();
+    persistPrefs();
+    toast(state.remember ? '키를 이 브라우저에 저장했습니다.' : '키를 세션에 보관했습니다(탭 종료 시 삭제).');
+  });
+  $('clearKey').addEventListener('click', function () {
+    $('keyInput').value = '';
+    state.apiKey = '';
+    store('local', LS.key, null);
+    store('session', LS.key, null);
+    updateEngineBadge();
+    toast('키를 삭제했습니다.');
+  });
+
+  function wipeAll() {
+    ['key', 'prov', 'model', 'remember'].forEach(function (k) {
+      store('local', LS[k], null);
+      store('session', LS[k], null);
+    });
+    $('keyInput').value = '';
+    $('modelInput').value = 'gpt-4o-mini';
+    $('provSel').value = 'openai';
+    $('rememberKey').checked = false;
+    state.remember = false;
+    state.apiKey = '';
+    $('srcText').value = '';
+    state.sampleId = null;
+    state.analysis = null;
+    Array.prototype.forEach.call(sampleWrap.children, function (c) { c.classList.remove('on'); });
+    $('resultBox').style.display = 'none';
+    $('resultBox').innerHTML = '';
+    $('emptyState').style.display = 'block';
+    updateMeta();
+    updateEngineBadge();
+    toast('이 브라우저에 저장된 키·설정·결과를 모두 삭제했습니다.');
+  }
+  $('wipeBtn').addEventListener('click', wipeAll);
+  $('wipeAll2').addEventListener('click', wipeAll);
+
+  function updateEngineBadge() {
+    var on = !!($('keyInput').value.trim());
+    if (on) {
+      $('engineBadge').textContent = '● AI 연결됨 (' + ($('provSel').value === 'openai' ? 'OpenAI' : 'Claude') + ')' + (state.mask ? ' · 마스킹 ON' : ' · 마스킹 OFF');
+      $('engineBadge').className = 'pill';
+    } else {
+      $('engineBadge').textContent = '● 로컬 모드 · 외부 전송 0건';
+      $('engineBadge').className = 'pill demo';
+    }
+  }
+  updateEngineBadge();
+
+  /* ---- 실행 ---- */
+  $('runBtn').addEventListener('click', run);
+  Array.prototype.forEach.call(document.querySelectorAll('[data-quick]'), function (b) {
+    b.addEventListener('click', function () {
+      var id = b.getAttribute('data-quick');
+      var s = null;
+      SAMPLES.forEach(function (x) { if (x.id === id) s = x; });
+      if (s) loadSample(s, true);
+    });
+  });
+
+  function run() {
+    if (state.busy) return;
+    var text = $('srcText').value.trim();
+    if (text.length < 20) { toast('분석할 원문을 먼저 입력하거나 샘플을 불러오세요.'); return; }
+    state.busy = true;
+    $('emptyState').style.display = 'none';
+    $('resultBox').style.display = 'none';
+    $('progressBox').style.display = 'block';
+    $('runBtn').disabled = true;
+
+    var key = $('keyInput').value.trim();
+    state.apiKey = key;
+    var useAI = !!key;
+    state.replyLang = $('replyLang').value;
+    state.strategy = $('stratSel').value;
+
+    var steps = ['언어 감지 · 문장 분절', '협상 시그널 · 딜 헬스 분석', '핵심 요약 · 결정사항 추출', '담당자별 액션아이템 정리', '다국어 회신 초안(전략 3종)', '사내 보고 3줄 · 일정 추출'];
+    renderProgress(steps, 0, useAI);
+    var idx = 0;
+    var timer = setInterval(function () {
+      idx++;
+      if (idx < steps.length) renderProgress(steps, idx, useAI);
+    }, useAI ? 900 : 230);
+
+    if (useAI) {
+      callAI(text, function (err, data) {
+        clearInterval(timer);
+        renderProgress(steps, steps.length, useAI);
+        setTimeout(function () {
+          $('progressBox').style.display = 'none';
+          $('runBtn').disabled = false;
+          state.busy = false;
+          if (err) {
+            toast('AI 호출 실패 — 로컬 분석으로 대체했습니다. (' + err.message + ')');
+            finish(analyzeLocal(text));
+          } else {
+            finish(data);
+          }
+        }, 300);
+      });
+    } else {
+      setTimeout(function () {
+        clearInterval(timer);
+        renderProgress(steps, steps.length, false);
+        setTimeout(function () {
+          $('progressBox').style.display = 'none';
+          $('runBtn').disabled = false;
+          state.busy = false;
+          finish(analyzeLocal(text));
+        }, 320);
+      }, 1500);
+    }
+  }
+
+  function analyzeLocal(text) {
+    var sample = null;
+    for (var i = 0; i < SAMPLES.length; i++) {
+      if (SAMPLES[i].id === state.sampleId) { sample = SAMPLES[i]; break; }
+    }
+    if (sample && text.indexOf(sample.text.slice(0, 40)) === 0) {
+      return clone(sample.analysis);
+    }
+    return heuristicAnalyze(text);
+  }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  function renderProgress(steps, at, ai) {
+    var pct = Math.round((at / steps.length) * 100);
+    $('progBar').style.width = pct + '%';
+    $('progTitle').textContent = ai ? 'AI가 문서를 분석하고 있습니다…' : '1분 정리 중…';
+    $('progSub').textContent = ai
+      ? (state.mask ? '민감정보를 마스킹해 선택한 제공자에게 전송합니다.' : '원문을 그대로 선택한 제공자에게 전송합니다.')
+      : '샘플 프리셋 · 규칙 기반으로 즉시 분석합니다. (외부 전송 없음)';
+    var html = '';
+    steps.forEach(function (s, i) {
+      var cls = i < at ? 'ok' : (i === at ? 'on' : '');
+      var mark = i < at ? '✓' : (i === at ? '•' : '');
+      html += '<li class="' + cls + '"><span class="dot">' + mark + '</span>' + escapeHtml(s) + '</li>';
+    });
+    $('progList').innerHTML = html;
+  }
+
+  /* ---- AI 호출 ---- */
+  var SYS_PROMPT = [
+    'You are a B2B trade communication analyst for Korean exporters.',
+    'Analyze the buyer email or meeting transcript and return ONLY valid JSON (no markdown, no code fences) with this shape:',
+    '{"meta":{"docType":"","language":"","party":"","ref":"","urgency":"","words":0},',
+    '"oneLine":"","summary":[""],"signals":[{"kind":"가격|납기|수량|결제|품질|관계","dir":"압박|기회|리스크","level":"높음|중간|낮음","title":"","detail":"","quote":""}],',
+    '"health":{"kind":"deal|process","score":0,"sentiment":"긍정|중립|부정","momentum":"진행|정체|이탈 위험","factors":[{"label":"","delta":0}],"note":""},',
+    '"decisions":[{"text":"","evidence":""}],"risks":[{"level":"높음|중간|낮음","text":""}],',
+    '"actions":[{"owner":"","task":"","due":"YYYY-MM-DD or 미정","priority":"높음|보통|낮음","evidence":""}],',
+    '"replyPlan":{"subject":{"en":"","zh":"","ja":""},"greet":{"en":"","zh":"","ja":""},"intro":{"en":"","zh":"","ja":""},',
+    '"introBy":{"warm":{"en":"","zh":"","ja":""},"hold":{"en":"","zh":"","ja":""}},',
+    '"items":[{"label":{"en":"","zh":"","ja":""},"clause":{"en":"","zh":"","ja":""},"next":{"en":"","zh":"","ja":""},"stance":{"warm":"accept|condition|hold|decline","balance":"...","hold":"..."}}],',
+    '"closing":{"en":"","zh":"","ja":""},"closingShort":{"en":"","zh":"","ja":""},"sign":{"en":"","zh":"","ja":""},"attach":{"en":[""],"zh":[""],"ja":[""]}},',
+    '"translation":[{"speaker":"","orig":"","ko":""}]}',
+    'Write summary/decisions/risks/actions/signals/health in Korean. Keep quotes and evidence in the original language.',
+    'For replyPlan: each item clause must be a noun phrase that grammatically follows "We can agree to ..." in English.',
+    'Write the three reply languages (en/zh/ja) properly, in the buyer\'s register.',
+    'Stance guidance: warm = accept, balance = condition or hold, hold = hold or decline, per item.',
+    'Never invent prices, quantities or dates that are not in the source; use "[확인 필요]" instead.'
+  ].join('\n');
+
+  function callAI(text, cb) {
+    var prov = $('provSel').value;
+    var key = $('keyInput').value.trim();
+    var model = $('modelInput').value.trim();
+    var payloadText = text;
+    if (state.mask) payloadText = maskSensitive(text).text;
+    var userPrompt = 'Buyer language hint: ' + detectLang(text) +
+      '\nPreferred reply language: ' + state.replyLang +
+      '\nStrategy: ' + state.strategy + ' (warm=accept, balance=conditional, hold=hold/decline)' +
+      '\n\n--- SOURCE ---\n' + payloadText;
+    var controller = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (controller) controller.abort(); }, 45000);
+
+    function done(err, data) { clearTimeout(timer); cb(err, data); }
+
+    try {
+      if (prov === 'openai') {
+        fetch('https://api.openai.com/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+          body: JSON.stringify({
+            model: model || 'gpt-4o-mini',
+            temperature: 0.2,
+            response_format: { type: 'json_object' },
+            messages: [{ role: 'system', content: SYS_PROMPT }, { role: 'user', content: userPrompt }]
+          }),
+          signal: controller ? controller.signal : undefined,
+          credentials: 'omit',
+          referrerPolicy: 'no-referrer'
+        }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+          .then(function (res) {
+            if (!res.ok) return done(new Error((res.j.error && res.j.error.message) || 'HTTP 오류'));
+            var content = res.j.choices && res.j.choices[0] && res.j.choices[0].message && res.j.choices[0].message.content;
+            done(null, normalize(parseJSON(content)));
+          }).catch(function (e) { done(e); });
+      } else {
+        fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-api-key': key,
+            'anthropic-version': '2023-06-01',
+            'anthropic-dangerous-direct-browser-access': 'true'
+          },
+          body: JSON.stringify({
+            model: model || 'claude-sonnet-4-5',
+            max_tokens: 4000,
+            system: SYS_PROMPT,
+            messages: [{ role: 'user', content: userPrompt }]
+          }),
+          signal: controller ? controller.signal : undefined,
+          credentials: 'omit',
+          referrerPolicy: 'no-referrer'
+        }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+          .then(function (res) {
+            if (!res.ok) return done(new Error((res.j.error && res.j.error.message) || 'HTTP 오류'));
+            var content = res.j.content && res.j.content[0] && res.j.content[0].text;
+            done(null, normalize(parseJSON(content)));
+          }).catch(function (e) { done(e); });
+      }
+    } catch (e) { done(e); }
+  }
+
+  function parseJSON(s) {
+    if (!s) throw new Error('빈 응답');
+    var t = String(s).trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
+    var a = t.indexOf('{'), b = t.lastIndexOf('}');
+    if (a >= 0 && b > a) t = t.slice(a, b + 1);
+    return JSON.parse(t);
+  }
+
+  function normalize(d) {
+    var a = d || {};
+    a.source = 'AI 분석';
+    a.meta = a.meta || {};
+    a.meta.words = a.meta.words || countWords(state.text);
+    a.meta.processTime = a.meta.processTime || '38초';
+    a.oneLine = a.oneLine || '';
+    a.summary = Array.isArray(a.summary) ? a.summary : [];
+    a.signals = Array.isArray(a.signals) ? a.signals : detectSignals(state.text);
+    a.health = a.health && typeof a.health === 'object' ? a.health : healthFromSignals(a.signals, 'deal');
+    if (typeof a.health.score !== 'number') a.health.score = 60;
+    a.health.factors = Array.isArray(a.health.factors) ? a.health.factors : [];
+    a.decisions = Array.isArray(a.decisions) ? a.decisions : [];
+    a.risks = Array.isArray(a.risks) ? a.risks : [];
+    a.actions = Array.isArray(a.actions) ? a.actions : [];
+    a.translation = Array.isArray(a.translation) ? a.translation : [];
+    return a;
+  }
+
+  /* ---- 렌더 ---- */
+  function finish(a) {
+    state.analysis = a;
+    state.replyLang = $('replyLang').value;
+    renderStats(a);
+    renderCards(a);
+    $('resultBox').style.display = 'block';
+    $('resultBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    toast(a.source === 'AI 분석' ? 'AI 분석 완료 — 발송 전 사람이 확인하세요.' : '정리 완료 — 시그널 · 초안 · 보고 3줄까지 생성했습니다.');
+  }
+
+  function prioClass(p) {
+    if (p === '높음' || p === 'high') return 'high';
+    if (p === '보통' || p === 'medium') return 'mid';
+    return 'low';
+  }
+  function dirClass(d) {
+    if (d === '기회') return 'good';
+    if (d === '리스크') return 'risk';
+    if (d === '압박') return 'press';
+    return 'bet';
+  }
+  function healthColor(score) {
+    if (score >= 75) return '#0f9d58';
+    if (score >= 55) return '#d98b0b';
+    return '#d92d20';
+  }
+
+  function renderStats(a) {
+    var words = a.meta.words || countWords(state.text);
+    var box = document.getElementById('statsBox');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'statsBox'; box.className = 'stats';
+      $('resultBox').appendChild(box);
+    }
+    var hs = (a.health && a.health.score) || 0;
+    box.innerHTML =
+      '<div class="stat"><div class="k">처리 시간</div><div class="v">' + escapeHtml(a.meta.processTime || '47초') + '</div><div class="s">' + escapeHtml(a.source) + '</div></div>' +
+      '<div class="stat"><div class="k">원문 분량</div><div class="v">' + escapeHtml(words) + '<em>단어</em></div><div class="s">' + escapeHtml(a.meta.language || '자동 감지') + '</div></div>' +
+      '<div class="stat"><div class="k">추출 액션</div><div class="v">' + escapeHtml(a.actions.length) + '<em>건</em></div><div class="s">담당·기한 포함</div></div>' +
+      '<div class="stat"><div class="k">딜 헬스</div><div class="v" style="color:' + healthColor(hs) + '">' + escapeHtml(hs) + '<em>/100</em></div><div class="s">' + escapeHtml((a.health && a.health.momentum) || '') + '</div></div>';
+  }
+
+  function renderCards(a) {
+    var cards = document.getElementById('cardsBox');
+    if (!cards) {
+      cards = document.createElement('div');
+      cards.id = 'cardsBox';
+      $('resultBox').appendChild(cards);
+    }
+    cards.innerHTML = overviewHTML(a) + signalsHTML(a) + summaryHTML(a) + twoColHTML(a) + actionsHTML(a) +
+      replyHTML(a) + reportHTML(a) + translationHTML(a) + archiveHTML(a) + securityHTML(a);
+    bindCards(a);
+    renderReply(a);
+  }
+
+  function overviewHTML(a) {
+    var m = a.meta;
+    var urgent = String(m.urgency || '').indexOf('높음') === 0;
+    return '' +
+      '<div class="card">' +
+        '<div class="card-head"><h3>🗂 문서 개요</h3><span class="tag">' + escapeHtml(a.source) + '</span>' +
+          '<div class="right"><span class="badge ' + (urgent ? 'high' : 'mid') + '">긴급도 ' + escapeHtml(m.urgency || '보통') + '</span></div>' +
+        '</div>' +
+        '<div class="overview">' +
+          '<div class="ov"><div class="k">유형</div><div class="v">' + escapeHtml(m.docType || '—') + '</div></div>' +
+          '<div class="ov"><div class="k">거래처 / 바이어</div><div class="v">' + escapeHtml(m.party || '—') + '</div></div>' +
+          '<div class="ov"><div class="k">참조 (PO/건)</div><div class="v">' + escapeHtml(m.ref || '—') + '</div></div>' +
+          '<div class="ov"><div class="k">원문 언어</div><div class="v">' + escapeHtml(m.language || '—') + '</div></div>' +
+        '</div>' +
+        '<div class="oneline">' + safeRich(a.oneLine || '') + '</div>' +
+      '</div>';
+  }
+
+  function signalsHTML(a) {
+    var h = a.health || { score: 60, sentiment: '중립', momentum: '진행', factors: [], note: '' };
+    var sigs = a.signals || [];
+    var isProcess = h.kind === 'process';
+    var counts = { 기회: 0, 압박: 0, 리스크: 0 };
+    sigs.forEach(function (s) { counts[s.dir] = (counts[s.dir] || 0) + 1; });
+
+    var factors = (h.factors || []).map(function (f) {
+      var d = Number(f.delta) || 0;
+      var cls = d > 0 ? 'up' : (d < 0 ? 'down' : '');
+      return '<span class="factor ' + cls + '">' + escapeHtml((f.label || '')) + ' ' + (d > 0 ? '+' : '') + d + '</span>';
+    }).join('');
+
+    var list = sigs.map(function (s) {
+      return '<div class="sig ' + dirClass(s.dir) + '">' +
+        '<div class="t"><span class="kind">' + escapeHtml(s.kind || '') + '</span>' + escapeHtml(s.title || '') + '</div>' +
+        '<span class="badge ' + (s.level === '높음' ? 'high' : (s.level === '중간' ? 'mid' : 'low')) + '">' + escapeHtml(s.dir || '') + ' · ' + escapeHtml(s.level || '') + '</span>' +
+        '<div class="d">' + escapeHtml(s.detail || '') + '</div>' +
+        (s.quote ? '<div class="q">' + escapeHtml(s.quote) + '</div>' : '') +
+      '</div>';
+    }).join('') || '<div class="empty-line">시그널이 없습니다.</div>';
+
+    return '<div class="card">' +
+      '<div class="card-head"><h3>🎯 ' + (isProcess ? '이슈 시그널 · 실행 리스크' : '협상 시그널 · 딜 헬스') + '</h3><span class="tag v">Gong 스타일</span>' +
+        '<div class="right"><button class="mini" data-copy="signals">시그널 복사</button></div></div>' +
+      '<div class="health">' +
+        '<div class="gauge" style="--p:' + Math.max(0, Math.min(100, h.score)) + '; --c:' + healthColor(h.score) + '">' +
+          '<div class="val"><b>' + escapeHtml(h.score) + '</b><span>' + (isProcess ? '실행 건강도' : '딜 헬스') + '</span></div>' +
+        '</div>' +
+        '<div class="hfacts">' +
+          '<div class="hrow"><span class="lb">평가</span>' +
+            '<span class="badge ' + (h.sentiment === '긍정' ? 'ok' : (h.sentiment === '부정' ? 'high' : 'mid')) + '">감정 ' + escapeHtml(h.sentiment || '중립') + '</span>' +
+            '<span class="badge low">모멘텀 ' + escapeHtml(h.momentum || '—') + '</span>' +
+            '<span style="font-size:11px;color:var(--muted)">시그널 ' + sigs.length + '건 · 기회 ' + (counts['기회'] || 0) + ' · 압박 ' + (counts['압박'] || 0) + ' · 리스크 ' + (counts['리스크'] || 0) + '</span>' +
+          '</div>' +
+          (factors ? '<div class="hrow"><span class="lb">요인</span><div class="factors">' + factors + '</div></div>' : '') +
+          (h.note ? '<div class="hrow" style="align-items:flex-start"><span class="lb">한 줄</span><span style="font-size:12px;color:var(--ink-2);line-height:1.6">' + escapeHtml(h.note) + '</span></div>' : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="sig-grid" style="margin-top:15px">' + list + '</div>' +
+      '<div class="attach"><span>배지 색: 주황=압박 · 빨강=리스크 · 초록=기회</span><span>인용은 원문 그대로</span></div>' +
+    '</div>';
+  }
+
+  function summaryHTML(a) {
+    var lis = a.summary.map(function (s, i) {
+      return '<li><span class="n">' + (i + 1) + '</span><span>' + escapeHtml(s) + '</span></li>';
+    }).join('');
+    return '<div class="card"><div class="card-head"><h3>🧾 핵심 요약</h3><span class="tag">한국어</span>' +
+      '<div class="right"><button class="mini" data-copy="summary">복사</button></div></div>' +
+      '<ul class="sum">' + lis + '</ul></div>';
+  }
+
+  function twoColHTML(a) {
+    var dec = a.decisions.map(function (d) {
+      return '<div class="item dec"><span class="ico">✓</span><span>' + escapeHtml(d.text) +
+        (d.evidence ? '<span class="ev">근거 “' + escapeHtml(d.evidence) + '”</span>' : '') + '</span></div>';
+    }).join('') || '<div class="empty-line">확정된 사항이 없습니다.</div>';
+    var rk = a.risks.map(function (r) {
+      var cls = r.level === '높음' ? ' high' : '';
+      return '<div class="item rk' + cls + '"><span class="ico">' + (r.level === '높음' ? '⚠' : '!') + '</span><span>' +
+        '<b>' + escapeHtml(r.level || '중간') + '</b> · ' + escapeHtml(r.text) + '</span></div>';
+    }).join('') || '<div class="empty-line">감지된 리스크가 없습니다.</div>';
+    return '<div class="two">' +
+      '<div class="card"><div class="card-head"><h3>✅ 결정사항</h3><span class="tag">합의·확정</span></div><div class="list">' + dec + '</div></div>' +
+      '<div class="card"><div class="card-head"><h3>⚠️ 리스크 · 미결 쟁점</h3><span class="tag">확인 필요</span></div><div class="list">' + rk + '</div></div>' +
+    '</div>';
+  }
+
+  function actionsHTML(a) {
+    var rows = a.actions.map(function (x, i) {
+      return '<tr data-idx="' + i + '">' +
+        '<td><input class="cb" type="checkbox" aria-label="완료"></td>' +
+        '<td class="who">' + escapeHtml(x.owner || '미지정') + '</td>' +
+        '<td class="task">' + escapeHtml(x.task) + (x.evidence ? '<span class="ev">“' + escapeHtml(x.evidence) + '”</span>' : '') + '</td>' +
+        '<td class="due">' + escapeHtml(fmtDue(x.due)) +
+          (isIsoDate(x.due) ? ' <button class="mini tiny" type="button" data-ics="' + i + '" title="이 일정을 캘린더(.ics)로 저장" aria-label="캘린더로 저장">📅</button>' : '') +
+        '</td>' +
+        '<td><span class="badge ' + prioClass(x.priority) + '">' + escapeHtml(x.priority || '보통') + '</span></td>' +
+      '</tr>';
+    }).join('');
+    var withDate = a.actions.filter(function (x) { return isIsoDate(x.due); }).length;
+    return '<div class="card"><div class="card-head"><h3>📌 액션아이템 <span style="color:var(--muted);font-weight:600;font-size:12px">담당 · 기한</span></h3><span class="tag">' + a.actions.length + '건</span>' +
+      '<div class="right">' +
+        '<button class="mini primary" data-ics-all="1">📅 전체 캘린더 저장' + (withDate ? ' (' + withDate + ')' : '') + '</button>' +
+        '<button class="mini" data-copy="actions">표 복사</button><button class="mini" data-copy="actions-tsv">TSV 복사</button></div></div>' +
+      '<div class="tablewrap"><table class="actions"><thead><tr><th>완료</th><th>담당</th><th>할 일</th><th>기한</th><th>우선순위</th></tr></thead><tbody>' + (rows || '<tr><td colspan="5" class="empty-line">추출된 액션이 없습니다.</td></tr>') + '</tbody></table></div>' +
+      '<div class="attach"><span>☑ 체크하면 완료 처리</span><span>📅 = .ics 파일(구글·애플 캘린더에서 열기)</span><span>담당·기한은 실행 전 수정하세요</span></div></div>';
+  }
+
+  function replyHTML(a) {
+    var key = 'reply_' + (a.meta.ref || '') + '_' + (a.meta.party || '');
+    var strats = ['warm', 'balance', 'hold'].map(function (k) {
+      return '<button type="button" class="strat ' + (state.strategy === k ? 'on' : '') + '" data-strat="' + k + '">' +
+        '<b>' + escapeHtml(STRATEGIES[k].label) + '</b><span>' + escapeHtml(STRATEGIES[k].hint) + '</span></button>';
+    }).join('');
+    var lens = ['short', 'normal', 'long'].map(function (k) {
+      return '<button type="button" data-len="' + k + '" class="' + (state.length === k ? 'on' : '') + '">' + escapeHtml(LENGTHS[k]) + '</button>';
+    }).join('');
+    var langKeys = ['en', 'zh', 'ja'];
+    var tabs = langKeys.map(function (k) {
+      return '<button type="button" data-lang="' + k + '" class="' + (k === state.replyLang ? 'on' : '') + '">' + escapeHtml(LANG_LABEL[k]) + '</button>';
+    }).join('');
+
+    return '<div class="card" id="replyCard" data-key="' + escapeHtml(key) + '">' +
+      '<div class="card-head"><h3>✉️ 바이어 회신 초안</h3><span class="tag">전략 3종 · 길이 3단</span>' +
+        '<div class="right"><button class="mini primary" data-copy="reply">본문 복사</button><button class="mini" data-mail="reply">메일 열기</button></div></div>' +
+      '<div class="stratbar" id="stratBar">' + strats + '</div>' +
+      '<div class="lenbar"><span class="lb">길이</span><div class="len" id="lenBar">' + lens + '</div><span class="hint">전략·길이를 바꾸면 초안이 즉시 다시 씁니다.</span></div>' +
+      '<div class="tabs" id="replyTabs" style="margin-bottom:10px">' + tabs + '</div>' +
+      '<div id="replyBody"></div>' +
+      '<div class="attach"><span>DeepL Write: 톤·길이 전환</span><span>Superhuman: 3개 초안 중 선택</span><span>발송 전 사람이 확인</span></div>' +
+    '</div>';
+  }
+
+  function renderReply(a) {
+    var box = $('replyBody');
+    if (!box) return;
+    var lang = state.replyLang;
+    var r = composeReply(a, lang, state.strategy, state.length);
+    box.innerHTML =
+      '<div class="mail">' +
+        '<div class="head">Subject: <b>' + escapeHtml(r.subject || '') + '</b> · 언어 <b>' + escapeHtml(LANG_LABEL[lang] || lang) + '</b> · 전략 <b>' + escapeHtml(STRATEGIES[state.strategy].label) + '</b> · ' + escapeHtml(LENGTHS[state.length]) + '</div>' +
+        '<pre>' + escapeHtml(r.body || '') + '</pre>' +
+      '</div>' +
+      (r.attach && r.attach.length ? '<div class="attach"><span>첨부 체크:</span>' + r.attach.map(function (x) { return '<span>' + escapeHtml(x) + '</span>'; }).join('') + '</div>' : '') +
+      (r.generic ? '<p class="plannote">원문에서 액션만으로 초안을 구성했습니다. AI 키를 연결하면 3개 언어로 정밀 작성됩니다.</p>' : '');
+    state.lastReply = r;
+    syncStrategyUI();
+  }
+
+  function syncStrategyUI() {
+    Array.prototype.forEach.call(document.querySelectorAll('#stratBar [data-strat]'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-strat') === state.strategy);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#lenBar [data-len]'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-len') === state.length);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#replyTabs [data-lang]'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-lang') === state.replyLang);
+    });
+    $('stratSel').value = state.strategy;
+    $('replyLang').value = state.replyLang;
+  }
+
+  function reportHTML(a) {
+    var rep = report3(a);
+    function block(ch, key, text) {
+      return '<div class="rep"><div><div class="ch">' + escapeHtml(ch) + '</div><pre>' + escapeHtml(text) + '</pre></div>' +
+        '<div class="copy-col"><button class="mini" data-copy="' + key + '">복사</button></div></div>';
+    }
+    return '<div class="card"><div class="card-head"><h3>📣 사내 보고 3줄</h3><span class="tag">팀장·본사 보고용</span>' +
+      '<div class="right"><button class="mini" data-copy="report-all">셋 다 복사</button></div></div>' +
+      '<div class="report">' +
+        block('카카오톡 · 문자', 'report-kakao', rep.kakao) +
+        block('Slack', 'report-slack', rep.slack) +
+        block('메일 (사내 보고)', 'report-mail', rep.mail) +
+      '</div>' +
+      '<div class="attach"><span>Fireflies·Otter: 회의 후 요약 공유</span><span>3줄 고정 · 복사 전용</span></div></div>';
+  }
+
+  function translationHTML(a) {
+    var rows = (a.translation || []).map(function (t) {
+      var gloss = t.ko ? '' : '<div class="gloss">' + glossTerms(t.orig).map(function (g) { return '<span>' + escapeHtml(g) + '</span>'; }).join('') + '</div>';
+      return '<div class="tr-row">' +
+        '<div class="tr-c orig">' + (t.speaker ? '<span class="tr-sp">' + escapeHtml(t.speaker) + '</span>' : '') + escapeHtml(t.orig) + '</div>' +
+        '<div class="tr-c ko">' + (t.ko ? escapeHtml(t.ko) : '<span style="color:var(--muted)">AI 연결 시 정밀 번역이 표시됩니다.' + gloss + '</span>') + '</div>' +
+      '</div>';
+    }).join('') || '<div class="empty-line">대조할 문장이 없습니다.</div>';
+    return '<div class="card"><div class="card-head"><h3>🔁 원문 · 번역 대조</h3><span class="tag">' + (a.translation || []).length + '문장</span>' +
+      '<div class="right"><button class="mini" id="toggleKo">번역 숨기기</button></div></div>' +
+      '<div class="tablewrap" id="trWrap"><div class="tr-row" style="background:#f8fafc"><div class="tr-c orig" style="font-size:10.5px;font-weight:800;color:var(--muted)">원문</div><div class="tr-c ko" style="font-size:10.5px;font-weight:800;color:var(--muted)">한국어</div></div>' + rows + '</div></div>';
+  }
+
+  function archiveHTML(a) {
+    return '<div class="card" style="padding:0"><div class="archive">' +
+      '<div class="t">📚 <b>' + escapeHtml(a.meta.party || '거래처') + '</b> · ' + escapeHtml(a.meta.docType || '문서') + ' — ' + new Date().toISOString().slice(0, 10) + '</div>' +
+      '<button class="mini" data-archive="drive">Google Drive에 저장</button>' +
+      '<button class="mini" data-archive="notion">Notion에 저장</button>' +
+      '<button class="mini" data-download="1">Markdown 다운로드</button>' +
+      '</div></div>';
+  }
+
+  function securityHTML(a) {
+    var aiOn = !!$('keyInput').value.trim();
+    return '<div class="card" id="secCard">' +
+      '<div class="card-head"><h3>🛡 보안 점검 결과</h3><span class="tag v">이 화면에 적용됨</span>' +
+        '<div class="right"><button class="mini" id="secWipe">저장 데이터 삭제</button></div></div>' +
+      '<ul class="sec-list">' +
+        '<li><span class="ok">✓</span><span><b>XSS 차단</b> — 원문·AI 응답·파일명까지 모든 동적 값은 <code>escapeHtml()</code>/<code>textContent</code>로만 출력. 굵게 표시만 허용 태그(b·em·br)로 되살립니다.</span></li>' +
+        '<li><span class="ok">✓</span><span><b>CSP 적용</b> — <code>default-src \'self\' \'unsafe-inline\' data: blob:</code>, <code>connect-src</code>는 OpenAI·Anthropic 2곳만, <code>object-src \'none\'</code>·<code>form-action \'none\'</code>.</span></li>' +
+        '<li><span class="ok">✓</span><span><b>키 보관</b> — 기본은 세션 메모리(탭 종료 시 소멸). 체크박스로 직접 선택한 경우에만 localStorage.</span></li>' +
+        '<li><span class="ok">✓</span><span><b>민감정보 마스킹</b> — ON이면 이메일·전화·금액·단가를 치환한 뒤 전송 (' + (state.mask ? '현재 ON · ' + state.masked + '건' : '현재 OFF') + ').</span></li>' +
+        '<li><span class="ok">✓</span><span><b>외부 전송</b> — ' + (aiOn ? 'AI 연결됨: 실행 시 1회만 전송' : '로컬 모드 · 외부 전송 0건') + '. 이미지·폰트·CDN 등 외부 리소스 로드 없음.</span></li>' +
+        '<li><span class="ok">✓</span><span><b>일괄 삭제</b> — 상단 🗑 또는 아래 버튼으로 키·설정·결과를 즉시 제거.</span></li>' +
+      '</ul>' +
+      '<div class="sec-meta">' +
+        '<span class="good">CSP 헤더 적용</span><span class="good">외부 스크립트 0개</span><span class="good">외부 폰트 0개</span>' +
+        '<span>' + (aiOn ? 'AI 전송 1회/실행' : '네트워크 요청 0회') + '</span>' +
+        '<span>키 저장 위치: ' + (state.remember ? 'localStorage(사용자 선택)' : '세션(탭 종료 시 삭제)') + '</span>' +
+      '</div>' +
+      '<p class="ai-note" style="margin-top:10px">한계: 이 파일은 브라우저에서 직접 여는 단일 HTML입니다. 열람 권한이 있는 사람은 화면을 볼 수 있으므로, 공용 PC에서는 사용 후 <b>저장 데이터 삭제</b>를 눌러 주세요. AI 모드에서 마스킹을 켜도 문맥상 특정될 수 있는 정보(로트번호 등)는 남을 수 있습니다.</p>' +
+    '</div>';
+  }
+
+  /* ---- 카드 바인딩 ---- */
+  function bindCards(a) {
+    Array.prototype.forEach.call(document.querySelectorAll('#stratBar [data-strat]'), function (b) {
+      b.addEventListener('click', function () {
+        state.strategy = b.getAttribute('data-strat');
+        renderReply(a);
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#lenBar [data-len]'), function (b) {
+      b.addEventListener('click', function () {
+        state.length = b.getAttribute('data-len');
+        renderReply(a);
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#replyTabs [data-lang]'), function (b) {
+      b.addEventListener('click', function () {
+        state.replyLang = b.getAttribute('data-lang');
+        $('replyLang').value = state.replyLang;
+        renderReply(a);
+      });
+    });
+    var cbs = document.querySelectorAll('table.actions .cb');
+    Array.prototype.forEach.call(cbs, function (cb) {
+      cb.addEventListener('change', function () {
+        var tr = cb.closest('tr');
+        if (tr) tr.classList.toggle('done', cb.checked);
+        toast(cb.checked ? '완료로 표시했습니다. (데모)' : '완료 표시를 해제했습니다.');
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-copy]'), function (b) {
+      b.addEventListener('click', function () { copyWhat(b.getAttribute('data-copy'), a); });
+    });
+    var mailBtn = document.querySelector('[data-mail="reply"]');
+    if (mailBtn) mailBtn.addEventListener('click', function () {
+      var r = state.lastReply || composeReply(a, state.replyLang, state.strategy, state.length);
+      var url = 'mailto:?subject=' + encodeURIComponent(r.subject || '') + '&body=' + encodeURIComponent(r.body || '');
+      window.location.href = url;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ics]'), function (b) {
+      b.addEventListener('click', function () { exportICS(a, Number(b.getAttribute('data-ics'))); });
+    });
+    var icsAll = document.querySelector('[data-ics-all]');
+    if (icsAll) icsAll.addEventListener('click', function () { exportICS(a, null); });
+    var toggle = $('toggleKo');
+    if (toggle) toggle.addEventListener('click', function () {
+      var wrap = $('trWrap');
+      var rows = wrap.querySelectorAll('.tr-row');
+      var hide = toggle.textContent.indexOf('숨기기') >= 0;
+      Array.prototype.forEach.call(rows, function (r) { r.classList.toggle('hide-ko', hide); });
+      toggle.textContent = hide ? '번역 보기' : '번역 숨기기';
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-archive]'), function (b) {
+      b.addEventListener('click', function () {
+        var where = b.getAttribute('data-archive') === 'drive' ? 'Google Drive' : 'Notion';
+        toast('데모: ' + where + '의 "' + (a.meta.party || '거래처') + '" 폴더에 저장했습니다. (실제 저장은 연동 후)');
+      });
+    });
+    var dl = document.querySelector('[data-download]');
+    if (dl) dl.addEventListener('click', function () { downloadMarkdown(a); });
+    var sw = $('secWipe');
+    if (sw) sw.addEventListener('click', wipeAll);
+  }
+
+  /* ---- 복사 ---- */
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast('복사했습니다.'); }, function () { fallbackCopy(text); });
+    } else { fallbackCopy(text); }
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('복사했습니다.'); } catch (e) { toast('복사에 실패했습니다.'); }
+    document.body.removeChild(ta);
+  }
+
+  function copyWhat(kind, a) {
+    var text = '';
+    if (kind === 'summary') {
+      text = a.summary.map(function (s, i) { return (i + 1) + '. ' + s; }).join('\n');
+    } else if (kind === 'actions') {
+      text = a.actions.map(function (x) { return '□ ' + x.task + ' (' + (x.owner || '') + ', ' + fmtDue(x.due) + ')'; }).join('\n');
+    } else if (kind === 'actions-tsv') {
+      text = '담당\t할 일\t기한\t우선순위\n' + a.actions.map(function (x) {
+        return [x.owner, x.task, x.due, x.priority].join('\t');
+      }).join('\n');
+    } else if (kind === 'reply') {
+      var r = state.lastReply || composeReply(a, state.replyLang, state.strategy, state.length);
+      text = 'Subject: ' + r.subject + '\n\n' + r.body;
+    } else if (kind === 'signals') {
+      text = (a.signals || []).map(function (s) {
+        return '[' + s.dir + '·' + s.level + '] ' + s.title + ' — ' + s.detail + (s.quote ? '\n   "' + s.quote + '"' : '');
+      }).join('\n');
+    } else if (kind === 'report-kakao' || kind === 'report-slack' || kind === 'report-mail') {
+      var rep = report3(a);
+      text = kind === 'report-kakao' ? rep.kakao : (kind === 'report-slack' ? rep.slack : rep.mail);
+    } else if (kind === 'report-all') {
+      var rp = report3(a);
+      text = '[카카오톡]\n' + rp.kakao + '\n\n[Slack]\n' + rp.slack + '\n\n[메일]\n' + rp.mail;
+    }
+    copyText(text);
+  }
+
+  function downloadBlob(content, filename, mime) {
+    var blob = new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+  }
+
+  function exportICS(a, idx) {
+    var ics = actionEvents(a, idx);
+    if (!ics) { toast('기한(날짜)이 있는 액션이 없어 캘린더로 내보낼 수 없습니다.'); return; }
+    var name = 'buyerbrief_' + new Date().toISOString().slice(0, 10) + (idx == null ? '_all' : '_' + (idx + 1)) + '.ics';
+    downloadBlob(ics, name, 'text/calendar;charset=utf-8');
+    toast(idx == null ? '캘린더 파일(.ics)로 저장했습니다. 구글·애플 캘린더에서 열어 일정으로 추가하세요.' : '이 일정을 .ics로 저장했습니다.');
+  }
+
+  function downloadMarkdown(a) {
+    var md = '# ' + (a.meta.docType || '정리 결과') + ' — ' + (a.meta.party || '') + '\n\n';
+    md += '## 한 줄 요약\n' + stripTags(a.oneLine) + '\n\n## 딜 헬스\n';
+    md += '- 점수: ' + (a.health ? a.health.score : '—') + '/100 · 감정 ' + (a.health ? a.health.sentiment : '—') + ' · 모멘텀 ' + (a.health ? a.health.momentum : '—') + '\n';
+    md += '\n## 협상 시그널\n';
+    (a.signals || []).forEach(function (s) { md += '- [' + s.dir + '·' + s.level + '] ' + s.title + ' — ' + s.detail + (s.quote ? '  \n  > ' + s.quote : '') + '\n'; });
+    md += '\n## 핵심 요약\n';
+    a.summary.forEach(function (s) { md += '- ' + s + '\n'; });
+    md += '\n## 결정사항\n';
+    a.decisions.forEach(function (dd) { md += '- ' + dd.text + (dd.evidence ? '  \n  > ' + dd.evidence : '') + '\n'; });
+    md += '\n## 리스크\n';
+    a.risks.forEach(function (r) { md += '- [' + r.level + '] ' + r.text + '\n'; });
+    md += '\n## 액션아이템\n\n| 담당 | 할 일 | 기한 | 우선순위 |\n| --- | --- | --- | --- |\n';
+    a.actions.forEach(function (x) { md += '| ' + x.owner + ' | ' + x.task + ' | ' + x.due + ' | ' + x.priority + ' |\n'; });
+    var r = composeReply(a, state.replyLang, state.strategy, state.length);
+    md += '\n## 회신 초안 (' + state.replyLang + ' · ' + STRATEGIES[state.strategy].label + ' · ' + LENGTHS[state.length] + ')\n\n**Subject:** ' + r.subject + '\n\n' + r.body + '\n';
+    md += '\n## 사내 보고 3줄\n\n' + report3(a).slack + '\n';
+    downloadBlob(md, 'buyerbrief_' + new Date().toISOString().slice(0, 10) + '.md', 'text/markdown;charset=utf-8');
+    toast('Markdown 파일로 저장했습니다.');
+  }
+
+  function glossTerms(text) {
+    var found = [];
+    TERM_GLOSS.forEach(function (t) {
+      t.re.lastIndex = 0;
+      if (t.re.test(text)) {
+        if (found.indexOf(t.ko) < 0) found.push(t.ko);
+      }
+      t.re.lastIndex = 0;
+    });
+    return found.slice(0, 4);
+  }
+
+  /* ---- 기타 ---- */
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 3200);
+  }
+
+  $('printBtn').addEventListener('click', function () { window.print(); });
+  $('resetBtn').addEventListener('click', function () {
+    $('srcText').value = '';
+    state.sampleId = null;
+    state.analysis = null;
+    Array.prototype.forEach.call(sampleWrap.children, function (c) { c.classList.remove('on'); });
+    $('resultBox').style.display = 'none';
+    $('resultBox').innerHTML = '';
+    $('emptyState').style.display = 'block';
+    updateMeta();
+    toast('화면을 초기화했습니다.');
+  });
+
+  updateMeta();
+  updateEngineBadge();
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,2699 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 홈 화면에 추가(PWA) 설정 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ChemReg Radar">
+<meta name="application-name" content="ChemReg Radar">
+<meta name="theme-color" content="#11314f">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-crr2026v02'; style-src 'unsafe-inline'; img-src 'self'; font-src 'none'; connect-src https://api.openai.com https://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
+<meta name="referrer" content="no-referrer">
+<title>ChemReg Radar v0.2 — 화학·화장품 규제 변경 알림 비서</title>
+<style nonce="crr2026v02">
+  :root{
+    --navy:#11314F; --navy-2:#1B4468; --ink:#16202B; --muted:#5C6B7A;
+    --line:#DEE6EE; --bg:#F4F7FA; --card:#FFFFFF; --accent:#0E7C86;
+    --urgent:#C0392B; --urgent-bg:#FDF0EE; --watch:#B7791F; --watch-bg:#FDF6E7;
+    --info:#3B6EA5; --info-bg:#EEF4FB; --ok:#2F7D5B; --ok-bg:#E8F5EF;
+    --radius:14px; --shadow:0 1px 2px rgba(16,32,48,.06),0 8px 24px rgba(16,32,48,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",sans-serif;
+    background:var(--bg); color:var(--ink); font-size:14px; line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font-family:inherit}
+  a{color:var(--accent)}
+  .app{display:grid; grid-template-columns:268px minmax(0,1fr); min-height:100vh}
+
+  /* ---------- sidebar ---------- */
+  .side{background:linear-gradient(180deg,#0E2A44 0%,#11314F 55%,#153A5C 100%); color:#DCE7F2; padding:20px 16px 28px; position:sticky; top:0; height:100vh; overflow-y:auto}
+  .brand{display:flex; align-items:center; gap:10px; margin-bottom:14px}
+  .logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#22B8A6,#0E7C86);display:grid;place-items:center;font-size:17px;flex:0 0 auto}
+  .brand h1{font-size:15px;margin:0;letter-spacing:.2px;color:#fff}
+  .brand small{display:block;font-size:10px;color:#9DB5CB;font-weight:400;letter-spacing:.3px}
+  .nav{display:flex;flex-direction:column;gap:2px;margin:0 0 6px}
+  .nav button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;background:transparent;color:#C9D9E7;border-radius:9px;padding:8px 10px;font-size:12.5px;cursor:pointer;transition:.15s}
+  .nav button:hover{background:rgba(255,255,255,.07);color:#fff}
+  .nav button.on{background:#22B8A6;color:#062B2E;font-weight:700}
+  .nav .ic{width:6px;height:6px;border-radius:2px;background:#4E86AE;display:inline-block;flex:0 0 auto;transition:.15s}
+  .nav button.on .ic{background:#062B2E}
+  .nav .kbd{margin-left:auto;font-size:9.5px;opacity:.6}
+  .side h2{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:#8FAAC2;margin:16px 0 7px;font-weight:600}
+  .filter{display:flex;flex-wrap:wrap;gap:5px}
+  .chip{border:1px solid #2E5B80;background:transparent;color:#C9D9E7;border-radius:999px;padding:4px 9px;font-size:11px;cursor:pointer;transition:.15s}
+  .chip:hover{border-color:#4E86AE;color:#fff}
+  .chip.on{background:#22B8A6;border-color:#22B8A6;color:#062B2E;font-weight:600}
+  .prod{display:flex;align-items:flex-start;gap:7px;padding:6px 7px;border-radius:8px;cursor:pointer;transition:.15s;margin-bottom:1px}
+  .prod:hover{background:rgba(255,255,255,.06)}
+  .prod input{margin:3px 0 0;accent-color:#22B8A6;flex:0 0 auto}
+  .prod .nm{display:block;font-size:11.5px;color:#E7F0F7;line-height:1.35}
+  .prod .meta{display:block;font-size:10px;color:#8FAAC2;margin-top:1px;line-height:1.35}
+  .side .note{font-size:10px;color:#7E99B1;line-height:1.5;margin-top:18px;border-top:1px solid #24486A;padding-top:10px}
+  .side .note b{color:#A9C2D6}
+  .sidefilter-btn{display:none;width:100%;align-items:center;gap:7px;justify-content:space-between;border:1px solid #2E5B80;background:rgba(255,255,255,.05);color:#DCE7F2;border-radius:9px;padding:7px 10px;font-size:11.5px;cursor:pointer;margin-bottom:4px}
+  .sidefilter-btn b{color:#22B8A6;font-weight:600}
+  #sideFilters.hide{display:none}
+
+  /* ---------- main ---------- */
+  .main{padding:18px 24px 64px;min-width:0}
+  .topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+  .topbar .ttl{font-size:11.5px;color:var(--muted);min-width:0}
+  .topbar .ttl b{color:var(--navy);font-size:19px;display:block;letter-spacing:-.3px;line-height:1.3}
+  .topbar .tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .netbadge{display:inline-flex;align-items:center;gap:7px;border:1px solid #CFE3E8;background:#F1FAF9;color:#0B6A73;border-radius:999px;padding:6px 11px;font-size:11.5px;font-weight:600;cursor:pointer}
+  .netbadge .dot{width:7px;height:7px;border-radius:50%;background:#2F7D5B}
+  .netbadge.warn{border-color:#F0D9B8;background:#FDF6E7;color:#8A5B10}
+  .netbadge.warn .dot{background:#B7791F}
+  .search{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:250px}
+  .search input{border:0;outline:0;font-size:12.5px;width:100%;color:var(--ink);background:transparent}
+  .search span{color:#98A7B5;font-size:13px}
+
+  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow)}
+  .kpi .k{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .kpi .v{font-size:23px;font-weight:700;color:var(--navy);letter-spacing:-.6px;margin-top:3px}
+  .kpi .v small{font-size:10.5px;font-weight:500;color:var(--muted);letter-spacing:0}
+  .dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+  .dot.u{background:var(--urgent)} .dot.w{background:var(--watch)} .dot.i{background:var(--info)}
+
+  .grid2c{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;margin-bottom:14px;align-items:start}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:14px;align-items:start}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);min-width:0}
+  .panel-h{display:flex;align-items:center;justify-content:space-between;padding:12px 15px;border-bottom:1px solid var(--line);gap:10px;flex-wrap:wrap}
+  .panel-h h3{margin:0;font-size:13px;color:var(--navy);display:flex;align-items:center;gap:7px}
+  .panel-h .sub{font-size:10.5px;color:var(--muted);font-weight:400}
+  .pad{padding:13px 15px}
+  .seg{display:flex;background:#EEF2F6;border-radius:8px;padding:2px;gap:2px;flex-wrap:wrap}
+  .seg button{border:0;background:transparent;padding:5px 9px;border-radius:6px;font-size:11px;color:var(--muted);cursor:pointer}
+  .seg button.on{background:#fff;color:var(--navy);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+
+  /* feed */
+  .feed{padding:6px 8px 10px;max-height:calc(100vh - 300px);overflow-y:auto}
+  .item{display:grid;grid-template-columns:4px 1fr auto;gap:11px;padding:12px 11px 12px 0;border-radius:10px;cursor:pointer;transition:.12s;border:1px solid transparent}
+  .item:hover{background:#F8FAFC}
+  .item.on{background:#F2F8FA;border-color:#CFE3E8}
+  .item:focus-visible{outline:2px solid #22B8A6;outline-offset:1px}
+  .bar{border-radius:4px;background:var(--info)}
+  .item.sev-urgent .bar{background:var(--urgent)}
+  .item.sev-watch .bar{background:var(--watch)}
+  .item .body h4{margin:0 0 3px;font-size:13.2px;line-height:1.4;color:var(--ink)}
+  .item .body p{margin:0;font-size:11.5px;color:var(--muted);line-height:1.5}
+  .item .row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .badge{font-size:10px;font-weight:600;border-radius:5px;padding:2px 6px;letter-spacing:.01em;white-space:nowrap}
+  .badge.urgent{background:var(--urgent-bg);color:var(--urgent)}
+  .badge.watch{background:var(--watch-bg);color:var(--watch)}
+  .badge.info{background:var(--info-bg);color:var(--info)}
+  .badge.ghost{background:#F1F4F7;color:var(--muted);font-weight:500}
+  .badge.ok{background:var(--ok-bg);color:var(--ok)}
+  .item .right{text-align:right;min-width:82px;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+  .item .date{font-size:10.5px;color:var(--muted);white-space:nowrap}
+  .impact-pill{font-size:10px;padding:2px 6px;border-radius:999px;white-space:nowrap}
+  .impact-pill.d{background:#E8F5EF;color:var(--ok)}
+  .impact-pill.i{background:#FDF6E7;color:var(--watch)}
+  .impact-pill.n{background:#F1F4F7;color:#8A99A8}
+  .empty{padding:34px 14px;text-align:center;color:var(--muted);font-size:12px}
+
+  /* detail */
+  .detail{position:sticky;top:14px;max-height:calc(100vh - 30px);overflow-y:auto}
+  .detail .dh{padding:15px 16px 13px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#F7FAFC,#fff)}
+  .detail .dh .meta{font-size:10.5px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+  .detail .dh h2{margin:0;font-size:15px;line-height:1.4;color:var(--navy);letter-spacing:-.2px}
+  .detail .db{padding:14px 16px 20px}
+  .grid2{display:grid;grid-template-columns:1fr;gap:7px;margin:9px 0 12px}
+  .box{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#FBFCFD}
+  .box .l{font-size:10px;color:var(--muted);letter-spacing:.02em}
+  .box .v{font-size:12px;font-weight:600;color:var(--navy);margin-top:2px;line-height:1.4}
+  .sec-t{font-size:11.2px;font-weight:700;color:var(--navy);letter-spacing:.02em;margin:14px 0 6px;display:flex;align-items:center;gap:7px}
+  .sec-t::after{content:"";flex:1;height:1px;background:var(--line)}
+  ul.sum{margin:0;padding-left:0;list-style:none}
+  ul.sum li{position:relative;padding-left:12px;font-size:12px;line-height:1.6;margin-bottom:5px;color:#2B3947}
+  ul.sum li::before{content:"";position:absolute;left:2px;top:8px;width:5px;height:5px;border-radius:50%;background:#9FB6C9}
+  table.imp{width:100%;border-collapse:collapse;font-size:11.5px}
+  table.imp th{text-align:left;font-size:10px;color:var(--muted);font-weight:600;padding:5px 5px;border-bottom:1px solid var(--line)}
+  table.imp td{padding:6px 5px;border-bottom:1px solid #EDF1F5;vertical-align:top}
+  table.imp tr:last-child td{border-bottom:0}
+  .lv{font-weight:600;font-size:10.5px;white-space:nowrap}
+  .lv.d{color:var(--ok)} .lv.i{color:var(--watch)} .lv.n{color:#96A4B2}
+  .chk{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px dashed #E7EDF2;font-size:11.8px}
+  .chk:last-child{border-bottom:0}
+  .chk input{margin:3px 0 0;accent-color:var(--accent);flex:0 0 auto}
+  .chk .ref{font-size:9.5px;color:var(--accent);display:block;margin-top:1px}
+  .chk.done label{color:#9AA8B5;text-decoration:line-through}
+  .progress{height:5px;background:#E9EEF3;border-radius:99px;overflow:hidden;margin:6px 0 2px}
+  .progress i{display:block;height:100%;background:linear-gradient(90deg,#22B8A6,#0E7C86);width:0;transition:.25s}
+  .acts{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+  .src{font-size:10.5px;color:var(--muted);line-height:1.6;margin-top:12px;padding-top:9px;border-top:1px solid var(--line)}
+  .src a{color:var(--accent);text-decoration:none;word-break:break-all}
+  .placeholder{padding:48px 24px;text-align:center;color:var(--muted)}
+  .placeholder .ico{font-size:30px;opacity:.5}
+  .placeholder h3{color:var(--navy);margin:9px 0 5px;font-size:14.5px}
+  .placeholder p{font-size:12px;line-height:1.7;margin:0 auto;max-width:300px}
+
+  /* buttons & forms */
+  .btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 11px;font-size:11.5px;cursor:pointer;color:var(--navy);font-weight:600;display:inline-flex;align-items:center;gap:5px;transition:.15s}
+  .btn:hover{border-color:#B9CDDD;background:#F7FAFC}
+  .btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+  .btn.primary:hover{background:var(--navy-2)}
+  .btn.teal{background:#0E7C86;border-color:#0E7C86;color:#fff}
+  .btn.teal:hover{background:#0B6A73}
+  .btn.danger{background:#fff;border-color:#E7C3BD;color:#A6382B}
+  .btn.danger:hover{background:#FDF0EE}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.sm{padding:5px 9px;font-size:11px}
+  label.fld{display:block;font-size:11px;color:var(--muted);font-weight:600;margin-bottom:4px}
+  .inp,select.inp,textarea.inp{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-family:inherit;font-size:12.5px;color:var(--ink);background:#FCFDFE;outline:0}
+  .inp:focus{border-color:#8FC6CE;box-shadow:0 0 0 3px rgba(34,184,166,.13)}
+  textarea.inp{resize:vertical;line-height:1.6}
+  .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .formgrid .wide{grid-column:1/-1}
+  .hint{font-size:10.5px;color:var(--muted);line-height:1.55}
+  .switch{display:flex;align-items:center;gap:9px;cursor:pointer;font-size:12px}
+  .switch input{width:36px;height:20px;appearance:none;background:#CBD6E0;border-radius:99px;position:relative;cursor:pointer;transition:.2s;flex:0 0 auto;margin:0}
+  .switch input:checked{background:#0E7C86}
+  .switch input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
+  .switch input:checked::after{left:18px}
+  .card{border:1px solid var(--line);border-radius:12px;padding:14px 15px;background:#fff}
+  .card h4{margin:0 0 4px;font-size:12.5px;color:var(--navy)}
+  .card p{margin:0;font-size:11.5px;color:var(--muted);line-height:1.6}
+  .stack{display:flex;flex-direction:column;gap:10px}
+  .row2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+  /* views */
+  .view{display:none}
+  .view.on{display:block}
+  .view-intro{font-size:12px;color:var(--muted);line-height:1.65;margin:-2px 0 12px;max-width:900px}
+
+  /* heatmap */
+  .scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+  table.heat{border-collapse:separate;border-spacing:2px;font-size:11px;min-width:560px;width:100%}
+  table.heat th{font-size:10px;color:var(--muted);font-weight:600;padding:3px 4px;text-align:center;white-space:nowrap}
+  table.heat th.rowh{text-align:left;min-width:150px}
+  table.heat td{text-align:center;height:30px;border-radius:6px;cursor:pointer;background:#F3F6F9;color:#9AA8B5;font-size:10px;padding:2px;transition:.12s}
+  table.heat td:hover{outline:2px solid #B9DDE2}
+  table.heat td.h-u{background:#F7DAD5;color:#8E2A1E;font-weight:700}
+  table.heat td.h-w{background:#FBEFD3;color:#7A5310;font-weight:700}
+  table.heat td.h-i{background:#E3EDF8;color:#2C5A85;font-weight:600}
+  table.heat td.h-n{background:#F3F6F9;color:#C2CBD4}
+  table.heat td.score{background:transparent;color:var(--navy);font-weight:700;font-size:11.5px;cursor:default;white-space:nowrap}
+  table.heat td.score:hover{outline:0}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:10px;color:var(--muted);margin-top:9px}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+  .scorebar{display:inline-block;width:44px;height:5px;background:#E9EEF3;border-radius:99px;overflow:hidden;vertical-align:middle;margin-left:6px}
+  .scorebar i{display:block;height:100%;background:linear-gradient(90deg,#22B8A6,#C0392B)}
+
+  /* timeline table */
+  table.tl{border-collapse:collapse;font-size:10.5px;min-width:470px;width:100%}
+  table.tl th{font-size:9.5px;color:var(--muted);font-weight:600;padding:4px 2px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+  table.tl th.rowh{text-align:left;min-width:170px;padding-left:4px;position:sticky;left:0;background:#fff;z-index:2}
+  table.tl td{border-bottom:1px solid #F0F3F6;height:auto;padding:5px 2px;text-align:center;vertical-align:middle}
+  table.tl td.rowh{text-align:left;font-size:10px;color:#33475B;position:sticky;left:0;background:#fff;z-index:2;line-height:1.3;padding:4px 4px 4px 3px;max-width:180px;white-space:normal}
+  table.tl td.rowh span{display:block;color:#8A99A8;font-size:9px}
+  table.tl td.mark{font-weight:700;white-space:nowrap;border-radius:5px;padding:5px 2px}
+  table.tl td.mark.u{background:#F7DAD5;color:#8E2A1E}
+  table.tl td.mark.w{background:#FBEFD3;color:#7A5310}
+  table.tl td.mark.i{background:#E3EDF8;color:#2C5A85}
+  table.tl td.mark.past{background:#EFF2F5;color:#8A99A8;font-weight:500}
+  table.tl tr:hover td.rowh{background:#F7FAFC}
+  .dchips{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+  .dchip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:4px 9px;font-size:10.5px;background:#fff;color:#33475B;cursor:pointer}
+  .dchip b{color:var(--navy)}
+  .dchip.u{border-color:#EFCBC5;background:#FDF6F4}
+  .dchip.w{border-color:#EFDCB8;background:#FDF9EF}
+
+  /* tables (compare / calendar / scan) */
+  table.dt{width:100%;border-collapse:collapse;font-size:11.8px;min-width:760px}
+  table.dt th{text-align:left;font-size:10px;color:var(--muted);font-weight:600;padding:7px 8px;border-bottom:1px solid var(--line);background:#FBFCFD;position:sticky;top:0;white-space:nowrap}
+  table.dt td{padding:7px 8px;border-bottom:1px solid #EDF1F5;vertical-align:top;line-height:1.5}
+  table.dt tr:hover td{background:#FAFCFD}
+  table.dt td.nw{white-space:nowrap}
+  #scanTable{min-width:600px}
+  #scanTable th:nth-child(2),#scanTable td:nth-child(2){min-width:150px}
+  #subTable{min-width:900px}
+  #subTable th:nth-child(1),#subTable td:nth-child(1){min-width:175px}
+  #subTable th:nth-child(3),#subTable td:nth-child(3){min-width:200px}
+  table.compare td:first-child{font-weight:600;color:var(--navy);min-width:210px}
+  table.compare th:first-child{min-width:210px}
+
+  /* scan */
+  .scan-grid{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:14px;align-items:start}
+  .preset{display:flex;flex-wrap:wrap;gap:6px}
+  .preset button{border:1px dashed #C4D3DE;background:#fff;border-radius:999px;padding:5px 10px;font-size:10.8px;cursor:pointer;color:#33475B}
+  .preset button:hover{border-color:#22B8A6;color:#0B6A73}
+  #scanText{min-height:190px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px}
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+  .stat{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#FBFCFD}
+  .stat .k{font-size:10px;color:var(--muted)}
+  .stat .v{font-size:17px;font-weight:700;color:var(--navy)}
+  .stat.u .v{color:var(--urgent)} .stat.w .v{color:var(--watch)} .stat.ok .v{color:var(--ok)}
+  .pill{display:inline-block;font-size:9.5px;font-weight:700;border-radius:5px;padding:1px 6px;white-space:nowrap}
+  .pill.u{background:var(--urgent-bg);color:var(--urgent)}
+  .pill.w{background:var(--watch-bg);color:var(--watch)}
+  .pill.i{background:var(--info-bg);color:var(--info)}
+  .pill.n{background:#F1F4F7;color:#8A99A8}
+  .pill.ok{background:var(--ok-bg);color:var(--ok)}
+  .findings{list-style:none;margin:0;padding:0}
+  .findings li{border-left:3px solid #E4C9C4;background:#FDF8F7;border-radius:0 8px 8px 0;padding:8px 10px;margin-bottom:7px;font-size:11.5px;line-height:1.6}
+  .findings li.w{border-left-color:#E8D2A6;background:#FDFAF2}
+  .findings li b{color:var(--navy)}
+
+  /* brief / output */
+  pre.out{white-space:pre-wrap;word-break:break-word;background:#FBFCFD;border:1px solid var(--line);border-radius:10px;padding:13px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.3px;line-height:1.65;max-height:460px;overflow:auto;margin:0;color:#21303F}
+  .ai-out{white-space:pre-wrap;word-break:break-word;font-size:12.2px;line-height:1.7;color:#21303F;background:#FBFCFD;border:1px solid var(--line);border-radius:10px;padding:12px;min-height:80px}
+  .kv{display:grid;grid-template-columns:118px minmax(0,1fr);gap:4px 10px;font-size:11.5px}
+  .kv dt{color:var(--muted);font-size:10.5px}
+  .kv dd{margin:0;color:var(--ink);word-break:break-word}
+  .code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10.5px;background:#F1F4F7;border-radius:5px;padding:1px 5px;word-break:break-all}
+  .statusline{display:flex;align-items:center;gap:7px;font-size:11.5px;margin-top:8px;color:var(--muted)}
+  .statusline .dot{background:#B7791F}
+  .statusline.ok .dot{background:#2F7D5B}
+
+  /* modal */
+  .backdrop{position:fixed;inset:0;background:rgba(10,24,38,.55);display:none;align-items:center;justify-content:center;padding:18px;z-index:60}
+  .backdrop.on{display:flex}
+  .modal{background:#fff;border-radius:16px;width:min(760px,100%);max-height:88vh;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.3);overflow:hidden}
+  .modal-h{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .modal-h h3{margin:0;font-size:14px;color:var(--navy)}
+  .modal-h .sub{font-size:10.5px;color:var(--muted);margin-top:2px}
+  .x{border:0;background:#F1F4F7;width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:15px;color:var(--muted);flex:0 0 auto}
+  .modal-b{padding:14px 18px;overflow:auto}
+  .modal-b textarea{width:100%;min-height:320px;border:1px solid var(--line);border-radius:10px;padding:12px;font-family:inherit;font-size:12.2px;line-height:1.7;resize:vertical;color:var(--ink);background:#FCFDFE}
+  .modal-f{padding:11px 18px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;align-items:center;flex-wrap:wrap}
+  .modal-f .hint{margin-right:auto}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:#11314F;color:#fff;padding:10px 16px;border-radius:10px;font-size:12px;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:92vw;text-align:center}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  @media (max-width:1280px){
+    .layout{grid-template-columns:minmax(0,1fr) 390px}
+    .grid2c{grid-template-columns:1fr}
+  }
+  @media (max-width:1180px){
+    .layout{grid-template-columns:1fr}
+    .detail{position:static;max-height:none}
+    .feed{max-height:none}
+    .scan-grid{grid-template-columns:1fr}
+  }
+  @media (max-width:860px){
+    .app{grid-template-columns:1fr}
+    .side{position:static;height:auto;padding:14px 14px 16px}
+    .brand{margin-bottom:10px}
+    .nav{flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+    .nav button{width:auto;flex:0 0 auto;padding:7px 10px;font-size:12px}
+    .nav .kbd{display:none}
+    .side h2{margin:12px 0 6px}
+    #prodList{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;max-height:170px;overflow-y:auto}
+    .filter{max-height:64px;overflow-y:auto}
+    .side .note{display:none}
+    .sidefilter-btn{display:flex}
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .main{padding:14px 14px 56px}
+    .item{grid-template-columns:4px 1fr;gap:9px}
+    .item .right{grid-column:2;flex-direction:row;align-items:center;justify-content:flex-start;min-width:0;gap:8px}
+    .detail .dh h2{font-size:14.5px}
+    .modal-b textarea{min-height:230px}
+    .formgrid{grid-template-columns:1fr}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .topbar .ttl b{font-size:17px}
+    .search{min-width:0;width:100%}
+    .panel-h h3{flex:1 1 100%}
+    .panel-h .seg{width:100%}
+    .scroll-x{position:relative}
+    table.tl th.rowh,table.tl td.rowh{max-width:130px;min-width:120px}
+  }
+  @media print{
+    .side,.topbar .tools,.acts,.nav{display:none}
+    .app{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="logo">🧪</div>
+      <div>
+        <h1>ChemReg Radar</h1>
+        <small>REGULATORY CHANGE ASSISTANT · v0.2</small>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav" aria-label="주요 화면">
+      <button data-view="dashboard" class="on"><span class="ic"></span>규제 레이더</button>
+      <button data-view="scan"><span class="ic"></span>성분·BOM 스캔</button>
+      <button data-view="calendar"><span class="ic"></span>마감 캘린더</button>
+      <button data-view="compare"><span class="ic"></span>규제 비교표</button>
+      <button data-view="brief"><span class="ic"></span>브리핑·메일</button>
+      <button data-view="security"><span class="ic"></span>보안·설정</button>
+    </nav>
+
+    <button class="sidefilter-btn" id="sideFilterToggle" aria-expanded="false" aria-controls="sideFilters"><span>⌕ 키워드·제품 필터</span><b id="sideFilterCount"></b></button>
+    <div id="sideFilters">
+      <h2>규제 키워드</h2>
+      <div class="filter" id="tagFilter"></div>
+
+      <h2>자사 취급 물질·제품 <span id="prodCount" style="color:#22B8A6"></span></h2>
+      <div id="prodList"></div>
+    </div>
+
+    <p class="note"><b>샘플 데이터</b> · 2026-12-02 기준<br>실서비스는 기관 원문을 매일 수집·요약하며, 모든 요약에 원문 조항 링크를 붙입니다. 이 파일은 서버·로그인 없이 브라우저에서만 동작합니다.</p>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="ttl"><b id="viewTitle">규제 변경 레이더</b><span id="viewSub">2026년 12월 2일 수요일 · 샘플 규제 변경 13건 (실서비스는 기관 원문을 매일 수집)</span></div>
+      <div class="tools">
+        <button class="netbadge" id="netBadge" title="보안·설정 화면으로 이동"><span class="dot"></span><span id="netBadgeText">로컬 모드 · 외부 전송 0건</span></button>
+      </div>
+    </div>
+
+    <!-- ================= DASHBOARD ================= -->
+    <section class="view on" id="view-dashboard">
+      <div class="kpis">
+        <div class="kpi"><div class="k">표시 중인 변경</div><div class="v" id="kTotal">0<small> 건</small></div></div>
+        <div class="kpi"><div class="k"><span class="dot u"></span>긴급 (대응 착수)</div><div class="v" id="kUrgent">0<small> 건</small></div></div>
+        <div class="kpi"><div class="k"><span class="dot w"></span>영향받는 자사 제품</div><div class="v" id="kProd">0<small> 개</small></div></div>
+        <div class="kpi"><div class="k">완료한 대응 체크</div><div class="v" id="kChk">0<small> / 0</small></div></div>
+      </div>
+
+      <div class="grid2c">
+        <div class="panel">
+          <div class="panel-h">
+            <h3>포트폴리오 리스크 히트맵 <span class="sub">제품 × 규제영역 · 셀을 누르면 해당 규제로 이동</span></h3>
+          </div>
+          <div class="pad">
+            <div class="scroll-x"><table class="heat" id="heatmap"></table></div>
+            <div class="legend">
+              <span><i style="background:#F7DAD5"></i>긴급</span>
+              <span><i style="background:#FBEFD3"></i>주의</span>
+              <span><i style="background:#E3EDF8"></i>참고</span>
+              <span><i style="background:#F3F6F9"></i>해당 없음</span>
+              <span style="margin-left:auto">점수 = 긴급 40 · 주의 20 · 참고 8 + 마감 임박 가산</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-h">
+            <h3>향후 18개월 마감 타임라인 <span class="sub">2026-12 ~ 2028-05</span></h3>
+          </div>
+          <div class="pad">
+            <div class="scroll-x"><table class="tl" id="timeline"></table></div>
+            <div class="dchips" id="dchips"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layout">
+        <section class="panel">
+          <div class="panel-h">
+            <h3>규제 변경 피드</h3>
+            <label class="search" style="min-width:190px"><span>⌕</span><input id="q" type="search" placeholder="물질명·CAS·규제명"></label>
+            <div class="seg" id="sevSeg">
+              <button data-sev="all" class="on">전체</button>
+              <button data-sev="urgent">긴급</button>
+              <button data-sev="watch">주의</button>
+              <button data-sev="info">참고</button>
+            </div>
+          </div>
+          <div class="feed" id="feed"></div>
+        </section>
+
+        <aside class="panel detail" id="detail">
+          <div class="placeholder">
+            <div class="ico">📋</div>
+            <h3>규제 항목을 선택하세요</h3>
+            <p>피드에서 항목을 누르면 핵심 요약, 자사 제품 영향도, 원문 조항 체크리스트, 고객사 공지·본사 확인 메일 초안이 한 번에 나옵니다.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= SCAN ================= -->
+    <section class="view" id="view-scan">
+      <p class="view-intro">원료·BOM 목록을 CSV로 붙여넣거나 파일로 올리면 CAS 번호·물질명·그룹(예: PFAS, 실록산)으로 규제 DB와 대조해 <b>초과 의심 / 직접 영향 / 확인 필요</b>를 즉시 판정합니다. 판정은 전부 브라우저 안에서 계산되며 외부로 나가지 않습니다. AI 키가 있으면 마스킹된 요약만 골라 심층 분석을 요청할 수 있습니다. <span style="color:#8A99A8">프리셋의 제품명·함량은 형식을 보여 주는 예시이며 실제 성분·수치가 아닙니다 — 판단은 TDS·SDS·성적서로 확인하세요.</span></p>
+      <div class="scan-grid">
+        <div class="panel">
+          <div class="panel-h"><h3>원료 목록 입력</h3><span class="sub">CSV · TSV · 텍스트</span></div>
+          <div class="pad stack">
+            <div class="preset" id="presets"></div>
+            <div>
+              <label class="fld" for="scanText">붙여넣기 (제품/원료/CAS/함량 순)</label>
+              <textarea class="inp" id="scanText" spellcheck="false" placeholder="예)
+BYK-306 실리콘 레벨링제,폴리디메틸실록산,541-02-6,0.8
+DISPERBYK-190,아크릴 공중합체 수용액,9003-01-4,40
+FL-320 불소계 레벨링제,불소계 계면활성제,,0.5"></textarea>
+            </div>
+            <div class="row2">
+              <input type="file" id="scanFile" accept=".csv,.txt,.tsv,text/plain,text/csv" class="sr">
+              <button class="btn" id="scanFileBtn">📎 파일 선택</button>
+              <button class="btn teal" id="scanRun">▶ 스캔 실행</button>
+              <button class="btn" id="scanClear">지우기</button>
+            </div>
+            <p class="hint" id="scanFileInfo">파일은 브라우저에서만 읽습니다(최대 2MB·2,000행). 헤더가 있으면 자동 인식하고, 없으면 첫 열을 제품·원료명으로 봅니다.</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-h">
+            <h3>스캔 결과 <span class="sub" id="scanMeta">아직 실행 전</span></h3>
+            <div class="row2">
+              <button class="btn sm" id="scanCsv" disabled>⬇ 결과 CSV</button>
+              <button class="btn sm" id="scanToBrief" disabled>→ 브리핑에 반영</button>
+              <button class="btn sm primary" id="scanToAi" disabled>🤖 AI 분석으로</button>
+            </div>
+          </div>
+          <div class="pad">
+            <div class="stats">
+              <div class="stat u"><div class="k">초과·금지 의심</div><div class="v" id="sOver">–</div></div>
+              <div class="stat w"><div class="k">직접 영향</div><div class="v" id="sDirect">–</div></div>
+              <div class="stat"><div class="k">확인 필요</div><div class="v" id="sCheck">–</div></div>
+              <div class="stat ok"><div class="k">해당 없음</div><div class="v" id="sNone">–</div></div>
+            </div>
+            <div id="scanFindings"></div>
+            <div class="scroll-x" style="margin-top:10px"><table class="dt" id="scanTable"></table></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:14px">
+        <div class="panel-h"><h3>물질 한도 빠른 조회 <span class="sub">자주 받는 고객 질문용</span></h3></div>
+        <div class="pad">
+          <div class="row2" style="margin-bottom:9px">
+            <input class="inp" id="subQ" placeholder="물질명·CAS·키워드 (예: D5, 80-05-7, 레티놀)" style="max-width:320px">
+          </div>
+          <div class="scroll-x"><table class="dt" id="subTable"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CALENDAR ================= -->
+    <section class="view" id="view-calendar">
+      <p class="view-intro">규제별 시행·전환·보고 마감을 한 표에 모았습니다. 필요한 항목을 골라 <b>.ics</b>로 내보내면 Outlook·Google 캘린더에 30일 전·7일 전 알림과 함께 등록됩니다.</p>
+      <div class="panel">
+        <div class="panel-h">
+          <h3>마감 일정 <span class="sub" id="calMeta"></span></h3>
+          <div class="row2">
+            <label class="switch"><input type="checkbox" id="calUrgentOnly">긴급만</label>
+            <label class="switch"><input type="checkbox" id="calAlarm" checked>30·7일 전 알림</label>
+            <button class="btn sm" id="calAll">전체 선택</button>
+            <button class="btn sm teal" id="calIcs">⬇ .ics 내보내기</button>
+          </div>
+        </div>
+        <div class="pad">
+          <div class="scroll-x"><table class="dt" id="calTable"></table></div>
+          <p class="hint" style="margin-top:10px">이미 시행된 항목은 “적용 중”으로 표시되며 캘린더 이벤트에서는 제외됩니다. 날짜가 확정되지 않은 제안 단계 규제는 목록에 남기되 일정 없음으로 표시합니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= COMPARE ================= -->
+    <section class="view" id="view-compare">
+      <p class="view-intro">관할·대상 물질·한도·시행일·의무를 나란히 비교합니다. 영업 미팅에서 “어느 나라 규제가 우리 제품에 먼저 걸리나”를 한 장으로 설명할 때 쓰세요.</p>
+      <div class="panel">
+        <div class="panel-h">
+          <h3>규제 비교표</h3>
+          <div class="row2">
+            <div class="seg" id="cmpSeg">
+              <button data-cmp="all" class="on">전체</button>
+              <button data-cmp="eu">EU</button>
+              <button data-cmp="us">미국</button>
+              <button data-cmp="kr">한국</button>
+              <button data-cmp="cn">중국</button>
+            </div>
+            <button class="btn sm" id="cmpCsv">⬇ CSV</button>
+          </div>
+        </div>
+        <div class="pad"><div class="scroll-x"><table class="dt compare" id="cmpTable"></table></div></div>
+      </div>
+    </section>
+
+    <!-- ================= BRIEF ================= -->
+    <section class="view" id="view-brief">
+      <p class="view-intro">모아 둔 규제 변경을 주간 브리핑(Markdown)으로 만들고, 고객사 공지·본사 확인 메일 초안을 바로 뽑습니다. 발송 전 수치와 원문 조항을 확인하세요.</p>
+      <div class="grid2c">
+        <div class="panel">
+          <div class="panel-h">
+            <h3>브리핑 생성</h3>
+            <div class="row2">
+              <select class="inp" id="briefScope" style="width:auto">
+                <option value="urgent">긴급만</option>
+                <option value="90">향후 90일 마감</option>
+                <option value="all" selected>전체 표시 항목</option>
+                <option value="scan">최근 스캔 결과 포함</option>
+              </select>
+              <button class="btn sm primary" id="briefRun">생성</button>
+              <button class="btn sm" id="briefCopy">복사</button>
+              <button class="btn sm" id="briefDl">⬇ .md</button>
+            </div>
+          </div>
+          <div class="pad"><pre class="out" id="briefOut">“생성”을 누르면 규제 요약·자사 영향·다음 마감·미완료 체크리스트를 묶은 브리핑이 나옵니다.</pre></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-h"><h3>메일 초안</h3></div>
+          <div class="pad stack">
+            <div class="formgrid">
+              <div class="wide">
+                <label class="fld" for="mailReg">규제 항목</label>
+                <select class="inp" id="mailReg"></select>
+              </div>
+              <div class="wide">
+                <label class="fld" for="mailProd">대상 제품</label>
+                <select class="inp" id="mailProd"></select>
+              </div>
+              <div>
+                <label class="fld" for="mailContact">받는 사람 표기</label>
+                <input class="inp" id="mailContact" value="구매 담당자">
+              </div>
+              <div>
+                <label class="fld" for="mailDeadline">회신 요청일</label>
+                <input class="inp" id="mailDeadline" type="date" value="2026-12-19">
+              </div>
+            </div>
+            <div class="row2">
+              <button class="btn teal" id="mailNotice">✉ 고객사 공지 (국문)</button>
+              <button class="btn" id="mailHq">🌐 본사 확인 메일 (EN)</button>
+              <button class="btn" id="mailCopy">복사</button>
+              <button class="btn" id="mailDl">⬇ .txt</button>
+            </div>
+            <textarea class="inp" id="mailOut" style="min-height:260px" spellcheck="false" placeholder="초안을 생성하면 여기에 표시됩니다."></textarea>
+            <p class="hint">메일은 자동 발송되지 않습니다. 이 파일에는 발송 기능이 없고, 복사해 쓰는 초안만 만듭니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:14px">
+        <div class="panel-h"><h3>하이브리드 AI 분석 <span class="sub">키가 없으면 로컬 규칙 엔진이 즉시 분석</span></h3></div>
+        <div class="pad">
+          <div class="grid2c" style="margin-bottom:0">
+            <div class="stack">
+              <div class="card">
+                <h4>① 로컬 분석 (기본 · 전송 0건)</h4>
+                <p>스캔 결과나 선택한 규제를 규칙 엔진이 요약합니다. 네트워크를 전혀 쓰지 않습니다.</p>
+                <div class="row2" style="margin-top:8px"><button class="btn" id="localRun">▶ 로컬 분석 실행</button></div>
+              </div>
+              <div class="card">
+                <h4>② AI 심층 분석 (선택)</h4>
+                <p>키를 넣으면 마스킹된 요약만 전송합니다. 키는 기본으로 이 탭의 sessionStorage에만 있고, 탭을 닫으면 사라집니다.</p>
+                <div class="formgrid" style="margin-top:8px">
+                  <div><label class="fld" for="aiProvider">제공자</label>
+                    <select class="inp" id="aiProvider"><option value="openai">OpenAI</option><option value="gemini">Google Gemini</option></select></div>
+                  <div><label class="fld" for="aiModel">모델</label><input class="inp" id="aiModel" value="gpt-4o-mini"></div>
+                  <div class="wide"><label class="fld" for="aiKey">API 키</label><input class="inp" id="aiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-... / AIza..."></div>
+                </div>
+                <div class="row2" style="margin-top:8px">
+                  <button class="btn" id="aiSave">키 저장</button>
+                  <button class="btn" id="aiForget">키 삭제</button>
+                  <label class="switch"><input type="checkbox" id="aiRemember">이 브라우저에 기억(localStorage)</label>
+                </div>
+                <div class="statusline" id="aiKeyStatus"><span class="dot"></span>키 없음 — 로컬 모드</div>
+              </div>
+              <div class="card">
+                <h4>③ 전송 전 마스킹</h4>
+                <label class="switch" style="margin-top:6px"><input type="checkbox" id="maskToggle" checked>회사명·이메일·전화·배합비(%) 마스킹</label>
+                <p style="margin-top:6px">마스킹된 미리보기를 확인한 뒤에만 전송하세요. 토큰은 응답을 받은 뒤 화면에서만 복원됩니다.</p>
+                <div class="row2" style="margin-top:8px">
+                  <button class="btn sm" id="payloadPreview">전송 미리보기</button>
+                  <button class="btn sm primary" id="aiRun">🤖 AI 분석 실행</button>
+                </div>
+              </div>
+            </div>
+            <div class="stack">
+              <div>
+                <div class="sec-t" style="margin-top:0">분석 결과</div>
+                <div class="ai-out" id="aiOut">아직 분석 결과가 없습니다. 먼저 “로컬 분석 실행”을 눌러 보세요.</div>
+              </div>
+              <div id="payloadBox" style="display:none">
+                <div class="sec-t">전송될 내용(마스킹 후)</div>
+                <pre class="out" id="payloadOut" style="max-height:220px"></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SECURITY ================= -->
+    <section class="view" id="view-security">
+      <p class="view-intro">이 파일은 서버·설치·로그인 없이 동작하는 단일 HTML입니다. 아래 항목은 화면에서 바로 확인할 수 있는 실제 상태입니다.</p>
+      <div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+        <div class="stat ok"><div class="k">외부로 나간 요청</div><div class="v" id="secNet">0</div></div>
+        <div class="stat ok"><div class="k">인라인 이벤트 핸들러</div><div class="v" id="secInline">0</div></div>
+        <div class="stat ok"><div class="k">CSP 위반(세션)</div><div class="v" id="secCsp">0</div></div>
+      </div>
+      <div class="grid2c">
+        <div class="stack">
+          <div class="card">
+            <h4>적용 중인 CSP</h4>
+            <p id="secCspText" style="word-break:break-all;font-family:ui-monospace,monospace;font-size:10.5px;color:#33475B"></p>
+            <p style="margin-top:6px">스크립트는 nonce가 붙은 이 파일의 것만 실행됩니다. connect-src는 OpenAI·Gemini 두 도메인만 허용하므로 그 밖의 요청은 브라우저가 차단합니다.</p>
+          </div>
+          <div class="card">
+            <h4>키·데이터 보관</h4>
+            <dl class="kv" style="margin:8px 0 0">
+              <dt>sessionStorage</dt><dd id="secSession">(없음)</dd>
+              <dt>localStorage</dt><dd id="secLocal">(없음)</dd>
+            </dl>
+            <div class="row2" style="margin-top:10px">
+              <button class="btn danger" id="resetAll">🗑 전체 데이터 초기화</button>
+              <button class="btn" id="exportState">내 작업 JSON 내보내기</button>
+            </div>
+            <p class="hint" style="margin-top:7px">초기화는 저장된 키·체크리스트·스캔 결과·입력값을 모두 지웁니다. 되돌릴 수 없습니다.</p>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="card">
+            <h4>이번 세션의 네트워크 기록</h4>
+            <div class="scroll-x"><table class="dt" id="netTable" style="min-width:0"></table></div>
+          </div>
+          <div class="card">
+            <h4>입력 처리 방식</h4>
+            <p>모든 입력·CSV·AI 응답은 <span class="code">textContent</span> 또는 <span class="code">escapeHtml()</span>로만 화면에 넣습니다. 제품명에 <span class="code">&lt;img onerror&gt;</span> 같은 문자열을 넣어도 이미지 태그로 해석되지 않습니다. 인라인 <span class="code">onclick</span>은 한 곳도 쓰지 않고 모두 이벤트 위임으로 처리합니다.</p>
+          </div>
+          <div class="card">
+            <h4>한계</h4>
+            <p>이 앱은 데모용 단일 HTML입니다. 규제 데이터는 2026-12-02 기준 공개 자료로 만든 샘플이며 법적 판단을 대신하지 않습니다. AI 기능을 쓰면 해당 요청은 선택한 제공자에게 전송되므로, 마스킹 미리보기를 확인하고 사내 정책을 따르세요.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="backdrop" id="backdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="modal-h">
+      <div><h3 id="mTitle">메일 초안</h3><div class="sub" id="mSub"></div></div>
+      <button class="x" id="mClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-b"><textarea id="mBody" spellcheck="false"></textarea></div>
+    <div class="modal-f">
+      <span class="hint" id="mHint">발송 전 담당자가 사실관계·수치를 원문에서 확인하세요.</span>
+      <button class="btn" id="mCancel">닫기</button>
+      <button class="btn teal" id="mCopy">복사</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:20px;font-family:sans-serif">이 앱은 자바스크립트 없이 동작하지 않습니다.</p></noscript>
+
+<script nonce="crr2026v02">
+'use strict';
+/* ==================================================================
+   ChemReg Radar v0.2 — single-file prototype
+   Data: sample built from public sources as of 2026-12-02.
+   All rendering escapes untrusted text. No inline event handlers.
+================================================================== */
+
+/* ---------------- 1. network monitor (must run first) ---------------- */
+const net = { count: 0, log: [] };
+window.__cspViolations = [];
+document.addEventListener('securitypolicyviolation', function (e) {
+  window.__cspViolations.push({ directive: e.violatedDirective, blocked: e.blockedURI });
+});
+
+function noteNet(kind, url) {
+  net.count++;
+  net.log.push({ t: new Date().toISOString().slice(11, 19), kind: kind, url: String(url).slice(0, 160) });
+  if (typeof renderNetBadge === 'function') renderNetBadge();
+}
+const nativeFetch = window.fetch ? window.fetch.bind(window) : null;
+window.fetch = function (input, init) {
+  const url = (typeof input === 'string') ? input : (input && input.url) || '';
+  noteNet('fetch', url);
+  if (!nativeFetch) return Promise.reject(new Error('fetch unavailable'));
+  return nativeFetch(input, init);
+};
+const nativeXhrOpen = XMLHttpRequest.prototype.open;
+XMLHttpRequest.prototype.open = function (method, url) {
+  noteNet('xhr', url);
+  return nativeXhrOpen.apply(this, arguments);
+};
+if (navigator.sendBeacon) {
+  const nativeBeacon = navigator.sendBeacon.bind(navigator);
+  navigator.sendBeacon = function (url, data) { noteNet('beacon', url); return nativeBeacon(url, data); };
+}
+
+/* ---------------- 2. data ---------------- */
+const PRODUCTS = [
+  { id: 'p1', name: 'FL-320 불소계 레벨링제', en: 'FL-320 fluorosurfactant leveling agent', meta: '코팅 · PFAS 계열', tags: ['coating', 'pfas'], cas: ['PFAS 계열'] },
+  { id: 'p2', name: 'BYK-306 실리콘 레벨링제', en: 'BYK-306 silicone leveling additive', meta: '코팅·화장품 · D5 잔류', tags: ['coating', 'cosmetic', 'siloxane'], cas: ['541-02-6'] },
+  { id: 'p3', name: 'WB-10 수성 아크릴 바인더', en: 'WB-10 waterborne acrylic binder', meta: '코팅·잉크 · 국내 수입 40톤/년', tags: ['coating', 'ink'], cas: ['9003-01-4'] },
+  { id: 'p4', name: 'FI-200 식품접촉 잉크 바인더', en: 'FI-200 food-contact ink binder', meta: '잉크 · 식품접촉 포장용', tags: ['ink', 'food'], cas: [] },
+  { id: 'p5', name: 'TP-5 TiO₂ 안료 분산체', en: 'TP-5 TiO2 pigment dispersion', meta: '코팅·화장품 · 안료', tags: ['coating', 'cosmetic'], cas: ['13463-67-7'] },
+  { id: 'p6', name: 'RV-1 레티놀 유도체', en: 'RV-1 retinol derivative', meta: '화장품 원료 · 항노화', tags: ['cosmetic'], cas: ['68-26-8'] },
+  { id: 'p7', name: 'PB-3 폴리머 비드', en: 'PB-3 polymer beads', meta: '화장품 · 립글로스용', tags: ['cosmetic'], cas: [] },
+  { id: 'p8', name: 'BYK-024 실리콘 소포제', en: 'BYK-024 silicone defoamer', meta: '코팅·잉크 · 무용제', tags: ['coating', 'ink', 'siloxane'], cas: [] },
+  { id: 'p9', name: 'AQUACER 513 왁스 에멀전', en: 'AQUACER 513 wax emulsion', meta: '코팅 · 수성 왁스', tags: ['coating'], cas: ['9002-88-4'] },
+  { id: 'p10', name: 'ECKART 알루미늄 안료', en: 'ECKART aluminium effect pigment', meta: '코팅·잉크 · 메탈릭', tags: ['coating', 'ink'], cas: ['7429-90-5'] }
+];
+
+/* meta that the original 9 records did not carry */
+const REG_META = {
+  r1: { cat: 'fcm', region: 'eu', scope: '식품접촉 포장·포장재(잉크·코팅 포함)', limit: 'PFAS 개별 25 ppb / 합계 250 ppb / 폴리머 50 ppm' },
+  r2: { cat: 'siloxane', region: 'eu', scope: 'D4·D5·D6 0.1% 이상 함유 제품(화장품·코팅)', limit: '각 0.1 중량%' },
+  r3: { cat: 'pfas', region: 'eu', scope: 'PFAS 전체(범용 제한안)', limit: '미확정 · 용도별 유예 18개월/6.5년/13.5년' },
+  r4: { cat: 'micro', region: 'eu', scope: '의도적 첨가 합성고분자 미립자(SPM)', limit: '용도별 판매 금지(린스오프 2027-10-17)' },
+  r5: { cat: 'pfas', region: 'us', scope: '2011년 이후 PFAS 제조·수입 기업', limit: '보고 의무 · 최소량 기준 없음' },
+  r6: { cat: 'register', region: 'kr', scope: '연 1톤 이상 기존화학물질 제조·수입자', limit: '10~100톤 구간 등록 2027-12-31' },
+  r7: { cat: 'cosmetic', region: 'eu', scope: '레티놀·레티닐에스테르 함유 화장품', limit: '레티놀 환산 0.05%(바디로션) / 0.3%(기타)' },
+  r8: { cat: 'register', region: 'eu', scope: 'CLP 대상 물질·혼합물의 라벨·SDS', limit: '표시 서식·독성센터 신고 일정' },
+  r9: { cat: 'register', region: 'eu', scope: 'SVHC 0.1% 초과 함유 제품·기사', limit: '0.1 중량% (Article 33 고지·SCIP)' },
+  r10: { cat: 'fcm', region: 'eu', scope: '식품접촉 물질의 코팅·캔 내부 도료·잉크', limit: 'BPA 사용 금지(단계적 유예)' },
+  r11: { cat: 'register', region: 'cn', scope: '중국 내 신화학물질 제조·수입(연 1톤 이상)', limit: '등록증·사전신고 없으면 통관 불가' },
+  r12: { cat: 'cosmetic', region: 'us', scope: '미국 화장품 시설·제품·책임자', limit: '시설등록·제품목록·부작용 보고·GMP' },
+  r13: { cat: 'pfas', region: 'us', scope: '미네소타주 판매 제품의 의도적 PFAS', limit: '제품별 PFAS 보고(2026-01-01 개시)' }
+};
+
+const REGS = [
+  {
+    id:'r1',
+    title:'PPWR 식품접촉 포장 PFAS 제한 시행 (EU 2025/40)',
+    authority:'European Commission · DG ENV',
+    published:'2025-02-11 (발효)',
+    effective:'2026-08-12 (적용 개시)',
+    transition:'식품접촉 포장에 한해 즉시 적용 · 별도 유예 없음',
+    nextDate:'2026-08-12',
+    severity:'urgent',
+    tags:['PPWR','PFAS'],
+    summary:[
+      '포장·포장재 규정(PPWR)이 2026년 8월 12일부터 EU 전역에 적용되기 시작했고, 같은 날 식품접촉 포장의 PFAS 한도가 발효됐습니다.',
+      '한도는 개별 PFAS 25 ppb, 합계 PFAS 250 ppb, 폴리머 PFAS 포함 50 ppm(측정 방법에 따라)입니다.',
+      '식품접촉 포장을 EU에 반입·유통하는 브랜드·수입자·제조자가 직접 책임지며, 공급망에 PFAS-free 증빙을 요구하는 사례가 늘고 있습니다.'
+    ],
+    actions:[
+      '식품접촉 포장·잉크·코팅에 PFAS가 의도적으로 잔류하는지 공급사 성적서로 확인',
+      'PFAS-free 대체 원료(무불소 레벨링·이형·방수) 샘플과 Technical Data Sheet 확보',
+      '고객사에 "당사 공급 원료는 PPWR 제5조(5) PFAS 한도 대상 아님" 확인서 제공'
+    ],
+    products:{p4:'direct', p1:'indirect', p3:'indirect'},
+    clauses:[
+      {ref:'PPWR Art. 5(5) — 식품접촉 포장 PFAS 한도', url:'https://eur-lex.europa.eu/eli/reg/2025/40/oj'},
+      {ref:'PPWR Art. 5(1)·(4) — 우려물질 최소화·중금속 한도', url:'https://eur-lex.europa.eu/eli/reg/2025/40/oj'},
+      {ref:'집행위 PPWR 적용 개시 보도자료 (2026-08-11)', url:'https://environment.ec.europa.eu/news/new-eu-rules-packaging-enter-application-2026-08-11_en'}
+    ],
+    notice:{
+      subject:'[규제 동향] EU PPWR 시행에 따른 식품접촉 포장 PFAS 한도 안내',
+      body:`안녕하세요, {contact} 님.\n\nEU 포장·포장재 규정(PPWR, EU 2025/40)이 2026년 8월 12일부터 적용되면서, 식품접촉 포장의 PFAS 한도(개별 25 ppb·합계 250 ppb·폴리머 포함 50 ppm)가 함께 시행되었습니다.\n\n당사가 공급하는 {product}의 경우 현재 원료 구성상 PFAS를 의도적으로 첨가하지 않았으며, 관련 성적서를 요청하시면 정리해 드리겠습니다. 다만 완제품 포장의 적합성 판단은 포장 제조사·브랜드 오너의 책임 범위이므로, 아래 두 가지만 확인해 주시면 대응에 도움이 됩니다.\n\n1. 해당 포장이 식품접촉면에 직접 닿는 구조인지\n2. 현재 사용 중인 이형제·레벨링제·잉크에 불소계 원료가 포함되어 있는지\n\n필요하시면 PFAS-free 대체 원료 샘플과 기술자료를 이번 주 내로 보내드리겠습니다.\n\n감사합니다.\n{signature}`
+    },
+    hq:{
+      subject:'[Action required] PPWR PFAS limits — confirmation for {product}',
+      body:`Dear {contact},\n\nAs you know, Regulation (EU) 2025/40 (PPWR) applies from 12 August 2026, including the PFAS limits for food-contact packaging under Article 5(5).\n\nWe supply {product} into Korean coating/ink customers who export food-contact packaging to the EU. To answer their questionnaires consistently, could you please confirm by {deadline}:\n\n1. Whether {product} contains any intentionally added PFAS, and the maximum residual level (ppb) if measured.\n2. Whether an EU-compliant PFAS-free grade is available, and its lead time.\n3. The exact wording you would like us to use in customer declarations.\n\nA one-page statement we can forward to customers would be ideal. Please let me know if you need the customer questionnaire template.\n\nBest regards,\n{signature}`
+    }
+  },
+  {
+    id:'r2',
+    title:'EU 실록산 D4·D5·D6 0.1% 제한 — leave-on 화장품 2027-06-06 적용',
+    authority:'European Commission · REACH Annex XVII Entry 70',
+    published:'2024-05-16 (EU 2024/1328)',
+    effective:'2026-06-06 (일반) / 2027-06-06 (leave-on 화장품)',
+    transition:'2026-06-06부터 물질·혼합물 일반 금지, leave-on 화장품은 1년 추가 유예',
+    nextDate:'2027-06-06',
+    severity:'urgent',
+    tags:['실록산','화장품'],
+    summary:[
+      '규정 (EU) 2024/1328이 REACH 부속서 XVII 제70항을 전면 교체해, D4·D5·D6을 각각 0.1중량% 이상 함유한 제품의 EU 시장 출하는 2026년 6월 6일부터 금지됩니다.',
+      'leave-on 화장품(크림·세럼·선케어·데오도란트·리브온 헤어)은 2027년 6월 6일까지 유예되지만, 그 이후에는 재고 포함 모든 공급분이 적용 대상입니다.',
+      '실리콘 원료 자체의 잔류 D4/D5/D6도 계산에 포함되므로, 실리콘 공급사에 잔류량 성적서를 요구해야 합니다.'
+    ],
+    actions:[
+      'leave-on 제품의 실리콘 원료별 잔류 D4/D5/D6 성적서 수집·계산',
+      '0.1% 초과 시 저잔류 등급 또는 비실리콘 대체(에몰리언트·레올로지 조절제) 검토',
+      '2027-06-06 이전 생산·출하분의 sell-through 계획을 고객사와 합의'
+    ],
+    products:{p2:'direct', p6:'indirect', p5:'indirect'},
+    clauses:[
+      {ref:'REACH Annex XVII, Entry 70, ¶1·¶3(b) — 2024/1328', url:'https://eur-lex.europa.eu/eli/reg/2024/1328/oj'},
+      {ref:'EU Cosmetics Regulation 1223/2009, Annex II entry 1388 (D4)', url:'https://eur-lex.europa.eu/eli/reg/2009/1223/oj'},
+      {ref:'ECHA restriction entry 70 해설', url:'https://echa.europa.eu/substance-information/-/substanceinfo/100.005.279'}
+    ],
+    notice:{
+      subject:'[중요] EU 실록산 D4·D5·D6 규제 적용 일정 및 {product} 공급 안내',
+      body:`안녕하세요, {contact} 님.\n\nEU REACH 부속서 XVII 제70항 개정(EU 2024/1328)에 따라 D4·D5·D6을 각각 0.1% 이상 함유한 제품은 2026년 6월 6일부터 EU 시장에 출하할 수 없으며, leave-on 화장품은 2027년 6월 6일부터 적용됩니다.\n\n당사 {product}는 실리콘 계열 원료로, 잔류 시클로실록산 함량을 확인 중입니다. 제품별 잔류량과 저잔류 등급 전환 가능성은 아래 일정으로 회신드리겠습니다.\n\n· 1차 회신: {deadline}\n· 저잔류 등급 샘플: 요청 시 2주 이내\n\n2027년 6월 이후에도 EU향 출하를 유지하실 제품군을 알려주시면, 우선순위에 따라 재검토 일정을 함께 잡겠습니다.\n\n감사합니다.\n{signature}`
+    },
+    hq:{
+      subject:'[Action required] D4/D5/D6 residual levels — {product} / EU leave-on deadline 6 June 2027',
+      body:`Dear {contact},\n\nRegulation (EU) 2024/1328 restricts D4, D5 and D6 at 0.1% w/w each. The general restriction applies from 6 June 2026, and leave-on cosmetic products have until 6 June 2027.\n\nWe need to give Korean cosmetics customers a position on {product}. Please confirm:\n\n1. Residual D4, D5 and D6 content of {product} (typical and maximum, with test method).\n2. Whether a low-residual grade is available and its commercial name.\n3. Recommended formulation guidance if the residual exceeds 0.1% at our use level.\n\nCustomers are already asking for statements. A reply by {deadline} would let us hold the account.\n\nBest regards,\n{signature}`
+    }
+  },
+  {
+    id:'r3',
+    title:'EU 범용 PFAS 제한 — SEAC 최종 의견 채택, 위원회 초안 대기',
+    authority:'ECHA · RAC/SEAC → European Commission',
+    published:'2023-01-13 (제안) / 2025-08-20 (갱신안)',
+    effective:'미정 — 발효 후 기본 18개월, 유예 용도 6.5·13.5년',
+    transition:'위원회 초안 → 회원국 투표 → 관보 게재 후 발효. 현재 확정된 날짜 없음',
+    nextDate:'',
+    severity:'watch',
+    tags:['PFAS'],
+    summary:[
+      '2026년 11월 19일 ECHA 사회경제분석위원회(SEAC)가 PFAS 범용 제한안에 대한 최종 의견을 채택했습니다. 이로써 ECHA의 과학적 평가 절차가 마무리되고 파일이 집행위로 넘어갑니다.',
+      'SEAC는 용도별 유예와 단계적 전환을 전제로 한 그룹 금지를 지지했고, 기본 18개월 전환기간이 적절하다고 봤습니다. 인쇄·실란트·기계·의료·군사·기술섬유 등 8개 분야는 비례성 판단 전까지 한시 유예를 권고했습니다.',
+      '법적 구속력은 아직 없습니다. 집행위 초안은 의견 접수 후 3개월 내 마련되어야 하며, 이후 REACH 위원회 투표와 유럽의회·이사회 검토가 남아 있습니다.'
+    ],
+    actions:[
+      '자사 제품군을 PFAS 포함/비함유/불명으로 3분류하고, 불명 항목부터 공급사 확인',
+      'PFAS 대체 원료 포트폴리오(무불소 레벨링·소포·이형)의 기술자료와 샘플 준비',
+      '확정 전까지 고객사에는 "현재 법적 제한 아님, 진행 상황 모니터링 중"으로 일관되게 안내'
+    ],
+    products:{p1:'direct', p3:'indirect', p4:'indirect'},
+    clauses:[
+      {ref:'ECHA SEAC 최종 의견 채택 보도 (2026-11-19)', url:'https://echa.europa.eu/-/seac-adopts-final-opinion-on-universal-pfas-restriction'},
+      {ref:'REACH Articles 69–73 — 제한 절차', url:'https://eur-lex.europa.eu/eli/reg/2006/1907/oj'},
+      {ref:'집행위 PFAS 제한 입장 (2026-11-23)', url:'https://agenceurope.eu/en/bulletin/article/13988/6/'}
+    ],
+    notice:{
+      subject:'[정보] EU PFAS 범용 제한 진행 상황 — 아직 법적 제한은 아닙니다',
+      body:`안녕하세요, {contact} 님.\n\nEU PFAS 범용 제한과 관련해 최근 문의가 많아 진행 상황을 정리해 드립니다.\n\n· 2026-11-19 ECHA SEAC가 최종 의견을 채택했고, 이제 집행위가 제한안 초안을 준비하는 단계입니다.\n· 아직 REACH 부속서 XVII 개정안이 채택·발효되지 않아, 현재로서는 PFAS 사용이 법적으로 금지된 상태가 아닙니다.\n· 다만 발효 후 기본 18개월의 전환기간이 적용될 전망이어서, 대체 원료 준비는 지금 시작하는 편이 안전합니다.\n\n당사 {product}는 PFAS 함유 여부와 대체 등급을 정리해 두었습니다. 제품별 적용 가능성 검토가 필요하시면 말씀해 주세요.\n\n감사합니다.\n{signature}`
+    },
+    hq:{
+      subject:'PFAS restriction — status and product classification for {product}',
+      body:`Dear {contact},\n\nFollowing SEAC's final opinion of 19 November 2026, the universal PFAS restriction file has moved to the European Commission. No binding date exists yet.\n\nFor our Korean customers' 2027 planning, could you share:\n\n1. The PFAS classification of {product} (contains / does not contain / not yet determined).\n2. If it contains PFAS, the intended derogation route and the expected transition period (18 months, 6.5 or 13.5 years).\n3. Any PFAS-free alternative in the portfolio and its performance gap.\n\nWe do not need a legal opinion — a technical position we can repeat to customers is enough.\n\nBest regards,\n{signature}`
+    }
+  },
+  {
+    id:'r4',
+    title:'EU 미세플라스틱 제한 — rinse-off 화장품 2027-10-17 판매 금지',
+    authority:'European Commission · REACH Annex XVII Entry 78',
+    published:'2023-09-27 (EU 2023/2055)',
+    effective:'2027-10-17 (rinse-off 화장품)',
+    transition:'leave-on 2029-10-17, 립·네일·메이크업 2035-10-17 (2031-10-17부터 표시 의무)',
+    nextDate:'2027-10-17',
+    severity:'watch',
+    tags:['미세플라스틱','화장품'],
+    summary:[
+      '합성고분자 미립자(SPM)를 의도적으로 첨가한 제품은 용도별 전환기간이 끝나는 날부터 EU 시장 출하가 금지됩니다.',
+      '샴푸·클렌저·린스 등 rinse-off 화장품은 2027년 10월 17일, leave-on은 2029년 10월 17일, 립·네일·메이크업은 2035년 10월 17일입니다.',
+      '유예 용도는 ECHA 연차 보고(매년 5월 31일)와 사용·폐기 안내 문구 의무가 붙습니다. 폴리머 비드·광택제·향료 캡슐이 주요 대상입니다.'
+    ],
+    actions:[
+      '제품별 SPM 해당 여부를 정의(5mm·용해도·분해도)로 판정하고 근거를 문서화',
+      '린스오프 제품의 비드·스크럽 대체(천연 유래 셀룰로오스·호호바 등) 검증',
+      '유예 용도에 해당하면 ECHA 보고 담당자·데이터 취합 절차 지정'
+    ],
+    products:{p7:'direct', p2:'indirect', p6:'indirect'},
+    clauses:[
+      {ref:'REACH Annex XVII, Entry 78 ¶6 — 전환기간', url:'https://eur-lex.europa.eu/eli/reg/2023/2055/oj'},
+      {ref:'집행위 미세플라스틱 제한 안내', url:'https://single-market-economy.ec.europa.eu/sectors/chemicals/reach/restrictions/commission-regulation-eu-20232055-restriction-microplastics-intentionally-added-products_en'},
+      {ref:'ECHA 연차보고 의무 (매년 5월 31일)', url:'https://echa.europa.eu/hot-topics/microplastics'}
+    ],
+    notice:{
+      subject:'[규제 동향] EU 미세플라스틱 제한 — rinse-off 화장품 2027년 10월 적용',
+      body:`안녕하세요, {contact} 님.\n\nEU REACH 부속서 XVII 제78항(EU 2023/2055)에 따라 합성고분자 미립자(SPM)를 의도적으로 첨가한 rinse-off 화장품은 2027년 10월 17일부터 EU 시장에 출하할 수 없습니다.\n\n당사 {product}의 SPM 해당 여부를 아래 기준으로 검토했습니다.\n· 입자 크기 5mm 이하(또는 길이 15mm·종횡비 3 초과)\n· 유기·불용성·분해 저항성\n\n검토 결과와 대체 원료 후보를 정리해 공유드리겠습니다. 2027년 이후 EU향 출하 계획이 있는 제품군을 알려주시면 우선순위를 맞춰 진행하겠습니다.\n\n감사합니다.\n{signature}`
+    },
+    hq:{
+      subject:'Microplastics (SPM) status of {product} — EU rinse-off deadline 17 Oct 2027',
+      body:`Dear {contact},\n\nUnder REACH Annex XVII entry 78, rinse-off cosmetics containing synthetic polymer microparticles may no longer be placed on the EU market from 17 October 2027.\n\nPlease confirm for {product}:\n\n1. Whether it meets the SPM definition (organic, insoluble, degradation-resistant particles ≤5 mm).\n2. If yes, whether it falls under a derogated use and which reporting obligation applies.\n3. Recommended SPM-free alternative and its sensory/performance difference.\n\nWe are mapping our Korean customers' 2027 portfolios and would like to include your position.\n\nBest regards,\n{signature}`
+    }
+  },
+  {
+    id:'r5',
+    title:'미국 TSCA 8(a)(7) PFAS 보고 — 2027-01-31 개시',
+    authority:'U.S. EPA',
+    published:'2023-10-11 (최초 규칙) / 2026-04-13 (개시일 변경)',
+    effective:'2027-01-31 또는 최종 개정규칙 발효 후 60일 중 이른 날',
+    transition:'보고 기간 6개월(소규모 기사 수입자는 12개월), 2011~2022년 제조·수입분 소급',
+    nextDate:'2027-01-31',
+    severity:'watch',
+    tags:['PFAS','TSCA'],
+    summary:[
+      'EPA는 PFAS 보고 규칙의 제출 개시일을 2027년 1월 31일(또는 후속 최종규칙 발효 60일 후)로 정했습니다.',
+      '2011년 1월 1일 이후 PFAS 또는 PFAS 함유 기사를 상업적 목적으로 제조·수입한 모든 기업이 대상이며, 최소량 기준(de minimis)이 없습니다.',
+      'PTFE 개스킷·불소 코팅 장비·불소계 HDPE 용기처럼 "완제품에 들어 있는 PFAS"도 수입했다면 범위에 들어갑니다.'
+    ],
+    actions:[
+      '2011~2022년 수입 원료·기사 중 불소계 소재 목록화(구매 이력·통관 기록)',
+      '공급사에 PFAS 함유 여부·CAS·함량 확인서 요청',
+      '미국 수출 비중이 낮으면 "보고 의무 해당 없음" 근거를 문서화'
+    ],
+    products:{p1:'direct', p4:'indirect'},
+    clauses:[
+      {ref:'40 CFR Part 705.20 — 보고 시기 (2026-04-13 개정)', url:'https://www.federalregister.gov/documents/2026/04/13/2026-07062/'},
+      {ref:'TSCA §8(a)(7) — PFAS 보고·기록 보존', url:'https://www.epa.gov/assessing-and-managing-chemicals-under-tsca/tsca-section-8a7-pfas-reporting'},
+      {ref:'EPA PFAS 보고 규칙 안내', url:'https://www.epa.gov/pfas/pfas-reporting'}
+    ],
+    notice:{
+      subject:'[안내] 미국 TSCA PFAS 보고 개시(2027-01-31) 관련 자료 요청',
+      body:`안녕하세요, {contact} 님.\n\n미국 EPA의 TSCA 8(a)(7) PFAS 보고 제출이 2027년 1월 31일(또는 최종규칙 발효 60일 후) 시작될 예정입니다. 2011년 이후 PFAS를 제조·수입한 이력이 있으면 보고 대상이 될 수 있습니다.\n\n당사 {product}와 관련해 아래 자료를 요청드립니다.\n1. 2011~2022년 PFAS 함유 여부 및 CAS No.\n2. 미국향 출하 여부와 수입 형태(물질/혼합물/기사)\n3. 공급사 확인서 또는 성적서\n\n미국 수출 계획이 없으시면 해당 없음으로 정리해 드리니, 간단히 회신 부탁드립니다.\n\n감사합니다.\n{signature}`
+    },
+    hq:{
+      subject:'TSCA 8(a)(7) PFAS reporting — data needed for {product}',
+      body:`Dear {contact},\n\nEPA's TSCA section 8(a)(7) PFAS reporting period is scheduled to begin on 31 January 2027 (or 60 days after the final amendment rule, whichever is earlier).\n\nTo assess whether {product} triggers a reporting obligation for our Korean entity or our customers, please provide:\n\n1. PFAS content (CAS numbers and concentration) for the 2011–2022 period.\n2. Whether the product was imported into the U.S. as a substance, mixture or article.\n3. Any existing supplier declaration we can reuse.\n\nA short written confirmation is sufficient; we will handle the legal assessment.\n\nBest regards,\n{signature}`
+    }
+  },
+  {
+    id:'r6',
+    title:'K-REACH 3단계 등록 유예 마감 — 10~100톤 2027-12-31',
+    authority:'기후에너지환경부 · 화학물질안전원',
+    published:'화평법 제10조 (2026-05-12 시행 개정 반영)',
+    effective:'2027-12-31 (3단계) / 2030-12-31 (4단계)',
+    transition:'유예기간 중에도 제조·수입 전 사전신고 필요',
+    nextDate:'2027-12-31',
+    severity:'watch',
+    tags:['K-REACH'],
+    summary:[
+      '연간 1톤 이상 기존화학물질을 제조·수입하는 기업은 물량 구간별로 등록해야 하며, 10~100톤 구간의 유예기한이 2027년 12월 31일입니다.',
+      '1~10톤 구간은 2030년 12월 31일까지로, 중소기업은 등록 비용(물질당 수천만~수억 원)과 시험자료 확보 부담이 큽니다.',
+      '2025년 8월 7일 시행 개정으로 유해성미확인물질 개념과 유독물질 3분류 체계가 도입됐고, 2026년 5월 12일 개정으로 공동등록 비용분담·분쟁조정 절차가 법률로 올라왔습니다.'
+    ],
+    actions:[
+      '2027-12-31 대상 물질을 수입량 기준으로 확정하고 협의체 참여 여부 결정',
+      '시험자료 생산 지원사업·유해성정보 조사사업 신청 일정 확인',
+      '등록 완료 전까지 사전신고 누락이 없는지 점검'
+    ],
+    products:{p3:'direct', p1:'direct', p5:'indirect'},
+    clauses:[
+      {ref:'화평법 제10조 — 등록·신고 및 등록유예기간', url:'https://www.law.go.kr/법령/화학물질의등록및평가등에관한법률'},
+      {ref:'기후에너지환경부 2026-02 중소기업 지원사업 설명회 보도자료', url:'https://www.mcee.go.kr/'},
+      {ref:'화평법 시행규칙 (2026-05-12 개정)', url:'https://www.law.go.kr/법령/화학물질의등록및평가등에관한법률시행규칙'}
+    ],
+    notice:{
+      subject:'[안내] K-REACH 3단계 등록 유예 마감(2027-12-31) 대응 자료 요청',
+      body:`안녕하세요, {contact} 님.\n\n화학물질등록평가법(화평법) 제10조에 따라 연간 10~100톤 구간 기존화학물질의 등록 유예기한이 2027년 12월 31일입니다.\n\n당사 {product}의 국내 수입량이 해당 구간에 들어갈 수 있어, 아래 자료를 확인 중입니다.\n1. 2025~2026년 연간 수입량\n2. 협의체 참여 여부 및 기존 등록 자료 사용 가능 여부\n3. 시험자료 보유 현황\n\n유예기간 중에도 사전신고는 필요하므로, 올해 안에 물량과 등록 주체를 확정하는 것이 좋습니다. 필요하시면 등록 지원사업 일정도 함께 정리해 드리겠습니다.\n\n감사합니다.\n{signature}`
+    },
+    hq:{
+      subject:'K-REACH registration — 10–100 t/yr deadline 31 Dec 2027 for {product}',
+      body:`Dear {contact},\n\nUnder Article 10 of K-REACH, existing substances manufactured or imported at 10–100 tonnes per year must be registered by 31 December 2027. Pre-import notification is required even during the grace period.\n\nFor {product}, please confirm:\n\n1. Annual import volume into Korea for 2025–2026.\n2. Whether the substance is already registered by a consortium and whether we can rely on the existing data.\n3. Availability of hazard test data, and the cost-sharing basis.\n\nWe would like to settle the registration owner before the end of Q1 2027.\n\nBest regards,\n{signature}`
+    }
+  },
+  {
+    id:'r7',
+    title:'EU 화장품 규정 개정 — 레티놀 함량 제한, 2027-05-01 유통 종료',
+    authority:'European Commission · Regulation (EC) 1223/2009',
+    published:'2024-04-03 (EU 2024/996)',
+    effective:'2025-11-01 (제조·수입 출하 금지) / 2027-05-01 (유통·판매 금지)',
+    transition:'이미 시장에 출하된 재고도 2027-05-01부터는 판매 불가',
+    nextDate:'2027-05-01',
+    severity:'urgent',
+    tags:['화장품'],
+    summary:[
+      '레티놀·레티닐아세테이트·레티닐팔미테이트는 레티놀 환산 0.05%(바디로션) 또는 0.3%(기타 제품)를 넘을 수 없고, "Contains Vitamin A" 경고 문구가 의무입니다.',
+      '2025년 11월 1일부터 기준 미달 제품의 신규 출하는 금지됐고, 2027년 5월 1일부터는 유통업체 판매도 금지됩니다.',
+      '같은 규정에서 알파알부틴 2%(페이스크림)·0.5%(바디로션), 알부틴 7%, 코직산 1%, 제니스테인·다이드제인 제한도 함께 도입됐습니다.'
+    ],
+    actions:[
+      '레티놀·알부틴 함량과 표시 문구를 제품별로 점검',
+      '2027-05-01 이후 잔여 재고 처리 계획(리콜 아님, 판매 중단) 수립',
+      'PIF·안전성평가 보고서의 함량 근거 갱신'
+    ],
+    products:{p6:'direct', p5:'indirect'},
+    clauses:[
+      {ref:'EU 2024/996 — Annex III entry 376 (Retinol)', url:'https://eur-lex.europa.eu/eli/reg/2024/996/oj'},
+      {ref:'EU Cosmetics Regulation 1223/2009', url:'https://eur-lex.europa.eu/eli/reg/2009/1223/oj'},
+      {ref:'집행위 화장품 규정 개정 안내', url:'https://single-market-economy.ec.europa.eu/sectors/cosmetics/cosmetic-products-specific-topics_en'}
+    ],
+    notice:{
+      subject:'[중요] EU 레티놀 함량 제한 — 2027년 5월 1일부터 유통 금지',
+      body:`안녕하세요, {contact} 님.\n\nEU 화장품 규정 개정(EU 2024/996)에 따라 레티놀·레티닐아세테이트·레티닐팔미테이트는 레티놀 환산 0.05%(바디로션) 또는 0.3%(기타 제품)를 초과할 수 없으며, 경고 문구가 의무입니다.\n\n2025년 11월 1일부터 기준 미달 제품의 신규 출하는 금지됐고, 2027년 5월 1일부터는 유통·판매도 금지됩니다.\n\n당사 {product}를 사용하시는 제품 중 EU향이 있다면, 현재 함량과 표시 문구를 확인해 주시기 바랍니다. 함량 계산서와 대체 레티놀 등급 자료를 요청하시면 보내드리겠습니다.\n\n감사합니다.\n{signature}`
+    },
+    hq:{
+      subject:'Retinol limits under EU 2024/996 — {product} documentation',
+      body:`Dear {contact},\n\nRegulation (EU) 2024/996 limits retinol, retinyl acetate and retinyl palmitate to 0.05% RE in body lotion and 0.3% RE in other products, with a mandatory warning statement. Non-compliant products could no longer be placed on the EU market from 1 November 2025 and may not be made available from 1 May 2027.\n\nPlease send for {product}:\n\n1. Retinol equivalent concentration and the calculation basis.\n2. Recommended use level to stay within the limit.\n3. Updated specification and safety data for our PIF update.\n\nThis is needed for customer reformulation projects in Q1 2027.\n\nBest regards,\n{signature}`
+    }
+  },
+  {
+    id:'r8',
+    title:'EU CLP 개정 — 라벨 서식·광고 표시 의무 2028-01-01 적용',
+    authority:'European Commission · Regulation (EC) 1272/2008',
+    published:'2024-11-20 (EU 2024/2865) / 2025-12-03 (EU 2025/2439)',
+    effective:'2026-07-01 (1차) / 2027-01-01 (독성센터) / 2028-01-01 (라벨 서식)',
+    transition:'2026-07-01 이전 출하 재고는 2028-07-01까지, 2027-01-01 이전 재고는 2029-01-01까지 유예',
+    nextDate:'2028-01-01',
+    severity:'info',
+    tags:['CLP'],
+    summary:[
+      'CLP 개정으로 공급자 지정, 디지털 라벨, 접이식 라벨, 소포장 규정이 2026년 7월 1일부터 적용됩니다.',
+      '독성센터 신고 의무는 2027년 1월 1일부터 유통업자까지 확대되고, 혼합물 라벨에 분류 기여 물질명을 표시해야 합니다.',
+      '라벨 서식(최소 크기·픽토그램·글꼴)과 광고·원거리판매 표시 의무는 2028년 1월 1일로 연기됐습니다. 기존 재고는 2028~2029년까지 유예됩니다.'
+    ],
+    actions:[
+      '2027년 이후 발행·개정되는 SDS와 라벨 템플릿을 개정 기준으로 업데이트',
+      '광고·온라인 판매 페이지의 유해성 표시 요건 점검',
+      '유통업자 고객사에 독성센터 신고 정보 제공 절차 마련'
+    ],
+    products:{p3:'direct', p5:'direct', p1:'indirect'},
+    clauses:[
+      {ref:'EU 2024/2865 — CLP 개정', url:'https://eur-lex.europa.eu/eli/reg/2024/2865/oj'},
+      {ref:'EU 2025/2439 — 적용일 연기', url:'https://eur-lex.europa.eu/eli/reg/2025/2439/oj'},
+      {ref:'집행위 CLP 개정 안내 (2024-12-10)', url:'https://single-market-economy.ec.europa.eu/news/new-rules-enter-force-ensure-safer-use-chemicals-eu-market-2024-12-10_en'}
+    ],
+    notice:{
+      subject:'[안내] EU CLP 개정 적용 일정 — 라벨·SDS 업데이트 계획',
+      body:`안녕하세요, {contact} 님.\n\nEU CLP 개정(EU 2024/2865, 2025/2439) 적용 일정을 정리해 드립니다.\n\n· 2026-07-01: 공급자 지정, 디지털·접이식 라벨, 소포장 규정\n· 2027-01-01: 독성센터 신고 확대, 혼합물 표시 성분 명기\n· 2028-01-01: 라벨 서식(크기·픽토그램·글꼴), 광고·원거리판매 표시\n\n당사 {product}의 SDS·라벨을 2027년 상반기까지 개정 기준으로 점검할 예정입니다. 귀사에서 사용 중인 라벨 템플릿이 있으면 공유해 주시면 함께 맞춰 드리겠습니다.\n\n감사합니다.\n{signature}`
+    },
+    hq:{
+      subject:'CLP revision — labelling timeline and {product} SDS update',
+      body:`Dear {contact},\n\nWith the CLP revision (EU 2024/2865, as amended by 2025/2439), the labelling format requirements apply from 1 January 2028, poison-centre obligations from 1 January 2027, and the first package of changes from 1 July 2026.\n\nFor {product}, please confirm:\n\n1. Planned SDS/label revision date.\n2. Whether the mixture label will list substances contributing to classification.\n3. Any digital label (data carrier) plan for small packaging.\n\nWe would like to align our Korean customer documents with your timeline.\n\nBest regards,\n{signature}`
+    }
+  },
+  {
+    id:'r9',
+    title:'ECHA SVHC 후보목록 253종으로 확대 — 공급망 고지 의무 즉시 발생',
+    authority:'ECHA',
+    published:'2026-02-04 (36차 갱신)',
+    effective:'즉시 (목록 추가 시점부터)',
+    transition:'없음 — 0.1% 초과 함유 시 Article 33 고지·SCIP 신고',
+    nextDate:'',
+    severity:'info',
+    tags:['SVHC','REACH'],
+    summary:[
+      '2026년 2월 4일 n-헥산(110-54-3)과 비스페놀AF 및 그 염이 후보목록에 추가되어 총 253개 항목이 됐습니다.',
+      'n-헥산은 코팅·세정제·폴리머 공정에 쓰여 도료·잉크 원료의 불순물로 남을 수 있습니다.',
+      '후보목록 추가는 즉시 효력이 있어, 0.1% 초과 함유 제품은 고객 고지와 SCIP 등록 의무가 발생합니다. 2026년 하반기 갱신은 없을 전망이며 다음 갱신은 2027년 2월경으로 예상됩니다.'
+    ],
+    actions:[
+      'n-헥산 잔류량이 0.1%를 넘는 원료·혼합물 확인',
+      '고객사 Article 33 고지 문구와 SCIP 데이터 최신화',
+      '2027년 2월 갱신 대비 모니터링 목록에 신규 물질 등록'
+    ],
+    products:{p3:'indirect', p5:'indirect', p1:'indirect'},
+    clauses:[
+      {ref:'ECHA 후보목록 (2026-02-04, 253종)', url:'https://echa.europa.eu/candidate-list-table'},
+      {ref:'REACH Article 33 — 공급망 정보 제공', url:'https://eur-lex.europa.eu/eli/reg/2006/1907/oj'},
+      {ref:'SCIP 데이터베이스 안내', url:'https://echa.europa.eu/scip'}
+    ],
+    notice:{
+      subject:'[정보] ECHA SVHC 후보목록 253종 확대 — n-헥산 신규 포함',
+      body:`안녕하세요, {contact} 님.\n\n2026년 2월 4일 ECHA가 n-헥산과 비스페놀AF를 SVHC 후보목록에 추가해 총 253종이 됐습니다.\n\nn-헥산은 코팅·세정·폴리머 공정에 사용되어 원료의 잔류 성분으로 문제가 될 수 있습니다. 당사 {product}의 잔류량을 확인 중이며, 0.1%를 초과하는 경우 REACH 제33조에 따른 고지 문구를 제공해 드리겠습니다.\n\n별도 요청이 없으시면 다음 납품분부터 최신 고지 문구를 포함해 드리겠습니다.\n\n감사합니다.\n{signature}`
+    },
+    hq:{
+      subject:'SVHC list update (Feb 2026) — n-hexane residue in {product}',
+      body:`Dear {contact},\n\nECHA added n-hexane (CAS 110-54-3) to the SVHC Candidate List on 4 February 2026, bringing the list to 253 entries.\n\nPlease confirm for {product}:\n\n1. Maximum residual n-hexane content (ppm).\n2. Whether it exceeds 0.1% w/w in the supplied mixture.\n3. The Article 33 statement we should pass to customers.\n\nIf the level is below 0.1%, a short written confirmation is enough.\n\nBest regards,\n{signature}`
+    }
+  }
+];
+
+const NEW_REGS = [
+  {
+    id: 'r10',
+    title: 'EU 식품접촉물질 비스페놀A(BPA) 금지 — 단계적 유예',
+    authority: 'European Commission · Regulation (EU) 2024/3190',
+    published: '2024-12-19 (채택) / 2025-01-20 (발효)',
+    effective: '2026-07-20 (일반 용도) / 2029-01-20 (일부 재사용 기구)',
+    transition: '이미 출하된 완제품·재고는 별도 유예. 캔 내부 코팅·금속 포장 코팅이 핵심 대상',
+    nextDate: '2026-07-20',
+    severity: 'watch',
+    tags: ['BPA', '식품접촉', '포장'],
+    summary: [
+      'EU가 식품접촉 물질에서 비스페놀A(BPA) 사용을 금지하는 규정 (EU) 2024/3190을 채택했습니다. 금속 캔 내부 코팅, 금속 포장 코팅, 일부 인쇄잉크가 직접 대상입니다.',
+      '일반 용도는 2026년 7월 20일, 일부 재사용 기구·전문 용도는 2029년 1월 20일까지 유예됩니다. 유예가 끝나면 재고 포함 유통이 제한됩니다.',
+      'BPA를 대체한 비스페놀S(BPS)·비스페놀F 등도 안전성 자료를 요구하는 고객사가 늘고 있어, "BPA-free"만으로는 답변이 되지 않는 경우가 있습니다.'
+    ],
+    actions: [
+      '캔·금속 포장용 코팅·잉크 원료의 BPA 잔류 여부를 공급사 성적서로 확인',
+      'BPA-free 대체 원료의 마이그레이션 시험 자료 확보',
+      '고객사에 용도별 유예 기한(2026-07-20 / 2029-01-20)을 구분해 안내'
+    ],
+    products: { p3: 'indirect', p4: 'direct', p10: 'indirect' },
+    clauses: [
+      { ref: 'Regulation (EU) 2024/3190 — food contact materials, BPA', url: 'https://eur-lex.europa.eu/eli/reg/2024/3190/oj' },
+      { ref: 'EU 2024/3190 적용 안내 (집행위)', url: 'https://food.ec.europa.eu/food-safety/chemical-safety/food-contact-materials_en' }
+    ]
+  },
+  {
+    id: 'r11',
+    title: '중국 신화학물질 환경관리등록(CSAR) — 연 1톤 이상 등록·신고',
+    authority: '중국 생태환경부(MEE) · 신화학물질 환경관리등록管理办法',
+    published: '2020-04-29 개정 / 2021-01-01 시행',
+    effective: '2021-01-01 (상시 운영)',
+    transition: '일반·위험·중점관리 물질로 구분. 등록증 또는 간이신고 없이는 수입 통관 불가',
+    nextDate: '',
+    severity: 'watch',
+    tags: ['중국', '등록'],
+    summary: [
+      '중국에 신화학물질을 제조·수입하는 기업은 연 1톤 이상이면 환경관리등록을 해야 합니다. 위험·중점관리 물질은 추가 자료와 위험평가가 필요합니다.',
+      '등록은 물질 단위로 이뤄지며, 한국에서 완제품·혼합물로 수출하더라도 성분이 중국에서 신규물질이면 수입자가 등록을 요구받습니다.',
+      '중국 고객사가 등록증 사본·성분표를 요청하는 사례가 늘고 있어, 제품별 성분 공개 범위를 미리 정해 두는 편이 좋습니다.'
+    ],
+    actions: [
+      '중국향 제품의 성분을 신화학물질 목록(IECSC)과 대조',
+      '중국 수입자·대리점에 등록 주체와 등록증 보유 여부 확인',
+      '성분 공개 범위(비밀성분 처리) 방침을 본사와 합의'
+    ],
+    products: { p3: 'indirect', p5: 'indirect', p8: 'indirect' },
+    clauses: [
+      { ref: 'MEE 신화학물질 환경관리등록 관리办法 (2020 개정)', url: 'https://www.mee.gov.cn/' },
+      { ref: 'IECSC 중국 기존화학물질 목록', url: 'https://www.mee.gov.cn/' }
+    ]
+  },
+  {
+    id: 'r12',
+    title: '미국 MoCRA — 화장품 시설등록·제품목록·부작용 보고 의무',
+    authority: 'U.S. FDA · FD&C Act § 605–613 (MoCRA)',
+    published: '2022-12-29 제정',
+    effective: '시설등록·제품목록 2023-12-29 기한(FDA 집행 유예 운영) · 향료 알레르겐 표시는 별도 규칙 진행',
+    transition: '책임자(Responsible Person) 지정, 안전성 입증·GMP·부작용 보고 체계 요구',
+    nextDate: '',
+    severity: 'watch',
+    tags: ['화장품', '미국'],
+    summary: [
+      'MoCRA는 미국 화장품 규제를 처음으로 전면 정비한 법입니다. 시설 등록과 제품 목록 등록, 중대 부작용 보고, 안전성 입증, GMP가 의무입니다.',
+      '미국향 완제품을 만드는 고객사는 원료 공급사에 성분·안전성 자료를 요구합니다. 특히 향료 알레르겐 표시 규칙이 진행 중이어서 향료 성분 문의가 늘고 있습니다.',
+      'BYK·ECKART 같은 원료 공급자는 완제품 등록의 주체는 아니지만, 고객의 등록·PIF 갱신에 필요한 성분 자료를 제공해야 합니다.'
+    ],
+    actions: [
+      '미국향 화장품 고객사의 시설·제품 등록 여부 확인',
+      '향료·보존제 성분의 알레르겐 해당 여부 자료 준비',
+      '중대 부작용 보고 시 원료 연관성 문의에 답할 창구 지정'
+    ],
+    products: { p2: 'indirect', p6: 'indirect', p5: 'indirect' },
+    clauses: [
+      { ref: 'FDA MoCRA 안내', url: 'https://www.fda.gov/cosmetics/cosmetics-laws-regulations/modernization-cosmetics-regulation-act-2022-mocra' },
+      { ref: 'FD&C Act § 605–613', url: 'https://www.fda.gov/cosmetics/cosmetics-laws-regulations' }
+    ]
+  },
+  {
+    id: 'r13',
+    title: '미국 미네소타주 PFAS 보고 의무 — 2026-01-01 개시',
+    authority: 'Minnesota Pollution Control Agency (MPCA) · Amara\'s Law',
+    published: '2023-05 (법 개정)',
+    effective: '2026-01-01 (보고 개시)',
+    transition: '의도적 첨가 PFAS가 있으면 제품·용도·함량을 보고. 2025년 판매분부터 소급 적용',
+    nextDate: '2026-01-01',
+    severity: 'info',
+    tags: ['PFAS', '미국'],
+    summary: [
+      '미네소타주는 의도적으로 PFAS를 첨가한 제품을 판매하는 제조사·수입사에 제품별 보고를 요구합니다. 2026년 1월 1일부터 보고가 시작됐습니다.',
+      '11개 제품군(화장품, 코팅, 세정제, 식품포장 등)이 대상이며, PFAS가 없으면 "없음" 확인서를 제출하는 방식입니다.',
+      '미국 유통사·브랜드가 주 단위 보고를 이유로 공급사에 PFAS-free 확인서를 요구하는 사례가 늘고 있습니다.'
+    ],
+    actions: [
+      '미국향 제품의 PFAS 의도적 첨가 여부를 성분 단위로 확인',
+      'PFAS-free 확인서(서명본) 템플릿 준비',
+      '미국 고객사에 주별 보고 요건 차이를 안내'
+    ],
+    products: { p1: 'direct', p5: 'indirect', p9: 'indirect' },
+    clauses: [
+      { ref: 'MPCA PFAS reporting (Amara\'s Law)', url: 'https://www.pca.state.mn.us/business-with-us/pfas-reporting' },
+      { ref: '미네소타주 PFAS 법 조항 안내', url: 'https://www.pca.state.mn.us/' }
+    ]
+  }
+];
+NEW_REGS.forEach(r => REGS.push(r));
+
+/* substance registry used by the local rule engine */
+const SUBS = [
+  { key: 'pfas', name: 'PFAS (과불화·폴리불소화 물질)', cas: [], group: true, regs: ['r1', 'r3', 'r5', 'r13'],
+    aliases: ['pfas', '과불화', '폴리불소', '불소계', 'fluorosurfactant', 'fluorosurfactants', 'ptfe', 'pvdf', 'fep', 'pfoa', 'pfos', 'genx', '불소'],
+    limit: '식품접촉 포장: 개별 25 ppb / 합계 250 ppb / 폴리머 50 ppm', note: '그룹 기준 · CAS 없이도 성분명으로 매칭' },
+  { key: 'd4', name: 'D4 사이클로테트라실록산', cas: ['556-67-2'], regs: ['r2'], maxPct: 0.1,
+    aliases: ['d4', 'cyclotetrasiloxane', '사이클로테트라실록산'], limit: '0.1 중량% (REACH Entry 70)' },
+  { key: 'd5', name: 'D5 사이클로펜타실록산', cas: ['541-02-6'], regs: ['r2'], maxPct: 0.1,
+    aliases: ['d5', 'cyclopentasiloxane', '사이클로펜타실록산'], limit: '0.1 중량% (REACH Entry 70)' },
+  { key: 'd6', name: 'D6 사이클로헥사실록산', cas: ['540-97-6'], regs: ['r2'], maxPct: 0.1,
+    aliases: ['d6', 'cyclohexasiloxane', '사이클로헥사실록산'], limit: '0.1 중량% (REACH Entry 70)' },
+  { key: 'siloxane', name: '실리콘 오일·폴리실록산(잔류 D4/D5/D6)', cas: ['63148-62-9', '9006-65-9'], regs: ['r2'], maxPct: 0.1,
+    aliases: ['실록산', 'siloxane', '실리콘', 'silicone', 'dimethicone', '디메티콘', 'polydimethylsiloxane', 'pdms', '폴리실록산'],
+    limit: '원료 잔류 D4/D5/D6 각 0.1% 이하 관리' },
+  { key: 'spm', name: '합성고분자 미립자(SPM)', cas: ['9011-14-7', '25087-26-7'], regs: ['r4'],
+    aliases: ['폴리머 비드', 'polymer bead', 'polymer beads', 'microbead', '미세플라스틱', 'microplastic', 'pmma', '폴리메틸메타크릴레이트', 'nylon-12', '나일론-12', '폴리에틸렌 비드', 'pe bead'],
+    limit: '린스오프 2027-10-17 / 리브온 2029-10-17 판매 금지' },
+  { key: 'retinol', name: '레티놀·레티닐에스테르', cas: ['68-26-8', '127-47-9', '79-81-2'], regs: ['r7'], maxPct: 0.3,
+    aliases: ['레티놀', 'retinol', '레티닐', 'retinyl'], limit: '레티놀 환산 0.05%(바디로션) / 0.3%(기타)' },
+  { key: 'tio2', name: '이산화티타늄 (TiO₂)', cas: ['13463-67-7'], regs: [],
+    aliases: ['tio2', '이산화티타늄', 'titania', 'titanium dioxide', 'e171'],
+    limit: 'E171 식품첨가제 금지(2022) · 분말 흡입 분류는 법원 판결로 무효', note: '고객 문의 대응용 참고 — 현행 분류 재확인 필요' },
+  { key: 'hexane', name: 'n-헥산', cas: ['110-54-3'], regs: ['r9'], maxPct: 0.1,
+    aliases: ['n-헥산', '헥산', 'hexane'], limit: 'SVHC 0.1% 초과 시 Article 33 고지·SCIP' },
+  { key: 'bpa', name: '비스페놀 A (BPA)', cas: ['80-05-7'], regs: ['r10'],
+    aliases: ['bpa', '비스페놀', 'bisphenol'], limit: '식품접촉물질 사용 금지(단계적)' },
+  { key: 'phthalate', name: '프탈레이트 (DEHP·DBP 등)', cas: ['117-81-7', '84-74-2'], regs: ['r9'], maxPct: 0.1,
+    aliases: ['프탈레이트', 'phthalate', 'dehp', 'dbp', 'dinp'], limit: 'SVHC 후보목록 · 0.1% 초과 시 고지' },
+  { key: 'formaldehyde', name: '포름알데히드', cas: ['50-00-0'], regs: ['r8'],
+    aliases: ['포름알데히드', 'formaldehyde', '포르말린'], limit: 'CLP 발암성 1B · 방출 시험·라벨 확인' },
+  { key: 'voc', name: 'VOC (용제·휘발성유기화합물)', cas: ['67-64-1', '1330-20-7', '108-88-3'], regs: [],
+    aliases: ['voc', '용제', 'solvent', '톨루엔', 'toluene', '자일렌', 'xylene', '아세톤', 'acetone'],
+    limit: '국내 수도권 VOC 함량 기준 · EU 도료 VOC 지침', note: '수출국별 함량 기준 확인 필요' },
+  { key: 'heavymetal', name: '중금속 (납·카드뮴·수은·6가크롬)', cas: ['7439-92-1', '7440-43-9', '7439-97-6', '18540-29-9'], regs: ['r1', 'r9'],
+    aliases: ['납', 'lead', '카드뮴', 'cadmium', '수은', 'mercury', '6가크롬', 'chromium vi', 'hexavalent chromium'],
+    limit: 'PPWR 중금속 한도 · SVHC 0.1%' }
+];
+
+const CATS = [
+  { k: 'pfas', label: 'PFAS' },
+  { k: 'siloxane', label: '실록산' },
+  { k: 'micro', label: '미세플라스틱' },
+  { k: 'fcm', label: '식품접촉·포장' },
+  { k: 'cosmetic', label: '화장품 성분' },
+  { k: 'register', label: '등록·행정' }
+];
+const SEV = { urgent: { label: '긴급', cls: 'urgent' }, watch: { label: '주의', cls: 'watch' }, info: { label: '참고', cls: 'info' } };
+
+/* ---------------- 3. helpers ---------------- */
+const $ = function (sel, root) { return (root || document).querySelector(sel); };
+const $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+const esc = function (s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+  });
+};
+const TODAY = (function () {
+  const d = new Date();
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+})();
+function parseISO(iso) {
+  const p = String(iso).split('-').map(Number);
+  return new Date(p[0], (p[1] || 1) - 1, p[2] || 1);
+}
+function daysFrom(iso) {
+  if (!iso) return null;
+  return Math.round((parseISO(iso) - TODAY) / 86400000);
+}
+function dlabel(iso) {
+  const n = daysFrom(iso);
+  if (n === null) return '일정 미정';
+  if (n > 0) return 'D-' + n;
+  if (n === 0) return 'D-day';
+  return '적용 중';
+}
+function fmtDate(iso) {
+  if (!iso) return '일정 미정';
+  return String(iso).slice(0, 10).replace(/-/g, '.');
+}
+function isoToday() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function catOf(reg) { return (REG_META[reg.id] || {}).cat || 'register'; }
+function regionOf(reg) { return (REG_META[reg.id] || {}).region || 'eu'; }
+function metaOf(reg) { return REG_META[reg.id] || { cat: 'register', region: 'eu', scope: '', limit: '' }; }
+
+function impactOf(reg, productId) { return (reg.products && reg.products[productId]) || 'none'; }
+function selectedProducts() { return PRODUCTS.filter(function (p) { return state.products.has(p.id); }); }
+function affectedProducts(reg) { return selectedProducts().filter(function (p) { return impactOf(reg, p.id) !== 'none'; }); }
+function worstImpact(reg) {
+  const list = affectedProducts(reg);
+  if (!list.length) return 'none';
+  return list.some(function (p) { return impactOf(reg, p.id) === 'direct'; }) ? 'direct' : 'indirect';
+}
+function rankSev(s) { return s === 'urgent' ? 3 : s === 'watch' ? 2 : 1; }
+
+function productRegs(pid) {
+  return REGS.filter(function (r) { return impactOf(r, pid) !== 'none'; });
+}
+function productScore(pid) {
+  let s = 0;
+  productRegs(pid).forEach(function (r) {
+    s += r.severity === 'urgent' ? 30 : r.severity === 'watch' ? 14 : 6;
+    const n = r.nextDate ? daysFrom(r.nextDate) : null;
+    if (n !== null && n >= 0 && n <= 90) s += 12;
+    else if (n !== null && n > 90 && n <= 365) s += 5;
+  });
+  return Math.min(100, Math.round(s * 0.8));
+}
+
+/* ---------------- 4. state & persistence ---------------- */
+const SS_STATE = 'crr.v02.state';
+const SS_KEY = 'crr.v02.key';
+const LS_KEY = 'crr.v02.key';
+const LS_REMEMBER = 'crr.v02.remember';
+
+const state = {
+  view: 'dashboard',
+  tags: new Set(),
+  severity: 'all',
+  query: '',
+  products: new Set(PRODUCTS.map(function (p) { return p.id; })),
+  active: null,
+  checks: {},
+  scan: null,
+  cmp: 'all',
+  calSel: new Set(),
+  masking: true,
+  provider: 'openai'
+};
+
+function saveState() {
+  try {
+    sessionStorage.setItem(SS_STATE, JSON.stringify({
+      products: Array.from(state.products),
+      checks: state.checks,
+      scan: state.scan,
+      view: state.view
+    }));
+  } catch (e) { /* storage may be blocked; app still works in memory */ }
+}
+function restoreState() {
+  try {
+    const raw = sessionStorage.getItem(SS_STATE);
+    if (!raw) return;
+    const s = JSON.parse(raw);
+    if (s && Array.isArray(s.products)) state.products = new Set(s.products);
+    if (s && s.checks && typeof s.checks === 'object') state.checks = s.checks;
+    if (s && s.scan && typeof s.scan === 'object') state.scan = s.scan;
+    if (s && s.view) state.view = s.view;
+  } catch (e) { /* ignore corrupt state */ }
+}
+
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function () { t.classList.remove('on'); }, 2200);
+}
+
+async function copyText(txt) {
+  try {
+    await navigator.clipboard.writeText(txt);
+    toast('클립보드에 복사했습니다');
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); toast('클립보드에 복사했습니다'); }
+    catch (e2) { toast('복사가 차단되었습니다. 직접 선택해 복사하세요.'); }
+    ta.remove();
+  }
+}
+
+function download(name, text, mime) {
+  const blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+}
+
+/* ---------------- 5. filtering ---------------- */
+function visibleRegs() {
+  return REGS.filter(function (r) {
+    if (state.severity !== 'all' && r.severity !== state.severity) return false;
+    if (state.tags.size && !r.tags.some(function (t) { return state.tags.has(t); })) return false;
+    if (state.query) {
+      const q = state.query.toLowerCase();
+      const hay = (r.title + ' ' + r.authority + ' ' + r.tags.join(' ') + ' ' + r.summary.join(' ') + ' ' +
+        metaOf(r).scope + ' ' + metaOf(r).limit).toLowerCase();
+      const subHit = SUBS.some(function (s) {
+        return (s.name + ' ' + s.aliases.join(' ') + ' ' + s.cas.join(' ')).toLowerCase().indexOf(q) >= 0 &&
+          s.regs.some(function (id) { return id === r.id; });
+      });
+      const prodHit = PRODUCTS.some(function (p) { return p.name.toLowerCase().indexOf(q) >= 0 && impactOf(r, p.id) !== 'none'; });
+      if (hay.indexOf(q) < 0 && !subHit && !prodHit) return false;
+    }
+    return true;
+  }).sort(function (a, b) {
+    if (rankSev(a.severity) !== rankSev(b.severity)) return rankSev(b.severity) - rankSev(a.severity);
+    if (!a.nextDate && !b.nextDate) return 0;
+    if (!a.nextDate) return 1;
+    if (!b.nextDate) return -1;
+    return a.nextDate.localeCompare(b.nextDate);
+  });
+}
+
+/* ---------------- 6. dashboard render ---------------- */
+function renderTags() {
+  const tags = [];
+  REGS.forEach(function (r) { r.tags.forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); });
+  $('#tagFilter').innerHTML = tags.map(function (t) {
+    return '<button class="chip' + (state.tags.has(t) ? ' on' : '') + '" data-tag="' + esc(t) + '">' + esc(t) + '</button>';
+  }).join('');
+}
+
+function updateSideFilterCount() {
+  const el = $('#sideFilterCount');
+  if (!el) return;
+  el.textContent = '제품 ' + state.products.size + '/' + PRODUCTS.length + (state.tags.size ? ' · 키워드 ' + state.tags.size : '');
+}
+function renderProducts() {
+  $('#prodList').innerHTML = PRODUCTS.map(function (p) {
+    return '<label class="prod"><input type="checkbox" data-prod="' + esc(p.id) + '"' + (state.products.has(p.id) ? ' checked' : '') + '>' +
+      '<span><span class="nm">' + esc(p.name) + '</span><span class="meta">' + esc(p.meta) + '</span></span></label>';
+  }).join('');
+  $('#prodCount').textContent = state.products.size + '/' + PRODUCTS.length;
+  updateSideFilterCount();
+}
+
+function renderHeatmap() {
+  const prods = selectedProducts();
+  let html = '<thead><tr><th class="rowh">제품·원료</th>' +
+    CATS.map(function (c) { return '<th>' + esc(c.label) + '</th>'; }).join('') + '<th>점수</th></tr></thead><tbody>';
+  if (!prods.length) {
+    html += '<tr><td colspan="8" class="empty">왼쪽에서 제품을 선택하세요.</td></tr>';
+  } else {
+    prods.forEach(function (p) {
+      html += '<tr><td class="rowh" style="text-align:left;color:#16202B;font-weight:600;font-size:11.2px">' + esc(p.name) + '</td>';
+      CATS.forEach(function (c) {
+        const regs = REGS.filter(function (r) { return catOf(r) === c.k && impactOf(r, p.id) !== 'none'; });
+        if (!regs.length) { html += '<td class="h-n">·</td>'; return; }
+        regs.sort(function (a, b) { return rankSev(b.severity) - rankSev(a.severity); });
+        const w = regs[0];
+        const cls = w.severity === 'urgent' ? 'h-u' : w.severity === 'watch' ? 'h-w' : 'h-i';
+        html += '<td class="' + cls + '" data-heat="' + esc(w.id) + '" title="' + esc(w.title) + (regs.length > 1 ? ' 외 ' + (regs.length - 1) + '건' : '') + '">' +
+          (regs.length > 1 ? regs.length + '건' : SEV[w.severity].label) + '</td>';
+      });
+      const sc = productScore(p.id);
+      html += '<td class="score">' + sc + '<span class="scorebar"><i style="width:' + sc + '%"></i></span></td></tr>';
+    });
+  }
+  $('#heatmap').innerHTML = html + '</tbody>';
+}
+
+function renderTimeline() {
+  const qStart = new Date(TODAY.getFullYear(), Math.floor(TODAY.getMonth() / 3) * 3, 1);
+  const quarters = [];
+  for (let i = 0; i < 7; i++) quarters.push(new Date(qStart.getFullYear(), qStart.getMonth() + i * 3, 1));
+  const qKey = function (d) { return d.getFullYear() + '-Q' + (Math.floor(d.getMonth() / 3) + 1); };
+  const firstKey = qKey(quarters[0]);
+  const lastKey = qKey(quarters[quarters.length - 1]);
+
+  let html = '<thead><tr><th class="rowh">규제</th>' +
+    quarters.map(function (d) { return '<th>' + String(d.getFullYear()).slice(2) + ' Q' + (Math.floor(d.getMonth() / 3) + 1) + '</th>'; }).join('') +
+    '</tr></thead><tbody>';
+
+  const rows = REGS.filter(function (r) {
+    if (!r.nextDate) return false;
+    const k = qKey(parseISO(r.nextDate));
+    return k >= firstKey && k <= lastKey && daysFrom(r.nextDate) >= 0;
+  }).sort(function (a, b) { return a.nextDate.localeCompare(b.nextDate); });
+
+  rows.forEach(function (r) {
+    const k = qKey(parseISO(r.nextDate));
+    const idx = quarters.findIndex(function (d) { return qKey(d) === k; });
+    const cls = r.severity === 'urgent' ? 'u' : r.severity === 'watch' ? 'w' : 'i';
+    html += '<tr><td class="rowh">' + esc(r.title.length > 30 ? r.title.slice(0, 30) + '…' : r.title) +
+      '<span>' + dlabel(r.nextDate) + ' · ' + esc(metaOf(r).region.toUpperCase()) + '</span></td>';
+    for (let i = 0; i < quarters.length; i++) {
+      if (i === idx) {
+        html += '<td class="mark ' + cls + '" data-heat="' + esc(r.id) + '" title="' + esc(r.title + ' · ' + fmtDate(r.nextDate)) + '">' + fmtDate(r.nextDate).slice(5) + '</td>';
+      } else {
+        html += '<td></td>';
+      }
+    }
+    html += '</tr>';
+  });
+  if (!rows.length) html += '<tr><td colspan="' + (quarters.length + 1) + '" class="empty">해당 기간에 확정된 마감이 없습니다.</td></tr>';
+  $('#timeline').innerHTML = html + '</tbody>';
+
+  const chips = REGS.filter(function (r) { const n = r.nextDate ? daysFrom(r.nextDate) : null; return n !== null && n >= 0 && n <= 180; })
+    .sort(function (a, b) { return a.nextDate.localeCompare(b.nextDate); })
+    .slice(0, 6);
+  $('#dchips').innerHTML = chips.map(function (r) {
+    const cls = r.severity === 'urgent' ? 'u' : r.severity === 'watch' ? 'w' : '';
+    return '<button class="dchip ' + cls + '" data-heat="' + esc(r.id) + '"><b>' + esc(dlabel(r.nextDate)) + '</b> ' +
+      esc(r.title.slice(0, 26)) + (r.title.length > 26 ? '…' : '') + '</button>';
+  }).join('') || '<span class="hint">향후 180일 내 마감이 없습니다.</span>';
+}
+
+function renderFeed() {
+  const list = visibleRegs();
+  const feed = $('#feed');
+  if (!list.length) {
+    feed.innerHTML = '<div class="empty">조건에 맞는 규제 변경이 없습니다.<br>키워드 필터나 검색어를 조정해 보세요.</div>';
+  } else {
+    feed.innerHTML = list.map(function (r) {
+      const imp = worstImpact(r);
+      const impCls = imp === 'direct' ? 'd' : imp === 'indirect' ? 'i' : 'n';
+      const impTxt = imp === 'direct' ? '직접 영향' : imp === 'indirect' ? '확인 필요' : '해당 없음';
+      const n = affectedProducts(r).length;
+      return '<article class="item sev-' + r.severity + (state.active === r.id ? ' on' : '') + '" data-id="' + esc(r.id) + '" tabindex="0">' +
+        '<div class="bar"></div><div class="body"><h4>' + esc(r.title) + '</h4>' +
+        '<p>' + esc(r.summary[0].slice(0, 118)) + '…</p><div class="row">' +
+        '<span class="badge ' + SEV[r.severity].cls + '">' + SEV[r.severity].label + '</span>' +
+        r.tags.slice(0, 3).map(function (t) { return '<span class="badge ghost">' + esc(t) + '</span>'; }).join('') +
+        (n ? '<span class="badge ghost">자사 ' + n + '개 제품</span>' : '') +
+        '</div></div><div class="right"><span class="date">' + esc(r.nextDate ? fmtDate(r.nextDate) + ' · ' + dlabel(r.nextDate) : '일정 미정') + '</span>' +
+        '<span class="impact-pill ' + impCls + '">' + impTxt + '</span></div></article>';
+    }).join('');
+  }
+  $('#kTotal').innerHTML = list.length + '<small> 건</small>';
+  $('#kUrgent').innerHTML = list.filter(function (r) { return r.severity === 'urgent'; }).length + '<small> 건</small>';
+  const prodSet = new Set();
+  list.forEach(function (r) { affectedProducts(r).forEach(function (p) { prodSet.add(p.id); }); });
+  $('#kProd').innerHTML = prodSet.size + '<small> 개</small>';
+  const totalChecks = list.length * 3;
+  const doneChecks = list.reduce(function (acc, r) { return acc + (state.checks[r.id] || []).filter(Boolean).length; }, 0);
+  $('#kChk').innerHTML = doneChecks + '<small> / ' + totalChecks + '</small>';
+  renderHeatmap();
+  renderTimeline();
+}
+
+function renderDetail() {
+  const box = $('#detail');
+  const r = REGS.find(function (x) { return x.id === state.active; });
+  if (!r) {
+    box.innerHTML = '<div class="placeholder"><div class="ico">📋</div><h3>규제 항목을 선택하세요</h3>' +
+      '<p>피드에서 항목을 누르면 핵심 요약, 자사 제품 영향도, 원문 조항 체크리스트, 메일 초안이 한 번에 나옵니다.</p></div>';
+    return;
+  }
+  const list = affectedProducts(r);
+  const checks = state.checks[r.id] || [false, false, false];
+  const done = checks.filter(Boolean).length;
+  const impLevel = worstImpact(r);
+  const impText = impLevel === 'direct' ? '직접 영향' : impLevel === 'indirect' ? '확인 필요' : '해당 없음';
+  const m = metaOf(r);
+  box.innerHTML = '<div class="dh"><div class="meta"><span class="badge ' + SEV[r.severity].cls + '">' + SEV[r.severity].label + '</span>' +
+    '<span>' + esc(r.authority) + '</span><span>·</span><span>' + esc(r.published) + '</span></div>' +
+    '<h2>' + esc(r.title) + '</h2></div><div class="db">' +
+    '<div class="grid2" style="grid-template-columns:1fr 1fr">' +
+    '<div class="box"><div class="l">시행·적용일</div><div class="v">' + esc(r.effective) + '</div></div>' +
+    '<div class="box"><div class="l">' + (r.nextDate && r.effective.slice(0, 10) === r.nextDate ? '진행 상태' : '마감·적용일') + '</div><div class="v">' + esc(r.nextDate ? (r.effective.slice(0, 10) === r.nextDate ? '적용 중 (D+' + Math.abs(daysFrom(r.nextDate)) + ')' : fmtDate(r.nextDate) + ' · ' + dlabel(r.nextDate)) : '일정 미정') + '</div></div>' +
+    '<div class="box" style="grid-column:1/-1"><div class="l">유예·전환</div><div class="v">' + esc(r.transition) + '</div></div></div>' +
+
+    '<div class="sec-t">변경 핵심 요약</div><ul class="sum">' + r.summary.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>' +
+
+    '<div class="sec-t">자사 제품·원료 영향도' + (list.length ? '<span class="badge ghost" style="margin-left:4px">' + list.length + '건 · ' + impText + '</span>' : '') + '</div>' +
+    (list.length ? '<table class="imp"><thead><tr><th>제품·원료</th><th style="width:66px">판정</th><th>근거</th></tr></thead><tbody>' +
+      list.map(function (p) {
+        const lv = impactOf(r, p.id);
+        const cls = lv === 'direct' ? 'd' : 'i';
+        const txt = lv === 'direct' ? '직접 영향' : '확인 필요';
+        const why = lv === 'direct'
+          ? (catOf(r) === 'pfas' ? 'PFAS 함유·대상 제품' : catOf(r) === 'siloxane' ? '실리콘 계열 원료 · 잔류 D4/D5/D6' : '규제 대상 물질·용도에 해당')
+          : '동일 제품군 또는 공급망 경로로 영향 가능';
+        return '<tr><td><b>' + esc(p.name) + '</b><div style="color:#7A8896;font-size:10px">' + esc(p.meta) + '</div></td>' +
+          '<td><span class="lv ' + cls + '">' + txt + '</span></td><td style="color:#4A5A69">' + esc(why) + '</td></tr>';
+      }).join('') + '</tbody></table>'
+      : '<div style="font-size:11.5px;color:#7A8896;padding:6px 0">선택한 제품 중 이 규제에 직접 걸리는 항목이 없습니다. 제품 선택을 바꾸면 다시 계산됩니다.</div>') +
+
+    '<div class="sec-t">대응 체크리스트</div><div class="progress"><i style="width:' + (done / 3 * 100) + '%"></i></div>' +
+    '<div style="font-size:10px;color:#7A8896;margin-bottom:4px">' + done + '/3 완료 · 원문 조항 기준</div>' +
+    r.actions.map(function (a, i) {
+      return '<div class="chk' + (checks[i] ? ' done' : '') + '"><input type="checkbox" data-chk="' + i + '"' + (checks[i] ? ' checked' : '') + '>' +
+        '<label><span>' + esc(a) + '</span><span class="ref">' + esc(r.clauses[i] ? r.clauses[i].ref : '') + '</span></label></div>';
+    }).join('') +
+
+    '<div class="acts"><button class="btn primary" data-mail="notice">✉ 고객사 공지 초안</button>' +
+    '<button class="btn" data-mail="hq">🌐 본사 확인 메일 (EN)</button>' +
+    '<button class="btn" data-copy-summary>⧉ 요약 복사</button>' +
+    '<button class="btn" data-cal-add>🗓 캘린더에 추가</button>' +
+    '<button class="btn" data-to-compare>📊 비교표로</button></div>' +
+
+    '<div class="src"><b>원문·출처</b><br>' + r.clauses.map(function (c) {
+      return '· <a href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">' + esc(c.ref) + '</a><br>';
+    }).join('') + '<span style="color:#8A99A8">요약은 원문을 대체하지 않습니다. 발송·의사결정 전 원문 조항을 확인하세요.</span></div></div>';
+}
+
+/* ---------------- 7. mail drafts ---------------- */
+function generatedTemplate(r, kind, pname, contact, deadline) {
+  const summaryLines = r.summary.map(function (s) { return '· ' + s; }).join('\n');
+  if (kind === 'notice') {
+    return {
+      subject: '[규제 동향] ' + r.title,
+      body: '안녕하세요, ' + contact + ' 님.\n\n' + r.title + ' 관련해 확인하실 내용을 정리했습니다.\n\n' +
+        '· 관할: ' + r.authority + '\n· 시행·적용: ' + r.effective + '\n· 유예·전환: ' + r.transition + '\n\n' +
+        summaryLines + '\n\n당사 ' + pname + '에 미치는 영향은 아래와 같습니다.\n· ' + (r.actions[0] || '원료 구성 확인') +
+        '\n\n필요하시면 관련 성적서와 대체 원료 자료를 정리해 보내드리겠습니다. 회신 부탁드립니다.\n\n회신 기한: ' +
+        deadline + '\n\n감사합니다.\n{signature}'
+    };
+  }
+  return {
+    subject: '[Status] ' + r.title + ' — documentation for ' + pname,
+    body: 'Dear ' + contact + ',\n\n' + r.title + ' (' + r.authority + ') applies as follows:\n' +
+      '· Effective: ' + r.effective + '\n· Transition: ' + r.transition + '\n\n' +
+      'For ' + pname + ' supplied to our Korean customers, please confirm by ' + deadline + ':\n' +
+      '1. Status of ' + pname + ' against this requirement (compliant / not applicable / gap).\n' +
+      '2. Any test report or declaration we can forward to customers.\n' +
+      '3. If a gap exists, the alternative grade and lead time.\n\n' +
+      'A short written position is enough; we will handle the customer communication.\n\nBest regards,\n{signature}'
+  };
+}
+function fillTemplate(tpl, pname, contact, deadline) {
+  return (tpl.body || '')
+    .replace(/\{product\}/g, pname)
+    .replace(/\{contact\}/g, contact)
+    .replace(/\{deadline\}/g, deadline)
+    .replace(/\{signature\}/g, 'RA·품질팀\n담당자 | reg-affairs@example.com | +82 2-000-0000');
+}
+function buildMail(r, kind, pname, contact, deadline) {
+  const tpl = (kind === 'notice' ? r.notice : r.hq) || generatedTemplate(r, kind, pname, contact, deadline);
+  const subject = (tpl.subject || '').replace(/\{product\}/g, pname);
+  return '제목: ' + subject + '\n\n' + fillTemplate(tpl, pname, contact, deadline);
+}
+function defaultProductFor(r, kind) {
+  const affected = affectedProducts(r);
+  const prod = affected.find(function (x) { return impactOf(r, x.id) === 'direct'; }) || affected[0] || selectedProducts()[0] || PRODUCTS[0];
+  return kind === 'hq' ? (prod.en || prod.name) : prod.name;
+}
+function openMail(kind) {
+  const r = REGS.find(function (x) { return x.id === state.active; });
+  if (!r) return;
+  const contact = ($('#mailContact').value || '').trim() || (kind === 'notice' ? '구매 담당자' : 'Product Stewardship Team');
+  const deadline = $('#mailDeadline').value || '2026-12-19';
+  const pname = defaultProductFor(r, kind);
+  $('#mTitle').textContent = kind === 'notice' ? '고객사 공지 메일 초안 (국문)' : '본사 확인 메일 초안 (English)';
+  $('#mSub').textContent = r.title + ' · ' + pname;
+  $('#mBody').value = buildMail(r, kind, pname, contact, deadline);
+  $('#backdrop').classList.add('on');
+}
+
+/* ---------------- 8. scan engine ---------------- */
+const CAS_RE = /\b\d{2,7}-\d{2}-\d\b/;
+function normCas(s) {
+  const m = String(s || '').match(CAS_RE);
+  return m ? m[0] : '';
+}
+function aliasHit(text, alias) {
+  const t = String(text).toLowerCase();
+  const a = String(alias).toLowerCase();
+  if (!a) return false;
+  if (a.length <= 3) {
+    const re = new RegExp('(^|[^a-z0-9])' + a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z0-9]|$)', 'i');
+    return re.test(t);
+  }
+  return t.indexOf(a) >= 0;
+}
+function findSubstances(cas, text) {
+  const c = normCas(cas);
+  const hits = [];
+  SUBS.forEach(function (sub) {
+    let hit = false;
+    if (c && sub.cas.indexOf(c) >= 0) hit = true;
+    if (!hit && text && sub.aliases.some(function (a) { return aliasHit(text, a); })) hit = true;
+    if (hit) hits.push(sub);
+  });
+  // dedupe: if a specific D-substance matched, drop the generic siloxane row
+  const specific = hits.filter(function (h) { return ['d4', 'd5', 'd6'].indexOf(h.key) >= 0; });
+  return hits.filter(function (h) { return !(h.key === 'siloxane' && specific.length); });
+}
+function detectDelimiter(line) {
+  const cands = ['\t', ';', '|', ','];
+  let best = ',', bestN = 0;
+  cands.forEach(function (d) {
+    const n = line.split(d).length - 1;
+    if (n > bestN) { bestN = n; best = d; }
+  });
+  return best;
+}
+function parseScanText(text) {
+  const lines = String(text).split(/\r?\n/).map(function (l) { return l.trim(); })
+    .filter(function (l) { return l && l.charAt(0) !== '#'; });
+  if (!lines.length) return [];
+  const delim = detectDelimiter(lines[0]);
+  const splitLine = function (l) { return l.split(delim).map(function (s) { return s.trim().replace(/^"|"$/g, ''); }); };
+  const first = splitLine(lines[0]).map(function (s) { return s.toLowerCase(); });
+  const headerKeys = { product: ['제품', '품명', 'product', 'item'], ingredient: ['원료', '성분', '물질', 'ingredient', 'substance', 'chemical'], cas: ['cas', 'cas no', 'casno', 'cas번호'], pct: ['함량', '배합', '%', 'pct', 'percent', 'concentration'] };
+  const headerMap = {};
+  let hasHeader = false;
+  first.forEach(function (cell, i) {
+    Object.keys(headerKeys).forEach(function (k) {
+      if (!(k in headerMap) && headerKeys[k].some(function (key) { return cell === key || cell.indexOf(key) >= 0; })) {
+        headerMap[k] = i;
+        hasHeader = true;
+      }
+    });
+  });
+  if (first.some(function (c) { return CAS_RE.test(c); })) hasHeader = false;
+
+  const rows = [];
+  const start = hasHeader ? 1 : 0;
+  for (let i = start; i < lines.length && rows.length < 2000; i++) {
+    const cells = splitLine(lines[i]);
+    if (!cells.length || cells.every(function (c) { return !c; })) continue;
+    let product = '', ingredient = '', cas = '', pctRaw = '';
+    if (hasHeader) {
+      product = cells[headerMap.product] || '';
+      ingredient = cells[headerMap.ingredient] || '';
+      cas = cells[headerMap.cas] || '';
+      pctRaw = cells[headerMap.pct] || '';
+      if (!ingredient) ingredient = product;
+    } else if (cells.length >= 4) {
+      product = cells[0]; ingredient = cells[1]; cas = cells[2]; pctRaw = cells[3];
+    } else if (cells.length === 3) {
+      const ci = cells.findIndex(function (c) { return CAS_RE.test(c); });
+      const pi = cells.findIndex(function (c) { return /%|％/.test(c); });
+      cas = ci >= 0 ? cells[ci] : '';
+      pctRaw = pi >= 0 ? cells[pi] : '';
+      const rest = cells.filter(function (c, j) { return j !== ci && j !== pi; });
+      ingredient = rest[0] || '';
+      product = rest.length > 1 ? rest[1] : '';
+    } else {
+      ingredient = cells[0]; cas = cells[1] || ''; pctRaw = cells[2] || '';
+    }
+    const pctMatch = String(pctRaw).replace(',', '.').match(/(\d+(?:\.\d+)?)/);
+    const pct = pctMatch ? parseFloat(pctMatch[1]) : null;
+    rows.push({ product: product || '—', ingredient: ingredient || '—', cas: cas || '', pct: pct, raw: lines[i] });
+  }
+  return rows;
+}
+
+function judgeRow(row) {
+  const hits = findSubstances(row.cas, row.product + ' ' + row.ingredient);
+  const ctx = (row.product + ' ' + row.ingredient).toLowerCase();
+  const foodCtx = /식품|포장|잉크|코팅|캔|can|food|packaging|ink|coating/.test(ctx);
+  const cosmeticCtx = /화장품|cosmetic|스킨|크림|세럼|lotion|serum/.test(ctx);
+  let level = 'none';
+  const reasons = [];
+  const regIds = [];
+  const subs = [];
+  hits.forEach(function (sub) {
+    subs.push(sub.name);
+    sub.regs.forEach(function (id) { if (regIds.indexOf(id) < 0) regIds.push(id); });
+    let lv = 'direct';
+    if (sub.key === 'pfas') {
+      lv = foodCtx ? 'over' : 'direct';
+      reasons.push(sub.name + ' — ' + (foodCtx ? '식품접촉 포장 PFAS 한도(25/250 ppb) 대상' : 'PFAS 그룹 · 용도별 제한 검토'));
+    } else if (sub.key === 'd4' || sub.key === 'd5' || sub.key === 'd6') {
+      if (row.pct !== null && row.pct >= 0.1) { lv = 'over'; reasons.push(sub.name + ' ' + row.pct + '% ≥ 0.1% · REACH Entry 70'); }
+      else { lv = 'direct'; reasons.push(sub.name + (row.pct !== null ? ' ' + row.pct + '% (0.1% 미만)' : ' 잔류량 미기재') + ' — 잔류 성적서 확인'); }
+    } else if (sub.key === 'siloxane') {
+      lv = 'direct';
+      reasons.push(sub.name + (row.pct !== null ? ' ' + row.pct + '%' : '') + ' — 원료 잔류 D4/D5/D6 0.1% 이하 성적서 확인');
+    } else if (sub.key === 'spm') {
+      lv = /린스|샴푸|클렌|scrub|rinse/.test(ctx) ? 'over' : 'direct';
+      reasons.push(sub.name + ' — SPM 정의 해당 여부 판정 필요');
+    } else if (sub.key === 'retinol') {
+      const lim = /바디|body/.test(ctx) ? 0.05 : 0.3;
+      if (row.pct !== null && row.pct > lim) { lv = 'over'; reasons.push(sub.name + ' ' + row.pct + '% > ' + lim + '%'); }
+      else { lv = 'direct'; reasons.push(sub.name + ' — 레티놀 환산 ' + lim + '% 이하 확인'); }
+    } else if (sub.key === 'bpa') {
+      lv = foodCtx ? 'over' : 'direct';
+      reasons.push(sub.name + ' — 식품접촉물질 사용 금지(단계적)');
+    } else if (sub.key === 'hexane' || sub.key === 'phthalate') {
+      lv = (row.pct !== null && row.pct >= 0.1) ? 'over' : 'direct';
+      reasons.push(sub.name + ' — SVHC 0.1% 기준');
+    } else if (sub.key === 'tio2' || sub.key === 'voc') {
+      lv = 'check';
+      reasons.push(sub.name + ' — ' + (sub.note || sub.limit));
+    } else if (sub.key === 'formaldehyde' || sub.key === 'heavymetal') {
+      lv = 'direct';
+      reasons.push(sub.name + ' — ' + sub.limit);
+    }
+    if ((lv === 'over') || (lv === 'direct' && level !== 'over') || (lv === 'check' && level === 'none')) {
+      if (lv === 'over') level = 'over';
+      else if (lv === 'direct' && level !== 'over') level = 'direct';
+      else if (lv === 'check' && level === 'none') level = 'check';
+    }
+  });
+  if (!hits.length) {
+    level = row.cas ? 'none' : 'check';
+    reasons.push(row.cas ? 'CAS가 DB 목록에 없음 — 공급사 확인 권장' : 'CAS 없음 · 물질명으로 매칭되지 않음');
+  }
+  return { level: level, subs: subs, regIds: regIds, reasons: reasons, hits: hits };
+}
+
+function runScan(showToast) {
+  const text = $('#scanText').value;
+  if (!text.trim()) { toast('스캔할 원료 목록을 입력하세요'); return; }
+  const rows = parseScanText(text);
+  if (!rows.length) { toast('행을 인식하지 못했습니다. 형식을 확인하세요'); return; }
+  const results = rows.map(function (row) {
+    const j = judgeRow(row);
+    return { product: row.product, ingredient: row.ingredient, cas: row.cas, pct: row.pct, level: j.level, reasons: j.reasons, regIds: j.regIds, subs: j.subs };
+  });
+  state.scan = { at: isoToday(), rows: results };
+  renderScan();
+  saveState();
+  if (showToast !== false) toast(rows.length + '행 스캔 완료 · 초과 의심 ' + results.filter(function (r) { return r.level === 'over'; }).length + '건');
+}
+function levelPill(level) {
+  const map = { over: ['u', '초과·금지 의심'], direct: ['w', '직접 영향'], check: ['i', '확인 필요'], none: ['ok', '해당 없음'] };
+  const m = map[level] || map.none;
+  return '<span class="pill ' + m[0] + '">' + m[1] + '</span>';
+}
+function renderScan() {
+  const res = state.scan;
+  if (!res) {
+    $('#scanMeta').textContent = '아직 실행 전';
+    ['sOver', 'sDirect', 'sCheck', 'sNone'].forEach(function (id) { $('#' + id).textContent = '–'; });
+    $('#scanFindings').innerHTML = '';
+    $('#scanTable').innerHTML = '<tbody><tr><td class="empty">원료 목록을 붙여넣고 “스캔 실행”을 누르세요. 결과는 이 브라우저 안에서만 계산됩니다.</td></tr></tbody>';
+    $('#scanCsv').disabled = true; $('#scanToBrief').disabled = true; $('#scanToAi').disabled = true;
+    return;
+  }
+  const rows = res.rows;
+  const count = function (lv) { return rows.filter(function (r) { return r.level === lv; }).length; };
+  $('#sOver').textContent = count('over');
+  $('#sDirect').textContent = count('direct');
+  $('#sCheck').textContent = count('check');
+  $('#sNone').textContent = count('none');
+  $('#scanMeta').textContent = rows.length + '행 · ' + res.at + ' 기준 · 로컬 계산';
+  $('#scanCsv').disabled = false; $('#scanToBrief').disabled = false; $('#scanToAi').disabled = false;
+
+  const flagged = rows.filter(function (r) { return r.level !== 'none'; }).slice(0, 4);
+  $('#scanFindings').innerHTML = flagged.length
+    ? '<ul class="findings">' + flagged.map(function (r) {
+      const regs = r.regIds.map(function (id) { const g = REGS.find(function (x) { return x.id === id; }); return g ? g.title.split('—')[0].trim() : id; });
+      return '<li class="' + (r.level === 'over' ? '' : 'w') + '"><b>' + esc(r.product) + ' · ' + esc(r.ingredient) + '</b> ' + levelPill(r.level) +
+        '<br>' + esc(r.reasons.join(' / ')) + (regslength(regs) ? '<br><span class="hint">→ ' + esc(regs.join(' · ')) + '</span>' : '') + '</li>';
+    }).join('') + '</ul>'
+    : '<p class="hint">초과·직접 영향 항목이 없습니다. CAS가 비어 있는 행은 “확인 필요”로 남겨 두었습니다.</p>';
+
+  let html = '<thead><tr><th>#</th><th>제품 · 원료</th><th>CAS · 함량</th><th>판정</th><th>매칭 규제 · 근거</th></tr></thead><tbody>';
+  html += rows.map(function (r, i) {
+    const regs = r.regIds.map(function (id) { const g = REGS.find(function (x) { return x.id === id; }); return g ? g.title.split('—')[0].trim() : id; });
+    return '<tr><td>' + (i + 1) + '</td><td><b>' + esc(r.product) + '</b><div style="color:#7A8896;font-size:10.5px">' + esc(r.ingredient) + '</div></td>' +
+      '<td class="nw">' + esc(r.cas || '—') + '<div style="color:#7A8896;font-size:10.5px">' + (r.pct === null ? '함량 미기재' : esc(r.pct) + '%') + '</div></td>' +
+      '<td class="nw">' + levelPill(r.level) + '</td>' +
+      '<td><div style="font-size:10.5px;color:#2C5A85;margin-bottom:2px">' + esc(regs.join(' · ') || '—') + '</div>' + esc(r.reasons.join(' / ')) + '</td></tr>';
+  }).join('');
+  $('#scanTable').innerHTML = html + '</tbody>';
+}
+function regslength(arr) { return arr && arr.length > 0; }
+
+function scanCsvText() {
+  const rows = (state.scan && state.scan.rows) || [];
+  const q = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+  const lines = [['제품', '원료', 'CAS', '함량%', '판정', '매칭규제', '근거'].map(q).join(',')];
+  const lvName = { over: '초과·금지 의심', direct: '직접 영향', check: '확인 필요', none: '해당 없음' };
+  rows.forEach(function (r) {
+    const regs = r.regIds.map(function (id) { const g = REGS.find(function (x) { return x.id === id; }); return g ? g.title.split('—')[0].trim() : id; });
+    lines.push([r.product, r.ingredient, r.cas, r.pct === null ? '' : r.pct, lvName[r.level], regs.join(' | '), r.reasons.join(' | ')].map(q).join(','));
+  });
+  return '\uFEFF' + lines.join('\r\n');
+}
+
+/* ---------------- 9. substance lookup ---------------- */
+function renderSubTable() {
+  const q = ($('#subQ').value || '').trim().toLowerCase();
+  const list = SUBS.filter(function (s) {
+    if (!q) return true;
+    return (s.name + ' ' + s.cas.join(' ') + ' ' + s.aliases.join(' ')).toLowerCase().indexOf(q) >= 0;
+  });
+  let html = '<thead><tr><th>물질</th><th>CAS</th><th>한도·의미</th><th>연결 규제</th><th>비고</th></tr></thead><tbody>';
+  if (!list.length) html += '<tr><td colspan="5" class="empty">일치하는 물질이 없습니다. 표에 없는 물질은 AI 분석이나 공급사 성적서로 확인하세요.</td></tr>';
+  list.forEach(function (s) {
+    const regs = s.regs.map(function (id) { const g = REGS.find(function (x) { return x.id === id; }); return g ? g.id.toUpperCase().replace('R', 'R') + ' ' + g.title.split('—')[0].trim() : id; });
+    html += '<tr><td><b>' + esc(s.name) + '</b>' + (s.group ? ' <span class="pill i">그룹</span>' : '') + '</td>' +
+      '<td class="nw">' + esc(s.cas.join(', ') || '그룹') + '</td><td>' + esc(s.limit) + '</td>' +
+      '<td>' + esc(regs.join(' · ') || '—') + '</td><td>' + esc(s.note || '') + '</td></tr>';
+  });
+  $('#subTable').innerHTML = html + '</tbody>';
+}
+
+/* ---------------- 10. calendar & ICS ---------------- */
+function calRows() {
+  const onlyUrgent = $('#calUrgentOnly').checked;
+  return REGS.filter(function (r) { return r.nextDate && (!onlyUrgent || r.severity === 'urgent'); })
+    .sort(function (a, b) {
+      const na = daysFrom(a.nextDate), nb = daysFrom(b.nextDate);
+      const fa = na >= 0 ? 0 : 1, fb = nb >= 0 ? 0 : 1;
+      if (fa !== fb) return fa - fb;
+      return a.nextDate.localeCompare(b.nextDate);
+    });
+}
+function renderCalendar() {
+  const rows = calRows();
+  $('#calMeta').textContent = '확정 ' + rows.length + '건 · ' + REGS.filter(function (r) { return !r.nextDate; }).length + '건은 일정 미정';
+  let html = '<thead><tr><th style="width:34px">선택</th><th>마감일</th><th>D-day</th><th>규제</th><th>관할</th><th>구분</th><th>다음 조치</th></tr></thead><tbody>';
+  rows.forEach(function (r) {
+    const n = daysFrom(r.nextDate);
+    const past = n < 0;
+    html += '<tr><td><input type="checkbox" data-cal="' + esc(r.id) + '"' + (past ? ' disabled' : '') + (state.calSel.has(r.id) ? ' checked' : '') + '></td>' +
+      '<td class="nw">' + esc(fmtDate(r.nextDate)) + '</td><td class="nw">' + esc(dlabel(r.nextDate)) + '</td>' +
+      '<td><b>' + esc(r.title) + '</b></td><td class="nw">' + esc(regionOf(r).toUpperCase()) + '</td>' +
+      '<td class="nw"><span class="badge ' + SEV[r.severity].cls + '">' + SEV[r.severity].label + '</span></td>' +
+      '<td>' + esc(r.actions[0] || '') + '</td></tr>';
+  });
+  const undated = REGS.filter(function (r) { return !r.nextDate; });
+  if (undated.length) {
+    html += '<tr><td colspan="7" style="background:#FBFCFD;font-size:10.5px;color:#8A99A8">일정 미정 · ' +
+      esc(undated.map(function (r) { return r.title; }).join(' / ')) + '</td></tr>';
+  }
+  $('#calTable').innerHTML = html + '</tbody>';
+}
+function icsEscape(s) {
+  return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+}
+function icsFold(line) {
+  const enc = new TextEncoder();
+  if (enc.encode(line).length <= 75) return line;
+  const out = [];
+  let cur = '', bytes = 0, limit = 74;
+  for (const ch of line) {
+    const b = enc.encode(ch).length;
+    if (bytes + b > limit) { out.push(cur); cur = ' ' + ch; bytes = 1 + b; }
+    else { cur += ch; bytes += b; }
+  }
+  out.push(cur);
+  return out.join('\r\n');
+}
+function icsNextDay(d) {
+  const y = Number(d.slice(0, 4)), m = Number(d.slice(4, 6)), dd = Number(d.slice(6, 8));
+  const next = new Date(y, m - 1, dd + 1);
+  return next.getFullYear() + String(next.getMonth() + 1).padStart(2, '0') + String(next.getDate()).padStart(2, '0');
+}
+function buildIcs(regs, withAlarm) {
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ChemReg Radar//v0.2//KO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:ChemReg Radar 규제 마감'];
+  regs.forEach(function (r) {
+    const d = r.nextDate.replace(/-/g, '');
+    lines.push('BEGIN:VEVENT');
+    lines.push('UID:crr-' + r.id + '-' + d + '@chemreg-radar.local');
+    lines.push('DTSTAMP:' + stamp);
+    lines.push('DTSTART;VALUE=DATE:' + d);
+    lines.push('DTEND;VALUE=DATE:' + icsNextDay(d));
+    lines.push('SUMMARY:' + icsEscape('[' + SEV[r.severity].label + '] ' + r.title));
+    lines.push('DESCRIPTION:' + icsEscape(r.summary[0] + ' / 시행·적용: ' + r.effective + ' / 출처: ' + (r.clauses[0] ? r.clauses[0].url : '')));
+    if (r.clauses[0]) lines.push('URL:' + r.clauses[0].url);
+    lines.push('TRANSP:TRANSPARENT');
+    if (withAlarm) {
+      lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEscape('D-30 · ' + r.title), 'TRIGGER:-P30D', 'END:VALARM');
+      lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEscape('D-7 · ' + r.title), 'TRIGGER:-P7D', 'END:VALARM');
+    }
+    lines.push('END:VEVENT');
+  });
+  lines.push('END:VCALENDAR');
+  return lines.map(icsFold).join('\r\n') + '\r\n';
+}
+
+/* ---------------- 11. compare ---------------- */
+function renderCompare() {
+  const rows = REGS.filter(function (r) { return state.cmp === 'all' || regionOf(r) === state.cmp; })
+    .sort(function (a, b) { return rankSev(b.severity) - rankSev(a.severity); });
+  let html = '<thead><tr><th>규제</th><th>관할</th><th>대상</th><th>핵심 기준·한도</th><th>시행·적용</th><th>전환·유예</th><th>주요 의무·조치</th><th>자사 영향</th></tr></thead><tbody>';
+  rows.forEach(function (r) {
+    const m = metaOf(r);
+    const imp = worstImpact(r);
+    const impTxt = imp === 'direct' ? '직접' : imp === 'indirect' ? '확인' : '없음';
+    html += '<tr><td><b>' + esc(r.title) + '</b><div class="hint" style="margin-top:2px">' + esc(r.authority) + '</div></td>' +
+      '<td class="nw">' + esc(regionOf(r).toUpperCase()) + '</td><td>' + esc(m.scope) + '</td><td>' + esc(m.limit) + '</td>' +
+      '<td class="nw">' + esc(r.nextDate ? fmtDate(r.nextDate) + ' (' + dlabel(r.nextDate) + ')' : '미정') + '</td>' +
+      '<td>' + esc(r.transition) + '</td><td>' + esc(r.actions[0] || '') + '</td>' +
+      '<td class="nw"><span class="pill ' + (imp === 'direct' ? 'w' : imp === 'indirect' ? 'i' : 'n') + '">' + impTxt + '</span></td></tr>';
+  });
+  $('#cmpTable').innerHTML = html + '</tbody>';
+}
+
+/* ---------------- 12. brief ---------------- */
+function buildBrief(scope) {
+  const selected = visibleRegs();
+  let picked = selected;
+  if (scope === 'urgent') picked = REGS.filter(function (r) { return r.severity === 'urgent'; });
+  else if (scope === '90') picked = REGS.filter(function (r) { const n = r.nextDate ? daysFrom(r.nextDate) : null; return n !== null && n >= 0 && n <= 90; });
+  const scan = state.scan;
+  const today = isoToday();
+  const out = [];
+  out.push('# ChemReg Radar 주간 브리핑 (' + today + ')');
+  out.push('');
+  out.push('- 대상: ' + (scope === 'urgent' ? '긴급 규제' : scope === '90' ? '향후 90일 마감' : scope === 'scan' ? '전체 + 최근 스캔' : '표시 중인 전체 항목'));
+  out.push('- 건수: ' + picked.length + '건' + (scan ? ' · 스캔 ' + scan.rows.length + '행(' + scan.at + ')' : ''));
+  out.push('');
+  out.push('## 1. 이번 주 우선순위');
+  const top = picked.slice().sort(function (a, b) {
+    if (rankSev(a.severity) !== rankSev(b.severity)) return rankSev(b.severity) - rankSev(a.severity);
+    return (a.nextDate || '9999').localeCompare(b.nextDate || '9999');
+  }).slice(0, 3);
+  if (!top.length) out.push('해당 조건의 규제가 없습니다.');
+  top.forEach(function (r, i) {
+    out.push((i + 1) + '. **' + r.title + '** — ' + SEV[r.severity].label +
+      (r.nextDate ? ', ' + fmtDate(r.nextDate) + ' (' + dlabel(r.nextDate) + ')' : ', 일정 미정'));
+    out.push('   - 자사 영향: ' + worstImpact(r) + ' · ' + (affectedProducts(r).map(function (p) { return p.name; }).join(', ') || '선택 제품 없음'));
+    out.push('   - 다음 조치: ' + (r.actions[0] || ''));
+  });
+  out.push('');
+  out.push('## 2. 규제별 요약');
+  picked.forEach(function (r) {
+    out.push('### ' + r.title);
+    out.push('- 관할: ' + r.authority + ' / 시행: ' + r.effective);
+    out.push('- 핵심: ' + r.summary[0]);
+    out.push('- 자사 제품: ' + (affectedProducts(r).map(function (p) { return p.name; }).join(', ') || '해당 없음'));
+    const chk = state.checks[r.id] || [];
+    out.push('- 체크리스트: ' + chk.filter(Boolean).length + '/3 완료');
+    out.push('- 출처: ' + (r.clauses[0] ? r.clauses[0].url : '—'));
+    out.push('');
+  });
+  if (scope === 'scan' && scan) {
+    out.push('## 3. 원료 스캔 결과 (' + scan.at + ')');
+    const over = scan.rows.filter(function (x) { return x.level === 'over'; });
+    const direct = scan.rows.filter(function (x) { return x.level === 'direct'; });
+    out.push('- 초과·금지 의심 ' + over.length + '건 / 직접 영향 ' + direct.length + '건 / 전체 ' + scan.rows.length + '행');
+    over.slice(0, 10).forEach(function (x) {
+      out.push('- **' + x.product + ' · ' + x.ingredient + '** (' + (x.pct === null ? '함량 미기재' : x.pct + '%') + ') — ' + x.reasons.join(' / '));
+    });
+    if (!over.length) out.push('- 초과 의심 항목 없음. “확인 필요” 행은 공급사 성적서로 마감하세요.');
+    out.push('');
+  }
+  out.push('---');
+  out.push('※ 이 브리핑은 공개 자료 기반 샘플 데이터로 만든 초안입니다. 발송 전 원문 조항과 수치를 확인하세요.');
+  return out.join('\n');
+}
+
+/* ---------------- 13. masking & AI ---------------- */
+function maskText(text) {
+  const tokens = new Map();
+  const reverse = new Map();
+  let n = 0;
+  function tok(kind, value) {
+    const key = '[' + kind + '-' + (++n) + ']';
+    tokens.set(key, value);
+    reverse.set(value, key);
+    return key;
+  }
+  let out = String(text);
+  out = out.replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, function (m) { return tok('MAIL', m); });
+  out = out.replace(/\b0\d{1,2}[- )]?\d{3,4}[- ]?\d{4}\b/g, function (m) { return tok('TEL', m); });
+  out = out.replace(/\b\d+(?:\.\d+)?\s?(?:%|％)/g, function (m) { return tok('PCT', m); });
+  out = out.replace(/(?:주식회사|\(주\)|㈜)\s?[가-힣A-Za-z0-9&]+/g, function (m) { return tok('CO', m); });
+  out = out.replace(/\b(?:ALTANA|BYK|ECKART|SILBERLINE|CERA)\b/gi, function (m) { return tok('CO', m); });
+  out = out.replace(/\b[A-Z][A-Za-z0-9&.-]{2,}\s(?:Co\.|Ltd\.|Inc\.|Corp\.|GmbH|AG)\b\.?/g, function (m) { return tok('CO', m); });
+  out = out.replace(/\b[A-Z]{2,}-\d{2,}\b/g, function (m) { return tok('SKU', m); });
+  return { text: out, tokens: tokens };
+}
+function buildAiPayload() {
+  const scan = state.scan;
+  const parts = [];
+  parts.push('역할: 화학·화장품 원료(BYK 계열 첨가제) 규제 실무 보조. 아래 정보로 규제 영향 요약과 다음 조치를 한국어로 정리해 주세요. 법률 자문이 아니라 실무 초안으로 작성하세요.');
+  parts.push('');
+  parts.push('[선택 제품]');
+  selectedProducts().forEach(function (p) {
+    const regs = productRegs(p.id).map(function (r) { return r.title.split('—')[0].trim(); });
+    parts.push('- ' + p.name + ' / ' + p.meta + ' / CAS: ' + (p.cas.join(', ') || '미기재') + ' / 관련 규제: ' + (regs.join('; ') || '없음'));
+  });
+  if (scan) {
+    parts.push('');
+    parts.push('[원료 스캔 결과 ' + scan.at + ' · ' + scan.rows.length + '행]');
+    scan.rows.slice(0, 40).forEach(function (r) {
+      parts.push('- ' + r.product + ' | ' + r.ingredient + ' | CAS ' + (r.cas || '-') + ' | ' + (r.pct === null ? '-' : r.pct + '%') + ' | ' + r.level + ' | ' + r.reasons.join(' / '));
+    });
+  }
+  const active = REGS.find(function (x) { return x.id === state.active; });
+  if (!scan && active) {
+    parts.push('');
+    parts.push('[선택 규제] ' + active.title);
+    parts.push('시행: ' + active.effective + ' / 유예: ' + active.transition);
+    parts.push('요약: ' + active.summary.join(' '));
+  }
+  parts.push('');
+  parts.push('[요청] 1) 가장 먼저 대응할 3가지 2) 제품별 리스크와 근거 3) 고객사에 보낼 한 문장 포지션 4) 확인이 필요한 데이터. 표와 짧은 문단으로.');
+  return parts.join('\n');
+}
+function keyMasked() { return sessionStorage.getItem(SS_KEY) || localStorage.getItem(LS_KEY) || ''; }
+
+function renderKeyStatus() {
+  const has = !!keyMasked();
+  const el = $('#aiKeyStatus');
+  const where = localStorage.getItem(LS_KEY) ? 'localStorage(브라우저 기억)' : has ? 'sessionStorage(이 탭)' : '';
+  el.className = 'statusline' + (has ? ' ok' : '');
+  el.innerHTML = '<span class="dot"></span>' + (has ? '키 저장됨 · ' + esc(where) + ' · 요청 시에만 전송' : '키 없음 — 로컬 모드');
+  $('#aiRemember').checked = !!localStorage.getItem(LS_KEY);
+}
+
+async function callAi(maskedPayload) {
+  const key = keyMasked();
+  if (!key) { toast('API 키를 먼저 저장하세요'); return null; }
+  const provider = $('#aiProvider').value;
+  const model = ($('#aiModel').value || (provider === 'openai' ? 'gpt-4o-mini' : 'gemini-2.0-flash')).trim();
+  const controller = new AbortController();
+  const timer = setTimeout(function () { controller.abort(); }, 45000);
+  try {
+    if (provider === 'openai') {
+      const res = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+        body: JSON.stringify({
+          model: model,
+          temperature: 0.2,
+          messages: [
+            { role: 'system', content: 'You are a regulatory affairs assistant for chemical additives. Answer in Korean. Use only the provided information, cite regulation names and dates, and state uncertainty. Not legal advice.' },
+            { role: 'user', content: maskedPayload }
+          ]
+        }),
+        signal: controller.signal
+      });
+      if (!res.ok) throw new Error('OpenAI HTTP ' + res.status);
+      const data = await res.json();
+      return (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '(빈 응답)';
+    }
+    const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({
+        system_instruction: { parts: [{ text: 'You are a regulatory affairs assistant for chemical additives. Answer in Korean. Cite regulation names and dates; mark uncertainty; not legal advice.' }] },
+        contents: [{ role: 'user', parts: [{ text: maskedPayload }] }],
+        generationConfig: { temperature: 0.2 }
+      }),
+      signal: controller.signal
+    });
+    if (!res.ok) throw new Error('Gemini HTTP ' + res.status);
+    const data = await res.json();
+    const cand = data.candidates && data.candidates[0];
+    const parts = cand && cand.content && cand.content.parts || [];
+    return parts.map(function (p) { return p.text || ''; }).join('\n') || '(빈 응답)';
+  } finally {
+    clearTimeout(timer);
+  }
+}
+function restoreTokens(text, tokens) {
+  let out = String(text);
+  tokens.forEach(function (v, k) { out = out.split(k).join(v); });
+  return out;
+}
+
+/* ---------------- 14. local analysis ---------------- */
+function localAnalysis() {
+  const scan = state.scan;
+  const lines = [];
+  lines.push('[로컬 규칙 엔진 분석 — 네트워크 전송 0건]');
+  lines.push('기준일: ' + isoToday() + ' / 내장 DB: 규제 ' + REGS.length + '건, 물질 ' + SUBS.length + '종');
+  lines.push('');
+  if (scan) {
+    const over = scan.rows.filter(function (r) { return r.level === 'over'; });
+    const direct = scan.rows.filter(function (r) { return r.level === 'direct'; });
+    const check = scan.rows.filter(function (r) { return r.level === 'check'; });
+    lines.push('1) 스캔 요약 — ' + scan.rows.length + '행 중 초과·금지 의심 ' + over.length + '건, 직접 영향 ' + direct.length + '건, 확인 필요 ' + check.length + '건');
+    if (over.length) {
+      lines.push('');
+      lines.push('2) 즉시 조치 대상');
+      over.slice(0, 8).forEach(function (r, i) {
+        const regs = r.regIds.map(function (id) { const g = REGS.find(function (x) { return x.id === id; }); return g ? g.title.split('—')[0].trim() : id; });
+        lines.push('   ' + (i + 1) + '. ' + r.product + ' / ' + r.ingredient + ' (' + (r.pct === null ? '함량 미기재' : r.pct + '%') + ')');
+        lines.push('      근거: ' + r.reasons.join(' / '));
+        if (regs.length) lines.push('      관련: ' + regs.join(' · '));
+      });
+    }
+    if (direct.length) {
+      lines.push('');
+      lines.push('3) 관리 대상 (직접 영향)');
+      direct.slice(0, 6).forEach(function (r) {
+        lines.push('   · ' + r.product + ' / ' + r.ingredient + ' — ' + r.reasons.join(' / '));
+      });
+    }
+    if (check.length) {
+      lines.push('');
+      lines.push('4) 데이터 공백');
+      check.slice(0, 5).forEach(function (r) { lines.push('   · ' + r.product + ' / ' + r.ingredient + ' — ' + r.reasons.join(' / ')); });
+    }
+    const regCount = {};
+    scan.rows.forEach(function (r) { r.regIds.forEach(function (id) { regCount[id] = (regCount[id] || 0) + 1; }); });
+    const hot = Object.keys(regCount).sort(function (a, b) { return regCount[b] - regCount[a]; }).slice(0, 3);
+    if (hot.length) {
+      lines.push('');
+      lines.push('5) 가장 많이 걸린 규제');
+      hot.forEach(function (id, i) {
+        const g = REGS.find(function (x) { return x.id === id; });
+        if (g) lines.push('   ' + (i + 1) + '. ' + g.title + ' — ' + regCount[id] + '행' + (g.nextDate ? ' / ' + fmtDate(g.nextDate) + ' ' + dlabel(g.nextDate) : ''));
+      });
+    }
+  } else {
+    const active = REGS.find(function (x) { return x.id === state.active; });
+    if (!active) { lines.push('분석할 스캔 결과나 선택 규제가 없습니다. “성분·BOM 스캔”에서 원료 목록을 먼저 스캔하세요.'); return lines.join('\n'); }
+    lines.push('1) 선택 규제 — ' + active.title);
+    lines.push('   · 관할: ' + active.authority);
+    lines.push('   · 시행: ' + active.effective + (active.nextDate ? ' / 다음 마감 ' + fmtDate(active.nextDate) + ' ' + dlabel(active.nextDate) : ''));
+    lines.push('   · 유예: ' + active.transition);
+    lines.push('');
+    lines.push('2) 자사 영향');
+    const list = affectedProducts(active);
+    if (!list.length) lines.push('   · 선택 제품 중 직접 영향 없음');
+    list.forEach(function (p) { lines.push('   · ' + p.name + ' — ' + (impactOf(active, p.id) === 'direct' ? '직접 영향' : '확인 필요')); });
+    lines.push('');
+    lines.push('3) 다음 조치');
+    active.actions.forEach(function (a, i) { lines.push('   ' + (i + 1) + '. ' + a); });
+    lines.push('');
+    lines.push('4) 포트폴리오 점수 상위');
+    selectedProducts().map(function (p) { return { p: p, s: productScore(p.id) }; })
+      .sort(function (a, b) { return b.s - a.s; }).slice(0, 4)
+      .forEach(function (x) { lines.push('   · ' + x.p.name + ' — ' + x.s + '/100'); });
+  }
+  lines.push('');
+  lines.push('※ 규칙 기반 결과입니다. 실제 조치 전 원문 조항과 공급사 성적서를 확인하세요.');
+  return lines.join('\n');
+}
+
+/* ---------------- 15. security view ---------------- */
+function countInlineHandlers() {
+  let n = 0;
+  $$('*').forEach(function (el) {
+    for (let i = 0; i < el.attributes.length; i++) {
+      if (/^on/i.test(el.attributes[i].name)) n++;
+    }
+  });
+  return n;
+}
+function renderNetBadge() {
+  const badge = $('#netBadge');
+  const txt = $('#netBadgeText');
+  if (!badge || !txt) return;
+  if (net.count === 0) {
+    txt.textContent = '로컬 모드 · 외부 전송 0건';
+    badge.classList.remove('warn');
+  } else {
+    txt.textContent = '외부 전송 ' + net.count + '건 (AI 요청)';
+    badge.classList.add('warn');
+  }
+}
+function renderSecurity() {
+  $('#secNet').textContent = net.count;
+  $('#secInline').textContent = countInlineHandlers();
+  $('#secCsp').textContent = window.__cspViolations.length;
+  const meta = document.querySelector('meta[http-equiv="Content-Security-Policy"]');
+  $('#secCspText').textContent = meta ? meta.getAttribute('content') : '(없음)';
+
+  const ssKeys = [];
+  try { for (let i = 0; i < sessionStorage.length; i++) ssKeys.push(sessionStorage.key(i)); } catch (e) { }
+  const lsKeys = [];
+  try { for (let i = 0; i < localStorage.length; i++) lsKeys.push(localStorage.key(i)); } catch (e) { }
+  const label = function (k) {
+    if (/key/.test(k)) return k + ' (API 키 저장됨)';
+    return k + ' (작업 상태)';
+  };
+  $('#secSession').textContent = ssKeys.length ? ssKeys.map(label).join(', ') : '(없음)';
+  $('#secLocal').textContent = lsKeys.length ? lsKeys.map(label).join(', ') : '(없음)';
+
+  let html = '<thead><tr><th>시각</th><th>방식</th><th>대상</th></tr></thead><tbody>';
+  if (!net.log.length) {
+    html += '<tr><td colspan="3" style="color:#2F7D5B">기록 없음 — 이 세션에서 외부로 나간 요청 0건</td></tr>';
+  } else {
+    net.log.slice(-20).reverse().forEach(function (x) {
+      html += '<tr><td class="nw">' + esc(x.t) + '</td><td>' + esc(x.kind) + '</td><td style="word-break:break-all">' + esc(x.url) + '</td></tr>';
+    });
+  }
+  $('#netTable').innerHTML = html + '</tbody>';
+}
+
+/* ---------------- 16. views ---------------- */
+const VIEW_META = {
+  dashboard: ['규제 변경 레이더', '2026년 12월 2일 수요일 · 샘플 규제 변경 ' + REGS.length + '건 (실서비스는 기관 원문을 매일 수집)'],
+  scan: ['성분·BOM 스캔', 'CAS·물질명으로 규제 DB 대조 · 로컬 계산 · 결과 CSV 내보내기'],
+  calendar: ['마감 캘린더', '시행·전환·보고 마감을 .ics로 내보내 Outlook·Google 캘린더에 등록'],
+  compare: ['규제 비교표', '관할·대상·한도·시행일·의무를 한 장으로 비교'],
+  brief: ['브리핑·메일', '주간 브리핑 생성과 고객사·본사 메일 초안'],
+  security: ['보안·설정', 'CSP · 키 보관 · 네트워크 기록 · 전체 초기화']
+};
+function switchView(v) {
+  if (!VIEW_META[v]) v = 'dashboard';
+  state.view = v;
+  $$('.view').forEach(function (s) { s.classList.toggle('on', s.id === 'view-' + v); });
+  $$('#nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.view === v); });
+  $('#viewTitle').textContent = VIEW_META[v][0];
+  $('#viewSub').textContent = VIEW_META[v][1];
+  if (v === 'calendar') renderCalendar();
+  if (v === 'compare') renderCompare();
+  if (v === 'security') renderSecurity();
+  if (v === 'scan') { renderScan(); renderSubTable(); }
+  if (v === 'brief') { populateMailSelects(); }
+  window.scrollTo({ top: 0, behavior: 'auto' });
+  saveState();
+}
+
+/* ---------------- 17. presets & selects ---------------- */
+const PRESETS = {
+  '코팅 첨가제 6종': 'BYK-306 실리콘 레벨링제,폴리디메틸실록산,541-02-6,0.8\nBYK-024 실리콘 소포제,폴리실록산,,12\nDISPERBYK-190 분산제,아크릴 공중합체 수용액,9003-01-4,40\nAQUACER 513 왁스 에멀전,폴리에틸렌 왁스,9002-88-4,3\nCERAFLOUR 950 마이크로니즈 왁스,폴리에틸렌 왁스,9002-88-4,5\nFL-320 불소계 레벨링제,불소계 계면활성제,,0.5',
+  '화장품 원료 5종': 'RV-1 레티놀 유도체,레티놀,68-26-8,0.3\nPB-3 폴리머 비드,PMMA,9011-14-7,4\nSI-51 실리콘 첨가제,디메티콘,541-02-6,2\nTP-5 TiO2 분산체,이산화티타늄,13463-67-7,8\nBYK-306 실리콘 레벨링제,D5,541-02-6,0.05',
+  '잉크·포장 4종': 'FI-200 식품접촉 잉크 바인더,아크릴 바인더,,35\nWB-10 수성 아크릴 바인더,아크릴 수지,9003-01-4,40\nFL-320 불소계 레벨링제,PFAS 계면활성제,,0.4\nBPA 캔 코팅 원료,비스페놀A,80-05-7,2',
+  'BYK 제품군 예시(가상 수치)': 'BYK-333,폴리에테르 변성 실록산,,0.6\nBYK-180,블록 공중합체 분산제,,25\nCERAFLOUR 991,폴리에틸렌 왁스,9002-88-4,3\nECKART METALLUX 215,알루미늄 분말,7429-90-5,65\nn-헥산 잔류 원료,헥산,110-54-3,0.05'
+};
+function renderPresets() {
+  $('#presets').innerHTML = Object.keys(PRESETS).map(function (k) {
+    return '<button data-preset="' + esc(k) + '">' + esc(k) + '</button>';
+  }).join('') + '<button data-preset="__all">전체 20행</button>';
+}
+function populateMailSelects() {
+  const regSel = $('#mailReg');
+  const prodSel = $('#mailProd');
+  const prevReg = regSel.value || state.active || REGS[0].id;
+  regSel.innerHTML = REGS.map(function (r) {
+    return '<option value="' + esc(r.id) + '">' + esc(r.title) + '</option>';
+  }).join('');
+  regSel.value = prevReg;
+  const r = REGS.find(function (x) { return x.id === regSel.value; }) || REGS[0];
+  const direct = PRODUCTS.find(function (p) { return impactOf(r, p.id) === 'direct'; });
+  const firstHit = PRODUCTS.find(function (p) { return impactOf(r, p.id) !== 'none'; });
+  const pick = (direct || firstHit || PRODUCTS[0]).id;
+  prodSel.innerHTML = PRODUCTS.map(function (p) {
+    const hit = impactOf(r, p.id) !== 'none';
+    return '<option value="' + esc(p.id) + '"' + (p.id === pick ? ' selected' : '') + '>' + esc(p.name) + (hit ? ' ★' : '') + '</option>';
+  }).join('');
+}
+
+/* ---------------- 18. init ---------------- */
+function renderAll() {
+  renderTags();
+  renderProducts();
+  renderFeed();
+  renderDetail();
+  renderScan();
+  renderSubTable();
+  renderCompare();
+  renderCalendar();
+  renderSecurity();
+  renderKeyStatus();
+  renderNetBadge();
+}
+
+function resetAllData() {
+  if (!window.confirm('저장된 API 키·체크리스트·스캔 결과·입력값을 모두 지웁니다. 계속할까요?')) return;
+  try { sessionStorage.clear(); } catch (e) { }
+  try { localStorage.removeItem(LS_KEY); localStorage.removeItem(LS_REMEMBER); } catch (e) { }
+  state.products = new Set(PRODUCTS.map(function (p) { return p.id; }));
+  state.checks = {};
+  state.scan = null;
+  state.tags.clear();
+  state.query = '';
+  state.severity = 'all';
+  state.active = null;
+  state.calSel.clear();
+  ['#scanText', '#scanFile', '#aiKey', '#briefOut', '#mailOut', '#mBody', '#payloadOut'].forEach(function (sel) {
+    const el = $(sel);
+    if (el) el.value = '';
+    if (sel === '#briefOut') el.textContent = '“생성”을 누르면 브리핑이 나옵니다.';
+    if (sel === '#payloadOut') $('#payloadBox').style.display = 'none';
+  });
+  $('#aiOut').textContent = '아직 분석 결과가 없습니다.';
+  net.count = 0;
+  net.log.length = 0;
+  $$('#sevSeg button').forEach(function (b) { b.classList.toggle('on', b.dataset.sev === 'all'); });
+  if ($('#aiRemember')) $('#aiRemember').checked = false;
+  if ($('#maskToggle')) $('#maskToggle').checked = true;
+  state.masking = true;
+  renderAll();
+  switchView('dashboard');
+  try { sessionStorage.clear(); } catch (e) { }
+  try { localStorage.removeItem(LS_KEY); localStorage.removeItem(LS_REMEMBER); } catch (e) { }
+  renderSecurity();
+  toast('모든 데이터를 초기화했습니다');
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+  restoreState();
+
+  /* nav */
+  const sfToggle = $('#sideFilterToggle');
+  if (sfToggle) {
+    if (window.matchMedia('(max-width: 860px)').matches) {
+      $('#sideFilters').classList.add('hide');
+      sfToggle.setAttribute('aria-expanded', 'false');
+    }
+    sfToggle.addEventListener('click', function () {
+      const box = $('#sideFilters');
+      const hidden = box.classList.toggle('hide');
+      sfToggle.setAttribute('aria-expanded', hidden ? 'false' : 'true');
+    });
+  }
+  $('#nav').addEventListener('click', function (e) {
+    const b = e.target.closest('[data-view]');
+    if (b) switchView(b.dataset.view);
+  });
+  $('#netBadge').addEventListener('click', function () { switchView('security'); });
+
+  /* delegated click */
+  document.addEventListener('click', function (e) {
+    const t = e.target;
+
+    const tag = t.closest('[data-tag]');
+    if (tag) {
+      const v = tag.dataset.tag;
+      state.tags.has(v) ? state.tags.delete(v) : state.tags.add(v);
+      renderTags(); renderFeed(); updateSideFilterCount(); saveState();
+      return;
+    }
+    const heat = t.closest('[data-heat]');
+    if (heat) {
+      state.active = heat.dataset.heat;
+      switchView('dashboard');
+      renderFeed(); renderDetail();
+      const d = $('#detail');
+      if (d) d.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      return;
+    }
+    const item = t.closest('.item');
+    if (item) {
+      state.active = item.dataset.id;
+      renderFeed(); renderDetail(); saveState();
+      return;
+    }
+    const sev = t.closest('[data-sev]');
+    if (sev) {
+      state.severity = sev.dataset.sev;
+      $$('#sevSeg button').forEach(function (b) { b.classList.toggle('on', b === sev); });
+      renderFeed();
+      return;
+    }
+    const mail = t.closest('[data-mail]');
+    if (mail) { openMail(mail.dataset.mail); return; }
+
+    if (t.closest('[data-copy-summary]')) {
+      const r = REGS.find(function (x) { return x.id === state.active; });
+      if (r) copyText(r.title + '\n\n' + r.summary.map(function (s) { return '· ' + s; }).join('\n') +
+        '\n\n시행: ' + r.effective + '\n출처: ' + r.clauses.map(function (c) { return c.url; }).join(', '));
+      return;
+    }
+    if (t.closest('[data-cal-add]')) {
+      if (state.active) state.calSel.add(state.active);
+      const r = REGS.find(function (x) { return x.id === state.active; });
+      if (r && r.nextDate) download('chemreg_' + r.id + '.ics', buildIcs([r], true), 'text/calendar;charset=utf-8');
+      else toast('이 항목은 확정된 마감일이 없습니다');
+      return;
+    }
+    if (t.closest('[data-to-compare]')) { switchView('compare'); return; }
+
+    const preset = t.closest('[data-preset]');
+    if (preset) {
+      const k = preset.dataset.preset;
+      if (k === '__all') {
+        $('#scanText').value = Object.keys(PRESETS).map(function (x) { return PRESETS[x]; }).join('\n');
+      } else if (PRESETS[k]) {
+        $('#scanText').value = PRESETS[k];
+      }
+      toast('샘플 원료 목록을 채웠습니다 · “스캔 실행”');
+      return;
+    }
+
+    const cmpBtn = t.closest('[data-cmp]');
+    if (cmpBtn) {
+      state.cmp = cmpBtn.dataset.cmp;
+      $$('#cmpSeg button').forEach(function (b) { b.classList.toggle('on', b === cmpBtn); });
+      renderCompare();
+      return;
+    }
+
+    const calBox = t.closest('[data-cal]');
+    if (calBox) {
+      const id = calBox.dataset.cal;
+      state.calSel.has(id) ? state.calSel.delete(id) : state.calSel.add(id);
+      return;
+    }
+
+    if (t.closest('#mClose') || t.closest('#mCancel')) { closeModal(); return; }
+    if (t.closest('#mCopy')) { copyText($('#mBody').value); return; }
+  });
+
+  /* delegated change */
+  document.addEventListener('change', function (e) {
+    const prod = e.target.closest('[data-prod]');
+    if (prod) {
+      prod.checked ? state.products.add(prod.dataset.prod) : state.products.delete(prod.dataset.prod);
+      renderProducts(); renderFeed(); renderDetail(); saveState();
+      return;
+    }
+    const chk = e.target.closest('[data-chk]');
+    if (chk && state.active) {
+      const i = Number(chk.dataset.chk);
+      state.checks[state.active] = state.checks[state.active] || [false, false, false];
+      state.checks[state.active][i] = chk.checked;
+      renderDetail(); renderFeed(); saveState();
+      return;
+    }
+    if (e.target.id === 'calUrgentOnly') { renderCalendar(); return; }
+    if (e.target.id === 'aiRemember') {
+      if (e.target.checked) {
+        const k = sessionStorage.getItem(SS_KEY);
+        if (k) localStorage.setItem(LS_KEY, k);
+        localStorage.setItem(LS_REMEMBER, '1');
+      } else {
+        localStorage.removeItem(LS_KEY);
+        localStorage.removeItem(LS_REMEMBER);
+      }
+      renderKeyStatus(); renderSecurity();
+      return;
+    }
+    if (e.target.id === 'aiProvider') {
+      $('#aiModel').value = e.target.value === 'openai' ? 'gpt-4o-mini' : 'gemini-2.0-flash';
+      return;
+    }
+    if (e.target.id === 'maskToggle') {
+      state.masking = e.target.checked;
+      toast('AI 전송 마스킹 ' + (state.masking ? '켜짐' : '꺼짐'));
+      return;
+    }
+    if (e.target.id === 'mailReg') {
+      populateMailSelects();
+      return;
+    }
+  });
+
+  /* delegated input */
+  document.addEventListener('input', function (e) {
+    if (e.target.id === 'q') { state.query = e.target.value.trim(); renderFeed(); }
+    if (e.target.id === 'subQ') renderSubTable();
+  });
+
+  /* scan */
+  $('#scanRun').addEventListener('click', function () { runScan(true); });
+  $('#scanClear').addEventListener('click', function () {
+    $('#scanText').value = '';
+    state.scan = null;
+    renderScan(); saveState();
+  });
+  $('#scanFileBtn').addEventListener('click', function () { $('#scanFile').click(); });
+  $('#scanFile').addEventListener('change', function (e) {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    if (f.size > 2 * 1024 * 1024) { toast('파일이 2MB를 넘습니다. 나눠서 올려주세요'); e.target.value = ''; return; }
+    const reader = new FileReader();
+    reader.onload = function () {
+      $('#scanText').value = String(reader.result || '').slice(0, 400000);
+      const size = f.size < 1024 ? f.size + 'B' : Math.round(f.size / 1024) + 'KB';
+      $('#scanFileInfo').textContent = f.name + ' · ' + size + ' 불러옴 (브라우저 안에서만 읽음)';
+      runScan(true);
+    };
+    reader.readAsText(f, 'utf-8');
+    e.target.value = '';
+  });
+  $('#scanCsv').addEventListener('click', function () { download('chemreg_scan_' + isoToday() + '.csv', scanCsvText(), 'text/csv;charset=utf-8'); });
+  $('#scanToBrief').addEventListener('click', function () { switchView('brief'); $('#briefScope').value = 'scan'; $('#briefOut').textContent = buildBrief('scan'); toast('브리핑에 스캔 결과를 반영했습니다'); });
+  $('#scanToAi').addEventListener('click', function () {
+    switchView('brief');
+    $('#aiOut').textContent = localAnalysis();
+    toast('로컬 분석을 먼저 표시했습니다. 키가 있으면 AI 심층 분석을 실행하세요.');
+  });
+
+  /* calendar */
+  $('#calIcs').addEventListener('click', function () {
+    let picked = REGS.filter(function (r) { return state.calSel.has(r.id) && r.nextDate && daysFrom(r.nextDate) >= 0; });
+    if (!picked.length) picked = REGS.filter(function (r) { return r.nextDate && daysFrom(r.nextDate) >= 0; });
+    if (!picked.length) { toast('내보낼 마감이 없습니다'); return; }
+    download('chemreg_deadlines_' + isoToday() + '.ics', buildIcs(picked, $('#calAlarm').checked), 'text/calendar;charset=utf-8');
+    toast(picked.length + '건을 .ics로 내보냈습니다');
+  });
+  $('#calAll').addEventListener('click', function () {
+    REGS.forEach(function (r) { if (r.nextDate && daysFrom(r.nextDate) >= 0) state.calSel.add(r.id); });
+    renderCalendar();
+  });
+  $('#calAlarm').addEventListener('change', function () { /* applied at export */ });
+
+  /* compare */
+  $('#cmpCsv').addEventListener('click', function () {
+    const rows = REGS.filter(function (r) { return state.cmp === 'all' || regionOf(r) === state.cmp; });
+    const q = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+    const lines = [['규제', '관할', '대상', '기준', '시행', '유예', '조치'].map(q).join(',')];
+    rows.forEach(function (r) {
+      const m = metaOf(r);
+      lines.push([r.title, regionOf(r).toUpperCase(), m.scope, m.limit, r.effective, r.transition, r.actions[0] || ''].map(q).join(','));
+    });
+    download('chemreg_compare_' + isoToday() + '.csv', '\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+  });
+
+  /* brief & mail */
+  $('#briefRun').addEventListener('click', function () { $('#briefOut').textContent = buildBrief($('#briefScope').value); });
+  $('#briefCopy').addEventListener('click', function () { copyText($('#briefOut').textContent); });
+  $('#briefDl').addEventListener('click', function () { download('chemreg_brief_' + isoToday() + '.md', $('#briefOut').textContent, 'text/markdown;charset=utf-8'); });
+  $('#mailNotice').addEventListener('click', function () { makeDraft('notice'); });
+  $('#mailHq').addEventListener('click', function () { makeDraft('hq'); });
+  $('#mailCopy').addEventListener('click', function () { if ($('#mailOut').value) copyText($('#mailOut').value); else toast('먼저 초안을 생성하세요'); });
+  $('#mailDl').addEventListener('click', function () {
+    if (!$('#mailOut').value) { toast('먼저 초안을 생성하세요'); return; }
+    download('chemreg_mail_' + isoToday() + '.txt', $('#mailOut').value, 'text/plain;charset=utf-8');
+  });
+
+  function makeDraft(kind) {
+    const r = REGS.find(function (x) { return x.id === $('#mailReg').value; });
+    if (!r) return;
+    const p = PRODUCTS.find(function (x) { return x.id === $('#mailProd').value; }) || PRODUCTS[0];
+    const pname = kind === 'hq' ? (p.en || p.name) : p.name;
+    let contact = ($('#mailContact').value || '').trim() || '구매 담당자';
+    if (kind === 'hq' && contact === '구매 담당자') contact = 'Product Stewardship Team';
+    $('#mailOut').value = buildMail(r, kind, pname, contact, $('#mailDeadline').value || '2026-12-19');
+    toast(kind === 'notice' ? '고객사 공지 초안을 만들었습니다' : '본사 확인 메일 초안을 만들었습니다');
+  }
+
+  /* AI & security */
+  $('#aiSave').addEventListener('click', function () {
+    const k = $('#aiKey').value.trim();
+    if (!k) { toast('API 키를 입력하세요'); return; }
+    if (k.length < 16) { toast('키 형식이 너무 짧습니다'); return; }
+    try { sessionStorage.setItem(SS_KEY, k); } catch (e) { }
+    if ($('#aiRemember').checked) { try { localStorage.setItem(LS_KEY, k); } catch (e) { } }
+    else { try { localStorage.removeItem(LS_KEY); } catch (e) { } }
+    $('#aiKey').value = '';
+    renderKeyStatus(); renderSecurity();
+    toast('키를 저장했습니다 · ' + ($('#aiRemember').checked ? '브라우저에 기억(localStorage)' : '이 탭에만(sessionStorage)'));
+  });
+  $('#aiForget').addEventListener('click', function () {
+    try { sessionStorage.removeItem(SS_KEY); localStorage.removeItem(LS_KEY); localStorage.removeItem(LS_REMEMBER); } catch (e) { }
+    renderKeyStatus(); renderSecurity();
+    toast('저장된 키를 삭제했습니다');
+  });
+  $('#payloadPreview').addEventListener('click', function () {
+    const masked = maskText(buildAiPayload());
+    $('#payloadBox').style.display = 'block';
+    $('#payloadOut').textContent = masked.text;
+    toast('전송될 내용을 마스킹해 표시했습니다');
+  });
+  $('#aiRun').addEventListener('click', async function () {
+    const btn = this;
+    if (!keyMasked()) { toast('API 키가 없습니다. 로컬 분석을 쓰거나 키를 저장하세요'); return; }
+    btn.disabled = true;
+    const original = btn.textContent;
+    btn.textContent = '분석 중…';
+    const masked = maskText(buildAiPayload());
+    try {
+      const answer = await callAi(masked.text);
+      if (answer === null) return;
+      const restored = restoreTokens(answer, masked.tokens);
+      $('#aiOut').textContent = '[AI 분석 · ' + $('#aiProvider').value + ' · ' + $('#aiModel').value + ']\n\n' + restored;
+      renderNetBadge(); renderSecurity();
+    } catch (err) {
+      const msg = (err && err.name === 'AbortError') ? '요청 시간이 초과되었습니다(45초).' : (err && err.message ? err.message : '알 수 없는 오류');
+      $('#aiOut').textContent = '[AI 요청 실패] ' + msg + '\n\n네트워크·키·모델·CSP 허용 도메인을 확인하세요. 로컬 분석은 그대로 사용할 수 있습니다.';
+      renderNetBadge(); renderSecurity();
+    } finally {
+      btn.disabled = false;
+      btn.textContent = original;
+    }
+  });
+  $('#localRun').addEventListener('click', function () {
+    $('#aiOut').textContent = localAnalysis();
+    toast('로컬 규칙 엔진 분석 완료 · 전송 0건');
+  });
+  $('#resetAll').addEventListener('click', resetAllData);
+  $('#exportState').addEventListener('click', function () {
+    const data = {
+      exportedAt: new Date().toISOString(),
+      products: Array.from(state.products),
+      checks: state.checks,
+      scan: state.scan,
+      note: 'API 키는 포함하지 않습니다.'
+    };
+    download('chemreg_state_' + isoToday() + '.json', JSON.stringify(data, null, 2), 'application/json;charset=utf-8');
+  });
+
+  /* keyboard */
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeModal();
+    if (e.key === 'Enter' && e.target && e.target.classList && e.target.classList.contains('item')) {
+      state.active = e.target.dataset.id; renderFeed(); renderDetail();
+    }
+  });
+  $('#backdrop').addEventListener('click', function (e) { if (e.target.id === 'backdrop') closeModal(); });
+
+  /* boot */
+  renderPresets();
+  populateMailSelects();
+  state.masking = $('#maskToggle').checked;
+  renderAll();
+  if (!state.active) {
+    const first = visibleRegs()[0];
+    if (first) state.active = first.id;
+    renderDetail();
+    renderFeed();
+  }
+  switchView(state.view || 'dashboard');
+  renderKeyStatus();
+  renderNetBadge();
+  renderSecurity();
+});
+
+function closeModal() { $('#backdrop').classList.remove('on'); }
+
+</script>
+</body>
+</html>

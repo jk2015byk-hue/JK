@@ -1,0 +1,25 @@
+{
+  "name": "ShortFlow — 유튜브 롱폼 → 다국어 쇼츠·더빙 자동화",
+  "short_name": "ShortFlow",
+  "description": "유튜브 롱폼을 다국어 쇼츠·더빙으로 바꾸는 자동화 작업 웹 앱.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fb",
+  "theme_color": "#5b3df5",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

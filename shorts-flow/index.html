@@ -1,0 +1,2628 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 홈 화면에 추가(PWA) 설정 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ShortFlow">
+<meta name="application-name" content="ShortFlow">
+<meta name="theme-color" content="#5b3df5">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LJ/bEjNLZPJFT81nD+yYVRvPQluvFQYfGWv6+wM1V4I=' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; media-src blob: data:; connect-src https:; font-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'self'">
+<meta name="referrer" content="no-referrer">
+<title>ShortFlow v0.2 — 유튜브 롱폼 → 다국어 쇼츠·더빙 자동화 (단일 HTML)</title>
+<style>
+  :root{
+    --bg:#f4f5fb; --card:#ffffff; --ink:#0e1220; --ink2:#3b4256; --muted:#6b7280;
+    --line:#e5e7f0; --line2:#eef0f7;
+    --brand:#5b3df5; --brand2:#8b5cf6; --brand-soft:#f1edff;
+    --pink:#ec4899; --pink-soft:#fdf2f8;
+    --ok:#0f9d58; --ok-soft:#e9f8ef;
+    --warn:#b45309; --warn-soft:#fff7e6;
+    --danger:#dc2626; --danger-soft:#fef2f2;
+    --radius:18px; --shadow:0 1px 2px rgba(16,24,40,.04), 0 12px 32px rgba(16,24,40,.07);
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Segoe UI",Roboto,sans-serif;
+    color:var(--ink); line-height:1.55; -webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(1100px 520px at 8% -8%, #ece7ff 0%, rgba(236,231,255,0) 62%),
+      radial-gradient(900px 460px at 100% 0%, #ffeef7 0%, rgba(255,238,247,0) 55%),
+      var(--bg);
+    min-height:100vh;
+  }
+  ::selection{background:#ddd4ff}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  a{color:var(--brand)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  :focus-visible{outline:2px solid #a78bfa; outline-offset:2px}
+
+  /* ---------- topbar ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:50; display:flex; align-items:center; gap:14px;
+    padding:11px 20px; background:rgba(255,255,255,.88); backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex; align-items:center; gap:11px; min-width:0; flex:1}
+  .logo{
+    width:40px; height:40px; border-radius:13px; flex:none;
+    background:linear-gradient(135deg,var(--brand),var(--pink));
+    display:grid; place-items:center; color:#fff; font-size:19px;
+    box-shadow:0 8px 18px rgba(91,61,245,.28);
+  }
+  .brand h1{font-size:16.5px; margin:0; letter-spacing:-.3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .brand p{margin:0; font-size:11.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .top-actions{margin-left:auto; display:flex; align-items:center; gap:7px; flex-wrap:wrap; justify-content:flex-end}
+  .pill{
+    display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:700; white-space:nowrap;
+    padding:5px 10px; border-radius:999px; background:var(--ok-soft); color:#0b7a45; border:1px solid #cdeedd;
+  }
+  .pill.demo{background:#f3f4f6; color:#4b5563; border-color:#e5e7eb}
+  .pill.brand{background:var(--brand-soft); color:#4c2ed6; border-color:#ddd4ff}
+  .pill.warn{background:var(--warn-soft); color:var(--warn); border-color:#f5e0b8}
+  .iconbtn{
+    border:1px solid var(--line); background:#fff; border-radius:10px; padding:7px 11px;
+    font-size:12px; font-weight:700; color:var(--ink2); display:inline-flex; align-items:center; gap:6px;
+  }
+  .iconbtn:hover{border-color:#cbd5e1; background:#f8fafc}
+  .iconbtn.danger{color:var(--danger); border-color:#f3d2d2}
+  .iconbtn.danger:hover{background:var(--danger-soft)}
+
+  /* ---------- layout ---------- */
+  .shell{max-width:1480px; margin:0 auto; padding:20px; display:grid; gap:20px; grid-template-columns:396px minmax(0,1fr); align-items:start}
+  .panel{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:18px; position:sticky; top:74px;
+    max-height:calc(100vh - 92px); overflow:auto;
+  }
+  .panel h2{font-size:12.5px; margin:0 0 11px; letter-spacing:.2px; color:var(--ink2); text-transform:uppercase}
+  .panel h2 .num{display:inline-grid; place-items:center; width:20px; height:20px; border-radius:7px; background:var(--brand-soft); color:var(--brand); font-size:11px; margin-right:7px}
+  .field{margin-bottom:14px}
+  .field:last-of-type{margin-bottom:8px}
+  .field > label.lbl{display:block; font-size:12px; font-weight:700; color:var(--ink2); margin-bottom:6px}
+  .hint{font-size:11.5px; color:var(--muted); margin:4px 0 0; line-height:1.5}
+
+  .seg{display:grid; grid-template-columns:1fr 1fr 1fr; gap:4px; background:#f3f4fa; padding:4px; border-radius:11px; margin-bottom:12px}
+  .seg button{border:0; background:transparent; border-radius:8px; padding:7px 4px; font-size:12px; font-weight:700; color:var(--muted)}
+  .seg button[aria-selected="true"]{background:#fff; color:var(--brand); box-shadow:0 1px 3px rgba(16,24,40,.1)}
+
+  .samples{display:grid; gap:7px; max-height:282px; overflow:auto; padding-right:2px}
+  .sample{
+    display:flex; gap:10px; align-items:center; text-align:left; width:100%;
+    background:#fff; border:1.5px solid var(--line); border-radius:13px; padding:8px; transition:.15s;
+  }
+  .sample:hover{border-color:#cfc6ff; background:#fcfbff}
+  .sample[aria-pressed="true"]{border-color:var(--brand); background:var(--brand-soft); box-shadow:0 0 0 3px rgba(91,61,245,.08)}
+  .thumb{width:58px; height:38px; border-radius:8px; flex:none; display:grid; place-items:center; color:#fff; font-size:12px; font-weight:800; letter-spacing:-.4px}
+  .sample .t{min-width:0}
+  .sample .t b{display:block; font-size:12.3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .sample .t span{display:block; font-size:10.8px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .g1{background:linear-gradient(135deg,#5b3df5,#9f7bff)}
+  .g2{background:linear-gradient(135deg,#ec4899,#f59e0b)}
+  .g3{background:linear-gradient(135deg,#0ea5e9,#22c55e)}
+  .g4{background:linear-gradient(135deg,#0f172a,#475569)}
+  .g5{background:linear-gradient(135deg,#0d9488,#84cc16)}
+
+  .input, textarea.input, select.input{
+    width:100%; border:1.5px solid var(--line); background:#fbfbfe; border-radius:11px;
+    padding:9px 11px; font-size:12.5px; outline:none; transition:.15s;
+  }
+  .input:focus{border-color:var(--brand); background:#fff; box-shadow:0 0 0 3px rgba(91,61,245,.1)}
+  textarea.input{resize:vertical; min-height:92px; line-height:1.55}
+  .row{display:flex; gap:8px}
+  .row > *{flex:1}
+
+  .langs{display:grid; grid-template-columns:1fr 1fr; gap:7px}
+  .lang{
+    display:flex; align-items:center; gap:7px; border:1.5px solid var(--line); background:#fff;
+    border-radius:11px; padding:7px 9px; font-size:12.3px; font-weight:650; transition:.15s;
+  }
+  .lang:hover{border-color:#cfc6ff}
+  .lang[aria-pressed="true"]{border-color:var(--brand); background:var(--brand-soft); color:#3b2bb3}
+  .lang .flag{font-size:14px}
+  .lang .tag{margin-left:auto; font-size:10px; color:var(--muted); font-weight:700}
+  .lang[aria-pressed="true"] .tag{color:#5b3df5}
+
+  .opts{display:grid; gap:7px}
+  .opt{display:flex; align-items:center; gap:9px; font-size:12.3px; color:var(--ink2)}
+  .switch{position:relative; width:36px; height:20px; flex:none}
+  .switch input{position:absolute; opacity:0; width:100%; height:100%; margin:0; cursor:pointer}
+  .switch span{position:absolute; inset:0; border-radius:999px; background:#d7dae6; transition:.18s}
+  .switch span::after{content:""; position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:50%; background:#fff; transition:.18s; box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .switch input:checked + span{background:var(--brand)}
+  .switch input:checked + span::after{transform:translateX(16px)}
+
+  .cta{
+    width:100%; border:0; border-radius:13px; padding:13px 16px; font-size:14px; font-weight:800; color:#fff;
+    background:linear-gradient(135deg,var(--brand),var(--pink));
+    box-shadow:0 10px 22px rgba(91,61,245,.3); display:flex; align-items:center; justify-content:center; gap:8px;
+  }
+  .cta:hover{filter:brightness(1.04)}
+  .cta:active{transform:translateY(1px)}
+  .cta:disabled{opacity:.55; cursor:not-allowed; box-shadow:none}
+  .note{font-size:11px; color:var(--muted); line-height:1.5; margin:9px 0 0}
+  .divider{height:1px; background:var(--line2); margin:13px 0}
+
+  /* ---------- stage ---------- */
+  .stage{min-width:0; display:grid; gap:18px}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:20px; min-width:0}
+  .sec-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:3px}
+  .sec-head h3{margin:0; font-size:16px; letter-spacing:-.2px}
+  .sec-meta{margin-left:auto; font-size:11px; font-weight:700; color:var(--muted); background:#f6f6fb; border:1px solid var(--line); border-radius:999px; padding:3px 9px}
+  .card .sub{margin:0 0 14px; font-size:12px; color:var(--muted)}
+
+  .empty{
+    min-height:520px; display:grid; place-items:center; text-align:center; padding:40px;
+    border:1.5px dashed #d9d3f5; border-radius:var(--radius); background:rgba(255,255,255,.6);
+  }
+  .empty .ico{font-size:44px; margin-bottom:12px}
+  .empty h3{font-size:19px; margin:0 0 8px}
+  .empty p{font-size:13px; color:var(--muted); max-width:440px; margin:0 auto}
+  .empty ol{text-align:left; font-size:12.5px; color:var(--ink2); max-width:440px; margin:14px auto 0; padding-left:20px; line-height:1.95}
+
+  .steps{display:grid; gap:8px; margin-top:6px}
+  .step{display:flex; align-items:center; gap:11px; padding:10px 12px; border-radius:11px; border:1px solid var(--line2); background:#fcfcfe; opacity:.5; transition:.2s}
+  .step .dot{width:26px; height:26px; border-radius:50%; display:grid; place-items:center; flex:none; background:#eceef6; font-size:12px; font-weight:800; color:#8b91a7}
+  .step .tx{font-size:12.5px; font-weight:600; min-width:0}
+  .step .tx small{display:block; font-weight:500; font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .step .st{margin-left:auto; font-size:11px; font-weight:700; color:var(--muted); flex:none}
+  .step.on{opacity:1; border-color:#dcd4ff; background:#faf8ff}
+  .step.on .dot{background:var(--brand-soft); color:var(--brand)}
+  .step.done{opacity:1; border-color:#cfeedd; background:#f7fdf9}
+  .step.done .dot{background:var(--ok-soft); color:var(--ok)}
+  .step.done .st{color:var(--ok)}
+  .bar{height:6px; border-radius:99px; background:#eceef6; overflow:hidden; margin-top:12px}
+  .bar i{display:block; height:100%; width:0; border-radius:99px; background:linear-gradient(90deg,var(--brand),var(--pink)); transition:width .45s}
+
+  .kpis{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px}
+  .kpi{background:var(--card); border:1px solid var(--line); border-radius:15px; padding:13px 15px; box-shadow:var(--shadow); min-width:0}
+  .kpi .lb{font-size:11px; color:var(--muted); font-weight:700; letter-spacing:.2px}
+  .kpi .vl{font-size:21px; font-weight:850; letter-spacing:-.6px; margin-top:3px; white-space:nowrap}
+  .kpi .vl small{font-size:12px; font-weight:700; color:var(--muted); margin-left:3px}
+  .kpi .d{font-size:11px; color:var(--muted); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .kpi.hl{background:linear-gradient(135deg,#fbf9ff,#fff); border-color:#ded6ff}
+
+  .grid2{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:18px; align-items:start}
+  .duo{display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); gap:18px; align-items:start}
+
+  /* clip cards */
+  .clips{display:grid; gap:9px}
+  .clip{
+    border:1.5px solid var(--line); border-radius:14px; padding:12px; background:#fff; text-align:left; width:100%;
+    display:grid; gap:7px; transition:.15s; position:relative; overflow:hidden;
+  }
+  .clip:hover{border-color:#cfc6ff}
+  .clip[aria-pressed="true"]{border-color:var(--brand); box-shadow:0 0 0 3px rgba(91,61,245,.08); background:#fdfcff}
+  .clip .top{display:flex; align-items:center; gap:7px; flex-wrap:wrap}
+  .tc{font-family:var(--mono); font-size:10.8px; font-weight:700; background:#f3f2fb; color:#4c2ed6; padding:2px 7px; border-radius:6px}
+  .len{font-size:11px; color:var(--muted); font-weight:600}
+  .score{margin-left:auto; display:flex; align-items:center; gap:6px; font-size:10.5px; font-weight:800; color:var(--ok)}
+  .ring{width:32px; height:32px; border-radius:50%; display:grid; place-items:center; flex:none;
+    background:conic-gradient(var(--ok) calc(var(--p) * 1%), #e7f5ec 0);}
+  .ring b{width:24px; height:24px; border-radius:50%; background:#fff; display:grid; place-items:center; font-size:10.5px; color:#0b7a45}
+  .clip h4{margin:0; font-size:13.3px; line-height:1.42; letter-spacing:-.2px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+  .clip .th{font-size:10.8px; color:#4c2ed6; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:700}
+  .clip .why{font-size:11.3px; color:var(--muted); margin:0; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+  .clip .foot{display:flex; gap:5px; flex-wrap:wrap}
+  .chip{font-size:10.3px; font-weight:700; padding:2px 7px; border-radius:99px; background:#f4f4fa; color:#4b5563; white-space:nowrap}
+  .chip.ok{background:var(--ok-soft); color:#0b7a45}
+  .chip.warn{background:var(--warn-soft); color:var(--warn)}
+  .chip.bad{background:var(--danger-soft); color:var(--danger)}
+  .chip.pink{background:var(--pink-soft); color:#be185d}
+  .chip.brand{background:var(--brand-soft); color:#4c2ed6}
+
+  /* factor bars */
+  .factors{display:grid; gap:5px; margin-top:2px}
+  .frow{display:grid; grid-template-columns:52px minmax(0,1fr) 30px; gap:7px; align-items:center; font-size:10.5px; color:var(--muted); font-weight:700}
+  .ftrack{height:6px; border-radius:99px; background:#f0f1f8; overflow:hidden}
+  .ftrack i{display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#5b3df5,#a78bfa)}
+  .frow .v{text-align:right; color:var(--ink2); font-weight:800}
+
+  /* retention */
+  .ret{margin-top:12px; border-top:1px solid var(--line2); padding-top:12px}
+  .ret h5{margin:0 0 9px; font-size:11.5px; color:var(--ink2); text-transform:uppercase; letter-spacing:.35px}
+  .retbar{position:relative; height:34px; border-radius:10px; background:linear-gradient(90deg,#efeaff,#fdf2f8); border:1px solid var(--line2)}
+  .retbar .mk{position:absolute; top:-4px; width:2px; height:42px; background:rgba(91,61,245,.35)}
+  .retbar .mk:first-child{background:transparent}
+  .retbar .segfill{position:absolute; left:0; top:0; bottom:0; border-radius:10px 0 0 10px; background:linear-gradient(90deg,rgba(91,61,245,.16),rgba(236,72,153,.12))}
+  .retlabels{display:flex; justify-content:space-between; font-size:10px; color:var(--muted); margin-top:4px; font-weight:700}
+  .retnotes{display:grid; gap:5px; margin-top:9px}
+  .retnote{display:grid; grid-template-columns:52px minmax(0,1fr); gap:8px; font-size:11.5px; color:var(--ink2); align-items:baseline}
+  .retnote b{font-size:10.5px; color:var(--brand); font-weight:800; font-family:var(--mono)}
+  .retnote span{min-width:0}
+
+  /* segment sheet */
+  .segrows{display:grid; gap:6px; margin-top:10px}
+  .segrow{display:grid; grid-template-columns:96px 76px minmax(0,1fr); gap:8px; align-items:center; font-size:11.5px; padding:7px 9px; border:1px solid var(--line2); border-radius:9px; background:#fcfcfe}
+  .segrow .t{font-family:var(--mono); font-size:10.5px; color:#4c2ed6; font-weight:700}
+  .segrow .role{font-size:10px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.3px}
+  .segrow .x{min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--ink2)}
+
+  /* tabs */
+  .tabs{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px}
+  .tabs button{
+    border:1px solid transparent; background:#f5f5fb; border-radius:9px; padding:6px 10px;
+    font-size:11.8px; font-weight:700; color:var(--muted); display:inline-flex; align-items:center; gap:5px;
+  }
+  .tabs button[aria-selected="true"]{background:#fff; border-color:#dcd4ff; color:var(--brand); box-shadow:0 1px 3px rgba(16,24,40,.06)}
+
+  /* dubbing table */
+  .dubhead{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:10px}
+  .fitSummary{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-bottom:12px}
+  .fitBox{border:1px solid var(--line2); background:#fcfcfe; border-radius:11px; padding:9px 11px}
+  .fitBox .l{font-size:10.3px; color:var(--muted); font-weight:800; letter-spacing:.2px}
+  .fitBox .v{font-size:15px; font-weight:850; letter-spacing:-.3px; margin-top:1px}
+  .fitBox .v small{font-size:10.5px; font-weight:700; color:var(--muted)}
+  .lines{display:grid; gap:9px}
+  .dline{border:1px solid var(--line2); border-radius:11px; padding:9px 11px; background:#fff}
+  .dline .t{display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-bottom:4px}
+  .dline .idx{font-family:var(--mono); font-size:10px; font-weight:800; color:#8b91a7}
+  .dline .win{font-family:var(--mono); font-size:10.3px; color:var(--muted); font-weight:700}
+  .dline .fit{margin-left:auto; font-size:10.3px; font-weight:800}
+  .dline .fit.ok{color:var(--ok)} .dline .fit.warn{color:var(--warn)} .dline .fit.bad{color:var(--danger)}
+  .dline .tx{font-size:12.8px; line-height:1.62}
+  .dline .tx em{font-style:normal; background:#fff2b8; border-radius:4px; padding:0 2px; font-weight:700}
+  .dline .src{font-size:11px; color:var(--muted); margin-top:4px; border-top:1px dashed var(--line2); padding-top:4px}
+  .fitbar{height:5px; border-radius:99px; background:#f0f1f8; overflow:hidden; margin-top:6px}
+  .fitbar i{display:block; height:100%; border-radius:99px; background:var(--ok)}
+  .fitbar i.warn{background:#f59e0b} .fitbar i.bad{background:var(--danger)}
+  .tone{background:linear-gradient(135deg,#fff8fb,#fff); border:1px solid #f6dbe9; border-radius:12px; padding:11px 13px; margin-top:12px}
+  .tone h5{margin:0 0 5px; font-size:11px; color:#be185d; letter-spacing:.3px; text-transform:uppercase}
+  .tone ul{margin:0; padding-left:16px; font-size:11.7px; color:var(--ink2); line-height:1.75}
+
+  .copy{background:#fff; border:1px solid var(--line); border-radius:9px; padding:5px 9px; font-size:11.3px; font-weight:700; color:var(--ink2); display:inline-flex; align-items:center; gap:5px; white-space:nowrap}
+  .copy:hover{border-color:#cbd5e1; background:#f8fafc}
+  .copy.done{color:var(--ok); border-color:#cfeedd; background:var(--ok-soft)}
+
+  /* phone preview */
+  .phwrap{display:grid; gap:10px; justify-items:center}
+  .phone{
+    width:100%; max-width:288px; aspect-ratio:9 / 16; border-radius:24px; position:relative; overflow:hidden;
+    background:linear-gradient(160deg,#1b1035 0%,#3b1a5e 40%,#7c2d63 75%,#c2410c 100%);
+    border:5px solid #111827; box-shadow:0 18px 40px rgba(16,24,40,.28);
+    --capSize:21px;
+  }
+  .phone .vid{position:absolute; inset:0; background:
+      radial-gradient(420px 240px at 30% 22%, rgba(255,255,255,.18), transparent 60%),
+      radial-gradient(300px 300px at 78% 68%, rgba(255,255,255,.10), transparent 65%);}
+  .phone .badgeTop{position:absolute; top:12px; left:12px; font-size:9px; font-weight:800; color:#fff; background:rgba(0,0,0,.34); border-radius:6px; padding:2px 6px; letter-spacing:.3px}
+  .phone .cap{position:absolute; left:8%; right:8%; bottom:24%; text-align:center; color:#fff; font-weight:850; line-height:1.32;
+    font-size:var(--capSize); text-shadow:0 2px 10px rgba(0,0,0,.75), 0 0 2px rgba(0,0,0,.9); letter-spacing:-.2px;
+    word-break:keep-all; overflow-wrap:anywhere}
+  .phone .cap span{display:block}
+  .phone .cap em{font-style:normal; color:#ffe066}
+  .phone.style-key em{background:#7c3aed; color:#fff; padding:0 4px; border-radius:5px; text-shadow:none}
+  .phone.style-word{font-weight:900; letter-spacing:-.5px}
+  .phone.style-word em{color:#22d3ee}
+  .safe{position:absolute; border:1.5px dashed rgba(255,255,255,.55); border-radius:8px; pointer-events:none; display:none}
+  .safe.on{display:block}
+  .safe .lb{position:absolute; font-size:8px; color:#fff; background:rgba(0,0,0,.5); padding:1px 4px; border-radius:4px; white-space:nowrap}
+  .safe.right{right:3%; top:38%; width:13%; height:34%}
+  .safe.bottom{left:4%; right:4%; bottom:3%; height:23%}
+  .phonectrls{display:grid; gap:8px; width:100%}
+  .phctrl{display:flex; align-items:center; gap:8px; font-size:11px; color:var(--muted); font-weight:700}
+  .phctrl input[type=range]{flex:1; accent-color:var(--brand)}
+  .phctrl select{flex:1}
+  .phctrl input[type=checkbox]{accent-color:var(--brand)}
+
+  /* translation compare */
+  .cmpbox{margin-top:12px; border:1px solid var(--line2); border-radius:12px; background:#fcfcfe; padding:9px 12px}
+  .cmpbox summary{cursor:pointer; font-size:11.5px; font-weight:800; color:var(--ink2); list-style:none}
+  .cmpbox summary::-webkit-details-marker{display:none}
+  .cmpbox summary::before{content:"▸ "; color:var(--brand)}
+  .cmpbox[open] summary::before{content:"▾ "}
+  .cmp{margin-top:9px; display:grid; gap:2px}
+  .cmphead{display:flex; flex-wrap:wrap; gap:6px; padding-bottom:4px; border-bottom:1px solid var(--line); font-size:10px; color:var(--muted); font-weight:800}
+  .cmphead span{flex:1 1 96px; min-width:0}
+  .cmphead span:first-child{flex:0 0 44px}
+  .cmprow{display:flex; flex-wrap:wrap; gap:6px; align-items:flex-start; padding:5px 0; border-bottom:1px dashed var(--line2)}
+  .cmpi{flex:0 0 44px; font-family:var(--mono); font-size:9.8px; color:#8b91a7; padding-top:2px}
+  .cmpc{flex:1 1 96px; min-width:0; font-size:10.6px; line-height:1.5; color:var(--ink2); overflow-wrap:anywhere; word-break:normal}
+  .cmpc b{font-size:9.5px; color:#4c2ed6; margin-right:3px}
+  .cmpc.wait{color:#a1a8bb}
+
+  /* export */
+  .exrow{display:flex; gap:7px; flex-wrap:wrap; margin-bottom:10px}
+  .pre{font-family:var(--mono); font-size:10.5px; line-height:1.6; background:#0f172a; color:#dbeafe; border-radius:11px; padding:11px 12px; margin:0; max-height:190px; overflow:auto; white-space:pre-wrap; word-break:break-all}
+  .exnote{font-size:10.8px; color:var(--muted); margin:8px 0 0}
+
+  /* seo */
+  .seoGrid{display:grid; grid-template-columns:1fr 1fr; gap:11px}
+  .seoBox{border:1px solid var(--line2); border-radius:12px; padding:11px 13px; background:#fcfcfe; min-width:0}
+  .seoBox h5{margin:0 0 6px; font-size:10.8px; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; display:flex; gap:6px; align-items:center}
+  .seoBox h5 .cnt{margin-left:auto; font-size:10px; font-weight:800; color:#8b91a7; letter-spacing:0; text-transform:none}
+  .seoBox .ttl{font-size:13.2px; font-weight:800; line-height:1.45; letter-spacing:-.2px; word-break:keep-all}
+  .seoBox .ttl + .opt{margin-top:9px}
+  .seoBox .opt{font-size:10.3px; color:var(--muted); font-weight:800; margin-bottom:2px; display:block}
+  .desc{font-size:11.8px; color:var(--ink2); white-space:pre-line; line-height:1.65; margin:0}
+  .tags{display:flex; gap:5px; flex-wrap:wrap}
+  .tags span{font-size:10.8px; color:#4c2ed6; background:var(--brand-soft); border-radius:6px; padding:2px 6px}
+  .seoWide{grid-column:1 / -1}
+  .limits{display:grid; gap:4px; margin-top:8px; font-size:10.5px; color:var(--muted)}
+
+  /* economics */
+  .sim{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:18px}
+  .ctrl{display:grid; gap:12px}
+  .ctrl label{font-size:11.5px; font-weight:700; color:var(--ink2); display:flex; justify-content:space-between; gap:10px}
+  .ctrl label output{color:var(--brand); font-weight:800}
+  input[type=range]{width:100%; accent-color:var(--brand)}
+  .plans{display:grid; grid-template-columns:repeat(3,1fr); gap:6px}
+  .plans button{border:1.5px solid var(--line); background:#fff; border-radius:10px; padding:7px 5px; font-size:11.3px; font-weight:800; color:var(--ink2)}
+  .plans button[aria-pressed="true"]{border-color:var(--brand); background:var(--brand-soft); color:#3b2bb3}
+  .plans button small{display:block; font-size:9.8px; font-weight:600; color:var(--muted); margin-top:1px}
+  .plans.four{grid-template-columns:repeat(4,1fr)}
+  .money{display:grid; gap:6px}
+  .mrow{display:flex; align-items:baseline; justify-content:space-between; gap:10px; font-size:12.2px; padding:6px 0; border-bottom:1px dashed var(--line2)}
+  .mrow:last-child{border-bottom:0}
+  .mrow b{font-size:13.5px; letter-spacing:-.2px; white-space:nowrap}
+  .mrow.total b{font-size:17px}
+  .mrow.neg b{color:var(--danger)} .mrow.pos b{color:var(--ok)}
+  .marginBig{background:linear-gradient(135deg,#f7fff9,#fff); border:1px solid #cfeedd; border-radius:13px; padding:11px 13px; display:flex; align-items:center; justify-content:space-between; gap:10px}
+  .marginBig .v{font-size:24px; font-weight:900; color:var(--ok); letter-spacing:-1px}
+  .marginBig .l{font-size:11px; color:var(--muted); font-weight:700}
+  .bars{display:grid; gap:6px; margin-top:9px}
+  .brow{display:grid; grid-template-columns:34px minmax(0,1fr) 62px; gap:7px; align-items:center; font-size:10.5px; color:var(--muted); font-weight:700}
+  .brow .track{height:11px; border-radius:99px; background:#f0f1f8; overflow:hidden}
+  .brow .track i{display:block; height:100%; border-radius:99px}
+  .brow .v{text-align:right; color:var(--ink2); font-weight:800}
+  .b1 i{background:linear-gradient(90deg,#5b3df5,#8b5cf6)} .b2 i{background:#f0b3c8} .b3 i{background:linear-gradient(90deg,#0f9d58,#34d399)}
+  .fine{margin:11px 0 0; font-size:10.5px; color:var(--muted); line-height:1.6}
+
+  /* security strip */
+  .sec{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px}
+  .secc{display:flex; gap:8px; align-items:flex-start; border:1px solid var(--line2); background:#fcfcfe; border-radius:11px; padding:9px 11px; min-width:0}
+  .secc .ic{font-size:13px; line-height:1.4}
+  .secc .tx{min-width:0}
+  .secc b{display:block; font-size:11.5px; letter-spacing:-.1px}
+  .secc span{display:block; font-size:10.4px; color:var(--muted); line-height:1.45; word-break:break-all}
+  .secc.ok{border-color:#cfeedd; background:#f7fdf9}
+  .secc.warn{border-color:#f5e0b8; background:#fffdf6}
+
+  /* modal */
+  .modal{position:fixed; inset:0; z-index:80; display:none; align-items:center; justify-content:center; padding:18px; background:rgba(15,23,42,.5); backdrop-filter:blur(3px)}
+  .modal.on{display:flex}
+  .dialog{background:#fff; border-radius:18px; box-shadow:0 24px 60px rgba(15,23,42,.3); width:min(560px,100%); max-height:88vh; overflow:auto; padding:20px}
+  .dialog h3{margin:0 0 2px; font-size:16px}
+  .dialog .dsub{margin:0 0 14px; font-size:11.8px; color:var(--muted)}
+  .dialog h4{margin:16px 0 8px; font-size:11.5px; color:var(--ink2); text-transform:uppercase; letter-spacing:.35px}
+  .kv{display:grid; gap:6px; margin:0; padding:0; list-style:none}
+  .kv li{display:flex; gap:8px; align-items:center; font-size:11.5px; color:var(--ink2); border-bottom:1px dashed var(--line2); padding-bottom:5px}
+  .kv li b{margin-left:auto; font-weight:800; color:var(--ink); text-align:right}
+  .dialog .foot{display:flex; gap:8px; justify-content:flex-end; margin-top:18px; flex-wrap:wrap}
+  .btn{border:1px solid var(--line); background:#fff; border-radius:10px; padding:8px 13px; font-size:12.3px; font-weight:700; color:var(--ink2)}
+  .btn.pri{background:linear-gradient(135deg,var(--brand),var(--pink)); color:#fff; border:0}
+  .btn.dan{color:var(--danger); border-color:#f3d2d2}
+  .btn.dan.armed{background:var(--danger); color:#fff; border-color:var(--danger)}
+  .maskprev{font-family:var(--mono); font-size:10.8px; background:#f6f6fb; border:1px solid var(--line); border-radius:9px; padding:8px; color:var(--ink2); margin-top:6px; white-space:pre-wrap; word-break:break-all; max-height:110px; overflow:auto}
+
+  .toast{
+    position:fixed; left:50%; bottom:24px; transform:translate(-50%,20px); opacity:0; pointer-events:none;
+    background:#111827; color:#fff; font-size:12.3px; font-weight:600; padding:10px 16px; border-radius:11px;
+    box-shadow:0 10px 30px rgba(0,0,0,.25); transition:.22s; z-index:90; max-width:90vw; text-align:center;
+  }
+  .toast.on{opacity:1; transform:translate(-50%,0)}
+
+  @media (max-width:1180px){
+    .shell{grid-template-columns:330px minmax(0,1fr)}
+    .duo{grid-template-columns:1fr}
+    .kpis{grid-template-columns:1fr 1fr}
+    .sec{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:900px){
+    .shell{grid-template-columns:1fr; padding:13px}
+    .panel{position:static; max-height:none}
+    .sim{grid-template-columns:1fr}
+    .seoGrid{grid-template-columns:1fr}
+    .brand p{display:none}
+    .grid2{grid-template-columns:1fr}
+  }
+  @media (max-width:560px){
+    .kpis{grid-template-columns:1fr 1fr; gap:9px}
+    #engineBadge{display:none}
+    .top-actions [data-act="reset"]{display:none}
+    .top-actions .pill{padding:4px 8px; font-size:10.6px}
+    .brand h1{font-size:14.5px}
+    .card{padding:15px}
+    .sec-head h3{font-size:15px}
+    .fitSummary{grid-template-columns:1fr 1fr}
+    .sec{grid-template-columns:1fr}
+    .segrow{grid-template-columns:82px 62px minmax(0,1fr); font-size:11px}
+    .topbar{padding:10px 13px; gap:8px}
+    .top-actions{gap:5px}
+    .iconbtn{padding:6px 9px; font-size:11.3px}
+    .marginBig .v{font-size:21px}
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">🎬</div>
+    <div>
+      <h1>ShortFlow <span style="font-weight:600;color:#8b91a7">v0.2</span></h1>
+      <p>롱폼 하나로 쇼츠 컷·다국어 더빙·9:16 자막·SEO·견적까지 — 설치 없는 단일 파일</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span class="pill" id="netBadge" title="이 페이지가 외부로 보낸 요청 수">🔒 외부 전송 0건</span>
+    <span class="pill demo" id="engineBadge">로컬 엔진</span>
+    <button class="iconbtn" type="button" data-act="settings" title="보안·AI 설정">⚙ 설정</button>
+    <button class="iconbtn danger" type="button" data-act="reset" title="모든 입력·키·결과 삭제">🗑 초기화</button>
+  </div>
+</header>
+
+<main class="shell">
+  <aside class="panel" aria-label="제작 설정">
+    <h2><span class="num">1</span>소스</h2>
+
+    <div class="seg" role="tablist" aria-label="입력 방식">
+      <button role="tab" id="tab-sample" data-act="mode" data-mode="sample" aria-selected="true" aria-controls="pane-sample" type="button">샘플</button>
+      <button role="tab" id="tab-script" data-act="mode" data-mode="script" aria-selected="false" aria-controls="pane-script" type="button">원고·자막</button>
+      <button role="tab" id="tab-url" data-act="mode" data-mode="url" aria-selected="false" aria-controls="pane-url" type="button">URL</button>
+    </div>
+
+    <div id="pane-sample" role="tabpanel" aria-labelledby="tab-sample">
+      <div class="samples" id="sampleList"></div>
+      <p class="hint">AI 강사·테크·비즈니스·뷰티·요리 5개 프리셋. 4개 언어 번역이 들어 있는 완성 예시입니다.</p>
+    </div>
+
+    <div id="pane-script" role="tabpanel" aria-labelledby="tab-script" hidden>
+      <div class="field">
+        <label class="lbl" for="scriptInput">대본 · 자막 텍스트</label>
+        <textarea class="input" id="scriptInput" placeholder="영상 대본이나 유튜브 자막(SRT/VTT)을 그대로 붙여넣으세요. 타임코드가 있으면 그대로 쓰고, 없으면 글자 수로 발화 시간을 추정합니다." spellcheck="false"></textarea>
+        <p class="hint">붙여넣은 글은 이 브라우저 밖으로 나가지 않습니다. <button class="copy" type="button" data-act="example" style="padding:2px 7px;font-size:10.5px">예시 원고 넣기</button></p>
+      </div>
+    </div>
+
+    <div id="pane-url" role="tabpanel" aria-labelledby="tab-url" hidden>
+      <div class="field">
+        <label class="lbl" for="urlInput">유튜브 롱폼 URL</label>
+        <input class="input" id="urlInput" type="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off">
+        <p class="hint">브라우저만으로는 영상을 내려받을 수 없어, URL은 <b>제목·채널 라벨</b>로만 쓰고 분석은 아래 붙여넣은 자막으로 합니다. 본인 채널이거나 서면 위임받은 영상만 처리하세요.</p>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <h2><span class="num">2</span>타깃 언어</h2>
+    <div class="langs" id="langList" role="group" aria-label="타깃 언어"></div>
+
+    <div class="divider"></div>
+
+    <h2><span class="num">3</span>제작 옵션</h2>
+    <div class="opts">
+      <label class="opt"><span class="switch"><input type="checkbox" id="optLip" checked><span></span></span> 토킹헤드 립싱크 동기화</label>
+      <label class="opt"><span class="switch"><input type="checkbox" id="optSub" checked><span></span></span> 자막 굽기 · 안전영역 자동</label>
+      <label class="opt"><span class="switch"><input type="checkbox" id="optThumb" checked><span></span></span> 썸네일 커버 3종 · A/B 제목</label>
+    </div>
+
+    <div class="field" style="margin-top:12px">
+      <label class="lbl" for="audioFile">원본 오디오 미리듣기 (선택)</label>
+      <input class="input" id="audioFile" type="file" accept="audio/*" style="padding:7px 9px;font-size:11.5px">
+      <p class="hint" id="audioInfo">오디오 파일을 넣으면 실제 길이와 대본 추정 길이를 비교합니다. 파일은 브라우저 안에서만 재생됩니다.</p>
+      <div id="audioSlot"></div>
+    </div>
+
+    <div style="margin-top:14px">
+      <button class="cta" id="genBtn" type="button">⚡ 쇼츠·더빙 패키지 생성</button>
+      <p class="note">로컬 엔진은 훅 점수·컷 설계·발화 시간 배분·자막·SEO를 즉시 계산합니다. 실제 번역·음성은 ⚙ 설정에서 AI 키를 넣으면 켜집니다.</p>
+    </div>
+  </aside>
+
+  <section class="stage" id="stage" aria-live="polite">
+    <div class="empty" id="emptyState">
+      <div>
+        <div class="ico" aria-hidden="true">🎞️</div>
+        <h3>롱폼 하나가 4개 언어 쇼츠로 바뀌는 과정</h3>
+        <p>왼쪽에서 샘플을 고르거나 원고·자막을 붙여넣고 <b>생성</b>을 누르세요. 훅 점수부터 9:16 자막 미리보기까지 한 번에 나옵니다.</p>
+        <ol>
+          <li>하이라이트 3개 — 훅 점수(4개 축) · 리텐션 포인트 · 구간 컷</li>
+          <li>언어별 더빙 대본 — 발화 시간 맞춤(압축률·속도·립싱크)</li>
+          <li>9:16 자막 미리보기 — 안전영역·스타일·줄바꿈</li>
+          <li>SRT/VTT/TXT 내보내기 + 현지화 SEO 세트</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="dialog">
+    <h3 id="modalTitle">보안 · AI 설정</h3>
+    <p class="dsub">서버·계정·설치가 없습니다. 키를 넣지 않으면 모든 계산이 이 브라우저 안에서만 돌아갑니다.</p>
+
+    <h4>AI 연결 (선택)</h4>
+    <div class="field">
+      <label class="lbl" for="aiProvider">제공자</label>
+      <select class="input" id="aiProvider">
+        <option value="none">연결 안 함 — 로컬 엔진만</option>
+        <option value="openai">OpenAI</option>
+        <option value="custom">호환 API (Base URL 직접 입력)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label class="lbl" for="aiBase">Base URL</label>
+      <input class="input" id="aiBase" type="url" value="https://api.openai.com/v1" spellcheck="false">
+    </div>
+    <div class="field">
+      <label class="lbl" for="aiKey">API 키 <span style="font-weight:500;color:var(--muted)">(이 탭에만 보관)</span></label>
+      <div class="row">
+        <input class="input" id="aiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-...">
+        <button class="btn" type="button" data-act="keytoggle" style="flex:none">보기</button>
+      </div>
+      <label class="opt" style="margin-top:8px"><span class="switch"><input type="checkbox" id="aiRemember"><span></span></span> 이 브라우저에 저장(localStorage) — 공용 PC에서는 끄세요</label>
+      <p class="hint" id="keyState">기본값은 sessionStorage: 탭을 닫으면 사라집니다. 체크를 끄면 저장된 키를 즉시 삭제합니다.</p>
+    </div>
+    <div class="field">
+      <label class="lbl" for="aiModel">모델 (번역·대본)</label>
+      <input class="input" id="aiModel" type="text" value="gpt-4o-mini" spellcheck="false">
+    </div>
+
+    <h4>개인정보</h4>
+    <label class="opt"><span class="switch"><input type="checkbox" id="maskToggle" checked><span></span></span> AI 전송 전 민감정보 마스킹 (기본 ON)</label>
+    <p class="hint">이메일·전화번호·주민번호·카드/계좌번호·내부 라벨(대외비·내부용)을 <b>[이메일]</b> 같은 표시로 바꿔 보냅니다. 마스킹은 전송 직전에만 적용되고 원본은 그대로 남습니다.</p>
+    <div class="maskprev" id="maskPreview">마스킹 예시를 불러오는 중…</div>
+
+    <h4>보안 상태</h4>
+    <ul class="kv" id="secList"></ul>
+
+    <div class="foot">
+      <button class="btn dan" type="button" data-act="reset">🗑 전체 데이터 초기화</button>
+      <button class="btn pri" type="button" data-act="close">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* =========================================================================
+   ShortFlow v0.2 — 유튜브 롱폼 → 다국어 쇼츠·더빙 자동화 (단일 HTML)
+   - 서버·설치·로그인 없음. 로컬 엔진만으로 분석·설계·시간배분·자막·SEO 계산.
+   - 모든 사용자 텍스트는 esc() 또는 textContent로만 삽입. 인라인 핸들러 0건.
+   ========================================================================= */
+
+/* ---------- 0. 상수 ---------- */
+const LANGS = {
+  en:{ key:"en", label:"영어", flag:"🇺🇸", tag:"EN", market:"미국·영연방", voice:"Adam · 따뜻한 내레이션",
+       kind:"word", rate:2.7, cpl:18, maxLines:2, cpm:"RPM $0.33",
+       platform:"Shorts · TikTok · Reels",
+       note:"영어는 같은 내용을 더 짧게 말합니다. 여유가 생기면 0.3초 쉼과 감정으로 채우세요." },
+  ja:{ key:"ja", label:"일본어", flag:"🇯🇵", tag:"JA", market:"일본", voice:"Sakura · 또렷한 설명체",
+       kind:"char", rate:7.3, cpl:10, maxLines:2, cpm:"RPM $0.14",
+       platform:"Shorts · TikTok",
+       note:"정중체 기본. 한 줄 12자, 숫자는 아라비아 숫자로 유지합니다." },
+  es:{ key:"es", label:"스페인어", flag:"🇪🇸", tag:"ES", market:"스페인·중남미", voice:"Lucía · 밝은 대화체",
+       kind:"word", rate:3.05, cpl:22, maxLines:3, cpm:"RPM $0.04–0.10",
+       platform:"Shorts · TikTok · Reels",
+       note:"중남미 중립(tú). 지역어(스페인·멕시코·아르헨티나)는 납품 시 선택합니다." },
+  zh:{ key:"zh", label:"중국어", flag:"🇨🇳", tag:"ZH", market:"중화권", voice:"Xiaoxiao · 차분한 해설",
+       kind:"char", rate:5.4, cpl:10, maxLines:2, cpm:"YouTube 노출 제한",
+       platform:"Shorts(제한) · 샤오홍슈·더우인",
+       note:"표준어·간체. YouTube 노출이 제한적이라 샤오홍슈·더우인 재활용을 전제로 납품합니다." }
+};
+const LANGKEYS = ["en","ja","es","zh"];
+const SRC_RATE = 5.8;          // 한국어 음절/초 (뉴스·강의 낭독 기준)
+const MIN_LINE = 1.4;          // 한 줄 최소 길이(초)
+
+const SAMPLES = [
+  {
+    id:"ai", g:"g1", badge:"AI 강사", title:"AI로 10분 만에 강의자료 만드는 법",
+    channel:"꿘샘AI · 지식/IT", dur:"18:24", subs:"구독 24.8만",
+    meta:"18분 강의 · 화자 1명 · 내장 자막 있음",
+    start:[134,451,786],
+    clips:[
+      { note:"첫 문장이 '3시간 → 10분' 손실 회피 + 숫자 대비로 시작해 3초 이탈을 막습니다.",
+        ko:"지금부터 3시간 걸리던 교안 작업을 10분으로 줄이는 방법을 알려드릴게요. 프롬프트 하나면 목차, 슬라이드, 배포용 요약까지 한 번에 나옵니다. 제가 쓰는 프롬프트를 그대로 보여드릴게요.",
+        en:{ h:"This took me 3 hours. Now it takes 10 minutes.",
+             s:["This used to take me three hours. Now it takes ten minutes.",
+                "One prompt writes the outline, the slides, and the handout.",
+                "I'll show you the exact prompt on screen."],
+             tone:"차분한 설명체. 'three hours'와 'ten minutes' 사이에 0.3초 쉼, 숫자에 힘을 주세요. 마지막 문장은 10% 빠르게.",
+             em:["three hours","ten minutes","exact prompt"] },
+        ja:{ h:"3時間の作業が、10分で終わるプロンプト",
+             s:["今まで3時間かかっていた作業が、10分で終わります。",
+                "プロンプトひとつで、構成・スライド・配布資料まで一気に作れます。",
+                "実際に使っているプロンプトを、そのままお見せします。"],
+             tone:"정중체(です・ます). 「10分」を強く、文末は軽く上げて次の画面への期待を作ります。1文1息で。",
+             em:["10分","プロンプトひとつ","そのまま"] },
+        es:{ h:"Esto me tomaba 3 horas. Ahora, 10 minutos.",
+             s:["Esto me tomaba tres horas. Ahora me toma diez minutos.",
+                "Un solo prompt hace el esquema, las diapositivas y el material.",
+                "Te muestro el prompt exacto en pantalla."],
+             tone:"중남미 중립 스페인어(tú). 숫자는 또박또박, 'un solo prompt'에서 손짓을 붙이면 유지율이 올라갑니다.",
+             em:["tres horas","diez minutos","prompt exacto"] },
+        zh:{ h:"以前3小时，现在10分钟",
+             s:["以前要花三个小时，现在十分钟就能搞定。",
+                "一个提示词，就能生成大纲、幻灯片和讲义。",
+                "现在就把这个提示词给你看。"],
+             tone:"간체·표준어. '十分钟'을 강조하고 문장 끝을 또렷하게 끊습니다. 자막은 한 줄 12자 이내.",
+             em:["三个小时","十分钟","提示词"] } },
+      { note:"'틀렸을 때'라는 실패 시나리오로 시작해 저장·공유를 유도합니다. 3단계 수정법이 정보 밀도를 유지합니다.",
+        ko:"AI가 만든 목차가 이상할 때, 3초 만에 고치는 방법이 있습니다. 목차를 통째로 다시 만들지 마세요. 틀린 항목 하나만 지정해서 다시 쓰게 하면 됩니다.",
+        en:{ h:"Fix a bad AI outline in 3 seconds",
+             s:["When the AI outline is wrong, don't regenerate the whole thing.",
+                "Point at the one bad line and ask it to rewrite only that.",
+                "You keep the structure and save the credit."],
+             tone:"단호한 문제 해결 톤. 'don't'를 살짝 강조하고, 3단계 동작은 손가락으로 짚어 주세요.",
+             em:["don't regenerate","only that","save the credit"] },
+        ja:{ h:"AIの目次が変？3秒で直す方法",
+             s:["AIが作った目次がおかしいとき、全部を作り直さないでください。",
+                "おかしい一行だけを指定して、そこだけ書き直させます。",
+                "構成も残るし、無駄な作業も減ります。"],
+             tone:"차분한 안내조. '全部を作り直さないでください'에서 한 박자 쉬고, 마지막은 부드럽게.",
+             em:["全部","一行だけ","無駄な作業"] },
+        es:{ h:"Arregla un índice de IA en 3 segundos",
+             s:["Si el índice de la IA está mal, no lo regeneres completo.",
+                "Señala solo la línea equivocada y pide que la reescriba.",
+                "Mantienes la estructura y ahorras créditos."],
+             tone:"친근한 해결사 톤. 'no lo regeneres completo'를 또렷하게, 마지막 문장은 빠르게.",
+             em:["no lo regeneres","solo la línea","ahorras"] },
+        zh:{ h:"AI大纲不对？3秒修好",
+             s:["AI生成的大纲有问题时，不要整个重新生成。",
+                "只指出错误的那一行，让它只改这一行。",
+                "结构保住了，也省下了额度。"],
+             tone:"짧고 단호하게. '只改这一行'을 강조하고, 숫자 '3秒'는 첫 프레임 자막으로도 노출.",
+             em:["不要整个","只改这一行","省下"] } },
+      { note:"'마지막 질문'이라는 호기심 갭 + 교육 카테고리에서 저장률이 높은 실전 팁. 짧아 루프 재생에 유리합니다.",
+        ko:"수업이 끝나기 전에 꼭 하는 질문이 하나 있습니다. '오늘 배운 걸 옆 사람에게 30초로 설명해 보세요.' 이해했는지는 설명할 수 있는지로만 판정됩니다.",
+        en:{ h:"The one question I ask before class ends",
+             s:["Before class ends, I ask one question.",
+                "Explain today's lesson to the person next to you in 30 seconds.",
+                "If they can't explain it, they didn't learn it."],
+             tone:"따뜻하지만 단호한 교사 톤. 질문을 읽을 때 실제로 학생에게 말하듯 약간 느리게.",
+             em:["one question","30 seconds","didn't learn it"] },
+        ja:{ h:"授業の最後に必ず聞く、たった一つの質問",
+             s:["授業が終わる前に、必ず聞く質問があります。",
+                "今日習ったことを、隣の人に30秒で説明してみてください。",
+                "説明できなければ、理解できていないということです。"],
+             tone:"다정하지만 또렷한 교사 톤. '30秒'를 강조하고 마지막 문장은 낮게 마무리.",
+             em:["必ず聞く","30秒","理解できていない"] },
+        es:{ h:"La pregunta que hago antes de terminar la clase",
+             s:["Antes de terminar, hago una sola pregunta.",
+                "Explícale la clase de hoy a la persona de al lado en 30 segundos.",
+                "Si no puede explicarlo, no lo aprendió."],
+             tone:"다정한 교사 톤. 질문 뒤에 0.5초 쉼, 마지막은 단호하게.",
+             em:["una sola pregunta","30 segundos","no lo aprendió"] },
+        zh:{ h:"下课前我一定会问的一个问题",
+             s:["下课前，我一定会问一个问题。",
+                "把今天学的内容，用30秒讲给旁边的人听。",
+                "讲不出来，就是没学会。"],
+             tone:"따뜻하지만 분명하게. '30秒'를 강조하고 마지막 문장은 또박또박.",
+             em:["一个问题","30秒","没学会"] } }
+    ],
+    seoTags:{
+      en:["#AItools","#ChatGPT","#productivity","#teachwithAI","#promptengineering","#edtech","#shorts"],
+      ja:["#AI活用","#ChatGPT","#仕事術","#資料作成","#プロンプト","#時短","#shorts"],
+      es:["#IA","#ChatGPT","#productividad","#profesores","#prompts","#shortsvideo"],
+      zh:["#AI工具","#ChatGPT","#效率","#备课","#提示词","#shorts"]
+    }
+  },
+  {
+    id:"tech", g:"g4", badge:"테크", title:"아이패드 6개월, 결국 팔았습니다",
+    channel:"테크 인사이트 · 리뷰", dur:"14:38", subs:"구독 12.4만",
+    meta:"14분 리뷰 · 제품 컷 다수 · 자막 있음",
+    start:[96,402,671],
+    clips:[
+      { note:"'결국 팔았습니다'라는 결말 선공개 + 무게라는 단일 원인. 구매 결정을 앞둔 시청자에게 저장 가치가 큽니다.",
+        ko:"아이패드를 6개월 쓰고 결국 팔았습니다. 이유는 성능이 아니라 무게였습니다. 293그램, 숫자로는 가볍지만 한 손으로 30분 들고 있으면 손목이 먼저 항복합니다.",
+        en:{ h:"I sold my iPad after 6 months. Not because of speed.",
+             s:["I used this iPad for six months, then sold it.",
+                "The reason wasn't performance. It was weight.",
+                "293 grams sounds light — until your wrist gives out after 30 minutes."],
+             tone:"건조한 리뷰 톤. 'sold it'과 'weight' 사이 0.3초 쉼. 그램 수치는 또박또박.",
+             em:["six months","weight","293 grams"] },
+        ja:{ h:"6か月使って、結局売りました",
+             s:["このiPadを6か月使って、結局売りました。",
+                "理由は性能ではなく、重さでした。",
+                "293グラムは軽い数字ですが、片手で30分持つと手首が先に音を上げます。"],
+             tone:"淡々としたレビュー調. 「結局売りました」で一度切り、数字はゆっくり.",
+             em:["6か月","重さ","293グラム"] },
+        es:{ h:"Vendí mi iPad a los 6 meses. No por potencia.",
+             s:["Usé este iPad seis meses y al final lo vendí.",
+                "La razón no fue el rendimiento: fue el peso.",
+                "293 gramos suena ligero hasta que la muñeca se rinde a los 30 minutos."],
+             tone:"건조한 리뷰. 'lo vendí' 뒤 0.4초 쉼, 수치는 또박또박.",
+             em:["seis meses","peso","293 gramos"] },
+        zh:{ h:"用了6个月，我把iPad卖了",
+             s:["这台iPad我用了六个月，最后还是卖了。",
+                "原因不是性能，是重量。",
+                "293克听着轻，单手拿30分钟手腕先撑不住。"],
+             tone:"건조한 리뷰 톤. '卖了'를 살짝 낮게, 숫자는 또박또박.",
+             em:["六个月","重量","293克"] } },
+      { note:"구매 후회의 진짜 원인을 '기기 소비'로 재정의합니다. 댓글 토론을 부르는 해석이 붙습니다.",
+        ko:"그런데 진짜 문제는 따로 있었습니다. 아이패드로 글을 쓰면 맥북을 다시 열게 됩니다. 결국 제가 소비한 건 콘텐츠가 아니라 기기였어요.",
+        en:{ h:"The real problem wasn't the screen",
+             s:["But the real problem was somewhere else.",
+                "Every time I wrote on the iPad, I reopened my MacBook.",
+                "What I was consuming wasn't content. It was the device."],
+             tone:"'But'에서 톤을 낮추고, 마지막 문장은 한 단어씩 끊어 단호하게.",
+             em:["real problem","MacBook","the device"] },
+        ja:{ h:"本当の問題は別にありました",
+             s:["でも、本当の問題は別にありました。",
+                "iPadで書こうとすると、結局MacBookを開いてしまいます。",
+                "私が消費していたのはコンテンツではなく、機器でした。"],
+             tone:"「でも」で間を取り、最後は一拍置いて静かに.",
+             em:["本当の問題","MacBook","機器"] },
+        es:{ h:"El problema real no era la pantalla",
+             s:["Pero el problema real estaba en otro sitio.",
+                "Cada vez que escribía en el iPad, volvía a abrir el MacBook.",
+                "No consumía contenido: consumía el aparato."],
+             tone:"'Pero' 뒤 0.3초 쉼. 마지막은 낮고 단호하게.",
+             em:["problema real","MacBook","el aparato"] },
+        zh:{ h:"真正的问题不在屏幕",
+             s:["但真正的问题在别处。",
+                "每次想在iPad上写东西，最后还是会打开MacBook。",
+                "我消费的不是内容，是设备本身。"],
+             tone:"'但'에서 한 박자, 마지막 문장은 낮게.",
+             em:["真正的问题","MacBook","设备"] } },
+      { note:"'딱 한 명'이라는 명확한 타깃 정의. 사지 말라는 리뷰가 아니라 살 사람을 알려줘 공유가 붙습니다.",
+        ko:"이 기기가 필요한 사람은 딱 한 명입니다. PDF에 펜으로 밑줄 긋고, 그걸 다시 정리하는 사람이요. 나머지에게는 30만 원짜리 태블릿으로 충분합니다.",
+        en:{ h:"Buy this only if you annotate PDFs by hand",
+             s:["Exactly one person needs this device.",
+                "Someone who underlines PDFs with a pen, then reorganizes those notes.",
+                "For everyone else, a 300-dollar tablet is enough."],
+             tone:"추천이 아니라 정리하는 톤. 'exactly one'을 또렷하게, 가격은 가볍게.",
+             em:["exactly one","underlines PDFs","300-dollar"] },
+        ja:{ h:"この端末が必要な人は、ただ一人",
+             s:["この端末が必要な人は、ただ一人です。",
+                "PDFにペンで線を引いて、それをまた整理する人。",
+                "それ以外の人には、3万円台のタブレットで十分です。"],
+             tone:"'ただ一人'を強く。最後は少し笑って軽く.",
+             em:["ただ一人","PDF","3万円台"] },
+        es:{ h:"Solo una persona necesita este aparato",
+             s:["Exactamente una persona necesita este aparato.",
+                "Alguien que subraya PDF con lápiz y luego reorganiza esas notas.",
+                "Para el resto, una tablet de 300 dólares es suficiente."],
+             tone:"'exactamente una' 강조. 마지막은 가볍게.",
+             em:["una persona","subraya PDF","300 dólares"] },
+        zh:{ h:"只有一种人需要这台设备",
+             s:["只有一种人需要这台设备。",
+                "用笔在PDF上划重点，然后再整理笔记的人。",
+                "其他人，三千块的平板就够了。"],
+             tone:"'只有一种人'을 또렷하게, 마지막은 가볍게.",
+             em:["一种人","PDF","三千块"] } }
+    ],
+    seoTags:{
+      en:["#ipad","#tablet","#techreview","#apple","#productivity","#6months","#shorts"],
+      ja:["#iPad","#タブレット","#レビュー","#Apple","#ガジェット","#shorts"],
+      es:["#ipad","#tablet","#resena","#apple","#tecnologia","#shortsvideo"],
+      zh:["#iPad","#平板","#评测","#苹果","#数码","#shorts"]
+    }
+  },
+  {
+    id:"biz", g:"g5", badge:"비즈니스", title:"샘플 3번 보내면 계약이 깨집니다",
+    channel:"B2B 세일즈 노트 · 비즈니스", dur:"16:12", subs:"구독 8.1만",
+    meta:"16분 인터뷰 · 화자 1명 · 자막 있음",
+    start:[78,355,612],
+    clips:[
+      { note:"'3번'이라는 숫자 규칙 + 단가 협상이라는 손실. B2B 실무자가 저장해 두는 유형입니다.",
+        ko:"샘플을 세 번 보내면 계약이 깨집니다. 고객은 비교할 시간을 벌고, 우리에게는 단가를 깎는 협상만 남습니다. 첫 샘플 전에 확인할 건 스펙이 아니라 공정입니다.",
+        en:{ h:"Send a third sample and you lose the deal",
+             s:["Send three samples and the deal falls apart.",
+                "The customer buys time to compare. You're left haggling over price.",
+                "Before the first sample, ask about the process — not the specs."],
+             tone:"단호한 실무 톤. 'three samples'와 'process'를 대비시켜 읽습니다.",
+             em:["three samples","haggling over price","process"] },
+        ja:{ h:"サンプルを3回送ると、契約は壊れる",
+             s:["サンプルを3回送ると、契約は壊れます。",
+                "顧客は比較する時間を得て、こちらには値引き交渉だけが残ります。",
+                "最初のサンプルの前に確認すべきは、スペックではなく工程です。"],
+             tone:"단호하게. '3回'과 '工程'을 또렷이.",
+             em:["3回","値引き交渉","工程"] },
+        es:{ h:"Manda una tercera muestra y pierdes el acuerdo",
+             s:["Si mandas tres muestras, el acuerdo se rompe.",
+                "El cliente gana tiempo para comparar; a ti solo te queda negociar el precio.",
+                "Antes de la primera muestra, pregunta por el proceso, no por las especificaciones."],
+             tone:"단호한 실무 톤. 'tres muestras'에서 손가락으로 3을 표시.",
+             em:["tres muestras","negociar el precio","proceso"] },
+        zh:{ h:"寄三次样品，单子就没了",
+             s:["样品寄到第三次，单子基本就黄了。",
+                "客户拿时间去比价，你只剩下砍价的谈判。",
+                "第一次寄样前要确认的不是参数，是工艺。"],
+             tone:"단호하게. '三次'와 '工艺'를 강조.",
+             em:["三次","砍价","工艺"] } },
+      { note:"'가장 비싼 질문'이라는 반직관 + 실제로 쓸 수 있는 질문 한 줄. 저장·공유가 붙는 형식입니다.",
+        ko:"영업에서 가장 비싼 질문은 '얼마예요'가 아닙니다. '지금 어떻게 하고 계세요'입니다. 이걸 물으면 경쟁사 이름을 고객이 먼저 꺼냅니다.",
+        en:{ h:"The most valuable sales question isn't 'how much'",
+             s:["The most expensive question in sales isn't \"how much\".",
+                "It's \"how are you doing this today?\"",
+                "Ask that, and the customer names your competitor first."],
+             tone:"질문을 실제로 물어보듯. 인용 부분은 살짝 낮추고, 마지막은 빠르게.",
+             em:["how much","how are you doing this","competitor first"] },
+        ja:{ h:"営業で一番価値のある質問は「いくらですか」ではない",
+             s:["営業で一番高い質問は「いくらですか」ではありません。",
+                "「今はどうやっていますか」です。",
+                "これを聞くと、顧客のほうから競合の名前が出てきます。"],
+             tone:"질문을 실제로 건네듯. 인용은 톤을 낮춥니다.",
+             em:["いくらですか","今はどう","競合"] },
+        es:{ h:"La pregunta más valiosa no es «¿cuánto cuesta?»",
+             s:["La pregunta más cara en ventas no es «¿cuánto cuesta?».",
+                "Es «¿cómo lo están haciendo ahora?».",
+                "Pregunta eso y el cliente nombra a tu competencia primero."],
+             tone:"질문하듯 자연스럽게. 인용은 낮은 톤.",
+             em:["cuánto cuesta","cómo lo están haciendo","competencia"] },
+        zh:{ h:"销售里最值钱的问题不是「多少钱」",
+             s:["销售里最贵的问题不是「多少钱」。",
+                "是「你们现在怎么做」。",
+                "问这一句，客户会先说出竞争对手的名字。"],
+             tone:"질문을 건네듯. 인용은 낮게.",
+             em:["多少钱","现在怎么做","竞争对手"] } },
+      { note:"보고서의 목적을 '다음 회의'로 재정의. 마지막 두 줄이라는 실행 지침이 저장을 만듭니다.",
+        ko:"보고서는 잘 쓴 사람이 아니라, 다음 회의를 만든 사람이 이깁니다. 마지막 장에 반드시 '다음 단계'와 '날짜'를 넣으세요. 그 두 줄이 계약을 만듭니다.",
+        en:{ h:"Reports don't win. The next meeting does.",
+             s:["The report doesn't win. The next meeting does.",
+                "Always end with \"next step\" and a date.",
+                "Those two lines are what close the deal."],
+             tone:"짧게 끊어 말하기. 'next step'과 'date' 사이에 0.2초.",
+             em:["next meeting","next step","a date"] },
+        ja:{ h:"報告書ではなく、次の会議を作った人が勝つ",
+             s:["報告書は、うまく書いた人ではなく、次の会議を作った人が勝ちます。",
+                "最後のページに必ず「次のステップ」と「日付」を入れてください。",
+                "その二行が契約を作ります。"],
+             tone:"'次の会議'와 '二行'을 강조. 마지막은 낮게 마무리.",
+             em:["次の会議","次のステップ","二行"] },
+        es:{ h:"No gana el informe: gana la siguiente reunión",
+             s:["No gana quien escribe mejor el informe, sino quien consigue la siguiente reunión.",
+                "Termina siempre con «siguiente paso» y una fecha.",
+                "Esas dos líneas cierran el acuerdo."],
+             tone:"'siguiente reunión' 강조, 마지막은 단호하게.",
+             em:["siguiente reunión","siguiente paso","dos líneas"] },
+        zh:{ h:"报告写得好没用，约到下次会议的人赢",
+             s:["赢的不是报告写得好的人，是能约到下一次会议的人。",
+                "最后一页一定要写「下一步」和「日期」。",
+                "这两行字才签得下合同。"],
+             tone:"'下一次会议'와 '两行字' 강조. 마지막은 낮게.",
+             em:["下一次会议","下一步","两行字"] } }
+    ],
+    seoTags:{
+      en:["#b2bsales","#sales","#salestips","#negotiation","#samples","#business","#shorts"],
+      ja:["#営業","#BtoB","#商談","#サンプル","#交渉","#ビジネス","#shorts"],
+      es:["#ventas","#b2b","#negociacion","#muestras","#negocios","#shortsvideo"],
+      zh:["#销售","#B2B","#谈判","#样品","#商业","#shorts"]
+    }
+  },
+  {
+    id:"beauty", g:"g2", badge:"K-뷰티", title:"속건조 피부, 7일 써보고 남은 것",
+    channel:"뷰티 리뷰 · 뷰티", dur:"12:10", subs:"구독 41.2만",
+    meta:"12분 리뷰 · 제품 컷 다수 · 자막 있음",
+    start:[80,344,552],
+    clips:[
+      { note:"'바르고 3분'이라는 즉각적 변화 + 제품 클로즈업. 3초 안에 시각적 증거가 나옵니다.",
+        ko:"이 크림, 바르고 3분이면 피부가 다르게 보입니다. 속건조는 겉이 아니라 안이 당긴 상태예요. 그래서 오일이 아니라 수분을 잡아주는 성분이 먼저입니다.",
+        en:{ h:"3 minutes after this cream, my skin changed",
+             s:["Three minutes after applying, my skin looks different.",
+                "Tightness isn't dryness on the surface — it's underneath.",
+                "That's why water-binding ingredients come before oils."],
+             tone:"친밀한 리뷰 톤. 'three minutes'에서 제품을 화면에 보여 주고, 마지막은 전문가처럼 또렷하게.",
+             em:["three minutes","underneath","water-binding"] },
+        ja:{ h:"このクリーム、3分で肌が変わりました",
+             s:["このクリーム、塗って3分で肌の見え方が変わります。",
+                "つっぱりは表面の乾燥ではなく、内側の渇きです。",
+                "だからオイルより先に、水分を抱える成分なんです。"],
+             tone:"친근한 리뷰 톤. '3分'에서 제품을 클로즈업, 마지막은 차분한 전문가 톤.",
+             em:["3分","内側","水分"] },
+        es:{ h:"Esta crema cambió mi piel en 3 minutos",
+             s:["Tres minutos después de aplicarla, mi piel se ve distinta.",
+                "La tirantez no es sequedad superficial, es por debajo.",
+                "Por eso primero van los ingredientes que retienen agua."],
+             tone:"친밀한 리뷰 톤. 'tres minutos'에서 제품을 보여 주고, 성분 설명은 천천히.",
+             em:["tres minutos","por debajo","retienen agua"] },
+        zh:{ h:"涂上3分钟，皮肤真的不一样了",
+             s:["这款面霜涂上三分钟，皮肤看起来就不一样了。",
+                "紧绷不是表面干，是里面缺水。",
+                "所以要先补水，而不是先上油。"],
+             tone:"친근한 리뷰 톤. '三分钟' 강조, 제품 클로즈업과 동시에.",
+             em:["三分钟","里面缺水","先补水"] } },
+      { note:"'사지 마세요' 부정 훅 + 성분표라는 판단 기준. 저장률이 높은 유형입니다.",
+        ko:"성분표에 이게 보이면 일단 사지 마세요. 알코올이 앞쪽에 있는 크림은 바를 때는 시원한데, 두 시간 뒤에 더 당깁니다. 순서만 봐도 절반은 걸러집니다.",
+        en:{ h:"If you see this on the label, don't buy it",
+             s:["If this shows up high on the ingredient list, don't buy it yet.",
+                "Alcohol near the top feels cooling now, tighter two hours later.",
+                "Reading the order filters half the shelf."],
+             tone:"경고하되 과장하지 않는 톤. 'don't buy it yet'을 분명히, 성분표를 손가락으로 짚기.",
+             em:["don't buy it yet","two hours later","the order"] },
+        ja:{ h:"成分表にこれがあったら、買うのは待って",
+             s:["成分表の上のほうにこれがあったら、すぐには買わないでください。",
+                "アルコールが上位のクリームは、塗った直後はひんやり、2時間後に乾きます。",
+                "順番を見るだけで、半分は選別できます。"],
+             tone:"경고하되 차분하게. '買わないでください'에서 한 박자.",
+             em:["買わないで","2時間後","順番"] },
+        es:{ h:"Si ves esto en la etiqueta, no lo compres",
+             s:["Si esto aparece arriba en la lista, no lo compres todavía.",
+                "El alcohol arriba se siente fresco, pero a las dos horas reseca.",
+                "Con solo leer el orden descartas la mitad."],
+             tone:"경고 톤, 과장 없이. 'no lo compres todavía'를 또렷하게.",
+             em:["no lo compres","dos horas","el orden"] },
+        zh:{ h:"成分表里有这个，先别买",
+             s:["成分表里这个排在前面的，先别急着买。",
+                "酒精靠前的面霜，涂上是凉的，两小时后更干。",
+                "只看顺序，就能筛掉一半。"],
+             tone:"차분한 경고 톤. '先别急着买' 강조.",
+             em:["先别买","两小时后","顺序"] } },
+      { note:"'피부과에서 들은 한마디' 권위 인용 훅. 결론이 명확해 공유가 붙습니다.",
+        ko:"7일 쓰고 피부과에 갔더니 선생님이 한마디 하셨어요. '제품을 바꾼 게 아니라, 바르는 순서를 바꾼 거네요.' 맞습니다. 레이어링 순서만 바꿔도 체감이 달라집니다.",
+        en:{ h:"What my dermatologist said after 7 days",
+             s:["After seven days I saw my dermatologist.",
+                "She said: you didn't change the product, you changed the order.",
+                "She was right — layering order changes how it feels."],
+             tone:"이야기하듯 자연스럽게. 의사 인용은 살짝 톤을 낮추고, 마지막은 밝게.",
+             em:["seven days","the order","layering"] },
+        ja:{ h:"7日後に皮膚科の先生に言われたこと",
+             s:["7日使って皮膚科に行ったら、先生にこう言われました。",
+                "「製品を変えたんじゃなくて、塗る順番を変えたんだね」と。",
+                "本当にその通りで、順番だけで体感が変わります。"],
+             tone:"이야기하듯. 인용은 톤을 낮추고, 마지막은 가볍게.",
+             em:["7日","順番","体感"] },
+        es:{ h:"Lo que me dijo mi dermatóloga a los 7 días",
+             s:["A los siete días fui a la dermatóloga.",
+                "Me dijo: no cambiaste el producto, cambiaste el orden.",
+                "Y tenía razón: el orden cambia la sensación."],
+             tone:"이야기하듯 자연스럽게. 인용은 낮은 톤, 마지막은 밝게.",
+             em:["siete días","el orden","sensación"] },
+        zh:{ h:"用了7天，皮肤科医生这么说",
+             s:["用了七天，我去看了皮肤科。",
+                "医生说：你换的不是产品，是顺序。",
+                "她说得对，顺序真的会改变感受。"],
+             tone:"이야기하듯. 인용은 톤을 낮추고, 마지막은 가볍게.",
+             em:["七天","顺序","感受"] } }
+    ],
+    seoTags:{
+      en:["#skincare","#kbeauty","#dryskin","#ingredientlist","#7daytest","#skintok","#shorts"],
+      ja:["#スキンケア","#Kビューティー","#乾燥肌","#成分","#7日間","#shorts"],
+      es:["#skincare","#kbeauty","#pielseca","#ingredientes","#7dias","#shortsvideo"],
+      zh:["#护肤","#K美妆","#干燥肌","#成分表","#7天实测","#shorts"]
+    }
+  },
+  {
+    id:"food", g:"g3", badge:"요리", title:"15분 김치찌개, 물 안 넣고",
+    channel:"집밥 브이로그 · 요리", dur:"22:05", subs:"구독 58.7만",
+    meta:"22분 브이로그 · 손 2개 등장 · 자막 있음",
+    start:[48,370,920],
+    clips:[
+      { note:"'물을 안 넣는데' 반직관 훅 + 보글보글 결과 컷. 시각적 보상이 빠릅니다.",
+        ko:"물을 한 컵도 안 넣었는데 국물이 이렇게 나옵니다. 비결은 김치를 먼저 볶아서 수분을 끌어내는 거예요. 이 순서만 바꾸면 맛이 완전히 달라집니다.",
+        en:{ h:"No water. Still this much broth.",
+             s:["Not a single cup of water — and look at that broth.",
+                "The trick is frying the kimchi first to pull out its liquid.",
+                "Change this one order and the taste completely changes."],
+             tone:"신나는 요리 톤. 'no water'를 강조하고, 냄비 사운드를 살리기 위해 0.3초 비워 두세요.",
+             em:["no water","frying the kimchi","completely"] },
+        ja:{ h:"水なしなのに、このスープ",
+             s:["水は一滴も入れていないのに、このスープです。",
+                "コツは、キムチを先に炒めて水分を引き出すこと。",
+                "この順番だけで、味がまったく変わります。"],
+             tone:"밝고 신나는 톤. '水は一滴も'를 강조, 냄비 소리를 살려 0.3초 여백.",
+             em:["水は一滴も","先に炒めて","まったく"] },
+        es:{ h:"Sin agua. Y mira este caldo.",
+             s:["Ni una taza de agua, y mira este caldo.",
+                "El truco es sofreír el kimchi primero para sacar su jugo.",
+                "Solo con cambiar el orden, el sabor cambia por completo."],
+             tone:"밝고 활기찬 톤. 'ni una taza'를 강조하고 냄비 소리를 살립니다.",
+             em:["ni una taza","sofreír","por completo"] },
+        zh:{ h:"不放水，汤却这么浓",
+             s:["一滴水都没放，汤却这么浓。",
+                "秘诀是先把泡菜炒出水分。",
+                "只换这个顺序，味道完全不一样。"],
+             tone:"밝고 신나는 톤. '一滴水'를 강조, 냄비 소리를 살려 여백.",
+             em:["一滴水","先炒","完全"] } },
+      { note:"'순서를 바꾸면' 방법 훅. 3단계가 명확해 저장률이 높습니다.",
+        ko:"순서 하나만 바꿔도 맛이 달라집니다. 돼지고기를 먼저 볶고, 김치를 나중에 넣으세요. 고기 기름에 김치가 볶아지면서 감칠맛이 두 배가 됩니다.",
+        en:{ h:"Swap the order, double the flavor",
+             s:["One change in order and the flavor doubles.",
+                "Fry the pork first, add the kimchi after.",
+                "The kimchi fries in the pork fat — that's the umami."],
+             tone:"설명형. 'first'와 'after'를 대비시켜 읽고, 마지막 'umami'는 천천히.",
+             em:["one change","pork first","umami"] },
+        ja:{ h:"順番を変えるだけで、旨みが倍",
+             s:["順番をひとつ変えるだけで、味が変わります。",
+                "豚肉を先に炒めて、キムチは後から入れます。",
+                "豚の脂でキムチを炒めることで、旨みが倍になります。"],
+             tone:"설명형. '先に'와 '後から'를 대비, 마지막 '倍' 강조.",
+             em:["順番","先に","倍"] },
+        es:{ h:"Cambia el orden y el sabor se duplica",
+             s:["Con un solo cambio de orden, el sabor se duplica.",
+                "Sofríe la carne primero y añade el kimchi después.",
+                "El kimchi se fríe en la grasa del cerdo: ahí está el umami."],
+             tone:"설명형. 'primero'와 'después'를 대비, 'umami'는 천천히.",
+             em:["un solo cambio","primero","umami"] },
+        zh:{ h:"只换顺序，鲜味翻倍",
+             s:["只换一个顺序，味道就不一样。",
+                "先炒猪肉，泡菜后放。",
+                "泡菜在猪油里炒，鲜味直接翻倍。"],
+             tone:"설명형. '先'와 '后'를 대비, 마지막 '翻倍' 강조.",
+             em:["顺序","先炒","翻倍"] } },
+      { note:"'3,800원' 구체적 가격 훅. 한 끼 완성 장면까지 보여 줘 저장·공유가 붙습니다.",
+        ko:"한 끼 3,800원입니다. 김치 반 포기, 돼지고기 200g, 두부 반 모. 이게 제가 만든 밥 중에 제일 맛있고 제일 싸요. 오늘 저녁 이걸로 하세요.",
+        en:{ h:"A full meal for $2.70",
+             s:["This whole meal costs about two dollars seventy.",
+                "Half a kimchi, 200 grams of pork, half a block of tofu.",
+                "Cheapest and best thing I cook. Make it tonight."],
+             tone:"편안한 브이로그 톤. 가격은 또박또박, 마지막은 웃으면서 권하기.",
+             em:["two dollars seventy","half a kimchi","tonight"] },
+        ja:{ h:"一食3800ウォン",
+             s:["一食3800ウォンです。",
+                "キムチ半分、豚肉200グラム、豆腐半丁。",
+                "これが一番安くて一番おいしい。今夜これにしましょう。"],
+             tone:"편안한 톤. 가격을 또박또박, 마지막은 웃으며.",
+             em:["3800ウォン","半分","今夜"] },
+        es:{ h:"Una comida completa por 2,70 dólares",
+             s:["Toda esta comida cuesta unos dos dólares con setenta.",
+                "Medio kimchi, 200 gramos de cerdo, medio bloque de tofu.",
+                "Lo más barato y lo más rico que cocino. Hazlo hoy."],
+             tone:"편안한 브이로그 톤. 가격은 또박또박, 마지막은 웃으며.",
+             em:["dos dólares","200 gramos","hoy"] },
+        zh:{ h:"一顿饭只要3800韩元",
+             s:["这一顿只要3800韩元。",
+                "半棵泡菜、200克猪肉、半块豆腐。",
+                "这是我做过最便宜也最好吃的一顿，今晚就做。"],
+             tone:"편안한 톤. 가격은 또박또박, 마지막은 웃으며.",
+             em:["3800韩元","200克","今晚"] } }
+    ],
+    seoTags:{
+      en:["#kimchijjigae","#koreanfood","#15minmeals","#budgetcooking","#recipe","#cooking","#shorts"],
+      ja:["#キムチチゲ","#韓国料理","#時短レシピ","#節約ごはん","#料理","#shorts"],
+      es:["#kimchijjigae","#comidacoreana","#receta","#15minutos","#cocina","#shortsvideo"],
+      zh:["#泡菜汤","#韩餐","#15分钟","#省钱料理","#食谱","#shorts"]
+    }
+  }
+];
+
+const SUFFIX = {
+  en:{ ai:"the exact prompt", tech:"6-month test", biz:"what I ask first", beauty:"7-day test", food:"no water needed" },
+  ja:{ ai:"プロンプト公開", tech:"6か月テスト", biz:"最初の質問", beauty:"7日間テスト", food:"水なしレシピ" },
+  es:{ ai:"el prompt exacto", tech:"prueba de 6 meses", biz:"mi primera pregunta", beauty:"prueba de 7 días", food:"sin agua" },
+  zh:{ ai:"提示词公开", tech:"6个月实测", biz:"先问这一句", beauty:"7天实测", food:"不加水的做法" }
+};
+
+const PLANS = {
+  starter:{ key:"starter", name:"Starter", price:890000, ep:4, per:5, langs:1, note:"월 4편 · 쇼츠 5개 · 1개 언어" },
+  growth:{ key:"growth", name:"Growth", price:1690000, ep:8, per:6, langs:2, note:"월 8편 · 쇼츠 6개 · 2개 언어" },
+  brand:{ key:"brand", name:"Brand", price:3290000, ep:12, per:8, langs:3, note:"월 12편 · 쇼츠 8개 · 3개 언어" }
+};
+const FIXED_MONTHLY = 9400000;   // 인건 720만 + 도구 40만 + 마케팅 120만 + 사무 60만
+const TOOL_COST = 64700;         // 도구 구독 38.8만 ÷ 6 고객
+const PLAN_EXTRA = {
+  starter:{ admin:50000, rework:8000 },
+  growth: { admin:60000, rework:20000 },
+  brand:  { admin:90000, rework:45000 }
+};
+
+/* ---------- 1. 유틸 ---------- */
+const $  = (s, el=document) => el.querySelector(s);
+const $$ = (s, el=document) => Array.from(el.querySelectorAll(s));
+const won = n => Math.round(n).toLocaleString("ko-KR") + "원";
+const clamp = (n,a,b) => Math.max(a, Math.min(b, n));
+const num = n => Number(n).toLocaleString("ko-KR");
+
+function esc(v){
+  return String(v).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+}
+function pad(n){ return String(n).padStart(2,"0"); }
+function fmtClock(sec){
+  sec = Math.max(0, Math.round(sec));
+  const h = Math.floor(sec/3600), m = Math.floor(sec%3600/60), s = sec%60;
+  return h ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+}
+function fmtSrt(sec){
+  sec = Math.max(0, sec);
+  const ms = Math.round((sec - Math.floor(sec))*1000);
+  const t = Math.floor(sec);
+  const h = Math.floor(t/3600), m = Math.floor(t%3600/60), s = t%60;
+  return `${pad(h)}:${pad(m)}:${pad(s)},${String(ms).padStart(3,"0")}`;
+}
+function fmtVtt(sec){ return fmtSrt(sec).replace(",", "."); }
+function chars(s){ return String(s).replace(/\s/g,"").length; }
+function words(s){ return String(s).trim().split(/\s+/).filter(Boolean).length; }
+function utf8Bytes(s){ return new TextEncoder().encode(String(s)).length; }
+
+/* ---------- 2. 보안 ---------- */
+const NET = { count:0, log:[] };
+const memStore = Object.create(null);
+const store = {
+  get(k, local){
+    try{ const v = (local ? localStorage : sessionStorage).getItem(k); return v === null ? null : v; }
+    catch(e){ return local ? null : (memStore[k] ?? null); }
+  },
+  set(k, v, local){
+    try{ (local ? localStorage : sessionStorage).setItem(k, v); }
+    catch(e){ if(!local) memStore[k] = v; }
+  },
+  del(k, local){
+    try{ (local ? localStorage : sessionStorage).removeItem(k); }
+    catch(e){ if(!local) delete memStore[k]; }
+  }
+};
+const KEY_STORE = { key:"sf.key", base:"sf.base", model:"sf.model", provider:"sf.provider", remember:"sf.remember" };
+
+// 실제 전송 시도 횟수를 센다(차단돼도 시도는 기록). 로컬 모드는 0이어야 한다.
+const rawFetch = window.fetch ? window.fetch.bind(window) : null;
+window.fetch = function(){
+  NET.count++;
+  try{ NET.log.push(String(arguments[0]).slice(0,120)); }catch(e){}
+  if(!rawFetch) return Promise.reject(new Error("fetch를 사용할 수 없습니다"));
+  return rawFetch.apply(null, arguments);
+};
+
+const MASK_RULES = [
+  { id:"email", label:"이메일", re:/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, to:"[이메일]" },
+  { id:"rnn",   label:"주민번호", re:/\b\d{6}[-\s]?[1-4]\d{6}\b/g, to:"[주민번호]" },
+  { id:"card",  label:"카드번호", re:/\b(?:\d{4}[-\s]?){3}\d{4}\b/g, to:"[카드번호]" },
+  { id:"phone", label:"전화번호", re:/(?:\+?82[-\s]?)?0?\d{1,2}[-\s]?\d{3,4}[-\s]?\d{4}\b/g, to:"[연락처]" },
+  { id:"acct",  label:"계좌번호", re:/\b\d{3,6}[-\s]\d{2,6}[-\s]\d{4,8}\b/g, to:"[계좌번호]" },
+  { id:"secret",label:"내부 표기", re:/(대외비|내부용|기밀|confidential|internal only)/gi, to:"[내부표기]" }
+];
+function maskSensitive(text){
+  let out = String(text);
+  const hits = [];
+  for(const r of MASK_RULES){
+    const m = out.match(r.re);
+    if(m && m.length){ out = out.replace(r.re, r.to); hits.push({ label:r.label, n:m.length }); }
+  }
+  // 긴 URL의 토큰성 파라미터
+  const u = out.match(/([?&](?:token|key|sig|signature|access_token)=)[^&\s]+/gi);
+  if(u && u.length){ out = out.replace(/([?&](?:token|key|sig|signature|access_token)=)[^&\s]+/gi, "$1[가림]"); hits.push({ label:"URL 토큰", n:u.length }); }
+  return { text:out, hits };
+}
+
+/* ---------- 3. 로컬 엔진 ---------- */
+const HOOK_RULES = [
+  { k:"num",      re:/(\d+\s*(?:%|만|천|억|원|초|분|시간|배|개|그램|g|kg|년|개월|일))|(\d)/, w:12, label:"숫자·구체성" },
+  { k:"loss",     re:/(마세요|말고|틀렸|실패|위험|후회|손해|망했|안 되|못 |없으면|놓치|깨집|아깝)/, w:11, label:"손실 회피" },
+  { k:"contrast", re:/(인데|근데|하지만|반대로|대신|아니라|없이|안 넣|아님|따로|결국|사실)/, w:10, label:"반직관·대비" },
+  { k:"question", re:/(\?|까요|나요|인가요|있을까)/, w:8, label:"질문" },
+  { k:"proof",    re:/(연구|데이터|전문가|의사|논문|실험|검증|통계|후기|리뷰|년|개월|일|번)/, w:8, label:"근거·기간" },
+  { k:"money",    re:/(원|무료|공짜|절약|줄이|절반|배로|가격|비용|싸|비싸)/, w:7, label:"가격·효율" },
+  { k:"curio",    re:/(비결|방법|이유|왜|이거|이걸|이게|한 가지|딱 하나|비밀|진짜|질문|핵심|포인트)/, w:7, label:"호기심 갭" },
+  { k:"emph",     re:/(꼭|딱|반드시|결국|단 한|오직|절대)/, w:5, label:"강조·한정" },
+  { k:"exp",      re:/(제가|저는|내가|해봤|써봤|겪|직접|팔았|바꿔)/, w:6, label:"1인칭 경험" },
+  { k:"cta",      re:/(하세요|해보세요|보세요|쓰세요|넣으세요|해봐|지금)/, w:5, label:"행동 유도" }
+];
+const TREND_WORDS = ["ai","쇼츠","숏폼","프롬프트","자동화","gpt","클로드","인스타","틱톡","유튜브","구독","매출","세일즈","샘플","립싱크","더빙","번역","b2b","수익","브랜드","리뷰","가격","할인","신제품","출시"];
+
+function splitSentences(text){
+  const clean = String(text).replace(/\s+/g," ").trim();
+  if(!clean) return [];
+  const parts = clean.split(/(?<=[.!?。！？…])\s+/).map(s=>s.trim()).filter(Boolean);
+  const merged = [];
+  for(const p of parts){
+    if(merged.length && chars(merged[merged.length-1]) < 8){ merged[merged.length-1] += " " + p; }
+    else merged.push(p);
+  }
+  return merged.length ? merged : [clean];
+}
+function speechSec(text, langKey){
+  const t = String(text);
+  if(!t.trim()) return 0;
+  if(langKey === "ko") return chars(t)/SRC_RATE;
+  const L = LANGS[langKey] || LANGS.en;
+  if(L.kind === "word") return Math.max(0.6, words(t)/L.rate);
+  return Math.max(0.6, chars(t)/L.rate);
+}
+function scoreText(ko){
+  const lines = splitSentences(ko);
+  const first = lines[0] || ko;
+  const hits = HOOK_RULES.filter(r => r.re.test(first)).map(r => r.label);
+  let raw = 50 + HOOK_RULES.filter(r => r.re.test(first)).reduce((a,r)=>a+r.w,0);
+  if(chars(first) <= 28) raw += 5;
+  if(lines.length >= 2 && lines.length <= 6) raw += 5;
+  if(/[.!?。！？]$/.test(lines[lines.length-1]||"")) raw += 3;
+  const total = clamp(Math.round(raw), 52, 99);
+
+  const low = String(ko).toLowerCase();
+  const hookSignals = HOOK_RULES.filter(r => r.re.test(first));
+  const hookPart = clamp(Math.round(48 + hookSignals.reduce((a,r)=>a+r.w,0)*2.1), 35, 99);
+  const connectors = (ko.match(/(그런데|근데|하지만|그래서|결국|왜냐하면|먼저|다음|마지막)/g)||[]).length;
+  const flowPart = clamp(Math.round(56 + Math.min(18, lines.length*4) + Math.min(14, connectors*5) + (raw>=80?8:0)), 40, 98);
+  const nums = (ko.match(/\d/g)||[]).length;
+  const valuePart = clamp(Math.round(50 + Math.min(24, nums*3) + (/(연구|데이터|전문가|의사|논문|실험|성분|공정|스펙|가격|원)/.test(ko)?12:0)), 38, 98);
+  const trendHit = TREND_WORDS.filter(w => low.includes(w)).length;
+  const trendPart = clamp(Math.round(48 + trendHit*9), 40, 96);
+
+  return { total, lines, hits, parts:{ hook:hookPart, flow:flowPart, value:valuePart, trend:trendPart } };
+}
+
+function mergeToCount(sents, n){
+  const out = sents.slice();
+  while(out.length > n && out.length > 1){
+    let bi = 0, best = Infinity;
+    for(let i=0;i<out.length-1;i++){
+      const s = chars(out[i]) + chars(out[i+1]);
+      if(s < best){ best = s; bi = i; }
+    }
+    out.splice(bi, 2, out[bi] + " " + out[bi+1]);
+  }
+  return out;
+}
+function lineDur(text){
+  return Math.max(MIN_LINE, chars(text)/SRC_RATE * 1.06 + 0.3);
+}
+
+/* 자막(SRT/VTT) 파싱 — 타임코드가 있으면 실제 시간을 쓴다 */
+function tcToSec(tc){
+  const m = String(tc).match(/(\d+):(\d{2}):(\d{2})[.,](\d{3})/);
+  if(!m) return null;
+  return (+m[1])*3600 + (+m[2])*60 + (+m[3]) + (+m[4])/1000;
+}
+function cleanSubtitleText(t){
+  return String(t).replace(/<[^>]*>/g,"").replace(/\{[^}]*\}/g,"").trim();
+}
+function parseTranscript(raw){
+  const text = String(raw).replace(/\r/g,"").replace(/\uFEFF/g,"");
+  const blocks = text.split(/\n{2,}/);
+  const cues = [];
+  let sawTimecode = false;
+  for(const b of blocks){
+    const lines = b.split("\n").map(s=>s.trim()).filter(Boolean);
+    if(!lines.length) continue;
+    const ti = lines.findIndex(l => /\d{1,2}:\d{2}:\d{2}[.,]\d{3}\s*-->/.test(l));
+    if(ti >= 0){
+      sawTimecode = true;
+      const m = lines[ti].match(/(\d{1,2}:\d{2}:\d{2}[.,]\d{3})\s*-->\s*(\d{1,2}:\d{2}:\d{2}[.,]\d{3})/);
+      if(!m) continue;
+      const st = tcToSec(m[1]), en = tcToSec(m[2]);
+      const tx = cleanSubtitleText(lines.slice(ti+1).join(" "));
+      if(tx && st !== null && en !== null && en > st) cues.push({ t:tx, start:st, dur:en-st });
+      continue;
+    }
+    if(lines.length === 1 && /^\d+$/.test(lines[0])) continue;
+    const tx = cleanSubtitleText(lines.join(" "));
+    if(tx) cues.push({ t:tx, start:null, dur:null });
+  }
+  if(sawTimecode && cues.filter(c=>c.start!==null).length >= 3){
+    const timed = cues.filter(c=>c.start!==null).sort((a,b)=>a.start-b.start);
+    // 너무 짧은 조각은 앞 조각에 붙인다
+    const merged = [];
+    for(const c of timed){
+      if(merged.length && c.start - (merged[merged.length-1].start + merged[merged.length-1].dur) < 0.15){
+        const p = merged[merged.length-1];
+        p.t += " " + c.t; p.dur = (c.start + c.dur) - p.start;
+      } else merged.push({ ...c });
+    }
+    return { cues:merged, timed:true };
+  }
+  const flat = String(raw).split(/\n+/).map(cleanSubtitleText).filter(Boolean).join(" ");
+  const sents = splitSentences(flat);
+  let t = 0;
+  return { cues: sents.map(s => { const d = lineDur(s); const c = { t:s, start:t, dur:d }; t += d; return c; }), timed:false };
+}
+
+function evalWindow(seg, dur){
+  const s1 = scoreText(seg[0].t);
+  const avg = seg.reduce((a,l)=>a+scoreText(l.t).total,0)/seg.length;
+  const last = (seg[seg.length-1].t || "").trim();
+  const complete = /[.!?。！？]$/.test(last) ? 6 : 0;
+  const lenFit = dur >= 20 && dur <= 48 ? 7 : dur >= 14 ? 4 : 0;
+  return clamp(Math.round(s1.total*0.55 + avg*0.35 + complete + lenFit), 52, 99);
+}
+function buildClipsFromCues(cues){
+  if(cues.length < 2) return null;
+  const cands = [];
+  for(let i=0;i<cues.length;i++){
+    let dur = 0;
+    for(let j=i;j<cues.length && (j-i)<8;j++){
+      dur += cues[j].dur;
+      if(dur > 55) break;
+      if(dur >= 12){
+        const seg = cues.slice(i, j+1);
+        cands.push({ i, j, dur, score:evalWindow(seg, dur) });
+      }
+    }
+  }
+  if(!cands.length){
+    const dur = cues.reduce((a,c)=>a+c.dur,0);
+    cands.push({ i:0, j:cues.length-1, dur, score:evalWindow(cues, dur) });
+  }
+  cands.sort((a,b)=> b.score - a.score || a.i - b.i);
+  const picked = [];
+  for(const c of cands){
+    if(picked.length >= 3) break;
+    if(picked.some(p => !(c.j < p.i || c.i > p.j))) continue;
+    picked.push(c);
+  }
+  picked.sort((a,b)=> a.i - b.i);
+  return picked.map(c => ({ start:cues[c.i].start, dur:c.dur, lines:cues.slice(c.i, c.j+1), score:c.score }));
+}
+
+/* ---------- 4. 상태 ---------- */
+const state = {
+  mode:"sample",
+  sampleId:"ai",
+  url:"",
+  script:"",
+  langs:["en","ja"],
+  opts:{ lip:true, sub:true, thumb:true },
+  result:null,
+  activeClip:0,
+  activeLang:"en",
+  capPos:0,
+  plan:"growth",
+  episodes:8,
+  simLangs:2,
+  ai:{ provider:"none", base:"https://api.openai.com/v1", model:"gpt-4o-mini", key:"", remember:false },
+  mask:true,
+  audio:{ url:"", name:"", dur:0 },
+  busy:false,
+  timers:[]
+};
+const DEFAULT_STATE = () => ({ mode:"sample", sampleId:"ai", url:"", script:"", langs:["en","ja"], activeLang:"en", activeClip:0, capPos:0 });
+
+/* ---------- 5. 결과 모델 ---------- */
+function sampleResult(sample, langs){
+  const clipsData = sample.clips || [];
+  const clips = clipsData.map((c, i) => {
+    const counts = langs.map(k => (((c[k] || c.en).s) || []).length);
+    const n = Math.max(1, ...counts);
+    const koSents = mergeToCount(splitSentences(c.ko), n);
+    const lines = koSents.map(t => ({ t, ko:t, dur:lineDur(t) }));
+    let t0 = 0;
+    for(const l of lines){ l.start = t0; t0 += l.dur; }
+    const sc = scoreText(c.ko);
+    const langMap = {};
+    for(const k of langs){
+      const L = c[k] || c.en;
+      langMap[k] = { h:L.h, s:L.s.slice(), tone:L.tone, em:L.em.slice(), draft:false };
+    }
+    return { start:sample.start?.[i] ?? 60+i*180, dur:t0, lines, score:sc.total, parts:sc.parts, hits:sc.hits,
+             note:c.note || "", langs:langMap, sampleId:sample.id };
+  });
+  return { kind:"sample", title:sample.title, channel:sample.channel, dur:sample.dur, subs:sample.subs,
+           meta:sample.meta, sampleId:sample.id, langs, clips, seoTags:sample.seoTags };
+}
+
+function textResult(raw, langs){
+  const parsed = parseTranscript(raw);
+  const cues = parsed.cues;
+  const built = buildClipsFromCues(cues);
+  if(!built) return null;
+  const label = state.mode === "url" && state.url.trim() ? state.url.trim() : "붙여넣은 원고";
+  const clips = built.map(c => {
+    const sc = scoreText(c.lines.map(l=>l.t).join(" "));
+    const langMap = {};
+    for(const k of langs){
+      langMap[k] = {
+        h: k === "en" ? "Translation pending — connect an AI key" : k === "ja" ? "翻訳待ち（AIキーが必要）" : k === "es" ? "Traducción pendiente: conecta una clave de IA" : "翻译待机（需连接 AI 密钥）",
+        s: [], tone:"", em:[], draft:true
+      };
+    }
+    return { start:c.start, dur:c.dur, lines:c.lines.map(l=>({ t:l.t, ko:l.t, dur:l.dur, start:l.start })),
+             score:c.score, parts:sc.parts, hits:sc.hits, note:"", langs:langMap, sampleId:"custom", timed:parsed.timed };
+  });
+  const first = cues[0]?.t || "";
+  return { kind:"text", title: label.length > 52 ? label.slice(0,52)+"…" : label,
+           channel: parsed.timed ? "자막 타임코드 기준" : "원고 · 발화시간 추정",
+           dur: fmtClock(cues.reduce((a,c)=>a+c.dur,0)), subs:"", meta:`${cues.length}개 라인 · ${parsed.timed?"실제 타임코드":"추정"}`,
+           sampleId:"custom", langs, clips, seoTags:null, timed:parsed.timed, first };
+}
+
+function buildResult(sample, langs){
+  return sample ? sampleResult(sample, langs) : textResult(state.script, langs);
+}
+
+/* ---------- 6. 계산 ---------- */
+function clipTotal(clip){ return clip.lines.reduce((a,l)=>a+l.dur,0); }
+function langLines(clip, lang){
+  const L = clip.langs[lang];
+  if(!L || L.draft) return clip.lines.map(l => l.ko);
+  return L.s.slice(0, clip.lines.length);
+}
+function fitFor(clip, lang){
+  const L = clip.langs[lang];
+  const texts = langLines(clip, lang);
+  if(!L || L.draft){
+    return clip.lines.map((l,i) => {
+      const est = l.dur;
+      const rate = LANGS[lang] || LANGS.en;
+      const budget = rate.kind === "word" ? Math.max(3, Math.round(est*rate.rate)) : Math.max(6, Math.round(est*rate.rate));
+      return { i, win:est, est:null, ratio:null, status:"draft", budget };
+    });
+  }
+  return clip.lines.map((l,i) => {
+    const txt = texts[i] || "";
+    if(!txt.trim()) return { i, win:l.dur, est:0, ratio:null, status:"warn", budget:0 };
+    const est = speechSec(txt, lang);
+    const ratio = l.dur ? est/l.dur : 1;
+    const status = ratio > 1.14 ? "bad" : ratio > 1.06 || ratio < 0.62 ? "warn" : "ok";
+    return { i, win:l.dur, est, ratio, status, budget:0 };
+  });
+}
+function fitScore(fits){
+  const valid = fits.filter(f => f.ratio !== null);
+  if(!valid.length) return null;
+  const ok = valid.filter(f => f.status === "ok").length;
+  const avg = valid.reduce((a,f)=>a+f.ratio,0)/valid.length;
+  return { ok, total:valid.length, avg };
+}
+function rateAdvice(ratio){
+  if(ratio === null) return "번역 대기";
+  if(ratio > 1.14) return `압축 -${Math.round((ratio-1)*100)}%`;
+  if(ratio > 1.06) return `속도 +${Math.round((ratio-1)*100)}%`;
+  if(ratio < 0.5) return `여유 ${Math.round((1-ratio)*100)}% · 문장 보강`;
+  if(ratio < 0.62) return `여유 ${Math.round((1-ratio)*100)}% · 쉼 추가`;
+  return "적합";
+}
+function planPricing(planKey, ep, L){
+  const p = PLANS[planKey];
+  const extraEp = Math.max(0, ep - p.ep) * 180000;
+  const extraLang = Math.max(0, L - p.langs) * 350000;
+  return p.price + extraEp + extraLang;
+}
+function perEpisodeCost(L){
+  const base = 3000 + (L-1)*2100;
+  const qa = 7500 * L;
+  const plan = 4200;
+  const lip = state.opts.lip ? 0 : -980*L;
+  const thumb = state.opts.thumb ? 0 : -300;
+  return base + qa + plan + lip + thumb;
+}
+function simNumbers(planKey, ep, L){
+  const revenue = planPricing(planKey, ep, L);
+  const apiQa = ep * perEpisodeCost(L);
+  const extra = PLAN_EXTRA[planKey] || PLAN_EXTRA.growth;
+  const cogs = apiQa + TOOL_COST + extra.admin + extra.rework;
+  const gp = revenue - cogs;
+  const shorts = ep * PLANS[planKey].per * L;
+  return { revenue, cogs, gp, margin: revenue ? gp/revenue*100 : 0, shorts,
+           apiQa, admin:extra.admin, rework:extra.rework, unit: revenue/Math.max(1,shorts),
+           bep: Math.ceil(FIXED_MONTHLY/Math.max(1,gp)) };
+}
+
+/* ---------- 7. 입력 UI ---------- */
+function renderSamples(){
+  const box = $("#sampleList");
+  box.innerHTML = SAMPLES.map(s => `
+    <button class="sample" type="button" data-act="sample" data-id="${esc(s.id)}" aria-pressed="${s.id === state.sampleId}">
+      <span class="thumb ${esc(s.g)}">${esc(s.badge)}</span>
+      <span class="t"><b>${esc(s.title)}</b><span>${esc(s.channel)} · ${esc(s.dur)}</span></span>
+    </button>`).join("");
+}
+function renderLangs(){
+  const box = $("#langList");
+  box.innerHTML = LANGKEYS.map(k => {
+    const l = LANGS[k];
+    return `<button class="lang" type="button" data-act="lang" data-lang="${k}" aria-pressed="${state.langs.includes(k)}">
+      <span class="flag" aria-hidden="true">${l.flag}</span><span>${esc(l.label)}</span><span class="tag">${l.tag}</span>
+    </button>`;
+  }).join("");
+}
+function setMode(mode){
+  state.mode = mode;
+  ["sample","script","url"].forEach(m => {
+    const tab = $("#tab-"+m), pane = $("#pane-"+m);
+    if(tab) tab.setAttribute("aria-selected", String(m === mode));
+    if(pane) pane.hidden = (m !== mode);
+  });
+}
+
+/* ---------- 8. 파이프라인 ---------- */
+const STEPS = [
+  { t:"입력 정리", d:()=> state.mode === "sample" ? "샘플 대본 · 4개 언어 번역 포함" : "타임코드/문장 분리 · 특수문자 정리" },
+  { t:"훅 점수 · 컷 선정", d:()=> "9개 신호 루브릭 → 후보 구간 → 상위 3개" },
+  { t:"다국어 발화 시간 배분", d:()=> state.langs.map(k=>LANGS[k].label).join("·") + " · 언어별 초당 음절/단어 기준" },
+  { t:"9:16 자막 · 안전영역", d:()=> state.opts.sub ? "하단 24% · 우측 13% 비움 · 줄바꿈 규칙 적용" : "자막 없이 납품" },
+  { t:"SEO · 견적", d:()=> "제목 A/B · 설명 · 해시태그 · 월 견적" }
+];
+
+function startGenerate(){
+  if(state.busy) return;
+  const langs = state.langs.slice();
+  if(!langs.length){ toast("타깃 언어를 1개 이상 선택하세요"); return; }
+  let sample = null;
+  if(state.mode === "sample"){
+    sample = SAMPLES.find(s => s.id === state.sampleId) || SAMPLES[0];
+  } else if(state.mode === "script"){
+    if(state.script.trim().length < 40){ toast("원고를 40자 이상 붙여넣어 주세요"); return; }
+  } else if(state.mode === "url"){
+    if(!/^https?:\/\//i.test(state.url.trim())){ toast("http(s) URL을 입력하거나, 원고 탭에 자막을 붙여넣으세요"); return; }
+    const hit = SAMPLES.find(s => state.url.includes("sample=" + s.id));
+    if(hit && state.script.trim().length < 40){ sample = hit; }
+  }
+
+  const btn = $("#genBtn");
+  btn.disabled = true; state.busy = true;
+  const stage = $("#stage");
+  const label = sample ? "샘플 · " + sample.title : (state.mode === "url" ? state.url : "붙여넣은 원고 " + num(state.script.trim().length) + "자");
+
+  stage.innerHTML = `
+    <div class="card">
+      <div class="sec-head"><h3>로컬 엔진 실행 중…</h3><span class="sec-meta">${esc(label)}</span></div>
+      <div class="steps" id="stepBox">
+        ${STEPS.map((s,i)=>`
+          <div class="step" data-i="${i}">
+            <span class="dot">${i+1}</span>
+            <span class="tx">${esc(s.t)}<small>${esc(s.d())}</small></span>
+            <span class="st">대기</span>
+          </div>`).join("")}
+      </div>
+      <div class="bar"><i id="pipeBar"></i></div>
+      <p class="fine" id="pipeLog">브라우저 안에서만 계산합니다. 네트워크 요청은 없습니다.</p>
+    </div>`;
+
+  state.timers.forEach(clearTimeout); state.timers = [];
+  const steps = $$("#stepBox .step");
+  const bar = $("#pipeBar");
+  const log = $("#pipeLog");
+  const logs = [
+    "입력 정리 완료 · 문장/큐 단위로 분해",
+    "훅 점수 계산 완료 · 상위 3개 구간 확정",
+    "언어별 발화 시간 배분 완료",
+    state.opts.sub ? "자막 줄바꿈·안전영역 계산 완료" : "자막 없이 진행",
+    "SEO 세트·견적 산출 완료"
+  ];
+
+  STEPS.forEach((_, i) => {
+    state.timers.push(setTimeout(() => {
+      steps.forEach((el,j) => { if(j < i){ el.className = "step done"; el.querySelector(".st").textContent = "완료"; } });
+      if(steps[i]){ steps[i].className = "step on"; steps[i].querySelector(".st").textContent = "진행"; }
+      bar.style.width = Math.round(((i+0.6)/STEPS.length)*100) + "%";
+      log.textContent = logs[i];
+    }, 240 + i*300));
+  });
+
+  state.timers.push(setTimeout(() => {
+    steps.forEach(el => { el.className = "step done"; el.querySelector(".st").textContent = "완료"; });
+    bar.style.width = "100%";
+    const r = buildResult(sample, langs);
+    if(!r){
+      const msg = state.mode === "url"
+        ? "브라우저만으로는 유튜브 영상을 내려받을 수 없습니다. 영상의 자막을 복사해 <b>원고·자막</b> 탭에 붙여넣거나, 왼쪽 샘플로 먼저 확인하세요."
+        : "두 문장 이상(또는 자막 3줄 이상)을 붙여넣어 주세요. <b>원고·자막</b> 탭의 <b>예시 원고 넣기</b>로 흐름을 먼저 볼 수도 있습니다.";
+      stage.innerHTML = `<div class="empty"><div><div class="ico">📄</div><h3>분석할 문장이 부족합니다</h3>
+        <p>${msg}</p></div></div>`;
+    } else {
+      state.result = r;
+      state.activeClip = 0;
+      state.activeLang = langs.includes(state.activeLang) ? state.activeLang : langs[0];
+      state.capPos = 0;
+      state.episodes = PLANS[state.plan].ep;
+      state.simLangs = langs.length;
+      renderAll();
+    }
+    btn.disabled = false; state.busy = false;
+  }, 240 + STEPS.length*300 + 260));
+}
+
+/* ---------- 9. 렌더 ---------- */
+function renderAll(){
+  const r = state.result;
+  if(!r) return;
+  const y = window.scrollY;
+  $("#stage").innerHTML = `
+    ${kpiBlock(r)}
+    <div class="grid2">
+      ${clipBlock(r)}
+      ${detailBlock(r)}
+    </div>
+    <div class="duo">
+      ${scriptBlock(r)}
+      ${previewBlock(r)}
+    </div>
+    ${exportBlock(r)}
+    ${seoBlock(r)}
+    ${simBlock(r)}
+    ${securityBlock()}
+    <p class="fine">© ShortFlow v0.2 · 단일 HTML · ${esc(r.kind === "sample" ? r.channel + " 데모 데이터" : "붙여넣은 원고")} · 실제 영상 처리·업로드는 하지 않습니다. 훅 루브릭과 원가 모델은 기획서 6장 기준입니다.</p>
+  `;
+  window.scrollTo(0, y);
+  refreshChrome();
+}
+
+function kpiBlock(r){
+  const avg = Math.round(r.clips.reduce((a,c)=>a+c.score,0)/Math.max(1,r.clips.length));
+  const total = r.clips.reduce((a,c)=>a+clipTotal(c),0);
+  const fits = r.clips.map(c => fitScore(fitFor(c, state.activeLang))).filter(Boolean);
+  const okAll = fits.reduce((a,f)=>a+f.ok,0), cntAll = fits.reduce((a,f)=>a+f.total,0);
+  return `
+  <div class="kpis">
+    <div class="kpi hl"><div class="lb">선정 하이라이트</div><div class="vl">${r.clips.length}<small>개</small></div><div class="d">최고 훅 ${Math.max(...r.clips.map(c=>c.score))}점</div></div>
+    <div class="kpi"><div class="lb">평균 훅 점수</div><div class="vl">${avg}<small>&nbsp;/ 99</small></div><div class="d">훅·흐름·가치·트렌드 4축</div></div>
+    <div class="kpi"><div class="lb">쇼츠 총 길이</div><div class="vl">${fmtClock(total)}</div><div class="d">평균 ${Math.round(total/Math.max(1,r.clips.length))}초 · 짧을수록 루프 유리</div></div>
+    <div class="kpi"><div class="lb">발화 적합 (${LANGS[state.activeLang].tag})</div><div class="vl">${cntAll?Math.round(okAll/cntAll*100):"–"}<small>${cntAll?"%":""}</small></div><div class="d">${cntAll?okAll+"/"+cntAll+" 라인 적합":"번역 대기 · 예산만 계산"}</div></div>
+  </div>`;
+}
+
+function clipBlock(r){
+  return `
+  <div class="card">
+    <div class="sec-head"><h3>① 쇼츠 컷 제안</h3><span class="sec-meta">${r.clips.length}개 · 훅 루브릭</span></div>
+    <p class="sub">카드를 누르면 오른쪽 리텐션 분석·컷 시트가 바뀝니다.</p>
+    <div class="clips">
+      ${r.clips.map((c, i) => {
+        const L = c.langs[state.activeLang] || c.langs[r.langs[0]];
+        const head = L && !L.draft ? L.h : (c.lines[0]?.t || "");
+        const end = c.start + clipTotal(c);
+        return `
+        <button class="clip" type="button" data-act="clip" data-i="${i}" aria-pressed="${i === state.activeClip}">
+          <span class="top">
+            <span class="tc">${fmtClock(c.start)}–${fmtClock(end)}</span>
+            <span class="len">${Math.round(clipTotal(c))}초</span>
+            <span class="score"><span class="ring" style="--p:${c.score}"><b>${c.score}</b></span>훅 점수</span>
+          </span>
+          <h4>${esc(c.lines[0].ko)}</h4>
+          ${L && !L.draft ? `<p class="th">${esc(LANGS[state.activeLang].tag)} · ${esc(head)}</p>` : ""}
+          <p class="why">${esc(c.note || ("감지 신호: " + (c.hits.join(" · ") || "약함") + " · " + c.lines.length + "문장 / " + Math.round(clipTotal(c)) + "초 구간"))}</p>
+          <span class="foot">
+            <span class="chip ok">완결형</span>
+            <span class="chip">${r.langs.length}개 언어</span>
+            ${c.score >= 88 ? '<span class="chip pink">우선 제작</span>' : ""}
+            ${c.langs[state.activeLang]?.draft ? '<span class="chip warn">번역 대기</span>' : '<span class="chip brand">번역 완료</span>'}
+          </span>
+        </button>`;
+      }).join("")}
+    </div>
+    <p class="fine">타임코드는 원본 기준입니다. 9:16 리프레임은 인물 추적 크롭, 자막은 언어별 1~3행 규칙을 적용합니다.</p>
+  </div>`;
+}
+
+function detailBlock(r){
+  const c = r.clips[state.activeClip] || r.clips[0];
+  const total = clipTotal(c);
+  const fits = fitFor(c, state.activeLang);
+  const roles = ["훅","맥락","핵심","증거","반전","마무리"];
+  let acc = 0;
+  const marks = c.lines.map((l, i) => {
+    const pct = total ? acc/total*100 : 0; acc += l.dur;
+    return { pct, label: i === c.lines.length-1 ? "CTA·루프" : (roles[i] || "전개"), t:l.t };
+  });
+  const risk = fits.filter(f => f.status === "bad");
+  return `
+  <div class="card">
+    <div class="sec-head"><h3>리텐션 · 구간 컷 시트</h3><span class="sec-meta">${esc((!c.langs[state.activeLang]?.draft && c.langs[state.activeLang]?.h) || c.lines[0].t).slice(0,28)}</span></div>
+    <p class="sub">4축 점수는 OpusClip의 Hook·Flow·Value·Trend 방식을 참고했습니다. 0~3초 훅과 이탈 위험 구간을 함께 봅니다.</p>
+
+    <div class="factors">
+      ${[["Hook","hook"],["흐름","flow"],["가치","value"],["트렌드","trend"]].map(([lb,k])=>`
+        <div class="frow"><span>${lb}</span><span class="ftrack"><i style="width:${c.parts[k]}%"></i></span><span class="v">${c.parts[k]}</span></div>`).join("")}
+    </div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px">
+      ${(c.hits.length ? c.hits : ["신호 약함"]).map(h=>`<span class="chip ${h==="신호 약함"?"warn":"brand"}">${esc(h)}</span>`).join("")}
+    </div>
+
+    <div class="ret">
+      <h5>리텐션 포인트</h5>
+      <div class="retbar">
+        <span class="segfill" style="width:${Math.min(100, 3/Math.max(1,total)*100)}%"></span>
+        ${marks.map(m=>`<span class="mk" style="left:${Math.max(0,Math.min(99,m.pct))}%" title="${esc(m.label)}"></span>`).join("")}
+      </div>
+      <div class="retlabels"><span>0초 · 훅</span><span>${Math.round(total/2)}초</span><span>${Math.round(total)}초 · 루프</span></div>
+      <div class="retnotes">
+        ${marks.map((m,i)=>`<div class="retnote"><b>${fmtClock(m.pct/100*total)}</b><span><b style="color:#4c2ed6;font-family:inherit;font-size:10px">${esc(m.label)}</b> ${esc(m.t).slice(0,46)}${m.t.length>46?"…":""}</span></div>`).join("")}
+      </div>
+      ${risk.length ? `<p class="fine" style="color:var(--warn)">⚠ ${LANGS[state.activeLang].label} 기준 ${risk.length}개 라인이 구간보다 깁니다. 아래 더빙 대본에서 압축률을 확인하세요.</p>` : ""}
+    </div>
+
+    <div class="segrows">
+      ${c.lines.map((l,i)=>{
+        const f = fits[i] || {};
+        const st = c.start + l.start, en = st + l.dur;
+        return `<div class="segrow">
+          <span class="t">${fmtClock(st)}–${fmtClock(en)}</span>
+          <span class="role">${esc(i===c.lines.length-1 ? "CTA·루프" : (roles[i]||"전개"))}</span>
+          <span class="x">${esc(l.t)}</span>
+        </div>`;
+      }).join("")}
+    </div>
+    <p class="fine">구간 길이는 원문 낭독 속도(한국어 ${SRC_RATE}음절/초)로 계산했습니다. 실제 영상 타임코드가 있으면 그 값을 그대로 씁니다.</p>
+  </div>`;
+}
+
+function scriptBlock(r){
+  const c = r.clips[state.activeClip] || r.clips[0];
+  const lang = state.activeLang;
+  const meta = LANGS[lang];
+  const L = c.langs[lang];
+  const draft = !L || L.draft;
+  const fits = fitFor(c, lang);
+  const fs = fitScore(fits);
+  const total = clipTotal(c);
+
+  const rows = c.lines.map((l, i) => {
+    const f = fits[i];
+    const text = draft ? "" : (L.s[i] || "");
+    const pct = f.ratio === null ? 0 : clamp(Math.round(f.ratio*100), 0, 160);
+    return `
+      <div class="dline">
+        <div class="t">
+          <span class="idx">${String(i+1).padStart(2,"0")}</span>
+          <span class="win">${fmtClock(c.start + l.start)}–${fmtClock(c.start + l.start + l.dur)} · ${l.dur.toFixed(1)}s</span>
+          ${draft
+            ? `<span class="fit warn">번역 대기 · 예산 ${f.budget}${meta.kind==="word"?"단어":"자"}</span>`
+            : f.ratio === null
+              ? `<span class="fit warn">대본 없음</span>`
+              : `<span class="fit ${f.status}">${Math.round(f.ratio*100)}% · ${esc(rateAdvice(f.ratio))}</span>`}
+        </div>
+        <div class="tx">${draft ? `<span style="color:#8b91a7">${esc(l.ko)}</span>` : highlight(text, L.em)}</div>
+        <div class="fitbar"><i class="${draft?"":f.status}" style="width:${draft?30:Math.min(100,pct)}%"></i></div>
+        ${draft ? "" : `<div class="src">원문: ${esc(l.ko)}</div>`}
+      </div>`;
+  }).join("");
+
+  return `
+  <div class="card">
+    <div class="sec-head"><h3>② 다국어 더빙 대본</h3><span class="sec-meta">${Math.round(total)}초 · ${c.lines.length}라인</span></div>
+    <p class="sub">직역이 아니라 리듬 재작성. 구간별 발화 시간에 맞춰 압축률·속도·쉼을 계산합니다.</p>
+    <div class="tabs" role="tablist" aria-label="스크립트 언어">
+      ${r.langs.map(k=>`<button role="tab" type="button" data-act="lang2" data-lang="${k}" aria-selected="${k===lang}">${LANGS[k].flag} ${esc(LANGS[k].label)}</button>`).join("")}
+    </div>
+    <div class="dubhead">
+      <span class="chip">${esc(meta.voice)}</span>
+      <span class="chip">${esc(meta.market)}</span>
+      <span class="chip">${esc(meta.platform)}</span>
+      <button class="copy" type="button" data-act="tts">▶ 발화 미리듣기</button>
+      <button class="copy" type="button" data-act="copy-script">📋 대본 복사</button>
+      <button class="copy" type="button" data-act="ai-translate">🤖 AI 번역·대본</button>
+      ${state.ai.key && state.ai.provider !== "none" ? '<button class="copy" type="button" data-act="ai-tts">🎙 OpenAI TTS</button>' : ""}
+    </div>
+    <div class="fitSummary">
+      <div class="fitBox"><div class="l">적합 라인</div><div class="v">${fs?fs.ok:0}<small> / ${fs?fs.total:0}</small></div></div>
+      <div class="fitBox"><div class="l">평균 발화 비율</div><div class="v">${fs?Math.round(fs.avg*100):"–"}<small>%</small></div></div>
+      <div class="fitBox"><div class="l">압축 필요</div><div class="v">${fits.filter(f=>f.status==="bad").length}<small> 라인</small></div></div>
+    </div>
+    ${draft ? `<p class="fine" style="margin:0 0 8px;color:var(--warn)">번역 대기 상태입니다. ⚙ 설정에서 AI 키를 연결하면 이 표의 빈 칸이 현지어 대본으로 채워집니다. 지금도 원어 자막·SRT·시간 배분은 그대로 쓸 수 있습니다.</p>` : ""}
+    <div id="dubAudioSlot"></div>
+    <div class="lines">${rows}</div>
+    ${compareBlock(r, c)}
+    <div class="tone">
+      <h5>화자 톤 노트 · ${esc(meta.label)}</h5>
+      <ul>
+        <li>${esc(draft ? "AI 연결 시 언어별 톤 노트가 자동 생성됩니다. 지금은 발화 시간 예산만 계산했습니다." : L.tone)}</li>
+        <li>강조어: ${draft ? "–" : L.em.map(e=>`<b>${esc(e)}</b>`).join(", ")}</li>
+        <li>자막 규칙: 한 줄 ${meta.cpl}자 · 최대 ${meta.maxLines}행 · 숫자는 아라비아 숫자 유지</li>
+        <li>금지: 원어 filler 그대로 읽기, 과장 감탄사 남발, 브랜드명 임의 축약</li>
+      </ul>
+    </div>
+    <p class="fine">${esc(meta.note)}</p>
+  </div>`;
+}
+
+function highlight(text, ems){
+  let out = esc(text);
+  (ems || []).forEach(e => {
+    if(!e) return;
+    const safe = esc(e);
+    out = out.split(safe).join(`<em>${safe}</em>`);
+  });
+  return out;
+}
+
+function compareBlock(r, c){
+  if(!r.langs.length) return "";
+  const per = {};
+  r.langs.forEach(k => {
+    const fs = fitFor(c, k);
+    const valid = fs.filter(f => f.ratio !== null);
+    per[k] = valid.length
+      ? { sec: valid.reduce((a,f)=>a+(f.est||0),0), ratio: valid.reduce((a,f)=>a+f.ratio,0)/valid.length }
+      : null;
+  });
+  return `
+  <details class="cmpbox">
+    <summary>🌐 언어별 번역 비교 · 발화 길이 (${r.langs.length}개)</summary>
+    <div class="cmp">
+      <div class="cmphead">
+        <span>구간</span>
+        ${r.langs.map(k=>`<span>${LANGS[k].tag} ${per[k]?per[k].sec.toFixed(1)+"초 · "+Math.round(per[k].ratio*100)+"%":"대기"}</span>`).join("")}
+      </div>
+      ${c.lines.map((l,i)=>`
+        <div class="cmprow">
+          <span class="cmpi">${fmtClock(c.start + l.start)}</span>
+          ${r.langs.map(k=>{
+            const L = c.langs[k];
+            const txt = L && !L.draft ? (L.s[i] || "") : "";
+            return `<span class="cmpc${txt?"":" wait"}"><b>${LANGS[k].tag}</b>${txt ? esc(txt) : "번역 대기"}</span>`;
+          }).join("")}
+        </div>`).join("")}
+    </div>
+    <p class="fine" style="margin-top:8px">비율은 원문 구간 길이 대비 그 언어의 예상 발화 시간입니다. 100%에 가까울수록 립싱크가 편합니다.</p>
+  </details>`;
+}
+
+/* 9:16 자막 미리보기 */
+function chunkText(text, lang, budget){
+  const L = LANGS[lang] || LANGS.en;
+  const parts = L.kind === "word" ? String(text).split(/\s+/).filter(Boolean) : Array.from(String(text));
+  const out = [];
+  let cur = "";
+  for(const p of parts){
+    const sep = (L.kind === "word" && cur) ? " " : "";
+    const next = cur + sep + p;
+    if(cur && Array.from(next).length > budget){ out.push(cur); cur = p; }
+    else cur = next;
+  }
+  if(cur) out.push(cur);
+  return out.length ? out : [String(text)];
+}
+function captionAt(c, lang, posSec){
+  const L = LANGS[lang] || LANGS.en;
+  const cl = c.langs[lang];
+  const draft = !cl || cl.draft;
+  let idx = 0;
+  for(let i=0;i<c.lines.length;i++){
+    if(posSec >= c.lines[i].start && posSec < c.lines[i].start + c.lines[i].dur){ idx = i; break; }
+    idx = i;
+  }
+  const line = c.lines[idx];
+  const text = draft ? line.ko : (cl.s[idx] || line.ko);
+  const chunks = chunkText(text, lang, L.cpl * L.maxLines);
+  const totalLen = chunks.reduce((a,x)=>a+Array.from(x).length,0) || 1;
+  const off = Math.max(0, posSec - line.start);
+  let a = 0, chunk = chunks[chunks.length-1];
+  for(const ch of chunks){
+    const d = line.dur * Array.from(ch).length / totalLen;
+    if(off < a + d){ chunk = ch; break; }
+    a += d;
+  }
+  return { chunk, idx, draft, L, cues: chunks.length };
+}
+function previewBlock(r){
+  const c = r.clips[state.activeClip] || r.clips[0];
+  const lang = state.activeLang;
+  const L = c.langs[lang];
+  const draft = !L || L.draft;
+  const total = clipTotal(c);
+  const cap = captionAt(c, lang, (state.capPos/100) * total);
+  const lines = chunkText(cap.chunk, lang, LANGS[lang].cpl);
+  const body = lines.map(ln=>`<span>${highlight(ln, draft?[]:(L.em||[]))}</span>`).join("");
+  return `
+  <div class="card">
+    <div class="sec-head"><h3>③ 9:16 자막 프리뷰</h3><span class="sec-meta">${esc(LANGS[lang].label)} · 한 줄 ${esc(LANGS[lang].cpl)}자</span></div>
+    <p class="sub">쇼츠 UI가 덮는 하단·우측을 비우는 안전영역 기준입니다.</p>
+    <div class="phwrap">
+      <div class="phone style-key" id="phone">
+        <div class="vid"></div>
+        <span class="badgeTop">Shorts · 9:16</span>
+        <div class="cap" id="capBox">${body}</div>
+        <div class="safe right" id="safeRight"><span class="lb">우측 13%</span></div>
+        <div class="safe bottom" id="safeBottom"><span class="lb">하단 19% 비움</span></div>
+      </div>
+      <div class="phonectrls">
+        <div class="phctrl"><span>재생 위치</span><input type="range" id="capPos" min="0" max="100" step="1" value="${state.capPos}" aria-label="클립 내 재생 위치"></div>
+        <div class="phctrl"><span>안전영역</span><input type="checkbox" id="safeToggle" aria-label="안전영역 표시"><span>표시</span></div>
+        <div class="phctrl"><span>스타일</span>
+          <select class="input" id="capStyle" aria-label="자막 스타일" style="padding:5px 8px;font-size:11px">
+            <option value="style-key">키워드 강조</option>
+            <option value="">기본</option>
+            <option value="style-word">큰 글씨·단어 단위</option>
+          </select>
+        </div>
+        <div class="phctrl"><span>크기</span><input type="range" id="capSize" min="16" max="34" value="21" aria-label="자막 크기"></div>
+      </div>
+    </div>
+    <p class="fine">✓ ${lines.length}행 / 최대 ${LANGS[lang].maxLines}행 · 이 라인은 자막 ${cap.cues}개 큐로 분할 · 하단 26%·우측 13% 비움</p>
+  </div>`;
+}
+
+/* SRT/VTT */
+function wrapCuesForClip(c, lang){
+  const texts = langLines(c, lang);
+  const L = LANGS[lang];
+  const out = [];
+  c.lines.forEach((l, i) => {
+    const t = (texts[i] || "").trim();
+    if(!t) return;
+    const chunks = splitChunks(t, L);
+    const totalSec = l.dur;
+    const totalChars = chunks.reduce((a,x)=>a+x.length,0) || 1;
+    let acc = c.start + l.start;
+    for(const ch of chunks){
+      const d = Math.max(0.5, totalSec * (ch.length/totalChars));
+      out.push({ text:ch, start:acc, end:acc + d, idx:out.length+1 });
+      acc += d;
+    }
+  });
+  return out;
+}
+function splitChunks(text, L){
+  const budget = L.kind === "word" ? L.cpl * 1.7 : L.cpl * L.maxLines;
+  return chunkText(text, L.key, budget);
+}
+function buildSrt(r, lang){
+  const c = r.clips[state.activeClip] || r.clips[0];
+  return wrapCuesForClip(c, lang).map(q =>
+    `${q.idx}\n${fmtSrt(q.start)} --> ${fmtSrt(q.end)}\n${q.text}\n`).join("\n");
+}
+function buildVtt(r, lang){
+  const c = r.clips[state.activeClip] || r.clips[0];
+  return "WEBVTT\n\n" + wrapCuesForClip(c, lang).map(q => `${q.idx}\n${fmtVtt(q.start)} --> ${fmtVtt(q.end)}\n${q.text}\n`).join("\n");
+}
+function buildTxt(r, lang){
+  const c = r.clips[state.activeClip] || r.clips[0];
+  const L = c.langs[lang];
+  const head = [
+    `# ${r.title}`,
+    `# 언어: ${LANGS[lang].label} (${LANGS[lang].tag}) · 클립 ${state.activeClip+1}/${r.clips.length}`,
+    `# 구간: ${fmtClock(c.start)}–${fmtClock(c.start+clipTotal(c))} · 훅 점수 ${c.score}`,
+    L && L.h && !L.draft ? `# 제목: ${L.h}` : "",
+    L && L.tone && !L.draft ? `# 톤: ${L.tone}` : "",
+    ""
+  ].filter(Boolean).join("\n");
+  const body = c.lines.map((l,i) => {
+    const t = langLines(c, lang)[i] || l.ko;
+    return `[${fmtClock(c.start + l.start)}] ${t}`;
+  }).join("\n");
+  return head + "\n\n" + body + "\n";
+}
+
+function exportBlock(r){
+  const lang = state.activeLang;
+  const draft = r.clips[state.activeClip]?.langs[lang]?.draft;
+  const srt = buildSrt(r, lang);
+  const preview = srt.split("\n").slice(0, 12).join("\n");
+  const count = wrapCuesForClip(r.clips[state.activeClip] || r.clips[0], lang).length;
+  return `
+  <div class="card">
+    <div class="sec-head"><h3>④ 자막 파일 내보내기</h3><span class="sec-meta">${esc(LANGS[lang].label)} · ${count}개 큐</span></div>
+    <p class="sub">${draft ? "번역 전이라 원어로 내보냅니다. 그래도 유튜브 자막 업로드에 바로 쓸 수 있습니다." : "선택한 언어의 타임코드가 그대로 들어갑니다. 파일은 브라우저에서 바로 만들어집니다."}</p>
+    <div class="exrow">
+      <button class="copy" type="button" data-act="dl-srt">⬇ .srt</button>
+      <button class="copy" type="button" data-act="dl-vtt">⬇ .vtt</button>
+      <button class="copy" type="button" data-act="dl-txt">⬇ .txt (타임코드 대본)</button>
+      <button class="copy" type="button" data-act="copy-srt">📋 SRT 복사</button>
+    </div>
+    <pre class="pre">${esc(preview)}</pre>
+    <p class="exnote">파일명: shortflow_${esc(r.sampleId)}_clip${state.activeClip+1}_${lang}.srt · UTF-8</p>
+  </div>`;
+}
+
+function seoBlock(r){
+  const c = r.clips[state.activeClip] || r.clips[0];
+  const lang = state.activeLang;
+  const L = c.langs[lang];
+  const draft = !L || L.draft;
+  const tags = seoTagsFor(r, lang);
+  const base = draft ? c.lines[0].t.replace(/[.!?。！？]$/,"") : (L.h || "").replace(/[.!?。！？]$/,"");
+  const suffix = (SUFFIX[lang] || SUFFIX.en)[r.sampleId] || "";
+  const bTitle = suffix ? `${base} — ${suffix}` : base;
+  const desc = buildDesc(r, c, lang, tags, base);
+  const bytes = utf8Bytes(desc);
+  return `
+  <div class="card">
+    <div class="sec-head"><h3>⑤ 유튜브 SEO 세트</h3><span class="sec-meta">${esc(LANGS[lang].label)} · ${esc(LANGS[lang].market)}</span></div>
+    <p class="sub">검색 의도형 A안 + 호기심형 B안. 글자·바이트 한도를 실시간으로 셉니다.</p>
+    <div class="seoGrid">
+      <div class="seoBox">
+        <h5>제목 A/B <span class="cnt" id="ttlCount">${base.length}/100</span></h5>
+        <span class="opt">A · 검색 의도형</span>
+        <div class="ttl">${esc(base)}</div>
+        <span class="opt">B · 호기심형</span>
+        <div class="ttl">${esc(bTitle)}</div>
+        ${base.length > 100 ? `<p class="fine" style="color:var(--danger)">100자 초과 — 잘립니다.</p>` : ""}
+      </div>
+      <div class="seoBox">
+        <h5>썸네일 텍스트</h5>
+        <div class="ttl">${esc(thumbText(lang, base))}</div>
+        <p class="fine" style="margin-top:6px">3종 시안 · 인물 컷 1 + 텍스트 2. 모바일 9:16에서 12자 이내 유지.</p>
+        <h5 style="margin-top:10px">업로드 메타</h5>
+        <p class="fine" style="margin:0">${esc(LANGS[lang].cpm)} · ${state.opts.thumb?"썸네일 3종 포함":"썸네일 옵션"} · 자막 ${state.opts.sub?"굽기+파일":"파일만"}</p>
+      </div>
+      <div class="seoBox seoWide">
+        <h5>설명란 <span class="cnt">${num(utf8Bytes(desc))}/5,000 bytes</span></h5>
+        <p class="desc">${esc(desc)}</p>
+      </div>
+      <div class="seoBox seoWide">
+        <h5>해시태그 <span class="cnt">${tags.length}개 · 제목 위 3개 노출</span></h5>
+        <div class="tags">${tags.map(t=>`<span>${esc(t)}</span>`).join("")}</div>
+        <div class="limits">
+          <span>· YouTube는 해시태그 60개를 넘기면 <b>전부 무시</b>합니다. 15~20개 이하 권장.</span>
+          <span>· 설명·태그에 들어가는 &lt; &gt; 문자는 제목에 쓸 수 없습니다.</span>
+          <span>· ${esc(LANGS[lang].note)}</span>
+        </div>
+      </div>
+    </div>
+    <div class="exrow" style="margin-top:12px">
+      <button class="copy" type="button" data-act="copy-seo">📋 제목·설명·태그 한 번에 복사</button>
+      <span class="chip">${draft ? "초안(원어)" : "현지화 완료"}</span>
+      <span class="chip">${esc(LANGS[lang].platform)}</span>
+    </div>
+  </div>`;
+}
+
+function seoTagsFor(r, lang){
+  if(r.seoTags && r.seoTags[lang]) return r.seoTags[lang].slice(0,15);
+  const stop = new Set(["그리고","하지만","그래서","입니다","합니다","있습니다","이거","저거","것은","하는","있는","대한","위해","때문","다시","정말","너무"]);
+  const freq = Object.create(null);
+  for(const w of String(state.script).split(/[^0-9A-Za-z가-힣]+/)){
+    if(w.length < 2 || stop.has(w)) continue;
+    freq[w] = (freq[w]||0) + 1;
+  }
+  const top = Object.keys(freq).sort((a,b)=>freq[b]-freq[a]).slice(0,6);
+  return ["#shorts", ...top.map(w=>"#"+w)].slice(0,10);
+}
+function thumbText(lang, base){
+  const clean = String(base).replace(/["“”']/g,"");
+  if(lang === "en" || lang === "es"){
+    let t = clean.split(/\s+/).filter(Boolean).slice(0,5).join(" ");
+    t = t.replace(/\s+(the|a|an|of|to|and|is|are|in|on)$/i, "").trim();
+    return t.toUpperCase();
+  }
+  return clean.slice(0,12);
+}
+function buildDesc(r, c, lang, tags, base){
+  const L = c.langs[lang];
+  const first = (L && !L.draft ? L.s[0] : c.lines[0].t) || "";
+  const tpl = {
+    en:["In this clip:", first, "", "⏱ " + fmtClock(c.start) + " · " + Math.round(clipTotal(c)) + "s", "", "Full video (Korean) on the channel.", "AI-dubbed with the speaker's permission.", ""],
+    ja:["このクリップの内容：", first, "", "⏱ " + fmtClock(c.start) + " · " + Math.round(clipTotal(c)) + "秒", "", "フル動画（韓国語）はチャンネルへ。", "AI音声による吹き替えです（本人許諾済み）。", ""],
+    es:["En este clip:", first, "", "⏱ " + fmtClock(c.start) + " · " + Math.round(clipTotal(c)) + " s", "", "Video completo (coreano) en el canal.", "Doblaje con IA y voz original autorizada.", ""],
+    zh:["本片段内容：", first, "", "⏱ " + fmtClock(c.start) + " · " + Math.round(clipTotal(c)) + "秒", "", "完整视频（韩语）见频道。", "AI 配音，已获本人授权。", ""]
+  };
+  const body = (tpl[lang] || tpl.en).join("\n");
+  return `${base}\n\n${body}${tags.slice(0,10).join(" ")}`;
+}
+
+function simBlock(r){
+  const n = simNumbers(state.plan, state.episodes, state.simLangs);
+  const max = Math.max(n.revenue, n.cogs) || 1;
+  const plan = PLANS[state.plan];
+  return `
+  <div class="card">
+    <div class="sec-head"><h3>⑥ 월 대행 견적 · 마진</h3><span class="sec-meta">VAT 별도</span></div>
+    <p class="sub">플랜·편수·언어를 바꾸면 즉시 다시 계산됩니다.</p>
+    <div class="sim">
+      <div class="ctrl">
+        <div>
+          <label>플랜</label>
+          <div class="plans" role="group" aria-label="플랜">
+            ${Object.values(PLANS).map(p=>`
+              <button type="button" data-act="plan" data-plan="${p.key}" aria-pressed="${p.key===state.plan}">${p.name}
+                <small>${(p.price/10000).toLocaleString("ko-KR")}만~</small></button>`).join("")}
+          </div>
+        </div>
+        <div>
+          <label for="epRange"><span>롱폼 편수 / 월</span> <output id="epOut">${state.episodes}편</output></label>
+          <input type="range" id="epRange" min="2" max="16" step="1" value="${state.episodes}" aria-label="월 롱폼 편수">
+        </div>
+        <div>
+          <label>타깃 언어</label>
+          <div class="plans four" role="group" aria-label="언어 수">
+            ${[1,2,3,4].map(k=>`<button type="button" data-act="simlang" data-k="${k}" aria-pressed="${k===state.simLangs}">${k}개<small>${["","EN","EN·JA","+ES","+ZH"][k]}</small></button>`).join("")}
+          </div>
+        </div>
+        <div class="marginBig">
+          <div><div class="l">매출총이익률</div><div class="v">${n.margin.toFixed(1)}%</div></div>
+          <div style="text-align:right"><div class="l">쇼츠 ${n.shorts}편 · 편당 ${won(n.unit)}</div>
+          <div class="l" style="margin-top:3px">손익분기 ${n.bep}곳</div></div>
+        </div>
+      </div>
+      <div>
+        <div class="money">
+          <div class="mrow"><span>월 청구액 (${plan.name} ${state.episodes}편 · ${state.simLangs}개 언어)</span><b>${won(n.revenue)}</b></div>
+          <div class="mrow"><span>제작 원가 (API+검수)</span><b style="color:var(--danger)">-${won(n.apiQa)}</b></div>
+          <div class="mrow"><span>도구 구독 배분</span><b style="color:var(--danger)">-${won(TOOL_COST)}</b></div>
+          <div class="mrow"><span>결제·CS·행정</span><b style="color:var(--danger)">-${won(n.admin)}</b></div>
+          <div class="mrow"><span>재작업·예비</span><b style="color:var(--danger)">-${won(n.rework)}</b></div>
+          <div class="mrow total pos"><span>매출총이익</span><b>${won(n.gp)}</b></div>
+        </div>
+        <div class="bars">
+          <div class="brow b1"><span>매출</span><span class="track"><i style="width:${(n.revenue/max*100).toFixed(1)}%"></i></span><span class="v">${(n.revenue/10000).toFixed(0)}만</span></div>
+          <div class="brow b2"><span>원가</span><span class="track"><i style="width:${(n.cogs/max*100).toFixed(1)}%"></i></span><span class="v">${(n.cogs/10000).toFixed(0)}만</span></div>
+          <div class="brow b3"><span>이익</span><span class="track"><i style="width:${(n.gp/max*100).toFixed(1)}%"></i></span><span class="v">${(n.gp/10000).toFixed(0)}만</span></div>
+        </div>
+        <p class="fine">고정비 월 ${(FIXED_MONTHLY/10000).toLocaleString("ko-KR")}만 원(인건 2인·도구·마케팅) ÷ 고객 1곳당 이익 ${(n.gp/10000).toFixed(0)}만 원 = 플랜 단독 손익분기 ${n.bep}곳(믹스 기준 약 7곳). 쇼츠 애드센스(RPM $0.05~0.33)는 쉐어 대상이 아니며, 스폰서·제휴·자체 상품 등 증분 매출에만 15%를 겁니다.</p>
+      </div>
+    </div>
+  </div>`;
+}
+
+function securityBlock(){
+  const checks = securityChecks();
+  return `
+  <div class="card">
+    <div class="sec-head"><h3>⑦ 보안 상태</h3><span class="sec-meta">실시간 확인값</span></div>
+    <p class="sub">페이지가 스스로 검사한 결과입니다. 값은 이 화면의 실제 상태와 같습니다.</p>
+    <div class="sec">
+      ${checks.map(c=>`<div class="secc ${c.ok?"ok":"warn"}"><span class="ic" aria-hidden="true">${c.ok?"✅":"⚠️"}</span><span class="tx"><b>${esc(c.title)}</b><span>${esc(c.desc)}</span></span></div>`).join("")}
+    </div>
+  </div>`;
+}
+function securityChecks(){
+  const cspEl = document.querySelector('meta[http-equiv="Content-Security-Policy"]');
+  const csp = cspEl ? cspEl.content : "";
+  const handlers = Array.from(document.querySelectorAll("*")).filter(el => Array.from(el.attributes).some(a => /^on/i.test(a.name))).length;
+  const keyLoc = state.ai.key ? (store.get(KEY_STORE.key, true) ? "localStorage(체크됨)" : "sessionStorage") : "키 없음";
+  return [
+    { ok:csp.includes("default-src 'none'"), title:"CSP meta 적용", desc: csp.includes("default-src 'none'") ? "default-src 'none' · 외부 스크립트·프레임·폼 차단" : "CSP 없음" },
+    { ok:handlers === 0, title:"인라인 핸들러 0건", desc:`on* 속성 ${handlers}건 · 모든 입력은 esc()/textContent` },
+    { ok:NET.count === 0, title:`외부 전송 ${NET.count}건`, desc: NET.count === 0 ? "로컬 엔진만 사용 · fetch 호출 없음" : "AI 모드에서 호출됨(" + NET.log.join(", ").slice(0,60) + ")" },
+    { ok:!state.ai.key || !!store.get(KEY_STORE.key), title:"API 키 저장 위치", desc:`${keyLoc} · 기본 sessionStorage` },
+    { ok:state.mask, title:`민감정보 마스킹 ${state.mask?"ON":"OFF"}`, desc: state.mask ? "이메일·연락처·카드·내부표기 자동 치환" : "원문 그대로 전송" },
+    { ok:true, title:"전체 초기화 버튼", desc:"입력·결과·키·localStorage를 즉시 삭제" }
+  ];
+}
+
+/* ---------- 10. 이벤트 ---------- */
+function onClick(e){
+  const t = e.target.closest("[data-act]");
+  if(!t) return;
+  const act = t.dataset.act;
+  switch(act){
+    case "sample":
+      state.sampleId = t.dataset.id;
+      setMode("sample");
+      renderSamples();
+      break;
+    case "mode":
+      setMode(t.dataset.mode);
+      break;
+    case "lang": {
+      const k = t.dataset.lang;
+      if(state.langs.includes(k)){
+        if(state.langs.length === 1){ toast("언어는 최소 1개가 필요합니다"); return; }
+        state.langs = state.langs.filter(x => x !== k);
+      } else state.langs.push(k);
+      state.simLangs = state.langs.length;
+      if(!state.langs.includes(state.activeLang)) state.activeLang = state.langs[0];
+      renderLangs();
+      if(state.result){
+        state.result = buildResult(state.mode === "sample" ? SAMPLES.find(s=>s.id===state.result.sampleId) : null, state.langs.slice());
+        if(state.result){ state.activeClip = clamp(state.activeClip, 0, state.result.clips.length-1); renderAll(); }
+      }
+      break;
+    }
+    case "lang2":
+      state.activeLang = t.dataset.lang;
+      state.capPos = 0;
+      renderAll();
+      break;
+    case "clip":
+      state.activeClip = Number(t.dataset.i);
+      state.capPos = 0;
+      renderAll();
+      break;
+    case "plan":
+      state.plan = t.dataset.plan;
+      state.episodes = PLANS[state.plan].ep;
+      renderAll();
+      break;
+    case "simlang":
+      state.simLangs = Number(t.dataset.k);
+      renderAll();
+      break;
+    case "settings":
+      openModal();
+      break;
+    case "close":
+      closeModal();
+      break;
+    case "reset":
+      resetAll(t);
+      break;
+    case "keytoggle": {
+      const inp = $("#aiKey");
+      inp.type = inp.type === "password" ? "text" : "password";
+      t.textContent = inp.type === "password" ? "보기" : "숨기기";
+      break;
+    }
+    case "example":
+      state.script = EXAMPLE_SCRIPT;
+      state.mode = "script";
+      setMode("script");
+      $("#scriptInput").value = EXAMPLE_SCRIPT;
+      toast("예시 원고를 넣었습니다. 생성 버튼을 누르세요.");
+      break;
+    case "tts": speakClip(); break;
+    case "ai-translate":
+      if(!state.ai.key){ openModal(); toast("설정에서 API 키를 넣으면 AI 번역이 켜집니다"); return; }
+      if(state.ai.provider === "none"){ state.ai.provider = "openai"; store.set(KEY_STORE.provider, "openai"); }
+      aiTranslateClip();
+      break;
+    case "ai-tts": aiTts(); break;
+    case "copy-script": copyValue(scriptText(), t); break;
+    case "copy-seo": copyValue(seoText(), t); break;
+    case "copy-srt": copyValue(buildSrt(state.result, state.activeLang), t); break;
+    case "dl-srt": downloadFile(`shortflow_${state.result.sampleId}_clip${state.activeClip+1}_${state.activeLang}.srt`, buildSrt(state.result, state.activeLang), "application/x-subrip"); break;
+    case "dl-vtt": downloadFile(`shortflow_${state.result.sampleId}_clip${state.activeClip+1}_${state.activeLang}.vtt`, buildVtt(state.result, state.activeLang), "text/vtt"); break;
+    case "dl-txt": downloadFile(`shortflow_${state.result.sampleId}_clip${state.activeClip+1}_${state.activeLang}.txt`, buildTxt(state.result, state.activeLang), "text/plain"); break;
+  }
+}
+function onInput(e){
+  const id = e.target.id;
+  if(id === "scriptInput"){ state.script = e.target.value; }
+  else if(id === "urlInput"){ state.url = e.target.value; }
+  else if(id === "epRange"){
+    state.episodes = Number(e.target.value);
+    const out = $("#epOut"); if(out) out.textContent = state.episodes + "편";
+  }
+  else if(id === "capPos"){
+    state.capPos = Number(e.target.value);
+    updateCaption();
+  }
+  else if(id === "capSize"){
+    const box = $("#phone"); if(box) box.style.setProperty("--capSize", e.target.value + "px");
+  }
+  else if(id === "aiBase"){ state.ai.base = e.target.value.trim(); store.set(KEY_STORE.base, state.ai.base); }
+  else if(id === "aiModel"){ state.ai.model = e.target.value.trim(); store.set(KEY_STORE.model, state.ai.model); }
+  else if(id === "aiKey"){ setKey(e.target.value.trim()); }
+}
+function onChange(e){
+  const id = e.target.id;
+  if(id === "optLip"){ state.opts.lip = e.target.checked; if(state.result) renderAll(); }
+  else if(id === "optSub"){ state.opts.sub = e.target.checked; if(state.result) renderAll(); }
+  else if(id === "optThumb"){ state.opts.thumb = e.target.checked; if(state.result) renderAll(); }
+  else if(id === "aiProvider"){
+    state.ai.provider = e.target.value;
+    store.set(KEY_STORE.provider, state.ai.provider);
+    if(state.ai.provider === "openai"){ state.ai.base = "https://api.openai.com/v1"; $("#aiBase").value = state.ai.base; store.set(KEY_STORE.base, state.ai.base); }
+    refreshChrome();
+  }
+  else if(id === "aiRemember"){
+    state.ai.remember = e.target.checked;
+    store.set(KEY_STORE.remember, state.ai.remember ? "1" : "0");
+    if(state.ai.remember && state.ai.key) store.set(KEY_STORE.key, state.ai.key, true);
+    if(!state.ai.remember){ store.del(KEY_STORE.key, true); toast("브라우저 저장 키를 삭제했습니다(localStorage)."); }
+    refreshChrome();
+  }
+  else if(id === "maskToggle"){
+    state.mask = e.target.checked;
+    updateMaskPreview();
+    refreshChrome();
+  }
+  else if(id === "safeToggle"){
+    ["#safeRight","#safeBottom"].forEach(s => { const el = $(s); if(el) el.classList.toggle("on", e.target.checked); });
+  }
+  else if(id === "capStyle"){
+    const ph = $("#phone"); if(ph){ ph.classList.remove("style-key","style-word"); if(e.target.value) ph.classList.add(e.target.value); }
+  }
+  else if(id === "audioFile") loadAudio(e.target.files && e.target.files[0]);
+  else if(id === "epRange"){ if(state.result) renderAll(); }
+}
+
+function updateCaption(){
+  const r = state.result; if(!r) return;
+  const c = r.clips[state.activeClip] || r.clips[0];
+  const lang = state.activeLang;
+  const L = c.langs[lang];
+  const cap = captionAt(c, lang, (state.capPos/100) * clipTotal(c));
+  const lines = chunkText(cap.chunk, lang, LANGS[lang].cpl);
+  const box = $("#capBox");
+  if(box){
+    box.innerHTML = "";
+    lines.forEach(ln => {
+      const sp = document.createElement("span");
+      sp.innerHTML = highlight(ln, cap.draft ? [] : (L.em||[]));
+      box.appendChild(sp);
+    });
+  }
+}
+
+/* ---------- 11. AI 연동(구조) ---------- */
+const AI_SYSTEM = "너는 한국어 유튜브 롱폼을 쇼츠로 현지화하는 더빙 작가다. 주어진 구간별 한국어 원문을 대상 언어로 다시 써라. 직역하지 말고 구간 초에 맞춰 리듬을 재작성하라. 출력은 JSON만.";
+async function aiTranslateClip(){
+  if(!state.ai.key){ toast("⚙ 설정에서 API 키를 먼저 넣어 주세요"); return; }
+  if(state.ai.provider === "none"){ toast("AI 제공자를 선택하세요"); return; }
+  const r = state.result, c = r.clips[state.activeClip] || r.clips[0];
+  const payload = { lines:c.lines.map(l=>l.t), langs:r.langs, seconds:c.lines.map(l=>+l.dur.toFixed(2)) };
+  let json = JSON.stringify(payload);
+  let masked = 0;
+  if(state.mask){ const m = maskSensitive(json); json = m.text; masked = m.hits.reduce((a,h)=>a+h.n,0); }
+  const body = {
+    model: state.ai.model || "gpt-4o-mini",
+    temperature: 0.4,
+    response_format: { type:"json_object" },
+    messages: [
+      { role:"system", content: AI_SYSTEM },
+      { role:"user", content: json }
+    ]
+  };
+  try{
+    const res = await fetch(state.ai.base.replace(/\/+$/,"") + "/chat/completions", {
+      method:"POST", headers:{ "Content-Type":"application/json", "Authorization":"Bearer " + state.ai.key }, body: JSON.stringify(body)
+    });
+    if(!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    const text = data.choices?.[0]?.message?.content || "{}";
+    const parsed = JSON.parse(text);
+    applyAiResult(parsed);
+    toast(masked ? `AI 반영 완료 · 민감정보 ${masked}건 마스킹` : "AI 반영 완료");
+  }catch(err){
+    toast("AI 호출 실패: " + String(err.message || err).slice(0,60));
+  }finally{
+    refreshChrome();
+  }
+}
+async function aiTts(){
+  if(!state.ai.key){ openModal(); return; }
+  const r = state.result, c = r.clips[state.activeClip] || r.clips[0], lang = state.activeLang;
+  const text = langLines(c, lang).join(" ");
+  if(!text.trim()){ toast("먼저 AI 번역을 실행해 대본을 채우세요"); return; }
+  let input = text, masked = 0;
+  if(state.mask){ const m = maskSensitive(text); input = m.text; masked = m.hits.reduce((a,h)=>a+h.n,0); }
+  try{
+    const res = await fetch(state.ai.base.replace(/\/+$/,"") + "/audio/speech", {
+      method:"POST",
+      headers:{ "Content-Type":"application/json", "Authorization":"Bearer " + state.ai.key },
+      body: JSON.stringify({ model:"gpt-4o-mini-tts", voice:"alloy", input, response_format:"mp3" })
+    });
+    if(!res.ok) throw new Error("HTTP " + res.status);
+    const blob = await res.blob();
+    playBlob(blob);
+    toast(masked ? `TTS 생성 · 민감정보 ${masked}건 마스킹` : "TTS 생성 완료");
+  }catch(err){
+    toast("TTS 실패: " + String(err.message || err).slice(0,60));
+  }finally{ refreshChrome(); }
+}
+function playBlob(blob){
+  const slot = $("#dubAudioSlot");
+  if(!slot) return;
+  slot.innerHTML = "";
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("audio");
+  a.controls = true; a.src = url;
+  a.style.cssText = "width:100%; margin:2px 0 10px";
+  slot.appendChild(a);
+  const pr = a.play(); if(pr && pr.catch) pr.catch(()=>{});
+}
+
+function applyAiResult(parsed){
+  const r = state.result, c = r.clips[state.activeClip] || r.clips[0];
+  const langsObj = parsed.langs || parsed.languages || parsed;
+  for(const k of r.langs){
+    const v = langsObj[k];
+    if(!v) continue;
+    c.langs[k] = { h:v.h || v.headline || "", s:Array.isArray(v.s) ? v.s : (v.lines||[]), tone:v.tone || "", em:Array.isArray(v.em)?v.em:[], draft:false };
+  }
+  renderAll();
+}
+
+/* ---------- 12. 설정 · 보안 UI ---------- */
+const EXAMPLE_SCRIPT = `교안 만드는 데 3시간씩 쓰고 계셨죠? 저는 이제 10분이면 끝납니다.
+프롬프트 하나만 바꾸면 목차, 슬라이드, 배포용 요약까지 한 번에 나옵니다.
+핵심은 '역할'과 '형식'을 먼저 정하는 겁니다. 예를 들어 '당신은 10년 차 강사입니다'로 시작하세요.
+그다음 출력 형식을 지정합니다. 표로 달라고 하면 표로, 3줄 요약이라고 하면 3줄로 나옵니다.
+AI가 만든 목차가 이상할 때는 전체를 다시 만들지 마세요. 틀린 줄 하나만 지정해서 고치면 됩니다.
+수업이 끝나기 전에 꼭 물어보세요. 오늘 배운 걸 옆 사람에게 30초로 설명해 보라고요.
+설명하지 못하면 이해하지 못한 겁니다. 이 한 문장이 수업의 질을 바꿉니다.`;
+
+function openModal(){
+  state.ai.key = state.ai.key || "";
+  $("#aiProvider").value = state.ai.provider;
+  $("#aiBase").value = state.ai.base;
+  $("#aiModel").value = state.ai.model;
+  $("#aiKey").value = state.ai.key;
+  $("#aiRemember").checked = state.ai.remember;
+  $("#maskToggle").checked = state.mask;
+  $("#keyState").textContent = state.ai.key
+    ? (state.ai.remember ? "localStorage에 저장됨 — 이 브라우저를 쓰는 사람은 키를 볼 수 있습니다." : "sessionStorage에만 있음 — 탭을 닫으면 사라집니다.")
+    : "기본값은 sessionStorage: 탭을 닫으면 사라집니다. 체크를 끄면 저장된 키를 즉시 삭제합니다.";
+  updateMaskPreview();
+  renderSecList();
+  $("#modal").classList.add("on");
+}
+function closeModal(){ $("#modal").classList.remove("on"); }
+function renderSecList(){
+  const list = $("#secList");
+  if(!list) return;
+  list.innerHTML = securityChecks().map(c => `<li><span>${c.ok?"✅":"⚠️"}</span>${esc(c.title)}<b>${esc(c.desc)}</b></li>`).join("");
+}
+function updateMaskPreview(){
+  const sample = "문의: kim.lee@example.com / 010-8861-1644 로 연락 주세요. 카드 1234-5678-9012-3456, 대외비 자료 첨부.";
+  const m = state.mask ? maskSensitive(sample) : { text:sample, hits:[] };
+  const el = $("#maskPreview");
+  if(el) el.textContent = `${state.mask ? "마스킹 ON" : "마스킹 OFF"} · 감지 ${m.hits.reduce((a,h)=>a+h.n,0)}건\n` + m.text;
+}
+function setKey(v){
+  state.ai.key = v;
+  if(v) store.set(KEY_STORE.key, v);
+  else store.del(KEY_STORE.key);
+  if(state.ai.remember && v) store.set(KEY_STORE.key, v, true);
+  if(!state.ai.remember) store.del(KEY_STORE.key, true);
+  const el = $("#keyState");
+  if(el) el.textContent = v
+    ? (state.ai.remember ? "localStorage에 저장됨 — 공용 PC에서는 끄세요." : "sessionStorage에만 있음 — 탭을 닫으면 사라집니다.")
+    : "키가 없습니다. 로컬 엔진으로만 동작합니다.";
+  refreshChrome();
+}
+function loadAIConfig(){
+  state.ai.provider = store.get(KEY_STORE.provider) || "none";
+  state.ai.base = store.get(KEY_STORE.base) || "https://api.openai.com/v1";
+  state.ai.model = store.get(KEY_STORE.model) || "gpt-4o-mini";
+  const remember = store.get(KEY_STORE.remember) === "1";
+  state.ai.remember = remember;
+  const saved = (remember ? store.get(KEY_STORE.key, true) : null) || store.get(KEY_STORE.key) || "";
+  state.ai.key = saved;
+}
+
+/* ---------- 13. 공통 동작 ---------- */
+function refreshChrome(){
+  const badge = $("#netBadge");
+  if(badge){
+    const n = NET.count;
+    badge.textContent = n === 0 ? "🔒 외부 전송 0건" : `🌐 외부 전송 ${n}건`;
+    badge.className = "pill" + (n === 0 ? "" : " warn");
+    badge.title = n === 0 ? "이 페이지는 아직 어떤 네트워크 요청도 보내지 않았습니다" : NET.log.join(" · ").slice(0,160);
+  }
+  const eng = $("#engineBadge");
+  if(eng){
+    const aiOn = !!state.ai.key && state.ai.provider !== "none";
+    eng.textContent = aiOn ? "AI 연결됨" : "로컬 엔진";
+    eng.className = "pill" + (aiOn ? " brand" : " demo");
+  }
+}
+
+function scriptText(){
+  const r = state.result, c = r.clips[state.activeClip] || r.clips[0], lang = state.activeLang, L = c.langs[lang];
+  const draft = !L || L.draft;
+  const head = `[${LANGS[lang].label}] ${r.title} · ${fmtClock(c.start)}–${fmtClock(c.start+clipTotal(c))} · 훅 ${c.score}`;
+  const body = c.lines.map((l,i)=>{
+    const t = draft ? l.ko : (L.s[i]||l.ko);
+    return `[${fmtClock(c.start+l.start)}] ${t}`;
+  }).join("\n");
+  return head + "\n\n" + body + (draft ? "\n\n(번역 대기 — AI 키 연결 시 현지어로 채워집니다)" : `\n\n톤: ${L.tone}`);
+}
+function seoText(){
+  const r = state.result, c = r.clips[state.activeClip] || r.clips[0], lang = state.activeLang, L = c.langs[lang];
+  const draft = !L || L.draft;
+  const base = draft ? c.lines[0].t.replace(/[.!?。！？]$/,"") : (L.h||"").replace(/[.!?。！？]$/,"");
+  const suffix = (SUFFIX[lang]||SUFFIX.en)[r.sampleId] || "";
+  const tags = seoTagsFor(r, lang);
+  return `A: ${base}\nB: ${suffix ? base + " — " + suffix : base}\n\n${buildDesc(r,c,lang,tags,base)}\n\n${tags.join(" ")}`;
+}
+function copyValue(text, btn){
+  copyText(text).then(()=>{
+    if(!btn) return;
+    const old = btn.textContent;
+    btn.classList.add("done"); btn.textContent = "✅ 복사됨";
+    setTimeout(()=>{ btn.classList.remove("done"); btn.textContent = old; }, 1600);
+  }).catch(()=>toast("복사에 실패했습니다. 직접 선택해 복사하세요."));
+}
+function copyText(text){
+  if(navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+  return new Promise((res, rej) => {
+    try{
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly",""); ta.style.position = "fixed"; ta.style.top = "-1000px"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      ok ? res() : rej(new Error("execCommand 실패"));
+    }catch(e){ rej(e); }
+  });
+}
+function downloadFile(name, text, mime){
+  try{
+    const blob = new Blob([text], { type: mime + ";charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = name; a.style.display = "none";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 2000);
+    toast(name + " 다운로드");
+  }catch(e){ toast("다운로드 실패: 브라우저가 blob 다운로드를 막았습니다."); }
+}
+function speakClip(){
+  if(!("speechSynthesis" in window)){ toast("이 브라우저는 음성 미리듣기를 지원하지 않습니다"); return; }
+  const r = state.result, c = r.clips[state.activeClip] || r.clips[0], lang = state.activeLang;
+  const texts = langLines(c, lang);
+  try{
+    window.speechSynthesis.cancel();
+    const locale = { en:"en-US", ja:"ja-JP", es:"es-ES", zh:"zh-CN", ko:"ko-KR" }[lang] || "en-US";
+    texts.forEach(t => {
+      if(!t) return;
+      const u = new SpeechSynthesisUtterance(t);
+      u.lang = locale; u.rate = 1.0; u.pitch = 1.0;
+      window.speechSynthesis.speak(u);
+    });
+    toast("브라우저 내장 음성으로 읽습니다(로컬 · 네트워크 요청 없음)");
+  }catch(e){ toast("음성 미리듣기를 시작하지 못했습니다"); }
+}
+function loadAudio(file){
+  if(!file) return;
+  const info = $("#audioInfo");
+  try{
+    if(state.audio.url) URL.revokeObjectURL(state.audio.url);
+    const url = URL.createObjectURL(file);
+    state.audio = { url, name:file.name, dur:0 };
+    const a = new Audio();
+    a.preload = "metadata";
+    a.src = url;
+    a.addEventListener("loadedmetadata", () => {
+      state.audio.dur = a.duration || 0;
+      if(info) info.textContent = `원본 오디오 ${fmtClock(a.duration)} · ${file.name} — 브라우저 안에서만 재생됩니다.`;
+      const slot = $("#audioSlot");
+      if(slot){
+        slot.innerHTML = "";
+        const el = document.createElement("audio");
+        el.controls = true; el.src = url;
+        el.style.cssText = "width:100%; margin-top:7px";
+        slot.appendChild(el);
+      }
+      toast("오디오 길이 " + fmtClock(a.duration) + " 확인");
+    });
+    a.addEventListener("error", () => { if(info) info.textContent = "이 파일의 길이를 읽을 수 없습니다. mp3/wav/m4a를 써 보세요."; });
+  }catch(e){
+    if(info) info.textContent = "오디오를 불러오지 못했습니다.";
+  }
+}
+function toast(msg){
+  const t = $("#toast");
+  t.textContent = msg; t.classList.add("on");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=>t.classList.remove("on"), 2400);
+}
+
+/* 전체 초기화 — 입력·결과·키·localStorage 흔적을 모두 지운다 */
+let resetArmed = false, resetTimer = null;
+function resetAll(btn){
+  if(!resetArmed){
+    resetArmed = true;
+    btn.classList.add("armed");
+    btn.textContent = "정말 초기화? 한 번 더 누르세요";
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(()=>{
+      resetArmed = false;
+      btn.classList.remove("armed");
+      btn.textContent = "🗑 전체 데이터 초기화";
+    }, 4000);
+    return;
+  }
+  resetArmed = false;
+  clearTimeout(resetTimer);
+
+  state.timers.forEach(clearTimeout); state.timers = [];
+  state.busy = false;
+  Object.values(KEY_STORE).forEach(k => { store.del(k); store.del(k, true); });
+  try{ Object.keys(localStorage).filter(k=>k.startsWith("sf.")).forEach(k=>localStorage.removeItem(k)); }catch(e){}
+  try{ Object.keys(sessionStorage).filter(k=>k.startsWith("sf.")).forEach(k=>sessionStorage.removeItem(k)); }catch(e){}
+  if(state.audio.url) { try{ URL.revokeObjectURL(state.audio.url); }catch(e){} }
+  state.ai = { provider:"none", base:"https://api.openai.com/v1", model:"gpt-4o-mini", key:"", remember:false };
+  state.mask = true;
+  state.audio = { url:"", name:"", dur:0 };
+  state.result = null;
+
+  $("#scriptInput").value = ""; state.script = "";
+  $("#urlInput").value = ""; state.url = "";
+  $("#audioInfo").textContent = "오디오 파일을 넣으면 실제 길이와 대본 추정 길이를 비교합니다. 파일은 브라우저 안에서만 재생됩니다.";
+  $("#genBtn").disabled = false;
+  state.mode = "sample"; state.sampleId = "ai"; state.langs = ["en","ja"];
+  state.activeLang = "en"; state.activeClip = 0; state.capPos = 0;
+  state.plan = "growth"; state.episodes = PLANS.growth.ep; state.simLangs = 2;
+  setMode("sample"); renderSamples(); renderLangs();
+  $("#stage").innerHTML = `
+    <div class="empty" id="emptyState"><div>
+      <div class="ico">🧹</div>
+      <h3>모든 데이터를 지웠습니다</h3>
+      <p>입력·분석 결과·API 키·이 브라우저의 저장 흔적(localStorage/sessionStorage)을 삭제했습니다. 왼쪽에서 다시 시작하세요.</p>
+    </div></div>`;
+  closeModal();
+  toast("초기화 완료 · 저장된 키와 입력을 모두 삭제했습니다");
+  refreshChrome();
+}
+
+/* ---------- 14. 초기화 ---------- */
+renderSamples();
+renderLangs();
+setMode("sample");
+loadAIConfig();
+document.addEventListener("click", onClick);
+document.addEventListener("input", onInput);
+document.addEventListener("change", onChange);
+document.addEventListener("keydown", e => { if(e.key === "Escape") closeModal(); });
+$("#modal").addEventListener("click", e => { if(e.target.id === "modal") closeModal(); });
+$("#genBtn").addEventListener("click", startGenerate);
+$("#aiProvider").addEventListener("change", refreshChrome);
+refreshChrome();
+
+/* 키를 입력하면 자동으로 전송하지 않는다 — 사용자가 버튼을 눌러야만 호출된다. */
+window.__shortflow = {
+  state, LANGS, SAMPLES, PLANS, NET,
+  analyze:(txt)=>parseTranscript(txt),
+  score:(txt)=>scoreText(txt),
+  mask:(txt)=>maskSensitive(txt),
+  fit:(clip, lang)=>fitFor(clip, lang),
+  build:(id, langs)=>sampleResult(SAMPLES.find(s=>s.id===id)||SAMPLES[0], langs||["en","ja"]),
+  srt:(r,l)=>buildSrt(r,l),
+  aiTranslateClip, securityChecks, resetAll
+};
+</script>
+</body>
+</html>
