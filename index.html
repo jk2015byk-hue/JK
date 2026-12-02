@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- 보안 정책: 인라인 코드만 허용, 이미지·오디오는 로컬 데이터만, 네트워크는 HTTPS(AI API·사용자 Webhook)만 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1JZ069YiKUt7E9j3WnTjDkyzyeFHlR13VHXqri6wxvE='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3VFIgCXbMRtk3GEdQO92lEgRCYoyKcfp4oeyVIt8C/s='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="color-scheme" content="light">
 <style>
 /* ============ 1. Design tokens ============ */
@@ -129,7 +129,15 @@ a{color:var(--brand)}
 }
 .save-state .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 16%,transparent)}
 .save-state.saving .dot{background:var(--warn);box-shadow:0 0 0 3px color-mix(in srgb,var(--warn) 16%,transparent);animation:pulse 1s infinite}
+.save-state.failed{color:var(--danger);background:var(--danger-soft);border-color:color-mix(in srgb,var(--danger) 32%,var(--line));cursor:pointer}
+.save-state.failed .dot{background:var(--danger);box-shadow:0 0 0 3px color-mix(in srgb,var(--danger) 20%,transparent);animation:none}
 @keyframes pulse{50%{opacity:.35}}
+/* 저장소를 쓸 수 없을 때 상단에 남는 안내 */
+.store-warn{display:none;margin:0 0 10px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--warn) 34%,var(--line));background:var(--warn-soft);color:var(--ink-2);border-radius:12px;font-size:12px;line-height:1.55}
+.store-warn.show{display:block}
+.store-warn b{color:var(--ink)}
+.store-warn .sw-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.audio-file-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
 
 /* ============ 3. Buttons ============ */
 .btn{
@@ -690,7 +698,7 @@ ul.rep-list li::marker{color:var(--r-brand);font-weight:700}
   .topbar{padding:9px 12px;gap:8px}
   .brand p{display:none}
   .save-state{padding:4px 8px;font-size:10.5px}
-  .save-state .txt{display:none}
+  .save-state .txt{max-width:92px;overflow:hidden;text-overflow:ellipsis}
   .top-actions{gap:6px}
   .lang-tab{padding:5px 9px;font-size:11.5px}
   .ptoolbar{padding:10px}
@@ -709,7 +717,8 @@ ul.rep-list li::marker{color:var(--r-brand);font-weight:700}
   .ptoolbar-row{row-gap:6px}
 }
 @media (max-width:560px){
-  .save-state{display:none}
+  .save-state{padding:4px 7px;font-size:10px}
+  .save-state .txt{max-width:84px;overflow:hidden;text-overflow:ellipsis}
   .topbar{gap:6px;padding:8px 10px}
   .top-actions{gap:5px}
   .top-actions .btn.icon{width:33px;height:33px;padding:7px}
@@ -824,6 +833,7 @@ ul.rep-list li::marker{color:var(--r-brand);font-weight:700}
 <main class="app" id="app" data-view="input">
   <!-- ================= LEFT : INPUT ================= -->
   <section class="pane pane-input">
+    <div class="store-warn" id="storeWarn" role="status"></div>
     <div class="followup hidden" id="followupBanner"></div>
     <div class="card">
       <div class="mode-tabs" role="tablist" aria-label="입력 모드">
@@ -1081,6 +1091,11 @@ ul.rep-list li::marker{color:var(--r-brand);font-weight:700}
               <button class="btn ghost tiny" id="recAudioStop" disabled>중지</button>
               <button class="btn ghost tiny" id="audioDownload" disabled>오디오 저장</button>
               <button class="btn ghost tiny" id="whisperBtn" disabled>Whisper로 전사</button>
+            </div>
+            <div class="audio-file-row">
+              <input type="file" id="audioFilePick" accept="audio/*,.m4a,.mp3,.wav,.webm,.ogg,.aac,.amr,.caf" class="hidden">
+              <button class="btn ghost tiny" id="audioUploadBtn" type="button">오디오 파일 선택</button>
+              <span class="voice-meta">휴대폰 음성 메모·통화 녹음 파일도 전사할 수 있습니다</span>
             </div>
             <div class="ai-status" id="whisperStatus"></div>
             <p class="voice-target-note" id="audioMeta"></p>
@@ -1889,6 +1904,57 @@ let aiCfg = { provider:'openai', model:'gpt-4o-mini', key:'', remember:false };
    ===================================================================== */
 
 /* ---------- safe storage ---------- */
+/* 마지막 저장 시도 결과. 저장소가 막힌 환경(인앱 미리보기·시크릿 모드)이나
+   용량 초과를 조용히 넘기지 않고 화면에 드러내기 위해 상태를 들고 있는다. */
+let storageState = { ok: null, reason: '', at: 0 };
+function storageErrorText(e){
+  const n = e && e.name;
+  if (n === 'SecurityError') return '이 브라우저에서 로컬 저장소가 차단되었습니다(인앱 미리보기·시크릿 모드 등).';
+  if (n === 'QuotaExceededError' || (e && (e.code === 22 || e.code === 1014))) return '브라우저 저장 공간(약 5MB)이 가득 찼습니다. 사진을 줄이거나 오래된 보고서를 정리하세요.';
+  if (!window.localStorage) return '이 브라우저는 로컬 저장소를 지원하지 않습니다.';
+  return '브라우저 저장소를 쓸 수 없습니다' + (n ? ' (' + n + ')' : '') + '.';
+}
+function storageOk(){ return storageState.ok !== false; }
+function storageProbe(){
+  let ok = false, reason = '';
+  try {
+    const k = '__vr_probe__';
+    window.localStorage.setItem(k, '1');
+    window.localStorage.removeItem(k);
+    ok = true;
+  } catch (e) { reason = storageErrorText(e); }
+  storageState = { ok: ok, reason: reason, at: Date.now() };
+  renderStorageWarning();
+  return ok;
+}
+function renderStorageWarning(){
+  const el = document.getElementById('storeWarn');
+  if (!el) return;
+  if (storageState.ok !== false) { el.className = 'store-warn'; el.innerHTML = ''; return; }
+  el.className = 'store-warn show';
+  setSaveState('failed');
+  el.innerHTML = '<b>지금은 저장소를 쓸 수 없어 저장한 보고서가 남지 않습니다.</b> ' + esc(storageState.reason || '') +
+    ' 화면을 닫거나 새로고침하면 입력한 내용이 사라지니 <b>백업 JSON</b>으로 먼저 내려받아 두세요. ' +
+    '휴대폰이라면 Safari·Chrome 주소창에서 https 주소로 직접 열면 해결되는 경우가 많습니다(메일·카카오톡 인앱 미리보기는 저장소를 막습니다).' +
+    '<div class="sw-actions">' +
+      '<button type="button" class="btn soft tiny" data-store-action="backup">백업 JSON 다운로드</button>' +
+      '<button type="button" class="btn ghost tiny" data-store-action="recheck">다시 확인</button>' +
+      '<button type="button" class="btn ghost tiny" data-store-action="dismiss">숨기기</button>' +
+    '</div>';
+}
+function storageFailToast(){
+  setSaveState('failed');
+  toast('저장하지 못했습니다 · ' + (storageState.reason || '브라우저 저장소 오류'), 'err', { label: '백업 다운로드', onClick: backupNow });
+}
+function backupNow(){
+  const data = {
+    app: 'VisitReport', version: 1, exportedAt: new Date().toISOString(),
+    reports: loadReports(), draft: state,
+    aliases: aliases, customers: loadCustomers(), prefs: prefs
+  };
+  download('VisitReport_백업_' + todayISO() + '.json', JSON.stringify(data, null, 2), 'application/json;charset=utf-8');
+  toast('백업 파일을 내려받았습니다. 「새로 열기」 후 백업·연동에서 불러올 수 있습니다.', 'ok');
+}
 function lsGet(key, fallback){
   try {
     const raw = localStorage.getItem(key);
@@ -1897,11 +1963,13 @@ function lsGet(key, fallback){
   } catch (e) { return fallback; }
 }
 function lsSet(key, value){
-  try { localStorage.setItem(key, JSON.stringify(value)); return true; }
-  catch (e) {
-    if (e && (e.name === 'QuotaExceededError' || e.code === 22)) {
-      toast('저장 공간이 가득 찼습니다. 최근 목록을 정리해 주세요.', 'err');
-    }
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+    if (storageState.ok === false) storageProbe();
+    return true;
+  } catch (e) {
+    storageState = { ok: false, reason: storageErrorText(e), at: Date.now() };
+    renderStorageWarning();
     return false;
   }
 }
@@ -2284,8 +2352,9 @@ function loadDraft(){
   return { data: normalizeState(d.data || d), reportId: String(d.reportId || '') };
 }
 const saveDraftDebounced = debounce(() => {
-  lsSet(STORE.draft, { data: state, reportId: state.reportId || '', savedAt: new Date().toISOString() });
-  setSaveState('saved');
+  setSaveState('saving');
+  const ok = lsSet(STORE.draft, { data: state, reportId: state.reportId || '', savedAt: new Date().toISOString() });
+  setSaveState(ok ? 'saved' : 'failed');
 }, 450);
 
 function loadPrefs(){
@@ -2332,11 +2401,24 @@ function defaultModel(provider){
 function archiveCurrent(forceKey){
   const company = state.meta.company.trim();
   if (!company) { toast('고객사명을 먼저 입력해 주세요.', 'err'); focusField('meta.company'); return false; }
-  const key = forceKey || state.meta.customerKey || resolveCustomerKey(company);
+  const typedKey = normCompany(company) || 'unknown';
+  const key = forceKey || state.meta.customerKey || typedKey;
   const now = new Date().toISOString();
   const list = loadReports();
+
+  /* 같은 보고서 ID라도 고객이 다르면 기존 기록을 덮어쓰지 않고 새 기록으로 저장한다.
+     (예전에는 다른 고객사로 바꿔 저장하면 앞서 저장한 보고서가 사라졌다) */
+  let id = state.reportId || '';
+  let replaced = false;
+  if (id) {
+    const old = list.find(r => r.id === id);
+    if (!old) id = '';
+    else if ((old.customerKey || '') === key) replaced = true;
+    else id = '';
+  }
+
   const rec = {
-    id: state.reportId || uid(),
+    id: id || uid(),
     savedAt: now,
     company: company,
     customerKey: key,
@@ -2349,14 +2431,23 @@ function archiveCurrent(forceKey){
   rec.data.meta.customerKey = key;
   const idx = list.findIndex(r => r.id === rec.id);
   if (idx > -1) list[idx] = rec; else list.unshift(rec);
-  saveReports(list);
+
+  const wrote = saveReports(list);
+  /* 쓰기 성공 여부를 돌려받아 실제로 다시 읽어 확인한다 */
+  const persisted = !!wrote && loadReports().some(r => r.id === rec.id);
   state.reportId = rec.id;
   state.meta.customerKey = key;
-  lsSet(STORE.draft, { data: state, reportId: state.reportId, savedAt: now });
+  const draftOk = lsSet(STORE.draft, { data: state, reportId: state.reportId, savedAt: now });
   try { document.dispatchEvent(new CustomEvent('vr:saved', { detail: rec })); } catch (e) {}
-  setSaveState('saved');
+  if (!persisted) {
+    renderArchive();
+    storageFailToast();
+    toast('화면의 내용은 그대로입니다. 백업 JSON을 내려받아 두세요.', 'err');
+    return false;
+  }
+  setSaveState(draftOk ? 'saved' : 'failed');
   renderArchive();
-  toast('고객 폴더에 저장했습니다 · ' + folderLabel(key), 'ok');
+  toast('고객 폴더에 저장했습니다 · ' + folderLabel(key) + (replaced ? ' (기존 보고서 갱신)' : ''), 'ok');
   return true;
 }
 
@@ -3848,72 +3939,189 @@ function sttToggle(){
 }
 
 /* ---------- audio recording ---------- */
-async function startAudioRec(){
-  if (!recSupported()) {
-    toast('이 브라우저는 녹음을 지원하지 않습니다. 최신 Chrome·Safari를 사용하세요.', 'err');
-    return;
+function isIOSDevice(){
+  const ua = navigator.userAgent || '';
+  return /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1);
+}
+function recMimeCandidates(){
+  /* iOS Safari는 audio/webm을 지원한다고 답해도 실제 녹음이 실패하거나 예외가 나는 경우가 있어
+     iOS는 audio/mp4를 먼저, 나머지는 webm(opus)을 먼저 시도한다. */
+  const list = isIOSDevice()
+    ? ['audio/mp4', 'audio/mp4;codecs=mp4a.40.2', 'audio/aac', 'audio/webm;codecs=opus', 'audio/webm']
+    : ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/mp4;codecs=mp4a.40.2', 'audio/aac', 'audio/ogg;codecs=opus'];
+  return list.concat(['audio/mp4', 'audio/aac', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'])
+    .filter((t, i, a) => a.indexOf(t) === i);
+}
+function micErrorText(e){
+  const n = e && e.name;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    return '이 화면에서는 마이크를 쓸 수 없습니다. https 주소의 Safari·Chrome으로 직접 열어 주세요(메일·카카오톡 인앱 미리보기에서는 마이크가 차단됩니다).';
   }
+  if (n === 'NotAllowedError' || n === 'PermissionDeniedError' || n === 'SecurityError') {
+    return '마이크 권한이 차단되었습니다. 주소창의 자물쇠(또는 설정 > Safari > 마이크)에서 허용한 뒤 다시 눌러 주세요.';
+  }
+  if (n === 'NotFoundError' || n === 'DevicesNotFoundError') return '마이크를 찾지 못했습니다. 기기 마이크를 확인하세요.';
+  if (n === 'NotReadableError' || n === 'TrackStartError') return '다른 앱이 마이크를 쓰고 있습니다. 통화·녹음 앱을 닫고 다시 시도하세요.';
+  return '마이크를 열지 못했습니다' + (e && e.message ? ': ' + e.message : '') + '.';
+}
+function showRecFallback(msg){
+  const text = msg || '앱 내 녹음을 쓸 수 없습니다.';
+  setRecStatus(text, 'idle');
+  toast(text + ' 아래 [오디오 파일 선택]으로 휴대폰 음성 메모·통화 녹음 파일을 불러와 Whisper로 전사할 수 있습니다.', 'err');
+}
+async function saveBinaryFile(name, blob, mime){
+  /* iOS Safari는 <a download>로 저장이 되지 않는 경우가 많아 공유 시트를 먼저 시도한다 */
   try {
-    const stream = await ensureMicStream();
-    const types = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/aac', 'audio/ogg;codecs=opus'];
-    let mime = '';
-    for (const t of types) { if (window.MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) { mime = t; break; } }
-    const rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
-    VS.chunks = [];
-    rec.ondataavailable = e => { if (e.data && e.data.size) VS.chunks.push(e.data); };
-    rec.onstop = () => {
-      const type = rec.mimeType || mime || 'audio/webm';
-      VS.blob = new Blob(VS.chunks, { type: type });
-      if (VS.url) URL.revokeObjectURL(VS.url);
-      VS.url = URL.createObjectURL(VS.blob);
-      const audio = voiceEl('audioPlayer');
-      if (audio) { audio.src = VS.url; audio.classList.remove('hidden'); }
-      const dl = voiceEl('audioDownload');
-      if (dl) dl.disabled = false;
-      const wb = voiceEl('whisperBtn');
-      if (wb) wb.disabled = false;
-      const meta = voiceEl('audioMeta');
-      if (meta) meta.textContent = '녹음 ' + fmtClock(VS.recElapsed) + ' · ' + (VS.blob.size / 1024).toFixed(0) + ' KB · ' + (type.split(';')[0]);
-      setRecStatus('녹음 완료', 'idle');
+    const file = new File([blob], name, { type: mime || blob.type || 'application/octet-stream' });
+    if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: name });
+      return 'share';
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return 'cancel';
+  }
+  download(name, blob, mime);
+  return 'download';
+}
+function attachRecHandlers(rec){
+  VS.chunks = [];
+  rec.ondataavailable = e => { if (e.data && e.data.size) VS.chunks.push(e.data); };
+  rec.onerror = ev => {
+    const err = ev && ev.error;
+    clearInterval(VS.recTick); VS.recTick = null;
+    setRecStatus('녹음 오류', 'idle');
+    toast('녹음 중 오류가 발생했습니다' + (err && err.name ? ' (' + err.name + ')' : '') + '. 다시 시도하거나 [오디오 파일 선택]을 이용하세요.', 'err');
+    applyAudioUI();
+  };
+  rec.onstop = () => {
+    const type = rec.mimeType || (VS.chunks[0] && VS.chunks[0].type) || 'audio/mp4';
+    VS.blob = new Blob(VS.chunks, { type: type });
+    if (VS.url) URL.revokeObjectURL(VS.url);
+    VS.url = URL.createObjectURL(VS.blob);
+    const audio = voiceEl('audioPlayer');
+    if (audio) { audio.src = VS.url; audio.classList.remove('hidden'); }
+    const meta = voiceEl('audioMeta');
+    if (VS.blob.size < 200) {
+      if (meta) meta.textContent = '녹음된 소리가 없습니다';
+      setRecStatus('녹음된 소리가 없습니다', 'idle');
+      toast('녹음된 소리가 없습니다. 마이크 권한을 확인하고 다시 시도하거나 [오디오 파일 선택]을 쓰세요.', 'err');
+      VS.blob = null;
+      if (VS.url) { URL.revokeObjectURL(VS.url); VS.url = ''; }
+      if (audio) { audio.removeAttribute('src'); audio.classList.add('hidden'); }
       if (!VS.listening) stopMeter();
       applyAudioUI();
-    };
-    rec.start(1000);
-    VS.rec = rec;
-    VS.recElapsed = 0;
-    VS.recStart = Date.now();
-    clearInterval(VS.recTick);
-    VS.recTick = setInterval(() => {
-      VS.recElapsed = Date.now() - VS.recStart;
-      const meta = voiceEl('audioMeta');
-      if (meta) meta.textContent = '녹음 중… ' + fmtClock(VS.recElapsed);
-    }, 500);
-    setRecStatus('녹음 중 · 마이크에 대고 말하세요', 'live');
-    startMeter();
+      return;
+    }
+    if (meta) meta.textContent = '녹음 ' + fmtClock(VS.recElapsed) + ' · ' + (VS.blob.size / 1024).toFixed(0) + ' KB · ' + (type.split(';')[0]);
+    setRecStatus('녹음 완료', 'idle');
+    if (!VS.listening) stopMeter();
     applyAudioUI();
-  } catch (e) {
-    toast('녹음을 시작하지 못했습니다: ' + (e.message || e.name), 'err');
+  };
+}
+async function startAudioRec(){
+  if (!recSupported()) {
+    showRecFallback('이 브라우저는 앱 내 녹음을 지원하지 않습니다.');
+    return;
   }
+  let stream;
+  try {
+    stream = await ensureMicStream();
+  } catch (e) {
+    const msg = micErrorText(e);
+    setRecStatus(msg, 'idle');
+    toast(msg, 'err');
+    applyAudioUI();
+    return;
+  }
+  const errors = [];
+  const attempt = (mime) => {
+    const r = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+    attachRecHandlers(r);
+    try { r.start(1000); }
+    catch (e) { try { r.onstop = null; r.stop(); } catch (x) {} throw e; }
+    return r;
+  };
+  let rec = null;
+  /* isTypeSupported가 true라고 답해도 실제 생성·시작이 실패할 수 있다(Safari). 후보를 순서대로 직접 시도한다. */
+  for (const t of recMimeCandidates()) {
+    try {
+      if (window.MediaRecorder.isTypeSupported && !MediaRecorder.isTypeSupported(t)) continue;
+      rec = attempt(t);
+      break;
+    } catch (e) { errors.push(t + ' ' + ((e && e.name) || '')); }
+  }
+  if (!rec) {
+    try { rec = attempt(''); } catch (e) { errors.push('default ' + ((e && e.name) || '')); }
+  }
+  if (!rec) {
+    if (window.console) console.warn('[VisitReport] MediaRecorder 형식 모두 실패', errors);
+    showRecFallback('이 브라우저는 앱 내 녹음 형식을 지원하지 않습니다.');
+    return;
+  }
+  VS.rec = rec;
+  VS.recElapsed = 0;
+  VS.recStart = Date.now();
+  clearInterval(VS.recTick);
+  VS.recTick = setInterval(() => {
+    VS.recElapsed = Date.now() - VS.recStart;
+    const meta = voiceEl('audioMeta');
+    if (meta) meta.textContent = '녹음 중… ' + fmtClock(VS.recElapsed);
+  }, 500);
+  setRecStatus('녹음 중 · 마이크에 대고 말하세요', 'live');
+  startMeter();
+  applyAudioUI();
 }
 function stopAudioRec(){
   try { if (VS.rec && VS.rec.state !== 'inactive') VS.rec.stop(); } catch (e) {}
   clearInterval(VS.recTick); VS.recTick = null;
   applyAudioUI();
 }
+function loadAudioFile(file){
+  if (!file) return;
+  const okType = /^audio\//.test(file.type || '') || /\.(m4a|mp3|wav|webm|ogg|aac|amr|caf|mp4)$/i.test(file.name || '');
+  if (!okType) { toast('오디오 파일이 아닙니다: ' + (file.name || ''), 'err'); return; }
+  if (file.size > 25 * 1024 * 1024) { toast('Whisper는 25MB까지만 전사할 수 있습니다. 더 짧게 나눠 주세요.', 'err'); return; }
+  VS.blob = file;
+  if (VS.url) URL.revokeObjectURL(VS.url);
+  VS.url = URL.createObjectURL(VS.blob);
+  const audio = voiceEl('audioPlayer');
+  if (audio) { audio.src = VS.url; audio.classList.remove('hidden'); }
+  const meta = voiceEl('audioMeta');
+  if (meta) meta.textContent = '선택한 파일 · ' + (file.name || 'audio') + ' · ' + (file.size / 1024).toFixed(0) + ' KB';
+  setRecStatus('오디오 파일을 불러왔습니다', 'idle');
+  applyAudioUI();
+  toast('오디오 파일을 불러왔습니다. [Whisper로 전사]를 누르세요(AI 설정에 OpenAI 키 필요).', 'ok');
+}
 function applyAudioUI(){
   const start = voiceEl('recAudioBtn'), stop = voiceEl('recAudioStop'), dl = voiceEl('audioDownload'), wb = voiceEl('whisperBtn');
   const running = !!(VS.rec && VS.rec.state === 'recording');
-  if (start) { start.disabled = running; start.textContent = running ? '녹음 중…' : '녹음 시작'; }
+  const supported = recSupported();
+  if (start) {
+    start.disabled = running || !supported;
+    start.textContent = running ? '녹음 중…' : (supported ? '녹음 시작' : '녹음 불가');
+    start.title = supported ? '' : '이 브라우저는 앱 내 녹음을 지원하지 않습니다. [오디오 파일 선택]을 이용하세요.';
+  }
   if (stop) stop.disabled = !running;
   if (dl) dl.disabled = !VS.blob;
   if (wb) wb.disabled = !VS.blob;
 }
-function downloadAudio(){
-  if (!VS.blob) return;
-  const m = /audio\/(webm|mp4|mpeg|ogg|aac)/.exec(VS.blob.type) || [];
-  const ext = m[1] === 'mp4' ? 'm4a' : (m[1] === 'mpeg' ? 'mp3' : (m[1] || 'webm'));
-  download('방문녹음_' + (state.meta.company ? safeName(state.meta.company) + '_' : '') + todayISO() + '.' + ext, VS.blob, VS.blob.type);
-  toast('녹음 파일을 저장했습니다.', 'ok');
+function audioExt(type, name){
+  const t = String(type || '');
+  if (/m4a|x-m4a|mp4/.test(t)) return 'm4a';
+  if (/mpeg|mp3/.test(t)) return 'mp3';
+  if (/wav/.test(t)) return 'wav';
+  if (/ogg|opus/.test(t)) return 'ogg';
+  if (/aac/.test(t)) return 'aac';
+  if (/amr/.test(t)) return 'amr';
+  const m = /\.([a-z0-9]{2,5})$/i.exec(String(name || ''));
+  return m ? m[1].toLowerCase() : 'webm';
+}
+async function downloadAudio(){
+  if (!VS.blob) { toast('먼저 녹음하거나 오디오 파일을 선택하세요.', 'err'); return; }
+  const name = '방문녹음_' + (state.meta.company ? safeName(state.meta.company) + '_' : '') + todayISO() + '.' + audioExt(VS.blob.type, VS.blob.name);
+  const how = await saveBinaryFile(name, VS.blob, VS.blob.type || 'audio/mp4');
+  if (how === 'share') toast('공유 시트에서 「파일에 저장」을 고르거나 보낼 곳을 선택하세요.', 'ok');
+  else if (how === 'download') toast('녹음 파일을 저장했습니다 · ' + name, 'ok');
 }
 
 /* ---------- whisper transcription ---------- */
@@ -3931,8 +4139,7 @@ async function whisperTranscribe(){
   if (wb) { wb.disabled = true; wb.textContent = '전사 중…'; }
   setWhisperStatus('오디오를 OpenAI Whisper로 전송하는 중…', 'run');
   try {
-    const m = /audio\/(webm|mp4|mpeg|ogg|aac)/.exec(VS.blob.type) || [];
-    const ext = m[1] === 'mp4' ? 'm4a' : (m[1] || 'webm');
+    const ext = audioExt(VS.blob.type, VS.blob.name);
     const fd = new FormData();
     fd.append('file', VS.blob, 'visit_audio.' + ext);
     fd.append('model', 'whisper-1');
@@ -4023,6 +4230,15 @@ function initVoice(){
     const start = voiceEl('sttStartBtn');
     if (start) start.disabled = true;
   }
+  /* 마이크 자체를 못 쓰는 환경(인앱 미리보기·http 주소·보안되지 않은 컨텍스트)은 미리 알린다 */
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    if (note) {
+      note.className = 'voice-note warn';
+      note.innerHTML = '<b>이 화면에서는 마이크를 쓸 수 없습니다.</b> 메일·카카오톡 안의 미리보기나 http 주소로 열면 마이크가 막힙니다. Safari·Chrome 주소창에 <b>https://jk2015byk-hue.github.io/JK/</b> 를 직접 입력해 열거나, 휴대폰 음성 메모로 녹음한 뒤 아래 <b>오디오 파일 선택 → Whisper로 전사</b>를 사용하세요.';
+    }
+    const orb = voiceEl('micOrb');
+    if (orb) { orb.disabled = true; orb.setAttribute('aria-label', '이 환경에서는 마이크를 쓸 수 없습니다'); }
+  }
 }
 
 /* =====================================================================
@@ -4071,10 +4287,17 @@ function setSaveState(kind){
   const box = $('#saveState'), txt = $('#saveText');
   if (!box || !txt) return;
   box.classList.toggle('saving', kind === 'saving');
-  if (kind === 'saving') txt.textContent = '저장 중…';
-  else {
+  box.classList.toggle('failed', kind === 'failed');
+  if (kind === 'saving') {
+    txt.textContent = '저장 중…';
+    box.title = '입력 내용을 이 브라우저에 저장하는 중입니다';
+  } else if (kind === 'failed') {
+    txt.textContent = '저장 안 됨 · 눌러서 백업';
+    box.title = '저장하지 못했습니다: ' + (storageState.reason || '브라우저 저장소 오류') + ' — 눌러서 백업 파일을 내려받으세요.';
+  } else {
     const d = new Date();
     txt.textContent = '자동 저장 ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+    box.title = '입력 내용은 이 브라우저에 자동 저장됩니다';
   }
 }
 function focusField(path){
@@ -4712,10 +4935,14 @@ function updateMatchHint(){
 async function saveNow(){
   const co = state.meta.company.trim();
   if (!co) { toast('고객사명을 먼저 입력해 주세요.', 'err'); focusField('meta.company'); return; }
-  let key = state.meta.customerKey;
-  if (!key) {
+  const typedKey = normCompany(co) || 'unknown';
+  let key = state.meta.customerKey || '';
+
+  /* 고객사명을 바꿔 저장하는 경우에도 비슷한 기존 폴더를 매번 제안한다.
+     (예전에는 첫 저장 이후 customerKey가 고정되어 다른 고객 보고서가 같은 폴더로 들어갔다) */
+  if (!key || key !== typedKey) {
     const best = bestFolderMatch(co);
-    if (best && best.score >= 0.8 && best.key !== normCompany(co)) {
+    if (best && best.score >= matchThreshold() && best.key !== typedKey) {
       const res = await choiceDialog({
         title: '같은 고객 폴더가 있습니다',
         message: '입력한 「' + co + '」은(는) 「' + best.name + '」 폴더와 유사도 ' + Math.round(best.score * 100) + '%입니다. 기존 폴더에 저장하면 보고서가 한곳에 모입니다.',
@@ -4723,12 +4950,14 @@ async function saveNow(){
         secondary: '새 폴더로 저장'
       });
       if (res === null) return;
-      key = res === 'primary' ? best.key : normCompany(co);
+      key = res === 'primary' ? best.key : typedKey;
     } else {
-      key = normCompany(co);
+      key = typedKey;
     }
   }
-  if (archiveCurrent(key)) {
+
+  const ok = archiveCurrent(key);
+  if (ok) {
     closeDrawer();
     if (window.innerWidth <= 1080) setView('preview');
   }
@@ -5368,6 +5597,25 @@ function bindAll(){
   bind('recAudioStop', stopAudioRec);
   bind('audioDownload', downloadAudio);
   bind('whisperBtn', whisperTranscribe);
+  bind('audioUploadBtn', () => { const f = $('#audioFilePick'); if (f) f.click(); });
+  const afp = $('#audioFilePick');
+  if (afp) afp.addEventListener('change', () => { loadAudioFile(afp.files && afp.files[0]); afp.value = ''; });
+
+  /* 저장 상태 표시 / 저장소 경고 */
+  const ss = $('#saveState');
+  if (ss) ss.addEventListener('click', () => {
+    if (ss.classList.contains('failed')) backupNow();
+    else openDrawer();
+  });
+  const sw = $('#storeWarn');
+  if (sw) sw.addEventListener('click', e => {
+    const b = e.target.closest('[data-store-action]');
+    if (!b) return;
+    const act = b.dataset.storeAction;
+    if (act === 'backup') backupNow();
+    else if (act === 'recheck') { const ok = storageProbe(); toast(ok ? '저장소를 사용할 수 있습니다.' : '아직 저장소를 쓸 수 없습니다.', ok ? 'ok' : 'err'); }
+    else if (act === 'dismiss') { sw.className = 'store-warn'; sw.innerHTML = ''; }
+  });
 
   /* shortcuts */
   document.addEventListener('keydown', e => {
@@ -5394,6 +5642,7 @@ function updateTodayHint(){
 }
 
 function init(){
+  storageProbe();
   loadPrefs();
   loadAliases();
   loadAiCfg();
@@ -5430,6 +5679,10 @@ function init(){
     setTimeout(() => {
       toast('처음이신가요? 상단 「샘플 프리셋」으로 작성 예시를 불러올 수 있습니다.', 'ok');
     }, 900);
+  }
+  if (!storageOk()) {
+    setSaveState('failed');
+    toast('이 브라우저에서는 저장소를 쓸 수 없습니다 · 상단 안내를 확인하고 백업 JSON을 받아 두세요.', 'err');
   }
 }
 
