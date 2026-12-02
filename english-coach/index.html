@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wMCtEZpJj5m0efmp6XgmZfULi91mc1qWojZgGD06aN4='; style-src 'sha256-szxEkPWjpyi6ysXDA6oCA+kP2kaDPYrS353SUwniOrg='; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.openai.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0PklH3EyI4LYv49OHPam9sX1pbaEcsfR4bNuMj66Txg='; style-src 'sha256-szxEkPWjpyi6ysXDA6oCA+kP2kaDPYrS353SUwniOrg='; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.openai.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>코리아타임즈 회화 코치 — English · 中文</title>
 <meta name="description" content="코리아타임즈 Top 5 기사로 영어·중국어 회화를 연습하고, 문법·억양·발음을 교정받는 AI 말하기 코치. 녹음·음성인식·텍스트·파일 지원.">
 <meta name="referrer" content="no-referrer">
@@ -1626,7 +1626,7 @@ function playAudioUrl(url, fallbackText, rate, done) {
    Every chain carries the generation it started in, so a stop (or a newer
    read that replaces it) cancels the pending timers instead of letting an
    old chain start speaking again. */
-var READ = { gen: 0, timer: null, queue: [], cur: null, loopText: "" };
+var READ = { gen: 0, timer: null, queue: [], cur: null, loopText: "", fails: 0 };
 var READ_GAP = 1200;   /* 요구사항: 각 재생 사이 1.2초 */
 
 function readBar(kind, label) {
@@ -1666,10 +1666,19 @@ function readPump() {
   READ.loopText = item.loop ? item.text : "";
   var gen = READ.gen;
   readBar(item.loop ? "loop" : "play", item.label);
-  speakOnce(item.text, item.rate, function () {
+  speakOnce(item.text, item.rate, function (ok) {
     if (gen !== READ.gen) return;
     READ.cur = null;
+    if (ok === false) READ.fails++; else READ.fails = 0;
     var more = READ.queue.length;
+    if (READ.fails >= 3) {
+      /* 3번 연속 소리가 나지 않으면 반복을 멈춘다 — 무한 재시도로 화면을 막지 않는다 */
+      readStop();
+      ttsWarn(isZH()
+        ? "\u8BED\u97F3\u64AD\u653E\u5931\u8D25\uFF0C\u5DF2\u505C\u6B62\u5FAA\u73AF\u3002\u8BF7\u68C0\u67E5\u9759\u97F3\u5F00\u5173\u540E\u518D\u6309 \uD83D\uDD0A\u3002"
+        : "\uC74C\uC131\uC744 \uC7AC\uC0DD\uD558\uC9C0 \uBABB\uD574 \uBC18\uBCF5\uC744 \uBA48\uCD94\uC5C8\uC2B5\uB2C8\uB2E4. \uC544\uC774\uD3F0 \uC67C\uCABD \uBB34\uC74C \uC2A4\uC704\uCE58\uB97C \uD655\uC778\uD55C \uB4A4 \uD83D\uDD0A\uB97C \uB2E4\uC2DC \uB204\uB974\uC138\uC694.");
+      return;
+    }
     if (item.loop && !more) {
       readBar("loop", item.label);
       READ.timer = setTimeout(function () {
