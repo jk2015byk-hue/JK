@@ -1,4 +1,4 @@
-# VisitReport — JK 님 업무용 웹 앱 4종
+# JK 님 웹 앱 모음 (VisitReport · 회화 코치)
 
 아이폰 Safari에서 열고 **홈 화면에 추가**하면 앱처럼 전체화면으로 쓸 수 있는 단일 파일 웹 앱 모음입니다.
 설치·로그인·서버 없이 동작하며, 입력한 내용은 모두 **사용 중인 브라우저(아이폰) 안에만** 저장됩니다.
@@ -9,12 +9,20 @@
 | **BuyerBrief** | `/buyer-brief/` | 해외 바이어 메일·회의록 1분 정리기 |
 | **ChemReg Radar** | `/chem-radar/` | 화학·화장품 규제 변경 알림 비서 |
 | **ShortFlow** | `/shorts-flow/` | 유튜브 롱폼 → 다국어 쇼츠·더빙 자동화 |
+| **KT 회화 코치** | `/english-coach/` | 코리아타임즈 Top 5 기사로 영어·중국어 회화 연습 + 문법·억양·발음 교정 |
 
 ## 배포 (GitHub Pages)
 
 - 운영 주소: https://jk2015byk-hue.github.io/JK/
 - Pages는 **`gh-pages` 브랜치(/(root))** 에서 배포됩니다. `main`을 수정한 뒤에는 `git push origin main:gh-pages`로 두 브랜치를 함께 맞춰야 사이트에 반영됩니다.
 - (Settings → Pages에서 Source를 `main / (root)`로 바꾸면 `main`만 푸시해도 됩니다.)
+
+## KT 회화 코치 (2026-12-03 추가)
+
+- 주소: https://jk2015byk-hue.github.io/JK/english-coach/
+- 기사 5편(2026-12-03 스냅샷)으로 질문-답변 회화를 진행하고, 문법 · 억양/강세 · 발음 · 원어민 표현을 교정받습니다.
+- 영어/중국어 모드를 상단에서 전환합니다. 대화·녹음은 사용자가 끝낼 때까지 제한 없이 이어집니다.
+- API 키 없이도 로컬 코치로 동작하며, OpenAI 키를 넣으면 Whisper 받아쓰기 · GPT 정밀 교정 · 고품질 음성을 씁니다(키는 탭 메모리에만 보관, 선택 시 기기 저장).
 
 ## 아이폰 홈 화면에 추가
 

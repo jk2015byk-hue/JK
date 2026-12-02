@@ -1,0 +1,3171 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bFctxkv7tvSHTZ1dLyQn+HJSPE9dXoPaw8p7QrUAQko='; style-src 'sha256-atngyol+w6IHHOtsIpjQ5wA58p0JgBTH0ElzXwh+Evk='; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.openai.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>코리아타임즈 회화 코치 — English · 中文</title>
+<meta name="description" content="코리아타임즈 Top 5 기사로 영어·중국어 회화를 연습하고, 문법·억양·발음을 교정받는 AI 말하기 코치. 녹음·음성인식·텍스트·파일 지원.">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#4f46e5">
+<!-- iOS 홈 화면 추가(PWA) -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="KT 회화">
+<meta name="application-name" content="KT 회화 코치">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>/* ================= 코리아타임즈 회화 코치 ================= */
+:root{
+  --bg:#f3f5fb;
+  --card:#ffffff;
+  --card-2:#f8fafd;
+  --ink:#101a33;
+  --ink-2:#33415c;
+  --muted:#6b7891;
+  --line:#e3e8f2;
+  --line-2:#eef2f9;
+  --brand:#4f46e5;
+  --brand-2:#7c3aed;
+  --brand-soft:#eef0ff;
+  --accent:#0ea5e9;
+  --ok:#0e9f6e;
+  --ok-soft:#e7f8f0;
+  --warn:#b45309;
+  --warn-soft:#fff6e6;
+  --danger:#dc2626;
+  --danger-soft:#fdecec;
+  --star:#f59e0b;
+  --radius:18px;
+  --radius-sm:12px;
+  --shadow:0 1px 2px rgba(16,26,51,.05), 0 12px 30px rgba(16,26,51,.07);
+  --shadow-sm:0 1px 2px rgba(16,26,51,.06);
+  --header-h:64px;
+  --font:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--font);
+  font-size:15px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  overscroll-behavior-y:none;
+}
+body.practice-mode{overflow:hidden}
+button,input,textarea,select{font-family:inherit}
+button{cursor:pointer}
+h1,h2,h3,h4,p{margin:0}
+a{color:var(--brand)}
+.skiplink{position:absolute;left:-9999px;top:0;background:#fff;padding:8px 12px;z-index:100}
+.skiplink:focus{left:8px;top:8px}
+
+.app{max-width:760px;margin:0 auto;min-height:100dvh;background:var(--bg);padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+body.practice-mode .app{padding-bottom:0}
+
+/* ---------- topbar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:30;
+  background:linear-gradient(135deg,#4f46e5 0%,#6d28d9 55%,#7c3aed 100%);
+  color:#fff;
+  padding-top:env(safe-area-inset-top);
+  box-shadow:0 2px 14px rgba(79,70,229,.28);
+}
+.topbar-inner{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 14px;min-height:var(--header-h);
+}
+.brand{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
+.brand-mark{
+  width:34px;height:34px;flex:none;border-radius:11px;
+  background:rgba(255,255,255,.16);
+  border:1px solid rgba(255,255,255,.3);
+  display:grid;place-items:center;
+  font-weight:800;font-size:13px;letter-spacing:.5px;
+}
+.brand-text{min-width:0}
+.brand-text h1{
+  font-size:15px;font-weight:800;letter-spacing:-.02em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.brand-text p{font-size:10.5px;opacity:.78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.langswitch{
+  flex:none;display:flex;gap:3px;padding:3px;border-radius:999px;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);
+}
+.langbtn{
+  border:0;background:transparent;color:rgba(255,255,255,.82);
+  font-size:12px;font-weight:700;padding:7px 10px;border-radius:999px;
+  min-height:42px;white-space:nowrap;
+}
+.langbtn.is-on{background:#fff;color:#4338ca;box-shadow:var(--shadow-sm)}
+
+/* ---------- main / views ---------- */
+.main{padding:14px 14px 8px}
+.view{display:none}
+.view.is-active{display:block}
+#view-practice.is-active{
+  display:flex;flex-direction:column;
+  height:calc(100dvh - var(--header-h) - env(safe-area-inset-top));
+  padding:0;margin:-14px -14px 0;
+}
+body.practice-mode .tabbar{display:none}
+
+/* ---------- hero ---------- */
+.hero{
+  position:relative;overflow:hidden;
+  border-radius:22px;padding:20px 18px 18px;
+  background:linear-gradient(140deg,#312e81 0%,#4f46e5 48%,#0ea5e9 120%);
+  color:#fff;box-shadow:var(--shadow);
+}
+.hero::after{
+  content:"";position:absolute;right:-40px;top:-46px;width:170px;height:170px;
+  border-radius:50%;background:rgba(255,255,255,.10);
+}
+.hero-kicker{font-size:11px;letter-spacing:.12em;font-weight:700;opacity:.82;text-transform:uppercase}
+.hero-title{font-size:22px;line-height:1.3;font-weight:800;letter-spacing:-.03em;margin-top:6px}
+.hero-sub{font-size:13px;opacity:.9;margin-top:8px;line-height:1.6}
+.hero-stats{display:flex;gap:8px;margin-top:16px}
+.stat{
+  flex:1;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);
+  border-radius:14px;padding:8px 10px;text-align:center;
+}
+.stat b{display:block;font-size:18px;line-height:1.2}
+.stat span{font-size:10.5px;opacity:.82}
+.hero-actions{display:flex;gap:8px;margin-top:14px}
+
+/* ---------- buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:44px;padding:0 16px;border-radius:13px;border:1px solid transparent;
+  font-size:14px;font-weight:700;letter-spacing:-.01em;
+  transition:transform .08s ease, background .15s ease;
+  text-decoration:none;
+}
+.btn:active{transform:scale(.985)}
+.btn-sm{min-height:44px;padding:0 12px;font-size:13px;border-radius:11px}
+.btn-light{background:#fff;color:#4338ca}
+.btn-ghost-light{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.34)}
+.btn-brand{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;box-shadow:0 6px 16px rgba(79,70,229,.28)}
+.btn-ghost{background:#fff;color:var(--ink-2);border-color:var(--line)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-danger-ghost{background:#fff;color:var(--danger);border-color:#f3c7c7}
+.btn:disabled{opacity:.5;pointer-events:none}
+.iconbtn{
+  width:44px;height:44px;flex:none;border-radius:12px;border:1px solid var(--line);
+  background:#fff;color:var(--ink-2);font-size:18px;display:grid;place-items:center;
+}
+.row{display:flex;align-items:center}
+.row.gap{gap:8px}
+.row.wrap{flex-wrap:wrap}
+.row.end{justify-content:flex-end}
+.gap{gap:8px}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.tiny{font-size:11px}
+.hidden{display:none !important}
+.mt8{margin-top:8px}
+.mt10{margin-top:10px}
+.mt12{margin-top:12px}
+
+
+/* ---------- section head ---------- */
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:22px 2px 10px;flex-wrap:wrap}
+.section-head h3{font-size:16.5px;font-weight:800;letter-spacing:-.02em}
+.page-head{margin:6px 2px 14px}
+.page-head h2{font-size:20px;font-weight:800;letter-spacing:-.02em}
+
+/* ---------- article cards ---------- */
+.cardlist{display:flex;flex-direction:column;gap:10px}
+.acard{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px;box-shadow:var(--shadow-sm);
+}
+.acard.is-selected{border-color:#c7c9ff;box-shadow:0 0 0 3px #eef0ff}
+.acard-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.chip{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:999px;
+  background:var(--brand-soft);color:#4338ca;white-space:nowrap;
+}
+.chip.alt{background:#e6f6ff;color:#0369a1}
+.chip.lvl{background:#f2f4f8;color:var(--ink-2)}
+.chip.date{background:#fff;border:1px solid var(--line);color:var(--muted)}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.acard h4{font-size:15.5px;line-height:1.4;font-weight:800;letter-spacing:-.01em}
+.acard .sub{font-size:12.5px;color:var(--muted);margin-top:3px}
+.acard .sum{
+  font-size:12.5px;color:var(--ink-2);margin-top:8px;line-height:1.6;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+.acard .exps{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.expchip{font-size:11px;background:var(--card-2);border:1px solid var(--line-2);color:var(--ink-2);padding:3px 8px;border-radius:8px}
+.acard-foot{display:flex;align-items:center;gap:8px;margin-top:12px}
+.acard-foot .btn{flex:1}
+.acard-foot .btn-ghost{flex:none;padding:0 12px}
+
+/* ---------- custom box ---------- */
+.custombox{margin-top:14px;background:var(--card);border:1px dashed #c9d1e6;border-radius:var(--radius);padding:0 14px}
+.custombox summary{padding:14px 0;font-size:13.5px;font-weight:700;color:var(--ink-2);cursor:pointer}
+.custom-body{padding-bottom:14px;display:flex;flex-direction:column;gap:6px}
+.custom-body label{font-size:12px;font-weight:700;color:var(--muted);margin-top:4px}
+input[type=text],input[type=password],textarea,select{
+  width:100%;border:1px solid var(--line);border-radius:12px;
+  padding:12px;font-size:16px;background:#fff;color:var(--ink);
+}
+textarea{resize:vertical;line-height:1.5}
+input:focus,textarea:focus,select:focus{outline:none;border-color:#a5b4fc;box-shadow:0 0 0 3px #eef0ff}
+.mini-note{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.mini-note b{font-size:13px}
+.mini-note ol{margin:8px 0 0;padding-left:18px;font-size:12.5px;color:var(--ink-2);line-height:1.75}
+
+/* ---------- practice ---------- */
+.prac-head{
+  display:flex;align-items:center;gap:8px;padding:10px 12px;
+  background:#fff;border-bottom:1px solid var(--line);flex:none;
+}
+.prac-title{flex:1;min-width:0}
+.prac-art{font-size:10.5px;color:var(--brand);font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.prac-title h2{font-size:14.5px;font-weight:800;line-height:1.3;letter-spacing:-.01em;
+  display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.prac-meta{font-size:11px;color:var(--muted)}
+.speedbar{
+  display:flex;align-items:center;gap:8px;padding:7px 12px;flex:none;
+  background:#fbfcff;border-bottom:1px solid var(--line-2);
+}
+.speed-label{font-size:11px;color:var(--muted);font-weight:600}
+.seg{display:inline-flex;background:#eef1f8;border-radius:10px;padding:2px}
+.seg button{border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:700;padding:6px 9px;border-radius:8px;min-height:40px}
+.seg button.is-on{background:#fff;color:var(--ink);box-shadow:var(--shadow-sm)}
+.seg.wide{display:flex;margin:10px 0;padding:3px}
+.seg.wide button{flex:1;min-height:38px;font-size:13px}
+.switch{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--muted);margin-left:auto}
+.switch input{width:16px;height:16px}
+.speed-label#prTurns{margin-left:0}
+
+.chat{
+  flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:14px 12px 8px;display:flex;flex-direction:column;gap:10px;
+  background:linear-gradient(180deg,#f7f9ff 0%,var(--bg) 60%);
+}
+.msg{max-width:88%;display:flex;flex-direction:column;gap:4px;animation:pop .18s ease}
+@keyframes pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.msg.wide{max-width:100%;align-self:stretch}
+.msg.user{align-self:flex-end;align-items:flex-end}
+.msg.ai{align-self:flex-start}
+.msg.sys{align-self:center;max-width:100%}
+.bubble{
+  padding:11px 13px;border-radius:16px;font-size:14px;line-height:1.55;
+  border:1px solid var(--line);background:#fff;box-shadow:var(--shadow-sm);
+  white-space:pre-wrap;word-break:break-word;
+}
+.msg.ai .bubble{border-top-left-radius:6px}
+.msg.user .bubble{background:linear-gradient(135deg,#4f46e5,#6d28d9);color:#fff;border-color:transparent;border-top-right-radius:6px}
+.msg.sys .bubble{background:#fff8e6;border-color:#f6e2b8;color:#7c4a03;font-size:12px;text-align:center}
+.msg-meta{font-size:10.5px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.q-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.q-ko{font-size:12px;color:var(--muted);margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}
+.q-pinyin{font-size:11.5px;color:#0369a1;margin-top:4px}
+.q-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.minibtn{
+  display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 11px;
+  border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink-2);
+  font-size:12px;font-weight:700;
+}
+.minibtn.brand{background:var(--brand-soft);border-color:#d9dcff;color:#4338ca}
+.minibtn:active{background:#f3f5ff}
+.minibtn.on{background:var(--ok-soft);border-color:#bfe8d5;color:var(--ok)}
+.turnbadge{font-size:10px;font-weight:800;color:#4338ca;background:#eef0ff;padding:2px 7px;border-radius:999px}
+
+/* correction card */
+.corr{
+  width:100%;max-width:100%;align-self:stretch;
+  background:#fff;border:1px solid var(--line);border-radius:18px;
+  box-shadow:var(--shadow);overflow:hidden;
+}
+.corr-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:11px 13px;border-bottom:1px solid var(--line-2);background:linear-gradient(135deg,#f7f8ff,#fff)}
+.corr-head b{font-size:13px}
+.corr-score{margin-left:auto;display:flex;gap:6px}
+.score{display:flex;flex-direction:column;align-items:center;background:#f5f7fc;border:1px solid var(--line-2);border-radius:10px;padding:3px 9px;min-width:52px}
+.score b{font-size:15px;line-height:1.1;color:var(--brand)}
+.score span{font-size:9.5px;color:var(--muted)}
+.corr-body{padding:4px 13px 12px}
+.cblock{padding:10px 0;border-bottom:1px dashed var(--line-2)}
+.cblock:last-child{border-bottom:0;padding-bottom:2px}
+.ctitle{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:var(--ink-2);letter-spacing:.01em;margin-bottom:6px}
+.ctitle .badge{font-size:9.5px;font-weight:700;padding:2px 6px;border-radius:999px;background:#f1f4fa;color:var(--muted)}
+.ctitle .badge.hot{background:var(--warn-soft);color:var(--warn)}
+.ctext{font-size:13.5px;line-height:1.65;color:var(--ink)}
+.ctext em{font-style:normal;background:#fff3cd;border-radius:4px;padding:0 2px}
+.ctext strong{color:#4338ca;font-weight:800}
+.ctext .brk{color:#94a3b8;font-weight:700;padding:0 3px}
+.ctext .tone{color:#0e7490;font-weight:700}
+.ctext del{color:#b91c1c;background:#fdecec;padding:0 2px;border-radius:3px;text-decoration:line-through}
+.ctext ins{color:#0e9f6e;background:#e7f8f0;padding:0 2px;border-radius:3px;text-decoration:none;font-weight:700}
+.issue{display:flex;gap:7px;font-size:12.5px;line-height:1.55;margin-bottom:6px}
+.issue .mk{flex:none;width:18px;height:18px;border-radius:6px;background:#fdecec;color:#b91c1c;font-size:11px;font-weight:800;display:grid;place-items:center;margin-top:1px}
+.issue.ok .mk{background:var(--ok-soft);color:var(--ok)}
+.issue .why{color:var(--muted);font-size:11.5px}
+.prrow{display:flex;align-items:baseline;gap:9px;background:#f7f9fd;border:1px solid var(--line-2);border-radius:10px;padding:7px 10px;margin-bottom:6px}
+.prrow .prw{flex:none;min-width:64px}
+.prrow b{color:#4338ca;font-size:13px}
+.prrow .ipa{color:#64748b;font-size:11px;margin-left:5px;font-family:var(--mono)}
+.prrow .prtip{flex:1;font-size:11.5px;line-height:1.45;color:var(--ink-2)}
+.upgrade{display:flex;gap:7px;background:linear-gradient(135deg,#f5f3ff,#eef7ff);border:1px solid #e4e2ff;border-radius:12px;padding:9px 11px;margin-top:6px}
+.upgrade .u-mark{flex:none;font-size:14px}
+.upgrade .u-body{font-size:12.5px;line-height:1.55}
+.upgrade .u-body b{display:block;font-size:13px;color:#4338ca;margin-bottom:2px}
+.corr-actions{display:flex;gap:6px;flex-wrap:wrap;padding:8px 13px 12px;background:#fbfcff;border-top:1px solid var(--line-2)}
+.corr-actions .minibtn{flex:1;justify-content:center;min-width:96px}
+
+/* composer */
+.composer{
+  flex:none;background:#fff;border-top:1px solid var(--line);
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+  box-shadow:0 -6px 20px rgba(16,26,51,.05);
+}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 7px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.hintchip{
+  flex:none;border:1px solid #d9dcff;background:var(--brand-soft);color:#4338ca;
+  font-size:11.5px;font-weight:700;padding:7px 10px;border-radius:999px;min-height:44px;
+}
+.inputrow{display:flex;align-items:flex-end;gap:7px}
+.micbtn{
+  width:46px;height:46px;flex:none;border-radius:50%;border:0;
+  background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;font-size:19px;
+  box-shadow:0 4px 12px rgba(79,70,229,.3);
+}
+#answer{flex:1;min-height:46px;max-height:120px;padding:11px 13px;border-radius:14px;font-size:16px}
+.sendbtn{
+  height:46px;flex:none;padding:0 15px;border-radius:14px;border:0;
+  background:#101a33;color:#fff;font-weight:800;font-size:13.5px;
+}
+.subrow{display:flex;align-items:center;gap:12px;margin-top:6px;padding:0 2px;flex-wrap:wrap}
+.linkbtn{background:none;border:0;color:var(--muted);font-size:11.5px;font-weight:600;padding:6px 0;min-height:44px}
+.rec-state{font-size:11px;color:var(--brand);font-weight:700;margin-left:auto}
+
+.recbar{
+  flex:none;display:flex;align-items:center;gap:9px;
+  background:#fff2f2;border-top:1px solid #f6d5d5;
+  padding:9px 12px calc(9px + env(safe-area-inset-bottom));
+}
+.recdot{width:10px;height:10px;border-radius:50%;background:#dc2626;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+.rectime{font-variant-numeric:tabular-nums;font-weight:800;font-size:15px;color:#b91c1c;min-width:48px}
+.rechint{flex:1;font-size:11px;color:#9b5a5a;line-height:1.35}
+
+/* ---------- review ---------- */
+.review-stats{display:flex;gap:8px;margin-bottom:4px}
+.review-stats .stat{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.review-stats .stat b{color:var(--brand)}
+.review-stats .stat span{color:var(--muted)}
+.rcard{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow-sm)}
+.rcard-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:7px}
+.rcard .target{font-size:15px;line-height:1.6;font-weight:700;color:var(--ink)}
+.rcard .target.hide{filter:blur(6px);user-select:none}
+.rcard .trans{font-size:12.5px;color:var(--muted);margin-top:5px;line-height:1.55}
+.rcard .pinyin{font-size:12px;color:#0369a1;margin-top:3px}
+.rcard-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.rcard-actions .minibtn{flex:1;justify-content:center;min-width:78px}
+.srs{font-size:10px;color:var(--muted);background:#f5f7fc;border-radius:999px;padding:2px 7px}
+
+/* ---------- history ---------- */
+.hcard{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:13px;box-shadow:var(--shadow-sm)}
+.hcard-top{display:flex;align-items:flex-start;gap:8px}
+.hcard-top .h-main{flex:1;min-width:0}
+.hcard h4{font-size:14px;font-weight:800;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hcard .hd{font-size:11px;color:var(--muted);margin-top:3px}
+.hcard .hprev{font-size:12px;color:var(--ink-2);margin-top:7px;background:var(--card-2);border-radius:10px;padding:8px 10px;line-height:1.55;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hcard-foot{display:flex;gap:6px;justify-content:flex-end;margin-top:9px}
+.empty{text-align:center;padding:34px 16px;color:var(--muted);font-size:13.5px;line-height:1.7}
+
+/* ---------- settings ---------- */
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:10px}
+.panel h3{font-size:14.5px;font-weight:800;margin-bottom:6px}
+.panel label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:10px 0 5px}
+.keyrow{display:flex;gap:6px}
+.keyrow input{flex:1}
+.check{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-2);font-weight:500;margin-top:10px}
+.check input{width:18px;height:18px}
+.panel .row{margin-top:10px}
+input[type=range]{width:100%;height:32px}
+select{min-height:44px}
+
+/* ---------- tabbar ---------- */
+.tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
+  display:flex;justify-content:center;gap:2px;
+  background:rgba(255,255,255,.94);
+  -webkit-backdrop-filter:saturate(180%) blur(12px);backdrop-filter:saturate(180%) blur(12px);
+  border-top:1px solid var(--line);
+  padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+  max-width:760px;margin:0 auto;
+}
+.tab{
+  flex:1;max-width:150px;display:flex;flex-direction:column;align-items:center;gap:2px;
+  border:0;background:none;color:var(--muted);font-size:10.5px;font-weight:700;
+  padding:4px 0;min-height:48px;border-radius:12px;
+}
+.tab span{font-size:18px;line-height:1.1}
+.tab.is-on{color:var(--brand);background:var(--brand-soft)}
+
+/* ---------- sheet & toast ---------- */
+.sheet{position:fixed;inset:0;z-index:60;background:rgba(16,26,51,.42);display:flex;align-items:flex-end;justify-content:center;padding:0}
+.sheet-card{
+  width:100%;max-width:520px;background:#fff;border-radius:20px 20px 0 0;
+  padding:18px 16px calc(16px + env(safe-area-inset-bottom));
+  animation:slideup .2s ease;
+}
+@keyframes slideup{from{transform:translateY(16px);opacity:.6}to{transform:none;opacity:1}}
+.sheet-card h3{font-size:16px;font-weight:800;margin-bottom:8px}
+.sheet-body{font-size:13.5px;color:var(--ink-2);line-height:1.65;max-height:52dvh;overflow:auto}
+.sheet-body .list{margin:8px 0 0;padding-left:18px}
+.sheet-actions{margin-top:14px}
+.sheet-actions .btn{flex:1}
+.toast{
+  position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);
+  background:#101a33;color:#fff;font-size:12.5px;font-weight:600;
+  padding:10px 15px;border-radius:12px;opacity:0;pointer-events:none;
+  transition:opacity .2s, transform .2s;z-index:70;max-width:86vw;text-align:center;line-height:1.5;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- small screens ---------- */
+@media (max-width:380px){
+  .brand-text p{display:none}
+  .hero-title{font-size:19px}
+  .langbtn{font-size:11px;padding:7px 8px}
+  .main{padding:12px 10px 8px}
+  #view-practice.is-active{margin:-12px -10px 0}
+}
+@media (min-width:700px){
+  .main{padding:18px 18px 10px}
+  .cardlist{gap:12px}
+  .acard{padding:16px}
+  .hero{padding:24px 22px}
+  .hero-title{font-size:25px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none !important;transition:none !important}
+}
+</style>
+</head>
+<body>
+<div id="app" class="app">
+  <a class="skiplink" href="#main">본문으로</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">KT</div>
+        <div class="brand-text">
+          <h1>코리아타임즈 회화 코치</h1>
+          <p id="brandSub">English · 中文 AI Speaking Coach</p>
+        </div>
+      </div>
+      <div class="langswitch" role="group" aria-label="학습 언어 선택">
+        <button type="button" class="langbtn is-on" data-lang="en" aria-pressed="true">🇺🇸 English</button>
+        <button type="button" class="langbtn" data-lang="zh" aria-pressed="false">🇨🇳 中文</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="main">
+
+    <!-- ================= HOME ================= -->
+    <section id="view-home" class="view is-active" aria-labelledby="homeTitle">
+      <div class="hero">
+        <p class="hero-kicker" id="heroKicker">THE KOREA TIMES · 오늘의 Top 5</p>
+        <h2 id="homeTitle" class="hero-title">오늘 기사로, 오늘 말해 보세요</h2>
+        <p class="hero-sub" id="heroSub">기사를 고르면 AI 코치가 질문을 던지고, 문법 · 억양 · 발음까지 짚어 줍니다. 대화는 원하는 만큼 이어가고, 끝낼 때도 직접 정하세요.</p>
+        <div class="hero-stats" id="heroStats">
+          <div class="stat"><b id="statStreak">0</b><span>연속 학습</span></div>
+          <div class="stat"><b id="statSaved">0</b><span>복습함</span></div>
+          <div class="stat"><b id="statTurns">0</b><span>누적 발화</span></div>
+        </div>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-light" id="btnQuickStart">바로 시작하기</button>
+          <button type="button" class="btn btn-ghost-light" id="btnReviewJump">오늘 복습</button>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h3 id="top5Title">오늘의 코리아타임즈 Top 5</h3>
+        <p class="muted small" id="editionLine"></p>
+      </div>
+      <div id="articleList" class="cardlist" aria-live="polite"></div>
+
+      <details class="custombox">
+        <summary>직접 기사 넣기 — 다른 기사나 내 글도 연습할 수 있어요</summary>
+        <div class="custom-body">
+          <label for="customTitle">제목 (선택)</label>
+          <input id="customTitle" type="text" placeholder="예: Korea Times — Samsung unveils new chip" autocomplete="off">
+          <label for="customText">기사 본문 또는 URL 붙여넣기</label>
+          <textarea id="customText" rows="5" placeholder="영어·중국어·한국어 본문 어느 것이든 붙여넣으면, 그 내용으로 질문을 만들어 드립니다."></textarea>
+          <div class="row gap">
+            <button type="button" class="btn btn-brand" id="btnCustomStart">이 내용으로 연습</button>
+            <span class="muted small" id="customHint"></span>
+          </div>
+        </div>
+      </details>
+
+      <div class="mini-note">
+        <b>이렇게 씁니다</b>
+        <ol>
+          <li>기사를 고르고 <b>연습 시작</b>을 누릅니다.</li>
+          <li>질문 옆 <b>🔊</b>로 듣고, 마이크 · 텍스트 · 파일 중 편한 방법으로 답합니다.</li>
+          <li>교정 카드에서 문법·억양·발음을 확인하고, 마음에 드는 문장은 <b>⭐</b>로 복습함에 담습니다.</li>
+          <li>대화는 <b>종료</b>를 누를 때까지 끝없이 이어집니다.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ================= PRACTICE ================= -->
+    <section id="view-practice" class="view" aria-labelledby="prTitle">
+      <div class="prac-head">
+        <button type="button" class="iconbtn" id="btnBack" aria-label="뒤로">←</button>
+        <div class="prac-title">
+          <p class="prac-art" id="prSection"></p>
+          <h2 id="prTitle">연습</h2>
+          <p class="prac-meta" id="prMeta"></p>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnEnd">대화 종료</button>
+      </div>
+
+      <div class="speedbar" aria-label="재생 속도와 자동 재생">
+        <span class="speed-label">속도</span>
+        <div class="seg seg-sm" id="speedSeg">
+          <button type="button" data-rate="0.8">0.8x</button>
+          <button type="button" data-rate="1" class="is-on">1.0x</button>
+          <button type="button" data-rate="1.2">1.2x</button>
+        </div>
+        <label class="switch"><input type="checkbox" id="autoPlay"><span>자동 재생</span></label>
+        <span class="speed-label" id="prTurns"></span>
+      </div>
+
+      <div id="chat" class="chat" aria-live="polite"></div>
+
+      <div class="composer" id="composer">
+        <div class="chips" id="hintChips"></div>
+        <div class="inputrow" id="inputRow">
+          <button type="button" class="micbtn" id="btnMic" aria-label="녹음 시작">🎤</button>
+          <textarea id="answer" rows="1" placeholder="영어로 답하거나 마이크를 누르세요" aria-label="답변 입력"></textarea>
+          <button type="button" class="sendbtn" id="btnSend">보내기</button>
+        </div>
+        <div class="subrow">
+          <button type="button" class="linkbtn" id="btnFile">📁 오디오 파일</button>
+          <button type="button" class="linkbtn" id="btnExample">💡 예시 답 보기</button>
+          <span class="rec-state" id="recState"></span>
+        </div>
+        <input type="file" id="fileInput" accept="audio/*,video/mp4,video/quicktime" hidden>
+      </div>
+
+      <div class="recbar" id="recBar" hidden>
+        <span class="recdot" aria-hidden="true"></span>
+        <span class="rectime" id="recTime">00:00</span>
+        <span class="rechint" id="recHint">듣고 있어요 · 말이 끝나면 직접 중지하세요</span>
+        <button type="button" class="btn btn-danger btn-sm" id="btnStopRec">⏹ 중지</button>
+        <button type="button" class="iconbtn" id="btnCancelRec" aria-label="녹음 취소">✕</button>
+      </div>
+    </section>
+
+    <!-- ================= REVIEW ================= -->
+    <section id="view-review" class="view" aria-labelledby="rvTitle">
+      <div class="page-head">
+        <h2 id="rvTitle">⭐ 복습함</h2>
+        <p class="muted small">저장한 표현을 가리고 · 듣고 · 따라 말하며 되새깁니다.</p>
+      </div>
+      <div class="review-stats" id="reviewStats"></div>
+      <div class="seg wide" id="reviewFilter">
+        <button type="button" data-filter="due" class="is-on">오늘 복습</button>
+        <button type="button" data-filter="all">전체</button>
+      </div>
+      <div id="reviewList" class="cardlist"></div>
+      <div class="empty" id="reviewEmpty" hidden>
+        <p>아직 담은 표현이 없습니다.</p>
+        <p class="small">대화 중 교정 카드의 <b>⭐ 복습함</b>을 누르면 여기에 쌓입니다.</p>
+      </div>
+    </section>
+
+    <!-- ================= HISTORY ================= -->
+    <section id="view-history" class="view" aria-labelledby="hsTitle">
+      <div class="page-head">
+        <h2 id="hsTitle">학습 기록</h2>
+        <p class="muted small" id="historySub">대화는 이 기기에만 저장됩니다.</p>
+      </div>
+      <div class="row gap wrap">
+        <button type="button" class="btn btn-ghost btn-sm" id="btnExport">JSON 내보내기</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnImport">가져오기</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnClearAll">전체 삭제</button>
+        <input type="file" id="importFile" accept="application/json" hidden>
+      </div>
+      <div id="historyList" class="cardlist"></div>
+      <div class="empty" id="historyEmpty" hidden>
+        <p>아직 기록이 없습니다.</p>
+        <p class="small">첫 대화를 시작해 보세요.</p>
+      </div>
+    </section>
+
+    <!-- ================= SETTINGS ================= -->
+    <section id="view-settings" class="view" aria-labelledby="stTitle">
+      <div class="page-head">
+        <h2 id="stTitle">설정</h2>
+        <p class="muted small">AI 연결은 선택입니다. 키 없이도 데모 코치로 바로 연습할 수 있습니다.</p>
+      </div>
+
+      <div class="panel">
+        <h3>AI 연결 (OpenAI)</h3>
+        <p class="small muted">키를 넣으면 Whisper로 정확히 받아쓰고, GPT가 문법·억양·발음을 정밀 교정하며, 자연스러운 음성으로 질문을 읽어 줍니다.</p>
+        <label for="apiKey">API 키</label>
+        <div class="keyrow">
+          <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-...">
+          <button type="button" class="btn btn-ghost btn-sm" id="btnToggleKey">보기</button>
+        </div>
+        <label class="check"><input type="checkbox" id="rememberKey"> 이 기기에 저장 (기본은 탭을 닫으면 삭제)</label>
+        <div class="row gap wrap">
+          <button type="button" class="btn btn-brand btn-sm" id="btnSaveKey">저장</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnTestKey">연결 테스트</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnRemoveKey">키 삭제</button>
+        </div>
+        <p class="tiny muted" id="keyState">저장된 키 없음 · 데모 코치로 동작합니다.</p>
+        <label for="modelSel">모델</label>
+        <select id="modelSel">
+          <option value="gpt-4o-mini">gpt-4o-mini (빠름·저렴)</option>
+          <option value="gpt-4.1-mini">gpt-4.1-mini</option>
+          <option value="gpt-4o">gpt-4o (정밀)</option>
+        </select>
+      </div>
+
+      <div class="panel">
+        <h3>음성</h3>
+        <label for="voiceSel">목소리 (브라우저 TTS)</label>
+        <select id="voiceSel"><option value="">자동 선택</option></select>
+        <label for="pitchRange">톤 높이</label>
+        <input id="pitchRange" type="range" min="0.8" max="1.2" step="0.05" value="1">
+        <p class="tiny muted">iOS는 첫 탭에서 음성 엔진이 열립니다. 소리가 안 나면 질문 옆 🔊를 한 번 눌러 주세요. Safari 공유 → <b>홈 화면에 추가</b>를 하면 전체화면 앱처럼 열립니다.</p>
+      </div>
+
+      <div class="panel">
+        <h3>데이터</h3>
+        <p class="small muted">학습 기록과 복습함은 이 브라우저의 저장소에만 남습니다. 서버로 보내지 않습니다.</p>
+        <div class="row gap wrap">
+          <button type="button" class="btn btn-ghost btn-sm" id="btnExport2">전체 백업</button>
+          <button type="button" class="btn btn-danger-ghost btn-sm" id="btnWipe">모든 데이터 삭제</button>
+        </div>
+        <p class="tiny muted" id="storageState"></p>
+      </div>
+
+      <div class="panel">
+        <h3>앱 정보</h3>
+        <p class="small">코리아타임즈 회화 코치 · 기사 스냅샷 <span id="edition2"></span></p>
+        <p class="small muted">질문·교정은 학습용입니다. 기사 내용의 정확한 판단은 원문을 확인하세요.</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="주요 화면">
+    <button type="button" class="tab is-on" data-view="home"><span aria-hidden="true">🏠</span>홈</button>
+    <button type="button" class="tab" data-view="review"><span aria-hidden="true">⭐</span>복습</button>
+    <button type="button" class="tab" data-view="history"><span aria-hidden="true">🗂</span>기록</button>
+    <button type="button" class="tab" data-view="settings"><span aria-hidden="true">⚙️</span>설정</button>
+  </nav>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <h3 id="sheetTitle">안내</h3>
+    <div id="sheetBody" class="sheet-body"></div>
+    <div class="row gap end" id="sheetActions"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>/* =========================================================
+   코리아타임즈 회화 코치 — 콘텐츠 데이터
+   기사 스냅샷: 2026-12-03 (KST) The Korea Times
+   ========================================================= */
+var KT_DATA = {
+  edition: "2026-12-03",
+  editionLabel: "2026년 12월 3일 (KST) 스냅샷",
+  articles: [
+    {
+      id: "budget-2027",
+      section: { en: "Politics & Economy", ko: "정치·경제", zh: "政治·经济" },
+      level: { en: "Intermediate", ko: "중급", zh: "中级" },
+      date: "2026-12-03",
+      titleEn: "National Assembly passes record 825 trillion won budget for 2027",
+      titleKo: "국회, 825조 원 규모 2027년 예산안 통과",
+      titleZh: "国会通过2027年825万亿韩元预算案",
+      url: "https://www.koreatimes.co.kr/southkorea/20261203/national-assembly-passes-record-825-trillion-won-budget-for-2027",
+      summaryEn: "The National Assembly passed next year's budget of 825 trillion won on Wednesday, after the ruling Democratic Party and the main opposition People Power Party reached a last-minute agreement. The deal adds 4.1 trillion won to the government's original proposal of 821 trillion won. The two sides also agreed to create a 162.3 trillion-won Future Fund that redirects excess tax revenue from the semiconductor industry into future growth and regional development, while lowering the government's freedom to adjust the fund without parliamentary approval from 30 percent to 20 percent.",
+      summaryKo: "국회가 12월 2일(수) 825조 원 규모의 내년도 예산안을 통과시켰다. 여당인 더불어민주당과 제1야당 국민의힘이 막판에 합의하면서 정부 원안(821조 원)보다 4조 1천억 원이 늘었다. 양당은 반도체 호황으로 생긴 초과 세수를 미래 성장 동력과 지역 개발에 쓰는 162조 3천억 원 규모의 '미래펀드'를 만들기로 했고, 국회 승인 없이 정부가 펀드 지출을 조정할 수 있는 한도는 30%에서 20%로 낮췄다.",
+      summaryZh: "国会于周三通过了明年825万亿韩元的预算案，执政的共同民主党与最大在野党国民力量党在最后时刻达成协议。新预算比政府原案（821万亿韩元）增加4.1万亿韩元。双方还同意设立162.3万亿韩元的“未来基金”，把半导体产业产生的超额税收用于未来增长动力和地区开发，同时将政府未经国会批准调整基金支出的权限从30%降至20%。",
+      expressions: [
+        { en: "pass a budget", ko: "예산안을 통과시키다", zh: "通过预算案", pinyin: "tōngguò yùsuàn'àn", ex: "The National Assembly passed the budget on Wednesday." },
+        { en: "reach a bipartisan agreement", ko: "초당적 합의에 이르다", zh: "达成两党协议", pinyin: "dáchéng liǎngdǎng xiéyì", ex: "The two parties reached a bipartisan agreement at the last minute." },
+        { en: "a last-minute deal", ko: "막판 타결", zh: "最后一刻达成的协议", pinyin: "zuìhòu yīkè dádé de xiéyì", ex: "The budget passed thanks to a last-minute deal." },
+        { en: "excess tax revenue", ko: "초과 세수", zh: "超额税收", pinyin: "chāo'é shuìshōu", ex: "Extra tax revenue from chips will go into the fund." },
+        { en: "foster future growth engines", ko: "미래 성장 동력을 키우다", zh: "培育未来增长引擎", pinyin: "péiyù wèilái zēngzhǎng yǐnqíng", ex: "The fund is meant to foster future growth engines." }
+      ],
+      zhVocab: [
+        { zh: "预算", pinyin: "yùsuàn", ko: "예산" },
+        { zh: "国会", pinyin: "guóhuì", ko: "국회" },
+        { zh: "执政党", pinyin: "zhízhèngdǎng", ko: "여당" },
+        { zh: "在野党", pinyin: "zàiyědǎng", ko: "야당" },
+        { zh: "半导体", pinyin: "bàndǎotǐ", ko: "반도체" },
+        { zh: "税收", pinyin: "shuìshōu", ko: "세수" }
+      ],
+      questions: [
+        {
+          en: "In your own words, what changed in this year's budget compared with the government's original plan?",
+          ko: "정부 원안과 비교해 이번 예산안에서 무엇이 달라졌는지 자기 말로 설명해 보세요.",
+          zh: "用你自己的话说，和政府的原案相比，这次预算案有哪些变化？",
+          pinyin: "Yòng nǐ zìjǐ de huà shuō, hé zhèngfǔ de yuán'àn xiāngbǐ, zhè cì yùsuàn'àn yǒu nǎxiē biànhuà?",
+          hint: "pass a budget · add 4.1 trillion won · a last-minute deal",
+          modelEn: "The government first proposed 821 trillion won, but the parties added 4.1 trillion won at the last minute, so the final budget is 825 trillion won. They also agreed to set up a 162.3 trillion-won Future Fund.",
+          modelKo: "정부는 처음에 821조 원을 제안했지만, 양당이 막판에 4조 1천억 원을 더해 최종 예산은 825조 원이 됐습니다. 또 162조 3천억 원 규모의 미래펀드를 만들기로 합의했습니다.",
+          modelZh: "政府最初提出821万亿韩元，但两党在最后时刻增加了4.1万亿韩元，所以最终预算是825万亿韩元。双方还同意设立162.3万亿韩元的未来基金。",
+          modelPinyin: "Zhèngfǔ zuìchū tíchū bā bǎi èrshíyī wàn yì hányuán, dàn liǎng dǎng zài zuìhòu shíkè zēngjiā le sì diǎn yī wàn yì hányuán, suǒyǐ zuìzhōng yùsuàn shì bā bǎi èrshíwǔ wàn yì hányuán. Shuāngfāng hái tóngyì shèlì yī bǎi liùshí'èr diǎn sān wàn yì hányuán de wèilái jījīn.",
+          modelZhKo: "정부는 처음에 821조 원을 제안했지만, 양당이 막판에 4조 1천억 원을 늘려 최종 예산은 825조 원이 되었다. 양측은 또 162조 3천억 원의 미래펀드를 설립하기로 합의했다."
+        },
+        {
+          en: "The parties created a Future Fund with extra tax revenue from the semiconductor boom. Do you think that is a good use of the money, or should it repay government debt instead?",
+          ko: "양당은 반도체 호황으로 생긴 초과 세수로 미래펀드를 만들었습니다. 이 돈을 이렇게 쓰는 것이 좋을까요, 아니면 국가 부채를 갚는 데 써야 할까요?",
+          zh: "两党用半导体繁荣带来的超额税收设立了未来基金。你认为这笔钱这样用合适，还是应该用来偿还政府债务？",
+          pinyin: "Liǎng dǎng yòng bàndǎotǐ fánróng dàilái de chāo'é shuìshōu shèlì le wèilái jījīn. Nǐ rènwéi zhè bǐ qián zhèyàng yòng héshì, háishì yīnggāi yònglái chánghuán zhèngfǔ zhàiwù?",
+          hint: "in my view · long-term investment · pay down debt · a fair point",
+          modelEn: "In my view, using a windfall for long-term investment makes sense, because semiconductors may not stay this strong forever. Still, I understand the opposition's point that some of it should pay down debt, so a balance between the two would be wise.",
+          modelKo: "제 생각에는 뜻밖의 세수를 장기 투자에 쓰는 것이 합리적입니다. 반도체 호황이 영원히 이어지지는 않을 테니까요. 그래도 일부는 부채를 갚는 데 써야 한다는 야당의 지적도 이해되므로, 둘 사이의 균형이 현명할 것입니다.",
+          modelZh: "在我看来，把意外之财用于长期投资是合理的，因为半导体行业不会一直这么景气。不过我也理解在野党的观点——其中一部分应该用来还债，所以两者之间取得平衡比较明智。",
+          modelPinyin: "Zài wǒ kànlái, bǎ yìwài zhī cái yòngyú chángqī tóuzī shì hélǐ de, yīnwèi bàndǎotǐ hángyè bù huì yīzhí zhème jǐngqì. Bùguò wǒ yě lǐjiě zàiyědǎng de guāndiǎn — qízhōng yī bùfèn yīnggāi yònglái huánzhài, suǒyǐ liǎng zhě zhījiān qǔdé pínghéng bǐjiào míngzhì.",
+          modelZhKo: "내 생각에 뜻밖의 세수를 장기 투자에 쓰는 것은 합리적이다. 반도체 업황이 계속 이렇게 좋지는 않을 테니까. 다만 일부는 부채 상환에 써야 한다는 야당의 관점도 이해하므로, 둘 사이의 균형이 더 현명하다."
+        },
+        {
+          en: "How does a national budget like this actually reach ordinary people's lives? Can you give an example?",
+          ko: "이런 국가 예산이 실제로 일반 시민의 삶에 어떻게 닿을까요? 예를 하나 들어 보세요.",
+          zh: "这样的国家预算实际上怎样影响到普通人的生活？能举个例子吗？",
+          pinyin: "Zhèyàng de guójiā yùsuàn shíjì shàng zěnyàng yǐngxiǎng dào pǔtōng rén de shēnghuó? Néng jǔ gè lìzi ma?",
+          hint: "public services · regional development · in practice · for instance",
+          modelEn: "In practice, the budget pays for things people use every day, such as buses, hospitals, schools and childcare. For instance, the regional development part of the fund could bring new infrastructure to areas outside Seoul, which changes how long people commute.",
+          modelKo: "실제로 예산은 버스, 병원, 학교, 보육처럼 사람들이 매일 쓰는 것에 들어갑니다. 예를 들어 펀드의 지역 개발 부분은 서울 밖 지역에 새 기반 시설을 가져올 수 있고, 그러면 통근 시간이 달라집니다.",
+          modelZh: "实际上，预算支付的是人们每天使用的东西，比如公交、医院、学校和托儿服务。例如，基金中用于地区开发的部分可能会为首尔以外地区带来新的基础设施，这会改变人们的通勤时间。",
+          modelPinyin: "Shíjì shàng, yùsuàn zhīfù de shì rénmen měitiān shǐyòng de dōngxi, bǐrú gōngjiāo, yīyuàn, xuéxiào hé tuō'ér fúwù. Lìrú, jījīn zhōng yòngyú dìqū kāifā de bùfèn kěnéng huì wèi Shǒu'ěr yǐwài dìqū dàilái xīn de jīchǔ shèshī, zhè huì gǎibiàn rénmen de tōngqín shíjiān.",
+          modelZhKo: "실제로 예산은 사람들이 매일 쓰는 것—버스, 병원, 학교, 보육—에 쓰인다. 예를 들어 펀드의 지역 개발 부분은 서울 외 지역에 새 기반 시설을 가져올 수 있고, 그것은 통근 시간을 바꾼다."
+        },
+        {
+          en: "If you were a lawmaker, which area would you put first in next year's budget, and why?",
+          ko: "만약 국회의원이라면 내년 예산에서 어느 분야를 가장 먼저 챙기겠습니까? 그 이유는요?",
+          zh: "如果你是国会议员，你会在明年的预算中优先考虑哪个领域？为什么？",
+          pinyin: "Rúguǒ nǐ shì guóhuì yìyuán, nǐ huì zài míngnián de yùsuàn zhōng yōuxiān kǎolǜ nǎge lǐngyù? Wèishénme?",
+          hint: "prioritize · first of all · because · in the long run",
+          modelEn: "If I were a lawmaker, I would prioritize childcare and public health, because those are the areas where small spending now saves much larger costs later. In the long run, a healthier and better-supported population is also the base for growth.",
+          modelKo: "제가 국회의원이라면 보육과 공공보건을 우선하겠습니다. 지금 조금 쓰는 것이 나중에 훨씬 큰 비용을 아끼는 분야이기 때문입니다. 장기적으로 건강하고 더 잘 지원받는 인구가 성장의 기반이기도 합니다.",
+          modelZh: "如果我是国会议员，我会优先考虑托儿和公共卫生，因为现在花小钱，以后能省下更大的成本。从长远来看，更健康、得到更好支持的人口也是增长的基础。",
+          modelPinyin: "Rúguǒ wǒ shì guóhuì yìyuán, wǒ huì yōuxiān kǎolǜ tuō'ér hé gōnggòng wèishēng, yīnwèi xiànzài huā xiǎo qián, yǐhòu néng shěng xià gèng dà de chéngběn. Cóng chángyuǎn lái kàn, gèng jiànkāng, dédào gèng hǎo zhīchí de rénkǒu yě shì zēngzhǎng de jīchǔ.",
+          modelZhKo: "내가 국회의원이라면 보육과 공공보건을 우선하겠다. 지금 작은 돈을 쓰면 나중에 더 큰 비용을 아낄 수 있기 때문이다. 장기적으로 보면 더 건강하고 더 잘 지원받는 인구가 성장의 기반이기도 하다."
+        }
+      ],
+      followups: [
+        { en: "Some people call extra tax revenue a windfall. Where does it actually come from?", ko: "어떤 사람들은 초과 세수를 '횡재'라고 부릅니다. 그 돈은 실제로 어디서 나올까요?", zh: "有人把超额税收称为“意外之财”。这笔钱实际上从哪里来？", pinyin: "Yǒurén bǎ chāo'é shuìshōu chēngwéi “yìwài zhī cái”. Zhè bǐ qián shíjì shàng cóng nǎlǐ lái?" },
+        { en: "Would you rather have lower taxes or better public services? Why?", ko: "세금을 낮추는 것과 공공 서비스를 늘리는 것 중 어느 쪽을 원하나요? 이유는요?", zh: "你更希望减税，还是更好的公共服务？为什么？", pinyin: "Nǐ gèng xīwàng jiǎnshuì, háishì gèng hǎo de gōnggòng fúwù? Wèishénme?" },
+        { en: "How transparent should the government be about how this fund is spent?", ko: "정부는 이 펀드가 어떻게 쓰이는지 얼마나 투명하게 공개해야 할까요?", zh: "政府对这个基金的使用情况应该有多透明？", pinyin: "Zhèngfǔ duì zhège jījīn de shǐyòng qíngkuàng yīnggāi yǒu duō tòumíng?" },
+        { en: "Korea's budget is now over 800 trillion won. Is that number too big, too small, or about right?", ko: "한국 예산이 이제 800조 원을 넘었습니다. 너무 큰가요, 작은가요, 적당한가요?", zh: "韩国预算现在超过800万亿韩元。这个数字太大、太小，还是差不多？", pinyin: "Hánguó yùsuàn xiànzài chāoguò bābǎi wàn yì hányuán. Zhège shùzì tài dà, tài xiǎo, háishì chàbuduō?" },
+        { en: "How do ordinary citizens usually find out what is in the national budget?", ko: "일반 시민들은 보통 국가 예산 내용을 어떻게 알게 될까요?", zh: "普通市民通常怎样了解国家预算的内容？", pinyin: "Pǔtōng shìmín tōngcháng zěnyàng liǎojiě guójiā yùsuàn de nèiróng?" },
+        { en: "If you could cut one item from the budget tomorrow, what would it be?", ko: "내일 예산에서 한 항목을 잘라야 한다면 무엇을 자르겠습니까?", zh: "如果你明天要从预算中削减一个项目，会是什么？", pinyin: "Rúguǒ nǐ míngtiān yào cóng yùsuàn zhōng xuējiǎn yīgè xiàngmù, huì shì shénme?" },
+        { en: "Is it fair that a city like Seoul often gets more investment than smaller regions?", ko: "서울 같은 도시가 작은 지역보다 투자를 더 많이 받는 것이 공정할까요?", zh: "像首尔这样的城市往往比小地区获得更多投资，这公平吗？", pinyin: "Xiàng Shǒu'ěr zhèyàng de chéngshì wǎngwǎng bǐ xiǎo dìqū huòdé gèng duō tóuzī, zhè gōngpíng ma?" },
+        { en: "What would you tell a foreign friend who asks why Korean politics is so confrontational?", ko: "한국 정치가 왜 이렇게 대립적인지 묻는 외국인 친구에게 뭐라고 말하겠습니까?", zh: "如果有外国朋友问为什么韩国政治如此对立，你会怎么说？", pinyin: "Rúguǒ yǒu wàiguó péngyǒu wèn wèishénme Hánguó zhèngzhì rúcǐ duìlì, nǐ huì zěnme shuō?" }
+      ]
+    },
+    {
+      id: "ai-reality",
+      section: { en: "Culture & AI", ko: "문화·AI", zh: "文化·AI" },
+      level: { en: "Advanced", ko: "고급", zh: "高级" },
+      date: "2026-12-02",
+      titleEn: "In age of AI, can we still trust what we see?",
+      titleKo: "AI 시대, 우리는 여전히 보는 것을 믿을 수 있을까?",
+      titleZh: "在AI时代，我们还能相信自己看到的东西吗？",
+      url: "https://www.koreatimes.co.kr/lifestyle/arts-theater/20261202/in-age-of-ai-can-we-still-trust-what-we-see",
+      summaryEn: "Unfold X 2026, an exhibition at Culture Station Seoul 284, asks how much of reality we can still trust when AI-generated content and algorithms shape what we see. Curated by Quebec-born digital art pioneer Alain Thibault, the show is subtitled 'When Reality Is Optional'. Its works include a life-sized digital reconstruction of the last male northern white rhino, a deepfake film that revives Sean Connery and Marilyn Monroe, and a robot that arranges single grains of rice in rows. Thibault argues that artists should bring a clear vision and a critical point of view to AI rather than letting the tool decide.",
+      summaryKo: "서울 문화역서울284에서 열리는 전시 '언폴드 X 2026'은 AI 생성 콘텐츠와 알고리즘이 우리가 보는 것을 형성하는 시대에 현실을 얼마나 믿을 수 있는지 묻습니다. 퀘벡 출신 디지털 아트 선구자 알랭 티보가 기획했고, 부제는 '현실은 선택 사항일 때'입니다. 마지막 수컷 북부흰코뿔소를 실물 크기로 디지털 재현한 작품, 숀 코너리와 마릴린 먼로를 되살린 딥페이크 영화, 쌀알을 하나씩 집어 줄을 맞추는 로봇 작품 등이 전시됩니다. 티보는 예술가가 도구에 끌려가지 말고 뚜렷한 비전과 비판적 관점을 가져야 한다고 말합니다.",
+      summaryZh: "在首尔文化站284举行的“Unfold X 2026”展览，追问在AI生成内容和算法塑造我们所见的世界里，我们还能多大程度相信现实。展览由魁北克数字艺术先驱阿兰·蒂博策划，副标题为“当现实成为选项”。展品包括以实物大小数字重建的最后一头雄性北方白犀牛、让肖恩·康纳利和玛丽莲·梦露“复活”的深度伪造影片，以及把一粒粒米排成行的机器人。蒂博认为，艺术家应带着清晰的愿景和批判性视角使用AI，而不是让工具决定一切。",
+      expressions: [
+        { en: "blur the boundaries between fact and fiction", ko: "사실과 허구의 경계를 흐리다", zh: "模糊事实与虚构的界限", pinyin: "móhú shìshí yǔ xūgòu de jièxiàn", ex: "AI tools blur the boundaries between fact and fiction." },
+        { en: "a deepfake film", ko: "딥페이크 영화", zh: "深度伪造影片", pinyin: "shēndù wěizào yǐngpiàn", ex: "The show includes a deepfake film from Rachel Maclean." },
+        { en: "shape our perception", ko: "우리의 인식을 형성하다", zh: "塑造我们的认知", pinyin: "sùzào wǒmen de rènzhī", ex: "Algorithms shape our perception of the world." },
+        { en: "an alternative reality", ko: "대안적 현실", zh: "另类现实", pinyin: "lìnglèi xiànshí", ex: "Some politicians live in an alternative reality." },
+        { en: "bring a critical point of view", ko: "비판적 관점을 갖다", zh: "带有批判性视角", pinyin: "dàiyǒu pīpànxìng shìjiǎo", ex: "Artists should bring a critical point of view to AI." }
+      ],
+      zhVocab: [
+        { zh: "展览", pinyin: "zhǎnlǎn", ko: "전시" },
+        { zh: "现实", pinyin: "xiànshí", ko: "현실" },
+        { zh: "人工智能", pinyin: "réngōng zhìnéng", ko: "인공지능" },
+        { zh: "感知", pinyin: "gǎnzhī", ko: "지각" },
+        { zh: "批判性", pinyin: "pīpànxìng", ko: "비판적" },
+        { zh: "策展人", pinyin: "cèzhǎnrén", ko: "큐레이터" }
+      ],
+      questions: [
+        {
+          en: "What is Unfold X 2026 about, and why does the curator think we need this exhibition now?",
+          ko: "언폴드 X 2026은 어떤 전시이며, 큐레이터는 왜 지금 이 전시가 필요하다고 생각할까요?",
+          zh: "Unfold X 2026 是一个关于什么的展览？策展人为什么认为我们现在需要这个展览？",
+          pinyin: "Unfold X èr líng èr liù shì yīgè guānyú shénme de zhǎnlǎn? Cèzhǎnrén wèishénme rènwéi wǒmen xiànzài xūyào zhège zhǎnlǎn?",
+          hint: "explore · blur the boundaries · misinformation · question what is real",
+          modelEn: "It is an exhibition about how AI-generated images and algorithms blur the line between fact and fiction. The curator thinks we need it now because misinformation is spreading so fast that we have to keep asking what is real and what is true.",
+          modelKo: "AI가 만든 이미지와 알고리즘이 사실과 허구의 경계를 흐리는 방식을 다루는 전시입니다. 큐레이터는 허위 정보가 너무 빠르게 퍼져서 무엇이 진짜이고 무엇이 진실인지 계속 물어야 하기 때문에 지금 필요하다고 봅니다.",
+          modelZh: "这是一个探讨AI生成的图像和算法如何模糊事实与虚构界限的展览。策展人认为我们现在需要它，因为虚假信息传播得太快，我们必须不断追问什么是真实的、什么是真相。",
+          modelPinyin: "Zhè shì yīgè tàntǎo AI shēngchéng de túxiàng hé suànfǎ rúhé móhú shìshí yǔ xūgòu jièxiàn de zhǎnlǎn. Cèzhǎnrén rènwéi wǒmen xiànzài xūyào tā, yīnwèi xūjiǎ xìnxī chuánbō de tài kuài, wǒmen bìxū bùduàn zhuīwèn shénme shì zhēnshí de, shénme shì zhēnxiàng.",
+          modelZhKo: "이것은 AI가 생성한 이미지와 알고리즘이 사실과 허구의 경계를 어떻게 흐리는지 탐구하는 전시다. 큐레이터는 가짜 정보가 너무 빨리 퍼져 우리가 무엇이 진짜이고 무엇이 진실인지 계속 물어야 하기에 지금 이 전시가 필요하다고 본다."
+        },
+        {
+          en: "The exhibition includes a deepfake film that brings Sean Connery and Marilyn Monroe back to life. Is that art, or is it disrespectful? Why?",
+          ko: "전시에는 숀 코너리와 마릴린 먼로를 되살린 딥페이크 영화가 있습니다. 이것은 예술일까요, 무례한 일일까요? 이유는요?",
+          zh: "展览中有一部让肖恩·康纳利和玛丽莲·梦露“复活”的深度伪造影片。这是艺术，还是不尊重？为什么？",
+          pinyin: "Zhǎnlǎn zhōng yǒu yī bù ràng Xiào Ēn Kāngnàlì hé Mǎlìlián Ménluó “fùhuó” de shēndù wěizào yǐngpiàn. Zhè shì yìshù, háishì bù zūnzhòng? Wèishénme?",
+          hint: "on the one hand · on the other hand · consent · pay tribute to",
+          modelEn: "On the one hand, it can be seen as art that makes us question our instinct to trust images. On the other hand, using a dead person's face and voice without consent feels disrespectful, so the intent and the context really matter.",
+          modelKo: "한편으로는 이미지를 믿는 우리의 본능에 의문을 던지는 예술로 볼 수 있습니다. 다른 한편으로는 동의 없이 고인의 얼굴과 목소리를 쓰는 것은 무례하게 느껴지므로, 의도와 맥락이 정말 중요합니다.",
+          modelZh: "一方面，它可以被视为让我们质疑自己信任图像本能的艺术。另一方面，未经同意使用逝者的面孔和声音让人感到不尊重，所以意图和语境真的很重要。",
+          modelPinyin: "Yī fāngmiàn, tā kěyǐ bèi shìwéi ràng wǒmen zhìyí zìjǐ xìnrèn túxiàng běnnéng de yìshù. Lìng yī fāngmiàn, wèijīng tóngyì shǐyòng shìzhě de miànkǒng hé shēngyīn ràng rén gǎndào bù zūnzhòng, suǒyǐ yìtú hé yǔjìng zhēn de hěn zhòngyào.",
+          modelZhKo: "한편으로 그것은 우리가 이미지를 신뢰하는 본능을 의심하게 만드는 예술로 볼 수 있다. 다른 한편으로 동의 없이 고인의 얼굴과 목소리를 사용하는 것은 불존중하게 느껴지므로 의도와 맥락이 정말 중요하다."
+        },
+        {
+          en: "How do you check whether a photo or video you see online is real? Walk me through your method.",
+          ko: "온라인에서 본 사진이나 영상이 진짜인지 어떻게 확인하나요? 방법을 차근차근 설명해 보세요.",
+          zh: "你怎样判断在网上看到的照片或视频是否真实？请一步一步说说你的方法。",
+          pinyin: "Nǐ zěnyàng pànduàn zài wǎngshàng kàndào de zhàopiàn huò shìpín shìfǒu zhēnshí? Qǐng yī bù yī bù shuōshuo nǐ de fāngfǎ.",
+          hint: "first · then · reverse image search · check the source",
+          modelEn: "First, I check who posted it and whether the account is reliable. Then I look for the original source and run a reverse image search. If the lighting or the hands look strange, I assume it may be AI until I find proof.",
+          modelKo: "먼저 누가 올렸는지, 계정이 신뢰할 만한지 확인합니다. 그다음 원출처를 찾고 이미지 역검색을 해 봅니다. 조명이나 손이 이상해 보이면 증거를 찾을 때까지 AI라고 가정합니다.",
+          modelZh: "首先，我会看是谁发布的，账号是否可靠。然后我会寻找原始来源，并做反向图片搜索。如果光线或手看起来奇怪，在找到证据之前我会假设它是AI生成的。",
+          modelPinyin: "Shǒuxiān, wǒ huì kàn shì shéi fābù de, zhànghào shìfǒu kěkào. Ránhòu wǒ huì xúnzhǎo yuánshǐ láiyuán, bìng zuò fǎnxiàng túpiàn sōusuǒ. Rúguǒ guāngxiàn huò shǒu kàn qǐlái qíguài, zài zhǎodào zhèngjù zhīqián wǒ huì jiǎshè tā shì AI shēngchéng de.",
+          modelZhKo: "먼저 누가 올렸는지, 계정이 믿을 만한지 본다. 그다음 원출처를 찾고 역방향 이미지 검색을 한다. 조명이나 손이 이상해 보이면 증거를 찾을 때까지 AI 생성이라고 가정한다."
+        },
+        {
+          en: "Should AI-generated images be labeled by law? Who should enforce it, and how?",
+          ko: "AI 생성 이미지는 법으로 표시해야 할까요? 누가, 어떻게 시행해야 할까요?",
+          zh: "AI生成的图片应该依法标注吗？应该由谁来执行，怎样执行？",
+          pinyin: "AI shēngchéng de túpiàn yīnggāi yīfǎ biāozhù ma? Yīnggāi yóu shéi lái zhíxíng, zěnyàng zhíxíng?",
+          hint: "in my opinion · label · platform · hold someone accountable",
+          modelEn: "In my opinion, yes. Platforms should add a visible label and keep a record of how the image was made, while regulators audit them and fine repeat offenders. It will not stop every fake, but it makes deception a conscious choice.",
+          modelKo: "제 생각에는 찬성입니다. 플랫폼이 눈에 보이는 표시를 붙이고 이미지가 어떻게 만들어졌는지 기록을 남기며, 규제 당국이 감사하고 상습 위반자에게 과징금을 부과해야 합니다. 모든 가짜를 막지는 못하겠지만, 기만이 의식적인 선택이 되게 만듭니다.",
+          modelZh: "我认为应该。平台应加上醒目的标注，并记录图片是如何制作的；监管机构负责审查，并对屡次违规者罚款。这不能阻止所有造假，但会让欺骗成为一种有意识的选择。",
+          modelPinyin: "Wǒ rènwéi yīnggāi. Píngtái yīng jiāshàng xǐngmù de biāozhù, bìng jìlù túpiàn shì rúhé zhìzuò de; jiānguǎn jīgòu fùzé shěnchá, bìng duì lǚcì wéiguī zhě fákuǎn. Zhè bùnéng zǔzhǐ suǒyǒu zàojiǎ, dàn huì ràng qīpiàn chéngwéi yī zhǒng yǒuyìshí de xuǎnzé.",
+          modelZhKo: "나는 찬성한다. 플랫폼은 눈에 띄는 표시를 붙이고 이미지 제작 방식을 기록해야 하며, 규제 기관이 심사하고 상습 위반자에게 벌금을 부과해야 한다. 모든 가짜를 막을 수는 없지만 기만을 의식적인 선택으로 만들 것이다."
+        }
+      ],
+      followups: [
+        { en: "Have you ever been fooled by a fake image or video? What happened?", ko: "가짜 이미지나 영상에 속은 적이 있나요? 무슨 일이 있었나요?", zh: "你曾经被假图片或假视频骗过吗？发生了什么？", pinyin: "Nǐ céngjīng bèi jiǎ túpiàn huò jiǎ shìpín piànguò ma? Fāshēng le shénme?" },
+        { en: "Do you trust photos from news agencies more than photos from social media? Why?", ko: "뉴스 통신사 사진을 SNS 사진보다 더 신뢰하나요? 이유는요?", zh: "你更信任通讯社的照片，还是社交媒体的照片？为什么？", pinyin: "Nǐ gèng xìnrèn tōngxùnshè de zhàopiàn, háishì shèjiāo méitǐ de zhàopiàn? Wèishénme?" },
+        { en: "The curator says we have only five senses. Do you think that limits what we can know?", ko: "큐레이터는 우리에게 다섯 가지 감각뿐이라고 말합니다. 그것이 우리가 알 수 있는 것을 제한한다고 생각하나요?", zh: "策展人说我们只有五种感官。你认为这限制了我们能知道的东西吗？", pinyin: "Cèzhǎnrén shuō wǒmen zhǐyǒu wǔ zhǒng gǎnguān. Nǐ rènwéi zhè xiànzhì le wǒmen néng zhīdào de dōngxi ma?" },
+        { en: "Should artists be allowed to use AI trained on other artists' work?", ko: "다른 예술가의 작품으로 학습한 AI를 예술가가 쓰도록 허용해야 할까요?", zh: "艺术家应该被允许使用以其他艺术家作品训练的AI吗？", pinyin: "Yìshùjiā yīnggāi bèi yǔnxǔ shǐyòng yǐ qítā yìshùjiā zuòpǐn xùnliàn de AI ma?" },
+        { en: "If you visited this exhibition, which piece would you spend the most time with?", ko: "이 전시에 간다면 어떤 작품을 가장 오래 보겠습니까?", zh: "如果你去参观这个展览，会在哪件作品前停留最久？", pinyin: "Rúguǒ nǐ qù cānguān zhège zhǎnlǎn, huì zài nǎ jiàn zuòpǐn qián tíngliú zuì jiǔ?" },
+        { en: "Is there a difference between a digital copy and the real thing? Give an example.", ko: "디지털 복제품과 진짜 실물 사이에 차이가 있을까요? 예를 들어 보세요.", zh: "数字复制品和真品之间有区别吗？举个例子。", pinyin: "Shùzì fùzhìpǐn hé zhēnpǐn zhījiān yǒu qūbié ma? Jǔ gè lìzi." },
+        { en: "How would you explain deepfake technology to a child?", ko: "딥페이크 기술을 어린아이에게 어떻게 설명하겠습니까?", zh: "你会怎样向孩子解释深度伪造技术？", pinyin: "Nǐ huì zěnyàng xiàng háizi jiěshì shēndù wěizào jìshù?" },
+        { en: "Do you think younger generations judge what is real differently from older ones?", ko: "젊은 세대가 나이 든 세대와 현실을 다르게 판단한다고 생각하나요?", zh: "你认为年轻一代判断真实的方式与年长一代不同吗？", pinyin: "Nǐ rènwéi niánqīng yīdài pànduàn zhēnshí de fāngshì yǔ niánzhǎng yīdài bùtóng ma?" }
+      ]
+    },
+    {
+      id: "ai-rail-booking",
+      section: { en: "Tech & Business", ko: "테크·비즈니스", zh: "科技·商业" },
+      level: { en: "Advanced", ko: "고급", zh: "高级" },
+      date: "2026-12-02",
+      titleEn: "State-backed AI agents' access to rail booking raises fair competition concerns",
+      titleKo: "국책 AI 에이전트의 기차 예약 접근, 공정 경쟁 우려 촉발",
+      titleZh: "国家支持的AI代理获准订火车票，引发公平竞争担忧",
+      url: "https://www.koreatimes.co.kr/business/tech-science/20261202/state-backed-ai-agents-access-to-rail-booking-raises-fair-competition-concerns",
+      summaryEn: "KORAIL agreed on Wednesday to let three government-backed AI consortia, led by SK Telecom, KT and Kakao, search, book and pay for train tickets through official APIs. Other AI agents, including previously blocked services, still cannot automate the KORAIL website or app. Critics say the selective access may disadvantage smaller developers and could be seen abroad as a nontariff trade barrier, while KORAIL says the same rules apply to domestic and foreign services to protect security, privacy and fair access for ordinary passengers.",
+      summaryKo: "코레일은 12월 2일 SK텔레콤·KT·카카오가 이끄는 정부 지원 AI 컨소시엄 3곳이 공식 API로 기차표를 검색·예약·결제할 수 있도록 하는 업무협약을 맺었습니다. 앞서 차단된 서비스를 포함한 다른 AI 에이전트들은 여전히 코레일 웹사이트나 앱을 자동으로 조작해 예약할 수 없습니다. 비판 측은 선택적 접근이 소규모 개발사에 불리하고 해외에서 비관세 무역 장벽으로 보일 수 있다고 지적하고, 코레일은 보안·개인정보 보호와 일반 승객의 공정한 접근을 위해 국내외 서비스에 같은 원칙을 적용한다고 밝혔습니다.",
+      summaryZh: "韩国铁路公司（KORAIL）周三同意，由SK电讯、KT和Kakao牵头的三个政府支持AI联盟可通过官方API搜索、预订并支付火车票。其他AI代理，包括此前被封锁的服务，仍不能自动操作KORAIL网站或应用订票。批评者认为这种选择性开放可能不利于小型开发者，并可能被海外视为非关税贸易壁垒；KORAIL则表示，为保护安全、隐私和普通乘客的公平购票机会，对国内外服务适用相同原则。",
+      expressions: [
+        { en: "grant access to", ko: "접근권을 부여하다", zh: "授予访问权限", pinyin: "shòuyǔ fǎngwèn quánxiàn", ex: "KORAIL granted access to three consortia." },
+        { en: "an application programming interface (API)", ko: "응용 프로그램 인터페이스", zh: "应用程序编程接口", pinyin: "yìngyòng chéngxù biānchéng jiēkǒu", ex: "They will book tickets through official APIs." },
+        { en: "automated booking", ko: "자동 예약", zh: "自动订票", pinyin: "zìdòng dìngpiào", ex: "KORAIL restricted automated booking by AI agents." },
+        { en: "a nontariff trade barrier", ko: "비관세 무역 장벽", zh: "非关税贸易壁垒", pinyin: "fēi guānshuì màoyì bìlěi", ex: "Foreign firms may call it a nontariff trade barrier." },
+        { en: "fair access", ko: "공정한 접근", zh: "公平访问", pinyin: "gōngpíng fǎngwèn", ex: "The rules are meant to protect fair access for passengers." }
+      ],
+      zhVocab: [
+        { zh: "代理", pinyin: "dàilǐ", ko: "에이전트" },
+        { zh: "预订", pinyin: "yùdìng", ko: "예약" },
+        { zh: "接口", pinyin: "jiēkǒu", ko: "인터페이스" },
+        { zh: "竞争", pinyin: "jìngzhēng", ko: "경쟁" },
+        { zh: "壁垒", pinyin: "bìlěi", ko: "장벽" },
+        { zh: "个人信息", pinyin: "gèrén xìnxī", ko: "개인정보" }
+      ],
+      questions: [
+        {
+          en: "What exactly did KORAIL agree to, and what does it still block?",
+          ko: "코레일이 정확히 무엇에 합의했고, 여전히 무엇을 막고 있나요?",
+          zh: "KORAIL 具体同意了什么？它仍然封锁什么？",
+          pinyin: "KORAIL jùtǐ tóngyì le shénme? Tā réngrán fēngsuǒ shénme?",
+          hint: "sign an agreement · official APIs · automate the website · for security reasons",
+          modelEn: "KORAIL agreed to give three government-backed AI consortia access through official APIs so their agents can book and pay for tickets. It still blocks other agents that automate its website or app with a customer's account, citing security and fairness.",
+          modelKo: "코레일은 정부 지원 AI 컨소시엄 3곳에 공식 API를 통해 예약과 결제를 할 수 있게 해 주기로 했습니다. 반면 고객 계정으로 웹사이트나 앱을 자동 조작하는 다른 에이전트는 보안과 공정성을 이유로 계속 막고 있습니다.",
+          modelZh: "KORAIL同意通过官方API让三个政府支持的AI联盟订票和付款。但它仍然封锁其他用客户账号自动操作网站或应用的代理，理由是安全和公平。",
+          modelPinyin: "KORAIL tóngyì tōngguò guānfāng API ràng sān gè zhèngfǔ zhīchí de AI liánméng dìngpiào hé fùkuǎn. Dàn tā réngrán fēngsuǒ qítā yòng kèhù zhànghào zìdòng cāozuò wǎngzhàn huò yìngyòng de dàilǐ, lǐyóu shì ānquán hé gōngpíng.",
+          modelZhKo: "KORAIL은 공식 API를 통해 세 개의 정부 지원 AI 연합이 표를 예약하고 결제하도록 허용하기로 했다. 그러나 고객 계정으로 웹사이트나 앱을 자동 조작하는 다른 에이전트는 보안과 공정성을 이유로 계속 차단한다."
+        },
+        {
+          en: "Is it fair that only three government-backed AI agents can book KTX tickets through official APIs?",
+          ko: "정부 지원 AI 에이전트 3곳만 공식 API로 KTX 표를 예약할 수 있는 것이 공정할까요?",
+          zh: "只有三个政府支持的AI代理能通过官方API预订KTX车票，这公平吗？",
+          pinyin: "Zhǐyǒu sān gè zhèngfǔ zhīchí de AI dàilǐ néng tōngguò guānfāng API yùdìng KTX chēpiào, zhè gōngpíng ma?",
+          hint: "on the one hand · a level playing field · smaller developers · in the long run",
+          modelEn: "On the one hand, the government is allowed to support its own AI industry. On the other hand, a level playing field matters, because smaller developers cannot sign the same deals, and in the long run that limits choice for users.",
+          modelKo: "한편으로 정부가 자국 AI 산업을 지원하는 것은 허용됩니다. 다른 한편으로는 공정한 경쟁 환경이 중요합니다. 소규모 개발자는 같은 계약을 맺을 수 없고, 장기적으로 그것은 사용자의 선택을 제한하기 때문입니다.",
+          modelZh: "一方面，政府支持本国AI产业是可以的。另一方面，公平的竞争环境很重要，因为小型开发者签不了同样的协议，从长远看这会限制用户的选择。",
+          modelPinyin: "Yī fāngmiàn, zhèngfǔ zhīchí běnguó AI chǎnyè shì kěyǐ de. Lìng yī fāngmiàn, gōngpíng de jìngzhēng huánjìng hěn zhòngyào, yīnwèi xiǎoxíng kāifāzhě qiān bù liǎo tóngyàng de xiéyì, cóng chángyuǎn kàn zhè huì xiànzhì yònghù de xuǎnzé.",
+          modelZhKo: "한편으로 정부가 자국 AI 산업을 지원하는 것은 가능하다. 다른 한편으로 공정한 경쟁 환경이 중요하다. 소규모 개발자는 같은 협약을 맺을 수 없고, 장기적으로 사용자의 선택이 제한되기 때문이다."
+        },
+        {
+          en: "Have you ever let an AI assistant book or buy something for you? Tell me how it went.",
+          ko: "AI 비서에게 예약이나 구매를 맡긴 적이 있나요? 어떻게 됐는지 이야기해 주세요.",
+          zh: "你曾经让AI助手帮你预订或购买东西吗？说说经过。",
+          pinyin: "Nǐ céngjīng ràng AI zhùshǒu bāng nǐ yùdìng huò gòumǎi dōngxi ma? Shuōshuo jīngguò.",
+          hint: "I once asked · it worked well · it got stuck · I had to step in",
+          modelEn: "I once asked an AI assistant to find a train for me, and it was fast at comparing times. But when payment needed a password, it got stuck, so I had to step in and finish the booking myself.",
+          modelKo: "한 번 AI 비서에게 기차를 찾아 달라고 했는데, 시간을 비교하는 것은 빨랐습니다. 그런데 결제에 비밀번호가 필요하자 막혀서, 제가 직접 나서서 예약을 마쳐야 했습니다.",
+          modelZh: "我曾让AI助手帮我找火车，它比较时间很快。但付款需要密码时它卡住了，所以我只好自己接手完成预订。",
+          modelPinyin: "Wǒ céng ràng AI zhùshǒu bāng wǒ zhǎo huǒchē, tā bǐjiào shíjiān hěn kuài. Dàn fùkuǎn xūyào mìmǎ shí tā kǎ zhù le, suǒyǐ wǒ zhǐhǎo zìjǐ jiēshǒu wánchéng yùdìng.",
+          modelZhKo: "AI 비서에게 기차를 찾아 달라고 했더니 시간 비교는 빨랐다. 그러나 결제에 비밀번호가 필요하자 막혔고, 결국 내가 직접 이어서 예약을 마쳤다."
+        },
+        {
+          en: "If you ran KORAIL, what rules would you set for AI agents? Think about both passengers and developers.",
+          ko: "코레일을 운영한다면 AI 에이전트에 어떤 규칙을 두겠습니까? 승객과 개발자 모두를 생각해 보세요.",
+          zh: "如果你运营KORAIL，你会为AI代理制定什么规则？请同时考虑乘客和开发者。",
+          pinyin: "Rúguǒ nǐ yùnyíng KORAIL, nǐ huì wèi AI dàilǐ zhìdìng shénme guīzé? Qǐng tóngshí kǎolǜ chéngkè hé kāifāzhě.",
+          hint: "open APIs to everyone · rate limits · user consent · transparent criteria",
+          modelEn: "I would open official APIs to any developer that meets clear security standards, with rate limits so that no single agent can take all the seats. I would also require user consent for every booking and publish the criteria, so that access feels transparent rather than political.",
+          modelKo: "명확한 보안 기준을 충족하는 모든 개발자에게 공식 API를 열되, 한 에이전트가 좌석을 독점하지 못하도록 속도 제한을 두겠습니다. 또 모든 예약에 사용자 동의를 요구하고 기준을 공개해, 접근이 정치적이지 않고 투명하게 느껴지게 하겠습니다.",
+          modelZh: "我会向符合明确安全标准的任何开发者开放官方API，并设置速率限制，防止某个代理独占所有座位。我还会要求每次预订都获得用户同意，并公开标准，让准入显得透明而不是政治性的。",
+          modelPinyin: "Wǒ huì xiàng fúhé míngquè ānquán biāozhǔn de rènhé kāifāzhě kāifàng guānfāng API, bìng shèzhì sùlǜ xiànzhì, fángzhǐ mǒu gè dàilǐ dúzhàn suǒyǒu zuòwèi. Wǒ hái huì yāoqiú měi cì yùdìng dōu huòdé yònghù tóngyì, bìng gōngkāi biāozhǔn, ràng zhǔnrù xiǎnde tòumíng ér bùshì zhèngzhìxìng de.",
+          modelZhKo: "명확한 보안 기준을 충족하는 모든 개발자에게 공식 API를 개방하고, 한 에이전트가 모든 좌석을 독점하지 못하도록 속도 제한을 두겠다. 또한 모든 예약에 사용자 동의를 요구하고 기준을 공개해, 접근이 정치적이지 않고 투명하게 보이게 하겠다."
+        }
+      ],
+      followups: [
+        { en: "Do you usually book train tickets on the app, the website, or at the station?", ko: "기차표를 보통 앱, 웹사이트, 역 중 어디서 예약하나요?", zh: "你通常用应用、网站，还是去车站订火车票？", pinyin: "Nǐ tōngcháng yòng yìngyòng, wǎngzhàn, háishì qù chēzhàn dìng huǒchēpiào?" },
+        { en: "Would you trust an AI to spend your money online? What would you limit?", ko: "AI가 온라인에서 당신의 돈을 쓰게 하시겠습니까? 어떤 부분을 제한하겠습니까?", zh: "你会让AI在网上花你的钱吗？你会限制什么？", pinyin: "Nǐ huì ràng AI zài wǎngshàng huā nǐ de qián ma? Nǐ huì xiànzhì shénme?" },
+        { en: "KTX tickets are hard to get during holidays. How should Korea solve that?", ko: "명절에는 KTX 표를 구하기 어렵습니다. 한국은 이 문제를 어떻게 풀어야 할까요?", zh: "节日期间KTX车票很难买。韩国应该怎样解决？", pinyin: "Jiérì qījiān KTX chēpiào hěn nán mǎi. Hánguó yīnggāi zěnyàng jiějué?" },
+        { en: "What does fair competition mean to you in the AI market?", ko: "AI 시장에서 '공정 경쟁'은 어떤 의미인가요?", zh: "在AI市场里，“公平竞争”对你意味着什么？", pinyin: "Zài AI shìchǎng lǐ, “gōngpíng jìngzhēng” duì nǐ yìwèizhe shénme?" },
+        { en: "Should public services like trains be opened to foreign AI companies?", ko: "기차 같은 공공 서비스를 외국 AI 기업에 개방해야 할까요?", zh: "像火车这样的公共服务应该向外国AI公司开放吗？", pinyin: "Xiàng huǒchē zhèyàng de gōnggòng fúwù yīnggāi xiàng wàiguó AI gōngsī kāifàng ma?" },
+        { en: "If an AI books the wrong ticket, who should be responsible?", ko: "AI가 잘못된 표를 예약하면 누가 책임져야 할까요?", zh: "如果AI订错了票，应该由谁负责？", pinyin: "Rúguǒ AI dìng cuò le piào, yīnggāi yóu shéi fùzé?" },
+        { en: "How much personal data would you give an AI agent to save you time?", ko: "시간을 아끼기 위해 AI 에이전트에 개인정보를 얼마나 줄 수 있나요?", zh: "为了节省时间，你愿意给AI代理多少个人数据？", pinyin: "Wèile jiéshěng shíjiān, nǐ yuànyì gěi AI dàilǐ duōshǎo gèrén shùjù?" },
+        { en: "Do you think AI agents will replace apps in five years?", ko: "5년 안에 AI 에이전트가 앱을 대체할 것이라고 생각하나요?", zh: "你认为五年内AI代理会取代应用吗？", pinyin: "Nǐ rènwéi wǔ nián nèi AI dàilǐ huì qǔdài yìngyòng ma?" }
+      ]
+    },
+    {
+      id: "nk-china",
+      section: { en: "Foreign Affairs", ko: "외교·안보", zh: "外交·安全" },
+      level: { en: "Advanced", ko: "고급", zh: "高级" },
+      date: "2026-12-02",
+      titleEn: "Beijing-backed diplomatic breakthrough could ease Korean Peninsula tensions: experts",
+      titleKo: "중국 뒷배 외교적 돌파구, 한반도 긴장 완화할 수도: 전문가들",
+      titleZh: "专家：北京支持的外交突破或可缓和朝鲜半岛紧张局势",
+      url: "https://www.koreatimes.co.kr/foreignaffairs/northkorea/20261202/seouls-leverage-shrinking-as-n-korea-china-draw-closer-experts-say",
+      summaryEn: "North Korean leader Kim Jong-un held a summit with Chinese President Xi Jinping in Beijing on Tuesday, during the first state visit to China by a North Korean leader in 44 years. Analysts say closer Pyongyang-Beijing ties could open the way for North Korea's economic engagement, but also leave Seoul with fewer incentives to offer and little leverage on denuclearization. Seoul's presidential office said it hopes the exchanges will support peace and stability and help create conditions for talks to resume.",
+      summaryKo: "김정은 북한 국무위원장이 12월 1일 베이징에서 시진핑 중국 국가주석과 정상회담을 했습니다. 북한 지도자의 중국 국빈 방문은 44년 만입니다. 전문가들은 북중 밀착이 북한의 경제적 개방으로 이어질 수 있는 한편, 서울이 내놓을 유인책과 비핵화 협상력은 줄어들 수 있다고 봅니다. 대통령실은 이번 교류가 평화와 안정에 기여하고 대화 재개 여건을 만드는 데 도움이 되길 바란다고 밝혔습니다.",
+      summaryZh: "朝鲜领导人金正恩周二在北京与中国国家主席习近平举行首脑会谈，这是44年来朝鲜领导人首次对中国进行国事访问。分析人士认为，朝中关系趋近可能为朝鲜的经济接触打开道路，但也会使首尔可提供的激励减少，在无核化问题上的筹码变少。韩国总统办公室表示，希望此次交流有助于和平与稳定，并为重启对话创造条件。",
+      expressions: [
+        { en: "a state visit", ko: "국빈 방문", zh: "国事访问", pinyin: "guóshì fǎngwèn", ex: "It was the first state visit in 44 years." },
+        { en: "ease tensions", ko: "긴장을 완화하다", zh: "缓和紧张局势", pinyin: "huǎnhé jǐnzhāng júshì", ex: "The summit could ease tensions on the peninsula." },
+        { en: "have little leverage", ko: "협상력이 거의 없다", zh: "几乎没有筹码", pinyin: "jīhū méiyǒu chóumǎ", ex: "South Korea appears to have very little leverage." },
+        { en: "denuclearization", ko: "비핵화", zh: "无核化", pinyin: "wúhéhuà", ex: "Denuclearization was not publicly addressed." },
+        { en: "peaceful coexistence", ko: "평화적 공존", zh: "和平共处", pinyin: "hépíng gòngchǔ", ex: "The president pushes for peaceful coexistence." }
+      ],
+      zhVocab: [
+        { zh: "首脑会谈", pinyin: "shǒunǎo huìtán", ko: "정상회담" },
+        { zh: "朝鲜半岛", pinyin: "Cháoxiǎn bàndǎo", ko: "한반도" },
+        { zh: "无核化", pinyin: "wúhéhuà", ko: "비핵화" },
+        { zh: "制裁", pinyin: "zhìcái", ko: "제재" },
+        { zh: "对话", pinyin: "duìhuà", ko: "대화" },
+        { zh: "紧张局势", pinyin: "jǐnzhāng júshì", ko: "긴장 국면" }
+      ],
+      questions: [
+        {
+          en: "Why is Kim Jong-un's state visit to China significant?",
+          ko: "김정은 위원장의 중국 국빈 방문이 왜 중요한가요?",
+          zh: "金正恩对中国进行国事访问为什么重要？",
+          pinyin: "Jīn Zhèng'ēn duì Zhōngguó jìnxíng guóshì fǎngwèn wèishénme zhòngyào?",
+          hint: "the first in 44 years · a summit with Xi · signal · closer ties",
+          modelEn: "It is the first state visit by a North Korean leader to China in 44 years, so it signals that Pyongyang sees Beijing as its most important partner. The summit also came before a major G20 meeting, which makes the timing meaningful.",
+          modelKo: "북한 지도자의 중국 국빈 방문이 44년 만이라는 점에서, 평양이 베이징을 가장 중요한 파트너로 본다는 신호입니다. 이번 정상회담이 주요 G20 회의를 앞두고 열린 것도 시점상 의미가 있습니다.",
+          modelZh: "这是44年来朝鲜领导人首次对中国进行国事访问，表明平壤把北京视为最重要的伙伴。这次峰会又恰好在一次重要的G20会议之前举行，时机很有意义。",
+          modelPinyin: "Zhè shì sìshísì nián lái Cháoxiǎn lǐngdǎorén shǒucì duì Zhōngguó jìnxíng guóshì fǎngwèn, biǎomíng Píngrǎng bǎ Běijīng shìwéi zuì zhòngyào de huǒbàn. Zhè cì fēnghuì yòu qiàhǎo zài yī cì zhòngyào de G20 huìyì zhīqián jǔxíng, shíjī hěn yǒu yìyì.",
+          modelZhKo: "이는 44년 만에 북한 지도자가 중국을 국빈 방문한 것으로, 평양이 베이징을 가장 중요한 파트너로 본다는 신호다. 이번 정상회담이 중요한 G20 회의 직전에 열린 것도 시점상 의미가 있다."
+        },
+        {
+          en: "According to the analysts, how does closer North Korea-China cooperation affect South Korea?",
+          ko: "전문가들에 따르면 북중 협력 강화는 한국에 어떤 영향을 미칩니까?",
+          zh: "根据分析人士的说法，朝中合作加强会对韩国产生什么影响？",
+          pinyin: "Gēnjù fēnxī rénshì de shuōfǎ, Cháozhōng hézuò jiāqiáng huì duì Hánguó chǎnshēng shénme yǐngxiǎng?",
+          hint: "fewer incentives · leverage · on the one hand · a double-edged sword",
+          modelEn: "It is a double-edged sword. On the one hand, more engagement could reduce tension and give the two Koreas more chances to meet. On the other hand, Seoul has fewer incentives to offer and less leverage, because Pyongyang can get more from China and Russia.",
+          modelKo: "양날의 검입니다. 한편으로는 교류가 늘면 긴장이 줄고 남북이 만날 기회가 늘 수 있습니다. 다른 한편으로는 평양이 중국과 러시아에서 더 많이 얻을 수 있어, 서울이 내놓을 유인책과 협상력이 줄어듭니다.",
+          modelZh: "这是一把双刃剑。一方面，接触增多可能缓和紧张，给南北双方更多会面的机会。另一方面，首尔可提供的激励更少、筹码也更少，因为平壤能从中国和俄罗斯得到更多。",
+          modelPinyin: "Zhè shì yī bǎ shuāngrènjiàn. Yī fāngmiàn, jiēchù zēngduō kěnéng huǎnhé jǐnzhāng, gěi nánběi shuāngfāng gèng duō huìmiàn de jīhuì. Lìng yī fāngmiàn, Shǒu'ěr kě tígōng de jīlì gèng shǎo, chóumǎ yě gèng shǎo, yīnwèi Píngrǎng néng cóng Zhōngguó hé Éluósī dédào gèng duō.",
+          modelZhKo: "이것은 양날의 검이다. 한편으로 접촉이 늘면 긴장이 완화되고 남북이 만날 기회가 늘 수 있다. 다른 한편으로 서울이 제공할 유인과 협상력은 줄어든다. 평양이 중국과 러시아에서 더 많이 얻을 수 있기 때문이다."
+        },
+        {
+          en: "Do you think economic engagement can lead to denuclearization? Why or why not?",
+          ko: "경제적 교류가 비핵화로 이어질 수 있다고 생각하나요? 그 이유는요?",
+          zh: "你认为经济接触能带来无核化吗？为什么？",
+          pinyin: "Nǐ rènwéi jīngjì jiēchù néng dàilái wúhéhuà ma? Wèishénme?",
+          hint: "I doubt it · in my view · security guarantees · trust",
+          modelEn: "I doubt it, because a nuclear program is a security guarantee for Pyongyang, not just a bargaining chip. In my view, economic ties may reduce tension, but real denuclearization needs a broader security deal and a lot of trust.",
+          modelKo: "저는 회의적입니다. 핵 프로그램은 평양에게 협상 카드가 아니라 안보 보장이기 때문입니다. 경제 교류는 긴장을 줄일 수 있지만, 진정한 비핵화에는 더 넓은 안보 합의와 많은 신뢰가 필요합니다.",
+          modelZh: "我持怀疑态度，因为核计划对平壤来说是安全保障，而不只是谈判筹码。在我看来，经济往来可以缓和紧张，但真正的无核化需要更广泛的安全协议和大量信任。",
+          modelPinyin: "Wǒ chí huáiyí tàidù, yīnwèi hé jìhuà duì Píngrǎng lái shuō shì ānquán bǎozhàng, ér bù zhǐshì tánpàn chóumǎ. Zài wǒ kànlái, jīngjì wǎnglái kěyǐ huǎnhé jǐnzhāng, dàn zhēnzhèng de wúhéhuà xūyào gèng guǎngfàn de ānquán xiéyì hé dàliàng xìnrèn.",
+          modelZhKo: "나는 회의적이다. 핵 계획은 평양에게 협상 카드가 아니라 안전 보장이기 때문이다. 내 생각에 경제 교류는 긴장을 완화할 수 있지만 진정한 비핵화에는 더 넓은 안보 협의와 많은 신뢰가 필요하다."
+        },
+        {
+          en: "How would you explain this situation to a friend who knows nothing about Korea? Keep it under a minute.",
+          ko: "한국을 전혀 모르는 친구에게 이 상황을 어떻게 설명하겠습니까? 1분 안으로 말해 보세요.",
+          zh: "如果向一个完全不了解韩国的朋友解释这个局势，你会怎么说？请控制在一分钟以内。",
+          pinyin: "Rúguǒ xiàng yīgè wánquán bù liǎojiě Hánguó de péngyǒu jiěshì zhège júshì, nǐ huì zěnme shuō? Qǐng kòngzhì zài yī fēnzhōng yǐnèi.",
+          hint: "in short · the Korean Peninsula · a nuclear-armed North · at a crossroads",
+          modelEn: "In short, the Korean Peninsula is still technically at war, and North Korea has nuclear weapons. Its leader just visited China for the first time in 44 years, so the region is at a crossroads: ties may calm down, or the North may become harder to negotiate with.",
+          modelKo: "간단히 말해, 한반도는 기술적으로 아직 전쟁 상태이고 북한은 핵무기를 갖고 있습니다. 북한 지도자가 44년 만에 처음 중국을 방문했으니 이 지역은 갈림길에 있습니다. 긴장이 누그러질 수도 있고, 북한과 협상하기 더 어려워질 수도 있습니다.",
+          modelZh: "简而言之，朝鲜半岛在技术上仍处于战争状态，朝鲜拥有核武器。朝鲜领导人44年来首次访问中国，所以这个地区正处在十字路口：关系可能缓和，也可能让朝鲜更难谈判。",
+          modelPinyin: "Jiǎn'éryánzhī, Cháoxiǎn bàndǎo zài jìshù shàng réng chǔyú zhànzhēng zhuàngtài, Cháoxiǎn yōngyǒu hé wǔqì. Cháoxiǎn lǐngdǎorén sìshísì nián lái shǒucì fǎngwèn Zhōngguó, suǒyǐ zhège dìqū zhèng chǔ zài shízìlùkǒu: guānxì kěnéng huǎnhé, yě kěnéng ràng Cháoxiǎn gèng nán tánpàn.",
+          modelZhKo: "간단히 말하면, 한반도는 기술적으로 여전히 전쟁 상태이고 북한은 핵무기를 보유하고 있다. 북한 지도자가 44년 만에 처음 중국을 방문했으므로 이 지역은 갈림길에 있다. 관계가 완화될 수도, 북한과의 협상이 더 어려워질 수도 있다."
+        }
+      ],
+      followups: [
+        { en: "Do you follow news about North Korea closely? Where do you get it?", ko: "북한 뉴스를 자주 보나요? 주로 어디서 얻나요?", zh: "你经常关注朝鲜新闻吗？从哪里获取？", pinyin: "Nǐ jīngcháng guānzhù Cháoxiǎn xīnwén ma? Cóng nǎlǐ huòqǔ?" },
+        { en: "Would you support more economic aid to North Korea? Under what conditions?", ko: "북한에 대한 경제 지원 확대를 지지하나요? 어떤 조건에서요?", zh: "你支持向朝鲜提供更多经济援助吗？在什么条件下？", pinyin: "Nǐ zhīchí xiàng Cháoxiǎn tígōng gèng duō jīngjì yuánzhù ma? Zài shénme tiáojiàn xià?" },
+        { en: "How important is China to Korea's economy and security?", ko: "중국은 한국의 경제와 안보에 얼마나 중요한가요?", zh: "中国对韩国的经济和安全有多重要？", pinyin: "Zhōngguó duì Hánguó de jīngjì hé ānquán yǒu duō zhòngyào?" },
+        { en: "What does 'peaceful coexistence' mean in practice, in your opinion?", ko: "'평화적 공존'은 실제로 어떤 의미일까요?", zh: "在你看来，“和平共处”在实践中意味着什么？", pinyin: "Zài nǐ kànlái, “hépíng gòngchǔ” zài shíjiàn zhōng yìwèizhe shénme?" },
+        { en: "Have you visited the DMZ or a border area? What did it feel like?", ko: "DMZ나 접경 지역을 가 본 적이 있나요? 어떤 느낌이었나요?", zh: "你去过非军事区或边境地区吗？感觉如何？", pinyin: "Nǐ qùguò fēijūnshìqū huò biānjìng dìqū ma? Gǎnjué rúhé?" },
+        { en: "Should Korea rely more on its own defense or on alliances?", ko: "한국은 자체 국방과 동맹 중 어느 쪽에 더 의존해야 할까요?", zh: "韩国应该更依靠自身国防，还是依靠同盟？", pinyin: "Hánguó yīnggāi gèng yīkào zìshēn guófáng, háishì yīkào tóngméng?" },
+        { en: "How do you think a regular North Korean citizen sees these summits?", ko: "일반 북한 주민은 이런 정상회담을 어떻게 볼까요?", zh: "你认为普通朝鲜民众如何看待这些峰会？", pinyin: "Nǐ rènwéi pǔtōng Cháoxiǎn mínzhòng rúhé kàndài zhèxiē fēnghuì?" },
+        { en: "If you could ask President Xi one question, what would it be?", ko: "시진핑 주석에게 질문 하나를 할 수 있다면 무엇을 묻겠습니까?", zh: "如果你能问习主席一个问题，会问什么？", pinyin: "Rúguǒ nǐ néng wèn Xí zhǔxí yīgè wèntí, huì wèn shénme?" }
+      ]
+    },
+    {
+      id: "internet-banks",
+      section: { en: "Business & Society", ko: "비즈니스·사회", zh: "商业·社会" },
+      level: { en: "Intermediate", ko: "중급", zh: "中级" },
+      date: "2026-12-02",
+      titleEn: "Internet-only banks step up competition for foreign customers",
+      titleKo: "인터넷은행, 외국인 고객 유치 경쟁 가열",
+      titleZh: "互联网银行加码争夺外籍客户",
+      url: "https://www.koreatimes.co.kr/business/banking-finance/20261202/internet-only-banks-step-up-competition-for-foreign-customers",
+      summaryEn: "Kbank began offering deposit, savings and debit card services to foreign residents in Korea on Tuesday, joining KakaoBank and Toss Bank in competing beyond Korean nationals. Foreign residents from more than 200 countries can open accounts remotely and verify their identity with a foreign registration card or a residency card. KakaoBank attracted 20,000 foreign-resident accounts within a month of launching its service. Banks still struggle to assess foreign borrowers' credit history and to recover loans when customers leave Korea.",
+      summaryKo: "케이뱅크가 12월 1일부터 국내 외국인 거주자에게 예금·적금과 체크카드 서비스를 제공하기 시작했습니다. 카카오뱅크와 토스뱅크도 앞서 이 시장에 뛰어들었습니다. 200개국 이상 외국인 거주자는 외국인등록증이나 영주권으로 신원을 확인하고 비대면으로 계좌를 만들 수 있습니다. 카카오뱅크는 서비스 출시 한 달 만에 외국인 계좌 2만 개를 모았습니다. 다만 외국인 차입자의 신용 이력을 평가하고, 고객이 한국을 떠났을 때 대출을 회수하는 일은 여전히 어렵습니다.",
+      summaryZh: "Kbank从周二开始向在韩外籍居民提供存款、储蓄和借记卡服务，与KakaoBank、Toss Bank一道争取韩国国民以外的客户。来自200多个国家的外籍居民可凭外国人登录证或永久居留证远程开户。KakaoBank推出服务一个月内吸引了2万个外籍居民账户。不过，评估外籍借款人的信用记录、在客户离境后追回贷款，仍是银行面临的难题。",
+      expressions: [
+        { en: "foreign residents", ko: "외국인 거주자", zh: "外籍居民", pinyin: "wàijí jūmín", ex: "Kbank now serves foreign residents in Korea." },
+        { en: "open an account remotely", ko: "비대면으로 계좌를 개설하다", zh: "远程开户", pinyin: "yuǎnchéng kāihù", ex: "You can open an account remotely through the app." },
+        { en: "verify one's identity", ko: "신원을 확인하다", zh: "验证身份", pinyin: "yànzhèng shēnfèn", ex: "Customers verify their identity with a registration card." },
+        { en: "creditworthiness", ko: "신용도", zh: "信用状况", pinyin: "xìnyòng zhuàngkuàng", ex: "Assessing creditworthiness is difficult for newcomers." },
+        { en: "primary banking partner", ko: "주거래 은행", zh: "主要往来银行", pinyin: "zhǔyào wǎnglái yínháng", ex: "Banks want to become the primary banking partner." }
+      ],
+      zhVocab: [
+        { zh: "账户", pinyin: "zhànghù", ko: "계좌" },
+        { zh: "外籍居民", pinyin: "wàijí jūmín", ko: "외국인 거주자" },
+        { zh: "汇款", pinyin: "huìkuǎn", ko: "송금" },
+        { zh: "借记卡", pinyin: "jièjìkǎ", ko: "체크카드" },
+        { zh: "信用", pinyin: "xìnyòng", ko: "신용" },
+        { zh: "贷款", pinyin: "dàikuǎn", ko: "대출" }
+      ],
+      questions: [
+        {
+          en: "What new service did Kbank launch, and who can use it?",
+          ko: "케이뱅크가 어떤 새 서비스를 시작했고, 누가 쓸 수 있나요?",
+          zh: "Kbank 推出了什么新服务？谁可以使用？",
+          pinyin: "Kbank tuīchū le shénme xīn fúwù? Shéi kěyǐ shǐyòng?",
+          hint: "deposit and savings accounts · debit cards · foreign residents · remotely",
+          modelEn: "Kbank now offers deposit and savings accounts, debit cards and accounts for sole proprietors to foreign residents. Anyone aged 17 or older from more than 200 countries can open an account remotely and verify their identity with a foreign registration card.",
+          modelKo: "케이뱅크는 이제 외국인 거주자에게 예금·적금 계좌, 체크카드, 개인사업자 계좌를 제공합니다. 200개국 이상에서 온 17세 이상이라면 누구나 비대면으로 계좌를 열고 외국인등록증으로 신원을 확인할 수 있습니다.",
+          modelZh: "Kbank现在向外籍居民提供存款和储蓄账户、借记卡以及个体经营者账户。来自200多个国家、年满17岁的人都可以远程开户，并用外国人登录证验证身份。",
+          modelPinyin: "Kbank xiànzài xiàng wàijí jūmín tígōng cúnkuǎn hé chǔxù zhànghù, jièjìkǎ yǐjí gètǐ jīngyíngzhě zhànghù. Láizì liǎngbǎi duō gè guójiā, niánmǎn shíqī suì de rén dōu kěyǐ yuǎnchéng kāihù, bìng yòng wàiguórén dēngjìzhèng yànzhèng shēnfèn.",
+          modelZhKo: "Kbank는 이제 외국인 거주자에게 예금·적금 계좌, 체크카드, 개인사업자 계좌를 제공한다. 200여 개국에서 온 17세 이상이면 누구나 원격으로 계좌를 개설하고 외국인등록증으로 신원을 확인할 수 있다."
+        },
+        {
+          en: "How are KakaoBank, Toss Bank and Kbank competing for foreign customers?",
+          ko: "카카오뱅크, 토스뱅크, 케이뱅크는 외국인 고객을 어떻게 두고 경쟁하나요?",
+          zh: "KakaoBank、Toss Bank 和 Kbank 怎样争夺外籍客户？",
+          pinyin: "KakaoBank, Toss Bank hé Kbank zěnyàng zhēngduó wàijí kèhù?",
+          hint: "fee-free transfers · remittances · launch first · expand products",
+          modelEn: "They compete on convenience and price. KakaoBank offers fee-free transfers and ATM withdrawals plus remittances, Toss Bank was the first to target foreign residents in 2022, and Kbank is adding sole-proprietor accounts and plans remittances to about 70 countries next year.",
+          modelKo: "편의성과 가격으로 경쟁합니다. 카카오뱅크는 무료 송금과 ATM 인출, 해외 송금을 제공하고, 토스뱅크는 2022년 외국인 거주자를 처음 겨냥했으며, 케이뱅크는 개인사업자 계좌를 더하고 내년에 약 70개국 송금을 준비하고 있습니다.",
+          modelZh: "它们在便利性和价格上竞争。KakaoBank提供免费转账、ATM取款和跨境汇款；Toss Bank在2022年率先瞄准外籍居民；Kbank增加了个体经营者账户，并计划明年开通约70个国家的汇款。",
+          modelPinyin: "Tāmen zài biànlìxìng hé jiàgé shàng jìngzhēng. KakaoBank tígōng miǎnfèi zhuǎnzhàng, ATM qǔkuǎn hé kuàjìng huìkuǎn; Toss Bank zài èr líng èr èr nián shuàixiān qiáozhǔn wàijí jūmín; Kbank zēngjiā le gètǐ jīngyíngzhě zhànghù, bìng jìhuà míngnián kāitōng yuē qīshí gè guójiā de huìkuǎn.",
+          modelZhKo: "이들은 편의성과 가격으로 경쟁한다. KakaoBank는 무료 송금, ATM 출금, 해외 송금을 제공하고, Toss Bank는 2022년 외국인 거주자를 처음 겨냥했으며, Kbank는 개인사업자 계좌를 추가하고 내년에 약 70개국 송금을 준비한다."
+        },
+        {
+          en: "What makes lending to foreign residents difficult for banks, and why does it matter?",
+          ko: "은행이 외국인 거주자에게 대출하는 것이 왜 어렵고, 왜 중요한가요?",
+          zh: "银行为什么难以向外籍居民放贷？这为什么重要？",
+          pinyin: "Yínháng wèishénme nányǐ xiàng wàijí jūmín fàngdài? Zhè wèishénme zhòngyào?",
+          hint: "limited credit history · leave the country · default risk · long-term customers",
+          modelEn: "Many foreign residents have a limited credit history in Korea, and if they leave the country it is hard to recover an unpaid loan. That matters because lending is how a bank becomes someone's primary banking partner, not just a place to hold a salary.",
+          modelKo: "많은 외국인 거주자는 한국에서 신용 이력이 짧고, 한국을 떠나면 미납 대출을 회수하기 어렵습니다. 대출이 있어야 은행이 단순한 급여 보관처가 아니라 주거래 은행이 될 수 있기 때문에 중요합니다.",
+          modelZh: "许多外籍居民在韩国的信用记录有限，而且一旦离境，未还贷款很难追回。这很重要，因为只有提供贷款，银行才能成为客户的主要往来银行，而不只是存放工资的地方。",
+          modelPinyin: "Xǔduō wàijí jūmín zài Hánguó de xìnyòng jìlù yǒuxiàn, érqiě yīdàn líjìng, wèihuán dàikuǎn hěn nán zhuīhuí. Zhè hěn zhòngyào, yīnwèi zhǐyǒu tígōng dàikuǎn, yínháng cái néng chéngwéi kèhù de zhǔyào wǎnglái yínháng, ér bù zhǐshì cúnfàng gōngzī de dìfāng.",
+          modelZhKo: "많은 외국인 거주자는 한국에서 신용 기록이 제한적이고, 출국하면 미상환 대출을 회수하기 어렵다. 대출을 제공해야 은행이 단순한 급여 보관처가 아니라 주거래 은행이 될 수 있기 때문에 중요하다."
+        },
+        {
+          en: "If you moved to a new country, what would you check first before opening a bank account?",
+          ko: "새 나라로 이사한다면 계좌를 열기 전에 무엇을 먼저 확인하겠습니까?",
+          zh: "如果你搬到一个新国家，开户前会先了解什么？",
+          pinyin: "Rúguǒ nǐ bān dào yīgè xīn guójiā, kāihù qián huì xiān liǎojiě shénme?",
+          hint: "documents required · fees · English support · remittance",
+          modelEn: "First, I would check which documents I need and whether I can open the account without visiting a branch. Then I would compare monthly fees, ATM access, English support and the cost of sending money home, because those small costs add up quickly.",
+          modelKo: "먼저 어떤 서류가 필요한지, 지점에 가지 않고 계좌를 열 수 있는지 확인하겠습니다. 그다음 월 수수료, ATM 이용, 영어 지원, 본국 송금 비용을 비교하겠습니다. 그런 작은 비용이 금방 쌓이기 때문입니다.",
+          modelZh: "首先，我会了解需要哪些文件，以及能否不去网点就开户。然后我会比较月费、ATM使用、英语服务和往国内汇款的费用，因为这些小额成本很快就会累积起来。",
+          modelPinyin: "Shǒuxiān, wǒ huì liǎojiě xūyào nǎxiē wénjiàn, yǐjí néngfǒu bù qù wǎngdiǎn jiù kāihù. Ránhòu wǒ huì bǐjiào yuèfèi, ATM shǐyòng, Yīngyǔ fúwù hé wǎng guónèi huìkuǎn de fèiyòng, yīnwèi zhèxiē xiǎo'é chéngběn hěn kuài jiù huì lěijī qǐlái.",
+          modelZhKo: "먼저 어떤 서류가 필요한지, 지점에 가지 않고 계좌를 개설할 수 있는지 알아보겠다. 그다음 월 수수료, ATM 이용, 영어 서비스, 본국 송금 비용을 비교하겠다. 이런 작은 비용이 금방 쌓이기 때문이다."
+        }
+      ],
+      followups: [
+        { en: "How many bank apps do you have on your phone right now?", ko: "지금 휴대폰에 은행 앱이 몇 개 있나요?", zh: "你现在手机里有几个银行应用？", pinyin: "Nǐ xiànzài shǒujī lǐ yǒu jǐ gè yínháng yìngyòng?" },
+        { en: "Would you rather use a branch or an app for a serious problem? Why?", ko: "중요한 문제는 지점과 앱 중 어디서 해결하고 싶나요? 이유는요?", zh: "遇到重要问题，你更愿意去网点还是用应用？为什么？", pinyin: "Yùdào zhòngyào wèntí, nǐ gèng yuànyì qù wǎngdiǎn háishì yòng yìngyòng? Wèishénme?" },
+        { en: "What fees annoy you most when you use a bank?", ko: "은행을 쓸 때 어떤 수수료가 가장 짜증나나요?", zh: "使用银行时，哪些费用最让你烦？", pinyin: "Shǐyòng yínháng shí, nǎxiē fèiyòng zuì ràng nǐ fán?" },
+        { en: "Do you think banks should offer services in English by law?", ko: "은행이 법으로 영어 서비스를 제공해야 한다고 생각하나요?", zh: "你认为银行应该依法提供英语服务吗？", pinyin: "Nǐ rènwéi yínháng yīnggāi yīfǎ tígōng Yīngyǔ fúwù ma?" },
+        { en: "How do you send money to another country? Is it easy?", ko: "다른 나라로 송금할 때 어떻게 하나요? 쉬운가요?", zh: "你怎样向其他国家汇款？方便吗？", pinyin: "Nǐ zěnyàng xiàng qítā guójiā huìkuǎn? Fāngbiàn ma?" },
+        { en: "What would make you switch your main bank?", ko: "주거래 은행을 바꾸게 만드는 조건은 무엇인가요?", zh: "什么会让你更换主要银行？", pinyin: "Shénme huì ràng nǐ gēnghuàn zhǔyào yínháng?" },
+        { en: "Is it fair for banks to charge foreigners more for the same service?", ko: "은행이 같은 서비스에 외국인에게 더 많은 비용을 받는 것이 공정할까요?", zh: "银行对同样的服务向外籍人士收费更高，公平吗？", pinyin: "Yínháng duì tóngyàng de fúwù xiàng wàijí rénshì shōufèi gèng gāo, gōngpíng ma?" },
+        { en: "What is the first thing you would fix in Korea's banking system for foreigners?", ko: "외국인을 위해 한국 은행 시스템에서 가장 먼저 고칠 점은 무엇인가요?", zh: "为了外籍人士，你会最先改善韩国银行体系的哪一点？", pinyin: "Wèile wàijí rénshì, nǐ huì zuìxiān gǎishàn Hánguó yínháng tǐxì de nǎ yī diǎn?" }
+      ]
+    }
+  ]
+};
+
+/* =========================================================
+   코리아타임즈 회화 코치 — app (1/4) core
+   ========================================================= */
+"use strict";
+
+/* ---------- tiny helpers ---------- */
+function $(sel, root) { return (root || document).querySelector(sel); }
+function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+  });
+}
+function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
+function uid(p) { return (p || "id") + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7); }
+function nowISO() { return new Date().toISOString(); }
+function todayKey(d) {
+  var x = d ? new Date(d) : new Date();
+  var m = ("0" + (x.getMonth() + 1)).slice(-2), day = ("0" + x.getDate()).slice(-2);
+  return x.getFullYear() + "-" + m + "-" + day;
+}
+function fmtDate(iso) {
+  try {
+    var d = new Date(iso);
+    return (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+  } catch (e) { return ""; }
+}
+function daysBetween(a, b) { return Math.round((new Date(b) - new Date(a)) / 86400000); }
+function isZH() { return S.lang === "zh"; }
+
+var toastTimer = null;
+function toast(msg, ms) {
+  var el = $("#toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.classList.remove("show"); }, ms || 2600);
+}
+
+/* modal sheet: body html (already escaped by caller), actions [{label, cls, fn, keep}] */
+function openSheet(title, bodyHtml, actions) {
+  $("#sheetTitle").textContent = title;
+  $("#sheetBody").innerHTML = bodyHtml;
+  var box = $("#sheetActions");
+  box.innerHTML = "";
+  (actions || [{ label: "닫기", cls: "btn btn-ghost", fn: closeSheet }]).forEach(function (a) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = a.cls || "btn btn-ghost";
+    b.textContent = a.label;
+    b.addEventListener("click", function () {
+      if (!a.keep) closeSheet();
+      if (a.fn) a.fn();
+    });
+    box.appendChild(b);
+  });
+  $("#sheet").hidden = false;
+  var first = box.querySelector("button");
+  if (first) first.focus();
+}
+function closeSheet() { $("#sheet").hidden = true; }
+$("#sheet").addEventListener("click", function (e) { if (e.target.id === "sheet") closeSheet(); });
+document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("#sheet").hidden) closeSheet(); });
+
+/* ---------- storage ---------- */
+var LS = {
+  settings: "ktc.settings.v1",
+  history: "ktc.history.v1",
+  review: "ktc.review.v1",
+  key: "ktc.key.v1"
+};
+function lsGet(k, fallback) {
+  try { var v = localStorage.getItem(k); return v == null ? fallback : JSON.parse(v); }
+  catch (e) { return fallback; }
+}
+function lsSet(k, v) {
+  try { localStorage.setItem(k, JSON.stringify(v)); return true; }
+  catch (e) { return false; }
+}
+function sessionGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+function sessionSet(k, v) { try { sessionStorage.setItem(k, v); return true; } catch (e) { return false; } }
+
+/* ---------- app state ---------- */
+var S = {
+  lang: "en",
+  view: "home",
+  article: null,
+  isCustom: false,
+  turnIndex: 0,
+  session: null,
+  usedQ: {},
+  lastKeywords: [],
+  apiKey: "",
+  remember: false,
+  model: "gpt-4o-mini",
+  rate: 1,
+  autoPlay: false,
+  voiceURI: "",
+  pitch: 1,
+  rec: { mr: null, chunks: [], stream: null, startedAt: 0, timer: null, mime: "", active: false, mode: "answer", cancel: false },
+  sr: { r: null, text: "", interim: "", active: false, stopRequested: false, failed: false },
+  audio: null,
+  busy: false,
+  hintShown: {}
+};
+
+/* ---------- load ---------- */
+(function loadSettings() {
+  var st = lsGet(LS.settings, null) || {};
+  S.lang = st.lang === "zh" ? "zh" : "en";
+  S.model = st.model || "gpt-4o-mini";
+  S.rate = st.rate || 1;
+  S.autoPlay = !!st.autoPlay;
+  S.voiceURI = st.voiceURI || "";
+  S.pitch = st.pitch || 1;
+  S.remember = !!st.remember;
+})();
+(function loadKey() {
+  var k = sessionGet("ktc.key") || "";
+  if (!k && S.remember) k = lsGet(LS.key, "") || "";
+  S.apiKey = k;
+})();
+function saveSettings() {
+  lsSet(LS.settings, {
+    lang: S.lang, model: S.model, rate: S.rate, autoPlay: S.autoPlay,
+    voiceURI: S.voiceURI, pitch: S.pitch, remember: S.remember
+  });
+}
+
+/* ---------- audio unlock (iOS Safari / home-screen PWA) ---------- */
+var audioUnlocked = false;
+function unlockAudio() {
+  if (audioUnlocked) return;
+  audioUnlocked = true;
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) {
+      var ctx = new AC();
+      if (ctx.state === "suspended") ctx.resume();
+      var b = ctx.createBuffer(1, 1, 22050);
+      var src = ctx.createBufferSource();
+      src.buffer = b;
+      src.connect(ctx.destination);
+      src.start(0);
+      window.__ktcAC = ctx;
+    }
+  } catch (e) { /* ignore */ }
+  try {
+    if ("speechSynthesis" in window) {
+      var u = new SpeechSynthesisUtterance(" ");
+      u.volume = 0;
+      u.lang = isZH() ? "zh-CN" : "en-US";
+      window.speechSynthesis.speak(u);
+    }
+  } catch (e) { /* ignore */ }
+  try {
+    if (!S.audio) { S.audio = new Audio(); S.audio.setAttribute("playsinline", ""); }
+    S.audio.muted = true;
+    var p = S.audio.play();
+    if (p && p.catch) p.catch(function () {});
+  } catch (e) { /* ignore */ }
+}
+document.addEventListener("pointerdown", unlockAudio, { once: true, passive: true });
+document.addEventListener("touchstart", unlockAudio, { once: true, passive: true });
+
+/* ---------- TTS ---------- */
+function pickVoice() {
+  if (!("speechSynthesis" in window)) return null;
+  var voices = window.speechSynthesis.getVoices() || [];
+  var want = isZH() ? "zh" : "en";
+  if (S.voiceURI) {
+    for (var i = 0; i < voices.length; i++) if (voices[i].voiceURI === S.voiceURI) return voices[i];
+  }
+  var pref = isZH()
+    ? [/zh-CN/i, /Chinese/i, /Tingting|Xiaoxiao|Meijia|Yu-shu/i]
+    : [/en-US/i, /Samantha|Alex|Ava|Allison|Google US English/i, /en-GB/i];
+  for (var p = 0; p < pref.length; p++) {
+    for (var j = 0; j < voices.length; j++) {
+      if (pref[p].test(voices[j].lang) || pref[p].test(voices[j].name)) return voices[j];
+    }
+  }
+  for (var k = 0; k < voices.length; k++) if ((voices[k].lang || "").indexOf(want) === 0) return voices[k];
+  return null;
+}
+function speakSynth(text, rateOverride) {
+  if (!("speechSynthesis" in window) || !text) return;
+  try {
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    var v = pickVoice();
+    if (v) u.voice = v;
+    u.lang = v && v.lang ? v.lang : (isZH() ? "zh-CN" : "en-US");
+    u.rate = rateOverride || S.rate;
+    u.pitch = S.pitch;
+    window.speechSynthesis.speak(u);
+  } catch (e) { toast("이 기기에서 음성 재생을 시작할 수 없습니다. 🔊를 다시 눌러 주세요."); }
+}
+var ttsAbort = null;
+function speak(text, rateOverride) {
+  if (!text) return;
+  unlockAudio();
+  var lang = isZH() ? "zh-CN" : "en-US";
+  if (S.apiKey) {
+    try {
+      if (ttsAbort) ttsAbort.abort();
+      var ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+      ttsAbort = ctl;
+      fetch("https://api.openai.com/v1/audio/speech", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + S.apiKey },
+        body: JSON.stringify({
+          model: "gpt-4o-mini-tts",
+          voice: isZH() ? "alloy" : "alloy",
+          input: String(text).slice(0, 3000),
+          speed: clamp(rateOverride || S.rate, 0.5, 1.5),
+          instructions: isZH() ? "Speak clear standard Mandarin for a language learner." : "Speak clear American English for a language learner."
+        }),
+        signal: ctl ? ctl.signal : undefined
+      }).then(function (r) {
+        if (!r.ok) throw new Error("tts " + r.status);
+        return r.blob();
+      }).then(function (b) {
+        playBlob(b, text);
+      }).catch(function (e) {
+        if (e && e.name === "AbortError") return;
+        speakSynth(text, rateOverride);
+      });
+      return;
+    } catch (e) { /* fall through */ }
+  }
+  speakSynth(text, rateOverride);
+}
+function playBlob(blob, fallbackText) {
+  try {
+    if (!S.audio) {
+      S.audio = new Audio();
+      S.audio.setAttribute("playsinline", "");
+    }
+    var url = URL.createObjectURL(blob);
+    var el = S.audio;
+    el.muted = false;
+    el.onended = function () { URL.revokeObjectURL(url); };
+    el.src = url;
+    var p = el.play();
+    if (p && p.catch) p.catch(function () { if (fallbackText) speakSynth(fallbackText, S.rate); });
+  } catch (e) { if (fallbackText) speakSynth(fallbackText, S.rate); }
+}
+
+/* ---------- language switching ---------- */
+function setLang(lang) {
+  S.lang = lang === "zh" ? "zh" : "en";
+  saveSettings();
+  $$(".langbtn").forEach(function (b) {
+    var on = b.dataset.lang === S.lang;
+    b.classList.toggle("is-on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  $("#brandSub").textContent = S.lang === "zh"
+    ? "中文 · English AI 말하기 코치"
+    : "English · 中文 AI Speaking Coach";
+  $("#heroKicker").textContent = S.lang === "zh" ? "THE KOREA TIMES · 今日 Top 5" : "THE KOREA TIMES · 오늘의 Top 5";
+  $("#heroSub").textContent = S.lang === "zh"
+    ? "选一篇文章，AI教练会用中文提问，并纠正语法、声调和发音。对话可以无限继续，什么时候结束由你决定。"
+    : "기사를 고르면 AI 코치가 질문을 던지고, 문법 · 억양 · 발음까지 짚어 줍니다. 대화는 원하는 만큼 이어가고, 끝낼 때도 직접 정하세요.";
+  $("#btnQuickStart").textContent = S.lang === "zh" ? "立即开始" : "바로 시작하기";
+  $("#btnReviewJump").textContent = S.lang === "zh" ? "今日复习" : "오늘 복습";
+  $("#top5Title").textContent = S.lang === "zh" ? "今日 Korea Times Top 5" : "오늘의 코리아타임즈 Top 5";
+  $("#answer").placeholder = S.lang === "zh" ? "用中文回答" : "영어로 답하세요";
+  $("#btnExample").textContent = S.lang === "zh" ? "💡 看示例回答" : "💡 예시 답 보기";
+  $("#btnFile").textContent = S.lang === "zh" ? "📁 音频文件" : "📁 오디오 파일";
+  $("#btnSend").textContent = S.lang === "zh" ? "发送" : "보내기";
+  renderHome();
+  if (S.article && S.session) renderPracticeHeader();
+  renderReview();
+  renderHistory();
+  fillVoiceSelect();
+}
+
+/* ---------- home ---------- */
+function articleTitle(a) {
+  if (S.lang === "zh") return a.titleZh || a.titleEn || a.titleKo || "기사";
+  return a.titleEn || a.titleKo || "Article";
+}
+function articleSub(a) {
+  if (S.isCustom) return a.titleKo || "";
+  return S.lang === "zh" ? (a.titleKo || "") : (a.titleKo || "");
+}
+function expList(a) {
+  var out = [];
+  (a.expressions || []).forEach(function (e) {
+    if (S.lang === "zh" && e.zh) out.push(e.zh);
+    else out.push(e.en);
+  });
+  return out;
+}
+function renderHome() {
+  var list = $("#articleList");
+  var h = "";
+  KT_DATA.articles.forEach(function (a, i) {
+    var exps = expList(a).slice(0, 3).map(function (x) { return '<span class="expchip">' + esc(x) + "</span>"; }).join("");
+    h += '<article class="acard" data-id="' + esc(a.id) + '">' +
+      '<div class="acard-top">' +
+        '<span class="chip">' + esc((a.section && a.section[S.lang]) || a.section.en) + "</span>" +
+        '<span class="chip lvl">' + esc((a.level && a.level[S.lang]) || a.level.en) + "</span>" +
+        '<span class="chip date">' + esc(a.date) + "</span>" +
+      "</div>" +
+      "<h4>" + esc(articleTitle(a)) + "</h4>" +
+      (articleSub(a) ? '<p class="sub">' + esc(articleSub(a)) + "</p>" : "") +
+      '<p class="sum">' + esc((S.lang === "zh" ? a.summaryZh : a.summaryKo) || a.summaryEn || "") + "</p>" +
+      '<div class="exps">' + exps + "</div>" +
+      '<div class="acard-foot">' +
+        '<a class="btn btn-ghost btn-sm" href="' + esc(a.url) + '" target="_blank" rel="noopener noreferrer">원문 ↗</a>' +
+        '<button type="button" class="btn btn-brand btn-sm" data-start="' + esc(a.id) + '">' + (S.lang === "zh" ? "开始练习" : "연습 시작") + "</button>" +
+      "</div>" +
+    "</article>";
+  });
+  list.innerHTML = h;
+  $("#editionLine").textContent = KT_DATA.editionLabel + " · " + (S.lang === "zh" ? "5 篇文章" : "기사 5편");
+  $$("[data-start]", list).forEach(function (b) {
+    b.addEventListener("click", function () { startPractice(b.dataset.start); });
+  });
+  renderStats();
+  renderHeroStats();
+}
+function renderHeroStats() {
+  var h = lsGet(LS.history, []) || [];
+  var rv = lsGet(LS.review, []) || [];
+  var days = {};
+  var turns = 0;
+  h.forEach(function (s) {
+    days[todayKey(s.startedAt || s.date)] = 1;
+    turns += (s.turns || []).length;
+  });
+  var streak = 0;
+  var d = new Date();
+  for (var i = 0; i < 400; i++) {
+    var k = todayKey(d);
+    if (days[k]) { streak++; d.setDate(d.getDate() - 1); }
+    else if (i === 0) { d.setDate(d.getDate() - 1); }
+    else break;
+  }
+  $("#statStreak").textContent = streak;
+  $("#statSaved").textContent = rv.length;
+  $("#statTurns").textContent = turns;
+  $("#edition2").textContent = KT_DATA.edition;
+  var due = rv.filter(function (x) { return !x.due || x.due <= todayKey(); }).length;
+  $("#btnReviewJump").textContent = (S.lang === "zh" ? "今日复习" : "오늘 복습") + (due ? " " + due : "");
+}
+function renderStats() { renderHeroStats(); }
+
+/* ---------- custom article ---------- */
+function startCustom() {
+  var text = $("#customText").value.trim();
+  var title = $("#customTitle").value.trim();
+  if (text.length < 40) { toast("연습할 내용을 40자 이상 붙여넣어 주세요."); return; }
+  var a = buildCustomArticle(title, text);
+  S.article = a;
+  S.isCustom = true;
+  saveCustom(a);
+  beginSession(a);
+}
+function saveCustom(a) {
+  var arr = lsGet("ktc.custom.v1", []) || [];
+  arr.unshift({ id: a.id, titleEn: a.titleEn, titleKo: a.titleKo, titleZh: a.titleZh, text: a.text, createdAt: nowISO() });
+  lsSet("ktc.custom.v1", arr.slice(0, 10));
+}
+function buildCustomArticle(title, text) {
+  var isCn = /[\u4e00-\u9fff]/.test(text);
+  var sentences = text.replace(/\s+/g, " ").match(/[^.!?。！？]+[.!?。！？]?/g) || [];
+  sentences = sentences.map(function (x) { return x.trim(); }).filter(function (s) { return s.length > 12; }).slice(0, 12);
+  var words = text.replace(/[^\w\u4e00-\u9fff\s']/g, " ").split(/\s+/).filter(function (w) { return w.length > 3 && !/^(the|and|that|this|with|from|have|were|will|would|could|their|there|which|about|after|been|they|more|than|when|what|also|into|over|such|says|said)$/i.test(w); });
+  var freq = {};
+  words.forEach(function (w) { var k = w.toLowerCase(); freq[k] = (freq[k] || 0) + 1; });
+  var keys = Object.keys(freq).sort(function (a, b) { return freq[b] - freq[a]; }).slice(0, 10);
+  var qs = [];
+  if (isCn) {
+    qs = [
+      { zh: "请用一句话概括这段内容的主要观点。", pinyin: "Qǐng yòng yī jù huà gàikuò zhè duàn nèiróng de zhǔyào guāndiǎn.", ko: "이 내용의 핵심을 한 문장으로 요약해 보세요.", hint: "主要内容 · 观点 · 简单来说", modelZh: "简单来说，" + (sentences[0] || text).slice(0, 60) + "。", modelPinyin: "", modelZhKo: "간단히 말하면, " + (sentences[0] || text).slice(0, 60), modelKo: "" },
+      { zh: "你对这件事的第一反应是什么？为什么？", pinyin: "Nǐ duì zhè jiàn shì de dì yī fǎnyìng shì shénme? Wèishénme?", ko: "이 일에 대한 첫 반응은 무엇인가요? 왜죠?", hint: "第一反应 · 因为 · 我觉得", modelZh: "我的第一反应是好奇，因为这件事和我的日常生活有关。", modelPinyin: "Wǒ de dì yī fǎnyìng shì hàoqí, yīnwèi zhè jiàn shì hé wǒ de rìcháng shēnghuó yǒuguān.", modelZhKo: "나의 첫 반응은 호기심이다. 이 일이 나의 일상과 관련이 있기 때문이다.", modelKo: "" },
+      { zh: "如果要向朋友解释这件事，你会怎么说？", pinyin: "Rúguǒ yào xiàng péngyǒu jiěshì zhè jiàn shì, nǐ huì zěnme shuō?", ko: "친구에게 이 일을 설명한다면 어떻게 말하겠어요?", hint: "解释 · 举个例子 · 其实", modelZh: "其实很简单，我可以举一个例子来说明。", modelPinyin: "Qíshí hěn jiǎndān, wǒ kěyǐ jǔ yīgè lìzi lái shuōmíng.", modelZhKo: "사실 아주 간단하다. 예를 하나 들어 설명할 수 있다.", modelKo: "" },
+      { zh: "这段内容让你想到什么？请说说你的看法。", pinyin: "Zhè duàn nèiróng ràng nǐ xiǎngdào shénme? Qǐng shuōshuo nǐ de kànfǎ.", ko: "이 내용을 보고 무엇이 떠올랐나요? 생각을 말해 보세요.", hint: "让我想到 · 我认为 · 另一方面", modelZh: "这让我想到身边的一个例子，我认为这个问题值得更多人讨论。", modelPinyin: "Zhè ràng wǒ xiǎngdào shēnbiiān de yīgè lìzi, wǒ rènwéi zhège wèntí zhídé gèng duō rén tǎolùn.", modelZhKo: "이것은 내 주변의 한 예를 떠올리게 한다. 나는 이 문제가 더 많은 사람의 논의를 받을 만하다고 생각한다.", modelKo: "" }
+    ];
+  } else {
+    var topic = keys.slice(0, 3).join(", ") || "this topic";
+    qs = [
+      { en: "In one sentence, what is the main point of this text?", ko: "이 글의 핵심을 한 문장으로 요약해 보세요.", hint: "the main point is · it argues that · overall", modelEn: "The main point is that " + (sentences[0] || text).replace(/^[A-Z]/, function (c) { return c.toLowerCase(); }).slice(0, 140), modelKo: "핵심은 " + (sentences[0] || text).slice(0, 120) + "라는 점입니다." },
+      { en: "What is your first reaction to this, and why?", ko: "이 내용에 대한 첫 반응은 무엇이고, 왜 그런가요?", hint: "my first reaction · because · to be honest", modelEn: "My first reaction was curiosity, because this topic affects my daily life more than I expected.", modelKo: "제 첫 반응은 호기심이었습니다. 이 주제가 생각보다 제 일상에 영향을 주기 때문입니다." },
+      { en: "The text mentions " + (keys[0] || topic) + ". How is that connected to your own work or life?", ko: "이 글은 " + (keys[0] || topic) + "을(를) 언급합니다. 그것이 당신의 일이나 삶과 어떻게 연결되나요?", hint: "in my case · it reminds me of · for example", modelEn: "In my case, " + (keys[0] || topic) + " comes up often at work, for example when I explain new products to customers.", modelKo: "제 경우에는 " + (keys[0] || topic) + "이(가) 업무에서 자주 나옵니다. 예를 들어 고객에게 새 제품을 설명할 때입니다." },
+      { en: "If you could ask the writer one question, what would it be?", ko: "글쓴이에게 질문 하나를 할 수 있다면 무엇을 묻겠습니까?", hint: "I would ask · how do you · what evidence", modelEn: "I would ask the writer what evidence supports the main claim, and whether the situation looks different outside Korea.", modelKo: "글쓴이에게 주요 주장을 뒷받침하는 근거가 무엇인지, 한국 밖에서는 상황이 다른지 묻고 싶습니다." }
+    ];
+  }
+  return {
+    id: "custom-" + Date.now().toString(36),
+    custom: true,
+    section: { en: "My article", ko: "내 기사", zh: "我的文章" },
+    level: { en: "Custom", ko: "직접 입력", zh: "自选" },
+    date: todayKey(),
+    titleEn: title || (isCn ? "我选的文章" : "My article"),
+    titleKo: title || "내가 넣은 기사",
+    titleZh: title || "我选的文章",
+    url: "",
+    summaryEn: text.slice(0, 320),
+    summaryKo: text.slice(0, 200),
+    summaryZh: text.slice(0, 200),
+    text: text,
+    expressions: [],
+    zhVocab: [],
+    questions: qs,
+    followups: []
+  };
+}
+
+/* =========================================================
+   app (2/4) practice: chat, questions, recording, submit
+   ========================================================= */
+
+/* ---------- view switching ---------- */
+function showView(name) {
+  S.view = name;
+  $$(".view").forEach(function (v) { v.classList.remove("is-active"); });
+  var el = $("#view-" + name);
+  if (el) el.classList.add("is-active");
+  $$(".tab").forEach(function (t) { t.classList.toggle("is-on", t.dataset.view === name); });
+  document.body.classList.toggle("practice-mode", name === "practice");
+  window.scrollTo(0, 0);
+  if (name === "review") renderReview();
+  if (name === "history") renderHistory();
+  if (name === "settings") renderSettingsState();
+}
+
+/* ---------- practice header ---------- */
+function renderPracticeHeader() {
+  var a = S.article;
+  if (!a) return;
+  $("#prSection").textContent = (a.section && (a.section[S.lang] || a.section.en)) || (S.isCustom ? "My article" : "");
+  $("#prTitle").textContent = articleTitle(a);
+  var n = S.session ? S.session.turns.length : 0;
+  $("#prMeta").textContent = (n ? (S.lang === "zh" ? "第 " + n + " 轮 · " : "Q" + n + " · ") : "") + (S.lang === "zh" ? "无限对话" : "무제한 대화");
+  $("#prTurns").textContent = n ? (S.lang === "zh" ? n + " 轮" : n + "턴") : "";
+}
+
+/* ---------- chat primitives ---------- */
+function scrollChat() {
+  var c = $("#chat");
+  if (c) c.scrollTop = c.scrollHeight;
+}
+function chatEl() { return $("#chat"); }
+function addSys(text) {
+  var d = document.createElement("div");
+  d.className = "msg sys";
+  d.innerHTML = '<div class="bubble">' + esc(text) + "</div>";
+  chatEl().appendChild(d);
+  scrollChat();
+}
+function addTyping() {
+  var d = document.createElement("div");
+  d.className = "msg ai";
+  d.id = "typingMsg";
+  d.innerHTML = '<div class="bubble"><span class="typing">코치가 듣고 있어요…</span></div>';
+  chatEl().appendChild(d);
+  scrollChat();
+  return d;
+}
+function removeTyping() {
+  var t = $("#typingMsg");
+  if (t) t.remove();
+}
+
+/* ---------- question rendering ---------- */
+function qMainText(q) {
+  if (S.lang === "zh") return q.zh || q.en || "";
+  return q.en || q.zh || "";
+}
+function qKoText(q) { return q.ko || q.modelKo || ""; }
+function qPinyin(q) { return S.lang === "zh" ? (q.pinyin || "") : ""; }
+
+function renderQuestionBubble(q, n, noScroll) {
+  var d = document.createElement("div");
+  d.className = "msg ai";
+  d.dataset.qid = "q" + n;
+  var hintBtn = q.hint ? '<button type="button" class="minibtn" data-act="hint">💡 ' + (S.lang === "zh" ? "提示" : "힌트") + "</button>" : "";
+  d.innerHTML =
+    '<div class="bubble">' +
+      '<div class="q-top"><span class="turnbadge">' + (S.lang === "zh" ? "第" + n + "题" : "Q" + n) + "</span>" +
+        '<span class="chip">' + (S.lang === "zh" ? "请用中文回答" : "Answer in English") + "</span></div>" +
+      '<div class="q-text">' + esc(qMainText(q)) + "</div>" +
+      (qPinyin(q) ? '<div class="q-pinyin">' + esc(qPinyin(q)) + "</div>" : "") +
+      (qKoText(q) ? '<div class="q-ko">' + esc(qKoText(q)) + "</div>" : "") +
+      '<div class="q-actions">' +
+        '<button type="button" class="minibtn brand" data-act="speak">🔊 ' + (S.lang === "zh" ? "听" : "듣기") + "</button>" +
+        '<button type="button" class="minibtn" data-act="slow">🐢 ' + (S.lang === "zh" ? "慢速" : "천천히") + "</button>" +
+        hintBtn +
+      "</div>" +
+    "</div>" +
+    '<div class="msg-meta">' + (S.lang === "zh" ? "AI 教练" : "AI 코치") + "</div>";
+  chatEl().appendChild(d);
+  if (!noScroll) scrollChat();
+}
+function addUserBubble(text, mode) {
+  var d = document.createElement("div");
+  d.className = "msg user";
+  var icon = mode === "mic" ? "🎤" : mode === "file" ? "📁" : "⌨️";
+  d.innerHTML = '<div class="bubble">' + esc(text) + "</div>" +
+    '<div class="msg-meta">' + icon + " " + esc(fmtDate(nowISO()).split(" ").slice(1).join(" ")) + "</div>";
+  chatEl().appendChild(d);
+  scrollChat();
+}
+
+/* ---------- hint chips ---------- */
+function renderHints(q) {
+  var box = $("#hintChips");
+  box.innerHTML = "";
+  var items = [];
+  if (isZH()) {
+    items = ["我觉得…", "因为…", "比如说…", "另一方面…"];
+    var vocab = (S.article && S.article.zhVocab) || [];
+    vocab.slice(0, 2).forEach(function (v) { items.push(v.zh); });
+  } else if (q && q.hint) {
+    q.hint.split("·").forEach(function (x) { var t = x.trim(); if (t) items.push(t); });
+  }
+  if (!items.length) items = ["I think…", "Because…", "For example…"];
+  items.slice(0, 5).forEach(function (t) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "hintchip";
+    b.textContent = "💡 " + t;
+    b.addEventListener("click", function () {
+      var ta = $("#answer");
+      ta.value = (ta.value ? ta.value.replace(/\s+$/, "") + " " : "") + t + (S.lang === "zh" ? "，" : " ");
+      ta.focus();
+    });
+    box.appendChild(b);
+  });
+}
+
+/* ---------- decide next question ---------- */
+function qKey(q) { return (q.en || q.zh || "").slice(0, 60); }
+function pickQuestion() {
+  var a = S.article || {};
+  var bank = [];
+  (a.questions || []).forEach(function (q) { bank.push(q); });
+  (a.followups || []).forEach(function (q) {
+    bank.push({ en: q.en, ko: q.ko, zh: q.zh, pinyin: q.pinyin, hint: "" });
+  });
+  bank = bank.concat(genericQuestionBank());
+  var i, k;
+  for (i = 0; i < bank.length; i++) {
+    k = qKey(bank[i]);
+    if (!S.usedQ[k]) { S.usedQ[k] = 1; return bank[i]; }
+  }
+  return keywordQuestion();
+}
+function keywordQuestion() {
+  var w = (S.lastKeywords || []).filter(function (x) { return x && x.length > (isZH() ? 1 : 4); });
+  var word = w.length ? w[Math.floor(Math.random() * w.length)] : "";
+  var n = Object.keys(S.usedQ).length;
+  if (isZH()) {
+    var pool = [
+      "你刚才提到的「" + (word || "这个观点") + "」，能再具体说明一下吗？",
+      "如果把「" + (word || "这件事") + "」换成你熟悉的例子，你会怎么说？",
+      "假设你要说服一个不同意你的人，你会怎么表达？",
+      "你能不能用更正式的说法再说一遍？",
+      "这件事对你的工作有什么影响？",
+      "十年以后，你觉得这个问题还会存在吗？为什么？"
+    ];
+    var q = pool[n % pool.length];
+    return { zh: q, pinyin: "", ko: "이어지는 꼬리 질문입니다.", hint: "" };
+  }
+  var pool2 = [
+    "You mentioned " + (word || "that point") + ". Could you explain it in more detail?",
+    "Can you give a concrete example of " + (word || "that") + " from your own experience?",
+    "How would you explain your view to someone who disagrees?",
+    "Can you say the same thing in a more formal way?",
+    "How does this affect your work or daily life?",
+    "Do you think this issue will still matter ten years from now? Why?"
+  ];
+  var q2 = pool2[n % pool2.length];
+  return { en: q2, ko: "이어지는 꼬리 질문입니다.", hint: "" };
+}
+
+/* ---------- ask ---------- */
+function askNext() {
+  var q = pickQuestion();
+  S.currentQ = q;
+  S.turnIndex++;
+  renderQuestionBubble(q, S.turnIndex, S.noScrollOnce);
+  S.noScrollOnce = false;
+  renderHints(q);
+  if (S.autoPlay) {
+    setTimeout(function () { speak(qMainText(q)); }, 220);
+  }
+}
+
+/* ---------- session ---------- */
+function beginSession(a) {
+  S.article = a;
+  S.turnIndex = 0;
+  S.usedQ = {};
+  S.lastKeywords = [];
+  S.session = {
+    id: uid("s"), date: todayKey(), startedAt: nowISO(), endedAt: null,
+    articleId: a.id, title: articleTitle(a), titleKo: a.titleKo || "", url: a.url || "",
+    section: (a.section && (a.section[S.lang] || a.section.en)) || "",
+    lang: S.lang, turns: []
+  };
+  $("#chat").innerHTML = "";
+  showView("practice");
+  renderPracticeHeader();
+  addSys(isZH()
+    ? "对话没有次数限制。想结束时按右上角「结束对话」。点 🔊 可以听问题。"
+    : "대화는 횟수 제한이 없습니다. 그만하고 싶을 때 오른쪽 위 '대화 종료'를 누르세요. 질문은 🔊로 들을 수 있습니다.");
+  setTimeout(askNext, 220);
+}
+function startPractice(id) {
+  var a = KT_DATA.articles.filter(function (x) { return x.id === id; })[0];
+  if (!a) { toast("기사를 찾을 수 없습니다."); return; }
+  S.isCustom = false;
+  beginSession(a);
+}
+function saveSession() {
+  if (!S.session) return false;
+  var all = lsGet(LS.history, []) || [];
+  var i = -1;
+  for (var j = 0; j < all.length; j++) if (all[j].id === S.session.id) { i = j; break; }
+  if (i >= 0) all[i] = S.session; else all.unshift(S.session);
+  all = all.slice(0, 300);
+  var ok = lsSet(LS.history, all);
+  var back = lsGet(LS.history, []) || [];
+  var saved = null;
+  for (var k = 0; k < back.length; k++) if (back[k].id === S.session.id) saved = back[k];
+  var good = ok && saved && (saved.turns || []).length === (S.session.turns || []).length;
+  if (!good) {
+    toast("저장 공간이 부족합니다. 기록을 JSON으로 내려받아 주세요.", 4200);
+  }
+  renderHeroStats();
+  return good;
+}
+
+/* ---------- submit answer ---------- */
+var submitLock = false;
+function submitAnswer(text, mode) {
+  text = (text || "").trim();
+  if (!text) { toast(isZH() ? "先说一句，或者输入文字。" : "답변을 입력하거나 말해 주세요."); return; }
+  if (submitLock) return;
+  if (!S.currentQ) { toast("질문을 기다려 주세요."); return; }
+  submitLock = true;
+  unlockAudio();
+  addUserBubble(text, mode || "text");
+  var taEl = $("#answer");
+  taEl.value = "";
+  taEl.style.height = "";
+  $("#hintChips").innerHTML = "";
+  S.lastKeywords = extractKeywords(text);
+  var q = S.currentQ;
+  addTyping();
+  analyzeAsync(text, q).then(function (corr) {
+    removeTyping();
+    renderCorrection(corr, q, text);
+    S.session.turns.push({ q: { en: q.en, zh: q.zh, ko: q.ko, pinyin: q.pinyin, modelEn: q.modelEn, modelZh: q.modelZh, modelPinyin: q.modelPinyin }, a: text, mode: mode || "text", at: nowISO(), corr: corr });
+    saveSession();
+    renderPracticeHeader();
+    submitLock = false;
+    S.noScrollOnce = true;
+    setTimeout(askNext, 520);
+  }).catch(function (e) {
+    removeTyping();
+    submitLock = false;
+    toast("교정 중 문제가 생겼습니다. 다시 시도해 주세요.");
+  });
+}
+
+/* ---------- correction card ---------- */
+var CORR_STORE = {};
+function markedHTML(raw) {
+  var t = esc(raw || "");
+  t = t.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  t = t.replace(/\s\/\s/g, '<span class="brk">/</span>');
+  t = t.replace(/([↗↘])/g, '<span class="tone">$1</span>');
+  return t;
+}
+function corrBlockTitle(kind) {
+  var map = {
+    grammar: S.lang === "zh" ? "① 语法 <span class='badge'>문법</span>" : "① Grammar <span class='badge'>문법</span>",
+    into: S.lang === "zh" ? "② 声调·语调 <span class='badge'>억양·강세</span>" : "② Intonation &amp; Stress <span class='badge'>억양·강세</span>",
+    pron: S.lang === "zh" ? "③ 发音 <span class='badge'>발음</span>" : "③ Pronunciation <span class='badge'>발음</span>",
+    native: S.lang === "zh" ? "④ 地道表达 <span class='badge'>원어민 버전</span>" : "④ Native Rewrite <span class='badge'>원어민 버전</span>",
+    up: S.lang === "zh" ? "✨ 高级表达 <span class='badge'>업그레이드</span>" : "✨ 고급 표현 <span class='badge'>업그레이드</span>"
+  };
+  return map[kind] || "";
+}
+function renderCorrection(corr, q, answer) {
+  var id = uid("c");
+  CORR_STORE[id] = { corr: corr, q: q, answer: answer, article: S.article };
+  var g = corr.grammar || [];
+  var ghtml = "";
+  if (g.length) {
+    ghtml = g.map(function (it) {
+      return '<div class="issue"><span class="mk">!</span><div><div><del>' + esc(it.wrong || "") + "</del> → <ins>" + esc(it.right || "") + "</ins></div>" +
+        '<div class="why">' + esc(it.why || "") + "</div></div></div>";
+    }).join("");
+  } else {
+    ghtml = '<div class="issue ok"><span class="mk">✓</span><div>' + esc(corr.grammarNote || (isZH() ? "明显的语法错误不多。继续保持完整句子。" : "눈에 띄는 문법 오류가 거의 없습니다. 문장을 끝까지 말하는 습관이 좋습니다.")) + "</div></div>";
+  }
+  var intoNotes = (corr.into || []).map(function (x) { return '<div class="issue"><span class="mk">›</span><div>' + esc(x) + "</div></div>"; }).join("");
+  var pron = (corr.pron || []).map(function (p) {
+    return '<div class="prrow"><div class="prw"><b>' + esc(p.word || "") + "</b>" + (p.ipa ? '<span class="ipa">' + esc(p.ipa) + "</span>" : "") + '</div><div class="prtip">' + esc(p.tip || "") + "</div></div>";
+  }).join("");
+  if (!pron) pron = '<p class="small muted">' + (isZH() ? "特别难的发音没有发现。注意四声要到位。" : "특별히 어려운 발음은 발견되지 않았습니다. 단어 강세를 또렷하게 유지하세요.") + "</p>";
+  var ups = (corr.upgrade || []).map(function (u) {
+    return '<div class="upgrade"><span class="u-mark">✨</span><div class="u-body"><b>' + esc(u.text || "") + "</b>" + esc(u.ko || "") + "</div></div>";
+  }).join("");
+  var nativeText = (corr.native && corr.native.text) || answer;
+  var nativeKo = (corr.native && corr.native.ko) || "";
+  var nativePy = (corr.native && corr.native.pinyin) || "";
+  var model = corr.model || {};
+  var modelHtml = "";
+  if (model.text && model.text !== nativeText) {
+    modelHtml = '<div class="cblock"><div class="ctitle">⑤ ' + (isZH() ? "参考回答" : "모범 답변") + ' <span class="badge">이 질문의 예시</span></div>' +
+      '<div class="ctext">' + esc(model.text) + "</div>" +
+      (model.pinyin ? '<div class="q-pinyin">' + esc(model.pinyin) + "</div>" : "") +
+      (model.ko ? '<p class="small muted">' + esc(model.ko) + "</p>" : "") +
+      '<div class="q-actions">' +
+        '<button type="button" class="minibtn brand" data-act="speakModel">🔊 ' + (isZH() ? "听示例" : "예시 듣기") + "</button>" +
+        '<button type="button" class="minibtn" data-act="shadowModel">🎙 ' + (isZH() ? "跟读" : "따라 말하기") + "</button>" +
+      "</div></div>";
+  }
+
+  var d = document.createElement("div");
+  d.className = "msg ai wide";
+  d.innerHTML =
+    '<div class="corr" data-cid="' + esc(id) + '">' +
+      '<div class="corr-head">' +
+        "<b>" + (isZH() ? "AI 纠错笔记" : "교정 노트") + "</b>" +
+        '<span class="chip ' + (corr.source === "ai" ? "ok" : "") + '">' + (corr.source === "ai" ? (isZH() ? "AI 精修" : "AI 정밀 교정") : (isZH() ? "本地教练" : "로컬 코치")) + "</span>" +
+        '<div class="corr-score">' +
+          '<div class="score"><b>' + esc(corr.fluency) + "</b><span>" + (isZH() ? "流利度" : "유창성") + "</span></div>" +
+          '<div class="score"><b>' + esc(corr.accuracy) + "</b><span>" + (isZH() ? "准确度" : "정확도") + "</span></div>" +
+        "</div>" +
+      "</div>" +
+      '<div class="corr-body">' +
+        '<div class="cblock"><div class="ctitle">' + corrBlockTitle("grammar") + "</div>" + ghtml + "</div>" +
+        '<div class="cblock"><div class="ctitle">' + corrBlockTitle("into") + "</div>" +
+          '<div class="ctext">' + markedHTML(corr.marked || answer) + "</div>" + intoNotes +
+        "</div>" +
+        '<div class="cblock"><div class="ctitle">' + corrBlockTitle("pron") + "</div>" + pron + "</div>" +
+        '<div class="cblock"><div class="ctitle">' + corrBlockTitle("native") + "</div>" +
+          '<div class="ctext">' + esc(nativeText) + "</div>" +
+          (nativePy ? '<div class="q-pinyin">' + esc(nativePy) + "</div>" : "") +
+          (nativeKo ? '<p class="small muted">' + esc(nativeKo) + "</p>" : "") +
+        "</div>" +
+        (ups ? '<div class="cblock"><div class="ctitle">' + corrBlockTitle("up") + "</div>" + ups + "</div>" : "") +
+        modelHtml +
+      "</div>" +
+      '<div class="corr-actions">' +
+        '<button type="button" class="minibtn" data-act="star">⭐ ' + (isZH() ? "收藏" : "복습함") + "</button>" +
+        '<button type="button" class="minibtn brand" data-act="speakNative">🔊 ' + (isZH() ? "听地道表达" : "원어민 버전") + "</button>" +
+        '<button type="button" class="minibtn" data-act="shadow">🎙 ' + (isZH() ? "跟读" : "따라 말하기") + "</button>" +
+      "</div>" +
+    "</div>";
+  chatEl().appendChild(d);
+  var chat = chatEl();
+  var delta = d.getBoundingClientRect().top - chat.getBoundingClientRect().top;
+  chat.scrollTop = Math.max(0, chat.scrollTop + delta - 6);
+}
+
+/* ---------- chat delegation ---------- */
+document.addEventListener("click", function (e) {
+  var btn = e.target.closest ? e.target.closest("[data-act]") : null;
+  if (!btn) return;
+  var act = btn.dataset.act;
+  var msg = btn.closest(".msg");
+  if (act === "speak" || act === "slow") {
+    var qEl = msg ? msg.querySelector(".q-text") : null;
+    var txt = qEl ? qEl.textContent : "";
+    speak(txt, act === "slow" ? 0.72 : S.rate);
+  } else if (act === "hint") {
+    showHintSheet();
+  } else if (act === "star") {
+    var card = btn.closest(".corr");
+    var rec = card ? CORR_STORE[card.dataset.cid] : null;
+    if (rec) saveToReview(rec, btn);
+  } else if (act === "speakNative") {
+    var c2 = btn.closest(".corr");
+    var r2 = c2 ? CORR_STORE[c2.dataset.cid] : null;
+    if (r2) speak((r2.corr.native && r2.corr.native.text) || r2.answer);
+  } else if (act === "shadow") {
+    var c3 = btn.closest(".corr");
+    var r3 = c3 ? CORR_STORE[c3.dataset.cid] : null;
+    if (r3) startShadow((r3.corr.native && r3.corr.native.text) || r3.answer);
+  } else if (act === "speakModel" || act === "shadowModel") {
+    var c4 = btn.closest(".corr");
+    var r4 = c4 ? CORR_STORE[c4.dataset.cid] : null;
+    var mt = r4 && r4.corr.model ? r4.corr.model.text : "";
+    if (mt) { if (act === "speakModel") speak(mt, 0.92); else startShadow(mt); }
+  }
+});
+
+function showHintSheet() {
+  var q = S.currentQ || {};
+  var body = "";
+  if (q.hint && !isZH()) {
+    body += "<p><b>이런 표현을 써 보세요</b></p><ul class='list'>" +
+      q.hint.split("·").map(function (x) { return "<li>" + esc(x.trim()) + "</li>"; }).join("") + "</ul>";
+  }
+  if (isZH()) {
+    body += "<p><b>답변 순서</b></p><ul class='list'><li>내 생각 한 문장 (我觉得…)</li><li>이유 (因为…)</li><li>예시 (比如说…)</li></ul>";
+  }
+  var model = isZH() ? q.modelZh : q.modelEn;
+  if (model) {
+    body += "<p class='mt10'><b>" + (isZH() ? "示例回答" : "예시 답변") + "</b></p><p>" + esc(model) + "</p>";
+    if (isZH() && q.modelPinyin) body += "<p class='small muted'>" + esc(q.modelPinyin) + "</p>";
+    if (q.modelKo) body += "<p class='small muted'>" + esc(q.modelKo) + "</p>";
+  }
+  if (!body) body = "<p>" + (isZH() ? "先用一个短句回答，再补一个理由。" : "짧은 문장으로 먼저 답하고, 이유를 하나 덧붙여 보세요.") + "</p>";
+  openSheet(isZH() ? "提示" : "답변 힌트", body, [
+    { label: isZH() ? "听示例" : "예시 듣기", cls: "btn btn-ghost", keep: true, fn: function () { if (model) speak(model); } },
+    { label: "닫기", cls: "btn btn-brand" }
+  ]);
+}
+
+/* ---------- recording ---------- */
+function pickMimeType() {
+  if (!window.MediaRecorder) return "";
+  var list = ["audio/mp4;codecs=mp4a.40.2", "audio/mp4", "audio/aac", "audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"];
+  for (var i = 0; i < list.length; i++) {
+    try { if (MediaRecorder.isTypeSupported(list[i])) return list[i]; } catch (e) {}
+  }
+  return "";
+}
+function fmtClock(ms) {
+  var s = Math.floor(ms / 1000);
+  var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+  var mm = ("0" + m).slice(-2), d = ("0" + ss).slice(-2);
+  return h ? h + ":" + mm + ":" + d : mm + ":" + d;
+}
+function recBytes() {
+  return S.rec.chunks.reduce(function (n, c) { return n + (c.size || 0); }, 0);
+}
+function startRec(mode, target) {
+  if (S.rec.active) return;
+  unlockAudio();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+    toast("이 브라우저는 녹음을 지원하지 않습니다. 텍스트로 입력해 주세요.", 3600);
+    return;
+  }
+  S.rec.mode = mode || "answer";
+  S.rec.target = target || "";
+  S.rec.cancel = false;
+  navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+    .then(function (stream) {
+      S.rec.stream = stream;
+      S.rec.chunks = [];
+      var mime = pickMimeType();
+      var mr = null;
+      try {
+        mr = mime ? new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 64000 }) : new MediaRecorder(stream);
+      } catch (e1) {
+        try { mr = new MediaRecorder(stream); } catch (e2) {
+          toast("녹음을 시작할 수 없습니다. 오디오 파일을 올려 주세요.", 3600);
+          stream.getTracks().forEach(function (t) { t.stop(); });
+          return;
+        }
+      }
+      S.rec.mr = mr;
+      S.rec.mime = mr.mimeType || mime || "";
+      mr.ondataavailable = function (ev) { if (ev.data && ev.data.size) S.rec.chunks.push(ev.data); };
+      mr.onerror = function () { toast("녹음 중 오류가 났습니다. 다시 시도해 주세요."); };
+      mr.onstop = function () { finalizeRec(); };
+      try { mr.start(1000); } catch (e) { try { mr.start(); } catch (e3) { toast("녹음을 시작할 수 없습니다."); return; } }
+      S.rec.active = true;
+      S.rec.startedAt = Date.now();
+      $("#inputRow").hidden = true;
+      $(".subrow").hidden = true;
+      $(".chips").hidden = true;
+      $("#recBar").hidden = false;
+      $("#answer").blur();
+      updateRecClock();
+      S.rec.timer = setInterval(updateRecClock, 300);
+      startSR();
+    })
+    .catch(function (err) {
+      var msg = "마이크를 사용할 수 없습니다.";
+      if (err && (err.name === "NotAllowedError" || err.name === "SecurityError")) msg = "마이크 권한이 필요합니다. 브라우저 설정에서 마이크를 허용해 주세요.";
+      else if (err && err.name === "NotFoundError") msg = "마이크를 찾지 못했습니다.";
+      toast(msg, 4200);
+    });
+}
+function updateRecClock() {
+  var ms = Date.now() - S.rec.startedAt;
+  $("#recTime").textContent = fmtClock(ms);
+  var b = recBytes();
+  var mb = (b / 1048576).toFixed(1);
+  if (ms > 3600000) {
+    $("#recHint").textContent = (isZH() ? "已录音 " + mb + "MB · 上传上限 25MB" : "녹음 " + mb + "MB · 업로드 한도 25MB");
+  } else if (b > 24 * 1048576) {
+    $("#recHint").textContent = (isZH() ? "接近 25MB 上限，请尽快停止。" : "25MB 한도에 거의 닿았습니다. 곧 중지해 주세요.");
+  } else if (b > 18 * 1048576) {
+    $("#recHint").textContent = (isZH() ? "已超过 18MB。可以继续，但上传可能受限。" : "18MB를 넘었습니다. 계속 말해도 되지만 업로드가 제한될 수 있어요.");
+  } else {
+    $("#recHint").textContent = isZH() ? "正在听 · 说完请自己按停止" : "듣고 있어요 · 말이 끝나면 직접 중지하세요";
+  }
+}
+function stopRec(cancel) {
+  if (!S.rec.active) return;
+  S.rec.cancel = !!cancel;
+  clearInterval(S.rec.timer);
+  S.rec.active = false;
+  stopSR();
+  try { if (S.rec.mr && S.rec.mr.state !== "inactive") S.rec.mr.stop(); } catch (e) {}
+  if (S.rec.stream) { S.rec.stream.getTracks().forEach(function (t) { t.stop(); }); S.rec.stream = null; }
+  $("#inputRow").hidden = false;
+  $(".subrow").hidden = false;
+  $(".chips").hidden = false;
+  $("#recBar").hidden = true;
+}
+function finalizeRec() {
+  var chunks = S.rec.chunks || [];
+  var type = (S.rec.mime || "").split(";")[0] || "audio/mp4";
+  var blob = new Blob(chunks, { type: type });
+  var cancel = S.rec.cancel;
+  var mode = S.rec.mode;
+  var target = S.rec.target;
+  var bytes = blob.size;
+  S.rec.chunks = [];
+  if (cancel) { $("#recState").textContent = ""; return; }
+  if (bytes < 1200) {
+    toast("녹음이 비어 있습니다. 마이크 가까이에서 다시 말해 주세요.", 3600);
+    return;
+  }
+  var srText = (S.sr.text || "").trim();
+  var file = type.indexOf("mp4") >= 0 || type.indexOf("aac") >= 0 ? "answer.m4a" : type.indexOf("ogg") >= 0 ? "answer.ogg" : "answer.webm";
+
+  if (mode === "shadow") {
+    if (srText) { scoreShadow(srText, target); return; }
+    if (S.apiKey) {
+      $("#recState").textContent = "받아쓰는 중…";
+      transcribe(blob, file).then(function (t) {
+        $("#recState").textContent = "";
+        if (t) scoreShadow(t, target); else toast("받아쓰기에 실패했습니다. 원어민 음성과 번갈아 들어 보세요.");
+      }).catch(function () { $("#recState").textContent = ""; toast("받아쓰기에 실패했습니다."); });
+      return;
+    }
+    playLocalAudio(blob);
+    toast("녹음을 저장했습니다. 원어민 음성과 번갈아 들으며 따라 말해 보세요.", 4200);
+    return;
+  }
+
+  if (srText) {
+    $("#answer").value = srText;
+    $("#answer").focus();
+    toast("받아썼습니다. 고친 뒤 '보내기'를 누르세요.");
+    return;
+  }
+  if (S.apiKey) {
+    $("#recState").textContent = "받아쓰는 중…";
+    transcribe(blob, file).then(function (t) {
+      $("#recState").textContent = "";
+      if (t) {
+        $("#answer").value = t;
+        $("#answer").focus();
+        toast("받아썼습니다. 고친 뒤 '보내기'를 누르세요.");
+      } else {
+        toast("말이 인식되지 않았습니다. 다시 말하거나 텍스트로 입력해 주세요.", 3800);
+      }
+    }).catch(function (e) {
+      $("#recState").textContent = "";
+      toast("받아쓰기 실패 — 텍스트로 입력하거나 키를 확인해 주세요.", 3800);
+    });
+    return;
+  }
+  toast("녹음은 저장됐지만, 키 없이 받아쓰기는 안 됩니다. 들리는 대로 텍스트에 적어 주세요.", 5200);
+  playLocalAudio(blob);
+}
+function playLocalAudio(blob) {
+  try {
+    var url = URL.createObjectURL(blob);
+    var a = new Audio();
+    a.setAttribute("playsinline", "");
+    a.src = url;
+    a.play().catch(function () {});
+    a.onended = function () { URL.revokeObjectURL(url); };
+  } catch (e) {}
+}
+
+/* ---------- speech recognition ---------- */
+function startSR() {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  S.sr.text = ""; S.sr.interim = ""; S.sr.failed = false; S.sr.stopRequested = false;
+  if (!SR) { S.sr.r = null; return; }
+  try {
+    var r = new SR();
+    r.lang = isZH() ? "zh-CN" : "en-US";
+    r.continuous = true;
+    r.interimResults = true;
+    r.maxAlternatives = 1;
+    r.onresult = function (ev) {
+      var fin = "", itm = "";
+      for (var i = ev.resultIndex; i < ev.results.length; i++) {
+        var res = ev.results[i];
+        if (res.isFinal) fin += res[0].transcript + " ";
+        else itm += res[0].transcript;
+      }
+      if (fin) S.sr.text += fin;
+      S.sr.interim = itm;
+      $("#recState").textContent = (S.sr.text + itm).slice(-46);
+    };
+    r.onerror = function (ev) {
+      if (ev.error === "not-allowed" || ev.error === "service-not-allowed" || ev.error === "audio-capture") {
+        S.sr.failed = true; S.sr.r = null;
+        $("#recState").textContent = "";
+      }
+    };
+    r.onend = function () {
+      if (S.rec.active && !S.sr.stopRequested && !S.sr.failed) {
+        try { r.start(); } catch (e) {}
+      }
+    };
+    r.start();
+    S.sr.r = r;
+  } catch (e) { S.sr.r = null; }
+}
+function stopSR() {
+  S.sr.stopRequested = true;
+  try { if (S.sr.r) S.sr.r.stop(); } catch (e) {}
+  S.sr.r = null;
+}
+
+/* ---------- transcribe (Whisper) ---------- */
+function transcribe(blob, filename) {
+  if (!S.apiKey) return Promise.reject(new Error("no key"));
+  var fd = new FormData();
+  fd.append("file", blob, filename || "answer.m4a");
+  fd.append("model", "whisper-1");
+  fd.append("language", isZH() ? "zh" : "en");
+  fd.append("response_format", "json");
+  return fetch("https://api.openai.com/v1/audio/transcriptions", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + S.apiKey },
+    body: fd
+  }).then(function (r) {
+    if (!r.ok) return r.text().then(function (t) { throw new Error("whisper " + r.status + " " + t.slice(0, 120)); });
+    return r.json();
+  }).then(function (j) { return (j.text || "").trim(); });
+}
+
+/* ---------- shadowing ---------- */
+function startShadow(target) {
+  if (!target) return;
+  openSheet(isZH() ? "跟读练习" : "따라 말하기", isZH()
+    ? "<p>先听一遍，再按麦克风跟着说。尽量模仿重音和语调。</p><p class='small muted'>" + esc(target) + "</p>"
+    : "<p>먼저 원어민 음성을 듣고, 마이크를 눌러 따라 말해 보세요. 강세와 억양을 그대로 흉내 내는 것이 핵심입니다.</p><p class='small muted'>" + esc(target) + "</p>", [
+    { label: isZH() ? "听" : "🔊 듣기", cls: "btn btn-ghost", keep: true, fn: function () { speak(target, 0.9); } },
+    { label: isZH() ? "开始跟读" : "🎙 따라 말하기", cls: "btn btn-brand", fn: function () { startRec("shadow", target); } }
+  ]);
+}
+function scoreShadow(said, target) {
+  var norm = function (s) {
+    return s.toLowerCase().replace(/[^\w\u4e00-\u9fff\s']/g, " ").split(/\s+/).filter(Boolean);
+  };
+  var a = norm(target), b = norm(said);
+  var setB = {};
+  b.forEach(function (w) { setB[w] = (setB[w] || 0) + 1; });
+  var hit = 0;
+  a.forEach(function (w) { if (setB[w]) { hit++; setB[w]--; } });
+  var pct = a.length ? Math.round((hit / a.length) * 100) : 0;
+  var body = "<div class='scoreline'><b>" + pct + "%</b> " + (isZH() ? "와 일치" : "일치") + "</div>" +
+    "<p class='small'>" + (isZH() ? "你说的是" : "말한 내용") + ": <b>" + esc(said) + "</b></p>" +
+    "<p class='small muted'>" + (isZH() ? "目标句" : "목표 문장") + ": " + esc(target) + "</p>" +
+    "<p class='small'>" + (pct >= 85 ? (isZH() ? "非常好。再注意句尾语调就完美了。" : "아주 좋습니다. 문장 끝 억양만 다듬으면 완벽합니다.") : pct >= 60 ? (isZH() ? "不错。把漏掉的关键词再读清楚一点。" : "좋아요. 빠진 핵심 단어를 또렷하게 다시 읽어 보세요.") : (isZH() ? "再听一遍慢速版，一个短语一个短语地跟读。" : "천천히 듣고 짧은 구절 단위로 나눠 따라 말해 보세요.")) + "</p>";
+  openSheet(isZH() ? "跟读结果" : "따라 말하기 결과", body, [
+    { label: isZH() ? "再听" : "🔊 다시 듣기", cls: "btn btn-ghost", keep: true, fn: function () { speak(target, 0.85); } },
+    { label: "닫기", cls: "btn btn-brand" }
+  ]);
+}
+
+/* ---------- end conversation ---------- */
+function endConversation() {
+  if (!S.session) { showView("home"); return; }
+  var n = S.session.turns.length;
+  var mins = Math.max(1, Math.round((Date.now() - new Date(S.session.startedAt).getTime()) / 60000));
+  S.session.endedAt = nowISO();
+  saveSession();
+  openSheet(isZH() ? "结束对话" : "대화 종료", "<p>" + (isZH()
+    ? "这次练习共 <b>" + n + " 轮</b>，约 " + mins + " 分钟。记录已保存到「记录」里。"
+    : "이번 대화는 <b>" + n + "턴</b>, 약 " + mins + "분입니다. 기록은 '기록' 탭에 저장했습니다.") + "</p>" + (n === 0 ? "<p class='small muted'>아직 답한 문장이 없습니다.</p>" : ""), [
+    { label: isZH() ? "继续对话" : "계속 대화하기", cls: "btn btn-ghost" },
+    { label: isZH() ? "结束" : "종료하고 나가기", cls: "btn btn-brand", fn: function () { S.session = null; S.article = null; showView("home"); renderHome(); } }
+  ]);
+}
+
+/* =========================================================
+   app (3/4) analysis engines: local coach + OpenAI
+   ========================================================= */
+
+var EN_STOP = {};
+("the a an and or but if when that this these those i you he she it we they my your his her its our their is am are was were be been being do does did have has had will would can could should may might must not no yes to of in on at for with from about as by so than then there here what which who whom whose how why where all any some more most other into over under also just very too much many such own same each few both between during before after above below up down out off again further once only").split(" ").forEach(function (w) { EN_STOP[w] = 1; });
+
+var EN_RULES = [
+  { re: /\bi am agree\b/gi, to: "I agree", why: "agree는 동사입니다. be동사 없이 I agree라고 합니다." },
+  { re: /\bi am go\b/gi, to: "I am going", why: "지금 하는 일은 be + -ing로 표현합니다." },
+  { re: /\bi am work\b/gi, to: "I work", why: "동사 work 앞에 be동사를 쓰지 않습니다." },
+  { re: /\bi am live\b/gi, to: "I live", why: "live는 동사라서 be동사와 함께 쓰지 않습니다." },
+  { re: /\bdiscuss about\b/gi, to: "discuss", why: "discuss는 타동사라 about을 붙이지 않습니다." },
+  { re: /\bexplain me\b/gi, to: "explain to me", why: "explain은 사람 목적어 앞에 to가 필요합니다." },
+  { re: /\bmore better\b/gi, to: "better", why: "better는 이미 비교급이라 more를 붙이지 않습니다." },
+  { re: /\bmost cheapest\b/gi, to: "cheapest", why: "최상급에 most를 중복해서 쓰지 않습니다." },
+  { re: /\bi have went\b/gi, to: "I have gone", why: "have 뒤에는 과거분사를 씁니다." },
+  { re: /\bi didn't went\b/gi, to: "I didn't go", why: "didn't 뒤에는 동사원형을 씁니다." },
+  { re: /\b(he|she|it) don't\b/gi, to: "$1 doesn't", why: "3인칭 단수 주어에는 doesn't를 씁니다." },
+  { re: /\binformations\b/gi, to: "information", why: "information은 셀 수 없는 명사입니다." },
+  { re: /\badvices\b/gi, to: "advice", why: "advice는 셀 수 없는 명사입니다." },
+  { re: /\bpeoples\b/gi, to: "people", why: "people 자체가 복수 명사입니다." },
+  { re: /\bi am boring\b/gi, to: "I am bored", why: "boring은 '지루하게 만드는', bored는 '지루한'입니다." },
+  { re: /\bit is depend on\b/gi, to: "it depends on", why: "depend는 동사라서 is를 쓰지 않습니다." },
+  { re: /\bdepends of\b/gi, to: "depends on", why: "depend는 on과 함께 씁니다." },
+  { re: /\bin nowadays\b/gi, to: "nowadays", why: "nowadays 앞에 in을 쓰지 않습니다." },
+  { re: /\baccording to me\b/gi, to: "in my opinion", why: "'내 생각에는'은 in my opinion입니다." },
+  { re: /\bcan able to\b/gi, to: "can", why: "can과 be able to를 함께 쓰지 않습니다." },
+  { re: /\bi very like\b/gi, to: "I really like", why: "very는 동사를 꾸미지 못합니다. really를 씁니다." },
+  { re: /\bhow do you think about\b/gi, to: "what do you think about", why: "'어떻게 생각해?'는 what do you think입니다." },
+  { re: /\bopen the light\b/gi, to: "turn on the light", why: "불을 켜다는 turn on the light입니다." },
+  { re: /\bgo to (bank|station|airport|hospital|store|market)\b/gi, to: "go to the $1", why: "특정한 장소에는 정관사 the를 붙입니다." },
+  { re: /\bone of my friend\b/gi, to: "one of my friends", why: "one of 뒤에는 복수명사를 씁니다." },
+  { re: /\btwo year\b/gi, to: "two years", why: "2 이상의 수 뒤에는 복수형을 씁니다." },
+  { re: /\bpeople is\b/gi, to: "people are", why: "people은 복수로 취급합니다." },
+  { re: /\bi look forward to meet\b/gi, to: "I look forward to meeting", why: "look forward to 뒤에는 -ing가 옵니다." },
+  { re: /\bi suggested him\b/gi, to: "I suggested to him", why: "suggest는 사람 목적어 앞에 to를 씁니다." },
+  { re: /\bi'm agree\b/gi, to: "I agree", why: "agree는 동사입니다." },
+  { re: /\b(it|he|she) help\b/gi, to: "$1 helps", why: "3인칭 단수 주어 뒤 동사에는 -s를 붙입니다." },
+  { re: /\b(it|he|she) make\b/gi, to: "$1 makes", why: "3인칭 단수 주어 뒤 동사에는 -s를 붙입니다." },
+  { re: /\b(it|he|she) need\b/gi, to: "$1 needs", why: "3인칭 단수 주어 뒤 동사에는 -s를 붙입니다." },
+  { re: /\b(it|he|she) want\b/gi, to: "$1 wants", why: "3인칭 단수 주어 뒤 동사에는 -s를 붙입니다." },
+  { re: /\b(it|he|she) think\b/gi, to: "$1 thinks", why: "3인칭 단수 주어 뒤 동사에는 -s를 붙입니다." },
+  { re: /\b(it|he|she) know\b/gi, to: "$1 knows", why: "3인칭 단수 주어 뒤 동사에는 -s를 붙입니다." },
+  { re: /\b(it|he|she) live\b/gi, to: "$1 lives", why: "3인칭 단수 주어 뒤 동사에는 -s를 붙입니다." },
+  { re: /\b(it|he|she) like\b/gi, to: "$1 likes", why: "3인칭 단수 주어 뒤 동사에는 -s를 붙입니다." },
+  { re: /\b(it|he|she) have\b/gi, to: "$1 has", why: "3인칭 단수 have는 has입니다." },
+  { re: /\b(it|he|she) go\b/gi, to: "$1 goes", why: "3인칭 단수 go는 goes입니다." },
+  { re: /\b(it|he|she) do\b/gi, to: "$1 does", why: "3인칭 단수 do는 does입니다." },
+  { re: /\bthere is (many|a lot of)\b/gi, to: "there are $1", why: "복수 명사 앞에는 there are를 씁니다." }
+];
+
+var ZH_RULES = [
+  { re: /一个书/g, to: "一本书", why: "'책'의 양사는 本(권)입니다. 一个书 → 一本书." },
+  { re: /一个车/g, to: "一辆车", why: "차의 양사는 辆입니다." },
+  { re: /一个人们/g, to: "一些人", why: "人们은 복수라서 一个을 붙이지 않습니다." },
+  { re: /很多人们/g, to: "很多人", why: "人们 자체가 복수입니다." },
+  { re: /我不有/g, to: "我没有", why: "'없다'는 没有입니다." },
+  { re: /他是很(忙|好|高兴)/g, to: "他很$1", why: "형용사 술어 앞에는 是를 쓰지 않습니다." },
+  { re: /说很好/g, to: "说得很好", why: "정도보어는 得를 씁니다. 说得很好." },
+  { re: /我昨天去了公司了/g, to: "我昨天去了公司", why: "문장 끝 了를 중복하지 않습니다." },
+  { re: /你叫什么吗/g, to: "你叫什么", why: "의문대명사가 있으면 吗를 쓰지 않습니다." },
+  { re: /几书/g, to: "几本书", why: "几 뒤에 양사가 필요합니다." },
+  { re: /学汉语一年了/g, to: "学了一年汉语了", why: "기간은 동사 뒤에 둡니다." },
+  { re: /我是很忙/g, to: "我很忙", why: "형용사 앞 是는 불필요합니다." }
+];
+
+var EN_PRON = [
+  { w: "think", ipa: "/θɪŋk/", tip: "th는 혀끝을 윗니 사이에 살짝 내밀고 바람을 통과시킵니다." },
+  { w: "this", ipa: "/ðɪs/", tip: "유성 th는 혀끝을 윗니에 대고 성대를 울립니다." },
+  { w: "three", ipa: "/θriː/", tip: "th 뒤에 r을 바로 붙여 한 음절로 냅니다." },
+  { w: "through", ipa: "/θruː/", tip: "th + r 연음. '스루'가 아니라 혀가 앞니 사이에서 시작합니다." },
+  { w: "right", ipa: "/raɪt/", tip: "r은 혀를 뒤로 말아 입천장에 닿지 않게 하고, t는 짧게 끊습니다." },
+  { w: "really", ipa: "/ˈrɪəli/", tip: "첫 음절 REE에 강세, r을 굴리지 않습니다." },
+  { w: "world", ipa: "/wɜːrld/", tip: "worl-d. r과 l이 연속으로 오므로 천천히 나눠 연습하세요." },
+  { w: "work", ipa: "/wɜːrk/", tip: "r을 분명히: '워크'보다 '월크'에 가깝게." },
+  { w: "very", ipa: "/ˈveri/", tip: "v는 윗니를 아랫입술에 붙이고 소리 냅니다. b로 발음하지 않도록." },
+  { w: "voice", ipa: "/vɔɪs/", tip: "v로 시작하고, 끝 s는 '스'로 가볍게." },
+  { w: "five", ipa: "/faɪv/", tip: "끝 v를 생략하지 말고 윗니-아랫입술로 마무리합니다." },
+  { w: "budget", ipa: "/ˈbʌdʒɪt/", tip: "첫 음절 BUDG에 강세, t는 거의 안 들릴 만큼 짧게." },
+  { w: "economy", ipa: "/ɪˈkɑːnəmi/", tip: "두 번째 음절 KON에 강세. '이코노미'보다 '이카너미'." },
+  { w: "economic", ipa: "/ˌiːkəˈnɑːmɪk/", tip: "세 번째 NOM에 강세." },
+  { w: "assembly", ipa: "/əˈsembli/", tip: "두 번째 음절 SEM에 강세, 끝은 -bli." },
+  { w: "revenue", ipa: "/ˈrevənuː/", tip: "첫 음절 REV에 강세, 끝은 '누-'로 길게." },
+  { w: "negotiation", ipa: "/nɪˌɡoʊʃiˈeɪʃn/", tip: "네 번째 음절 AY에 주강세, 중간 sh를 부드럽게." },
+  { w: "denuclearization", ipa: "/diːˌnuːkliəraɪˈzeɪʃn/", tip: "끝에서 세 번째 ZAY에 강세. 중간에 끊지 말고 이어 말하세요." },
+  { w: "artificial", ipa: "/ˌɑːrtɪˈfɪʃl/", tip: "세 번째 FI에 강세, 끝 -cial은 '셜'." },
+  { w: "algorithm", ipa: "/ˈælɡərɪðəm/", tip: "첫 음절 AL에 강세, 마지막 th는 부드럽게." },
+  { w: "competition", ipa: "/ˌkɑːmpəˈtɪʃn/", tip: "세 번째 TI에 강세." },
+  { w: "development", ipa: "/dɪˈveləpmənt/", tip: "두 번째 VEL에 강세, 중간 p는 약하게." },
+  { w: "resident", ipa: "/ˈrezɪdənt/", tip: "첫 음절 REZ에 강세, 끝 t는 짧게." },
+  { w: "credit", ipa: "/ˈkredɪt/", tip: "첫 음절 CRED, t는 거의 생략." },
+  { w: "comfortable", ipa: "/ˈkʌmftəbl/", tip: "3음절로 줄여 KUMF-tuh-bl. '컴포터블' 아님." },
+  { w: "available", ipa: "/əˈveɪləbl/", tip: "두 번째 VAY에 강세, 끝 -ble은 '블'." },
+  { w: "colleague", ipa: "/ˈkɑːliːɡ/", tip: "끝 gue는 g 하나 소리. '콜리그'." },
+  { w: "important", ipa: "/ɪmˈpɔːrtnt/", tip: "두 번째 POR에 강세, 중간 t는 약하게." },
+  { w: "article", ipa: "/ˈɑːrtɪkl/", tip: "첫 음절 AR에 강세." },
+  { w: "foreign", ipa: "/ˈfɔːrən/", tip: "g를 발음하지 않습니다. '포린'." },
+  { w: "government", ipa: "/ˈɡʌvərnmənt/", tip: "중간 n을 살짝. '가번먼트'." },
+  { w: "industry", ipa: "/ˈɪndəstri/", tip: "첫 음절 IN에 강세." }
+];
+
+var ZH_PRON = [
+  { hint: "zh", tip: "zh는 혀끝을 말아 올린 권설음. 'ㅈ'보다 세게, 성대는 울리지 않습니다." },
+  { hint: "ch", tip: "ch는 권설음 + 강한 바람. 'ㅊ'보다 혀가 뒤로 갑니다." },
+  { hint: "sh", tip: "sh는 권설음. 'ㅅ'보다 혀를 뒤로 말아요." },
+  { hint: "r", tip: "r은 권설음으로 시작. 'ㄹ'보다 혀가 더 뒤로 말립니다." },
+  { hint: "q", tip: "q는 'ㅊ'에 가깝지만 혀 앞쪽에서 바람을 강하게." },
+  { hint: "x", tip: "x는 'ㅅ'에 가깝지만 혀를 낮게 두고 바람을 옆으로." },
+  { hint: "ü", tip: "ü는 입술을 오므린 채 '이'라고 발음합니다." },
+  { hint: "ian", tip: "ian은 '옌'에 가깝게. '이안'이 아닙니다." },
+  { hint: "ong", tip: "ong은 입술을 둥글게 한 '옹'." },
+  { hint: "e", tip: "e는 입을 반쯤 열고 목에서 나오는 '어'." }
+];
+
+var ZH_CHAR_TIPS = {
+  "是": "shì — 4성, 짧고 단호하게 내려갑니다.",
+  "四": "sì — 4성. sh가 아니라 s(혀 앞)입니다.",
+  "十": "shí — 2성 상승, 권설음 sh.",
+  "人": "rén — 2성, 권설음 r로 시작합니다.",
+  "热": "rè — 4성, 권설음 r.",
+  "去": "qù — 4성, q는 강한 바람.",
+  "需": "xū — 1성, 높게 평평하게.",
+  "吃": "chī — 1성, 권설음 ch.",
+  "中": "zhōng — 1성, 권설음 zh.",
+  "国": "guó — 2성 상승.",
+  "语": "yǔ — 3성, 낮게 내렸다 올립니다.",
+  "女": "nǚ — ü 모음, 입술 오므리기.",
+  "旅": "lǚ — ü 모음.",
+  "绿": "lǜ — ü + 4성.",
+  "不": "bù — 4성, 뒤에 4성이 오면 2성으로 변합니다.",
+  "一": "yī — 뒤 음절 성조에 따라 2성·4성으로 변합니다.",
+  "了": "le — 경성, 짧고 가볍게.",
+  "的": "de — 경성, 거의 들리지 않게."
+};
+
+var EN_UP = [
+  { re: /\bvery important\b/i, to: "crucial", ko: "very important → crucial (한 단어로 더 격식 있게)" },
+  { re: /\ba lot of\b/i, to: "a considerable number of", ko: "a lot of → a considerable number of (격식체)" },
+  { re: /\bI think\b/i, to: "In my view", ko: "I think → In my view (의견을 단단하게)" },
+  { re: /\bgood\b/i, to: "beneficial", ko: "good → beneficial (이점을 강조)" },
+  { re: /\bbad\b/i, to: "detrimental", ko: "bad → detrimental (부정 효과를 정확히)" },
+  { re: /\bbig\b/i, to: "substantial", ko: "big → substantial (규모를 격식 있게)" },
+  { re: /\bhelp\b/i, to: "facilitate", ko: "help → facilitate (업무·정책 문맥)" },
+  { re: /\bshow\b/i, to: "demonstrate", ko: "show → demonstrate (근거를 제시할 때)" },
+  { re: /\bthing\b/i, to: "aspect", ko: "thing → aspect (구체적으로)" },
+  { re: /\bmany\b/i, to: "numerous", ko: "many → numerous (격식체)" },
+  { re: /\bbut\b/i, to: "however", ko: "but → however (문장 연결)" },
+  { re: /\bso\b/i, to: "therefore", ko: "so → therefore (논리 연결)" }
+];
+
+var ZH_UP = [
+  { re: /我觉得/g, to: "我认为", ko: "我觉得 → 我认为 (더 단호한 의견)" },
+  { re: /很好/g, to: "非常出色", ko: "很好 → 非常出色 (평가를 높여서)" },
+  { re: /因为/g, to: "由于", ko: "因为 → 由于 (격식체)" },
+  { re: /但是/g, to: "然而", ko: "但是 → 然而 (문어체)" },
+  { re: /很多/g, to: "大量", ko: "很多 → 大量 (격식체)" },
+  { re: /现在/g, to: "目前", ko: "现在 → 目前 (보고서체)" },
+  { re: /所以/g, to: "因此", ko: "所以 → 因此 (논리 연결)" },
+  { re: /重要/g, to: "至关重要", ko: "重要 → 至关重要 (강조)" }
+];
+
+/* ---------- helpers ---------- */
+function extractKeywords(text) {
+  var out = [], seen = {};
+  if (/[\u4e00-\u9fff]/.test(text)) {
+    var vocab = [];
+    KT_DATA.articles.forEach(function (a) { (a.zhVocab || []).forEach(function (v) { vocab.push(v.zh); }); });
+    vocab.forEach(function (w) { if (text.indexOf(w) >= 0 && !seen[w]) { seen[w] = 1; out.push(w); } });
+    var runs = text.match(/[\u4e00-\u9fff]{2,}/g) || [];
+    runs.forEach(function (run) {
+      for (var i = 0; i + 2 <= run.length && out.length < 8; i++) {
+        var w = run.slice(i, i + 2);
+        if (!seen[w]) { seen[w] = 1; out.push(w); }
+      }
+    });
+    return out.slice(0, 8);
+  }
+  var words = text.toLowerCase().replace(/[^a-z'\s-]/g, " ").split(/\s+/).filter(function (w) {
+    return w.length > 4 && !EN_STOP[w];
+  });
+  words.forEach(function (w) { if (!seen[w]) { seen[w] = 1; out.push(w); } });
+  return out.slice(0, 8);
+}
+
+function countWords(text) {
+  if (/[\u4e00-\u9fff]/.test(text)) return (text.match(/[\u4e00-\u9fff]/g) || []).length;
+  return text.trim().split(/\s+/).filter(Boolean).length;
+}
+
+function markEN(text) {
+  var toks = text.split(/\s+/).filter(Boolean);
+  var SUB = { because: 1, although: 1, which: 1, that: 1, when: 1, if: 1, so: 1, but: 1, while: 1 };
+  var parts = [];
+  toks.forEach(function (t, i) {
+    var low = t.replace(/[^A-Za-z']/g, "").toLowerCase();
+    var prev = i > 0 ? toks[i - 1] : "";
+    var breakBefore = i > 0 && (SUB[low] === 1 || /[,;:]$/.test(prev));
+    if (breakBefore) parts.push("/");
+    var clean = t.replace(/^[^A-Za-z0-9']+|[^A-Za-z0-9']+$/g, "");
+    var content = (clean.length >= 6 && !EN_STOP[clean.toLowerCase()]) || /\d/.test(clean) || /^(AI|KTX|API)$/i.test(clean);
+    parts.push(content && clean ? "**" + t + "**" : t);
+  });
+  return parts.join(" ").replace(/\s+\/\s+/g, " / ");
+}
+function markZH(text) {
+  var vocab = [];
+  KT_DATA.articles.forEach(function (a) {
+    (a.zhVocab || []).forEach(function (v) { vocab.push(v.zh); });
+    (a.expressions || []).forEach(function (e) { if (e.zh) vocab.push(e.zh); });
+  });
+  var out = text;
+  vocab.sort(function (a, b) { return b.length - a.length; }).forEach(function (w) {
+    if (w && w.length >= 2 && out.indexOf(w) >= 0) {
+      out = out.split(w).join("**" + w + "**");
+    }
+  });
+  out = out.replace(/([，。；：！？])\s*/g, "$1 / ");
+  out = out.replace(/\s*$/, "");
+  return out;
+}
+function intonationNotesEN(text, words) {
+  var notes = [];
+  notes.push("핵심 단어(굵게)에 강세를 두고, / 지점에서 짧게 쉬세요.");
+  if (words > 16) notes.push("문장이 깁니다. 한 호흡에 다 말하지 말고 두 덩어리로 나눠 보세요.");
+  notes.push("문장 끝은 살짝 내려 ↘ 마무리하면 안정적으로 들립니다.");
+  return notes;
+}
+function intonationNotesZH(text, words) {
+  var notes = [];
+  notes.push("굵은 단어에 강세를 두고, / 지점에서 짧게 끊으세요.");
+  notes.push("3성은 낮게 내렸다가 올리고, 4성은 짧고 단호하게 내립니다.");
+  if (/[吗么][？?]?$/.test(text.trim())) notes.push("의문문은 문장 끝을 올려 ↗ 마무리하세요.");
+  else notes.push("문장 끝은 가볍게 내려 ↘ 마무리하세요.");
+  return notes;
+}
+function zhToneNote(pinyin) {
+  if (!pinyin) return "";
+  var syl = pinyin.split(/\s+/).filter(Boolean);
+  var run3 = 0, best = 0;
+  syl.forEach(function (s) { if (/[ǎěǐǒǔ]/.test(s)) { run3++; best = Math.max(best, run3); } else run3 = 0; });
+  if (best >= 2) return "3성이 연속되면 앞 음절을 2성처럼(올려서) 읽어야 자연스럽습니다.";
+  return "";
+}
+
+/* ---------- local coaching ---------- */
+function polishText(text) {
+  var out = text;
+  if (/[\u4e00-\u9fff]/.test(text)) {
+    ZH_RULES.forEach(function (r) { out = out.replace(r.re, r.to); });
+    return out.replace(/\s+([，。！？])/g, "$1").trim();
+  }
+  EN_RULES.forEach(function (r) { out = out.replace(r.re, r.to); });
+  out = out.replace(/\s{2,}/g, " ").trim();
+  out = out.replace(/^([a-z])/, function (c) { return c.toUpperCase(); });
+  if (out && !/[.!?]$/.test(out)) out += ".";
+  return out;
+}
+function localAnalyze(text, q) {
+  var zh = /[\u4e00-\u9fff]/.test(text) || isZH();
+  var issues = [];
+  if (zh) {
+    ZH_RULES.forEach(function (r) {
+      var m = text.match(r.re);
+      if (m) issues.push({ wrong: m[0], right: m[0].replace(r.re, r.to), why: r.why });
+    });
+  } else {
+    EN_RULES.forEach(function (r) {
+      var m = text.match(r.re);
+      if (m) issues.push({ wrong: m[0], right: m[0].replace(r.re, r.to), why: r.why });
+    });
+  }
+  var words = countWords(text);
+  var fillers = (text.match(/\b(um+|uh+|erm+|you know)\b/gi) || []).length + (zh ? (text.match(/那个|嗯/g) || []).length : 0);
+  var fluency = clamp(Math.round(52 + Math.min(words, zh ? 70 : 42) * 0.95 - fillers * 5), 38, 98);
+  var accuracy = clamp(Math.round(97 - issues.length * 9 - (words < (zh ? 8 : 4) ? 10 : 0)), 42, 99);
+
+  var marked = zh ? markZH(text) : markEN(text);
+  var notes = zh ? intonationNotesZH(text, words) : intonationNotesEN(text, words);
+
+  var pron = [];
+  if (zh) {
+    ZH_PRON.forEach(function (p) {
+      if (text.indexOf(p.hint) >= 0) pron.push({ word: p.hint, ipa: "", tip: p.tip });
+    });
+    Object.keys(ZH_CHAR_TIPS).forEach(function (ch) {
+      if (text.indexOf(ch) >= 0 && pron.length < 5) pron.push({ word: ch, ipa: "", tip: ZH_CHAR_TIPS[ch] });
+    });
+  } else {
+    var low = text.toLowerCase();
+    EN_PRON.forEach(function (p) {
+      if (pron.length < 5 && new RegExp("\\b" + p.w + "\\b", "i").test(low)) pron.push({ word: p.w, ipa: p.ipa, tip: p.tip });
+    });
+    if (pron.length < 3 && /\b\w+ed\b/.test(low)) {
+      pron.push({ word: "-ed endings", ipa: "", tip: "규칙 동사 -ed는 t/d 뒤에서 'id', 무성음 뒤에서 't', 유성음 뒤에서 'd'로 발음합니다." });
+    }
+    if (pron.length < 2 && /\b(th|this|that|think|through)/i.test(low)) {
+      pron.push({ word: "th", ipa: "/θ/ /ð/", tip: "혀끝을 윗니 사이에 두고 바람을 통과시키세요." });
+    }
+  }
+
+  var ups = [];
+  if (zh) {
+    ZH_UP.forEach(function (u) { if (ups.length < 2 && u.re.test(text)) ups.push({ text: u.to, ko: "«" + text.match(u.re)[0] + "» → " + u.to + " · " + u.ko }); });
+    if (!ups.length && S.article && (S.article.expressions || []).length) {
+      var e = S.article.expressions[0];
+      ups.push({ text: e.zh || e.en, ko: "이번 기사 표현: " + (e.zh || e.en) + " · " + (e.ko || "") });
+    }
+  } else {
+    EN_UP.forEach(function (u) { if (ups.length < 2 && u.re.test(text)) ups.push({ text: u.to, ko: u.ko }); });
+    if (!ups.length && S.article && (S.article.expressions || []).length) {
+      var e2 = S.article.expressions[0];
+      ups.push({ text: e2.en, ko: "이번 기사 표현: " + e2.en + " · " + (e2.ko || "") });
+    }
+  }
+
+  var model = {
+    text: zh ? (q.modelZh || "") : (q.modelEn || ""),
+    ko: zh ? (q.modelZhKo || q.modelKo || "") : (q.modelKo || ""),
+    pinyin: zh ? (q.modelPinyin || "") : ""
+  };
+
+  var pronCount = pron.length;
+  return {
+    source: "local",
+    fluency: fluency,
+    accuracy: accuracy,
+    grammar: issues,
+    grammarNote: issues.length ? "" : (zh ? "뚜렷한 문법 오류는 없습니다. 다만 문장을 조금 더 길게 이어 보세요." : "눈에 띄는 문법 오류가 거의 없습니다. 문장을 끝까지 말하는 습관이 좋습니다."),
+    marked: marked,
+    into: notes.concat(zh && model.pinyin && zhToneNote(model.pinyin) ? [zhToneNote(model.pinyin)] : []),
+    pron: pron,
+    native: { text: polishText(text), ko: zh ? "문법을 반영해 다듬은 문장입니다. 아래 참고 답변과 비교해 보세요." : "문법 교정을 반영해 다듬은 문장입니다. 아래 모범 답변과 비교해 보세요.", pinyin: "" },
+    upgrade: ups,
+    model: model,
+    words: words,
+    pronCount: pronCount
+  };
+}
+
+/* ---------- OpenAI ---------- */
+function aiPrompt(q, answer) {
+  var langName = isZH() ? "Mandarin Chinese" : "English";
+  var sys = "You are a demanding but encouraging " + langName + " speaking coach for a Korean adult learner (B1-B2). " +
+    "The learner answers one question about a Korea Times article. " +
+    "Return ONLY a valid JSON object, no markdown fences, no extra text. " +
+    "All explanations (why, tips, notes, ko fields) must be in natural Korean. " +
+    "All target-language text stays in " + langName + ". " +
+    "Be concrete and short. Never invent quotes from the article.";
+  var schema = {
+    transcript: "cleaned learner answer in " + langName,
+    fluency: "integer 0-100",
+    accuracy: "integer 0-100",
+    grammar: [{ wrong: "learner phrase (verbatim, short)", right: "corrected phrase", why: "Korean explanation, <= 45 chars" }],
+    grammar_note: "Korean, only when grammar array is empty",
+    intonation: {
+      marked: "learner answer with **STRESSED** words, ' / ' breath breaks, ↗ or ↘ at the end",
+      notes: ["Korean note about rhythm/stress, <= 50 chars"]
+    },
+    pronunciation: [{ word: "word", ipa: "IPA or pinyin syllable", tip: "Korean tip, <= 45 chars" }],
+    native: { text: "the learner's sentence rewritten like a native speaker", ko: "Korean meaning" },
+    upgrade: [{ text: "a more advanced phrase the learner could use", ko: "Korean explanation" }],
+    next: { text: "next follow-up question in " + langName + " that reacts to the answer", ko: "Korean translation" }
+  };
+  if (isZH()) {
+    schema.native.pinyin = "Hanyu Pinyin with tone marks";
+    schema.next.pinyin = "Hanyu Pinyin with tone marks";
+    schema.pronunciation = [{ word: "word", pinyin: "pinyin with tone marks", tip: "Korean tip" }];
+    schema.intonation.notes = ["Korean note about tones/rhythm, <= 50 chars"];
+  }
+  var user = {
+    task: "Evaluate this spoken answer and coach the learner.",
+    article_title: S.article ? articleTitle(S.article) : "",
+    article_summary: S.article ? String((isZH() ? S.article.summaryZh : S.article.summaryEn) || "").slice(0, 500) : "",
+    question: qMainText(q),
+    question_ko: qKoText(q),
+    learner_answer: answer,
+    learner_level: "B1-B2",
+    output_schema: schema
+  };
+  return { system: sys, user: JSON.stringify(user) };
+}
+function aiAnalyze(text, q) {
+  var p = aiPrompt(q, text);
+  return fetch("https://api.openai.com/v1/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + S.apiKey },
+    body: JSON.stringify({
+      model: S.model || "gpt-4o-mini",
+      temperature: 0.4,
+      response_format: { type: "json_object" },
+      messages: [
+        { role: "system", content: p.system },
+        { role: "user", content: p.user }
+      ]
+    })
+  }).then(function (r) {
+    if (!r.ok) return r.text().then(function (t) { throw new Error("gpt " + r.status + " " + t.slice(0, 160)); });
+    return r.json();
+  }).then(function (j) {
+    var raw = j.choices && j.choices[0] && j.choices[0].message ? j.choices[0].message.content : "";
+    raw = String(raw).replace(/^```(json)?/i, "").replace(/```$/, "").trim();
+    var o = JSON.parse(raw);
+    return mapAI(o, text, q);
+  });
+}
+function mapAI(o, text, q) {
+  var zh = isZH();
+  var grammar = Array.isArray(o.grammar) ? o.grammar.filter(function (g) { return g && (g.wrong || g.right); }).map(function (g) {
+    return { wrong: String(g.wrong || ""), right: String(g.right || ""), why: String(g.why || "") };
+  }) : [];
+  var into = o.intonation && Array.isArray(o.intonation.notes) ? o.intonation.notes.map(String) : [];
+  var pron = Array.isArray(o.pronunciation) ? o.pronunciation.filter(function (x) { return x && x.word; }).map(function (x) {
+    return { word: String(x.word), ipa: String(x.ipa || x.pinyin || ""), tip: String(x.tip || "") };
+  }) : [];
+  var ups = Array.isArray(o.upgrade) ? o.upgrade.filter(function (x) { return x && x.text; }).map(function (x) {
+    return { text: String(x.text), ko: String(x.ko || "") };
+  }) : [];
+  var model = {
+    text: zh ? (q.modelZh || "") : (q.modelEn || ""),
+    ko: zh ? (q.modelZhKo || q.modelKo || "") : (q.modelKo || ""),
+    pinyin: zh ? (q.modelPinyin || "") : ""
+  };
+  return {
+    source: "ai",
+    fluency: clamp(parseInt(o.fluency, 10) || 70, 0, 100),
+    accuracy: clamp(parseInt(o.accuracy, 10) || 70, 0, 100),
+    grammar: grammar,
+    grammarNote: String(o.grammar_note || ""),
+    marked: (o.intonation && o.intonation.marked) ? String(o.intonation.marked) : (zh ? markZH(text) : markEN(text)),
+    into: into,
+    pron: pron,
+    native: {
+      text: (o.native && o.native.text) ? String(o.native.text) : text,
+      ko: (o.native && o.native.ko) ? String(o.native.ko) : "",
+      pinyin: (o.native && o.native.pinyin) ? String(o.native.pinyin) : ""
+    },
+    upgrade: ups,
+    model: model,
+    words: countWords(text)
+  };
+}
+function analyzeAsync(text, q) {
+  if (S.apiKey) {
+    return aiAnalyze(text, q).catch(function (e) {
+      toast("AI 연결에 실패해 로컬 코치로 교정했습니다.", 3200);
+      return localAnalyze(text, q);
+    });
+  }
+  return new Promise(function (res) {
+    setTimeout(function () { res(localAnalyze(text, q)); }, 380);
+  });
+}
+
+/* ---------- unlimited generic questions ---------- */
+function genericQuestionBank() {
+  if (isZH()) {
+    return [
+      { zh: "你能用一个具体的例子说明吗？", pinyin: "Nǐ néng yòng yīgè jùtǐ de lìzi shuōmíng ma?", ko: "구체적인 예를 하나 들어 설명해 주시겠어요?", hint: "举个例子·比如说·具体来说" },
+      { zh: "你为什么这样想？", pinyin: "Nǐ wèishénme zhèyàng xiǎng?", ko: "왜 그렇게 생각하나요?", hint: "因为·原因·主要是" },
+      { zh: "如果把这件事放到你的工作里，会怎样？", pinyin: "Rúguǒ bǎ zhè jiàn shì fàng dào nǐ de gōngzuò lǐ, huì zěnyàng?", ko: "이 일을 당신의 업무에 놓는다면 어떻게 될까요?", hint: "在工作里·影响·可能" },
+      { zh: "你能不能用更礼貌的说法再说一遍？", pinyin: "Nǐ néng bù néng yòng gèng lǐmào de shuōfǎ zài shuō yī biàn?", ko: "더 공손한 표현으로 다시 말해 볼 수 있나요?", hint: "请问·是否可以·麻烦" },
+      { zh: "你同意相反的观点吗？为什么？", pinyin: "Nǐ tóngyì xiāngfǎn de guāndiǎn ma? Wèishénme?", ko: "반대 관점에 동의하나요? 왜죠?", hint: "另一方面·不过·我不同意" },
+      { zh: "这件事十年后还会有影响吗？", pinyin: "Zhè jiàn shì shí nián hòu hái huì yǒu yǐngxiǎng ma?", ko: "이 일이 10년 후에도 영향이 있을까요?", hint: "将来·长期·变化" },
+      { zh: "你会怎么向老板汇报这件事？", pinyin: "Nǐ huì zěnme xiàng lǎobǎn huìbào zhè jiàn shì?", ko: "상사에게 이 일을 어떻게 보고하겠어요?", hint: "汇报·重点是·建议" },
+      { zh: "如果只能记住一个词，你会选哪个？", pinyin: "Rúguǒ zhǐ néng jìzhù yīgè cí, nǐ huì xuǎn nǎge?", ko: "단어 하나만 기억한다면 무엇을 고르겠어요?", hint: "关键词·因为·最重要" },
+      { zh: "你身边有人遇到过类似的情况吗？", pinyin: "Nǐ shēnbiān yǒu rén yùdào guò lèisì de qíngkuàng ma?", ko: "주변에 비슷한 상황을 겪은 사람이 있나요?", hint: "朋友·经历·类似" },
+      { zh: "你能把这句话说得更短吗？", pinyin: "Nǐ néng bǎ zhè jù huà shuō de gèng duǎn ma?", ko: "이 문장을 더 짧게 말할 수 있나요?", hint: "简单来说·一句话·总之" },
+      { zh: "这件事让你担心吗？", pinyin: "Zhè jiàn shì ràng nǐ dānxīn ma?", ko: "이 일이 걱정되나요?", hint: "担心·放心·其实" },
+      { zh: "如果你是决策者，你会怎么做？", pinyin: "Rúguǒ nǐ shì juécèzhě, nǐ huì zěnme zuò?", ko: "결정권자라면 어떻게 하겠어요?", hint: "首先·其次·最后" },
+      { zh: "你觉得韩国和中国的做法有什么不同？", pinyin: "Nǐ juéde Hánguó hé Zhōngguó de zuòfǎ yǒu shénme bùtóng?", ko: "한국과 중국의 방식은 어떻게 다른가요?", hint: "相比之下·不同·各自" },
+      { zh: "你会用什么词形容这件事？", pinyin: "Nǐ huì yòng shénme cí xíngróng zhè jiàn shì?", ko: "이 일을 어떤 단어로 표현하겠어요?", hint: "形容·复杂·有意思" },
+      { zh: "有没有你不同意的部分？", pinyin: "Yǒu méi yǒu nǐ bù tóngyì de bùfèn?", ko: "동의하지 않는 부분이 있나요?", hint: "不过·部分·保留" },
+      { zh: "请用正式的语气再说一次。", pinyin: "Qǐng yòng zhèngshì de yǔqì zài shuō yī cì.", ko: "격식 있는 어조로 다시 말해 보세요.", hint: "正式·敬语·请" }
+    ];
+  }
+  return [
+    { en: "Could you explain that with a specific example?", ko: "구체적인 예를 하나 들어 설명해 주시겠어요?", hint: "for example · such as · specifically" },
+    { en: "Why do you think so?", ko: "왜 그렇게 생각하나요?", hint: "because · the main reason is · that is why" },
+    { en: "How would this apply to your own work?", ko: "이것이 당신의 업무에는 어떻게 적용될까요?", hint: "at work · in my case · it affects" },
+    { en: "Could you say that again in a more polite way?", ko: "더 공손한 표현으로 다시 말해 볼 수 있나요?", hint: "I was wondering if · would you mind · please" },
+    { en: "Do you agree with the opposite view? Why?", ko: "반대 관점에 동의하나요? 왜죠?", hint: "on the other hand · I disagree · however" },
+    { en: "Will this still matter ten years from now?", ko: "이 일이 10년 후에도 중요할까요?", hint: "in the long run · eventually · likely" },
+    { en: "How would you report this to your boss?", ko: "상사에게 이 일을 어떻게 보고하겠어요?", hint: "the key point · recommend · brief" },
+    { en: "If you could remember only one word from this, what would it be?", ko: "여기서 단어 하나만 기억한다면 무엇인가요?", hint: "the key word · because · crucial" },
+    { en: "Do you know anyone who has experienced something similar?", ko: "비슷한 일을 겪은 사람을 아나요?", hint: "a colleague of mine · similar · went through" },
+    { en: "Can you say that in one shorter sentence?", ko: "그것을 더 짧은 한 문장으로 말할 수 있나요?", hint: "in short · basically · to sum up" },
+    { en: "Does this worry you? Why or why not?", ko: "이 일이 걱정되나요? 이유는요?", hint: "concerned about · not really · reassuring" },
+    { en: "If you were the decision-maker, what would you do?", ko: "당신이 결정권자라면 어떻게 하겠어요?", hint: "first · then · finally" },
+    { en: "What is the biggest difference between Korea and your country on this?", ko: "이 문제에서 한국과 당신 나라의 가장 큰 차이는 무엇인가요?", hint: "compared with · whereas · unlike" },
+    { en: "What word would you use to describe this situation?", ko: "이 상황을 어떤 단어로 표현하겠어요?", hint: "complicated · promising · I would call it" },
+    { en: "Is there any part you disagree with?", ko: "동의하지 않는 부분이 있나요?", hint: "I am not sure about · although · to some extent" },
+    { en: "Could you say that again in a formal tone?", ko: "격식 있는 어조로 다시 말해 보세요.", hint: "I would like to · it seems that · therefore" },
+    { en: "What would change your mind about this?", ko: "무엇이 당신의 생각을 바꿀까요?", hint: "evidence · if I found out · convince me" },
+    { en: "How does this connect to your everyday life?", ko: "이것이 일상과 어떻게 연결되나요?", hint: "in daily life · when I · it reminds me" },
+    { en: "If you had to persuade a friend, what would you say first?", ko: "친구를 설득해야 한다면 무엇부터 말하겠어요?", hint: "the first thing · imagine · look at it this way" },
+    { en: "What is the strongest argument against your view?", ko: "당신 생각에 반대하는 가장 강한 논리는 무엇인가요?", hint: "critics say · the counterargument · admittedly" },
+    { en: "Could you summarize your answer in three words?", ko: "답을 세 단어로 요약해 볼 수 있나요?", hint: "in a word · overall · three things" },
+    { en: "What question would you ask the journalist?", ko: "기자에게 어떤 질문을 하겠습니까?", hint: "I would ask · how did you · what evidence" },
+    { en: "Have you changed your opinion while talking about this?", ko: "이야기하면서 생각이 바뀌었나요?", hint: "at first · but now · I realize" },
+    { en: "What should happen next, in your opinion?", ko: "다음에 무엇이 일어나야 한다고 생각하나요?", hint: "should · it is time to · the next step" }
+  ];
+}
+
+/* =========================================================
+   app (4/4) review · history · settings · wiring
+   ========================================================= */
+
+/* ---------- review (SRS) ---------- */
+var SRS_DAYS = [1, 3, 7, 16, 35];
+function saveToReview(rec, btn) {
+  var corr = rec.corr || {};
+  var text = (corr.native && corr.native.text) || rec.answer || "";
+  var items = lsGet(LS.review, []) || [];
+  var dup = false;
+  items.forEach(function (x) { if (x.text === text) dup = true; });
+  if (dup) { toast(isZH() ? "已经在复习本里了。" : "이미 복습함에 있습니다."); return; }
+  var item = {
+    id: uid("r"),
+    lang: S.lang,
+    text: text,
+    pinyin: (corr.native && corr.native.pinyin) || "",
+    trans: (corr.native && corr.native.ko) || "",
+    note: (corr.upgrade && corr.upgrade[0] && corr.upgrade[0].ko) || "",
+    article: S.article ? (S.article.titleKo || articleTitle(S.article)) : "",
+    articleId: S.article ? S.article.id : "",
+    question: rec.q ? qMainText(rec.q) : "",
+    createdAt: nowISO(),
+    box: 1,
+    due: todayKey(),
+    reps: 0
+  };
+  items.unshift(item);
+  var ok = lsSet(LS.review, items.slice(0, 500));
+  if (!ok) { toast("저장 공간이 부족합니다. 기록을 백업해 주세요.", 4000); return; }
+  if (btn) {
+    btn.classList.add("on");
+    btn.textContent = isZH() ? "⭐ 已收藏" : "⭐ 저장됨";
+    btn.disabled = true;
+  }
+  toast(isZH() ? "已加入复习本。" : "복습함에 담았습니다. ⭐ 탭에서 복습하세요.");
+  renderHeroStats();
+}
+function renderReview() {
+  var items = lsGet(LS.review, []) || [];
+  var filter = $("#reviewFilter .is-on");
+  var mode = filter ? filter.dataset.filter : "due";
+  var today = todayKey();
+  var due = items.filter(function (x) { return !x.due || x.due <= today; });
+  var show = mode === "due" ? due : items;
+  $("#reviewStats").innerHTML =
+    '<div class="stat"><b>' + due.length + "</b><span>" + (isZH() ? "今日待复习" : "오늘 복습") + "</span></div>" +
+    '<div class="stat"><b>' + items.length + "</b><span>" + (isZH() ? "共收藏" : "전체 저장") + "</span></div>";
+  var box = $("#reviewList");
+  box.innerHTML = "";
+  $("#reviewEmpty").hidden = show.length > 0;
+  show.forEach(function (it) {
+    var card = document.createElement("div");
+    card.className = "rcard";
+    card.dataset.rid = it.id;
+    card.innerHTML =
+      '<div class="rcard-top">' +
+        '<span class="chip">' + (it.lang === "zh" ? "中文" : "English") + "</span>" +
+        '<span class="chip lvl">' + esc(it.article || "") + "</span>" +
+        (it.due && it.due > today ? '<span class="srs">' + esc(it.due) + "</span>" : '<span class="chip ok">' + (isZH() ? "今日" : "오늘") + "</span>") +
+      "</div>" +
+      '<div class="target" data-role="target">' + esc(it.text) + "</div>" +
+      (it.pinyin ? '<div class="pinyin">' + esc(it.pinyin) + "</div>" : "") +
+      (it.trans ? '<div class="trans">' + esc(it.trans) + "</div>" : "") +
+      (it.note ? '<div class="trans">✨ ' + esc(it.note) + "</div>" : "") +
+      '<div class="rcard-actions">' +
+        '<button type="button" class="minibtn" data-ract="hide">👁 ' + (isZH() ? "隐藏" : "가리기") + "</button>" +
+        '<button type="button" class="minibtn brand" data-ract="listen">🔊 ' + (isZH() ? "听" : "듣기") + "</button>" +
+        '<button type="button" class="minibtn" data-ract="shadow">🎙 ' + (isZH() ? "跟读" : "따라 말하기") + "</button>" +
+        '<button type="button" class="minibtn" data-ract="done">✓ ' + (isZH() ? "记住了" : "알았어요") + "</button>" +
+        '<button type="button" class="minibtn" data-ract="del">✕</button>' +
+      "</div>";
+    box.appendChild(card);
+  });
+  $$("[data-ract]", box).forEach(function (b) {
+    b.addEventListener("click", function () { reviewAction(b.dataset.ract, b.closest(".rcard")); });
+  });
+}
+function reviewAction(act, card) {
+  if (!card) return;
+  var id = card.dataset.rid;
+  var items = lsGet(LS.review, []) || [];
+  var it = items.filter(function (x) { return x.id === id; })[0];
+  if (!it) return;
+  if (act === "hide") {
+    var t = card.querySelector('[data-role="target"]');
+    t.classList.toggle("hide");
+    card.querySelector('[data-ract="hide"]').textContent = t.classList.contains("hide")
+      ? (isZH() ? "👁 显示" : "👁 보기") : (isZH() ? "👁 隐藏" : "👁 가리기");
+  } else if (act === "listen") {
+    speak(it.text, 0.9);
+  } else if (act === "shadow") {
+    startShadow(it.text);
+  } else if (act === "done") {
+    it.box = Math.min(5, (it.box || 1) + 1);
+    it.reps = (it.reps || 0) + 1;
+    var days = SRS_DAYS[Math.min(SRS_DAYS.length - 1, it.box - 1)];
+    var d = new Date();
+    d.setDate(d.getDate() + days);
+    it.due = todayKey(d);
+    lsSet(LS.review, items);
+    toast((isZH() ? "下次复习: " : "다음 복습: ") + it.due);
+    renderReview();
+    renderHeroStats();
+  } else if (act === "del") {
+    lsSet(LS.review, items.filter(function (x) { return x.id !== id; }));
+    renderReview();
+    renderHeroStats();
+  }
+}
+
+/* ---------- history ---------- */
+function renderHistory() {
+  var all = lsGet(LS.history, []) || [];
+  var box = $("#historyList");
+  box.innerHTML = "";
+  $("#historyEmpty").hidden = all.length > 0;
+  all.forEach(function (s) {
+    var turns = s.turns || [];
+    var last = turns[turns.length - 1];
+    var card = document.createElement("div");
+    card.className = "hcard";
+    card.dataset.sid = s.id;
+    card.innerHTML =
+      '<div class="hcard-top"><div class="h-main">' +
+        "<h4>" + esc(s.title || s.articleId || "") + "</h4>" +
+        '<div class="hd">' + esc(s.date || "") + " · " + (s.lang === "zh" ? "中文" : "English") + " · " +
+          (isZH() ? turns.length + " 轮" : turns.length + "턴") + " · " + esc((s.section || "")) + "</div>" +
+      "</div></div>" +
+      (last ? '<div class="hprev">' + (S.lang === "zh" ? "A: " : "A: ") + esc(String(last.a || "").slice(0, 120)) + "</div>" : "") +
+      '<div class="hcard-foot">' +
+        '<button type="button" class="minibtn" data-hact="del">' + (isZH() ? "删除" : "삭제") + "</button>" +
+        '<button type="button" class="minibtn brand" data-hact="open">' + (isZH() ? "查看" : "열기") + "</button>" +
+      "</div>";
+    box.appendChild(card);
+  });
+  $$("[data-hact]", box).forEach(function (b) {
+    b.addEventListener("click", function () {
+      var card = b.closest(".hcard");
+      if (b.dataset.hact === "open") openHistoryDetail(card.dataset.sid);
+      else deleteHistory(card.dataset.sid);
+    });
+  });
+  var turns = all.reduce(function (n, s) { return n + (s.turns || []).length; }, 0);
+  $("#historySub").textContent = (isZH() ? all.length + " 个对话 · " + turns + " 轮 · 只保存在本设备" : all.length + "개 대화 · " + turns + "턴 · 이 기기에만 저장");
+}
+function openHistoryDetail(id) {
+  var all = lsGet(LS.history, []) || [];
+  var s = all.filter(function (x) { return x.id === id; })[0];
+  if (!s) return;
+  var html = '<p class="small muted">' + esc(s.date || "") + " · " + (s.lang === "zh" ? "中文" : "English") + "</p>";
+  (s.turns || []).forEach(function (t, i) {
+    var corr = t.corr || {};
+    var g = (corr.grammar || []).slice(0, 2).map(function (x) {
+      return "<li><del>" + esc(x.wrong) + "</del> → <ins>" + esc(x.right) + "</ins></li>";
+    }).join("");
+    html += '<div class="mt12">' +
+      "<p><b>Q" + (i + 1) + ".</b> " + esc((t.q && (t.q.en || t.q.zh)) || "") + "</p>" +
+      '<p class="small">A: ' + esc(t.a || "") + "</p>" +
+      (g ? '<ul class="list small">' + g + "</ul>" : "") +
+      (corr.native && corr.native.text ? '<p class="small muted">→ ' + esc(corr.native.text) + "</p>" : "") +
+      "</div>";
+  });
+  var same = KT_DATA.articles.filter(function (a) { return a.id === s.articleId; })[0];
+  var actions = [{ label: "닫기", cls: "btn btn-ghost" }];
+  if (same) actions.unshift({ label: isZH() ? "再练一次" : "같은 기사로 다시 연습", cls: "btn btn-brand", fn: function () { S.lang = s.lang === "zh" ? "zh" : "en"; setLang(S.lang); startPractice(same.id); } });
+  openSheet(s.title || "대화 기록", html, actions);
+}
+function deleteHistory(id) {
+  openSheet(isZH() ? "删除记录" : "기록 삭제", "<p>" + (isZH() ? "这条对话记录将被删除。" : "이 대화 기록을 삭제할까요?") + "</p>", [
+    { label: "취소", cls: "btn btn-ghost" },
+    { label: "삭제", cls: "btn btn-danger", fn: function () {
+      var all = (lsGet(LS.history, []) || []).filter(function (x) { return x.id !== id; });
+      lsSet(LS.history, all);
+      renderHistory();
+      renderHeroStats();
+    } }
+  ]);
+}
+function downloadFile(name, text, type) {
+  try {
+    var blob = new Blob([text], { type: type || "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1500);
+    return true;
+  } catch (e) { toast("파일을 만들 수 없습니다."); return false; }
+}
+function exportAll() {
+  var data = { app: "ktc", version: 1, exportedAt: nowISO(), history: lsGet(LS.history, []) || [], review: lsGet(LS.review, []) || [] };
+  downloadFile("ktc_coach_backup_" + todayKey() + ".json", JSON.stringify(data, null, 2));
+  toast("백업 파일을 내려받았습니다.");
+}
+function importAll(file) {
+  var fr = new FileReader();
+  fr.onload = function () {
+    try {
+      var d = JSON.parse(String(fr.result));
+      var h = Array.isArray(d.history) ? d.history : [];
+      var r = Array.isArray(d.review) ? d.review : [];
+      var cur = lsGet(LS.history, []) || [];
+      var ids = {};
+      cur.forEach(function (x) { ids[x.id] = 1; });
+      h.forEach(function (x) { if (x && x.id && !ids[x.id]) cur.push(x); });
+      cur.sort(function (a, b) { return String(b.startedAt || "").localeCompare(String(a.startedAt || "")); });
+      lsSet(LS.history, cur.slice(0, 300));
+      var curR = lsGet(LS.review, []) || [];
+      var texts = {};
+      curR.forEach(function (x) { texts[x.text] = 1; });
+      r.forEach(function (x) { if (x && x.text && !texts[x.text]) curR.push(x); });
+      lsSet(LS.review, curR.slice(0, 500));
+      renderHistory(); renderReview(); renderHeroStats();
+      toast("가져왔습니다. 기록 " + h.length + "개, 복습 " + r.length + "개.");
+    } catch (e) { toast("파일을 읽을 수 없습니다. JSON 백업 파일인지 확인해 주세요.", 3800); }
+  };
+  fr.readAsText(file);
+}
+
+/* ---------- settings ---------- */
+function maskKey(k) {
+  if (!k) return "";
+  if (k.length <= 10) return "••••" + k.slice(-2);
+  return k.slice(0, 3) + "••••••••" + k.slice(-4);
+}
+function renderSettingsState() {
+  var el = $("#keyState");
+  if (S.apiKey) {
+    el.textContent = (isZH() ? "已连接 · " : "연결됨 · ") + maskKey(S.apiKey) + (S.remember ? (isZH() ? " (保存在本机)" : " (이 기기에 저장)") : (isZH() ? " (本次会话)" : " (이번 탭에서만)"));
+    el.style.color = "var(--ok)";
+  } else {
+    el.textContent = isZH() ? "没有密钥 · 使用本地教练" : "저장된 키 없음 · 로컬 코치로 동작합니다.";
+    el.style.color = "";
+  }
+  $("#apiKey").value = "";
+  $("#apiKey").placeholder = S.apiKey ? maskKey(S.apiKey) : "sk-...";
+  $("#rememberKey").checked = !!S.remember;
+  $("#modelSel").value = S.model;
+  $("#autoPlay").checked = !!S.autoPlay;
+  $("#pitchRange").value = S.pitch;
+  var bytes = 0;
+  [LS.history, LS.review, LS.settings].forEach(function (k) { try { bytes += (localStorage.getItem(k) || "").length; } catch (e) {} });
+  $("#storageState").textContent = (isZH() ? "已用存储: " : "저장 사용량: ") + (bytes / 1024).toFixed(1) + " KB";
+}
+function saveKeyFromInput() {
+  var v = $("#apiKey").value.trim();
+  if (!v) { toast("키를 입력해 주세요."); return; }
+  if (!/^sk-/.test(v)) { toast("OpenAI 키는 보통 sk-로 시작합니다. 그래도 저장합니다."); }
+  S.apiKey = v;
+  S.remember = $("#rememberKey").checked;
+  if (S.remember) lsSet(LS.key, v); else { try { localStorage.removeItem(LS.key); } catch (e) {} }
+  sessionSet("ktc.key", v);
+  saveSettings();
+  renderSettingsState();
+  toast("저장했습니다. 이제 Whisper · GPT · 고품질 음성을 씁니다.");
+}
+function testKey() {
+  var k = $("#apiKey").value.trim() || S.apiKey;
+  if (!k) { toast("키를 먼저 입력해 주세요."); return; }
+  toast("연결을 확인하는 중…");
+  fetch("https://api.openai.com/v1/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + k },
+    body: JSON.stringify({ model: S.model === "gpt-4o" ? "gpt-4o-mini" : S.model, max_tokens: 5, messages: [{ role: "user", content: "ping" }] })
+  }).then(function (r) {
+    if (r.ok) toast("연결 성공. AI 교정을 사용할 수 있습니다.");
+    else if (r.status === 401) toast("키가 거부되었습니다. 다시 확인해 주세요.", 3800);
+    else if (r.status === 429) toast("연결은 되었지만 사용 한도/결제 상태를 확인해 주세요.", 4200);
+    else toast("응답 오류: HTTP " + r.status, 3600);
+  }).catch(function () { toast("네트워크 오류로 연결하지 못했습니다.", 3600); });
+}
+function removeKey() {
+  S.apiKey = "";
+  try { localStorage.removeItem(LS.key); sessionStorage.removeItem("ktc.key"); } catch (e) {}
+  renderSettingsState();
+  toast("키를 삭제했습니다. 로컬 코치로 동작합니다.");
+}
+function fillVoiceSelect() {
+  var sel = $("#voiceSel");
+  if (!sel || !("speechSynthesis" in window)) return;
+  var voices = window.speechSynthesis.getVoices() || [];
+  var want = isZH() ? "zh" : "en";
+  var cur = S.voiceURI;
+  var html = '<option value="">자동 선택</option>';
+  voices.forEach(function (v) {
+    if ((v.lang || "").toLowerCase().indexOf(want) !== 0) return;
+    html += '<option value="' + esc(v.voiceURI) + '">' + esc(v.name + " (" + v.lang + ")") + "</option>";
+  });
+  sel.innerHTML = html;
+  sel.value = cur || "";
+}
+function wipeAll() {
+  openSheet(isZH() ? "删除全部数据" : "모든 데이터 삭제", "<p>" + (isZH()
+    ? "记录、复习本、设置和密钥都会从本设备删除。此操作无法撤销。"
+    : "학습 기록, 복습함, 설정, 저장된 키가 이 기기에서 모두 삭제됩니다. 되돌릴 수 없습니다.") + "</p>", [
+    { label: "취소", cls: "btn btn-ghost" },
+    { label: "모두 삭제", cls: "btn btn-danger", fn: function () {
+      [LS.history, LS.review, LS.settings, LS.key, "ktc.custom.v1"].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+      try { sessionStorage.removeItem("ktc.key"); } catch (e) {}
+      S.apiKey = ""; S.session = null; S.article = null;
+      renderHome(); renderHistory(); renderReview(); renderSettingsState();
+      toast("모두 삭제했습니다.");
+    } }
+  ]);
+}
+
+/* ---------- wiring ---------- */
+$$(".langbtn").forEach(function (b) {
+  b.addEventListener("click", function () {
+    var lang = b.dataset.lang;
+    if (lang === S.lang) return;
+    var wasPractice = S.view === "practice" && S.session && S.article;
+    var art = S.article;
+    if (wasPractice && S.session.turns.length) saveSession();
+    setLang(lang);
+    if (wasPractice) {
+      S.isCustom = !!(art && art.custom);
+      beginSession(art);
+      toast(lang === "zh" ? "已切换为中文，开始新的对话。" : "영어로 바꿔 새 대화를 시작했습니다.", 3000);
+    }
+  });
+});
+$$(".tab").forEach(function (t) {
+  t.addEventListener("click", function () {
+    if (S.view === "practice") {
+      if (S.session && (S.session.turns || []).length) saveSession();
+      S.session = null;
+    }
+    showView(t.dataset.view);
+  });
+});
+$("#btnQuickStart").addEventListener("click", function () {
+  var a = KT_DATA.articles[Math.floor(Math.random() * KT_DATA.articles.length)];
+  startPractice(a.id);
+});
+$("#btnReviewJump").addEventListener("click", function () { showView("review"); });
+$("#btnBack").addEventListener("click", function () { endConversation(); });
+$("#btnEnd").addEventListener("click", endConversation);
+$("#btnCustomStart").addEventListener("click", startCustom);
+$("#btnExample").addEventListener("click", showHintSheet);
+$("#btnMic").addEventListener("click", function () { startRec("answer"); });
+$("#btnStopRec").addEventListener("click", function () { stopRec(false); });
+$("#btnCancelRec").addEventListener("click", function () { stopRec(true); });
+$("#btnSend").addEventListener("click", function () { submitAnswer($("#answer").value, "text"); });
+$("#answer").addEventListener("keydown", function (e) {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); submitAnswer($("#answer").value, "text"); }
+});
+$("#btnFile").addEventListener("click", function () { $("#fileInput").click(); });
+$("#fileInput").addEventListener("change", function (e) {
+  var f = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  if (!S.apiKey) {
+    playLocalAudio(f);
+    toast("파일을 재생했습니다. 키를 연결하면 이 파일을 자동으로 받아쓸 수 있습니다.", 4200);
+    return;
+  }
+  $("#recState").textContent = "받아쓰는 중…";
+  transcribe(f, f.name || "answer.m4a").then(function (t) {
+    $("#recState").textContent = "";
+    if (t) { $("#answer").value = t; $("#answer").focus(); toast("받아썼습니다. 고친 뒤 '보내기'를 누르세요."); }
+    else toast("말이 인식되지 않았습니다.");
+  }).catch(function () { $("#recState").textContent = ""; toast("받아쓰기에 실패했습니다. 다른 파일로 시도해 주세요."); });
+});
+$("#speedSeg").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-rate]");
+  if (!b) return;
+  S.rate = parseFloat(b.dataset.rate) || 1;
+  saveSettings();
+  $$("#speedSeg button").forEach(function (x) { x.classList.toggle("is-on", x === b); });
+});
+$("#autoPlay").addEventListener("change", function () { S.autoPlay = this.checked; saveSettings(); });
+$("#reviewFilter").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-filter]");
+  if (!b) return;
+  $$("#reviewFilter button").forEach(function (x) { x.classList.toggle("is-on", x === b); });
+  renderReview();
+});
+$("#btnExport").addEventListener("click", exportAll);
+$("#btnExport2").addEventListener("click", exportAll);
+$("#btnImport").addEventListener("click", function () { $("#importFile").click(); });
+$("#importFile").addEventListener("change", function (e) {
+  var f = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (f) importAll(f);
+});
+$("#btnClearAll").addEventListener("click", wipeAll);
+$("#btnWipe").addEventListener("click", wipeAll);
+$("#btnSaveKey").addEventListener("click", saveKeyFromInput);
+$("#btnToggleKey").addEventListener("click", function () {
+  var el = $("#apiKey");
+  if (el.type === "password") { el.type = "text"; this.textContent = "숨김"; }
+  else { el.type = "password"; this.textContent = "보기"; }
+});
+$("#btnTestKey").addEventListener("click", testKey);
+$("#btnRemoveKey").addEventListener("click", removeKey);
+$("#modelSel").addEventListener("change", function () { S.model = this.value; saveSettings(); toast("모델: " + S.model); });
+$("#voiceSel").addEventListener("change", function () { S.voiceURI = this.value; saveSettings(); speak(isZH() ? "你好，我们开始练习吧。" : "Hi, let's start practicing.", 1); });
+$("#pitchRange").addEventListener("change", function () { S.pitch = parseFloat(this.value) || 1; saveSettings(); });
+if ("speechSynthesis" in window) {
+  window.speechSynthesis.onvoiceschanged = function () { fillVoiceSelect(); };
+}
+window.addEventListener("beforeunload", function () { if (S.session && (S.session.turns || []).length) saveSession(); });
+document.addEventListener("visibilitychange", function () {
+  if (document.hidden && S.rec.active) stopRec(false);
+});
+
+/* ---------- init ---------- */
+(function init() {
+  setLang(S.lang);
+  showView("home");
+  renderSettingsState();
+  var rateBtns = $$("#speedSeg button");
+  rateBtns.forEach(function (b) { b.classList.toggle("is-on", parseFloat(b.dataset.rate) === S.rate); });
+  $("#autoPlay").checked = !!S.autoPlay;
+  $("#answer").setAttribute("rows", "1");
+  var ta = $("#answer");
+  ta.addEventListener("input", function () {
+    ta.style.height = "auto";
+    ta.style.height = Math.min(120, ta.scrollHeight) + "px";
+  });
+  fillVoiceSelect();
+})();
+</script>
+</body>
+</html>
