@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oSEixyEzm/hxrHk2k3XPubGq1p9i7JwQVQAez3ObGQs='; style-src 'sha256-atngyol+w6IHHOtsIpjQ5wA58p0JgBTH0ElzXwh+Evk='; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.openai.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GVIEp3+Fi6Raom+SFclHweTzNTE6Zt1DGiHpQDrY6/o='; style-src 'sha256-atngyol+w6IHHOtsIpjQ5wA58p0JgBTH0ElzXwh+Evk='; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.openai.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>코리아타임즈 회화 코치 — English · 中文</title>
 <meta name="description" content="코리아타임즈 Top 5 기사로 영어·중국어 회화를 연습하고, 문법·억양·발음을 교정받는 AI 말하기 코치. 녹음·음성인식·텍스트·파일 지원.">
 <meta name="referrer" content="no-referrer">
@@ -1877,7 +1877,7 @@ function renderCorrection(corr, q, answer) {
   d.innerHTML =
     '<div class="corr" data-cid="' + esc(id) + '">' +
       '<div class="corr-head">' +
-        "<b>" + (isZH() ? "AI 纠错笔记" : "교정 노트") + "</b>" +
+        "<b>" + (isZH() ? "纠错笔记" : "교정 노트") + "</b>" +
         '<span class="chip ' + (corr.source === "ai" ? "ok" : "") + '">' + (corr.source === "ai" ? (isZH() ? "AI 精修" : "AI 정밀 교정") : (isZH() ? "本地教练" : "로컬 코치")) + "</span>" +
         '<div class="corr-score">' +
           '<div class="score"><b>' + esc(corr.fluency) + "</b><span>" + (isZH() ? "流利度" : "유창성") + "</span></div>" +
