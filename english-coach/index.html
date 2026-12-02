@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1JzFiTfbYA4KbOOYjieZ4tDdco/OPa+yrSTx5vKMJVc='; style-src 'sha256-6r28Yh8X9vMF2FLhxRbJb8pcfNCpbAZNTrrQiiq8D3M='; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.openai.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wMCtEZpJj5m0efmp6XgmZfULi91mc1qWojZgGD06aN4='; style-src 'sha256-szxEkPWjpyi6ysXDA6oCA+kP2kaDPYrS353SUwniOrg='; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.openai.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>코리아타임즈 회화 코치 — English · 中文</title>
 <meta name="description" content="코리아타임즈 Top 5 기사로 영어·중국어 회화를 연습하고, 문법·억양·발음을 교정받는 AI 말하기 코치. 녹음·음성인식·텍스트·파일 지원.">
 <meta name="referrer" content="no-referrer">
@@ -252,7 +252,35 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#a5b4fc;box-sh
 .seg.wide button{flex:1;min-height:38px;font-size:13px}
 .switch{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--muted);margin-left:auto}
 .switch input{width:16px;height:16px}
-.speed-label#prTurns{margin-left:0}
+.speed-label#prTurns{margin-left:auto}
+
+/* 자동 읽기 · 무한 반복 */
+.readbar{
+  display:flex;gap:6px;padding:0 12px 7px;flex:none;
+  background:#fbfcff;border-bottom:1px solid var(--line-2);
+}
+.pill{
+  flex:1;display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  min-height:44px;padding:0 8px;border-radius:11px;border:1px solid var(--line);
+  background:#fff;color:var(--muted);font-size:12px;font-weight:700;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.pill.is-on{background:var(--brand-soft);border-color:#d9dcff;color:#4338ca}
+.pill#btnLoop.is-on{background:var(--ok-soft);border-color:#bfe8d5;color:var(--ok)}
+.pill:active{transform:scale(.985)}
+.ttsbar{
+  display:flex;align-items:center;gap:8px;padding:6px 12px;flex:none;
+  background:#eef0ff;border-bottom:1px solid #dfe2ff;
+}
+.ttsbar.is-loop{background:var(--ok-soft);border-bottom-color:#c9ecd9}
+.tts-state{font-size:11.5px;font-weight:800;color:#4338ca;white-space:nowrap}
+.ttsbar.is-loop .tts-state{color:var(--ok)}
+.tts-label{flex:1;min-width:0;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tts-stop{
+  flex:none;min-height:40px;padding:0 12px;border-radius:10px;border:0;
+  background:var(--danger);color:#fff;font-size:12px;font-weight:800;
+}
+.tts-stop:active{transform:scale(.985)}
 
 .chat{
   flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
@@ -534,6 +562,7 @@ select{min-height:44px}
           <li>질문 옆 <b>🔊</b>로 듣고, 마이크 · 텍스트 · 파일 중 편한 방법으로 답합니다.</li>
           <li>교정 카드에서 문법·억양·발음을 확인하고, 마음에 드는 문장은 <b>⭐</b>로 복습함에 담습니다.</li>
           <li>대화는 <b>종료</b>를 누를 때까지 끝없이 이어집니다.</li>
+          <li>연습 화면 위 <b>🔊 자동 읽기</b>를 켜면 질문과 원어민 문장을 알아서 읽어 주고, <b>🔁 무한 반복</b>을 켜면 <b>⏹ 정지</b> 전까지 계속 반복합니다.</li>
         </ol>
       </div>
     </section>
@@ -550,15 +579,25 @@ select{min-height:44px}
         <button type="button" class="btn btn-ghost btn-sm" id="btnEnd">대화 종료</button>
       </div>
 
-      <div class="speedbar" aria-label="재생 속도와 자동 재생">
+      <div class="speedbar" aria-label="재생 속도">
         <span class="speed-label">속도</span>
         <div class="seg seg-sm" id="speedSeg">
           <button type="button" data-rate="0.8">0.8x</button>
           <button type="button" data-rate="1" class="is-on">1.0x</button>
           <button type="button" data-rate="1.2">1.2x</button>
         </div>
-        <label class="switch"><input type="checkbox" id="autoPlay"><span>자동 재생</span></label>
         <span class="speed-label" id="prTurns"></span>
+      </div>
+
+      <div class="readbar" aria-label="자동 읽기와 무한 반복">
+        <button type="button" class="pill" id="btnAutoRead" aria-pressed="false">🔊 자동 읽기 OFF</button>
+        <button type="button" class="pill" id="btnLoop" aria-pressed="false">🔁 무한 반복 OFF</button>
+      </div>
+
+      <div class="ttsbar" id="ttsBar" role="status" aria-live="polite" hidden>
+        <span class="tts-state" id="ttsState">🔊 읽는 중</span>
+        <span class="tts-label" id="ttsLabel"></span>
+        <button type="button" class="tts-stop" id="btnTtsStop">⏹ 정지</button>
       </div>
 
       <div id="chat" class="chat" aria-live="polite"></div>
@@ -660,6 +699,8 @@ select{min-height:44px}
         <select id="voiceSel"><option value="">자동 선택</option></select>
         <label for="pitchRange">톤 높이</label>
         <input id="pitchRange" type="range" min="0.8" max="1.2" step="0.05" value="1">
+        <label class="check"><input type="checkbox" id="setAutoRead"> 🔊 자동으로 읽어주기 (질문 · 원어민 문장)</label>
+        <label class="check"><input type="checkbox" id="setLoop"> 🔁 무한 반복 재생 (⏹ 정지 전까지)</label>
         <p class="tiny muted">iOS는 첫 탭에서 음성 엔진이 열립니다. 소리가 안 나면 질문 옆 🔊를 한 번 눌러 주세요. Safari 공유 → <b>홈 화면에 추가</b>를 하면 전체화면 앱처럼 열립니다.</p>
         <p class="tiny muted" id="voiceDiag"></p>
       </div>
@@ -1249,7 +1290,8 @@ var S = {
   remember: false,
   model: "gpt-4o-mini",
   rate: 1,
-  autoPlay: false,
+  autoRead: false,
+  loop: false,
   voiceURI: "",
   pitch: 1,
   rec: { mr: null, chunks: [], stream: null, startedAt: 0, timer: null, mime: "", active: false, mode: "answer", cancel: false, engine: "", blob: null, blobUrl: "", target: "", done: false },
@@ -1265,7 +1307,8 @@ var S = {
   S.lang = st.lang === "zh" ? "zh" : "en";
   S.model = st.model || "gpt-4o-mini";
   S.rate = st.rate || 1;
-  S.autoPlay = !!st.autoPlay;
+  S.autoRead = st.autoRead != null ? !!st.autoRead : !!st.autoPlay;
+  S.loop = !!st.loop;
   S.voiceURI = st.voiceURI || "";
   S.pitch = st.pitch || 1;
   S.remember = !!st.remember;
@@ -1277,7 +1320,7 @@ var S = {
 })();
 function saveSettings() {
   lsSet(LS.settings, {
-    lang: S.lang, model: S.model, rate: S.rate, autoPlay: S.autoPlay,
+    lang: S.lang, model: S.model, rate: S.rate, autoRead: S.autoRead, loop: S.loop,
     voiceURI: S.voiceURI, pitch: S.pitch, remember: S.remember
   });
 }
@@ -1371,6 +1414,8 @@ var ttsUtter = null;   /* keep a reference: iOS GCs unreferenced utterances and 
 var ttsTimer = null;
 var ttsWatch = null;
 var ttsSeq = 0;
+var ttsAbort = null;
+var ttsWatchdog = null;
 
 function normLang(l) { return String(l || "").toLowerCase().replace(/_/g, "-"); }
 function pickVoice() {
@@ -1402,22 +1447,32 @@ function stopSpeaking() {
   ttsUtter = null;
   clearTimeout(ttsTimer);
   clearTimeout(ttsWatch);
+  clearTimeout(ttsWatchdog);
   try { if (ttsAvailable()) window.speechSynthesis.cancel(); } catch (e) {}
   try { if (ttsAbort) { ttsAbort.abort(); ttsAbort = null; } } catch (e) {}
-  try { if (S.audio) S.audio.pause(); } catch (e) {}
+  try {
+    if (S.audio) {
+      S.audio.onended = null;
+      S.audio.onerror = null;
+      S.audio.pause();
+    }
+  } catch (e) {}
 }
-function speakSynth(text, rateOverride) {
+function speakSynth(text, rateOverride, done) {
   text = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
-  if (!text) return;
+  if (!text) { if (done) done(false); return; }
   if (!ttsAvailable()) {
     ttsWarn("이 브라우저는 읽어 주기(TTS)를 지원하지 않습니다. 화면의 문장을 직접 읽어 보세요.");
+    if (done) done(false);
     return;
   }
   var synth = window.speechSynthesis;
   var seq = ++ttsSeq;
+  var closed = false;
+  function finish(ok) { if (closed) return; closed = true; if (done) done(ok); }
 
   function fire() {
-    if (seq !== ttsSeq) return;
+    if (seq !== ttsSeq) { finish(false); return; }
     try {
       if (synth.paused) synth.resume();
       var u = new SpeechSynthesisUtterance(text);
@@ -1431,12 +1486,13 @@ function speakSynth(text, rateOverride) {
       u.volume = 1;
       u.__started = false;
       u.onstart = function () { u.__started = true; clearTimeout(ttsWatch); };
-      u.onend = function () { if (ttsUtter === u) ttsUtter = null; clearTimeout(ttsWatch); };
+      u.onend = function () { if (ttsUtter === u) ttsUtter = null; clearTimeout(ttsWatch); finish(true); };
       u.onerror = function (ev) {
         if (ttsUtter === u) ttsUtter = null;
         var code = ev && ev.error ? String(ev.error) : "";
-        if (code === "interrupted" || code === "canceled") return;
+        if (code === "interrupted" || code === "canceled") { finish(false); return; }
         ttsWarn("음성을 재생하지 못했습니다(" + (code || "error") + "). 아이폰 무음 스위치를 확인하고 🔊를 다시 눌러 주세요.");
+        finish(false);
       };
       ttsUtter = u;
       clearTimeout(ttsWatch);
@@ -1448,6 +1504,7 @@ function speakSynth(text, rateOverride) {
       synth.speak(u);
     } catch (e) {
       ttsWarn("음성을 재생하지 못했습니다. 🔊를 다시 눌러 주세요.");
+      finish(false);
     }
   }
 
@@ -1465,12 +1522,45 @@ function speakSynth(text, rateOverride) {
     fire();
   }
 }
-var ttsAbort = null;
-function speak(text, rateOverride) {
-  text = String(text == null ? "" : text).trim();
-  if (!text) return;
+/* ---------- one playback, with a completion callback ----------
+   The loop engine below needs to know when a sentence finished, so every
+   playback path (OpenAI audio and speechSynthesis) reports back exactly once.
+   A watchdog covers iOS cases where neither onended nor onend ever fires. */
+var TTS_CACHE = {};
+var TTS_CACHE_MAX = 24;
+
+function ttsCachePut(key, url) {
+  var keys = Object.keys(TTS_CACHE);
+  if (keys.length >= TTS_CACHE_MAX) {
+    var old = keys[0];
+    var oldUrl = TTS_CACHE[old];
+    delete TTS_CACHE[old];
+    if (oldUrl) setTimeout(function () { try { URL.revokeObjectURL(oldUrl); } catch (e) {} }, 8000);
+  }
+  TTS_CACHE[key] = url;
+}
+function estimateMs(text, rate) {
+  var sec = String(text || "").length / (isZH() ? 4.2 : 13.5) / clamp(rate || 1, 0.5, 2);
+  return clamp((sec + 6) * 1000, 4000, 60000);
+}
+function speakOnce(text, rateOverride, done) {
+  text = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
+  if (!text) { if (done) done(false); return; }
   unlockAudio();
+  var rate = clamp(rateOverride || S.rate || 1, 0.5, 2);
+  var finished = false;
+  function fin(ok) {
+    if (finished) return;
+    finished = true;
+    clearTimeout(ttsWatchdog);
+    if (done) done(ok);
+  }
+  clearTimeout(ttsWatchdog);
+  ttsWatchdog = setTimeout(function () { fin(false); }, estimateMs(text, rate));
   if (S.apiKey) {
+    var ttsRate = clamp(rate, 0.5, 1.5);
+    var key = (isZH() ? "zh" : "en") + "|" + ttsRate.toFixed(2) + "|" + text.slice(0, 280);
+    if (TTS_CACHE[key]) { playAudioUrl(TTS_CACHE[key], text, rate, fin); return; }
     try {
       if (ttsAbort) ttsAbort.abort();
       var ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
@@ -1482,7 +1572,7 @@ function speak(text, rateOverride) {
           model: "gpt-4o-mini-tts",
           voice: "alloy",
           input: String(text).slice(0, 3000),
-          speed: clamp(rateOverride || S.rate, 0.5, 1.5),
+          speed: ttsRate,
           instructions: isZH() ? "Speak clear standard Mandarin for a language learner." : "Speak clear American English for a language learner."
         }),
         signal: ctl ? ctl.signal : undefined
@@ -1490,34 +1580,138 @@ function speak(text, rateOverride) {
         if (!r.ok) throw new Error("tts " + r.status);
         return r.blob();
       }).then(function (b) {
-        playBlob(b, text);
+        var url = "";
+        try { url = URL.createObjectURL(b); } catch (e3) { url = ""; }
+        if (!url) { speakSynth(text, rate, fin); return; }
+        ttsCachePut(key, url);
+        playAudioUrl(url, text, rate, fin);
       }).catch(function (e) {
-        if (e && e.name === "AbortError") return;
-        speakSynth(text, rateOverride);
+        if (finished) return;
+        if (e && e.name === "AbortError") { fin(false); return; }
+        speakSynth(text, rate, fin);
       });
       return;
-    } catch (e) { /* fall through */ }
+    } catch (e) { /* fall through to speechSynthesis */ }
   }
-  speakSynth(text, rateOverride);
+  speakSynth(text, rate, fin);
 }
-function playBlob(blob, fallbackText) {
+/* The same blob is replayed for repeats (no new request, no new object URL),
+   which also keeps iOS happy: the element that was unlocked stays in use. */
+function playAudioUrl(url, fallbackText, rate, done) {
   try {
     var el = ensureAudioEl();
-    var url = URL.createObjectURL(blob);
-    var prev = el.__ktcUrl;
-    el.__ktcUrl = url;
     el.muted = false;
-    el.onended = function () { try { URL.revokeObjectURL(url); } catch (e) {} };
-    el.onerror = function () { if (fallbackText) speakSynth(fallbackText, S.rate); };
-    if (el.getAttribute("src")) { try { el.pause(); } catch (e) {} }
-    el.setAttribute("playsinline", "");
-    el.src = url;
-    try { el.load(); } catch (e2) {}
+    el.onended = function () { if (done) done(true); };
+    el.onerror = function () {
+      if (fallbackText) speakSynth(fallbackText, rate, done); else if (done) done(false);
+    };
+    if (el.getAttribute("src") !== url) {
+      el.setAttribute("playsinline", "");
+      el.setAttribute("src", url);
+      try { el.load(); } catch (e2) {}
+    } else {
+      try { el.currentTime = 0; } catch (e2) {}
+    }
     var p = el.play();
-    if (p && p.catch) p.catch(function () { if (fallbackText) speakSynth(fallbackText, S.rate); });
-    if (prev && prev !== url) setTimeout(function () { try { URL.revokeObjectURL(prev); } catch (e) {} }, 5000);
-  } catch (e) { if (fallbackText) speakSynth(fallbackText, S.rate); }
+    if (p && p.catch) p.catch(function () {
+      if (fallbackText) speakSynth(fallbackText, rate, done); else if (done) done(false);
+    });
+  } catch (e) {
+    if (fallbackText) speakSynth(fallbackText, rate, done); else if (done) done(false);
+  }
 }
+
+/* ---------- read-aloud engine: auto read + infinite repeat ----------
+   READ.queue holds sentences waiting their turn; READ.cur is the one playing.
+   Every chain carries the generation it started in, so a stop (or a newer
+   read that replaces it) cancels the pending timers instead of letting an
+   old chain start speaking again. */
+var READ = { gen: 0, timer: null, queue: [], cur: null, loopText: "" };
+var READ_GAP = 1200;   /* 요구사항: 각 재생 사이 1.2초 */
+
+function readBar(kind, label) {
+  var bar = $("#ttsBar");
+  if (!bar) return;
+  if (!kind) {
+    bar.hidden = true;
+    bar.classList.remove("is-loop");
+    $("#ttsState").textContent = "";
+    $("#ttsLabel").textContent = "";
+    return;
+  }
+  bar.hidden = false;
+  bar.classList.toggle("is-loop", kind === "loop");
+  $("#ttsState").textContent = kind === "loop" ? "🔁 반복 재생 중" : "🔊 읽는 중";
+  $("#ttsLabel").textContent = label || "";
+}
+function readStop() {
+  READ.gen++;
+  clearTimeout(READ.timer);
+  READ.timer = null;
+  READ.queue.length = 0;
+  READ.cur = null;
+  READ.loopText = "";
+  readBar("");
+  stopSpeaking();
+}
+function readIsLooping() {
+  return !!(READ.cur && READ.cur.loop);
+}
+function readPump() {
+  if (READ.cur) return;
+  var item = READ.queue.shift();
+  if (!item) { readBar(""); return; }
+  item.loop = !!(item.loop || (item.auto && S.loop));
+  READ.cur = item;
+  READ.loopText = item.loop ? item.text : "";
+  var gen = READ.gen;
+  readBar(item.loop ? "loop" : "play", item.label);
+  speakOnce(item.text, item.rate, function () {
+    if (gen !== READ.gen) return;
+    READ.cur = null;
+    var more = READ.queue.length;
+    if (item.loop && !more) {
+      readBar("loop", item.label);
+      READ.timer = setTimeout(function () {
+        if (gen !== READ.gen) return;
+        READ.queue.push(item);
+        readPump();
+      }, READ_GAP);
+      return;
+    }
+    READ.timer = setTimeout(function () {
+      if (gen !== READ.gen) return;
+      readPump();
+    }, more ? 320 : 0);
+  });
+}
+function readEnqueue(text, rate, label, loop, auto) {
+  text = String(text == null ? "" : text).trim();
+  if (!text) return;
+  READ.queue.push({ text: text, rate: rate || S.rate, label: label || "", loop: !!loop, auto: !!auto });
+  if (!READ.cur) {
+    /* a newer sentence takes over a loop that is waiting between passes */
+    clearTimeout(READ.timer);
+    READ.timer = null;
+    readPump();
+  }
+}
+/* auto read: 줄을 서서 차례로 읽는다 (원어민 문장 → 다음 질문) */
+function readAuto(text, label) { readEnqueue(text, S.rate, label, false, true); }
+/* manual 🔊: 지금 것을 끊고 이 문장을 읽는다 */
+function readNow(text, rate, label) { readStop(); readEnqueue(text, rate, label, !!S.loop, false); }
+/* manual 🔁: 토글과 상관없이 이 문장을 무한 반복, 같은 문장이면 멈춤 */
+function readLoop(text, rate, label) { readStop(); readEnqueue(text, rate, label, true, false); }
+function readToggleLoop(text, rate, label) {
+  text = String(text == null ? "" : text).trim();
+  if (!text) return false;
+  if (READ.loopText && READ.loopText === text) { readStop(); return false; }
+  readLoop(text, rate, label);
+  return true;
+}
+
+function speak(text, rateOverride) { readNow(text, rateOverride, ""); }
+
 /* iOS keeps speechSynthesis paused after the tab is backgrounded. */
 document.addEventListener("visibilitychange", function () {
   if (document.hidden) return;
@@ -1700,6 +1894,7 @@ function buildCustomArticle(title, text) {
 /* ---------- view switching ---------- */
 function showView(name) {
   S.view = name;
+  if (name !== "practice") readStop();
   $$(".view").forEach(function (v) { v.classList.remove("is-active"); });
   var el = $("#view-" + name);
   if (el) el.classList.add("is-active");
@@ -1772,6 +1967,7 @@ function renderQuestionBubble(q, n, noScroll) {
       '<div class="q-actions">' +
         '<button type="button" class="minibtn brand" data-act="speak">🔊 ' + (S.lang === "zh" ? "听" : "듣기") + "</button>" +
         '<button type="button" class="minibtn" data-act="slow">🐢 ' + (S.lang === "zh" ? "慢速" : "천천히") + "</button>" +
+        '<button type="button" class="minibtn" data-act="loop">🔁 ' + (S.lang === "zh" ? "循环" : "반복") + "</button>" +
         hintBtn +
       "</div>" +
     "</div>" +
@@ -1866,16 +2062,20 @@ function askNext() {
   var q = pickQuestion();
   S.currentQ = q;
   S.turnIndex++;
-  renderQuestionBubble(q, S.turnIndex, S.noScrollOnce);
+  var n = S.turnIndex;
+  renderQuestionBubble(q, n, S.noScrollOnce);
   S.noScrollOnce = false;
   renderHints(q);
-  if (S.autoPlay) {
-    setTimeout(function () { speak(qMainText(q)); }, 220);
+  if (S.autoRead) {
+    setTimeout(function () {
+      readAuto(qMainText(q), (S.lang === "zh" ? "第" + n + "题" : "Q" + n) + " · " + (S.lang === "zh" ? "自动朗读" : "자동 읽기"));
+    }, 220);
   }
 }
 
 /* ---------- session ---------- */
 function beginSession(a) {
+  readStop();
   S.article = a;
   S.turnIndex = 0;
   S.usedQ = {};
@@ -1890,8 +2090,8 @@ function beginSession(a) {
   showView("practice");
   renderPracticeHeader();
   addSys(isZH()
-    ? "对话没有次数限制。想结束时按右上角「结束对话」。点 🔊 可以听问题。"
-    : "대화는 횟수 제한이 없습니다. 그만하고 싶을 때 오른쪽 위 '대화 종료'를 누르세요. 질문은 🔊로 들을 수 있습니다.");
+    ? "对话没有次数限制。想结束时按右上角「结束对话」。上面的 🔊 自动朗读 · 🔁 循环 可以一直听下去。"
+    : "대화는 횟수 제한이 없습니다. 그만하고 싶을 때 오른쪽 위 '대화 종료'를 누르세요. 위의 🔊 자동 읽기 · 🔁 무한 반복으로 계속 들을 수 있습니다.");
   setTimeout(askNext, 220);
 }
 function startPractice(id) {
@@ -2037,6 +2237,7 @@ function renderCorrection(corr, q, answer) {
       '<div class="corr-actions">' +
         '<button type="button" class="minibtn" data-act="star">⭐ ' + (isZH() ? "收藏" : "복습함") + "</button>" +
         '<button type="button" class="minibtn brand" data-act="speakNative">🔊 ' + (isZH() ? "听地道表达" : "원어민 버전") + "</button>" +
+        '<button type="button" class="minibtn" data-act="loopNative">🔁 ' + (isZH() ? "循环" : "반복") + "</button>" +
         '<button type="button" class="minibtn" data-act="shadow">🎙 ' + (isZH() ? "跟读" : "따라 말하기") + "</button>" +
       "</div>" +
     "</div>";
@@ -2044,6 +2245,11 @@ function renderCorrection(corr, q, answer) {
   var chat = chatEl();
   var delta = d.getBoundingClientRect().top - chat.getBoundingClientRect().top;
   chat.scrollTop = Math.max(0, chat.scrollTop + delta - 6);
+  if (S.autoRead) {
+    setTimeout(function () {
+      readAuto(nativeText, isZH() ? "地道表达" : "원어민 버전");
+    }, 200);
+  }
 }
 
 /* ---------- chat delegation ---------- */
@@ -2052,10 +2258,21 @@ document.addEventListener("click", function (e) {
   if (!btn) return;
   var act = btn.dataset.act;
   var msg = btn.closest(".msg");
+  var qLabel = function (m) {
+    var b = m && m.querySelector(".turnbadge");
+    return b ? b.textContent : "";
+  };
   if (act === "speak" || act === "slow") {
     var qEl = msg ? msg.querySelector(".q-text") : null;
     var txt = qEl ? qEl.textContent : "";
-    speak(txt, act === "slow" ? 0.72 : S.rate);
+    if (txt) readNow(txt, act === "slow" ? 0.72 : S.rate, qLabel(msg));
+  } else if (act === "loop") {
+    var qElLoop = msg ? msg.querySelector(".q-text") : null;
+    var txtLoop = qElLoop ? qElLoop.textContent : "";
+    if (txtLoop) {
+      var looping = readToggleLoop(txtLoop, S.rate, qLabel(msg));
+      toast(looping ? "🔁 \uBC18\uBCF5 \uC7AC\uC0DD\uC744 \uC2DC\uC791\uD569\uB2C8\uB2E4. \u2B1F \uC815\uC9C0\uB85C \uBA48\uCD94\uB294\uB2E4." : "\uBC18\uBCF5\uC744 \uBA48\uCD94\uC5C8\uC2B5\uB2C8\uB2E4.", 2200);
+    }
   } else if (act === "hint") {
     showHintSheet();
   } else if (act === "star") {
@@ -2065,7 +2282,15 @@ document.addEventListener("click", function (e) {
   } else if (act === "speakNative") {
     var c2 = btn.closest(".corr");
     var r2 = c2 ? CORR_STORE[c2.dataset.cid] : null;
-    if (r2) speak((r2.corr.native && r2.corr.native.text) || r2.answer);
+    if (r2) readNow((r2.corr.native && r2.corr.native.text) || r2.answer, S.rate, isZH() ? "地道表达" : "원어민 버전");
+  } else if (act === "loopNative") {
+    var c2l = btn.closest(".corr");
+    var r2l = c2l ? CORR_STORE[c2l.dataset.cid] : null;
+    if (r2l) {
+      var nTxt = (r2l.corr.native && r2l.corr.native.text) || r2l.answer;
+      var on = readToggleLoop(nTxt, S.rate, isZH() ? "地道表达" : "원어민 버전");
+      toast(on ? "🔁 \uBC18\uBCF5 \uC7AC\uC0DD\uC744 \uC2DC\uC791\uD569\uB2C8\uB2E4." : "\uBC18\uBCF5\uC744 \uBA48\uCD94\uC5C8\uC2B5\uB2C8\uB2E4.", 2200);
+    }
   } else if (act === "shadow") {
     var c3 = btn.closest(".corr");
     var r3 = c3 ? CORR_STORE[c3.dataset.cid] : null;
@@ -2074,7 +2299,7 @@ document.addEventListener("click", function (e) {
     var c4 = btn.closest(".corr");
     var r4 = c4 ? CORR_STORE[c4.dataset.cid] : null;
     var mt = r4 && r4.corr.model ? r4.corr.model.text : "";
-    if (mt) { if (act === "speakModel") speak(mt, 0.92); else startShadow(mt); }
+    if (mt) { if (act === "speakModel") readNow(mt, 0.92, isZH() ? "参考回答" : "모범 답변"); else startShadow(mt); }
   }
 });
 
@@ -2152,7 +2377,7 @@ function resetRec() {
 function startRec(mode, target, forceRecord) {
   if (S.rec.active) return;
   unlockAudio();
-  stopSpeaking();   /* TTS가 마이크에 섞이지 않게 */
+  readStop();   /* TTS·무한 반복이 마이크에 섞이지 않게 */
   S.rec.mode = mode || "answer";
   S.rec.target = target || "";
   S.rec.cancel = false;
@@ -3160,6 +3385,7 @@ function renderReview() {
       '<div class="rcard-actions">' +
         '<button type="button" class="minibtn" data-ract="hide">👁 ' + (isZH() ? "隐藏" : "가리기") + "</button>" +
         '<button type="button" class="minibtn brand" data-ract="listen">🔊 ' + (isZH() ? "听" : "듣기") + "</button>" +
+        '<button type="button" class="minibtn" data-ract="loop">🔁 ' + (isZH() ? "循环" : "반복") + "</button>" +
         '<button type="button" class="minibtn" data-ract="shadow">🎙 ' + (isZH() ? "跟读" : "따라 말하기") + "</button>" +
         '<button type="button" class="minibtn" data-ract="done">✓ ' + (isZH() ? "记住了" : "알았어요") + "</button>" +
         '<button type="button" class="minibtn" data-ract="del">✕</button>' +
@@ -3182,7 +3408,10 @@ function reviewAction(act, card) {
     card.querySelector('[data-ract="hide"]').textContent = t.classList.contains("hide")
       ? (isZH() ? "👁 显示" : "👁 보기") : (isZH() ? "👁 隐藏" : "👁 가리기");
   } else if (act === "listen") {
-    speak(it.text, 0.9);
+    readNow(it.text, 0.9, isZH() ? "复习" : "복습 카드");
+  } else if (act === "loop") {
+    var on = readToggleLoop(it.text, 0.9, isZH() ? "复习" : "복습 카드");
+    toast(on ? "🔁 반복 재생 중 · 같은 버튼을 다시 누르면 멈춥니다." : "반복을 멈추었습니다.", 2400);
   } else if (act === "shadow") {
     startShadow(it.text);
   } else if (act === "done") {
@@ -3333,8 +3562,8 @@ function renderSettingsState() {
   $("#apiKey").placeholder = S.apiKey ? maskKey(S.apiKey) : "sk-...";
   $("#rememberKey").checked = !!S.remember;
   $("#modelSel").value = S.model;
-  $("#autoPlay").checked = !!S.autoPlay;
   $("#pitchRange").value = S.pitch;
+  syncReadToggles();
   var bytes = 0;
   [LS.history, LS.review, LS.settings].forEach(function (k) { try { bytes += (localStorage.getItem(k) || "").length; } catch (e) {} });
   $("#storageState").textContent = (isZH() ? "已用存储: " : "저장 사용량: ") + (bytes / 1024).toFixed(1) + " KB";
@@ -3402,6 +3631,56 @@ function fillVoiceSelect() {
   });
   sel.innerHTML = html;
   sel.value = cur || "";
+}
+function syncReadToggles() {
+  var a = $("#btnAutoRead"), l = $("#btnLoop");
+  if (a) {
+    a.textContent = S.autoRead ? "🔊 자동 읽기 ON" : "🔊 자동 읽기 OFF";
+    a.classList.toggle("is-on", !!S.autoRead);
+    a.setAttribute("aria-pressed", S.autoRead ? "true" : "false");
+  }
+  if (l) {
+    l.textContent = S.loop ? "🔁 무한 반복 ON" : "🔁 무한 반복 OFF";
+    l.classList.toggle("is-on", !!S.loop);
+    l.setAttribute("aria-pressed", S.loop ? "true" : "false");
+  }
+  var sa = $("#setAutoRead"), sl = $("#setLoop");
+  if (sa) sa.checked = !!S.autoRead;
+  if (sl) sl.checked = !!S.loop;
+}
+function setAutoRead(on) {
+  S.autoRead = !!on;
+  saveSettings();
+  syncReadToggles();
+  if (!S.autoRead) { toast(isZH() ? "已关闭自动朗读。" : "자동 읽기를 껐습니다.", 1800); return; }
+  toast(isZH() ? "开启后会自动朗读提问和地道表达。" : "자동 읽기를 켰습니다 · 질문과 원어민 문장을 알아서 읽어 줍니다.", 2400);
+  var q = S.currentQ;
+  if (S.view === "practice" && q && !READ.cur && !READ.queue.length) {
+    readAuto(qMainText(q), (S.lang === "zh" ? "第" + S.turnIndex + "题" : "Q" + S.turnIndex) + " · " + (S.lang === "zh" ? "自动朗读" : "자동 읽기"));
+  }
+}
+function setLoop(on) {
+  S.loop = !!on;
+  saveSettings();
+  syncReadToggles();
+  if (!S.loop) {
+    if (READ.loopText) readStop();
+    toast(isZH() ? "已关闭循环。" : "무한 반복을 껐습니다.", 1800);
+    return;
+  }
+  if (READ.cur) {
+    READ.cur.loop = true;
+    READ.cur.auto = true;
+    READ.loopText = READ.cur.text;
+    readBar("loop", READ.cur.label);
+    return;
+  }
+  var q = S.currentQ;
+  if (S.view === "practice" && q) {
+    readLoop(qMainText(q), S.rate, (S.lang === "zh" ? "第" + S.turnIndex + "题" : "Q" + S.turnIndex));
+    return;
+  }
+  toast(isZH() ? "循环已开启。" : "무한 반복을 켰습니다 · 읽는 문장을 ⏹ 정지 전까지 반복합니다.", 2400);
 }
 function wipeAll() {
   openSheet(isZH() ? "删除全部数据" : "모든 데이터 삭제", "<p>" + (isZH()
@@ -3483,7 +3762,11 @@ $("#speedSeg").addEventListener("click", function (e) {
   saveSettings();
   $$("#speedSeg button").forEach(function (x) { x.classList.toggle("is-on", x === b); });
 });
-$("#autoPlay").addEventListener("change", function () { S.autoPlay = this.checked; saveSettings(); });
+$("#btnAutoRead").addEventListener("click", function () { setAutoRead(!S.autoRead); });
+$("#btnLoop").addEventListener("click", function () { setLoop(!S.loop); });
+$("#btnTtsStop").addEventListener("click", function () { readStop(); toast(isZH() ? "已停止朗读。" : "읽기를 멈추었습니다.", 1600); });
+$("#setAutoRead").addEventListener("change", function () { setAutoRead(this.checked); });
+$("#setLoop").addEventListener("change", function () { setLoop(this.checked); });
 $("#reviewFilter").addEventListener("click", function (e) {
   var b = e.target.closest("button[data-filter]");
   if (!b) return;
@@ -3509,7 +3792,7 @@ $("#btnToggleKey").addEventListener("click", function () {
 $("#btnTestKey").addEventListener("click", testKey);
 $("#btnRemoveKey").addEventListener("click", removeKey);
 $("#modelSel").addEventListener("change", function () { S.model = this.value; saveSettings(); toast("모델: " + S.model); });
-$("#voiceSel").addEventListener("change", function () { S.voiceURI = this.value; saveSettings(); speak(isZH() ? "你好，我们开始练习吧。" : "Hi, let's start practicing.", 1); });
+$("#voiceSel").addEventListener("change", function () { S.voiceURI = this.value; saveSettings(); readNow(isZH() ? "你好，我们开始练习吧。" : "Hi, let's start practicing.", 1, ""); });
 $("#pitchRange").addEventListener("change", function () { S.pitch = parseFloat(this.value) || 1; saveSettings(); });
 if ("speechSynthesis" in window) {
   window.speechSynthesis.onvoiceschanged = function () { fillVoiceSelect(); };
@@ -3526,7 +3809,7 @@ document.addEventListener("visibilitychange", function () {
   renderSettingsState();
   var rateBtns = $$("#speedSeg button");
   rateBtns.forEach(function (b) { b.classList.toggle("is-on", parseFloat(b.dataset.rate) === S.rate); });
-  $("#autoPlay").checked = !!S.autoPlay;
+  syncReadToggles();
   $("#answer").setAttribute("rows", "1");
   var ta = $("#answer");
   ta.addEventListener("input", function () {
