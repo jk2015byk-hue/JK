@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bFctxkv7tvSHTZ1dLyQn+HJSPE9dXoPaw8p7QrUAQko='; style-src 'sha256-atngyol+w6IHHOtsIpjQ5wA58p0JgBTH0ElzXwh+Evk='; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.openai.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oSEixyEzm/hxrHk2k3XPubGq1p9i7JwQVQAez3ObGQs='; style-src 'sha256-atngyol+w6IHHOtsIpjQ5wA58p0JgBTH0ElzXwh+Evk='; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.openai.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>코리아타임즈 회화 코치 — English · 中文</title>
 <meta name="description" content="코리아타임즈 Top 5 기사로 영어·중국어 회화를 연습하고, 문법·억양·발음을 교정받는 AI 말하기 코치. 녹음·음성인식·텍스트·파일 지원.">
 <meta name="referrer" content="no-referrer">
@@ -2284,7 +2284,8 @@ var EN_RULES = [
   { re: /\b(it|he|she) have\b/gi, to: "$1 has", why: "3인칭 단수 have는 has입니다." },
   { re: /\b(it|he|she) go\b/gi, to: "$1 goes", why: "3인칭 단수 go는 goes입니다." },
   { re: /\b(it|he|she) do\b/gi, to: "$1 does", why: "3인칭 단수 do는 does입니다." },
-  { re: /\bthere is (many|a lot of)\b/gi, to: "there are $1", why: "복수 명사 앞에는 there are를 씁니다." }
+  { re: /\bthere is (many|a lot of)\b/gi, to: "there are $1", why: "복수 명사 앞에는 there are를 씁니다." },
+  { re: /\b(competition|industry|economy|budget|policy|government|company|market|technology|development|education|information) (matter|help|make|need|seem|look|work|cost)\b/gi, to: "$1 $2s", why: "단수 주어 뒤 동사에는 -s를 붙입니다." }
 ];
 
 var ZH_RULES = [
