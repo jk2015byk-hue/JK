@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CaqlevE/Znh4oRxvRWEEcArwYnDtIkSpTpsQPwY+HsU='; style-src 'sha256-fdtKmEN+I/wfEF+BxNOhusJaZ9M8Fg+jlqMXjtmv9rY='; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.openai.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vnw+6l57ATVJl9ptaylep4Oxnm+aHEMP5oBCW/E75nY='; style-src 'sha256-6r28Yh8X9vMF2FLhxRbJb8pcfNCpbAZNTrrQiiq8D3M='; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.openai.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>코리아타임즈 회화 코치 — English · 中文</title>
 <meta name="description" content="코리아타임즈 Top 5 기사로 영어·중국어 회화를 연습하고, 문법·억양·발음을 교정받는 AI 말하기 코치. 녹음·음성인식·텍스트·파일 지원.">
 <meta name="referrer" content="no-referrer">
@@ -356,6 +356,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#a5b4fc;box-sh
 .subrow{display:flex;align-items:center;gap:12px;margin-top:6px;padding:0 2px;flex-wrap:wrap}
 .linkbtn{background:none;border:0;color:var(--muted);font-size:11.5px;font-weight:600;padding:6px 0;min-height:44px}
 .rec-state{font-size:11px;color:var(--brand);font-weight:700;margin-left:auto}
+.voiceplay{display:block;width:100%;margin:8px 0 2px;height:40px}
 
 .recbar{
   flex:none;display:flex;align-items:center;gap:9px;
@@ -436,6 +437,9 @@ select{min-height:44px}
 .sheet-body .list{margin:8px 0 0;padding-left:18px}
 .sheet-actions{margin-top:14px}
 .sheet-actions .btn{flex:1}
+#sheetActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;justify-content:stretch}
+#sheetActions .btn{flex:1 1 calc(50% - 4px);min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;padding:10px 8px;min-height:46px}
+#sheetActions .btn.one{flex:1 1 100%}
 .toast{
   position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);
   background:#101a33;color:#fff;font-size:12.5px;font-weight:600;
@@ -1191,10 +1195,12 @@ function openSheet(title, bodyHtml, actions) {
   $("#sheetBody").innerHTML = bodyHtml;
   var box = $("#sheetActions");
   box.innerHTML = "";
-  (actions || [{ label: "닫기", cls: "btn btn-ghost", fn: closeSheet }]).forEach(function (a) {
+  var list = actions || [{ label: "닫기", cls: "btn btn-ghost", fn: closeSheet }];
+  box.className = "row gap end" + (list.length === 1 ? " one" : "");
+  list.forEach(function (a) {
     var b = document.createElement("button");
     b.type = "button";
-    b.className = a.cls || "btn btn-ghost";
+    b.className = (a.cls || "btn btn-ghost") + (list.length === 1 ? " one" : "");
     b.textContent = a.label;
     b.addEventListener("click", function () {
       if (!a.keep) closeSheet();
@@ -1245,8 +1251,8 @@ var S = {
   autoPlay: false,
   voiceURI: "",
   pitch: 1,
-  rec: { mr: null, chunks: [], stream: null, startedAt: 0, timer: null, mime: "", active: false, mode: "answer", cancel: false },
-  sr: { r: null, text: "", interim: "", active: false, stopRequested: false, failed: false },
+  rec: { mr: null, chunks: [], stream: null, startedAt: 0, timer: null, mime: "", active: false, mode: "answer", cancel: false, engine: "", blob: null, blobUrl: "", target: "", done: false },
+  sr: { r: null, text: "", interim: "", active: false, stopRequested: false, failed: false, started: false, restarts: 0, code: "" },
   audio: null,
   busy: false,
   hintShown: {}
@@ -1275,79 +1281,194 @@ function saveSettings() {
   });
 }
 
-/* ---------- audio unlock (iOS Safari / home-screen PWA) ---------- */
+/* ---------- platform helpers ---------- */
+var IS_IOS = (function () {
+  try {
+    var ua = navigator.userAgent || "";
+    if (/iPad|iPhone|iPod/.test(ua)) return true;
+    if (navigator.platform === "MacIntel" && (navigator.maxTouchPoints || 0) > 1) return true;
+    return false;
+  } catch (e) { return false; }
+})();
+function isStandalonePWA() {
+  try {
+    if (window.navigator.standalone === true) return true;
+    return !!(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+  } catch (e) { return false; }
+}
+function ttsLang() { return isZH() ? "zh-CN" : "en-US"; }
+function ttsAvailable() {
+  return ("speechSynthesis" in window) && typeof window.SpeechSynthesisUtterance === "function";
+}
+
+/* ---------- audio unlock (iOS Safari / home-screen PWA) ----------
+   iOS only lets an HTMLAudioElement play after a real user gesture, and the
+   gesture that opens it must actually play something. A 25ms silent WAV does
+   that without any noise. speechSynthesis is deliberately NOT warmed up here:
+   a silent-utterance warm-up leaves the iOS speech queue busy, and the next
+   real speak() is then dropped. The first 🔊 tap speaks inside its own gesture. */
 var audioUnlocked = false;
+var SILENT_WAV = "";
+function silentWavURL() {
+  if (SILENT_WAV) return SILENT_WAV;
+  try {
+    var rate = 8000, n = 200; /* 200 samples = 25ms */
+    var buf = new ArrayBuffer(44 + n * 2);
+    var v = new DataView(buf);
+    var str = function (off, s) { for (var i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i) & 0xff); };
+    str(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); str(8, "WAVE");
+    str(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    str(36, "data"); v.setUint32(40, n * 2, true);
+    SILENT_WAV = URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+  } catch (e) { SILENT_WAV = ""; }
+  return SILENT_WAV;
+}
+function ensureAudioEl() {
+  if (!S.audio) {
+    S.audio = document.createElement("audio");
+    S.audio.setAttribute("playsinline", "");
+    S.audio.setAttribute("webkit-playsinline", "");
+    S.audio.preload = "auto";
+  }
+  return S.audio;
+}
 function unlockAudio() {
   if (audioUnlocked) return;
   audioUnlocked = true;
   try {
     var AC = window.AudioContext || window.webkitAudioContext;
     if (AC) {
-      var ctx = new AC();
-      if (ctx.state === "suspended") ctx.resume();
-      var b = ctx.createBuffer(1, 1, 22050);
-      var src = ctx.createBufferSource();
-      src.buffer = b;
-      src.connect(ctx.destination);
-      src.start(0);
-      window.__ktcAC = ctx;
+      if (!window.__ktcAC) window.__ktcAC = new AC();
+      if (window.__ktcAC.state === "suspended") window.__ktcAC.resume();
+      var b = window.__ktcAC.createBuffer(1, 1, 22050);
+      var src = window.__ktcAC.createBufferSource();
+      src.buffer = b; src.connect(window.__ktcAC.destination); src.start(0);
     }
   } catch (e) { /* ignore */ }
   try {
-    if ("speechSynthesis" in window) {
-      var u = new SpeechSynthesisUtterance(" ");
-      u.volume = 0;
-      u.lang = isZH() ? "zh-CN" : "en-US";
-      window.speechSynthesis.speak(u);
+    var url = silentWavURL();
+    if (url) {
+      var el = ensureAudioEl();
+      el.muted = false;
+      el.src = url;
+      var p = el.play();
+      if (p && p.catch) p.catch(function () {});
     }
-  } catch (e) { /* ignore */ }
-  try {
-    if (!S.audio) { S.audio = new Audio(); S.audio.setAttribute("playsinline", ""); }
-    S.audio.muted = true;
-    var p = S.audio.play();
-    if (p && p.catch) p.catch(function () {});
   } catch (e) { /* ignore */ }
 }
 document.addEventListener("pointerdown", unlockAudio, { once: true, passive: true });
 document.addEventListener("touchstart", unlockAudio, { once: true, passive: true });
+document.addEventListener("click", unlockAudio, { once: true, passive: true });
+
+function ttsWarn(msg) {
+  toast(msg, 5400);
+}
 
 /* ---------- TTS ---------- */
+var ttsUtter = null;   /* keep a reference: iOS GCs unreferenced utterances and cuts the sound */
+var ttsTimer = null;
+var ttsWatch = null;
+var ttsSeq = 0;
+
+function normLang(l) { return String(l || "").toLowerCase().replace(/_/g, "-"); }
 function pickVoice() {
-  if (!("speechSynthesis" in window)) return null;
-  var voices = window.speechSynthesis.getVoices() || [];
+  if (!ttsAvailable()) return null;
+  var voices = [];
+  try { voices = window.speechSynthesis.getVoices() || []; } catch (e) { voices = []; }
+  if (!voices.length) return null;
   var want = isZH() ? "zh" : "en";
+  var wantTag = ttsLang();
+  var cands = voices.filter(function (v) { return normLang(v.lang).indexOf(want) === 0; });
+  if (!cands.length) return null;
   if (S.voiceURI) {
-    for (var i = 0; i < voices.length; i++) if (voices[i].voiceURI === S.voiceURI) return voices[i];
+    for (var i = 0; i < cands.length; i++) if (cands[i].voiceURI === S.voiceURI) return cands[i];
   }
-  var pref = isZH()
-    ? [/zh-CN/i, /Chinese/i, /Tingting|Xiaoxiao|Meijia|Yu-shu/i]
-    : [/en-US/i, /Samantha|Alex|Ava|Allison|Google US English/i, /en-GB/i];
-  for (var p = 0; p < pref.length; p++) {
-    for (var j = 0; j < voices.length; j++) {
-      if (pref[p].test(voices[j].lang) || pref[p].test(voices[j].name)) return voices[j];
-    }
-  }
-  for (var k = 0; k < voices.length; k++) if ((voices[k].lang || "").indexOf(want) === 0) return voices[k];
-  return null;
+  var score = function (v) {
+    var lang = normLang(v.lang), s = 0;
+    if (lang === wantTag.toLowerCase()) s += 40;
+    if (v.localService) s += 6;
+    if (v.default) s += 4;
+    if (!isZH() && /samantha|alex|ava|allison|google us english/i.test(v.name || "")) s += 8;
+    if (isZH() && /tingting|xiaoxiao|meijia|yu-shu|li-mu/i.test(v.name || "")) s += 8;
+    return s;
+  };
+  cands.sort(function (a, b) { return score(b) - score(a); });
+  return cands[0];
+}
+function stopSpeaking() {
+  ttsSeq++;
+  ttsUtter = null;
+  clearTimeout(ttsTimer);
+  clearTimeout(ttsWatch);
+  try { if (ttsAvailable()) window.speechSynthesis.cancel(); } catch (e) {}
+  try { if (ttsAbort) { ttsAbort.abort(); ttsAbort = null; } } catch (e) {}
+  try { if (S.audio) S.audio.pause(); } catch (e) {}
 }
 function speakSynth(text, rateOverride) {
-  if (!("speechSynthesis" in window) || !text) return;
-  try {
-    window.speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(text);
-    var v = pickVoice();
-    if (v) u.voice = v;
-    u.lang = v && v.lang ? v.lang : (isZH() ? "zh-CN" : "en-US");
-    u.rate = rateOverride || S.rate;
-    u.pitch = S.pitch;
-    window.speechSynthesis.speak(u);
-  } catch (e) { toast("이 기기에서 음성 재생을 시작할 수 없습니다. 🔊를 다시 눌러 주세요."); }
+  text = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
+  if (!text) return;
+  if (!ttsAvailable()) {
+    ttsWarn("이 브라우저는 읽어 주기(TTS)를 지원하지 않습니다. 화면의 문장을 직접 읽어 보세요.");
+    return;
+  }
+  var synth = window.speechSynthesis;
+  var seq = ++ttsSeq;
+
+  function fire() {
+    if (seq !== ttsSeq) return;
+    try {
+      if (synth.paused) synth.resume();
+      var u = new SpeechSynthesisUtterance(text);
+      var v = pickVoice();
+      /* Only hand over a voice we know matches the target language; a wrong
+         voice (or none at all) is what makes iOS read in silence. */
+      try { if (v) u.voice = v; } catch (e2) { /* ignore */ }
+      u.lang = v && v.lang ? String(v.lang).replace(/_/g, "-") : ttsLang();
+      u.rate = clamp(rateOverride || S.rate || 1, 0.5, 2);
+      u.pitch = clamp(S.pitch || 1, 0.5, 2);
+      u.volume = 1;
+      u.__started = false;
+      u.onstart = function () { u.__started = true; clearTimeout(ttsWatch); };
+      u.onend = function () { if (ttsUtter === u) ttsUtter = null; clearTimeout(ttsWatch); };
+      u.onerror = function (ev) {
+        if (ttsUtter === u) ttsUtter = null;
+        var code = ev && ev.error ? String(ev.error) : "";
+        if (code === "interrupted" || code === "canceled") return;
+        ttsWarn("음성을 재생하지 못했습니다(" + (code || "error") + "). 아이폰 무음 스위치를 확인하고 🔊를 다시 눌러 주세요.");
+      };
+      ttsUtter = u;
+      clearTimeout(ttsWatch);
+      ttsWatch = setTimeout(function () {
+        if (ttsUtter === u && !u.__started) {
+          ttsWarn("소리가 안 들리면 아이폰 왼쪽 무음 스위치를 확인한 뒤 🔊를 한 번 더 눌러 주세요.");
+        }
+      }, 1700);
+      synth.speak(u);
+    } catch (e) {
+      ttsWarn("음성을 재생하지 못했습니다. 🔊를 다시 눌러 주세요.");
+    }
+  }
+
+  /* iOS Safari drops the new utterance when cancel() and speak() run in the
+     same tick. Cancel, then speak a beat later (the audio session is already
+     open by then, so this still sounds). When nothing is playing we speak
+     immediately, inside the tap gesture, which iOS needs for the first sound. */
+  var busy = false;
+  try { busy = !!(synth.speaking || synth.pending || synth.paused); } catch (e) { busy = false; }
+  if (busy) {
+    try { synth.cancel(); } catch (e) {}
+    clearTimeout(ttsTimer);
+    ttsTimer = setTimeout(fire, IS_IOS ? 120 : 60);
+  } else {
+    fire();
+  }
 }
 var ttsAbort = null;
 function speak(text, rateOverride) {
+  text = String(text == null ? "" : text).trim();
   if (!text) return;
   unlockAudio();
-  var lang = isZH() ? "zh-CN" : "en-US";
   if (S.apiKey) {
     try {
       if (ttsAbort) ttsAbort.abort();
@@ -1358,7 +1479,7 @@ function speak(text, rateOverride) {
         headers: { "Content-Type": "application/json", Authorization: "Bearer " + S.apiKey },
         body: JSON.stringify({
           model: "gpt-4o-mini-tts",
-          voice: isZH() ? "alloy" : "alloy",
+          voice: "alloy",
           input: String(text).slice(0, 3000),
           speed: clamp(rateOverride || S.rate, 0.5, 1.5),
           instructions: isZH() ? "Speak clear standard Mandarin for a language learner." : "Speak clear American English for a language learner."
@@ -1380,19 +1501,27 @@ function speak(text, rateOverride) {
 }
 function playBlob(blob, fallbackText) {
   try {
-    if (!S.audio) {
-      S.audio = new Audio();
-      S.audio.setAttribute("playsinline", "");
-    }
+    var el = ensureAudioEl();
     var url = URL.createObjectURL(blob);
-    var el = S.audio;
+    var prev = el.__ktcUrl;
+    el.__ktcUrl = url;
     el.muted = false;
-    el.onended = function () { URL.revokeObjectURL(url); };
+    el.onended = function () { try { URL.revokeObjectURL(url); } catch (e) {} };
+    el.onerror = function () { if (fallbackText) speakSynth(fallbackText, S.rate); };
+    if (el.getAttribute("src")) { try { el.pause(); } catch (e) {} }
+    el.setAttribute("playsinline", "");
     el.src = url;
+    try { el.load(); } catch (e2) {}
     var p = el.play();
     if (p && p.catch) p.catch(function () { if (fallbackText) speakSynth(fallbackText, S.rate); });
+    if (prev && prev !== url) setTimeout(function () { try { URL.revokeObjectURL(prev); } catch (e) {} }, 5000);
   } catch (e) { if (fallbackText) speakSynth(fallbackText, S.rate); }
 }
+/* iOS keeps speechSynthesis paused after the tab is backgrounded. */
+document.addEventListener("visibilitychange", function () {
+  if (document.hidden) return;
+  try { if (ttsAvailable() && window.speechSynthesis.paused) window.speechSynthesis.resume(); } catch (e) {}
+});
 
 /* ---------- language switching ---------- */
 function setLang(lang) {
@@ -1971,7 +2100,7 @@ function showHintSheet() {
   ]);
 }
 
-/* ---------- recording ---------- */
+/* ---------- recording & speech input ---------- */
 function pickMimeType() {
   if (!window.MediaRecorder) return "";
   var list = ["audio/mp4;codecs=mp4a.40.2", "audio/mp4", "audio/aac", "audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"];
@@ -1987,70 +2116,146 @@ function fmtClock(ms) {
   return h ? h + ":" + mm + ":" + d : mm + ":" + d;
 }
 function recBytes() {
-  return S.rec.chunks.reduce(function (n, c) { return n + (c.size || 0); }, 0);
+  return (S.rec.chunks || []).reduce(function (n, c) { return n + (c.size || 0); }, 0);
 }
-function startRec(mode, target) {
+function SRClass() { return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
+function canRecordAudio() {
+  return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+}
+function recUI(show) {
+  $("#inputRow").hidden = !!show;
+  $(".subrow").hidden = !!show;
+  $(".chips").hidden = !!show;
+  $("#recBar").hidden = !show;
+  if (show) { try { $("#answer").blur(); } catch (e) {} }
+  else { $("#recState").textContent = ""; }
+}
+function resetRec() {
+  clearInterval(S.rec.timer);
+  S.rec.active = false;
+  S.rec.chunks = [];
+  S.rec.blob = null;
+  S.rec.done = false;
+  S.sr.text = ""; S.sr.interim = ""; S.sr.failed = false;
+  S.sr.stopRequested = false; S.sr.started = false; S.sr.restarts = 0;
+  stopSR();
+}
+
+/* startRec(mode, target, forceRecord)
+   - mode "answer": fill the answer box
+   - mode "shadow": compare a shadowing attempt with the target sentence
+   engine choice (never two audio engines at once — on iOS that breaks both):
+   · OpenAI key set  -> MediaRecorder -> Whisper (audio kept for playback)
+   · no key, Safari  -> SpeechRecognition only (iPhone's local speech-to-text)
+   · no key, PWA/其他 -> MediaRecorder only -> playback + guidance            */
+function startRec(mode, target, forceRecord) {
   if (S.rec.active) return;
   unlockAudio();
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
-    toast("이 브라우저는 녹음을 지원하지 않습니다. 텍스트로 입력해 주세요.", 3600);
-    return;
-  }
+  stopSpeaking();   /* TTS가 마이크에 섞이지 않게 */
   S.rec.mode = mode || "answer";
   S.rec.target = target || "";
   S.rec.cancel = false;
-  navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
-    .then(function (stream) {
-      S.rec.stream = stream;
-      S.rec.chunks = [];
-      var mime = pickMimeType();
-      var mr = null;
-      try {
-        mr = mime ? new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 64000 }) : new MediaRecorder(stream);
-      } catch (e1) {
-        try { mr = new MediaRecorder(stream); } catch (e2) {
-          toast("녹음을 시작할 수 없습니다. 오디오 파일을 올려 주세요.", 3600);
-          stream.getTracks().forEach(function (t) { t.stop(); });
-          return;
-        }
+  S.rec.mr = null;
+  S.rec.stream = null;
+  S.rec.chunks = [];
+  S.rec.blob = null;
+  S.rec.done = false;
+  S.rec.startedAt = Date.now();
+  S.sr.text = ""; S.sr.interim = ""; S.sr.failed = false;
+  S.sr.stopRequested = false; S.sr.started = false; S.sr.restarts = 0;
+  var preferSR = !forceRecord && !!SRClass() && !S.apiKey && !isStandalonePWA();
+  if (!preferSR && !canRecordAudio()) {
+    if (SRClass()) preferSR = true;
+    else {
+      toast("이 브라우저는 녹음·음성인식을 지원하지 않습니다. 텍스트로 입력해 주세요.", 4000);
+      return;
+    }
+  }
+  S.rec.engine = preferSR ? "sr" : "rec";
+  S.rec.active = true;
+  recUI(true);
+  $("#recTime").textContent = "00:00";
+  $("#recHint").textContent = S.rec.engine === "sr"
+    ? (isZH() ? "语音识别中 · 说完请按停止" : "음성인식 중 · 말이 끝나면 직접 중지하세요")
+    : (isZH() ? "录音中 · 说完请按停止" : "녹음 중 · 말이 끝나면 직접 중지하세요");
+  clearInterval(S.rec.timer);
+  S.rec.timer = setInterval(updateRecClock, 300);
+  if (S.rec.engine === "sr") startSR();
+  else startRecorder();
+}
+function startRecorder() {
+  if (!canRecordAudio()) { toast("이 브라우저는 녹음을 지원하지 않습니다. 텍스트로 입력해 주세요.", 3800); resetRec(); recUI(false); return; }
+  navigator.mediaDevices.getUserMedia({
+    audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+  }).then(function (stream) {
+    if (!S.rec.active) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+    S.rec.stream = stream;
+    var mr = null;
+    /* iOS Safari can throw on an options bag it does not like, so try the
+       preferred container first and fall back to a bare constructor. */
+    var tries = [];
+    var mime = pickMimeType();
+    if (mime) tries.push({ mimeType: mime });
+    if (mime && mime.indexOf("mp4") < 0) tries.push({ mimeType: "audio/mp4" });
+    tries.push(null);
+    for (var i = 0; i < tries.length && !mr; i++) {
+      try { mr = tries[i] ? new MediaRecorder(stream, tries[i]) : new MediaRecorder(stream); }
+      catch (e) { mr = null; }
+    }
+    if (!mr) {
+      toast("녹음을 시작할 수 없습니다. 텍스트나 오디오 파일로 답해 주세요.", 3800);
+      try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+      S.rec.stream = null;
+      resetRec(); recUI(false);
+      return;
+    }
+    S.rec.mr = mr;
+    S.rec.mime = mr.mimeType || mime || "";
+    mr.ondataavailable = function (ev) { if (ev.data && ev.data.size) S.rec.chunks.push(ev.data); };
+    mr.onerror = function () { toast("녹음 중 오류가 났습니다. 다시 시도해 주세요.", 3600); };
+    mr.onstop = function () { finalizeRec(); };
+    try { mr.start(1000); }
+    catch (e) {
+      try { mr.start(); }
+      catch (e3) {
+        toast("녹음을 시작할 수 없습니다. 다시 시도해 주세요.", 3800);
+        resetRec(); recUI(false);
       }
-      S.rec.mr = mr;
-      S.rec.mime = mr.mimeType || mime || "";
-      mr.ondataavailable = function (ev) { if (ev.data && ev.data.size) S.rec.chunks.push(ev.data); };
-      mr.onerror = function () { toast("녹음 중 오류가 났습니다. 다시 시도해 주세요."); };
-      mr.onstop = function () { finalizeRec(); };
-      try { mr.start(1000); } catch (e) { try { mr.start(); } catch (e3) { toast("녹음을 시작할 수 없습니다."); return; } }
-      S.rec.active = true;
-      S.rec.startedAt = Date.now();
-      $("#inputRow").hidden = true;
-      $(".subrow").hidden = true;
-      $(".chips").hidden = true;
-      $("#recBar").hidden = false;
-      $("#answer").blur();
-      updateRecClock();
-      S.rec.timer = setInterval(updateRecClock, 300);
-      startSR();
-    })
-    .catch(function (err) {
-      var msg = "마이크를 사용할 수 없습니다.";
-      if (err && (err.name === "NotAllowedError" || err.name === "SecurityError")) msg = "마이크 권한이 필요합니다. 브라우저 설정에서 마이크를 허용해 주세요.";
-      else if (err && err.name === "NotFoundError") msg = "마이크를 찾지 못했습니다.";
-      toast(msg, 4200);
-    });
+    }
+  }).catch(function (err) {
+    var msg = "마이크를 사용할 수 없습니다.";
+    var name = err && err.name ? String(err.name) : "";
+    if (name === "NotAllowedError" || name === "SecurityError") msg = "마이크 권한이 필요합니다. 아이폰 설정 → Safari → 마이크를 '허용'으로 바꿔 주세요.";
+    else if (name === "NotFoundError") msg = "마이크를 찾지 못했습니다.";
+    else if (name === "NotReadableError" || name === "AbortError") msg = "다른 앱이 마이크를 쓰고 있습니다. 통화·녹음 앱을 끄고 다시 눌러 주세요.";
+    resetRec(); recUI(false);
+    openVoiceSheet(isZH() ? "麦克风不可用" : "마이크를 열지 못했습니다",
+      "<p>" + esc(msg) + "</p>" + keyboardHintHTML(),
+      [
+        { label: isZH() ? "🎙 再试一次" : "🎙 다시 시도", cls: "btn btn-brand", fn: function () { startRec(S.rec.mode, S.rec.target, true); } },
+        { label: "닫기", cls: "btn btn-ghost" }
+      ]);
+  });
 }
 function updateRecClock() {
-  var ms = Date.now() - S.rec.startedAt;
+  var ms = Date.now() - (S.rec.startedAt || Date.now());
   $("#recTime").textContent = fmtClock(ms);
+  if (S.rec.engine === "sr") {
+    var live = ((S.sr.text || "") + (S.sr.interim || "")).replace(/\s+/g, " ").trim();
+    $("#recHint").textContent = live
+      ? "🎙 " + live.slice(-40)
+      : (isZH() ? "正在听 · 请说话（说完按停止）" : "듣고 있어요 · 말이 끝나면 ⏹ 중지를 누르세요");
+    return;
+  }
   var b = recBytes();
   var mb = (b / 1048576).toFixed(1);
-  if (ms > 3600000) {
-    $("#recHint").textContent = (isZH() ? "已录音 " + mb + "MB · 上传上限 25MB" : "녹음 " + mb + "MB · 업로드 한도 25MB");
-  } else if (b > 24 * 1048576) {
-    $("#recHint").textContent = (isZH() ? "接近 25MB 上限，请尽快停止。" : "25MB 한도에 거의 닿았습니다. 곧 중지해 주세요.");
+  if (b > 24 * 1048576) {
+    $("#recHint").textContent = isZH() ? "接近 25MB 上限，请尽快停止。" : "25MB 한도에 거의 닿았습니다. 곧 중지해 주세요.";
   } else if (b > 18 * 1048576) {
-    $("#recHint").textContent = (isZH() ? "已超过 18MB。可以继续，但上传可能受限。" : "18MB를 넘었습니다. 계속 말해도 되지만 업로드가 제한될 수 있어요.");
+    $("#recHint").textContent = isZH() ? "已超过 18MB。可以继续，但上传可能受限。" : "18MB를 넘었습니다. 계속 말해도 되지만 업로드가 제한될 수 있어요.";
   } else {
-    $("#recHint").textContent = isZH() ? "正在听 · 说完请自己按停止" : "듣고 있어요 · 말이 끝나면 직접 중지하세요";
+    $("#recHint").textContent = (isZH() ? "录音中 " + mb + "MB · " : "녹음 " + mb + "MB · ") +
+      (isZH() ? "说完请按停止" : "말이 끝나면 ⏹ 중지를 누르세요");
   }
 }
 function stopRec(cancel) {
@@ -2058,124 +2263,259 @@ function stopRec(cancel) {
   S.rec.cancel = !!cancel;
   clearInterval(S.rec.timer);
   S.rec.active = false;
-  stopSR();
-  try { if (S.rec.mr && S.rec.mr.state !== "inactive") S.rec.mr.stop(); } catch (e) {}
-  if (S.rec.stream) { S.rec.stream.getTracks().forEach(function (t) { t.stop(); }); S.rec.stream = null; }
-  $("#inputRow").hidden = false;
-  $(".subrow").hidden = false;
-  $(".chips").hidden = false;
-  $("#recBar").hidden = true;
+  if (S.rec.engine === "sr") { finishSR(!!cancel); return; }
+  if (S.rec.stream) {
+    try { S.rec.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    S.rec.stream = null;
+  }
+  var mr = S.rec.mr;
+  var fired = false;
+  if (mr && mr.state !== "inactive") {
+    try { mr.stop(); fired = true; } catch (e) { fired = false; }
+  }
+  /* iOS sometimes never fires onstop — do not leave the bar stuck. */
+  setTimeout(function () { if (!S.rec.done) finalizeRec(); }, fired ? 1600 : 0);
+  if (!fired) finalizeRec();
 }
 function finalizeRec() {
+  if (S.rec.done) return;
+  S.rec.done = true;
   var chunks = S.rec.chunks || [];
-  var type = (S.rec.mime || "").split(";")[0] || "audio/mp4";
+  var mr = S.rec.mr;
+  var type = String(S.rec.mime || (mr && mr.mimeType) || "audio/mp4").split(";")[0] || "audio/mp4";
+  S.rec.chunks = [];
+  recUI(false);
+  if (S.rec.cancel) return;
   var blob = new Blob(chunks, { type: type });
-  var cancel = S.rec.cancel;
+  if (!blob.size || blob.size < 1200) {
+    toast("녹음이 비어 있습니다. 마이크 가까이에서 다시 말해 주세요.", 3800);
+    return;
+  }
+  S.rec.blob = blob;
   var mode = S.rec.mode;
   var target = S.rec.target;
-  var bytes = blob.size;
-  S.rec.chunks = [];
-  if (cancel) { $("#recState").textContent = ""; return; }
-  if (bytes < 1200) {
-    toast("녹음이 비어 있습니다. 마이크 가까이에서 다시 말해 주세요.", 3600);
-    return;
-  }
-  var srText = (S.sr.text || "").trim();
-  var file = type.indexOf("mp4") >= 0 || type.indexOf("aac") >= 0 ? "answer.m4a" : type.indexOf("ogg") >= 0 ? "answer.ogg" : "answer.webm";
-
+  var ext = type.indexOf("mp4") >= 0 || type.indexOf("aac") >= 0 ? "m4a" : type.indexOf("ogg") >= 0 ? "ogg" : "webm";
   if (mode === "shadow") {
-    if (srText) { scoreShadow(srText, target); return; }
     if (S.apiKey) {
       $("#recState").textContent = "받아쓰는 중…";
-      transcribe(blob, file).then(function (t) {
+      transcribe(blob, "shadow." + ext).then(function (t) {
         $("#recState").textContent = "";
-        if (t) scoreShadow(t, target); else toast("받아쓰기에 실패했습니다. 원어민 음성과 번갈아 들어 보세요.");
-      }).catch(function () { $("#recState").textContent = ""; toast("받아쓰기에 실패했습니다."); });
+        if (t) scoreShadow(t, target, blob);
+        else showVoiceResult(blob, target, true);
+      }).catch(function () {
+        $("#recState").textContent = "";
+        showVoiceResult(blob, target, true);
+      });
       return;
     }
-    playLocalAudio(blob);
-    toast("녹음을 저장했습니다. 원어민 음성과 번갈아 들으며 따라 말해 보세요.", 4200);
-    return;
-  }
-
-  if (srText) {
-    $("#answer").value = srText;
-    $("#answer").focus();
-    toast("받아썼습니다. 고친 뒤 '보내기'를 누르세요.");
+    showVoiceResult(blob, target, false);
     return;
   }
   if (S.apiKey) {
     $("#recState").textContent = "받아쓰는 중…";
-    transcribe(blob, file).then(function (t) {
+    transcribe(blob, "answer." + ext).then(function (t) {
       $("#recState").textContent = "";
+      t = (t || "").trim();
       if (t) {
         $("#answer").value = t;
         $("#answer").focus();
         toast("받아썼습니다. 고친 뒤 '보내기'를 누르세요.");
       } else {
-        toast("말이 인식되지 않았습니다. 다시 말하거나 텍스트로 입력해 주세요.", 3800);
+        showVoiceResult(blob, "", true);
       }
-    }).catch(function (e) {
+    }).catch(function () {
       $("#recState").textContent = "";
-      toast("받아쓰기 실패 — 텍스트로 입력하거나 키를 확인해 주세요.", 3800);
+      showVoiceResult(blob, "", true);
     });
     return;
   }
-  toast("녹음은 저장됐지만, 키 없이 받아쓰기는 안 됩니다. 들리는 대로 텍스트에 적어 주세요.", 5200);
-  playLocalAudio(blob);
+  showVoiceResult(blob, "", false);
+}
+function revokeVoiceUrl() {
+  if (S.rec.blobUrl) {
+    var u = S.rec.blobUrl;
+    S.rec.blobUrl = "";
+    setTimeout(function () { try { URL.revokeObjectURL(u); } catch (e) {} }, 30000);
+  }
 }
 function playLocalAudio(blob) {
   try {
     var url = URL.createObjectURL(blob);
     var a = new Audio();
     a.setAttribute("playsinline", "");
+    a.setAttribute("webkit-playsinline", "");
     a.src = url;
-    a.play().catch(function () {});
+    var p = a.play();
+    if (p && p.catch) p.catch(function () {});
     a.onended = function () { URL.revokeObjectURL(url); };
   } catch (e) {}
 }
 
+/* ---------- playback / guidance sheet (local mode) ---------- */
+function keyboardHintHTML() {
+  return "<p class='mt12'><b>" + (isZH() ? "用键盘麦克风直接说（最稳定）" : "키보드 마이크로 바로 말하기 (가장 안정적)") + "</b></p>" +
+    "<ol class='list small'>" +
+    "<li>" + (isZH() ? "点输入框 → 键盘下方 🎙 麦克风" : "입력창을 누르면 키보드 아래 🎙 마이크가 나옵니다.") + " " +
+    (isZH() ? "（设置 → 通用 → 键盘 → 听写）" : "(설정 → 일반 → 키보드 → 받아쓰기)") + "</li>" +
+    "<li>" + (isZH() ? "说完点「发送」→ 三段纠正" : "말하고 '보내기' → 3단 교정") + "</li>" +
+    "</ol>";
+}
+function openVoiceSheet(title, body, actions) {
+  openSheet(title, body, actions);
+}
+function showVoiceResult(blob, target, transcribeFailed) {
+  var url = "";
+  try {
+    revokeVoiceUrl();
+    if (S.audio) { try { S.audio.pause(); } catch (e) {} }
+    url = URL.createObjectURL(blob);
+    S.rec.blobUrl = url;
+  } catch (e) { url = ""; }
+  var mode = S.rec.mode;
+  var nativeText = mode === "shadow" ? target : (S.currentQ ? qMainText(S.currentQ) : "");
+  var head = transcribeFailed
+    ? (isZH() ? "自动转换成文字失败 — 但录音还在，可以马上重听。" : "자동 받아쓰기는 되지 않았지만, 녹음은 그대로 있습니다.")
+    : (isZH() ? "录音已保存 · 可以马上重听，也可以对照母语者的发音。" : "녹음을 저장했습니다 · 바로 다시 듣고 원어민 발음과 비교해 보세요.");
+  var body =
+    "<p>" + esc(head) + "</p>" +
+    (url ? '<audio class="voiceplay" controls playsinline preload="metadata" src="' + esc(url) + '"></audio>' : "") +
+    (nativeText ? "<p class='small muted'>" + (isZH() ? "原生句" : "원어민 문장") + ": " + esc(String(nativeText).slice(0, 96)) + "</p>" : "") +
+    keyboardHintHTML();
+  var acts = [];
+  if (nativeText) {
+    acts.push({ label: isZH() ? "🔊 母语者发音" : "🔊 원어민 발음", cls: "btn btn-ghost", keep: true, fn: function () { speak(nativeText, 0.92); } });
+  }
+  acts.push({ label: isZH() ? "🎙 再说一次" : "🎙 다시", cls: "btn btn-ghost", fn: function () { startRec(S.rec.mode, S.rec.target, true); } });
+  acts.push({ label: isZH() ? "设置密钥" : "⚙️ 키 연결", cls: "btn btn-ghost", fn: function () { showView("settings"); } });
+  acts.push({ label: "닫기", cls: "btn btn-brand" });
+  openVoiceSheet(mode === "shadow" ? (isZH() ? "跟读录音" : "따라 말하기 녹음") : (isZH() ? "我的录音" : "내 녹음"), body, acts);
+}
+function showVoiceHelp(reason) {
+  var code = String(reason || "");
+  var why = code === "not-allowed" || code === "service-not-allowed"
+    ? (isZH() ? "浏览器没有允许语音识别。请在 设置 → Safari → 麦克风 / 语音识别 中允许，或直接重试。" : "브라우저가 마이크·음성인식을 허용하지 않았습니다. 설정 → Safari → 마이크를 '허용'으로 바꾼 뒤 다시 시도해 주세요.")
+    : code === "audio-capture"
+      ? (isZH() ? "麦克风被其他应用占用或不可用。" : "마이크를 열 수 없습니다. 통화·녹음 앱을 끄고 다시 시도해 주세요.")
+      : code === "network"
+        ? (isZH() ? "语音识别需要网络连接。" : "음성인식은 네트워크가 필요합니다. 연결을 확인해 주세요.")
+        : code === "no-speech"
+          ? (isZH() ? "没有听到说话。请靠近麦克风再说一次。" : "말소리를 듣지 못했습니다. 마이크 가까이에서 다시 말해 주세요.")
+          : (isZH() ? "这个浏览器暂时不能使用实时语音识别。" : "이 브라우저에서는 실시간 음성인식을 쓸 수 없습니다.");
+  var extra = code === "no-speech" ? "" :
+    "<p class='small muted'>" + (isZH()
+      ? "注意：如果将页面添加到主屏幕（PWA）打开，Safari 不提供语音识别。请用 Safari 标签页打开，或使用下面的键盘麦克风。"
+      : "참고: 홈 화면에 추가한 앱(PWA)으로 열면 Safari가 음성인식을 제공하지 않습니다. Safari 탭에서 열거나, 아래 키보드 마이크를 쓰세요.") + "</p>";
+  openVoiceSheet(isZH() ? "语音输入" : "말하기 안내",
+    "<p>" + esc(why) + "</p>" + extra + keyboardHintHTML(),
+    [
+      { label: isZH() ? "🎙 录音并听我的声音" : "🎙 녹음해서 듣기", cls: "btn btn-brand", fn: function () { startRec(S.rec.mode, S.rec.target, true); } },
+      { label: isZH() ? "⌨️ 输入框" : "⌨️ 입력창", cls: "btn btn-ghost", fn: function () { try { $("#answer").focus(); } catch (e) {} } },
+      { label: "닫기", cls: "btn btn-ghost" }
+    ]);
+}
+
 /* ---------- speech recognition ---------- */
 function startSR() {
-  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  S.sr.text = ""; S.sr.interim = ""; S.sr.failed = false; S.sr.stopRequested = false;
-  if (!SR) { S.sr.r = null; return; }
+  var SR = SRClass();
+  if (!SR) { switchToRecorder(); return; }
+  var r = null;
+  try { r = new SR(); } catch (e) { switchToRecorder(); return; }
   try {
-    var r = new SR();
-    r.lang = isZH() ? "zh-CN" : "en-US";
-    r.continuous = true;
+    r.lang = ttsLang();
+    /* continuous=true is flaky on iOS (and missing in the home-screen app), so
+       iOS runs single-shot and restarts itself while the bar is open. */
+    r.continuous = !IS_IOS;
     r.interimResults = true;
     r.maxAlternatives = 1;
-    r.onresult = function (ev) {
-      var fin = "", itm = "";
+  } catch (e) { /* some engines reject setting continuous */ }
+  S.sr.r = r;
+  r.onstart = function () {
+    S.sr.started = true;
+    S.sr.restarts = 0;
+  };
+  r.onresult = function (ev) {
+    var fin = "", itm = "";
+    try {
       for (var i = ev.resultIndex; i < ev.results.length; i++) {
         var res = ev.results[i];
         if (res.isFinal) fin += res[0].transcript + " ";
         else itm += res[0].transcript;
       }
-      if (fin) S.sr.text += fin;
-      S.sr.interim = itm;
-      $("#recState").textContent = (S.sr.text + itm).slice(-46);
-    };
-    r.onerror = function (ev) {
-      if (ev.error === "not-allowed" || ev.error === "service-not-allowed" || ev.error === "audio-capture") {
-        S.sr.failed = true; S.sr.r = null;
-        $("#recState").textContent = "";
+    } catch (e) {}
+    if (fin) S.sr.text += fin;
+    S.sr.interim = itm;
+    $("#recState").textContent = (S.sr.text + itm).slice(-46);
+    updateRecClock();
+  };
+  r.onerror = function (ev) {
+    var code = ev && ev.error ? String(ev.error) : "";
+    if (code === "no-speech" || code === "aborted") return;
+    S.sr.failed = true;
+    S.sr.code = code;
+    if (S.rec.active && S.rec.engine === "sr") {
+      /* Do not swallow this: stop and explain, with a one-tap recorder. */
+      try { r.stop(); } catch (e) {}
+      S.sr.r = null;
+      clearInterval(S.rec.timer);
+      S.rec.active = false;
+      recUI(false);
+      showVoiceHelp(code);
+    }
+  };
+  r.onend = function () {
+    if (S.rec.active && S.rec.engine === "sr" && !S.sr.stopRequested && !S.sr.failed) {
+      S.sr.restarts = (S.sr.restarts || 0) + 1;
+      if (S.sr.restarts <= 12) {
+        try { r.start(); return; } catch (e) {}
       }
-    };
-    r.onend = function () {
-      if (S.rec.active && !S.sr.stopRequested && !S.sr.failed) {
-        try { r.start(); } catch (e) {}
+      /* engine kept ending by itself: keep what we heard */
+      if ((S.sr.text || "").trim()) finishSR(false);
+      else {
+        S.rec.active = false;
+        clearInterval(S.rec.timer);
+        recUI(false);
+        showVoiceHelp("no-speech");
       }
-    };
-    r.start();
-    S.sr.r = r;
-  } catch (e) { S.sr.r = null; }
+    }
+  };
+  try { r.start(); } catch (e) { S.sr.r = null; switchToRecorder(); }
+}
+function switchToRecorder() {
+  if (!S.rec.active) return;
+  S.rec.engine = "rec";
+  S.sr.stopRequested = true;
+  try { if (S.sr.r) S.sr.r.abort(); } catch (e) {}
+  S.sr.r = null;
+  $("#recHint").textContent = isZH() ? "录音中 · 说完请按停止" : "녹음 모드로 전환했습니다 · 말이 끝나면 ⏹ 중지를 누르세요";
+  startRecorder();
 }
 function stopSR() {
   S.sr.stopRequested = true;
   try { if (S.sr.r) S.sr.r.stop(); } catch (e) {}
   S.sr.r = null;
+}
+function finishSR(cancel) {
+  S.sr.stopRequested = true;
+  try { if (S.sr.r) S.sr.r.stop(); } catch (e) {}
+  S.sr.r = null;
+  recUI(false);
+  if (cancel) return;
+  var mode = S.rec.mode;
+  var target = S.rec.target;
+  /* iOS delivers the final result a moment after stop(). */
+  setTimeout(function () {
+    var text = (S.sr.text || "").replace(/\s+/g, " ").trim();
+    S.sr.text = "";
+    if (text) {
+      if (mode === "shadow") { scoreShadow(text, target); return; }
+      $("#answer").value = text;
+      $("#answer").focus();
+      toast("받아썼습니다. 고친 뒤 '보내기'를 누르세요.");
+      return;
+    }
+    if (S.sr.failed) return; /* the sheet is already open */
+    showVoiceHelp("no-speech");
+  }, IS_IOS ? 550 : 250);
 }
 
 /* ---------- transcribe (Whisper) ---------- */
@@ -3035,7 +3375,7 @@ function fillVoiceSelect() {
   var cur = S.voiceURI;
   var html = '<option value="">자동 선택</option>';
   voices.forEach(function (v) {
-    if ((v.lang || "").toLowerCase().indexOf(want) !== 0) return;
+    if (normLang(v.lang).indexOf(want) !== 0) return;
     html += '<option value="' + esc(v.voiceURI) + '">' + esc(v.name + " (" + v.lang + ")") + "</option>";
   });
   sel.innerHTML = html;
