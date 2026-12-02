@@ -10,6 +10,12 @@
 | **ChemReg Radar** | `/chem-radar/` | 화학·화장품 규제 변경 알림 비서 |
 | **ShortFlow** | `/shorts-flow/` | 유튜브 롱폼 → 다국어 쇼츠·더빙 자동화 |
 
+## 배포 (GitHub Pages)
+
+- 운영 주소: https://jk2015byk-hue.github.io/JK/
+- Pages는 **`gh-pages` 브랜치(/(root))** 에서 배포됩니다. `main`을 수정한 뒤에는 `git push origin main:gh-pages`로 두 브랜치를 함께 맞춰야 사이트에 반영됩니다.
+- (Settings → Pages에서 Source를 `main / (root)`로 바꾸면 `main`만 푸시해도 됩니다.)
+
 ## 아이폰 홈 화면에 추가
 
 1. Safari에서 위 주소를 연다.
