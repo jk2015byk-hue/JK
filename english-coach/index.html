@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vnw+6l57ATVJl9ptaylep4Oxnm+aHEMP5oBCW/E75nY='; style-src 'sha256-6r28Yh8X9vMF2FLhxRbJb8pcfNCpbAZNTrrQiiq8D3M='; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.openai.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1JzFiTfbYA4KbOOYjieZ4tDdco/OPa+yrSTx5vKMJVc='; style-src 'sha256-6r28Yh8X9vMF2FLhxRbJb8pcfNCpbAZNTrrQiiq8D3M='; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.openai.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>코리아타임즈 회화 코치 — English · 中文</title>
 <meta name="description" content="코리아타임즈 Top 5 기사로 영어·중국어 회화를 연습하고, 문법·억양·발음을 교정받는 AI 말하기 코치. 녹음·음성인식·텍스트·파일 지원.">
 <meta name="referrer" content="no-referrer">
@@ -661,6 +661,7 @@ select{min-height:44px}
         <label for="pitchRange">톤 높이</label>
         <input id="pitchRange" type="range" min="0.8" max="1.2" step="0.05" value="1">
         <p class="tiny muted">iOS는 첫 탭에서 음성 엔진이 열립니다. 소리가 안 나면 질문 옆 🔊를 한 번 눌러 주세요. Safari 공유 → <b>홈 화면에 추가</b>를 하면 전체화면 앱처럼 열립니다.</p>
+        <p class="tiny muted" id="voiceDiag"></p>
       </div>
 
       <div class="panel">
@@ -2392,15 +2393,19 @@ function showVoiceResult(blob, target, transcribeFailed) {
 }
 function showVoiceHelp(reason) {
   var code = String(reason || "");
-  var why = code === "not-allowed" || code === "service-not-allowed"
-    ? (isZH() ? "浏览器没有允许语音识别。请在 设置 → Safari → 麦克风 / 语音识别 中允许，或直接重试。" : "브라우저가 마이크·음성인식을 허용하지 않았습니다. 설정 → Safari → 마이크를 '허용'으로 바꾼 뒤 다시 시도해 주세요.")
+  var why = code === "not-allowed"
+    ? (isZH() ? "浏览器没有允许麦克风。请在 设置 → Safari → 麦克风 中允许后重试。" : "브라우저가 마이크를 허용하지 않았습니다. 아이폰 설정 → Safari → 마이크를 '허용'으로 바꾼 뒤 다시 시도해 주세요.")
+    : code === "service-not-allowed"
+      ? (isZH() ? "语音识别服务被关闭了。请打开 设置 → 通用 → 键盘 → 听写，然后在 Safari 标签页里重试。" : "아이폰 받아쓰기(딕테이션)가 꺼져 있거나 홈 화면 앱이라 음성인식을 쓸 수 없습니다. 설정 → 일반 → 키보드 → 받아쓰기를 켜고, Safari 탭에서 다시 시도해 주세요.")
     : code === "audio-capture"
       ? (isZH() ? "麦克风被其他应用占用或不可用。" : "마이크를 열 수 없습니다. 통화·녹음 앱을 끄고 다시 시도해 주세요.")
       : code === "network"
         ? (isZH() ? "语音识别需要网络连接。" : "음성인식은 네트워크가 필요합니다. 연결을 확인해 주세요.")
         : code === "no-speech"
           ? (isZH() ? "没有听到说话。请靠近麦克风再说一次。" : "말소리를 듣지 못했습니다. 마이크 가까이에서 다시 말해 주세요.")
-          : (isZH() ? "这个浏览器暂时不能使用实时语音识别。" : "이 브라우저에서는 실시간 음성인식을 쓸 수 없습니다.");
+          : code === "language-not-supported"
+            ? (isZH() ? "这个设备不支持该语言的语音识别。" : "이 기기 언어 설정에서 해당 언어 음성인식을 지원하지 않습니다.")
+            : (isZH() ? "这个浏览器暂时不能使用实时语音识别。" : "이 브라우저에서는 실시간 음성인식을 쓸 수 없습니다.");
   var extra = code === "no-speech" ? "" :
     "<p class='small muted'>" + (isZH()
       ? "注意：如果将页面添加到主屏幕（PWA）打开，Safari 不提供语音识别。请用 Safari 标签页打开，或使用下面的键盘麦克风。"
@@ -3333,6 +3338,23 @@ function renderSettingsState() {
   var bytes = 0;
   [LS.history, LS.review, LS.settings].forEach(function (k) { try { bytes += (localStorage.getItem(k) || "").length; } catch (e) {} });
   $("#storageState").textContent = (isZH() ? "已用存储: " : "저장 사용량: ") + (bytes / 1024).toFixed(1) + " KB";
+  renderVoiceDiag();
+}
+function renderVoiceDiag() {
+  var el = $("#voiceDiag");
+  if (!el) return;
+  var vc = 0;
+  try { vc = ttsAvailable() ? (window.speechSynthesis.getVoices() || []).length : 0; } catch (e) { vc = 0; }
+  var tts = ttsAvailable() ? (vc ? (isZH() ? "支持(" + vc + ")" : "가능(" + vc + "개)") : (isZH() ? "支持" : "가능")) : (isZH() ? "不支持" : "불가");
+  var sr = SRClass() ? (isZH() ? "支持" : "가능") : (isZH() ? "不支持" : "불가");
+  var rec = canRecordAudio() ? (isZH() ? "支持" : "가능") : (isZH() ? "不支持" : "불가");
+  var where = isStandalonePWA() ? (isZH() ? "主屏幕应用" : "홈 화면 앱") : "Safari 탭";
+  el.textContent = (isZH() ? "本机: " : "이 기기: ") + where +
+    " · " + (isZH() ? "朗读 " : "읽어주기 ") + tts +
+    " · " + (isZH() ? "语音识别 " : "음성인식 ") + sr +
+    " · " + (isZH() ? "录音 " : "녹음 ") + rec;
+  el.style.color = "";
+  if (!sr) el.textContent += isZH() ? " — 请用键盘麦克风或在 Safari 标签页打开" : " — 키보드 마이크를 쓰거나 Safari 탭에서 열어 주세요";
 }
 function saveKeyFromInput() {
   var v = $("#apiKey").value.trim();
