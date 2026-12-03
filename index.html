@@ -16,8 +16,8 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<!-- 보안 정책: 인라인 코드만 허용, 이미지·오디오는 로컬 데이터만, 네트워크는 HTTPS(AI API·사용자 Webhook)만 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3VFIgCXbMRtk3GEdQO92lEgRCYoyKcfp4oeyVIt8C/s='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<!-- 보안 정책: 인라인 코드만 허용, 이미지·오디오는 로컬 데이터만, 네트워크는 HTTPS(AI 제공자 엔드포인트·사용자 Webhook)만 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2tMFqx8KGVwoBQx+yr0QaBiIisAR+rsGIGFZLmNPpZo='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.openai.com https://api.anthropic.com https://api.groq.com https://openrouter.ai https://generativelanguage.googleapis.com https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="color-scheme" content="light">
 <style>
 /* ============ 1. Design tokens ============ */
@@ -272,6 +272,18 @@ html[data-theme="dark"] select{background-image:url("data:image/svg+xml;utf8,<sv
 .ai-head b{display:block;font-size:12px;margin-bottom:2px}
 .ai-head p{margin:0;font-size:11px;color:var(--muted);line-height:1.5}
 .note{font-size:10.5px;color:var(--muted);line-height:1.6;background:var(--panel-2);border:1px solid var(--line-2);border-radius:9px;padding:8px 10px}
+/* AI 제공자 전환: 추천 모델 칩 + 제공자 안내 */
+.model-chips{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 12px}
+.model-chips:empty{display:none}
+.model-chip{font:inherit;font-size:10.5px;font-weight:650;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:var(--panel-2);color:var(--ink-2);cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.model-chip:hover{border-color:var(--brand);color:var(--brand)}
+.model-chip.on{background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
+.provider-guide{font-size:10.5px;line-height:1.65;color:var(--muted);background:var(--panel-2);border:1px solid var(--line-2);border-left:3px solid var(--brand);border-radius:9px;padding:8px 10px;margin:0 0 12px}
+.provider-guide:empty{display:none}
+.provider-guide b{color:var(--ink-2)}
+.provider-guide code{font-size:10px;background:var(--line-2);padding:0 3px;border-radius:4px}
+.provider-guide a{color:var(--brand);font-weight:650;text-decoration:none;overflow-wrap:anywhere}
+.provider-guide .warn-line{display:block;color:var(--warn);font-weight:650;margin:2px 0}
 .note b{color:var(--ink-2)}
 .ai-status{font-size:11px;padding:7px 10px;border-radius:8px;margin-top:8px;display:none}
 .ai-status.show{display:block}
@@ -1102,7 +1114,7 @@ ul.rep-list li::marker{color:var(--r-brand);font-weight:700}
           </div>
 
           <p class="memo-tip" style="margin-top:10px">
-            음성 인식 텍스트는 <b>자유 메모</b>로 보내면 자동 구조화 대상이 됩니다. 인식이 잘못된 단어는 위 텍스트 상자에서 고친 뒤 반영하세요. 녹음·인식 데이터는 기기 밖으로 전송되지 않으며, Whisper 전사만 OpenAI로 오디오가 전송됩니다.
+            음성 인식 텍스트는 <b>자유 메모</b>로 보내면 자동 구조화 대상이 됩니다. 인식이 잘못된 단어는 위 텍스트 상자에서 고친 뒤 반영하세요. 녹음·인식 데이터는 기기 밖으로 전송되지 않으며, Whisper 전사(OpenAI 또는 Groq)를 누를 때만 오디오가 해당 제공자로 전송됩니다.
           </p>
         </div>
 
@@ -1117,18 +1129,23 @@ ul.rep-list li::marker{color:var(--r-brand);font-weight:700}
           </div>
           <div class="grid2">
             <div class="field">
-              <label for="aiProvider">AI 제공자</label>
+              <label for="aiProvider">AI 제공자 <span class="sub">무료 제공자 우선</span></label>
               <select id="aiProvider">
+                <option value="groq">Groq · 무료 추천</option>
+                <option value="openrouter">OpenRouter · 무료 :free 모델</option>
+                <option value="gemini">Google Gemini · 무료 티어</option>
                 <option value="openai">OpenAI</option>
                 <option value="anthropic">Anthropic (Claude)</option>
-                <option value="gemini">Google Gemini</option>
               </select>
             </div>
             <div class="field">
-              <label for="aiModel">모델</label>
-              <input type="text" id="aiModel" placeholder="gpt-4o-mini" autocomplete="off" spellcheck="false">
+              <label for="aiModel">모델 <span class="sub">목록에서 고르거나 직접 입력</span></label>
+              <input type="text" id="aiModel" list="aiModelList" placeholder="openai/gpt-oss-120b" autocomplete="off" spellcheck="false" autocapitalize="off">
+              <datalist id="aiModelList"></datalist>
             </div>
           </div>
+          <div class="model-chips" id="aiModelChips" role="group" aria-label="추천 모델"></div>
+          <div class="provider-guide" id="aiProviderGuide"></div>
           <div class="field">
             <label for="aiKey">API 키 <span class="sub">기본: 이 창에서만 유지</span></label>
             <input type="password" id="aiKey" placeholder="sk-..." autocomplete="off" spellcheck="false" autocapitalize="off">
@@ -1148,7 +1165,8 @@ ul.rep-list li::marker{color:var(--r-brand);font-weight:700}
           <div class="note" style="margin-top:12px">
             <b>보안 안내</b><br>
             키는 기본적으로 <b>이 창의 메모리에만</b> 보관되어 창을 닫으면 사라집니다. ‘이 브라우저에 키 저장’을 직접 선택한 경우에만 <code>localStorage</code>에 남습니다. 요청은 브라우저에서 제공자 서버로 <b>직접</b> 전송되며 중계 서버가 없습니다. 공용 PC에서는 저장 옵션을 켜지 마세요. 회사 정책상 외부 AI 사용이 제한된 자료는 입력하지 마세요.<br><br>
-            <b>지원 모델 예시</b> — OpenAI: <code>gpt-4o-mini</code>, <code>gpt-4.1-mini</code> / Anthropic: <code>claude-sonnet-4-5</code> / Gemini: <code>gemini-2.0-flash</code>. 브라우저 직접 호출이 차단된 제공자는 연결 테스트에서 오류가 표시됩니다.
+            <b>무료로 시작하기</b> — <b>Groq</b>(키 발급: <a href="https://console.groq.com" target="_blank" rel="noopener noreferrer">console.groq.com</a>)는 번역과 Whisper 음성 전사까지 무료 한도 안에서 됩니다. <b>OpenRouter</b>(<a href="https://openrouter.ai" target="_blank" rel="noopener noreferrer">openrouter.ai</a>)는 이름에 <code>:free</code>가 붙은 모델을 무료로 쓸 수 있고, <b>Google Gemini</b>(<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a>)는 무료 티어를 제공합니다. 모델명은 제공자마다 자주 바뀌므로 위 추천 칩이나 제공자 콘솔의 최신 목록에서 확인하세요.<br><br>
+            <b>지원 모델 예시</b> — Groq: <code>openai/gpt-oss-120b</code> / OpenRouter: <code>meta-llama/llama-3.3-70b-instruct:free</code> / Gemini: <code>gemini-2.0-flash</code> / OpenAI: <code>gpt-4o-mini</code>, <code>gpt-4.1-mini</code> / Anthropic: <code>claude-sonnet-4-5</code>. 브라우저 직접 호출이 차단된 제공자는 연결 테스트에서 오류가 표시됩니다.
           </div>
         </div>
       </div>
@@ -1271,7 +1289,7 @@ ul.rep-list li::marker{color:var(--r-brand);font-weight:700}
             <button class="btn ghost tiny" id="cardOcrBtn" type="button">AI로 인식</button>
           </div>
           <div class="ai-status" id="cardStatus"></div>
-          <p class="card-field-note">AI 인식은 OpenAI / Claude Vision을 사용합니다. 키가 없으면 오른쪽 칸에 직접 입력하세요. 사진은 서버에 저장되지 않습니다.</p>
+          <p class="card-field-note">AI 인식은 이미지 지원 제공자(OpenAI · Gemini · Claude)를 사용합니다. 키가 없으면 오른쪽 칸에 직접 입력하세요. 사진은 서버에 저장되지 않습니다.</p>
         </div>
         <div>
           <div class="field"><label for="cardCompany">회사명</label><input type="text" id="cardCompany" placeholder="예: KCC Corporation"></div>
@@ -2377,7 +2395,7 @@ function savePrefs(){ lsSet(STORE.prefs, prefs); }
 function loadAiCfg(){
   const a = lsGet(STORE.ai, null);
   if (!a || typeof a !== 'object') return;
-  const provider = ['openai','anthropic','gemini'].includes(a.provider) ? a.provider : 'openai';
+  const provider = Object.prototype.hasOwnProperty.call(AI_PROVIDERS, a.provider) ? a.provider : 'openai';
   const remember = !!a.remember;
   aiCfg = {
     provider: provider,
@@ -2391,10 +2409,52 @@ function saveAiCfg(){
   if (aiCfg.remember && aiCfg.key) payload.key = aiCfg.key;
   lsSet(STORE.ai, payload);
 }
+/* ---------- AI 제공자 정의 (무료 제공자 우선) ----------
+   키는 어디에도 하드코딩하지 않고 사용자가 입력한 값만 메모리/localStorage에 둔다.
+   chat/stt 엔드포인트는 아래 한 곳에서만 정의해 CSP·요청 분기와 어긋나지 않게 한다. */
+const AI_PROVIDERS = {
+  groq: {
+    name:'Groq', free:true, images:false, keyHint:'gsk_...',
+    chat:'https://api.groq.com/openai/v1/chat/completions',
+    stt:'https://api.groq.com/openai/v1/audio/transcriptions',
+    sttModel:'whisper-large-v3',
+    models:['openai/gpt-oss-120b','openai/gpt-oss-20b','qwen/qwen3-32b','llama-3.3-70b-versatile','moonshotai/kimi-k2-instruct'],
+    guide:'<b>Groq · 무료 추천</b> — 번역(텍스트)과 Whisper 음성 전사(<code>whisper-large-v3</code>)를 무료 한도 안에서 함께 쓸 수 있습니다. 키 발급: <a href="https://console.groq.com" target="_blank" rel="noopener noreferrer">console.groq.com</a> → API Keys → Create API Key. 무료 한도(분당 요청·토큰)가 있어 긴 보고서를 연달아 번역하면 429가 날 수 있습니다. 명함 사진 인식은 지원하지 않습니다.'
+  },
+  openrouter: {
+    name:'OpenRouter', free:true, images:true, keyHint:'sk-or-v1-...',
+    chat:'https://openrouter.ai/api/v1/chat/completions',
+    stt:'', sttModel:'',
+    models:['meta-llama/llama-3.3-70b-instruct:free','deepseek/deepseek-r1-0528:free','qwen/qwen3-235b-a22b:free','google/gemini-2.0-flash-exp:free','mistralai/mistral-small-3.2-24b-instruct:free'],
+    guide:'<b>OpenRouter · 무료 <code>:free</code> 모델</b> — 모델 이름 끝에 <code>:free</code>가 붙은 모델은 무료입니다. 위 칩을 고르거나 모델명을 직접 입력하세요. 키 발급: <a href="https://openrouter.ai" target="_blank" rel="noopener noreferrer">openrouter.ai</a> → Keys. 무료 모델은 대기·일일 한도가 있고, 음성 전사(Whisper)는 지원하지 않습니다.'
+  },
+  gemini: {
+    name:'Google Gemini', free:true, images:true, keyHint:'AIza...',
+    chat:'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent',
+    stt:'', sttModel:'',
+    models:['gemini-2.0-flash','gemini-2.5-flash','gemini-2.5-flash-lite','gemini-3.5-flash-lite','gemini-3.8-flash'],
+    guide:'<b>Google Gemini · AI Studio 무료 티어</b> — 키 발급: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a>.<span class="warn-line">주의: 무료 티어는 입력한 내용이 Google 제품 개선에 활용될 수 있습니다. 고객사 대외비·개인정보는 넣지 마세요.</span>녹음 전사(Whisper)는 OpenAI 또는 Groq 키로만 됩니다.'
+  },
+  openai: {
+    name:'OpenAI', free:false, images:true, keyHint:'sk-...',
+    chat:'https://api.openai.com/v1/chat/completions',
+    stt:'https://api.openai.com/v1/audio/transcriptions',
+    sttModel:'whisper-1',
+    models:['gpt-4o-mini','gpt-4.1-mini','gpt-4o','gpt-4.1'],
+    guide:'<b>OpenAI</b> — 유료(사용량 과금)지만 번역·명함 인식·Whisper 전사를 한 키로 처리합니다. 키 발급: <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">platform.openai.com/api-keys</a>.'
+  },
+  anthropic: {
+    name:'Anthropic', free:false, images:true, keyHint:'sk-ant-...',
+    chat:'https://api.anthropic.com/v1/messages',
+    stt:'', sttModel:'',
+    models:['claude-sonnet-4-5','claude-haiku-4-5','claude-opus-4-1'],
+    guide:'<b>Anthropic (Claude)</b> — 번역·명함 Vision. 키 발급: <a href="https://console.anthropic.com" target="_blank" rel="noopener noreferrer">console.anthropic.com</a>. 일부 브라우저·회사망에서는 직접 호출이 차단될 수 있습니다.'
+  }
+};
+function providerCfg(provider){ return AI_PROVIDERS[provider] || AI_PROVIDERS.openai; }
 function defaultModel(provider){
-  if (provider === 'anthropic') return 'claude-sonnet-4-5';
-  if (provider === 'gemini') return 'gemini-2.0-flash';
-  return 'gpt-4o-mini';
+  const c = providerCfg(provider);
+  return (c.models && c.models[0]) || 'gpt-4o-mini';
 }
 
 /* ---------- save current report into archive ---------- */
@@ -3102,9 +3162,7 @@ function withState(data, fn){
 
 /* ---------- generic AI call ---------- */
 function aiReady(){ return !!(aiCfg.key && aiCfg.key.trim()); }
-function aiProviderName(){
-  return aiCfg.provider === 'anthropic' ? 'Anthropic' : (aiCfg.provider === 'gemini' ? 'Gemini' : 'OpenAI');
-}
+function aiProviderName(){ return providerCfg(aiCfg.provider).name; }
 function apiErrorText(status, body){
   let msg = '';
   try {
@@ -3114,38 +3172,45 @@ function apiErrorText(status, body){
   if (status === 401) return 'API 키가 올바르지 않습니다 (401).';
   if (status === 403) return '이 키로는 해당 모델에 접근할 수 없습니다 (403).';
   if (status === 404) return '모델을 찾을 수 없습니다 (404). 모델명을 확인하세요.';
-  if (status === 429) return '요청 한도 또는 결제 한도를 초과했습니다 (429).';
+  if (status === 402) return '크레딧이 부족합니다 (402). 무료 크레딧을 다 썼다면 다른 제공자로 바꿔 보세요.';
+  if (status === 413) return '요청이 너무 큽니다 (413). 메모를 나눠서 다시 시도하세요.';
+  if (status === 429) return '요청 한도 또는 결제 한도를 초과했습니다 (429). 무료 모델·무료 티어는 분/일 한도가 있으니 잠시 뒤 다시 시도하거나 다른 제공자를 쓰세요.';
+  if (status >= 500) return '제공자 서버 오류입니다 (' + status + '). 잠시 뒤 다시 시도하세요.';
   return 'API 오류 ' + status + (msg ? ': ' + msg : '');
+}
+
+/* OpenAI 호환 chat/completions 호출. Groq처럼 temperature를 거부하는 모델은 한 번만 빼고 재시도한다. */
+async function postOpenAICompatible(url, headers, body){
+  const send = (b) => fetch(url, { method:'POST', headers: headers, body: JSON.stringify(b) });
+  let res = await send(body);
+  if (res.ok) return res;
+  let text = await res.text().catch(() => '');
+  const hasTemp = Object.prototype.hasOwnProperty.call(body, 'temperature');
+  if (res.status === 400 && hasTemp && /temperature/i.test(text)) {
+    const retry = Object.assign({}, body); delete retry.temperature;
+    res = await send(retry);
+    if (res.ok) return res;
+    text = await res.text().catch(() => '');
+  }
+  throw new Error(apiErrorText(res.status, text));
+}
+function messageText(m){
+  const c = m && m.content;
+  if (Array.isArray(c)) return c.map(part => (part && (part.text || part.content)) || '').join('').trim();
+  return typeof c === 'string' ? c : '';
 }
 
 async function callAI(prompt, opts){
   opts = Object.assign({ system:'', json:false, maxTokens:2400, temperature:0.2, images:[] }, opts || {});
   if (!aiReady()) throw new Error('AI 키가 없습니다. [AI 설정] 탭에서 API 키를 입력하세요.');
   const provider = aiCfg.provider;
+  const cfg = providerCfg(provider);
   const model = (aiCfg.model || defaultModel(provider)).trim();
   const key = aiCfg.key.trim();
   const sys = opts.system || 'You are a precise business assistant. Follow the output format exactly.';
 
-  if (provider === 'openai') {
-    const userContent = opts.images.length
-      ? [{ type:'text', text: prompt }].concat(opts.images.map(im => ({ type:'image_url', image_url:{ url: im } })))
-      : prompt;
-    const res = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: { 'Content-Type':'application/json', 'Authorization':'Bearer ' + key },
-      body: JSON.stringify({
-        model: model,
-        temperature: opts.temperature,
-        max_tokens: opts.maxTokens,
-        messages: [
-          { role:'system', content: sys },
-          { role:'user', content: userContent }
-        ]
-      })
-    });
-    if (!res.ok) throw new Error(apiErrorText(res.status, await res.text().catch(() => '')));
-    const j = await res.json();
-    return (((j.choices || [])[0] || {}).message || {}).content || '';
+  if (opts.images.length && !cfg.images) {
+    throw new Error(cfg.name + '는 이 앱에서 이미지(명함 사진) 인식을 지원하지 않습니다. 명함 인식은 OpenAI 또는 Gemini를 선택하세요. (번역·정리는 현재 제공자로 계속 됩니다)');
   }
 
   if (provider === 'anthropic') {
@@ -3154,7 +3219,7 @@ async function callAI(prompt, opts){
       return { type:'image', source:{ type:'base64', media_type: m[1] || 'image/jpeg', data: m[2] || '' } };
     });
     content.push({ type:'text', text: prompt });
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
+    const res = await fetch(cfg.chat, {
       method: 'POST',
       headers: {
         'Content-Type':'application/json',
@@ -3175,25 +3240,48 @@ async function callAI(prompt, opts){
     return (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('\n');
   }
 
-  /* gemini */
-  const parts = opts.images.map(im => {
-    const m = /^data:([^;]+);base64,(.*)$/.exec(im) || [];
-    return { inline_data: { mime_type: m[1] || 'image/jpeg', data: m[2] || '' } };
+  if (provider === 'gemini') {
+    const parts = opts.images.map(im => {
+      const m = /^data:([^;]+);base64,(.*)$/.exec(im) || [];
+      return { inline_data: { mime_type: m[1] || 'image/jpeg', data: m[2] || '' } };
+    });
+    parts.push({ text: sys + '\n\n' + prompt });
+    const url = cfg.chat.replace('{model}', encodeURIComponent(model)) + '?key=' + encodeURIComponent(key);
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type':'application/json' },
+      body: JSON.stringify({
+        contents: [{ role:'user', parts: parts }],
+        generationConfig: { temperature: opts.temperature, maxOutputTokens: opts.maxTokens, responseMimeType: opts.json ? 'application/json' : 'text/plain' }
+      })
+    });
+    if (!res.ok) throw new Error(apiErrorText(res.status, await res.text().catch(() => '')));
+    const j = await res.json();
+    const cand = (j.candidates || [])[0] || {};
+    return (((cand.content || {}).parts) || []).map(p => p.text || '').join('\n');
+  }
+
+  /* OpenRouter · Groq · OpenAI — 모두 OpenAI 호환 chat/completions */
+  const userContent = opts.images.length
+    ? [{ type:'text', text: prompt }].concat(opts.images.map(im => ({ type:'image_url', image_url:{ url: im } })))
+    : prompt;
+  const headers = { 'Content-Type':'application/json', 'Authorization':'Bearer ' + key };
+  if (provider === 'openrouter') {
+    /* OpenRouter 권장 식별 헤더(없어도 동작) */
+    headers['X-Title'] = 'VisitReport';
+    if (/^https?:/.test(location.origin)) headers['HTTP-Referer'] = location.origin;
+  }
+  const res = await postOpenAICompatible(cfg.chat, headers, {
+    model: model,
+    temperature: opts.temperature,
+    max_tokens: opts.maxTokens,
+    messages: [
+      { role:'system', content: sys },
+      { role:'user', content: userContent }
+    ]
   });
-  parts.push({ text: sys + '\n\n' + prompt });
-  const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key);
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type':'application/json' },
-    body: JSON.stringify({
-      contents: [{ role:'user', parts: parts }],
-      generationConfig: { temperature: opts.temperature, maxOutputTokens: opts.maxTokens, responseMimeType: opts.json ? 'application/json' : 'text/plain' }
-    })
-  });
-  if (!res.ok) throw new Error(apiErrorText(res.status, await res.text().catch(() => '')));
   const j = await res.json();
-  const cand = (j.candidates || [])[0] || {};
-  return (((cand.content || {}).parts) || []).map(p => p.text || '').join('\n');
+  return messageText(((j.choices || [])[0] || {}).message);
 }
 
 function parseAIJson(text){
@@ -4090,7 +4178,7 @@ function loadAudioFile(file){
   if (meta) meta.textContent = '선택한 파일 · ' + (file.name || 'audio') + ' · ' + (file.size / 1024).toFixed(0) + ' KB';
   setRecStatus('오디오 파일을 불러왔습니다', 'idle');
   applyAudioUI();
-  toast('오디오 파일을 불러왔습니다. [Whisper로 전사]를 누르세요(AI 설정에 OpenAI 키 필요).', 'ok');
+  toast('오디오 파일을 불러왔습니다. [Whisper로 전사]를 누르세요(AI 설정에 OpenAI 또는 Groq 키 필요).', 'ok');
 }
 function applyAudioUI(){
   const start = voiceEl('recAudioBtn'), stop = voiceEl('recAudioStop'), dl = voiceEl('audioDownload'), wb = voiceEl('whisperBtn');
@@ -4127,25 +4215,26 @@ async function downloadAudio(){
 /* ---------- whisper transcription ---------- */
 async function whisperTranscribe(){
   if (!VS.blob) { toast('먼저 녹음하세요.', 'err'); return; }
-  if (aiCfg.provider !== 'openai') {
-    setWhisperStatus('Whisper 전사는 OpenAI 키가 필요합니다. AI 설정에서 제공자를 OpenAI로 선택하세요.', 'err');
+  const cfg = providerCfg(aiCfg.provider);
+  if (!cfg.stt) {
+    setWhisperStatus('음성 전사(Whisper)는 OpenAI 또는 Groq 키가 필요합니다. AI 설정에서 제공자를 Groq(무료)로 바꾸면 무료로 전사할 수 있고, ' + cfg.name + '는 번역에 그대로 쓸 수 있습니다.', 'err');
     return;
   }
   if (!aiReady()) {
-    setWhisperStatus('AI 설정에서 OpenAI API 키를 입력하세요.', 'err');
+    setWhisperStatus('AI 설정에서 ' + cfg.name + ' API 키를 입력하세요. (Groq은 무료)', 'err');
     return;
   }
   const wb = voiceEl('whisperBtn');
   if (wb) { wb.disabled = true; wb.textContent = '전사 중…'; }
-  setWhisperStatus('오디오를 OpenAI Whisper로 전송하는 중…', 'run');
+  setWhisperStatus('오디오를 ' + cfg.name + ' Whisper(' + (cfg.sttModel || 'whisper-1') + ')로 전송하는 중…', 'run');
   try {
     const ext = audioExt(VS.blob.type, VS.blob.name);
     const fd = new FormData();
     fd.append('file', VS.blob, 'visit_audio.' + ext);
-    fd.append('model', 'whisper-1');
+    fd.append('model', cfg.sttModel || 'whisper-1');
     fd.append('language', ((voiceEl('sttLang') || {}).value || 'ko-KR').split('-')[0]);
     fd.append('response_format', 'json');
-    const res = await fetch('https://api.openai.com/v1/audio/transcriptions', {
+    const res = await fetch(cfg.stt, {
       method: 'POST',
       headers: { 'Authorization': 'Bearer ' + aiCfg.key.trim() },
       body: fd
@@ -4620,6 +4709,47 @@ function fillAiPanel(){
   if (k) k.value = aiCfg.key || '';
   const rk = $('#aiRememberKey'); if (rk) rk.checked = !!aiCfg.remember;
   const mk = $('#aiMaskToggle'); if (mk) mk.checked = prefs.aiMask !== false;
+  renderAiProviderUI();
+}
+/* 선택한 제공자에 맞춰 추천 모델 칩 · datalist · 키 안내 · 키 placeholder를 갱신한다.
+   값은 모두 esc()로 이스케이프하고, 모델명은 data 속성으로만 넘겨 텍스트로 다시 읽는다. */
+function renderAiProviderUI(){
+  const cfg = providerCfg(aiCfg.provider);
+  const list = cfg.models || [];
+  const dl = $('#aiModelList');
+  if (dl) dl.innerHTML = list.map(m => '<option value="' + esc(m) + '"></option>').join('');
+  const chips = $('#aiModelChips');
+  if (chips) {
+    chips.innerHTML = list.map(m =>
+      '<button type="button" class="model-chip' + (m === aiCfg.model ? ' on' : '') + '" data-model="' + esc(m) + '" title="' + esc(m) + '">' + esc(m) + '</button>'
+    ).join('');
+  }
+  const guide = $('#aiProviderGuide');
+  if (guide) guide.innerHTML = cfg.guide || '';
+  const k = $('#aiKey');
+  if (k) k.placeholder = cfg.keyHint || 'API 키';
+}
+function syncModelChips(){
+  const chips = $('#aiModelChips');
+  if (!chips) return;
+  Array.prototype.forEach.call(chips.children, (b) => {
+    b.classList.toggle('on', String(b.getAttribute('data-model')) === String(aiCfg.model || ''));
+  });
+}
+function setAiProvider(provider){
+  if (!AI_PROVIDERS[provider]) return false;
+  const hadKey = !!(aiCfg.key && aiCfg.key.trim());
+  aiCfg.provider = provider;
+  aiCfg.model = defaultModel(provider);
+  /* 제공자를 바꾸면 이전 회사의 키를 새 엔드포인트로 보내지 않도록 메모리에서 지운다 */
+  if (hadKey) aiCfg.key = '';
+  const m = $('#aiModel'), p = $('#aiProvider'), k = $('#aiKey');
+  if (p) p.value = provider;
+  if (m) m.value = aiCfg.model;
+  if (k && hadKey) k.value = '';
+  saveAiCfg();
+  renderAiProviderUI();
+  return hadKey;
 }
 function aiStatus(msg, kind){
   const el = $('#aiStatus');
@@ -5388,12 +5518,20 @@ function bindAll(){
   /* AI panel */
   const prov = $('#aiProvider'), model = $('#aiModel'), keyEl = $('#aiKey');
   if (prov) prov.addEventListener('change', () => {
-    aiCfg.provider = prov.value;
-    aiCfg.model = defaultModel(prov.value);
-    if (model) model.value = aiCfg.model;
-    saveAiCfg(); aiStatus('');
+    const cleared = setAiProvider(prov.value);
+    const c = providerCfg(aiCfg.provider);
+    aiStatus((cleared ? '제공자가 바뀌어 이전에 입력한 키를 지웠습니다. ' : '') +
+      (c.free ? aiProviderName() + ' — 무료 키를 발급해 붙여넣고 [연결 테스트]를 눌러 보세요.' : aiProviderName() + ' — 키를 입력하고 [연결 테스트]로 확인하세요.'), 'ok');
   });
-  if (model) model.addEventListener('input', () => { aiCfg.model = model.value.trim(); saveAiCfg(); });
+  const chips = $('#aiModelChips');
+  if (chips) chips.addEventListener('click', (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest('.model-chip') : null;
+    if (!btn) return;
+    aiCfg.model = String(btn.getAttribute('data-model') || '').trim() || defaultModel(aiCfg.provider);
+    if (model) model.value = aiCfg.model;
+    saveAiCfg(); renderAiProviderUI(); aiStatus('모델: ' + aiCfg.model, 'ok');
+  });
+  if (model) model.addEventListener('input', () => { aiCfg.model = model.value.trim(); saveAiCfg(); syncModelChips(); });
   if (keyEl) keyEl.addEventListener('input', () => { aiCfg.key = keyEl.value.trim(); saveAiCfg(); });
   bind('aiTestBtn', testAiConnection);
   bind('aiClearBtn', () => {
