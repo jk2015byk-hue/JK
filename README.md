@@ -11,6 +11,13 @@
 | **ShortFlow** | `/shorts-flow/` | 유튜브 롱폼 → 다국어 쇼츠·더빙 자동화 |
 | **KT 회화 코치** | `/english-coach/` | 코리아타임즈 Top 5 기사로 영어·중국어 회화 연습 + 문법·억양·발음 교정 |
 
+## VisitReport 무료 AI 연동 (2026-12-03 추가)
+
+- AI 설정 탭에서 제공자를 고릅니다: **Groq**(무료 추천 · 번역 + Whisper 전사) · **OpenRouter**(`:free` 모델) · **Google Gemini**(AI Studio 무료 티어) · OpenAI · Anthropic.
+- 무료 키 발급: Groq https://console.groq.com / OpenRouter https://openrouter.ai / Gemini https://aistudio.google.com/apikey
+- Gemini 무료 티어는 입력 내용이 Google 제품 개선에 활용될 수 있으므로 고객사 대외비·개인정보에는 쓰지 마세요. 녹음 전사(Whisper)는 OpenAI 또는 Groq 키가 필요합니다.
+- 모델은 제공자별 추천 칩을 누르거나 직접 입력합니다. 제공자를 바꾸면 이전 회사의 키는 자동으로 지워집니다.
+
 ## 배포 (GitHub Pages)
 
 - 운영 주소: https://jk2015byk-hue.github.io/JK/
