@@ -713,13 +713,29 @@ footer .dot{opacity:.5;margin:0 5px}
       .catch(soon);
   }
 
+  /* ───────── 준비 중 앱: 배포되면 배지를 스스로 지운다 ───────── */
+  function refreshPendingBadges(){
+    APPS.filter(function(a){ return a.wait; }).forEach(function(a){
+      fetch(a.url, { method:'HEAD', cache:'no-store', redirect:'follow' })
+        .then(function(res){
+          if(!res || !res.ok) return;
+          a.wait = false;
+          var badge = document.querySelector('[data-wait="'+a.id+'"]');
+          if(badge) badge.remove();
+          var c = document.querySelector('.card[data-id="'+a.id+'"]');
+          if(c) c.classList.remove('pending');
+        })
+        .catch(function(){});
+    });
+  }
+
   /* ───────── 시작 ───────── */
   load();
   applyStatic();
   render();
   refreshInstall();
   if(standalone()) document.body.classList.add('standalone');
-
+  refreshPendingBadges();
   if('serviceWorker' in navigator){
     window.addEventListener('load', function(){
       navigator.serviceWorker.register('sw.js', { scope:'./' }).catch(function(){});
