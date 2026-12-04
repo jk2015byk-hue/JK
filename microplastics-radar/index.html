@@ -211,7 +211,7 @@
   .src .n{font-size:10.5px;font-weight:700;color:#3A4C5D;display:flex;align-items:center;gap:5px}
   .src .s{font-size:10px;color:#8A99A6;margin-top:3px;line-height:1.4;word-break:break-all}
   .src.ok{border-color:#BFE3D2;background:#F6FCF9}
-  .src.err{border-color:#F0CFC9;background:#FEFA F9;background:#FEFAF9}
+  .src.err{border-color:#F0CFC9;background:#FEFAF9}
   .src.load{border-color:#CFE0EE;background:#F7FBFE}
   .livemeta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:11px;color:#5A6B7B;margin-bottom:10px}
   .livebadge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 9px;font-size:10.5px;font-weight:700;background:#E8F5EF;color:#256B4D;letter-spacing:.04em}
@@ -1025,7 +1025,7 @@ const REGS = [
     short: 'CCL 6 · UCMR 6 모니터링',
     authority: 'U.S. EPA', instrument: 'Safe Drinking Water Act · CCL 6 / UCMR 6',
     published: 'CCL 6 초안 2026-04-02 · UCMR 6 초안 2026-07', effective: 'UCMR 6 모니터링 기간 2027~2031 (확정 시)',
-    nextDate: '2027-01-01',
+    nextDate: null,
     scope: '공공 상수도 시스템(모니터링 대상 규모에 따라)',
     limit: 'CCL 6에 “미세플라스틱”이 화학물질군으로 포함(75종 화학물질·9종 미생물·4개 군)',
     exempt: '소규모 수도사업자는 표본 모니터링',
@@ -2471,12 +2471,12 @@ function closeModal() { $('#modal').classList.remove('on'); }
 /* ---------------- 14. live sources ---------------- */
 const LIVE_SRC = [
   {
-    id: 'gdelt', name: 'GDELT 뉴스', type: 'news', host: 'api.gdeltproject.org',
-    desc: '전 세계 뉴스 65개 언어 · 15분 갱신 · 1회/5초 제한',
+    id: 'gdelt', name: 'GDELT 뉴스', type: 'news', host: 'api.gdeltproject.org', retry: true,
+    desc: '전 세계 뉴스 65개 언어 · 15분 갱신 · 5초당 1회 제한(자동 재시도)',
     url: function () {
       const q = '(microplastics OR microbead OR "plastic pellets" OR "microplastic pollution")';
       return 'https://api.gdeltproject.org/api/v2/doc/doc?query=' + encodeURIComponent(q) +
-        '&mode=artlist&maxrecords=100&format=json&sort=datedesc&timespan=1m';
+        '&mode=artlist&maxrecords=60&format=json&sort=datedesc&timespan=2w';
     },
     parse: function (data) {
       const arr = (data && data.articles) || [];
@@ -2492,11 +2492,11 @@ const LIVE_SRC = [
     }
   },
   {
-    id: 'fr', name: 'US 연방관보', type: 'reg', host: 'www.federalregister.gov',
-    desc: '연방 규칙·공고 원문 · 실시간',
+    id: 'fr', name: 'US 연방관보 (EPA)', type: 'reg', host: 'www.federalregister.gov',
+    desc: 'EPA 규칙·공고 원문 · 전체 연방 문서 검색',
     url: function () {
-      return 'https://www.federalregister.gov/api/v1/documents.json?per_page=12&order=newest' +
-        '&conditions%5Bterm%5D=microplastic' +
+      return 'https://www.federalregister.gov/api/v1/documents.json?per_page=10&order=newest' +
+        '&conditions%5Bterm%5D=microplastic&conditions%5Bagencies%5D%5B%5D=environmental-protection-agency' +
         '&fields%5B%5D=title&fields%5B%5D=html_url&fields%5B%5D=publication_date&fields%5B%5D=type&fields%5B%5D=agencies&fields%5B%5D=abstract';
     },
     parse: function (data) {
@@ -2515,8 +2515,8 @@ const LIVE_SRC = [
     id: 'openalex', name: 'OpenAlex 논문', type: 'paper', host: 'api.openalex.org',
     desc: '학술·정책 연구 2억 6천만 건 · 무료',
     url: function () {
-      return 'https://api.openalex.org/works?search=microplastics&filter=from_publication_date:2026-01-01' +
-        '&sort=publication_date:desc&per-page=10&select=id,title,publication_date,doi,type,primary_location';
+      return 'https://api.openalex.org/works?filter=title_and_abstract.search:microplastics,from_publication_date:2026-06-01,to_publication_date:2026-12-31' +
+        '&sort=publication_date:desc&per-page=8&select=id,title,publication_date,doi,type,primary_location';
     },
     parse: function (data) {
       const arr = (data && data.results) || [];
@@ -2533,8 +2533,8 @@ const LIVE_SRC = [
     id: 'crossref', name: 'CrossRef 논문', type: 'paper', host: 'api.crossref.org',
     desc: 'DOI 등록 학술지 · 중국·일본 저널 포함',
     url: function () {
-      return 'https://api.crossref.org/works?query.bibliographic=' + encodeURIComponent('microplastics regulation policy') +
-        '&filter=from-pub-date:2026-06-01&rows=10&sort=published&order=desc' +
+      return 'https://api.crossref.org/works?query.title=' + encodeURIComponent('microplastics') +
+        '&filter=from-pub-date:2026-01-01,until-pub-date:2026-12-31&rows=10' +
         '&select=title,DOI,URL,issued,container-title,type';
     },
     parse: function (data) {
@@ -2646,28 +2646,38 @@ function setSrcResult(id, res) {
   renderLiveSources();
 }
 async function fetchSource(s) {
+  const first = await attemptSource(s);
+  if (first.ok || !s.retry) return first.items;
+  await new Promise(function (r) { setTimeout(r, 6500); });
+  const second = await attemptSource(s);
+  return second.items;
+}
+async function attemptSource(s) {
   const t0 = Date.now();
   const ctrl = new AbortController();
-  const timer = setTimeout(function () { ctrl.abort(); }, 22000);
+  const timer = setTimeout(function () { ctrl.abort(); }, 26000);
   try {
     const res = await fetch(s.url(), { signal: ctrl.signal, headers: { 'Accept': 'application/json' } });
     const text = await res.text();
     if (!res.ok) {
       setSrcResult(s.id, { ok: false, status: res.status, ms: Date.now() - t0, count: 0, err: 'HTTP ' + res.status + (res.status === 429 ? ' · 요청 제한' : '') });
-      return [];
+      return { ok: false, items: [] };
     }
     let data = null;
     try { data = JSON.parse(text); } catch (e) {
       setSrcResult(s.id, { ok: false, status: res.status, ms: Date.now() - t0, count: 0, err: 'JSON 아님' });
-      return [];
+      return { ok: false, items: [] };
     }
     const items = s.parse(data) || [];
     setSrcResult(s.id, { ok: true, status: res.status, ms: Date.now() - t0, count: items.length });
-    return items;
+    return { ok: true, items: items };
   } catch (e) {
     const aborted = e && (e.name === 'AbortError');
-    setSrcResult(s.id, { ok: false, status: 0, ms: Date.now() - t0, count: 0, err: aborted ? '시간 초과(22초)' : 'CORS·네트워크 차단' });
-    return [];
+    setSrcResult(s.id, {
+      ok: false, status: 0, ms: Date.now() - t0, count: 0,
+      err: aborted ? '시간 초과(26초)' : (s.id === 'gdelt' ? 'CORS·요청제한(5초당 1회)' : 'CORS·네트워크 차단')
+    });
+    return { ok: false, items: [] };
   } finally {
     clearTimeout(timer);
   }
