@@ -10,7 +10,7 @@
 <meta name="application-name" content="KQ Signal">
 <meta name="theme-color" content="#080b11">
 <meta name="description" content="코스피200·코스닥100 51종목 퀀트 시그널. 국면전환 혼합 전략(듀얼 모멘텀+과매도 역추세), 14종 단일모델·10종 앙상블·분할매수 백테스트, 시뮬레이터·모의매매·알림">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-kq2026sig' 'self'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.cors.lol https://query1.finance.yahoo.com https://api.finance.naver.com https://polling.finance.naver.com; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-kq2026sig' 'self'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.cors.lol https://r.jina.ai https://query1.finance.yahoo.com https://api.finance.naver.com https://polling.finance.naver.com; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'">
 <meta name="referrer" content="no-referrer">
 <title>K200·KQ100 퀀트 시그널 | Quant Signal</title>
 <link rel="icon" href="icon-192.png">
@@ -827,6 +827,40 @@ async function getJSON(url, ms = 9000) {
 const PROXY = 'https://api.cors.lol/?url=';
 const px = code => state.quotes[code] ? state.quotes[code].price : (state.an && state.an[code] ? state.an[code].close : (D.snapshot[code] || {}).close);
 
+/* a CORS-allowed text proxy that returns the upstream body (r.jina.ai) */
+async function getText(url, ms = 9000) {
+  const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), ms);
+  try { const r = await fetch(url, { signal: ctl.signal }); if (!r.ok) throw new Error('http ' + r.status); return await r.text(); }
+  finally { clearTimeout(to); }
+}
+function jsonFrom(text) {
+  const i = text.search(/[\[{]/);
+  if (i < 0) throw new Error('no json');
+  return JSON.parse(text.slice(i));
+}
+function parseNaver(j) {
+  const arr = j.datas || j.result || (Array.isArray(j) ? j : []);
+  let n = 0;
+  for (const it of arr) {
+    const code = it.itemCode || it.code;
+    const p = +(String(it.closePrice || it.price || '0').replace(/,/g, ''));
+    const ch = +(String(it.fluctuationRate || it.changeRate || '0').replace(/,/g, ''));
+    if (code && p > 0) { state.quotes[code] = { price: p, chg: ch }; n++; }
+  }
+  return n;
+}
+function parseSpark(j) {
+  const res = (j.spark && j.spark.result) || [];
+  let n = 0;
+  for (const r of res) {
+    const code = String(r.symbol || '').replace(/\.(KS|KQ)$/, '');
+    const m = (r.response && r.response[0] && r.response[0].meta) || {};
+    const p = m.regularMarketPrice, pc = m.chartPreviousClose || m.previousClose;
+    if (code && p) { state.quotes[code] = { price: p, chg: pc ? (p / pc - 1) * 100 : 0 }; n++; }
+  }
+  return n;
+}
+
 async function loadHistory() {
   if (state.bars) return state.bars;
   if (window.HISTORY) { state.bars = window.HISTORY; }
@@ -860,34 +894,21 @@ function naverCodes() { return D.universe.map(u => u.code); }
 async function fetchQuotes(force) {
   if (!force && state.quoteTime && Date.now() - state.quoteTime < 120000) return;
   $('liveDot').className = 'dot warn'; $('liveTxt').textContent = state.lang === 'ko' ? '시세 갱신 중…' : 'updating…';
-  // 1) Naver realtime via CORS proxy
-  try {
-    const url = 'https://polling.finance.naver.com/api/realtime/domestic/stock/' + naverCodes().join(',');
-    const j = await getJSON(PROXY + encodeURIComponent(url), 9000);
-    const arr = Array.isArray(j) ? j : (j.result && (Array.isArray(j.result) ? j.result : j.result.stock ? j.result.stock : null)) || j.stocks || [];
-    let n = 0;
-    for (const it of arr) {
-      const code = it.itemCode || it.code || it.symbol;
-      const p = +(it.closePrice || it.price || it.now || 0);
-      if (code && p > 0) { state.quotes[code] = { price: p, chg: +(String(it.fluctuationRate || it.changeRate || '0').replace(/,/g, '')) }; n++; }
-    }
-    if (n > 5) { state.quoteSrc = 'NAVER'; state.quoteTime = Date.now(); paintLive(); return; }
-  } catch (e) {}
-  // 2) Yahoo spark (one request, several symbols)
-  try {
-    const syms = D.universe.map(u => u.code + (u.market === 'KOSPI' ? '.KS' : '.KQ')).join(',');
-    const j = await getJSON(PROXY + encodeURIComponent('https://query1.finance.yahoo.com/v7/finance/spark?symbols=' + syms + '&range=1d&interval=5m'), 9000);
-    const res = (j.spark && j.spark.result) || [];
-    let n = 0;
-    for (const r of res) {
-      const code = r.symbol.replace(/\.(KS|KQ)$/, '');
-      const m = (r.response && r.response[0] && r.response[0].meta) || {};
-      const p = m.regularMarketPrice, pc = m.chartPreviousClose || m.previousClose;
-      if (p) { state.quotes[code] = { price: p, chg: pc ? (p / pc - 1) * 100 : 0 }; n++; }
-    }
-    if (n > 5) { state.quoteSrc = 'YAHOO'; state.quoteTime = Date.now(); paintLive(); return; }
-  } catch (e) {}
-  // 3) honest fallback: last research snapshot
+  const naverUrl = 'https://polling.finance.naver.com/api/realtime/domestic/stock/' + naverCodes().join(',');
+  const syms = D.universe.map(u => u.code + (u.market === 'KOSPI' ? '.KS' : '.KQ')).join(',');
+  const yahooUrl = 'https://query1.finance.yahoo.com/v7/finance/spark?symbols=' + syms + '&range=1d&interval=5m';
+  const tries = [
+    { src: 'NAVER', run: async () => parseNaver(jsonFrom(await getText('https://r.jina.ai/' + naverUrl, 11000))) },
+    { src: 'NAVER', run: async () => parseNaver(await getJSON(PROXY + encodeURIComponent(naverUrl), 8000)) },
+    { src: 'YAHOO', run: async () => parseSpark(jsonFrom(await getText('https://r.jina.ai/' + yahooUrl, 11000))) },
+    { src: 'YAHOO', run: async () => parseSpark(await getJSON(PROXY + encodeURIComponent(yahooUrl), 8000)) },
+  ];
+  for (const t of tries) {
+    try {
+      const n = await t.run();
+      if (n > 5) { state.quoteSrc = t.src; state.quoteTime = Date.now(); paintLive(); return; }
+    } catch (e) { /* next route */ }
+  }
   state.quoteSrc = 'SNAPSHOT'; state.quoteTime = 0; paintLive();
 }
 
@@ -960,8 +981,10 @@ function renderSignal() {
 function card({ u, a, q }) {
   const chg = q.chg || 0;
   const st = a ? a.state : 'wait';
+  const held = !!(state.paper.pos && state.paper.pos[u.code]);
   const badge = st === 'buy' ? `<span class="badge buy">${a.leg === 1 ? '매수·모멘텀' : '매수·과매도'}</span>`
-    : st === 'sell' ? '<span class="badge sell">매도</span>' : '<span class="badge wait">관망</span>';
+    : (st === 'sell' && held) ? '<span class="badge sell">매도</span>'
+    : (st === 'sell' ? '<span class="badge wait" title="보유 시 청산 조건 충족">청산조건</span>' : '<span class="badge wait">관망</span>');
   const spark = (D.snapshot[u.code] || {}).spark || [];
   const path = sparkPath(spark, 240, 26);
   const rsi = a && a.rsi != null ? a.rsi.toFixed(1) : '-';
@@ -1373,7 +1396,17 @@ function scanSignals() {
     state.sigLog.unshift({ key, kind: 'buy', text, t: new Date().toLocaleString('ko-KR') });
     fresh.push(text);
   });
-  if (fresh.length === 1) flash('buy', fresh[0]);
+  const exits = [];
+  Object.keys(state.paper.pos || {}).forEach(code => {
+    const a = state.an[code]; if (!a || a.state !== 'sell') return;
+    const key = `${today}:${code}:sell`;
+    if (state.sigLog.some(l => l.key === key)) return;
+    const text = `${uniBy[code] ? uniBy[code].name : code} 청산 조건 충족 (보유)`;
+    state.sigLog.unshift({ key, kind: 'sell', text, t: new Date().toLocaleString('ko-KR') });
+    exits.push(text);
+  });
+  if (exits.length) flash('sell', exits[0]);
+  else if (fresh.length === 1) flash('buy', fresh[0]);
   else if (fresh.length > 1) flash('buy', state.lang === 'ko' ? `매수 신호 ${fresh.length}건 · ${fresh[0]} 외` : `${fresh.length} BUY signals · ${fresh[0]}…`);
   saveAlerts(); renderAlerts();
 }
