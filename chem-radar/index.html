@@ -15,7 +15,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-crr2026v02'; style-src 'unsafe-inline'; img-src 'self'; font-src 'none'; connect-src https://api.openai.com https://generativelanguage.googleapis.com https://api.gdeltproject.org https://www.federalregister.gov https://api.openalex.org https://api.crossref.org https://api.groq.com https://openrouter.ai https://api.anthropic.com; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
-<title>ChemReg Radar v0.2 — 화학·화장품 규제 변경 알림 비서</title>
+<title>ChemReg Radar v0.4 — 5개국 화학·화장품 규제 변경 알림 비서</title>
 <style nonce="crr2026v02">
   :root{
     --navy:#11314F; --navy-2:#1B4468; --ink:#16202B; --muted:#5C6B7A;
@@ -381,7 +381,7 @@
       <div class="logo">🧪</div>
       <div>
         <h1>ChemReg Radar</h1>
-        <small>REGULATORY CHANGE ASSISTANT · v0.2</small>
+        <small>REGULATORY CHANGE ASSISTANT · v0.4 · 5 COUNTRY</small>
       </div>
     </div>
 
@@ -806,7 +806,7 @@ FL-320 불소계 레벨링제,불소계 계면활성제,,0.5"></textarea>
 <script nonce="crr2026v02">
 'use strict';
 /* ==================================================================
-   ChemReg Radar v0.2 — single-file prototype
+   ChemReg Radar v0.4 — single-file prototype (EU·US·CN·KR·JP)
    Data: sample built from public sources as of 2026-12-02.
    All rendering escapes untrusted text. No inline event handlers.
 ================================================================== */
@@ -2578,7 +2578,7 @@ function icsNextDay(d) {
 }
 function buildIcs(regs, withAlarm) {
   const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ChemReg Radar//v0.2//KO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:ChemReg Radar 규제 마감'];
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ChemReg Radar//v0.4//KO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:ChemReg Radar 규제 마감'];
   regs.forEach(function (r) {
     const d = r.nextDate.replace(/-/g, '');
     lines.push('BEGIN:VEVENT');
