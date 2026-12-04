@@ -4861,8 +4861,10 @@ document.addEventListener('DOMContentLoaded', function () {
     const r = REGS.find(function (x) { return x.id === $('#mailReg').value; });
     if (!r) return;
     const p = PRODUCTS.find(function (x) { return x.id === $('#mailProd').value; }) || PRODUCTS[0];
-    const pname = kind === 'hq' ? (p.en || p.name) : p.name;
-    let contact = ($('#mailContact').value || '').trim() || '구매 담당자';
+    const pname = (kind === 'hq' || isEn()) ? (p.en || p.name) : p.name;
+    let contact = ($('#mailContact').value || '').trim();
+    if (isEn() && contact === '구매 담당자') contact = 'Purchasing manager';
+    contact = contact || (kind === 'hq' ? 'Product Stewardship Team' : L('구매 담당자', 'Purchasing manager'));
     if (kind === 'hq' && contact === '구매 담당자') contact = 'Product Stewardship Team';
     $('#mailOut').value = buildMail(r, kind, pname, contact, $('#mailDeadline').value || '2026-12-19');
     toast(kind === 'notice' ? L('고객사 공지 초안을 만들었습니다', 'Customer notice draft created') : L('본사 확인 메일 초안을 만들었습니다', 'HQ confirmation draft created'));
