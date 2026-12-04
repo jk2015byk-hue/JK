@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LkGsKxXcWyLPBLgbgTE0Uz/CHXEDsDmS6ybP0dFb7Eo='; style-src 'sha256-mpp23/u+4VBgDzcth8vwh5muUV9gsntWwQhlwMYXbw4='; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.openai.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Bt9oTRPcDHsTfugd2jFKcTgP+HPE9ry5M8j2sdH+e0A='; style-src 'sha256-buq4F5FgAOSqMLO/IBQGsm5KUZJRbTA8VJ+yKOziK54='; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.openai.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>코리아타임즈 회화 코치 — English · 中文</title>
 <meta name="description" content="코리아타임즈 Top 5 기사로 영어·중국어 회화를 연습하고, 문법·억양·발음을 교정받는 AI 말하기 코치. 녹음·음성인식·텍스트·파일 지원.">
 <meta name="referrer" content="no-referrer">
@@ -282,8 +282,17 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#a5b4fc;box-sh
   background:#eef0ff;border-bottom:1px solid #dfe2ff;
 }
 .ttsbar.is-loop{background:var(--ok-soft);border-bottom-color:#c9ecd9}
+.ttsbar.is-pause{background:#fff8e6;border-bottom-color:#f6e2b8}
 .tts-state{font-size:11.5px;font-weight:800;color:#4338ca;white-space:nowrap}
 .ttsbar.is-loop .tts-state{color:var(--ok)}
+.ttsbar.is-pause .tts-state{color:#8a5a00}
+/* 백그라운드·잠금화면 안내 1줄 + 화면 유지 상태 */
+.bg-note{
+  margin:0;padding:6px 12px 7px;flex:none;background:#fbfcff;
+  border-bottom:1px solid var(--line-2);font-size:10.5px;line-height:1.45;
+  color:var(--muted);
+}
+.bg-note #wlState{color:#4f46e5;font-weight:800}
 .tts-label{flex:1;min-width:0;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tts-stop{
   flex:none;min-height:40px;padding:0 12px;border-radius:10px;border:0;
@@ -492,6 +501,8 @@ select{min-height:44px}
 .ft-count{font-size:11px;color:var(--muted);margin-top:2px}
 .ft-status{font-size:11.5px;color:var(--brand);font-weight:700;margin-top:4px;min-height:0}
 .ft-status:empty{display:none}
+.ft-note{font-size:10.5px;line-height:1.45;color:var(--muted);margin-top:6px}
+#sheetActions .btn.is-on{background:var(--ok-soft);border-color:#bfe8d5;color:var(--ok)}
 .ft-body{margin-top:10px}
 .ft-p{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-radius:10px}
 .ft-p p{flex:1;font-size:14px;line-height:1.78;color:var(--ink-2);margin:0;font-family:Georgia,"Times New Roman",serif}
@@ -599,6 +610,7 @@ select{min-height:44px}
           <li>교정 카드에서 문법·억양·발음을 확인하고, 마음에 드는 문장은 <b>⭐</b>로 복습함에 담습니다.</li>
           <li>대화는 <b>종료</b>를 누를 때까지 끝없이 이어집니다.</li>
           <li>연습 화면 위 <b>🔊 자동 읽기</b>를 켜면 질문과 원어민 문장을 알아서 읽어 주고, <b>🔁 무한 반복</b>을 켜면 <b>⏹ 정지</b> 전까지 계속 반복합니다.</li>
+          <li>기사 전문 시트에서는 <b>🔁 전문 무한반복</b>으로 1문단부터 마지막 문단까지 계속 들을 수 있습니다.</li>
         </ol>
       </div>
     </section>
@@ -633,6 +645,7 @@ select{min-height:44px}
         <button type="button" class="pill" id="btnAutoRead" aria-pressed="false">🔊 자동 읽기 OFF</button>
         <button type="button" class="pill" id="btnLoop" aria-pressed="false">🔁 무한 반복 OFF</button>
       </div>
+      <p class="bg-note" id="bgNote"><span id="wlState" hidden>🖥 화면 유지 중 · </span><span id="bgNoteText">백그라운드·잠금 화면 재생은 설정의 OpenAI 키(오디오) 사용 시 지원, 기본 음성은 화면 유지로 동작</span></p>
 
       <div class="ttsbar" id="ttsBar" role="status" aria-live="polite" hidden>
         <span class="tts-state" id="ttsState">🔊 읽는 중</span>
@@ -742,6 +755,7 @@ select{min-height:44px}
         <label class="check"><input type="checkbox" id="setAutoRead"> 🔊 자동으로 읽어주기 (질문 · 원어민 문장)</label>
         <label class="check"><input type="checkbox" id="setLoop"> 🔁 무한 반복 재생 (⏹ 정지 전까지)</label>
         <p class="tiny muted">iOS는 첫 탭에서 음성 엔진이 열립니다. 소리가 안 나면 질문 옆 🔊를 한 번 눌러 주세요. Safari 공유 → <b>홈 화면에 추가</b>를 하면 전체화면 앱처럼 열립니다.</p>
+        <p class="tiny muted">읽는 동안에는 화면이 자동으로 꺼지지 않게 <b>화면 유지</b>가 켜집니다. <b>백그라운드·잠금 화면 재생</b>은 위 OpenAI 키를 넣어 오디오로 재생할 때 지원되고, 기본 기기 음성은 화면을 켜 둔 채로 들을 수 있습니다.</p>
         <p class="tiny muted" id="voiceDiag"></p>
       </div>
 
@@ -1362,6 +1376,8 @@ function openSheet(title, bodyHtml, actions, opts) {
     b.type = "button";
     b.className = (a.cls || "btn btn-ghost") + (list.length === 1 ? " one" : "");
     b.textContent = a.label;
+    if (a.id) b.id = a.id;
+    if (a.attrs) Object.keys(a.attrs).forEach(function (k) { b.setAttribute(k, a.attrs[k]); });
     b.addEventListener("click", function () {
       if (!a.keep) closeSheet();
       if (a.fn) a.fn();
@@ -1376,12 +1392,12 @@ function openSheet(title, bodyHtml, actions, opts) {
 function closeSheet() {
   $("#sheet").hidden = true;
   $("#sheet").classList.remove("is-tall");
-  if (FT.open) { FT.open = false; FT.reading = false; readStop(); }
+  if (FT.open) { FT.open = false; stopFullText(); }
 }
 
 /* ---------- article full text (기사 전문) ----------
    홈 카드와 연습 화면의 "📰 기사 전문 보기"가 연다. 본문은 data.js 의 bodyEn 문단 배열. */
-var FT = { open: false, reading: false, article: null };
+var FT = { open: false, reading: false, loop: false, article: null };
 
 function ftParaCount(a) { return (a && a.bodyEn && a.bodyEn.length) || 0; }
 
@@ -1402,6 +1418,9 @@ function openFullText(id) {
     '<p class="ft-by">' + esc(a.byline || "") + "</p>" +
     '<p class="ft-count">' + (isZH() ? "英文全文 · " : "영문 전문 · ") + ftParaCount(a) + (isZH() ? " 段" : "문단") + "</p>" +
     '<p class="ft-status" id="ftStatus" aria-live="polite"></p>' +
+    '<p class="ft-note" id="ftNote">' + (isZH()
+      ? "后台·锁屏播放需要设置中的 OpenAI 密钥（音频）。默认语音请保持屏幕亮着，播放时屏幕不会自动熄灭。"
+      : "백그라운드·잠금 화면 재생은 설정의 OpenAI 키(오디오) 사용 시 지원, 기본 음성은 화면 유지 모드로 동작합니다.") + "</p>" +
     "</div>" +
     '<div class="ft-body">' + a.bodyEn.map(function (p, i) {
       return '<div class="ft-p">' +
@@ -1412,10 +1431,12 @@ function openFullText(id) {
     '<p class="ft-src">The Korea Times · <a href="' + esc(a.url || "#") + '" target="_blank" rel="noopener noreferrer">' +
       (isZH() ? "打开原文 ↗" : "원문 기사 열기 ↗") + "</a></p>";
   openSheet(isZH() ? "📰 文章全文" : "📰 기사 전문", body, [
-    { label: isZH() ? "🔊 朗读全文" : "🔊 전문 읽어주기", cls: "btn btn-brand", keep: true, fn: function () { readFullText(a); } },
-    { label: isZH() ? "⏹ 停止" : "⏹ 정지", cls: "btn btn-ghost", keep: true, fn: function () { stopFullText(); } },
+    { label: isZH() ? "🔊 朗读全文" : "🔊 전문 읽기", id: "ftPlay", cls: "btn btn-brand", keep: true, fn: function () { readFullText(a, false); } },
+    { label: isZH() ? "🔁 全文循环 OFF" : "🔁 전문 무한반복 OFF", id: "ftLoop", cls: "btn btn-ghost", keep: true, attrs: { "aria-pressed": "false" }, fn: function () { ftToggleLoop(a); } },
+    { label: isZH() ? "⏹ 停止" : "⏹ 정지", id: "ftStop", cls: "btn btn-ghost", keep: true, fn: function () { stopFullText(); } },
     { label: isZH() ? "关闭" : "닫기", cls: "btn btn-ghost" }
   ], { tall: true });
+  ftControls();
   $$("[data-ft-para]", $("#sheetBody")).forEach(function (b) {
     b.addEventListener("click", function () {
       var i = parseInt(b.dataset.ftPara, 10) || 0;
@@ -1425,18 +1446,52 @@ function openFullText(id) {
   });
 }
 
-function readFullText(a) {
-  readStop();
-  FT.reading = true;
+function ftLabel(i, n, loop) {
+  var s = (isZH() ? "全文 " : "전문 ") + i + "/" + n;
+  return loop ? s + (isZH() ? " · 循环" : " · 무한반복") : s;
+}
+/* 전문 낭독: 문단 1 → 마지막 문단까지 줄을 세운다.
+   loop 이면 마지막 문단이 끝난 뒤 READ.ftLoop 에 기사가 남아 있어
+   readPump 가 1.2초 뒤 처음 문단부터 다시 줄을 세운다. */
+function ftEnqueue(a) {
   var n = ftParaCount(a);
-  a.bodyEn.forEach(function (p, i) {
-    readEnqueue(p, S.rate, (isZH() ? "全文 " : "전문 ") + (i + 1) + "/" + n, false, false);
+  (a.bodyEn || []).forEach(function (p, i) {
+    readEnqueue(p, S.rate, ftLabel(i + 1, n), false, false);
   });
 }
-
+function readFullText(a, loop) {
+  readStop();
+  FT.reading = true;
+  FT.loop = !!loop;
+  READ.ftLoop = loop ? a : null;
+  ftEnqueue(a);
+}
+function ftToggleLoop(a) {
+  if (READ.ftLoop) { stopFullText(); return false; }
+  readFullText(a, true);
+  return true;
+}
 function stopFullText() {
   FT.reading = false;
+  FT.loop = false;
   readStop();
+}
+/* 시트의 재생/무한반복 버튼 문구를 현재 상태에 맞춘다 */
+function ftControls() {
+  var l = $("#ftLoop");
+  if (l) {
+    var on = !!READ.ftLoop;
+    l.textContent = on ? (isZH() ? "🔁 全文循环 ON" : "🔁 전문 무한반복 ON")
+                       : (isZH() ? "🔁 全文循环 OFF" : "🔁 전문 무한반복 OFF");
+    l.classList.toggle("is-on", on);
+    l.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+  var p = $("#ftPlay");
+  if (p) {
+    p.textContent = (FT.reading && !READ.ftLoop)
+      ? (isZH() ? "🔊 朗读中…" : "🔊 읽는 중…")
+      : (isZH() ? "🔊 朗读全文" : "🔊 전문 읽기");
+  }
 }
 $("#sheet").addEventListener("click", function (e) { if (e.target.id === "sheet") closeSheet(); });
 document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("#sheet").hidden) closeSheet(); });
@@ -1739,7 +1794,15 @@ function speakOnce(text, rateOverride, done) {
     if (done) done(ok);
   }
   clearTimeout(ttsWatchdog);
-  ttsWatchdog = setTimeout(function () { fin(false); }, estimateMs(text, rate));
+  /* 일시정지 중에는 워치독이 완료로 처리하지 않게 기다린다 */
+  var armWatch = function () {
+    clearTimeout(ttsWatchdog);
+    ttsWatchdog = setTimeout(function () {
+      if (READ && READ.paused && READ.cur) { armWatch(); return; }
+      fin(false);
+    }, estimateMs(text, rate));
+  };
+  armWatch();
   if (S.apiKey) {
     var ttsRate = clamp(rate, 0.5, 1.5);
     var key = (isZH() ? "zh" : "en") + "|" + ttsRate.toFixed(2) + "|" + text.slice(0, 280);
@@ -1809,23 +1872,109 @@ function playAudioUrl(url, fallbackText, rate, done) {
    Every chain carries the generation it started in, so a stop (or a newer
    read that replaces it) cancels the pending timers instead of letting an
    old chain start speaking again. */
-var READ = { gen: 0, timer: null, queue: [], cur: null, loopText: "", fails: 0 };
+var READ = { gen: 0, timer: null, queue: [], cur: null, loopText: "", fails: 0, paused: false, last: null, ftLoop: null };
 var READ_GAP = 1200;   /* 요구사항: 각 재생 사이 1.2초 */
+
+/* ---------- 화면 유지(Wake Lock) · 잠금화면 제어(MediaSession) ----------
+   기본 기기 음성(speechSynthesis)은 모바일 OS가 화면이 꺼지거나 앱이 뒤로 가면
+   멈춘다. 그래서 (1) 재생하는 동안 화면이 자동으로 꺼지지 않게 막고
+   (2) MediaSession 에 지금 읽는 기사·문단을 올리고 잠금화면/이어폰 버튼을 연결한다.
+   OpenAI TTS(<audio>) 로 재생할 때는 실제 오디오라서 잠금화면 제어가 함께 동작한다. */
+var WAKE = { lock: null, want: false };
+function wakeChip(on) {
+  var el = $("#wlState");
+  if (!el) return;
+  el.textContent = isZH() ? "🖥 屏幕常亮中 · " : "🖥 화면 유지 중 · ";
+  el.hidden = !on;
+}
+function wakeOn() {
+  WAKE.want = true;
+  if (WAKE.lock) { wakeChip(true); return; }
+  var wl = navigator.wakeLock;
+  if (!wl || !wl.request) { wakeChip(false); return; }
+  try {
+    wl.request("screen").then(function (lock) {
+      WAKE.lock = lock;
+      wakeChip(true);
+      try {
+        lock.addEventListener("release", function () {
+          if (WAKE.lock === lock) WAKE.lock = null;
+          wakeChip(false);
+        });
+      } catch (e) {}
+    }).catch(function () { WAKE.lock = null; wakeChip(false); });
+  } catch (e) { WAKE.lock = null; wakeChip(false); }
+}
+function wakeOff() {
+  WAKE.want = false;
+  var l = WAKE.lock;
+  WAKE.lock = null;
+  wakeChip(false);
+  if (l) { try { l.release(); } catch (e) {} }
+}
+var MS = { ready: false };
+function msMeta(title, album) {
+  if (!("mediaSession" in navigator)) return;
+  try {
+    if (typeof MediaMetadata === "function") {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: title || (isZH() ? "Korea Times 会话教练" : "코리아타임즈 회화 코치"),
+        artist: isZH() ? "Korea Times 会话教练" : "코리아타임즈 회화 코치",
+        album: album || "The Korea Times",
+        artwork: [
+          { src: "icon-192.png", sizes: "192x192", type: "image/png" },
+          { src: "icon-512.png", sizes: "512x512", type: "image/png" }
+        ]
+      });
+    }
+  } catch (e) {}
+}
+function msState(s) {
+  if (!("mediaSession" in navigator)) return;
+  try { navigator.mediaSession.playbackState = s; } catch (e) {}
+}
+function msInit() {
+  if (MS.ready || !("mediaSession" in navigator)) return;
+  MS.ready = true;
+  var set = function (act, fn) {
+    try { navigator.mediaSession.setActionHandler(act, fn); } catch (e) {}
+  };
+  set("play", function () { readResume(); });
+  set("pause", function () { readPause(); });
+  set("stop", function () { readStop(); });
+}
+msInit();
+/* 지금 읽는 것의 제목(기사) — 잠금화면에 보여 준다 */
+function nowTitle() {
+  var a = (FT.open && FT.article) || S.article;
+  return a ? articleTitle(a) : (isZH() ? "Korea Times 会话教练" : "코리아타임즈 회화 코치");
+}
 
 function readBar(kind, label) {
   var bar = $("#ttsBar");
-  if (!bar) return;
-  if (!kind) {
-    bar.hidden = true;
-    bar.classList.remove("is-loop");
-    $("#ttsState").textContent = "";
-    $("#ttsLabel").textContent = "";
-    return;
+  if (bar) {
+    if (!kind) {
+      bar.hidden = true;
+      bar.classList.remove("is-loop", "is-pause");
+      $("#ttsState").textContent = "";
+      $("#ttsLabel").textContent = "";
+    } else {
+      bar.hidden = false;
+      bar.classList.toggle("is-loop", kind === "loop");
+      bar.classList.toggle("is-pause", kind === "pause");
+      $("#ttsState").textContent = kind === "loop" ? "🔁 반복 재생 중" : kind === "pause" ? "⏸ 일시정지" : "🔊 읽는 중";
+      $("#ttsLabel").textContent = label || "";
+    }
   }
-  bar.hidden = false;
-  bar.classList.toggle("is-loop", kind === "loop");
-  $("#ttsState").textContent = kind === "loop" ? "🔁 반복 재생 중" : "🔊 읽는 중";
-  $("#ttsLabel").textContent = label || "";
+  if (kind) {
+    wakeOn();
+    if (kind !== "pause") msMeta(nowTitle(), label || "");
+    msState(kind === "pause" ? "paused" : "playing");
+  } else {
+    wakeOff();
+    msState("none");
+  }
+  ftControls();
 }
 /* 기사 전문 시트 안에서도 같은 재생 상태를 보여 준다 */
 function ftStatus(kind, label) {
@@ -1842,25 +1991,66 @@ function readStop() {
   READ.queue.length = 0;
   READ.cur = null;
   READ.loopText = "";
+  READ.paused = false;
+  READ.last = null;
+  READ.ftLoop = null;
   if (FT.reading) FT.reading = false;
+  FT.loop = false;
   readBar("");
   ftStatus("");
   stopSpeaking();
+  msState("none");
+}
+/* 일시정지/재개 — 잠금화면·이어폰 버튼과 MediaSession 이 같은 경로를 쓴다 */
+function readPause() {
+  if (!READ.cur && !READ.queue.length) return;
+  READ.paused = true;
+  try { if (S.audio && !S.audio.paused) S.audio.pause(); } catch (e) {}
+  try {
+    var sy = window.speechSynthesis;
+    if (ttsAvailable() && sy.speaking && !sy.paused) sy.pause();
+  } catch (e) {}
+  readBar("pause", (READ.cur && READ.cur.label) || (READ.last && READ.last.label) || "");
+}
+function readResume() {
+  if (!READ.cur) {
+    if (READ.paused && READ.queue.length) { READ.paused = false; readPump(); return; }
+    if (READ.last) readEnqueue(READ.last.text, READ.last.rate, READ.last.label, READ.last.loop, READ.last.auto);
+    return;
+  }
+  READ.paused = false;
+  try { if (S.audio && S.audio.paused && !S.audio.ended && S.audio.src) S.audio.play(); } catch (e) {}
+  try { if (ttsAvailable() && window.speechSynthesis.paused) window.speechSynthesis.resume(); } catch (e) {}
+  readBar(READ.cur.loop ? "loop" : "play", READ.cur.label);
 }
 function readIsLooping() {
   return !!(READ.cur && READ.cur.loop);
 }
 function readPump() {
-  if (READ.cur) return;
+  if (READ.cur || READ.paused) return;
   var item = READ.queue.shift();
   if (!item) {
+    /* 전문 무한반복: 마지막 문단이 끝났으면 1.2초 뒤 첫 문단부터 다시 */
+    if (READ.ftLoop) {
+      var a = READ.ftLoop, gen0 = READ.gen, n = ftParaCount(a);
+      var lbl = ftLabel(1, n, true);
+      readBar("loop", lbl);
+      ftStatus("loop", lbl);
+      READ.timer = setTimeout(function () {
+        READ.timer = null;
+        if (gen0 !== READ.gen || !READ.ftLoop) return;
+        ftEnqueue(a);
+      }, READ_GAP);
+      return;
+    }
     readBar("");
-    if (FT.reading) { FT.reading = false; }
+    if (FT.reading) { FT.reading = false; FT.loop = false; }
     ftStatus("");
     return;
   }
   item.loop = !!(item.loop || (item.auto && S.loop));
   READ.cur = item;
+  READ.last = item;
   READ.loopText = item.loop ? item.text : "";
   var gen = READ.gen;
   readBar(item.loop ? "loop" : "play", item.label);
@@ -1920,10 +2110,13 @@ function readToggleLoop(text, rate, label) {
 
 function speak(text, rateOverride) { readNow(text, rateOverride, ""); }
 
-/* iOS keeps speechSynthesis paused after the tab is backgrounded. */
+/* iOS keeps speechSynthesis paused after the tab is backgrounded,
+   and the OS drops a screen Wake Lock when the page is hidden — 복귀 시 둘 다 되살린다. */
 document.addEventListener("visibilitychange", function () {
   if (document.hidden) return;
-  try { if (ttsAvailable() && window.speechSynthesis.paused) window.speechSynthesis.resume(); } catch (e) {}
+  try { if (ttsAvailable() && window.speechSynthesis.paused && !READ.paused) window.speechSynthesis.resume(); } catch (e) {}
+  if (WAKE.want && !WAKE.lock) wakeOn();
+  if (READ.cur) readBar(READ.paused ? "pause" : (READ.cur.loop ? "loop" : "play"), READ.cur.label);
 });
 
 /* ---------- language switching ---------- */
@@ -1945,6 +2138,11 @@ function setLang(lang) {
   $("#btnQuickStart").textContent = S.lang === "zh" ? "立即开始" : "바로 시작하기";
   $("#btnReviewJump").textContent = S.lang === "zh" ? "今日复习" : "오늘 복습";
   $("#top5Title").textContent = S.lang === "zh" ? "今日 Korea Times Top 5" : "오늘의 코리아타임즈 Top 5";
+  var bg = $("#bgNoteText");
+  if (bg) bg.textContent = S.lang === "zh"
+    ? "后台·锁屏播放需在设置中填写 OpenAI 密钥（音频）；默认语音请保持屏幕亮着（播放时屏幕不会自动熄灭）"
+    : "백그라운드·잠금 화면 재생은 설정의 OpenAI 키(오디오) 사용 시 지원, 기본 음성은 화면 유지로 동작";
+  wakeChip(!!WAKE.lock);
   $("#answer").placeholder = S.lang === "zh" ? "用中文回答" : "영어로 답하세요";
   $("#btnExample").textContent = S.lang === "zh" ? "💡 看示例回答" : "💡 예시 답 보기";
   $("#btnFullText").textContent = S.lang === "zh" ? "📰 看全文" : "📰 기사 전문 보기";
