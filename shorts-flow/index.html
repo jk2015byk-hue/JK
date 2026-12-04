@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LJ/bEjNLZPJFT81nD+yYVRvPQluvFQYfGWv6+wM1V4I=' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; media-src blob: data:; connect-src https:; font-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sN02xZyz2BI252WVb61tCAJJMkHAn04KbCFIcdo/ncI=' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; media-src blob: data:; connect-src https:; font-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <title>ShortFlow v0.2 — 유튜브 롱폼 → 다국어 쇼츠·더빙 자동화 (단일 HTML)</title>
 <style>
@@ -548,6 +548,8 @@
       <select class="input" id="aiProvider">
         <option value="none">연결 안 함 — 로컬 엔진만</option>
         <option value="openai">OpenAI</option>
+        <option value="groq">Groq (무료 티어)</option>
+        <option value="gemini">Google Gemini (무료 티어)</option>
         <option value="custom">호환 API (Base URL 직접 입력)</option>
       </select>
     </div>
@@ -1615,6 +1617,7 @@ function renderAll(){
   `;
   window.scrollTo(0, y);
   refreshChrome();
+  playerSyncBtn();
 }
 
 function kpiBlock(r){
@@ -1761,6 +1764,7 @@ function scriptBlock(r){
       <button class="copy" type="button" data-act="tts">▶ 발화 미리듣기</button>
       <button class="copy" type="button" data-act="copy-script">📋 대본 복사</button>
       <button class="copy" type="button" data-act="ai-translate">🤖 AI 번역·대본</button>
+      <button class="copy" type="button" data-act="ai-script" title="원문을 쇼츠 리듬으로 다시 쓰고 대상 언어로 번역합니다">✨ AI 대본·번역 자동 생성</button>
       ${state.ai.key && state.ai.provider !== "none" ? '<button class="copy" type="button" data-act="ai-tts">🎙 OpenAI TTS</button>' : ""}
     </div>
     <div class="fitSummary">
@@ -1886,6 +1890,7 @@ function previewBlock(r){
         <div class="safe bottom" id="safeBottom"><span class="lb">하단 19% 비움</span></div>
       </div>
       <div class="phonectrls">
+        <div class="phctrl"><span>재생</span><button class="copy" type="button" data-act="play-preview" id="playBtn">▶ 대본·자막 재생</button><span class="chip" id="playerState">대기</span></div>
         <div class="phctrl"><span>재생 위치</span><input type="range" id="capPos" min="0" max="100" step="1" value="${state.capPos}" aria-label="클립 내 재생 위치"></div>
         <div class="phctrl"><span>안전영역</span><input type="checkbox" id="safeToggle" aria-label="안전영역 표시"><span>표시</span></div>
         <div class="phctrl"><span>스타일</span>
@@ -2020,9 +2025,14 @@ function seoBlock(r){
       </div>
     </div>
     <div class="exrow" style="margin-top:12px">
-      <button class="copy" type="button" data-act="copy-seo">📋 제목·설명·태그 한 번에 복사</button>
+      <button class="copy" type="button" data-act="copy-upload">📋 제목·설명·해시태그·고정댓글 한 번에 복사</button>
+      <button class="copy" type="button" data-act="copy-seo">📋 제목·설명·태그만 복사</button>
       <span class="chip">${draft ? "초안(원어)" : "현지화 완료"}</span>
       <span class="chip">${esc(LANGS[lang].platform)}</span>
+    </div>
+    <div class="seoBox seoWide" style="margin-top:10px">
+      <h5>고정댓글(첫 댓글) <span class="cnt">복사해 바로 붙여넣기</span></h5>
+      <p class="desc">${esc(pinnedComment(r, c, lang, tags))}</p>
     </div>
   </div>`;
 }
@@ -2156,6 +2166,7 @@ function onClick(e){
       break;
     case "lang": {
       const k = t.dataset.lang;
+      playerStop("정지");
       if(state.langs.includes(k)){
         if(state.langs.length === 1){ toast("언어는 최소 1개가 필요합니다"); return; }
         state.langs = state.langs.filter(x => x !== k);
@@ -2170,11 +2181,13 @@ function onClick(e){
       break;
     }
     case "lang2":
+      playerStop("정지");
       state.activeLang = t.dataset.lang;
       state.capPos = 0;
       renderAll();
       break;
     case "clip":
+      playerStop("정지");
       state.activeClip = Number(t.dataset.i);
       state.capPos = 0;
       renderAll();
@@ -2211,6 +2224,8 @@ function onClick(e){
       toast("예시 원고를 넣었습니다. 생성 버튼을 누르세요.");
       break;
     case "tts": speakClip(); break;
+    case "play-preview": playPreview(); break;
+    case "ai-script": aiScriptClip(); break;
     case "ai-translate":
       if(!state.ai.key){ openModal(); toast("설정에서 API 키를 넣으면 AI 번역이 켜집니다"); return; }
       if(state.ai.provider === "none"){ state.ai.provider = "openai"; store.set(KEY_STORE.provider, "openai"); }
@@ -2219,6 +2234,8 @@ function onClick(e){
     case "ai-tts": aiTts(); break;
     case "copy-script": copyValue(scriptText(), t); break;
     case "copy-seo": copyValue(seoText(), t); break;
+    case "copy-upload": copyValue(uploadMetaText(), t); break;
+    case "copy-pin": copyValue(pinnedComment(state.result, state.result.clips[state.activeClip]||state.result.clips[0], state.activeLang, seoTagsFor(state.result, state.activeLang)), t); break;
     case "copy-srt": copyValue(buildSrt(state.result, state.activeLang), t); break;
     case "dl-srt": downloadFile(`shortflow_${state.result.sampleId}_clip${state.activeClip+1}_${state.activeLang}.srt`, buildSrt(state.result, state.activeLang), "application/x-subrip"); break;
     case "dl-vtt": downloadFile(`shortflow_${state.result.sampleId}_clip${state.activeClip+1}_${state.activeLang}.vtt`, buildVtt(state.result, state.activeLang), "text/vtt"); break;
@@ -2252,7 +2269,16 @@ function onChange(e){
   else if(id === "aiProvider"){
     state.ai.provider = e.target.value;
     store.set(KEY_STORE.provider, state.ai.provider);
-    if(state.ai.provider === "openai"){ state.ai.base = "https://api.openai.com/v1"; $("#aiBase").value = state.ai.base; store.set(KEY_STORE.base, state.ai.base); }
+    const PRESET = {
+      openai: { base:"https://api.openai.com/v1", model:"gpt-4o-mini" },
+      groq: { base:"https://api.groq.com/openai/v1", model:"llama-3.3-70b-versatile" },
+      gemini: { base:"https://generativelanguage.googleapis.com/v1beta/openai", model:"gemini-2.0-flash" }
+    }[state.ai.provider];
+    if(PRESET){
+      state.ai.base = PRESET.base; state.ai.model = PRESET.model;
+      $("#aiBase").value = PRESET.base; $("#aiModel").value = PRESET.model;
+      store.set(KEY_STORE.base, PRESET.base); store.set(KEY_STORE.model, PRESET.model);
+    }
     refreshChrome();
   }
   else if(id === "aiRemember"){
@@ -2295,6 +2321,79 @@ function updateCaption(){
   }
 }
 
+/* ---------- 10b. Web Speech 대본·자막 싱크 재생기 ---------- */
+const PLAYER = { on:false, cues:[], idx:0, timer:null, timed:false };
+function playerLocale(lang){ return { en:"en-US", ja:"ja-JP", es:"es-ES", zh:"zh-CN", ko:"ko-KR" }[lang] || "en-US"; }
+function playerSyncBtn(){
+  const b = $("#playBtn");
+  if(b) b.textContent = PLAYER.on ? "⏸ 정지" : "▶ 대본·자막 재생";
+}
+function playerStop(msg){
+  PLAYER.on = false;
+  if(PLAYER.timer){ clearTimeout(PLAYER.timer); PLAYER.timer = null; }
+  try{ window.speechSynthesis.cancel(); }catch(e){}
+  const s = $("#playerState"); if(s) s.textContent = msg || "정지";
+  playerSyncBtn();
+}
+function playerShowCue(i){
+  const r = state.result; if(!r) return;
+  const c = r.clips[state.activeClip] || r.clips[0];
+  const cue = PLAYER.cues[i]; if(!cue) return;
+  const total = clipTotal(c) || 1;
+  const local = Math.max(0, cue.start - c.start);
+  state.capPos = clamp(Math.round(local / total * 100), 0, 100);
+  const rng = $("#capPos"); if(rng) rng.value = String(state.capPos);
+  updateCaption();
+  const s = $("#playerState"); if(s) s.textContent = `▶ ${fmtClock(local)} / ${fmtClock(total)}`;
+}
+function playerSpeak(i){
+  if(!PLAYER.on) return;
+  const cues = PLAYER.cues;
+  if(i >= cues.length){ playerStop("■ 재생 완료"); return; }
+  PLAYER.idx = i;
+  playerShowCue(i);
+  const durSec = Math.max(1.0, cues[i].end - cues[i].start);
+  const finish = () => { if(PLAYER.on && PLAYER.idx === i) playerSpeak(i+1); };
+  const t0 = Date.now();
+  if(!PLAYER.timed){
+    try{
+      const u = new SpeechSynthesisUtterance(cues[i].text);
+      u.lang = playerLocale(state.activeLang);
+      u.rate = 1.0; u.pitch = 1.0;
+      u.onend = () => {
+        /* 목소리가 없거나 즉시 끝나는 브라우저는 시간 기반 재생으로 전환 */
+        if((Date.now() - t0) / 1000 < durSec * 0.35) PLAYER.timed = true;
+        finish();
+      };
+      u.onerror = () => { PLAYER.timed = true; finish(); };
+      window.speechSynthesis.speak(u);
+    }catch(e){ PLAYER.timed = true; }
+  }
+  if(PLAYER.timer) clearTimeout(PLAYER.timer);
+  const wait = PLAYER.timed ? durSec : (durSec + 3.0);
+  PLAYER.timer = setTimeout(() => {
+    if(PLAYER.on && PLAYER.idx === i){
+      try{ window.speechSynthesis.cancel(); }catch(e){}
+      playerSpeak(i+1);
+    }
+  }, wait * 1000);
+}
+function playPreview(){
+  if(PLAYER.on){ playerStop("정지"); return; }
+  if(!("speechSynthesis" in window)){ toast("이 브라우저는 음성 합성을 지원하지 않습니다"); return; }
+  const r = state.result; if(!r) return;
+  const c = r.clips[state.activeClip] || r.clips[0];
+  const cues = wrapCuesForClip(c, state.activeLang).filter(q => q.text && q.text.trim());
+  if(!cues.length){ toast("재생할 자막이 없습니다. 먼저 대본을 생성하세요"); return; }
+  PLAYER.cues = cues; PLAYER.on = true; PLAYER.idx = 0;
+  PLAYER.timed = false;
+  try{ PLAYER.timed = !(window.speechSynthesis.getVoices && window.speechSynthesis.getVoices().length > 0); }catch(e){}
+  playerSyncBtn();
+  try{ window.speechSynthesis.cancel(); }catch(e){}
+  playerSpeak(0);
+  toast("브라우저 내장 음성으로 자막 싱크 재생 · 로컬(네트워크 요청 없음)");
+}
+
 /* ---------- 11. AI 연동(구조) ---------- */
 const AI_SYSTEM = "너는 한국어 유튜브 롱폼을 쇼츠로 현지화하는 더빙 작가다. 주어진 구간별 한국어 원문을 대상 언어로 다시 써라. 직역하지 말고 구간 초에 맞춰 리듬을 재작성하라. 출력은 JSON만.";
 async function aiTranslateClip(){
@@ -2327,6 +2426,49 @@ async function aiTranslateClip(){
   }catch(err){
     toast("AI 호출 실패: " + String(err.message || err).slice(0,60));
   }finally{
+    refreshChrome();
+  }
+}
+async function aiScriptClip(){
+  if(!state.ai.key){ openModal(); toast("설정에서 AI 키를 넣으세요 — Groq·Gemini는 무료 티어가 있습니다"); return; }
+  if(state.ai.provider === "none"){ toast("AI 제공자를 선택하세요"); return; }
+  const r = state.result, c = r.clips[state.activeClip] || r.clips[0];
+  const payload = {
+    task: "rewrite_korean_lines_into_shortform_and_translate",
+    headline: r.title,
+    seconds_per_line: c.lines.map(l => +l.dur.toFixed(2)),
+    korean_lines: c.lines.map(l => l.ko),
+    target_langs: r.langs,
+    rules: "각 줄을 주어진 초 안에 자연스럽게 말할 수 있는 길이로 다시 쓴 뒤, 언어별로 h(헤드라인 55자 이내), s(줄별 대사 배열, 원문 줄 수와 동일), tone(한 줄 톤 노트), em(강조어 3개)를 만든다. 직역 금지, 숫자·브랜드명 유지."
+  };
+  let user = JSON.stringify(payload), masked = 0;
+  if(state.mask){ const m = maskSensitive(user); user = m.text; masked = m.hits.reduce((a,h)=>a+h.n,0); }
+  const body = {
+    model: state.ai.model || "gpt-4o-mini",
+    temperature: 0.5,
+    messages: [
+      { role:"system", content:"너는 쇼츠 대본·현지화 작가다. 설명 없이 JSON만 출력한다. 형식: {\"langs\":{\"en\":{\"h\":\"\",\"s\":[],\"tone\":\"\",\"em\":[]}}}" },
+      { role:"user", content: user }
+    ]
+  };
+  if(state.ai.provider === "openai" || state.ai.provider === "groq") body.response_format = { type:"json_object" };
+  const btn = document.querySelector('[data-act="ai-script"]');
+  if(btn){ btn.disabled = true; btn.textContent = "✨ 생성 중…"; }
+  try{
+    const res = await fetch(state.ai.base.replace(/\/+$/,"") + "/chat/completions", {
+      method:"POST", headers:{ "Content-Type":"application/json", "Authorization":"Bearer " + state.ai.key }, body: JSON.stringify(body)
+    });
+    if(!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    let text = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || "{}";
+    text = text.replace(/^\s*```(json)?/i, "").replace(/```\s*$/,"").trim();
+    const parsed = JSON.parse(text);
+    applyAiResult(parsed);
+    toast(masked ? `AI 대본·번역 반영 · 민감정보 ${masked}건 마스킹` : "AI 대본·번역 반영 완료");
+  }catch(err){
+    toast("AI 호출 실패: " + String(err.message || err).slice(0, 70));
+  }finally{
+    if(btn){ btn.disabled = false; btn.textContent = "✨ AI 대본·번역 자동 생성"; }
     refreshChrome();
   }
 }
@@ -2459,13 +2601,50 @@ function scriptText(){
   }).join("\n");
   return head + "\n\n" + body + (draft ? "\n\n(번역 대기 — AI 키 연결 시 현지어로 채워집니다)" : `\n\n톤: ${L.tone}`);
 }
+function pinnedComment(r, c, lang, tags){
+  const L = c.langs[lang];
+  const draft = !L || L.draft;
+  const first = String(draft ? c.lines[0].t : (L.s[0] || c.lines[0].t)).replace(/[.!?。！？]$/, "");
+  const ask = {
+    en: "What would you try first? Tell me in the comments 👇",
+    ja: "あなたならどれを試しますか？コメントで教えてください 👇",
+    es: "¿Qué probarías primero? Cuéntamelo en los comentarios 👇",
+    zh: "你会先试哪一个？在评论区告诉我 👇",
+    ko: "여러분은 어느 부분부터 해보시겠어요? 댓글로 알려주세요 👇"
+  }[lang] || "What would you try first? 👇";
+  return `📌 ${first}\n${ask}\n${tags.slice(0,6).join(" ")}`;
+}
+function uploadMetaText(){
+  const r = state.result, c = r.clips[state.activeClip] || r.clips[0];
+  const lang = state.activeLang, L = c.langs[lang];
+  const draft = !L || L.draft;
+  const tags = seoTagsFor(r, lang);
+  const base = draft ? c.lines[0].t.replace(/[.!?。！？]$/, "") : (L.h || "").replace(/[.!?。！？]$/, "");
+  const suffix = (SUFFIX[lang] || SUFFIX.en)[r.sampleId] || "";
+  const alt = suffix ? `${base} — ${suffix}` : base;
+  return [
+    "=== 제목 A (검색 의도형) ===",
+    base,
+    "=== 제목 B (호기심형) ===",
+    alt,
+    "",
+    "=== 설명란 ===",
+    buildDesc(r, c, lang, tags, base),
+    "",
+    "=== 해시태그 (" + tags.length + "개) ===",
+    tags.join(" "),
+    "",
+    "=== 고정댓글 ===",
+    pinnedComment(r, c, lang, tags)
+  ].join("\n");
+}
 function seoText(){
   const r = state.result, c = r.clips[state.activeClip] || r.clips[0], lang = state.activeLang, L = c.langs[lang];
   const draft = !L || L.draft;
   const base = draft ? c.lines[0].t.replace(/[.!?。！？]$/,"") : (L.h||"").replace(/[.!?。！？]$/,"");
   const suffix = (SUFFIX[lang]||SUFFIX.en)[r.sampleId] || "";
   const tags = seoTagsFor(r, lang);
-  return `A: ${base}\nB: ${suffix ? base + " — " + suffix : base}\n\n${buildDesc(r,c,lang,tags,base)}\n\n${tags.join(" ")}`;
+  return `A: ${base}\nB: ${suffix ? base + " — " + suffix : base}\n\n${buildDesc(r,c,lang,tags,base)}\n\n${tags.join(" ")}\n\n📌 고정댓글\n${pinnedComment(r,c,lang,tags)}`;
 }
 function copyValue(text, btn){
   copyText(text).then(()=>{

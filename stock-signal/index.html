@@ -293,7 +293,11 @@ canvas{display:block;width:100%}
     </div>
     <div class="row" style="margin-top:10px;justify-content:space-between">
       <div class="pill" id="liveStatus"><span class="dot" id="liveDot"></span><span id="liveTxt">시세 연결 중…</span></div>
-      <button class="btn sm ghost" id="refreshBtn" data-i18n="refresh">↻ 새로고침</button>
+      <div class="row" style="gap:6px">
+        <span class="pill" id="dataBadge" title="데이터 기준일">기준 —</span>
+        <button class="btn sm ghost" id="refreshDaily" data-i18n="refreshDaily">↻ 일별 시세</button>
+        <button class="btn sm ghost" id="refreshBtn" data-i18n="refresh">↻ 새로고침</button>
+      </div>
     </div>
   </div>
 
@@ -319,6 +323,44 @@ canvas{display:block;width:100%}
     <div class="slist" id="stockList"></div>
   </div>
   <p class="note" id="signalNote" style="margin-top:10px"></p>
+
+  <div class="card hide" id="usBtCard" style="margin-top:12px">
+    <h2 class="sec">🇺🇸 미국 100 백테스트 시뮬레이션 <span class="tag" id="usBtScope">40D</span></h2>
+    <p class="sub" id="usBtNote">내장 일별 종가로 전략을 돌려 수익률·MDD·승률을 계산합니다. 표본이 짧으면 신뢰구간이 넓으니 참고용으로 보세요.</p>
+    <div class="grid4" style="gap:10px">
+      <div class="field"><label>데이터</label>
+        <select id="usBtData">
+          <option value="embedded">내장 40거래일</option>
+          <option value="yahoo">Yahoo 6개월 시도</option>
+        </select>
+      </div>
+      <div class="field"><label>전략</label>
+        <select id="usBtStrat">
+          <option value="mom">모멘텀 로테이션</option>
+          <option value="momtrend">추세필터 + 모멘텀</option>
+          <option value="rev">과매도 반등</option>
+        </select>
+      </div>
+      <div class="field"><label>보유 종목 수</label>
+        <select id="usBtTop"><option>5</option><option selected>10</option><option>20</option><option>30</option></select>
+      </div>
+      <div class="field"><label>리밸런스</label>
+        <select id="usBtReb"><option value="5" selected>5거래일</option><option value="10">10거래일</option><option value="20">20거래일</option></select>
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px;align-items:center">
+      <button class="btn primary" id="usBtRun">백테스트 실행</button>
+      <span class="small muted" id="usBtStatus"></span>
+    </div>
+    <div class="grid4" id="usBtKpis" style="margin-top:12px"></div>
+    <div class="chartbox" style="margin-top:12px">
+      <div class="legend"><span><i style="background:#1ed3a0"></i>전략</span><span><i style="background:#8ea1b8"></i>동일가중 B&amp;H</span></div>
+      <svg id="usBtChart" viewBox="0 0 520 150" style="width:100%;height:150px"></svg>
+    </div>
+    <div class="tblwrap" style="margin-top:10px"><table id="usBtTbl" style="min-width:520px">
+      <thead><tr><th>구간</th><th>수익률</th><th>보유</th><th>구간 성과</th></tr></thead><tbody></tbody>
+    </table></div>
+  </div>
 </section>
 
 <!-- ================= SIM ================= -->
@@ -984,6 +1026,8 @@ function regimeText() {
 
 function renderSignal() {
   if (state.market === 'US') return renderUS();
+  var btc = document.getElementById('usBtCard'); if(btc) btc.classList.add('hide');
+  updateDataBadge();
   const g = regimeText();
   $('regimeCard').className = 'regime ' + g.cls;
   $('regimeIcon').textContent = g.icon;
@@ -1235,11 +1279,11 @@ async function fetchUSQuotes(force) {
   try {
     let n = store(jsonFrom(await getText('https://r.jina.ai/' + url, 12000)));
     if (n < 5) throw new Error('few');
-    state.usQuoteTime = Date.now(); renderSignal(); return;
+    state.usQuoteTime = Date.now(); state.lastQuotePull = Date.now(); renderSignal(); return;
   } catch (e) {}
   try {
     const n = store(jsonFrom(await getText('https://r.jina.ai/' + url.replace('query1.finance.yahoo.com', 'query2.finance.yahoo.com'), 12000)));
-    if (n >= 5) { state.usQuoteTime = Date.now(); renderSignal(); }
+    if (n >= 5) { state.usQuoteTime = Date.now(); state.lastQuotePull = Date.now(); renderSignal(); }
   } catch (e) {}
 }
 function usCard(s) {
@@ -1294,6 +1338,8 @@ function renderUS() {
   $('signalNote').textContent = ko
     ? '미국 100(나스닥100·S&P100 대표)은 매수·매도 신호만 보여줍니다. 신호는 최근 일봉 종가 기준이며, 시세는 Yahoo 준실시간(프록시) 또는 최근 종가입니다. 백테스트·시뮬레이션은 코스피200·코스닥100에서만 제공합니다.'
     : 'US 100 is signal-only (no backtest). Signals use the last daily close; quotes are near-live Yahoo via proxy or last close.';
+  const btc = $('usBtCard'); if(btc) btc.classList.remove('hide');
+  updateDataBadge();
 }
 function openUSModal(code) {
   const s = D.us.stocks.find(x => x.code === code); if (!s) return;
@@ -1317,6 +1363,176 @@ function openUSModal(code) {
       ${s.leg === 1 ? '모멘텀 다리 (SPY 대비 상대강도)' : '과매도 다리 (RSI+볼린저)'} · 기준 ${s.date}</p>
     <p class="note">미국 종목은 신호 표시 전용입니다. 원화 환전·수수료·세금을 반영한 백테스트는 제공하지 않습니다.</p>`;
   $('modal').classList.remove('hide');
+}
+
+/* ---------- US 100 backtest (Track B) ---------- */
+const USB = { series:null, last:null, dataAt:0, key:'embedded' };
+const escHtml = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+function usEmbeddedSeries(){
+  const U = D.us; if(!U || !U.stocks || !U.stocks.length) return null;
+  const n = Math.max.apply(null, U.stocks.map(s => (s.spark || []).length));
+  if(n < 15) return null;
+  const px = {}, names = {};
+  U.stocks.forEach(s => {
+    const a = (s.spark || []).slice(-n);
+    if(a.length >= 15) { px[s.code] = a; names[s.code] = s.name; }
+  });
+  return { n:n, px:px, names:names, label:(n + '거래일 내장'), dates:null };
+}
+async function usYahooSeries(){
+  const U = D.us; if(!U) throw new Error('no us');
+  const syms = U.stocks.map(s => s.code).join(',');
+  let lastErr = null;
+  for(const host of ['query1', 'query2']){
+    try{
+      const url = 'https://' + host + '.finance.yahoo.com/v7/finance/spark?symbols=' + syms + '&range=6mo&interval=1d';
+      const txt = await getText('https://r.jina.ai/' + url, 25000);
+      const j = jsonFrom(txt);
+      const res = (j.spark && j.spark.result) || [];
+      if(res.length < 20) throw new Error('sparse');
+      const rows = [];
+      for(const r of res){
+        const code = String(r.symbol || '').replace(/\.(KS|KQ)$/, '');
+        const resp = (r.response && r.response[0]) || {};
+        const ts = resp.timestamp || [];
+        const q = resp.indicators && resp.indicators.quote && resp.indicators.quote[0];
+        const cl = (q && q.close) ? q.close : (resp.close || []);
+        if(!ts.length || !cl.length) continue;
+        rows.push({ code:code, ts:ts, cl:cl });
+      }
+      if(rows.length < 20) throw new Error('few series');
+      const ref = rows.slice().sort((a,b)=> b.ts.length - a.ts.length)[0];
+      const n = ref.ts.length;
+      const px = {}, names = {};
+      rows.forEach(r => {
+        const m = new Map();
+        r.ts.forEach((t, i) => { if(Number.isFinite(r.cl[i])) m.set(t, r.cl[i]); });
+        const arr = ref.ts.map(t => m.has(t) ? m.get(t) : null);
+        const valid = arr.filter(x => x != null).length;
+        if(valid >= 40){ px[r.code] = arr; names[r.code] = (U.stocks.find(s => s.code === r.code) || {}).name || r.code; }
+      });
+      if(Object.keys(px).length < 20) throw new Error('few aligned');
+      return { n:n, px:px, names:names, label:(n + '거래일 Yahoo'), dates:ref.ts };
+    }catch(e){ lastErr = e; }
+  }
+  throw lastErr || new Error('yahoo failed');
+}
+function usBtMetrics(curve, periods, series){
+  const total = curve.length ? curve[curve.length-1] - 1 : 0;
+  let peak = 1, mdd = 0;
+  for(const v of curve){ if(v > peak) peak = v; mdd = Math.min(mdd, v/peak - 1); }
+  const wins = periods.filter(p => p.ret > 0).length;
+  const days = series.n;
+  const cagr = total > -1 ? Math.pow(1 + total, 252/Math.max(1, days)) - 1 : -1;
+  return { total:total*100, mdd:mdd*100, win: periods.length ? wins/periods.length*100 : 0, n:periods.length, cagr:cagr*100 };
+}
+function usBacktest(series, opt){
+  const codes = Object.keys(series.px).filter(c => series.px[c] && series.px[c].length === series.n);
+  if(codes.length < 5) return null;
+  const look = 10, reb = opt.reb;
+  const strat = opt.strat;
+  let equity = 1;
+  const curve = [1], periods = [], bhCurve = [1];
+  let bhEq = 1;
+  for(let s = look; s < series.n - 1; s += reb){
+    const e = Math.min(series.n - 1, s + reb);
+    if(e <= s) break;
+    let pool = codes.slice();
+    if(strat === 'momtrend'){
+      /* SPY 대신 전체 유니버스 평균을 시장 대용으로 사용 */
+      const avgNow = pool.reduce((a,c)=> a + (series.px[c][s] || 0), 0) / pool.length;
+      let sum = 0, k = 0;
+      for(let i = Math.max(0, s-20); i < s; i++){ const v = pool.reduce((a,c)=> a + (series.px[c][i] || 0), 0) / pool.length; sum += v; k++; }
+      const ma = k ? sum/k : avgNow;
+      if(avgNow <= ma){ periods.push({ s:s, e:e, ret:0, picks:[], bh:buyHold(s,e) }); curve.push(equity); bhEq *= (1 + buyHold(s,e)); bhCurve.push(bhEq); continue; }
+    }
+    const scored = pool.map(c => {
+      const a = series.px[c][s], b = series.px[c][s - look];
+      const mom = (a != null && b) ? (a/b - 1) : null;
+      const a5 = series.px[c][s], b5 = series.px[c][s - 5];
+      const mom5 = (a5 != null && b5) ? (a5/b5 - 1) : null;
+      return { c:c, mom:mom, mom5:mom5 };
+    }).filter(x => x.mom != null && x.mom5 != null);
+    scored.sort((a,b) => strat === 'rev' ? (a.mom5 - b.mom5) : (b.mom - a.mom));
+    const picks = scored.slice(0, Math.max(1, opt.top)).map(x => x.c);
+    let r = 0, cnt = 0;
+    picks.forEach(c => {
+      const a = series.px[c][s], b = series.px[c][e];
+      if(a && b){ r += (b/a - 1); cnt++; }
+    });
+    r = cnt ? r/cnt : 0;
+    r -= 0.0003;               /* 왕복 수수료 0.03% 가정 */
+    const bh = buyHold(s, e);
+    equity *= (1 + r); bhEq *= (1 + bh);
+    periods.push({ s:s, e:e, ret:r, picks:picks, bh:bh, names:picks.slice(0,3).map(c => series.names[c] || c) });
+    curve.push(equity); bhCurve.push(bhEq);
+  }
+  function buyHold(s, e){
+    let r = 0, n = 0;
+    codes.forEach(c => { const a = series.px[c][s], b = series.px[c][e]; if(a && b){ r += (b/a - 1); n++; } });
+    return n ? r/n : 0;
+  }
+  const m = usBtMetrics(curve, periods, series);
+  m.bh = (bhCurve[bhCurve.length-1] - 1) * 100;
+  return { m:m, curve:curve, bhCurve:bhCurve, periods:periods, label:series.label };
+}
+function usBtDraw(curve, bh){
+  const svg = $('usBtChart'); if(!svg) return;
+  const W = 520, H = 150, pad = 8;
+  const all = curve.concat(bh);
+  const lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
+  const span = (hi - lo) || 0.01;
+  const path = a => a.map((v, i) => {
+    const x = pad + (W - pad*2) * (a.length > 1 ? i/(a.length-1) : 0);
+    const y = H - pad - (H - pad*2) * ((v - lo)/span);
+    return (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+  }).join(' ');
+  svg.innerHTML = '<path d="' + path(bh) + '" fill="none" stroke="#8ea1b8" stroke-width="1.4" opacity=".7"/>'
+    + '<path d="' + path(curve) + '" fill="none" stroke="#1ed3a0" stroke-width="2"/>';
+}
+async function runUSBacktest(){
+  const st = $('usBtStatus');
+  const btn = $('usBtRun');
+  if(btn) btn.disabled = true;
+  try{
+    const mode = $('usBtData').value;
+    let s = null;
+    if(mode === 'yahoo'){
+      if(st) st.textContent = 'Yahoo 6개월 일봉 불러오는 중…';
+      try { s = await usYahooSeries(); USB.key = 'yahoo'; }
+      catch(e){ s = usEmbeddedSeries(); USB.key = 'embedded'; if(st) st.textContent = 'Yahoo 실패 — 내장 데이터로 계산'; }
+    } else { s = usEmbeddedSeries(); USB.key = 'embedded'; }
+    if(!s) { if(st) st.textContent = '데이터 없음'; return; }
+    const opt = { strat: $('usBtStrat').value, top: +$('usBtTop').value, reb: +$('usBtReb').value };
+    const res = usBacktest(s, opt);
+    if(!res){ if(st) st.textContent = '계산 불가(종목 부족)'; return; }
+    USB.last = res;
+    const m = res.m;
+    $('usBtScope').textContent = s.label.toUpperCase();
+    $('usBtKpis').innerHTML =
+      '<div class="kpi"><div class="lab">전략 수익률</div><div class="val ' + cls(m.total) + '">' + pct(m.total, 2) + '</div><div class="note">' + res.periods.length + '회 리밸런스</div></div>'
+      + '<div class="kpi"><div class="lab">최대낙폭 MDD</div><div class="val down">' + m.mdd.toFixed(2) + '%</div><div class="note">일별 평가액 기준</div></div>'
+      + '<div class="kpi"><div class="lab">승률</div><div class="val">' + m.win.toFixed(0) + '%</div><div class="note">수익 구간 비율</div></div>'
+      + '<div class="kpi"><div class="lab">동일가중 B&amp;H</div><div class="val ' + cls(m.bh) + '">' + pct(m.bh, 2) + '</div><div class="note">초과 ' + pct(m.total - m.bh, 2) + '</div></div>';
+    usBtDraw(res.curve, res.bhCurve);
+    const tb = document.querySelector('#usBtTbl tbody'); tb.innerHTML = res.periods.slice(-10).map(p => {
+      const d0 = s.dates ? new Date(s.dates[p.s]).toISOString().slice(5,10) : ('D' + (p.s+1));
+      const d1 = s.dates ? new Date(s.dates[p.e]).toISOString().slice(5,10) : ('D' + (p.e+1));
+      return '<tr><td class="small">' + d0 + '–' + d1 + '</td><td class="' + cls(p.ret*100) + '">' + pct(p.ret*100, 2) + '</td><td class="small">' + (p.names && p.names.length ? escHtml(p.names.join(', ')) + (p.picks.length > 3 ? ' 외 ' + (p.picks.length-3) : '') : '현금') + '</td><td class="small">B&H ' + pct(p.bh*100, 2) + '</td></tr>';
+    }).join('');
+    if(st) st.textContent = '완료 · ' + s.label + ' · ' + res.periods.length + '구간';
+  }catch(e){
+    if(st) st.textContent = '실패: ' + String(e.message || e).slice(0, 40);
+  }finally{
+    if(btn) btn.disabled = false;
+  }
+}
+function updateDataBadge(){
+  const b = $('dataBadge'); if(!b) return;
+  const asof = (D.meta && D.meta.generated) || (D.us && D.us.asof) || '—';
+  const at = state.usQuoteTime || state.lastQuotePull;
+  b.textContent = '기준 ' + asof + (at ? ' · ' + new Date(at).toLocaleTimeString('ko-KR', { hour:'2-digit', minute:'2-digit' }) + ' 갱신' : '');
+  b.title = '포함 데이터 기준일 ' + asof + (at ? ' / 마지막 시세 갱신 ' + new Date(at).toLocaleString('ko-KR') : '') + ' · 일봉 종가 기준';
 }
 
 /* ---------- report ---------- */
@@ -1457,28 +1673,83 @@ function loadPaper() {
   try { const s = JSON.parse(localStorage.getItem('kq_paper_v1') || 'null'); if (s) state.paper = s; } catch (e) {}
 }
 function savePaper() { localStorage.setItem('kq_paper_v1', JSON.stringify(state.paper)); }
-function paperBuy(code, tranche) {
-  const p = px(code); if (!p) return toast('가격 정보 없음');
+function paperQuote(code, tranche){
+  const p = px(code); if (!p) return null;
   const amount = +$('pAmount').value || 1000000;
   const qty = Math.floor(amount / p);
-  if (qty <= 0) return toast('금액이 부족합니다');
-  const cost = qty * p;
-  if (cost > state.paper.cash) return toast('현금이 부족합니다');
-  const pos = state.paper.pos[code] || { qty: 0, cost: 0, stage: 0 };
-  pos.qty += qty; pos.cost += cost; pos.stage = Math.max(pos.stage, tranche);
-  state.paper.pos[code] = pos;
-  state.paper.cash -= cost;
-  state.paper.log.unshift({ t: new Date().toLocaleString('ko-KR'), code, name: uniBy[code].name, side: `${tranche}차 매수`, qty, price: p, amount: cost });
-  savePaper(); renderPaper(); closeModal(); toast(`${uniBy[code].name} ${tranche}차 ${qty}주 담았습니다`);
-  flash('buy', `${uniBy[code].name} ${tranche}차 매수 · ${fmtN(qty)}주 @ ${fmtN(p)}`);
+  if (qty <= 0) return null;
+  const gross = qty * p;
+  const fee = Math.round(gross * 0.00015);
+  const total = gross + fee;
+  return { code:code, tranche:tranche, p:p, qty:qty, gross:gross, fee:fee, total:total };
 }
-function paperSell(code) {
+function askPaperOrder(code, tranche){
+  const q = paperQuote(code, tranche);
+  if (!q) return toast('금액이 부족합니다');
+  const u = uniBy[code] || { name:code };
+  const cash = state.paper.cash || 0;
+  const after = cash - q.total;
+  $('modalBody').innerHTML = `
+    <div style="font-size:17px;font-weight:800">모의 매수 주문 · 2차 확인</div>
+    <p class="small muted" style="margin:4px 0 12px;line-height:1.5">실제 증권사 주문이 아닙니다. 이 앱은 자동매매 권한이 없고, 내용은 이 브라우저(localStorage)에만 기록됩니다.</p>
+    <div class="grid4" style="gap:8px">
+      <div class="kpi"><div class="lab">종목</div><div class="val sm">${u.name}</div><div class="note">${q.code} · ${q.tranche}차</div></div>
+      <div class="kpi"><div class="lab">수량</div><div class="val sm">${fmtN(q.qty)}주</div><div class="note">현재가 ${fmtN(q.p)}원</div></div>
+      <div class="kpi"><div class="lab">주문금액</div><div class="val sm">${fmtN(q.gross)}원</div><div class="note">수수료 ${fmtN(q.fee)}원 (0.015%)</div></div>
+      <div class="kpi"><div class="lab">총 차감</div><div class="val sm">${fmtN(q.total)}원</div><div class="note">주문 후 현금 ${fmtN(after)}원</div></div>
+    </div>
+    ${after < 0 ? '<p class="note" style="color:var(--sell)">현금이 부족합니다 — 금액을 줄이거나 종목을 매도하세요.</p>' : ''}
+    <div class="row" style="margin-top:14px;justify-content:flex-end">
+      <button class="btn ghost" type="button" id="poCancel">취소</button>
+      <button class="btn primary" type="button" id="poOk" ${after < 0 ? 'disabled' : ''}>확인 · 모의 매수 실행</button>
+    </div>`;
+  $('modal').classList.remove('hide');
+  $('poCancel').onclick = closeModal;
+  $('poOk').onclick = () => paperBuy(code, tranche, true);
+}
+function paperBuy(code, tranche, confirmed){
+  if (!confirmed) return askPaperOrder(code, tranche);
+  const q = paperQuote(code, tranche);
+  if (!q) return toast('금액이 부족합니다');
+  if (q.total > state.paper.cash) return toast('현금이 부족합니다 — 수수료 포함 ' + fmtN(q.total) + '원 필요');
+  const pos = state.paper.pos[code] || { qty: 0, cost: 0, stage: 0 };
+  pos.qty += q.qty; pos.cost += q.total; pos.stage = Math.max(pos.stage, tranche);
+  state.paper.pos[code] = pos;
+  state.paper.cash -= q.total;
+  state.paper.log.unshift({ t: new Date().toLocaleString('ko-KR'), code, name: uniBy[code].name, side: `${tranche}차 매수`, qty: q.qty, price: q.p, amount: q.total, fee: q.fee });
+  savePaper(); renderPaper(); closeModal(); toast(`${uniBy[code].name} ${tranche}차 ${q.qty}주 담았습니다 (수수료 ${fmtN(q.fee)}원)`);
+  flash('buy', `${uniBy[code].name} ${tranche}차 매수 · ${fmtN(q.qty)}주 @ ${fmtN(q.p)}`);
+}
+function paperSell(code, confirmed){
   const pos = state.paper.pos[code]; if (!pos) return;
-  const p = px(code); const amount = pos.qty * p;
-  state.paper.cash += amount;
-  state.paper.log.unshift({ t: new Date().toLocaleString('ko-KR'), code, name: uniBy[code].name, side: '매도', qty: pos.qty, price: p, amount });
+  const p = px(code); if (!p) return toast('가격 정보 없음');
+  const gross = pos.qty * p;
+  const fee = Math.round(gross * 0.00015);
+  const tax = Math.round(gross * 0.0018);
+  const net = gross - fee - tax;
+  if (!confirmed) {
+    $('modalBody').innerHTML = `
+      <div style="font-size:17px;font-weight:800">모의 매도 주문 · 2차 확인</div>
+      <p class="small muted" style="margin:4px 0 12px">실제 매도가 아닙니다. 세금·수수료는 모의 계산치입니다.</p>
+      <div class="grid4" style="gap:8px">
+        <div class="kpi"><div class="lab">종목</div><div class="val sm">${uniBy[code].name}</div><div class="note">${code}</div></div>
+        <div class="kpi"><div class="lab">수량</div><div class="val sm">${fmtN(pos.qty)}주</div><div class="note">현재가 ${fmtN(p)}원</div></div>
+        <div class="kpi"><div class="lab">매도금액</div><div class="val sm">${fmtN(gross)}원</div><div class="note">수수료 ${fmtN(fee)} · 세금 ${fmtN(tax)}</div></div>
+        <div class="kpi"><div class="lab">실수령</div><div class="val sm">${fmtN(net)}원</div><div class="note">평가손익 ${fmtN(net - pos.cost)}원</div></div>
+      </div>
+      <div class="row" style="margin-top:14px;justify-content:flex-end">
+        <button class="btn ghost" type="button" id="poCancel">취소</button>
+        <button class="btn danger" type="button" id="poOk">확인 · 모의 매도 실행</button>
+      </div>`;
+    $('modal').classList.remove('hide');
+    $('poCancel').onclick = closeModal;
+    $('poOk').onclick = () => paperSell(code, true);
+    return;
+  }
+  state.paper.cash += net;
+  state.paper.log.unshift({ t: new Date().toLocaleString('ko-KR'), code, name: uniBy[code].name, side: '매도', qty: pos.qty, price: p, amount: net });
   delete state.paper.pos[code];
-  savePaper(); renderPaper(); toast(`${uniBy[code].name} 매도 완료`);
+  savePaper(); renderPaper(); closeModal(); toast(`${uniBy[code].name} 모의 매도 완료 · 실수령 ${fmtN(net)}원`);
 }
 function renderPaper() {
   const P = state.paper;
@@ -1634,6 +1905,18 @@ async function init() {
   });
   $('langKo').onclick = () => setLang('ko'); $('langEn').onclick = () => setLang('en');
   $('refreshBtn').onclick = () => fetchQuotes(true);
+  $('refreshDaily').onclick = async () => {
+    const b = $('refreshDaily'); const old = b.textContent;
+    b.disabled = true; b.textContent = '↻ 갱신 중…';
+    try {
+      await fetchQuotes(true);
+      if (state.market === 'US') await fetchUSQuotes(true);
+      state.lastQuotePull = Date.now();
+      updateDataBadge(); renderSignal();
+      toast('일별 시세 갱신 완료 · 기준 ' + ((D.meta && D.meta.generated) || '—'));
+    } finally { b.disabled = false; b.textContent = old; }
+  };
+  $('usBtRun').onclick = runUSBacktest;
   $('searchInput').oninput = e => { state.search = e.target.value; renderSignal(); };
   $('sortSel').onchange = e => { state.sort = e.target.value; renderSignal(); };
   $('onlySignal').onclick = e => { state.onlySig = !state.onlySig; e.target.classList.toggle('primary', state.onlySig); renderSignal(); };

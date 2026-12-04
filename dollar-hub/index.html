@@ -6,7 +6,7 @@
 <title>DollarHub 24H — 글로벌 달러 수익 허브</title>
 <meta name="description" content="방치형 대역폭·GPU, 고단가 설문, AI 데이터 작업, 암호화폐 스테이킹까지 27개 달러 수익 플랫폼의 실제 출금 조건과 현실 수익 범위. 내 지갑·계좌 정산 허브 포함.">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5lH1sF4mHzl7ju0S3KckD4AP9aQH+yZ0YH7Lz0K16T4='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://open.er-api.com https://api.coingecko.com https://api.upbit.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3eIxM67oPYG1cMzGZKTZ4/JAWNabjDhleVVzK4itsns='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://open.er-api.com https://api.coingecko.com https://api.upbit.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -591,6 +591,7 @@ footer b{color:var(--ink-2)}
         <div class="pf" id="pfRows"></div>
         <div class="card-actions" style="margin-top:12px">
           <button class="btn" id="expCsv">CSV <span data-i18n="exp">내보내기</span></button>
+          <button class="btn" id="expLedger">📊 <span data-i18n="expLedger">수익 내역 CSV (세무·정산)</span></button>
           <button class="btn" id="expJson">JSON</button>
           <button class="btn ghost" id="resetAll" data-i18n="reset">전체 초기화</button>
         </div>
@@ -609,6 +610,32 @@ footer b{color:var(--ink-2)}
     <div class="section">
       <h2 data-i18n="payH">💳 내 지갑 · 정산 계좌</h2>
       <p class="lead" data-i18n="payLead">각 플랫폼에서 출금 신청할 때 붙여넣을 내 주소·계좌를 미리 저장해 두는 곳입니다. 이 앱은 자금을 이체하거나 플랫폼에 로그인하지 않습니다.</p>
+
+      <div class="panel" id="wdCalc">
+        <h3 data-i18n="wdH">🧮 출금 최적 경로 계산기</h3>
+        <p class="blank" id="rateNotice" hidden></p>
+        <p class="blank" data-i18n="wdLead">받고 싶은 금액을 넣으면 PayPal·코인 네트워크별 예상 수수료와 실수령액을 비교합니다. 요율은 공개된 일반 요율을 바탕으로 한 추정치입니다.</p>
+        <div class="form-grid">
+          <label><span data-i18n="wdAmt">출금 신청 금액 ($)</span><input id="wdAmount" type="number" min="0" step="1" value="50" inputmode="decimal"></label>
+          <label><span data-i18n="wdRate">적용 환율 (KRW/USD)</span><input id="wdRate" type="number" min="0" step="1" value="1319.7" inputmode="decimal"></label>
+          <div class="wide form-actions">
+            <button class="btn primary" id="wdCalcBtn" data-i18n="wdRun">경로 비교</button>
+            <button class="btn" id="wdUseBal" data-i18n="wdUseBal">내 잔액 합계로 계산</button>
+            <span id="wdMsg" class="form-msg"></span>
+          </div>
+        </div>
+        <div class="tblwrap" style="margin-top:12px;overflow-x:auto">
+          <table class="wd-table" id="wdTable" style="width:100%;border-collapse:collapse;font-size:12.5px">
+            <thead><tr>
+              <th style="text-align:left;padding:7px 6px">수단</th><th style="text-align:right;padding:7px 6px">예상 수수료</th>
+              <th style="text-align:right;padding:7px 6px">실수령</th><th style="text-align:right;padding:7px 6px">원화 환산</th>
+              <th style="text-align:right;padding:7px 6px">최소</th><th style="text-align:left;padding:7px 6px">비고</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="blank" id="wdFoot" style="margin-top:8px" data-i18n="wdFoot">수수료 = 플랫폼·네트워크 요율 합계 추정치. 실제 금액은 각 플랫폼 출금 화면에서 확인하세요. 네트워크가 다르면 자산이 유실됩니다.</p>
+      </div>
 
       <div class="notice danger">
         <span aria-hidden="true">🛑</span>
@@ -2036,6 +2063,33 @@ const CRYPTO_RULES = [
       "This is the classic task/ponzi pattern. Stop paying and report it (FTC, or ECRM in Korea)."]
   };
 
+  /* ---------- v1.1 additions: payout calculator · ledger export · rate change ---------- */
+  Object.assign(I18N, {
+    expLedger: ["수익 내역 CSV (세무·정산)", "Income ledger CSV (tax)"],
+    wdH: ["🧮 출금 최적 경로 계산기", "🧮 Best withdrawal route"],
+    wdLead: ["받고 싶은 금액을 넣으면 PayPal·코인 네트워크별 예상 수수료와 실수령액을 비교합니다. 요율은 공개된 일반 요율을 바탕으로 한 추정치입니다.",
+      "Enter the amount you want and compare estimated fees and net proceeds across PayPal and coin networks. Fees are estimates from published general rates."],
+    wdAmt: ["출금 신청 금액 ($)", "Withdrawal amount ($)"],
+    wdRate: ["적용 환율 (KRW/USD)", "FX rate (KRW/USD)"],
+    wdRun: ["경로 비교", "Compare routes"],
+    wdUseBal: ["내 잔액 합계로 계산", "Use my total balance"],
+    wdFoot: ["수수료 = 플랫폼·네트워크 요율 합계 추정치. 실제 금액은 각 플랫폼 출금 화면에서 확인하세요. 네트워크가 다르면 자산이 유실됩니다.",
+      "Fees are the sum of platform and network estimates. Confirm the exact amount on the platform's payout screen. A wrong network loses the funds."],
+    wdMethod: ["수단", "Method"],
+    wdFee: ["예상 수수료", "Est. fee"],
+    wdNet: ["실수령", "Net"],
+    wdKrw: ["원화 환산", "In KRW"],
+    wdMin: ["최소", "Min"],
+    wdNote: ["비고", "Note"],
+    wdBest: ["최적", "Best"],
+    wdShort: ["최소 미달", "Below min"],
+    wdNoAmt: ["금액을 입력하세요", "Enter an amount"],
+    rateChanged: ["요율 변동", "Rate changed"],
+    rateChangedN: ["요율이 바뀐 플랫폼", "Platforms with changed terms"],
+    ledgerDone: ["수익 내역 CSV를 내려받았습니다", "Income ledger CSV downloaded"],
+    ledgerEmpty: ["내보낼 수익 기록이 없습니다. 오늘 수익 기록이나 월 수익을 먼저 입력하세요.", "No income records to export. Add today's earnings or monthly figures first."]
+  });
+
   /* ---------- state ---------- */
   var state = {
     lang: "ko", theme: "light",
@@ -2243,6 +2297,7 @@ const CRYPTO_RULES = [
         h("h3", { text: p.name }),
         h("div", { class: "sub", text: L(p.sub) }),
         h("div", { class: "badges" }, krBadge(p), cnBadge(p), statusBadge(p),
+          (state.rateChanged && state.rateChanged[p.id]) ? h("span", { class: "badge", style: "background:rgba(255,200,80,.2);color:#8a5d00", title: L(I18N.rateChanged) + ": " + state.rateChanged[p.id].from + " → " + state.rateChanged[p.id].to, text: "⚠ " + L(I18N.rateChanged) }) : null,
           h("span", { class: "badge", text: catName(p.cat) }))
       ), fav));
 
@@ -2859,6 +2914,99 @@ const CRYPTO_RULES = [
       .catch(function () { fetchUpbit(); });
   }
 
+  /* ---------- payout route calculator ---------- */
+  var WITHDRAW_ROUTES = [
+    { id: "paypal_tipalti", name: ["PayPal (Tipalti · 해외)", "PayPal (Tipalti · intl)"], pct: 0.0349, fixed: 0.49, min: 20, note: ["3.49% + $0.49 추정", "3.49% + $0.49 est."] },
+    { id: "paypal_flat", name: ["PayPal · 고정 $2.02", "PayPal · $2.02 flat"], pct: 0, fixed: 2.02, min: 20, note: ["Honeygain 등 고정형", "Honeygain-style flat"] },
+    { id: "wise_usd", name: ["Wise (USD→KRW)", "Wise (USD→KRW)"], pct: 0.006, fixed: 0.6, min: 10, note: ["중간환율+송금 $0.6 추정", "Mid-rate + $0.6 est."] },
+    { id: "usdt_trc20", name: ["USDT · TRC20", "USDT · TRC20"], pct: 0, fixed: 1.0, min: 10, note: ["트론 네트워크 약 1 USDT", "~1 USDT network fee"] },
+    { id: "usdt_polygon", name: ["USDT · Polygon", "USDT · Polygon"], pct: 0, fixed: 0.12, min: 5, note: ["POL 가스비 소액", "Small POL gas"] },
+    { id: "usdt_solana", name: ["USDT · Solana", "USDT · Solana"], pct: 0, fixed: 0.02, min: 5, note: ["SOL 가스비 최저", "Lowest gas"] },
+    { id: "usdc_solana", name: ["USDC · Solana", "USDC · Solana"], pct: 0, fixed: 0.02, min: 5, note: ["스테이블·저수수료", "Stable, low fee"] },
+    { id: "usdt_erc20", name: ["USDT · ERC20", "USDT · ERC20"], pct: 0, fixed: 6.5, min: 20, note: ["이더리움 가스 비쌈", "Ethereum gas is costly"] },
+    { id: "btc_onchain", name: ["BTC · 온체인", "BTC · on-chain"], pct: 0, fixed: 4.2, min: 20, note: ["BTC 네트워크 추정", "BTC network est."] },
+    { id: "btc_ln", name: ["BTC · Lightning", "BTC · Lightning"], pct: 0.001, fixed: 0.02, min: 3, note: ["라이트닝 저수수료", "Lightning, cheap"] },
+    { id: "bank_krw", name: ["한국 은행 원화", "Korean bank KRW"], pct: 0, fixed: 1.0, min: 10, note: ["은행 송금 수수료 추정", "Bank transfer est."] }
+  ];
+  function calcWithdraw(){
+    var amt = parseFloat($("#wdAmount").value);
+    var rate = parseFloat($("#wdRate").value) || state.fx.rate;
+    var msg = $("#wdMsg");
+    if(!isFinite(amt) || amt <= 0){ msg.className = "form-msg err"; msg.textContent = L(I18N.wdNoAmt); return; }
+    msg.className = "form-msg ok"; msg.textContent = "";
+    var rows = WITHDRAW_ROUTES.map(function (r) {
+      var fee = amt * r.pct + r.fixed;
+      var net = amt - fee;
+      return { r: r, fee: fee, net: net, ok: amt >= r.min };
+    });
+    var best = rows.filter(function (x) { return x.ok; }).sort(function (a, b) { return b.net - a.net; })[0];
+    var tb = $("#wdTable").querySelector("tbody"); tb.textContent = "";
+    rows.sort(function (a, b) { return (b.ok - a.ok) || (b.net - a.net); });
+    rows.forEach(function (x) {
+      var tr = h("tr", { style: x === best ? "background:rgba(40,180,120,.12);font-weight:700" : (x.ok ? "" : "opacity:.5") });
+      tr.appendChild(h("td", { style: "padding:7px 6px", text: L(x.r.name) + (x === best ? "  " + L(I18N.wdBest) : "") }));
+      tr.appendChild(h("td", { style: "padding:7px 6px;text-align:right", text: "−" + usd2(x.fee) }));
+      tr.appendChild(h("td", { style: "padding:7px 6px;text-align:right", text: x.ok ? usd2(x.net) : "—" }));
+      tr.appendChild(h("td", { style: "padding:7px 6px;text-align:right", text: x.ok ? krw(x.net * rate) : L(I18N.wdShort) }));
+      tr.appendChild(h("td", { style: "padding:7px 6px;text-align:right", text: "$" + x.r.min }));
+      tr.appendChild(h("td", { style: "padding:7px 6px;font-size:11.5px;color:var(--muted)", text: L(x.r.note) }));
+      tb.appendChild(tr);
+    });
+  }
+  function detectRateChanges(){
+    var KEY = "dh_rate_snap_v1";
+    var prev = null;
+    try { prev = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { }
+    var now = {};
+    state.rateChanged = {};
+    PLATFORMS.forEach(function (p) { now[p.id] = (p.min === null ? "-" : p.min) + "|" + L(p.pay).join("/"); });
+    if(prev && typeof prev === "object"){
+      PLATFORMS.forEach(function (p) {
+        if(prev[p.id] && prev[p.id] !== now[p.id]) state.rateChanged[p.id] = { from: prev[p.id], to: now[p.id] };
+      });
+    }
+    try { localStorage.setItem(KEY, JSON.stringify(now)); } catch (e) { }
+    var n = Object.keys(state.rateChanged).length;
+    var box = $("#rateNotice");
+    if(box){
+      box.hidden = n === 0;
+      if(n){
+        box.textContent = "⚠ " + L(I18N.rateChangedN) + " " + n + (isEn() ? "" : "곳") + " — " +
+          PLATFORMS.filter(function (p) { return state.rateChanged[p.id]; }).map(function (p) { return p.name; }).join(", ") +
+          (isEn() ? ". Check the latest terms before the next payout." : " · 다음 출금 전 최신 약관을 확인하세요.");
+      }
+    }
+  }
+  function exportLedgerCsv(){
+    var rows = [["date", "platform_id", "platform_name", "amount_usd", "fx_rate", "amount_krw", "kind"]];
+    var total = 0;
+    Object.keys(state.ledger).sort().forEach(function (k) {
+      var e = state.ledger[k] || {};
+      Object.keys(e).forEach(function (id) {
+        var v = +e[id] || 0;
+        if(!v) return;
+        var p = PLATFORMS.filter(function (x) { return x.id === id; })[0];
+        total += v;
+        rows.push([k, id, p ? p.name : id, v.toFixed(2), state.fx.rate, Math.round(v * state.fx.rate), "daily ledger"]);
+      });
+    });
+    if(rows.length === 1){
+      PLATFORMS.forEach(function (p) {
+        var m = +state.monthly[p.id] || 0;
+        if(!m) return;
+        total += m;
+        rows.push([todayKey().slice(0, 7), p.id, p.name, m.toFixed(2), state.fx.rate, Math.round(m * state.fx.rate), "monthly entry"]);
+      });
+    }
+    if(rows.length === 1){ toast(L(I18N.ledgerEmpty)); return; }
+    rows.push(["TOTAL", "", "", total.toFixed(2), state.fx.rate, Math.round(total * state.fx.rate), ""]);
+    var csv = "\uFEFF" + rows.map(function (r) {
+      return r.map(function (c) { var s = String(c); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(",");
+    }).join("\r\n");
+    dl("dollarhub-income-" + todayKey() + ".csv", "text/csv;charset=utf-8", csv);
+    toast(L(I18N.ledgerDone));
+  }
+
   /* ---------- export ---------- */
   function dl(name, mime, content) {
     var blob = new Blob([content], { type: mime });
@@ -2925,6 +3073,7 @@ const CRYPTO_RULES = [
       b.addEventListener("click", function () { show(b.getAttribute("data-tab")); });
     });
     applyI18n();
+    detectRateChanges();
     renderAll();
     $("#statCount").textContent = PLATFORMS.length;
     $("#statKr").textContent = PLATFORMS.filter(function (p) { return p.kr === "yes"; }).length + " / " + PLATFORMS.length;
@@ -2957,6 +3106,16 @@ const CRYPTO_RULES = [
     });
     $("#fxRefresh").addEventListener("click", fetchRate);
     $("#expCsv").addEventListener("click", exportCsv);
+    $("#expLedger").addEventListener("click", exportLedgerCsv);
+    $("#wdCalcBtn").addEventListener("click", calcWithdraw);
+    $("#wdRate").value = state.fx.rate;
+    $("#wdUseBal").addEventListener("click", function () {
+      var t = totals();
+      $("#wdAmount").value = Math.max(0, Math.round(t.bal * 100) / 100);
+      calcWithdraw();
+    });
+    $("#wdAmount").addEventListener("change", calcWithdraw);
+    calcWithdraw();
     $("#expJson").addEventListener("click", exportJson);
     $("#resetAll").addEventListener("click", function () {
       if (!confirm(L(I18N.confirmReset))) return;
