@@ -1,0 +1,22 @@
+{
+  "name": "최저가 항공권 스캐너 | Flight Fare Scanner",
+  "short_name": "항공권 스캐너",
+  "description": "출발지·목적지·날짜로 실시간 최저가 항공권 스캔, LCC 필터, 항공사·특가, 목적지 교통·결제, 숙소, 최적 동선 일정표까지 한 화면에서.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0f14",
+  "theme_color": "#0b0f14",
+  "lang": "ko",
+  "categories": ["travel", "productivity"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "항공권 스캔", "url": "./", "description": "실시간 최저가 스캔"},
+    {"name": "일정표", "url": "./#plan", "description": "최적 동선 일정표"}
+  ]
+}
