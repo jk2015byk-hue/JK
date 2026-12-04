@@ -10,7 +10,7 @@
 <meta name="application-name" content="Upbit Signal &amp; Sim">
 <meta name="theme-color" content="#0b0f14">
 <meta name="description" content="업비트 시세·기술적 시그널 알림과 3대 전략 + 검증 최적 모델 백테스트/1주 시뮬레이션">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-ubt2026sig'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://api.upbit.com https://api.binance.com https://api.coingecko.com; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-ubt2026sig'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://api.upbit.com https://api.binance.com https://www.okx.com https://api.coingecko.com; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <title>업비트 시그널 &amp; 시뮬레이터 | Upbit Signal &amp; Sim</title>
 <link rel="icon" href="icon-192.png">
@@ -620,7 +620,7 @@ const API = {
       await this.gap(minGap);
       try{
         const r = await fetch(url, {headers:{"Accept":"application/json"}});
-        if(r.status===429){ err=new Error("429"); await sleep(1500*(i+1)); continue; }
+        if(r.status===429){ err=new Error("429"); await sleep(2200*(i+1)); continue; }
         if(!r.ok) throw new Error("HTTP "+r.status);
         return await r.json();
       }catch(e){ err=e; await sleep(700*(i+1)); }
@@ -633,7 +633,35 @@ const API = {
   candlesPage(id, to){
     let u = "https://api.upbit.com/v1/candles/minutes/60?market="+id+"&count=200";
     if(to) u += "&to="+encodeURIComponent(to);
-    return this.json(u, 5, 1200);
+    return this.json(u, 5, 1500);
+  },
+  async okx(sym, need){
+    const out=[]; let after=null;
+    for(let g=0; g<6 && out.length<need; g++){
+      let u="https://www.okx.com/api/v5/market/candles?instId="+sym+"-USDT&bar=1H&limit=300";
+      if(after) u+="&after="+after;
+      const j=await this.json(u,3,400);
+      const arr=j && j.data;
+      if(!Array.isArray(arr)||!arr.length) break;
+      const mapped=arr.map(k=>({t:+k[0], o:+k[1], h:+k[2], l:+k[3], c:+k[4], v:+k[5]}));
+      out.unshift(...mapped);
+      after = arr[arr.length-1][0];
+      if(arr.length<300) break;
+    }
+    return out.sort((a,b)=>a.t-b.t);
+  },
+  async coingecko(ids){
+    const u="https://api.coingecko.com/api/v3/simple/price?ids="+ids.join(",")+"&vs_currencies=krw&include_24hr_change=true&include_24hr_vol=true";
+    const j=await this.json(u,3,500);
+    const out={};
+    for(const m of MARKETS){
+      const d=j[m.cg];
+      if(!d||!d.krw) continue;
+      out[m.id]={market:m.id, trade_price:d.krw, signed_change_rate:(d.krw_24h_change||0)/100,
+                 signed_change_price:0, high_price:null, low_price:null,
+                 acc_trade_price_24h:d.krw_24h_vol||0, _fallback:true};
+    }
+    return out;
   },
   async binance(sym, need){
     const out = [];
@@ -692,11 +720,13 @@ async function loadCandles(id, need){
     }
     if(rows.length < 60) throw new Error("short");
   }catch(e){
-    // fallback: Binance USDT klines (same coin, USDT denomination — % returns unaffected)
+    // fallback: OKX then Binance USDT klines (same coin, USDT denomination — % returns unaffected)
     const mk = M[id];
-    const b = mk ? await API.binance(mk.bn, need).catch(()=>null) : null;
+    let b = mk ? await API.okx(mk.sym, need).catch(()=>null) : null;
+    let src = "okx";
+    if(!b || b.length < 60){ b = mk ? await API.binance(mk.bn, need).catch(()=>null) : null; src="binance"; }
     if(!b || b.length < 60) throw e;
-    rows = b; source = "binance";
+    rows = b; source = src;
   }
   cacheSet(key, {ts:Date.now(), rows: dedupe(rows)});
   return normalizeCandles(rows, source);
@@ -1130,8 +1160,8 @@ function renderOverview(){
 function setSource(src, note){
   state.src=src;
   const dot=$("#srcDot"), txt=$("#srcText");
-  dot.className="dot "+(src==="upbit"?"live":src==="binance"||src==="coingecko"?"warn":"");
-  txt.textContent = src==="upbit"? t("src_live") : src==="binance"||src==="coingecko" ? t("src_delayed") : src==="cached"? t("src_cached") : t("src_offline");
+  dot.className="dot "+(src==="upbit"?"live":src==="binance"||src==="coingecko"||src==="okx"?"warn":"");
+  txt.textContent = src==="upbit"? t("src_live") : (src==="binance"||src==="coingecko"||src==="okx") ? t("src_delayed") : src==="cached"? t("src_cached") : t("src_offline");
   if(note) txt.textContent += " · "+note;
 }
 
@@ -1150,9 +1180,18 @@ async function refreshTickers(){
     arr.forEach(x=>{ map[x.market]=x; });
     if(!Object.keys(map).length) throw new Error("empty");
     state.tickers = map; state.lastTick = Date.now();
-    if(state.src!=="binance") setSource("upbit");
+    if(state.src!=="okx"&&state.src!=="binance") setSource("upbit");
     renderChips(); renderHeaderPrice(); renderOverview(); renderPaper(); checkAlerts();
   }catch(e){
+    try{
+      const fb = await API.coingecko(MARKETS.map(m=>m.cg));
+      if(Object.keys(fb).length){
+        state.tickers = fb; state.lastTick = Date.now();
+        setSource("coingecko");
+        renderChips(); renderHeaderPrice(); renderOverview(); renderPaper(); checkAlerts();
+        return;
+      }
+    }catch(e2){}
     setSource("offline");
   }
 }
@@ -1166,7 +1205,7 @@ async function ensureCandles(id, days){
     const res = await loadCandles(id, need);
     state.candles[id] = res;
     if(id===state.market){
-      setSource(res.source, res.source==="binance"?"Binance USDT":null);
+      setSource(res.source, res.source==="okx"?"OKX USDT":res.source==="binance"?"Binance USDT":null);
     }
     return res.bars;
   })();
@@ -1553,7 +1592,7 @@ function applyLang(){
   document.documentElement.lang = LANG;
   $$("[data-i18n]").forEach(e=>{ e.textContent = t(e.dataset.i18n); });
   $("#langBtn").textContent = LANG==="ko"?"EN":"한";
-  $("#srcText").textContent = state.src==="upbit"?t("src_live"):state.src==="binance"?t("src_delayed"):t("src_offline");
+  $("#srcText").textContent = state.src==="upbit"?t("src_live"):(state.src==="binance"||state.src==="okx"||state.src==="coingecko")?t("src_delayed"):t("src_offline");
   renderChips(); renderHeaderPrice(); renderSignals(); renderOverview();
   renderParamBox(); renderReport(); renderPaper(); renderAlerts();
   const bs=(state.candles[state.market]||{}).bars||[];
