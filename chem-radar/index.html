@@ -806,7 +806,7 @@ FL-320 불소계 레벨링제,불소계 계면활성제,,0.5"></textarea>
           </div>
           <div class="card">
             <h4 data-en="How input is handled">입력 처리 방식</h4>
-            <p data-en="All input, CSV and AI responses are written to the screen only through textContent or escapeHtml(). A product name such as &lt;img onerror&gt; is not interpreted as an image tag. No inline onclick is used anywhere; everything goes through event delegation.">모든 입력·CSV·AI 응답은 <span class="code">textContent</span> 또는 <span class="code">escapeHtml()</span>로만 화면에 넣습니다. 제품명에 <span class="code">&lt;img onerror&gt;</span> 같은 문자열을 넣어도 이미지 태그로 해석되지 않습니다. 인라인 <span class="code">onclick</span>은 한 곳도 쓰지 않고 모두 이벤트 위임으로 처리합니다.</p>
+            <p data-en="All input, CSV and AI responses are written to the screen only through textContent or escapeHtml(). A product name such as &amp;lt;img onerror&amp;gt; is not interpreted as an image tag. No inline onclick is used anywhere; everything goes through event delegation.">모든 입력·CSV·AI 응답은 <span class="code">textContent</span> 또는 <span class="code">escapeHtml()</span>로만 화면에 넣습니다. 제품명에 <span class="code">&lt;img onerror&gt;</span> 같은 문자열을 넣어도 이미지 태그로 해석되지 않습니다. 인라인 <span class="code">onclick</span>은 한 곳도 쓰지 않고 모두 이벤트 위임으로 처리합니다.</p>
           </div>
           <div class="card">
             <h4 data-en="Limits">한계</h4>
@@ -4861,8 +4861,10 @@ document.addEventListener('DOMContentLoaded', function () {
     const r = REGS.find(function (x) { return x.id === $('#mailReg').value; });
     if (!r) return;
     const p = PRODUCTS.find(function (x) { return x.id === $('#mailProd').value; }) || PRODUCTS[0];
-    const pname = kind === 'hq' ? (p.en || p.name) : p.name;
-    let contact = ($('#mailContact').value || '').trim() || '구매 담당자';
+    const pname = (kind === 'hq' || isEn()) ? (p.en || p.name) : p.name;
+    let contact = ($('#mailContact').value || '').trim();
+    if (isEn() && contact === '구매 담당자') contact = 'Purchasing manager';
+    contact = contact || (kind === 'hq' ? 'Product Stewardship Team' : L('구매 담당자', 'Purchasing manager'));
     if (kind === 'hq' && contact === '구매 담당자') contact = 'Product Stewardship Team';
     $('#mailOut').value = buildMail(r, kind, pname, contact, $('#mailDeadline').value || '2026-12-19');
     toast(kind === 'notice' ? L('고객사 공지 초안을 만들었습니다', 'Customer notice draft created') : L('본사 확인 메일 초안을 만들었습니다', 'HQ confirmation draft created'));
