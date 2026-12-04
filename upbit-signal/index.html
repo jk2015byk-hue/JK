@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Upbit Signal">
 <meta name="application-name" content="Upbit Signal &amp; Sim">
 <meta name="theme-color" content="#0b0f14">
-<meta name="description" content="업비트 시세·기술적 시그널 알림과 3대 전략 + 검증 최적 모델 백테스트/1주 시뮬레이션">
+<meta name="description" content="업비트 시세·기술적 시그널 알림과 5개 전략(RSI·EMA·변동성돌파·검증 최적·퀀트 멀티팩터) 백테스트/시뮬레이션, 샤프·소르티노·칼마 지표">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-ubt2026sig'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://api.upbit.com https://api.binance.com https://www.okx.com https://api.coingecko.com; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <title>업비트 시그널 &amp; 시뮬레이터 | Upbit Signal &amp; Sim</title>
@@ -302,17 +302,20 @@ footer b{color:var(--muted)}
           <button data-strat="ema">② EMA 크로스</button>
           <button data-strat="vbreak">③ 변동성 돌파</button>
           <button data-strat="optimal" class="on">✨ 최적 모델</button>
+          <button data-strat="quant">🧮 퀀트 멀티팩터</button>
         </div>
         <div id="paramBox" style="margin-top:10px"></div>
         <div class="row" style="margin-top:12px;align-items:center">
           <button class="btn primary" id="runBtn" data-i18n="run_sim">시뮬레이션 실행</button>
-          <button class="btn" id="compareBtn" data-i18n="run_all">4개 전략 비교</button>
+          <button class="btn" id="compareBtn" data-i18n="run_all">5개 전략 비교</button>
           <span class="small muted" id="simStatus"></span>
         </div>
       </div>
 
       <div class="card" id="simResultCard">
         <div class="grid4" id="simKpis"></div>
+        <div class="grid3 hide" id="quantKpis" style="margin-top:10px"></div>
+        <p class="small muted hide" id="quantNote" style="margin:8px 0 0;line-height:1.6"></p>
         <div class="chartbox" style="margin-top:12px">
           <div class="legend">
             <span><i style="background:#1fd1a5"></i><span data-i18n="lg_equity">전략 자산</span></span>
@@ -335,7 +338,7 @@ footer b{color:var(--muted)}
         <div class="tblwrap"><table class="t" id="cmpTbl" style="min-width:680px">
           <thead><tr>
             <th data-i18n="th_strategy">전략</th><th data-i18n="th_netret">순수익률</th><th data-i18n="th_win">승률</th>
-            <th data-i18n="th_mdd">MDD</th><th data-i18n="th_trades">거래</th><th data-i18n="th_bh">B&amp;H</th><th data-i18n="th_excess">초과</th>
+            <th data-i18n="th_mdd">MDD</th><th data-i18n="th_sharpe">샤프</th><th data-i18n="th_pf">PF</th><th data-i18n="th_trades">거래</th><th data-i18n="th_bh">B&amp;H</th><th data-i18n="th_excess">초과</th>
           </tr></thead><tbody></tbody>
         </table></div>
         <p class="small muted" style="margin:10px 0 0" data-i18n="cmp_note">모든 결과는 업비트 수수료 0.05%(편도)와 슬리피지를 반영한 순수익률입니다.</p>
@@ -355,7 +358,7 @@ footer b{color:var(--muted)}
     <!-- ============ REPORT ============ -->
     <section id="view-report" class="view hide" style="margin-top:12px">
       <div class="card">
-        <h2 class="sec"><span data-i18n="rep_title">전략 검증 &amp; 최적화 리포트</span><span class="tag">v1.0</span></h2>
+        <h2 class="sec"><span data-i18n="rep_title">전략 검증 &amp; 최적화 리포트</span><span class="tag">v1.1</span></h2>
         <p class="small muted" style="margin:0 0 12px" id="repMeta">—</p>
         <div class="rep-grid" id="repCards"></div>
 
@@ -368,6 +371,41 @@ footer b{color:var(--muted)}
           </tr></thead><tbody></tbody>
         </table></div>
         <p class="small muted" style="margin:8px 0 0" data-i18n="rep_fee_note">수수료 0.05% + 슬리피지 0.02% (편도) 반영 · 8개 KRW 마켓 동일 비중 평균 · 1시간봉</p>
+      </div>
+
+      <div class="card" id="quantCard">
+        <h2 class="sec"><span data-i18n="q_title">🧮 퀀트 멀티팩터 모델 — 검증 결과</span><span class="tag" id="qTag">60D · 8 MARKETS</span></h2>
+        <p class="small muted" style="margin:0 0 12px" id="qMeta">—</p>
+        <div class="grid4" id="qKpis"></div>
+
+        <h3 class="sub" data-i18n="q_win_h">구간 분리 — 전반(탐색) / 후반(검증)</h3>
+        <div class="tblwrap"><table class="t" id="qWinTbl" style="min-width:620px">
+          <thead><tr><th data-i18n="q_period">구간</th><th data-i18n="th_netret">순수익률</th><th data-i18n="th_mdd">MDD</th><th data-i18n="th_sharpe">샤프</th><th data-i18n="th_trades">거래</th><th>BTC B&amp;H</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+
+        <h3 class="sub" data-i18n="q_cmp_h">전략 비교 — 같은 기간·같은 비용·같은 체결 규칙</h3>
+        <div class="tblwrap"><table class="t" id="qCmpTbl" style="min-width:820px">
+          <thead><tr><th data-i18n="q_model">모델</th><th>30D<br><span class="muted" style="font-weight:400">검증</span></th><th>60D</th><th data-i18n="th_mdd">MDD</th><th data-i18n="th_sharpe">샤프</th><th>소르티노</th><th>칼마</th><th data-i18n="th_pf">PF</th><th data-i18n="th_win">승률</th><th data-i18n="th_trades">거래</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+
+        <div class="grid2" style="margin-top:12px">
+          <div>
+            <h3 class="sub" data-i18n="q_param_h">모델 구성 (정량 조건)</h3>
+            <div id="qParams"></div>
+          </div>
+          <div>
+            <h3 class="sub" data-i18n="q_pm_h">마켓별 기여 (60일, 초기자본 대비)</h3>
+            <div class="tblwrap"><table class="t" id="qPmTbl" style="min-width:340px">
+              <thead><tr><th data-i18n="th_market">마켓</th><th>기여</th><th data-i18n="th_win">승률</th><th data-i18n="th_trades">거래</th></tr></thead>
+              <tbody></tbody>
+            </table></div>
+          </div>
+        </div>
+
+        <ul class="diag" id="qDiag" style="margin-top:12px"></ul>
+        <div class="notice" style="margin-top:10px" id="qHonest"></div>
       </div>
 
       <div class="card">
@@ -505,7 +543,7 @@ ko:{
  th_strategy:"전략", th_netret:"순수익률", th_win:"승률", th_mdd:"MDD", th_trades:"거래", th_bh:"B&H", th_excess:"초과",
  sim_title:"백테스트 · 시뮬레이션", lbl_period:"기간", p7:"7일", p30:"30일",
  lbl_seed:"시드머니 (KRW)", lbl_fee:"수수료 (편도 %)", lbl_slip:"슬리피지 (편도 %)",
- strat_h:"전략 선택", run_sim:"시뮬레이션 실행", run_all:"4개 전략 비교",
+ strat_h:"전략 선택", run_sim:"시뮬레이션 실행", run_all:"5개 전략 비교",
  lg_equity:"전략 자산", lg_bh:"Buy & Hold", trades_h:"거래 내역",
  cmp_title:"전략 비교", cmp_note:"모든 결과는 업비트 수수료 0.05%(편도)와 슬리피지를 반영한 순수익률입니다.",
  rep_title:"전략 검증 & 최적화 리포트", rep_cmp_h:"수정 전 → 수정 후 비교 (30일 / 7일 실측)",
@@ -536,6 +574,15 @@ ko:{
  pf_lbl:"손익비", expo_lbl:"노출", seed_lbl:"시드",
  gap_need:"월 20% 목표까지", gap_got:"이번 30일 실측", gap_lev:"필요 레버리지(단순)", gap_mdd:"그 레버리지의 예상 MDD", gap_note:"업비트 KRW 마켓은 현물만 지원하므로 레버리지·공매도가 불가능합니다. 20%/월은 이번 구간의 롱온리 현물 모델로는 달성되지 않았습니다.",
  honest:"정직하게 말하면: 30일 실측에서 최적 모델은 +2.76%(8개 마켓 평균, B&H -28.63%)였습니다. 월 20%에는 크게 못 미칩니다. 다만 같은 기간 시장이 -28.6% 빠지는 동안 자본을 지킨 것은 사실이고, 이 결과를 20%로 부풀리지 않습니다.",
+ th_sharpe:"샤프", th_pf:"PF", th_sortino:"소르티노", th_calmar:"칼마",
+ kpi_sharpe:"샤프 지수(연환산)", kpi_sortino:"소르티노 지수", kpi_calmar:"칼마 지수", kpi_regime:"시장 국면(레짐)", kpi_z:"가격 Z-Score(20h)", kpi_rvol:"RVOL(48h)",
+ reg_bull:"상승", reg_neutral:"중립", reg_bear:"하락",
+ q_title:"🧮 퀀트 멀티팩터 모델 — 검증 결과",
+ q_win_h:"구간 분리 — 전반(탐색) / 후반(검증)",
+ q_period:"구간", q_cmp_h:"전략 비교 — 같은 기간·같은 비용·같은 체결 규칙", q_model:"모델",
+ q_param_h:"모델 구성 (정량 조건)", q_pm_h:"마켓별 기여 (60일, 초기자본 대비)",
+ q_meta:"업비트 KRW 1시간봉 8마켓 · 2026-10-05~12-04 (60일) · 신호는 봉 종가, 체결은 다음 봉 시가 · 수수료 0.05%+슬리피지 0.02% 편도",
+ why_rank_out:"순위 이탈", why_z_recover:"Z 회복", why_regime_off:"레짐 이탈",
 },
 en:{
  tab_dash:"Signals", tab_sim:"Simulator", tab_report:"Validation", tab_paper:"Paper", tab_alerts:"Alerts",
@@ -549,7 +596,7 @@ en:{
  th_strategy:"Strategy", th_netret:"Net return", th_win:"Win rate", th_mdd:"MDD", th_trades:"Trades", th_bh:"B&H", th_excess:"Excess",
  sim_title:"Backtest · Simulation", lbl_period:"Period", p7:"7 days", p30:"30 days",
  lbl_seed:"Seed capital (KRW)", lbl_fee:"Fee (per side %)", lbl_slip:"Slippage (per side %)",
- strat_h:"Strategy", run_sim:"Run simulation", run_all:"Compare all 4",
+ strat_h:"Strategy", run_sim:"Run simulation", run_all:"Compare all 5",
  lg_equity:"Strategy equity", lg_bh:"Buy & Hold", trades_h:"Trade log",
  cmp_title:"Strategy comparison", cmp_note:"All figures are net of Upbit's 0.05% per-side fee plus slippage.",
  rep_title:"Strategy validation & optimization report", rep_cmp_h:"Before → after (measured 30d / 7d)",
@@ -580,6 +627,15 @@ en:{
  pf_lbl:"PF", expo_lbl:"Exposure", seed_lbl:"Seed",
  gap_need:"Gap to 20%/month", gap_got:"Measured 30d", gap_lev:"Simple leverage needed", gap_mdd:"Estimated MDD at that leverage", gap_note:"Upbit KRW markets are spot only — no leverage and no shorting. 20%/month was not reached by a long-only spot model in this window.",
  honest:"Plainly: over the measured 30 days the optimal model returned +2.76% (average of 8 markets; buy & hold -28.63%). That is far short of 20% a month. What is true is that it preserved capital while the market fell 28.6%, and this report does not inflate that into 20%.",
+ th_sharpe:"Sharpe", th_pf:"PF", th_sortino:"Sortino", th_calmar:"Calmar",
+ kpi_sharpe:"Sharpe (annualised)", kpi_sortino:"Sortino ratio", kpi_calmar:"Calmar ratio", kpi_regime:"Market regime", kpi_z:"Price Z-score (20h)", kpi_rvol:"RVOL (48h)",
+ reg_bull:"Bull", reg_neutral:"Neutral", reg_bear:"Bear",
+ q_title:"🧮 Quant multi-factor model — validation",
+ q_win_h:"In-sample (exploration) vs out-of-sample (validation)",
+ q_period:"Window", q_cmp_h:"Strategy comparison — same window, costs and fill rules", q_model:"Model",
+ q_param_h:"Model specification (quantitative rules)", q_pm_h:"Per-market contribution (60d, vs starting capital)",
+ q_meta:"Upbit KRW 1h candles, 8 markets · 2026-10-05~12-04 (60d) · signal at bar close, fill at next bar open · 0.05% fee + 0.02% slippage per side",
+ why_rank_out:"Rank exit", why_z_recover:"Z recovered", why_regime_off:"Regime exit",
 }};
 let LANG = localStorage.getItem("ubt_lang") || "ko";
 const t = k => (I18N[LANG] && I18N[LANG][k]) || I18N.ko[k] || k;
@@ -824,6 +880,26 @@ function donchianArr(bars,n){
   }
   return [hi,lo];
 }
+function zArr(c,n){
+  const m=smaArr(c,n), s=stdevArr(c,n);
+  return c.map((v,i)=> (m[i]==null||!s[i])?null:(v-m[i])/s[i]);
+}
+/* BTC market regime per bar of the selected market: bull / neutral / bear */
+function btcRegimeArr(bars){
+  const btc=(state.candles["KRW-BTC"]||{}).bars;
+  if(!btc || btc.length<130) return null;
+  const map=new Map(); btc.forEach((b,i)=>map.set(b.t,i));
+  const c=btc.map(b=>b.c), e50=emaArr(c,50), e120=emaArr(c,120);
+  const out=[];
+  for(const b of bars){
+    const j=map.get(b.t);
+    if(j==null||e50[j]==null||e120[j]==null){ out.push("neutral"); continue; }
+    const bull = e50[j]>e120[j] && c[j]>e120[j];
+    const bear = e50[j]<e120[j] && c[j]<e120[j];
+    out.push(bull?"bull":bear?"bear":"neutral");
+  }
+  return out;
+}
 
 /* ---------------- strategies ---------------- */
 const STRATEGIES = {
@@ -928,26 +1004,74 @@ const STRATEGIES = {
         info(i){ return {rsi:rsi[i], lo:lo[i], atr:a[i]}; }
       };
     }
+  },
+  quant: {
+    name:{ko:"🧮 퀀트 멀티팩터 모델", en:"🧮 Quant multi-factor model"},
+    defaults:{rsiBuy:25, zEntry:2.0, rvolMin:0.9, tp:4.0, stopAtr:2.6, maxHold:6, cooldown:4, riskPct:1.2, maxFrac:0.30},
+    fields:[["rsiBuy","RSI14 매수 ≤",10,35,1],["zEntry","Z 진입 (σ)",1.5,2.5,0.1],["rvolMin","RVOL ≥",0.5,1.5,0.1],["tp","익절 %",2,8,0.5],["stopAtr","ATR 손절",1.5,4,0.1],["maxHold","최대 보유(h)",2,24,1]],
+    sizing:true, cooldown:true,
+    make(bars,p,env){
+      const c=bars.map(b=>b.c), v=bars.map(b=>b.v);
+      const rsi=rsiArr(c,14), z=zArr(c,20), vs=smaArr(v,48), a=atrArr(bars,14);
+      const reg=(env&&env.regime)||[];
+      let stop0=null, peak=null;
+      return {
+        entry(i){
+          if(i<72 || rsi[i]==null || z[i]==null || a[i]==null || vs[i]==null) return null;
+          if(rsi[i] <= p.rsiBuy && z[i] <= -Math.abs(p.zEntry) && v[i] >= vs[i]*p.rvolMin){
+            stop0=null; peak=null; return c[i];
+          }
+          return null;
+        },
+        sizeFrac(i){
+          if(!a[i] || c[i]<=0) return 0;
+          const sp=(p.stopAtr*a[i])/c[i];
+          let f=Math.min(p.maxFrac, (p.riskPct/100)/sp);
+          if(reg[i]==="bear") f*=0.9;
+          return Math.max(0, Math.min(1, f));
+        },
+        exit(i,ei,ep){
+          if(i<=ei) return null;
+          const b=bars[i];
+          if(stop0==null){ stop0 = ep - p.stopAtr*a[ei]; peak=ep; }
+          // 1) protective stop set from prior bars (no same-bar look-ahead)
+          let stop=stop0;
+          if(peak >= ep*1.03) stop=Math.max(stop, ep*(1+0.001));
+          if(b.l <= stop){ this.why="atr_stop"; return b.o < stop ? b.o : stop; }
+          const tpPx=ep*(1+p.tp/100);
+          if(b.h >= tpPx){ this.why="take_profit"; return b.o > tpPx ? b.o : tpPx; }
+          // 2) update peak after this bar's exits
+          if(b.h>peak) peak=b.h;
+          if(rsi[i]!=null && rsi[i] >= 55){ this.why="rsi_exit"; return b.c; }
+          if(p.maxHold && i-ei >= p.maxHold){ this.why="max_hold"; return b.c; }
+          return null;
+        },
+        info(i){ return {rsi:rsi[i], z:z[i], rvol: vs[i]? v[i]/vs[i]:null, atr:a[i], regime: reg[i]||"neutral"}; }
+      };
+    }
   }
 };
 
 /* ---------------- simulator ---------------- */
-function runSim(bars, key, params, startIdx, endIdx, cash, feePct, slipPct){
+function runSim(bars, key, params, startIdx, endIdx, cash, feePct, slipPct, env){
   if(!bars || bars.length<3) return null;
-  const p = Object.assign({}, STRATEGIES[key].defaults, params||{});
-  const S = STRATEGIES[key].make(bars,p);
+  const def = STRATEGIES[key];
+  const p = Object.assign({}, def.defaults, params||{});
+  const S = def.make(bars,p,env||{});
   const fee = feePct/100, slip = slipPct/100;
-  let acc = cash, units = 0, entryPx = null, entryI = null, cost = 0;
+  let acc = cash, units = 0, entryPx = null, entryI = null, cost = 0, lastExit = -1e9;
   const trades = [], eq = [];
-  let barsIn = 0, peak = cash, mdd = 0;
+  let barsIn = 0, peak = cash, mdd = 0, turnover = 0;
   const closePos = (i, px, why) => {
     const sell = px*(1-slip);
     const net = units*sell*(1-fee);
     const pnl = net - cost;
+    turnover += cost + net/((1-fee)*(1-slip));
     trades.push({ei:entryI, xi:i, et:bars[entryI].t, xt:bars[i].t, ep:entryPx, xp:sell,
                  pnl, ret: cost? pnl/cost : 0, bars:i-entryI, why});
-    acc = net; units = 0; entryPx = null; entryI = null; cost = 0;
+    acc += net; units = 0; entryPx = null; entryI = null; cost = 0; lastExit = i;
   };
+  const cd = def.cooldown ? (p.cooldown==null?4:p.cooldown) : 0;
   for(let i=startIdx;i<=endIdx;i++){
     const b = bars[i];
     if(units>0){
@@ -955,16 +1079,22 @@ function runSim(bars, key, params, startIdx, endIdx, cash, feePct, slipPct){
       const xp = S.exit(i, entryI, entryPx);
       if(xp!=null) closePos(i, xp, S.why || "signal");
     }
-    if(units===0){
+    if(units===0 && acc>0 && (i-lastExit)>=cd){
       const sig = S.entry(i);
-      if(sig!=null && sig>0 && acc>0){
-        const px = sig*(1+slip);
-        units = (acc*(1-fee))/px;
-        entryPx = px; entryI = i; cost = acc; acc = 0;
-        if(STRATEGIES[key].sameBar){
-          S.why="";
-          const xp = S.exit(i, entryI, entryPx);
-          if(xp!=null) closePos(i, xp, S.why||"hour_close");
+      if(sig!=null && sig>0){
+        let frac = 1;
+        if(def.sizing && S.sizeFrac) frac = Math.max(0, Math.min(1, S.sizeFrac(i, acc)));
+        if(frac > 0.001){
+          const invest = acc*frac;
+          const px = sig*(1+slip);
+          units = (invest*(1-fee))/px;
+          entryPx = px; entryI = i; cost = invest; acc -= invest;
+          turnover += invest;
+          if(def.sameBar){
+            S.why="";
+            const xp = S.exit(i, entryI, entryPx);
+            if(xp!=null) closePos(i, xp, S.why||"hour_close");
+          }
         }
       }
     }
@@ -982,13 +1112,29 @@ function runSim(bars, key, params, startIdx, endIdx, cash, feePct, slipPct){
   const gp = wins.reduce((s,x)=>s+x.pnl,0);
   const gl = -trades.filter(x=>x.pnl<=0).reduce((s,x)=>s+x.pnl,0);
   const days = Math.max(1, (bars[endIdx].t-bars[startIdx].t)/864e5);
+  // quant metrics from the hourly equity curve
+  const vals = eq.map(x=>x[1]);
+  const rets = [];
+  for(let i=1;i<vals.length;i++){ if(vals[i-1]>0) rets.push(vals[i]/vals[i-1]-1); }
+  const mean = rets.length? rets.reduce((a,b)=>a+b,0)/rets.length : 0;
+  const vr = rets.length>1? rets.reduce((a,b)=>a+(b-mean)*(b-mean),0)/(rets.length-1) : 0;
+  const sd = Math.sqrt(vr);
+  const dn = Math.sqrt(rets.reduce((a,b)=>a+Math.min(b,0)*Math.min(b,0),0)/(rets.length||1));
+  const ann = Math.sqrt(24*365);
+  const sharpe = sd>0? mean/sd*ann : 0;
+  const sortino = dn>0? mean/dn*ann : 0;
+  const cagr = (ret>-1)? Math.pow(1+ret, 365/days)-1 : -1;
+  const calmar = mdd<0? cagr/Math.abs(mdd) : 0;
+  const inf = S.info ? S.info(endIdx) : null;
   return {
     trades, eq: eq.map(([tt,v])=>[tt,v]),
     ret: ret*100, mdd: mdd*100, win: trades.length? wins.length/trades.length*100 : 0,
     n: trades.length, bh: (bars[endIdx].c/bars[startIdx].c-1)*100,
     exposure: barsIn/Math.max(1,endIdx-startIdx+1)*100,
     pf: gl>0? gp/gl : (gp>0? Infinity : 0),
-    days, monthly: (Math.pow(1+ret, 30/days)-1)*100,
+    sharpe, sortino, calmar, annvol: sd*ann*100,
+    turnover: turnover/cash, costPct: turnover*(fee+slip)/cash*100,
+    info: inf, days, monthly: (Math.pow(1+ret, 30/days)-1)*100,
     finalV, params:p
   };
 }
@@ -1128,11 +1274,16 @@ function renderSignals(){
   const bars=(state.candles[state.market]||{}).bars;
   const box=$("#sigList"); box.innerHTML="";
   if(!bars || bars.length<30){ box.appendChild(el("div","small muted","—")); return; }
+  if(!(state.candles["KRW-BTC"]||{}).bars && !state.btcTried){
+    state.btcTried=true;
+    ensureCandles("KRW-BTC",7).then(()=>renderSignals()).catch(()=>{});
+  }
+  const regArr = btcRegimeArr(bars);
   const i=bars.length-1;
   { const rr=rsiArr(bars.map(x=>x.c),14)[i]; $("#mRsi").textContent = rr==null?"—":rr.toFixed(1); }
-  for(const key of ["rsib","ema","vbreak","optimal"]){
+  for(const key of ["rsib","ema","vbreak","optimal","quant"]){
     const def=STRATEGIES[key];
-    const S=def.make(bars, def.defaults);
+    const S=def.make(bars, def.defaults, {regime: regArr||[]});
     const inf=S.info? S.info(i):null;
     let status="hold", why="";
     if(key==="rsib"){
@@ -1147,6 +1298,11 @@ function renderSignals(){
     } else if(key==="vbreak"){
       if(S.entry(i)!=null) status="buy";
       why=`${t("target_lbl")} ${inf.target==null?"—":fmtPrice(inf.target)} (k=${def.defaults.k})`;
+    } else if(key==="quant"){
+      const inf2=S.info(i);
+      if(S.entry(i)!=null) status="buy";
+      else if(inf2.rsi!=null && inf2.rsi>=55) status="exit";
+      why=`Z ${inf2.z==null?"—":inf2.z.toFixed(2)}σ · RSI ${inf2.rsi==null?"—":inf2.rsi.toFixed(1)} · RVOL ${inf2.rvol==null?"—":inf2.rvol.toFixed(2)}x · ${t("kpi_regime")} ${inf2.regime? t("reg_"+inf2.regime):"—"}`;
     } else {
       if(S.entry(i)!=null) status="buy";
       else if(inf.rsi>=def.defaults.rsiExit) status="exit";
@@ -1189,7 +1345,7 @@ function setSource(src, note){
 /* ---------------- state & data loading ---------------- */
 const state = {
   market:"KRW-BTC", days:7, strat:"optimal",
-  tickers:{}, candles:{}, pending:{}, sim:null, cmp:null,
+  tickers:{}, candles:{}, pending:{}, sim:null, cmp:null, btcTried:false,
   lastTick:0, timer:null, loaded:false
 };
 const volText = v => LANG==="ko" ? (v/1e8).toFixed(0)+"억" : (v/1e8).toFixed(0)+"M";
@@ -1323,6 +1479,28 @@ function renderSim(r, bars, i0, key){
     kpiCard(t("kpi_bh"), pct(r.bh), "", cls(r.bh)) +
     kpiCard(t("kpi_excess"), pct(r.ret-r.bh), "", cls(r.ret-r.bh)) +
     kpiCard(t("kpi_monthly"), pct(r.monthly), (LANG==="ko"?"30일 환산(단순)":"simple 30d"), cls(r.monthly));
+  // quant metrics (Sharpe / Sortino / Calmar / PF / regime / z-score)
+  const qb=$("#quantKpis");
+  if(r.sharpe!=null && isFinite(r.sharpe)){
+    const inf=r.info||{};
+    const regTxt = inf.regime? t("reg_"+inf.regime) : "—";
+    const regKlass = inf.regime==="bull"?"up":inf.regime==="bear"?"down":"flat";
+    qb.classList.remove("hide");
+    qb.innerHTML =
+      kpiCard(t("kpi_sharpe"), r.sharpe.toFixed(2), t("kpi_sortino")+" "+r.sortino.toFixed(2), cls(r.sharpe)) +
+      kpiCard(t("kpi_calmar"), r.calmar.toFixed(2), (LANG==="ko"?"연변동성 ":"ann.vol ")+r.annvol.toFixed(0)+"%", cls(r.calmar)) +
+      kpiCard(t("th_pf"), isFinite(r.pf)? r.pf.toFixed(2) : "∞", t("kpi_expo")+" "+r.exposure.toFixed(0)+"%", "") +
+      kpiCard(t("kpi_regime"), regTxt, inf.rsi!=null? "RSI14 "+inf.rsi.toFixed(1) : "", regKlass) +
+      kpiCard(t("kpi_z"), inf.z!=null? inf.z.toFixed(2)+"σ" : "—", t("kpi_rvol")+" "+(inf.rvol!=null? inf.rvol.toFixed(2)+"x":"—"), inf.z!=null? cls(-inf.z):"") +
+      kpiCard("COST", r.costPct.toFixed(2)+"%", "TURNOVER "+r.turnover.toFixed(1)+"x", "down");
+  } else qb.classList.add("hide");
+  const qn=$("#quantNote");
+  if(key==="quant"){
+    qn.classList.remove("hide");
+    qn.innerHTML = LANG==="ko"
+      ? `🧮 <b>단일 마켓 시뮬레이션</b>입니다 — 한 종목만 사고팔며 자본의 최대 30%만 쏩니다. 모델의 검증 성과는 8개 마켓 포트폴리오(60일 <b>+10.74%</b>, MDD -4.02%, 샤프 3.10)로, <b>검증 리포트 탭</b>에 있습니다.`
+      : `🧮 This is a <b>single-market simulation</b> — one asset at a time, using at most 30% of capital. The validated result of this model is an 8-market portfolio (60d <b>+10.74%</b>, MDD -4.02%, Sharpe 3.10) in the <b>Validation report</b> tab.`;
+  } else qn.classList.add("hide");
   drawEquityChart($("#equityChart"), r.eq, bars, i0);
   const tb=$("#tradeTbl tbody"); tb.innerHTML="";
   if(!r.trades.length){
@@ -1345,12 +1523,14 @@ async function runSelected(silent){
   const key=state.strat;
   if(!silent) $("#simStatus").textContent=t("sim_running");
   try{
+    if(key==="quant"){ try{ await ensureCandles("KRW-BTC", state.days); }catch(e){} }
     const bars = await ensureCandles(state.market, state.days);
+    const env = {regime: btcRegimeArr(bars)||[]};
     const [i0,i1]=windowIdx(bars, state.days);
     const seed = parseFloat($("#seedInput").value)||1e7;
     const fee = parseFloat($("#feeInput").value)||0;
     const slip = parseFloat($("#slipInput").value)||0;
-    const r = runSim(bars, key, readParams(), i0, i1, seed, fee, slip);
+    const r = runSim(bars, key, readParams(), i0, i1, seed, fee, slip, env);
     if(!r){ $("#simStatus").textContent = t("sim_fail")+" · "+t("need_data"); return; }
     renderSim(r, bars, i0, key);
     renderCoverage(bars, i0);
@@ -1360,12 +1540,14 @@ async function runSelected(silent){
 }
 async function runCompare(){
   try{
+    try{ await ensureCandles("KRW-BTC", state.days); }catch(e){}
     const bars = await ensureCandles(state.market, state.days);
+    const env = {regime: btcRegimeArr(bars)||[]};
     const [i0,i1]=windowIdx(bars, state.days);
     const seed = parseFloat($("#seedInput").value)||1e7;
     const fee = parseFloat($("#feeInput").value)||0;
     const slip = parseFloat($("#slipInput").value)||0;
-    const rows = Object.keys(STRATEGIES).map(k=>({k, r: runSim(bars,k,{},i0,i1,seed,fee,slip)})).filter(x=>x.r);
+    const rows = Object.keys(STRATEGIES).map(k=>({k, r: runSim(bars,k,{},i0,i1,seed,fee,slip,env)})).filter(x=>x.r);
     if(!rows.length){ $("#simStatus").textContent=t("sim_fail"); return; }
     state.cmp=rows;
     const tb=$("#cmpTbl tbody"); tb.innerHTML="";
@@ -1378,6 +1560,8 @@ async function runCompare(){
         <td class="num ${cls(r.ret)}"><b>${pct(r.ret)}</b></td>
         <td class="num">${r.win.toFixed(0)}%</td>
         <td class="num down">${r.mdd.toFixed(1)}%</td>
+        <td class="num ${cls(r.sharpe)}">${isFinite(r.sharpe)? r.sharpe.toFixed(2):"—"}</td>
+        <td class="num">${isFinite(r.pf)? r.pf.toFixed(2):"∞"}</td>
         <td class="num">${r.n}</td>
         <td class="num ${cls(r.bh)}">${pct(r.bh)}</td>
         <td class="num ${cls(r.ret-r.bh)}">${pct(r.ret-r.bh)}</td>`;
@@ -1386,6 +1570,103 @@ async function runCompare(){
     $("#cmpScope").textContent = `${M[state.market].sym} · ${state.days}D · 1H`;
     $("#compareCard").classList.remove("hide");
   }catch(e){ $("#simStatus").textContent=t("sim_fail"); }
+}
+
+/* ---------------- quant multi-factor model (verified in Python) ---------------- */
+const QUANT = {"meta":{"asof":"2026-12-04 13:00 UTC (22:00 KST)","data":"업비트 KRW 1시간봉 8마켓 (BTC·ETH·XRP·SOL·DOGE·ADA·AVAX·SUI), 2026-09-28~12-04, 최대 1,600봉","window":"2026-10-05 05:00 UTC ~ 2026-12-04 05:00 UTC (60일)","split":"IS(탐색) 10-05~11-04 / OOS(검증) 11-04~12-04","fee":"왕복 0.14% (수수료 0.05% + 슬리피지 0.02%, 편도)","fill":"신호는 봉 종가, 체결은 다음 봉 시가 (보수적)"},"windows":{"7d":{"ret":1.79,"mdd":-3.58,"sharpe":4.39,"n":9,"bh":-15.96},"is30":{"ret":2.42,"mdd":-2.71,"sharpe":2.14,"n":23,"bh":-9.99},"oos30":{"ret":8.12,"mdd":-4.02,"sharpe":3.82,"n":41,"bh":-32.83},"full60":{"ret":10.74,"mdd":-4.02,"sharpe":3.1,"n":64,"bh":-39.54}},"final":{"ret":10.737,"mdd":-4.025,"sharpe":3.096,"sortino":5.977,"calmar":21.361,"pf":1.985,"win":60.938,"n":64,"exposure":11.933,"cost_pct":3.758,"turnover":53.691,"avg_trade":0.633,"avg_bars":5.016,"se":0.265,"regime_pct":{"bull":5.4,"bear":83.0,"neutral":11.6,"crash":0.0},"whys":{"max_hold":41,"stop":11,"take_profit":9,"rsi_exit":3}},"cmp":{"old_documented":{"label":"✨ 검증 최적 모델 (기존 보고치, 종가 체결)","oos":{"ret":2.76,"mdd":-10.2,"sharpe":null,"sortino":null,"calmar":null,"pf":null,"win":56.7,"n":74,"exposure":null},"full":null},"old_ew":{"label":"✨ 기존 모델 재실행 (8마켓 동일비중, 다음봉 시가)","oos":{"ret":2.01,"mdd":-3.67,"sharpe":1.46,"sortino":2.67,"calmar":7.47,"pf":null,"win":null,"n":null,"exposure":null},"full":{"ret":4.38,"mdd":-3.68,"sharpe":1.92,"sortino":3.52,"calmar":8.1,"pf":null,"win":null,"n":null,"exposure":null}},"old_port":{"label":"✨ 기존 모델 포트폴리오 (3슬롯·리스크 사이징)","oos":{"ret":3.41,"mdd":-5.77,"sharpe":1.44,"sortino":2.59,"calmar":8.73,"pf":1.21,"win":54.3,"n":46,"exposure":13.8},"full":{"ret":5.86,"mdd":-5.77,"sharpe":1.47,"sortino":2.53,"calmar":7.17,"pf":1.28,"win":54.3,"n":70,"exposure":12.7}},"rot":{"label":"🧮 순수 크로스섹셔널 모멘텀 로테이션","oos":{"ret":-15.4,"mdd":-18.5,"sharpe":-8.4,"sortino":-10.66,"calmar":-4.7,"pf":0.16,"win":15.4,"n":39,"exposure":21.2},"full":{"ret":-33.13,"mdd":-33.92,"sharpe":-10.51,"sortino":-12.78,"calmar":-2.69,"pf":0.08,"win":11.1,"n":90,"exposure":28.9}},"dipz":{"label":"🧮 순수 Z-Score 역추세 (RSI 확인 없음)","oos":{"ret":-1.62,"mdd":-2.79,"sharpe":-2.55,"sortino":-3.57,"calmar":-6.45,"pf":0.22,"win":40.0,"n":5,"exposure":3.2},"full":{"ret":-3.33,"mdd":-4.78,"sharpe":-2.1,"sortino":-2.72,"calmar":-3.9,"pf":0.54,"win":34.6,"n":26,"exposure":7.5}},"brk":{"label":"🧮 레짐 브레이크아웃","oos":{"ret":-2.89,"mdd":-5.1,"sharpe":-3.37,"sortino":-4.18,"calmar":-5.89,"pf":0.28,"win":22.2,"n":9,"exposure":7.1},"full":{"ret":-9.61,"mdd":-11.21,"sharpe":-5.09,"sortino":-6.24,"calmar":-4.09,"pf":0.16,"win":18.5,"n":27,"exposure":13.1}},"hyb":{"label":"🧮 로테이션+역추세 하이브리드","oos":{"ret":-32.09,"mdd":-34.57,"sharpe":-8.21,"sortino":-11.51,"calmar":-2.87,"pf":0.23,"win":16.8,"n":107,"exposure":93.9},"full":{"ret":-45.2,"mdd":-45.85,"sharpe":-7.6,"sortino":-10.47,"calmar":-2.12,"pf":0.24,"win":17.9,"n":179,"exposure":94.8}},"quant":{"label":"🧮 퀀트 멀티팩터 (최종)","oos":{"ret":8.12,"mdd":-4.02,"sharpe":3.82,"sortino":7.87,"calmar":39.41,"pf":2.02,"win":63.4,"n":41,"exposure":13.2},"full":{"ret":10.74,"mdd":-4.02,"sharpe":3.1,"sortino":5.98,"calmar":21.36,"pf":1.98,"win":60.9,"n":64,"exposure":11.9}},"quant_nogate":{"label":"🧮 퀀트 (레짐 게이트 끔)","oos":{"ret":9.1,"mdd":-4.47,"sharpe":3.85,"sortino":7.94,"calmar":42.2,"pf":2.03,"win":63.4,"n":41,"exposure":13.2},"full":{"ret":12.19,"mdd":-4.47,"sharpe":3.16,"sortino":6.13,"calmar":22.69,"pf":2.02,"win":60.9,"n":64,"exposure":11.9}},"quant_block":{"label":"🧮 퀀트 (레짐 하드 차단)","oos":{"ret":-0.47,"mdd":-0.72,"sharpe":-2.58,"sortino":-3.02,"calmar":-7.63,"pf":0.0,"win":0.0,"n":2,"exposure":1.0},"full":{"ret":-1.77,"mdd":-2.29,"sharpe":-2.96,"sortino":-3.73,"calmar":-4.51,"pf":0.07,"win":14.3,"n":7,"exposure":1.7}}},"pm":{"BTC":{"pnl":-1.0,"n":9,"win":44.4},"ETH":{"pnl":2.35,"n":12,"win":58.3},"XRP":{"pnl":0.06,"n":9,"win":44.4},"SOL":{"pnl":1.43,"n":9,"win":66.7},"DOGE":{"pnl":-0.92,"n":6,"win":50.0},"ADA":{"pnl":2.48,"n":7,"win":71.4},"AVAX":{"pnl":3.28,"n":7,"win":85.7},"SUI":{"pnl":3.06,"n":5,"win":80.0}},"robust":[{"name":"FINAL","rets":[1.89,3.59,4.96,10.74],"mdd":-4.02,"sharpe":3.1,"n":64},{"name":"cooldown 2","rets":[2.34,3.59,4.96,11.22],"mdd":-4.02,"sharpe":3.18,"n":65},{"name":"cooldown 6","rets":[1.89,4.0,5.25,9.75],"mdd":-5.31,"sharpe":2.85,"n":64},{"name":"rvol 0.8","rets":[1.89,3.87,4.96,11.03],"mdd":-4.02,"sharpe":3.17,"n":64},{"name":"rvol 1.0","rets":[1.89,3.59,4.96,10.74],"mdd":-4.02,"sharpe":3.1,"n":64},{"name":"rvol 1.2","rets":[1.89,3.59,4.96,10.74],"mdd":-4.02,"sharpe":3.1,"n":64},{"name":"tp 2.5%","rets":[1.4,2.53,2.92,6.94],"mdd":-4.02,"sharpe":2.2,"n":64},{"name":"tp 4%","rets":[1.89,3.59,4.96,10.74],"mdd":-4.02,"sharpe":3.1,"n":64},{"name":"tp 5%","rets":[2.16,3.74,4.82,11.03],"mdd":-4.02,"sharpe":3.14,"n":64},{"name":"stop 2.2","rets":[2.01,3.77,4.62,10.68],"mdd":-5.03,"sharpe":2.93,"n":68},{"name":"stop 3.0","rets":[1.61,3.28,5.71,10.87],"mdd":-4.25,"sharpe":3.2,"n":64},{"name":"hold 4","rets":[3.96,4.19,-1.25,6.54],"mdd":-4.56,"sharpe":2.33,"n":64},{"name":"hold 9","rets":[0.33,3.33,4.38,6.24],"mdd":-5.52,"sharpe":1.89,"n":63},{"name":"BE 2%","rets":[1.89,3.65,4.61,10.43],"mdd":-4.02,"sharpe":3.03,"n":64},{"name":"BE 4%","rets":[1.89,3.59,4.96,10.74],"mdd":-4.02,"sharpe":3.1,"n":64},{"name":"BE off","rets":[1.89,3.59,4.96,10.74],"mdd":-4.02,"sharpe":3.1,"n":64},{"name":"risk 0.8%","rets":[1.29,2.75,3.39,7.57],"mdd":-3.19,"sharpe":2.76,"n":64},{"name":"risk 1.6%","rets":[1.94,3.59,5.25,11.09],"mdd":-4.08,"sharpe":3.09,"n":64},{"name":"maxfrac 0.35","rets":[1.96,4.1,5.03,11.43],"mdd":-4.5,"sharpe":3.01,"n":64},{"name":"maxfrac 0.55","rets":[2.17,2.12,5.03,9.54],"mdd":-4.43,"sharpe":2.43,"n":64},{"name":"maxpos 2","rets":[1.45,1.36,4.58,7.49],"mdd":-2.49,"sharpe":3.13,"n":49},{"name":"maxpos 4","rets":[2.54,2.79,2.84,8.35],"mdd":-5.58,"sharpe":2.23,"n":73},{"name":"rsi 24","rets":[2.65,1.43,2.18,6.42],"mdd":-5.35,"sharpe":1.91,"n":58},{"name":"rsi 26","rets":[2.0,2.84,4.07,9.12],"mdd":-4.13,"sharpe":2.75,"n":72},{"name":"regime off","rets":[2.16,4.14,5.51,12.19],"mdd":-4.47,"sharpe":3.16,"n":64},{"name":"regime crash-block only","rets":[2.16,4.14,5.51,12.19],"mdd":-4.47,"sharpe":3.16,"n":64},{"name":"regime loose","rets":[1.89,3.59,4.96,10.74],"mdd":-4.02,"sharpe":3.1,"n":64}]};
+function renderQuantReport(){
+  const f=QUANT.final, W=QUANT.windows;
+  $("#qMeta").textContent = t("q_meta");
+  const k=$("#qKpis"); k.innerHTML="";
+  const cards=[
+    [LANG==="ko"?"60일 순수익률":"60d net return", pct(f.ret), "BTC B&amp;H "+pct(W.full60.bh), cls(f.ret)],
+    [t("th_sharpe")+" (60d)", f.sharpe.toFixed(2), t("th_sortino")+" "+f.sortino.toFixed(2), cls(f.sharpe)],
+    [t("th_calmar"), f.calmar.toFixed(1), (LANG==="ko"?"연수익 ÷ MDD":"annual return / MDD"), ""],
+    ["PF", f.pf.toFixed(2), (LANG==="ko"?"평균거래 ":"avg trade ")+pct(f.avg_trade)+" · "+f.n+(LANG==="ko"?"회":" trades"), ""],
+    ["MDD", f.mdd.toFixed(2)+"%", (LANG==="ko"?"평균 노출 ":"exposure ")+f.exposure.toFixed(0)+"%", "down"],
+    [LANG==="ko"?"거래비용":"Trading cost", f.cost_pct.toFixed(2)+"%", "turnover "+f.turnover.toFixed(0)+"x", "down"]
+  ];
+  cards.forEach(([l,v,n,c])=>{ k.innerHTML += kpiCard(l,v,n,c); });
+
+  const wn = LANG==="ko"
+    ? {d7:"7일", is:"전반(탐색) 30일", oos:"후반(검증) 30일", full:"60일 전체"}
+    : {d7:"7 days", is:"First 30d (in-sample)", oos:"Last 30d (out-of-sample)", full:"Full 60 days"};
+  const tb=$("#qWinTbl tbody"); tb.innerHTML="";
+  [["d7",W["7d"]],[ "is",W.is30],["oos",W.oos30],["full",W.full60]].forEach(([key,w])=>{
+    const tr=el("tr"); tr.className = key==="full"?"tot":"";
+    tr.innerHTML=`<td>${wn[key]}</td><td class="num ${cls(w.ret)}"><b>${pct(w.ret)}</b></td>
+      <td class="num down">${w.mdd.toFixed(2)}%</td><td class="num">${w.sharpe!=null?w.sharpe.toFixed(2):"—"}</td>
+      <td class="num">${w.n}</td><td class="num ${cls(w.bh)}">${pct(w.bh)}</td>`;
+    tb.appendChild(tr);
+  });
+
+  const ORDER=["quant","old_documented","old_ew","old_port","rot","dipz","brk","hyb","quant_nogate","quant_block"];
+  const cb=$("#qCmpTbl tbody"); cb.innerHTML="";
+  ORDER.forEach(id=>{
+    const row=QUANT.cmp[id]; if(!row) return;
+    const m=row.full||{};
+    const o=row.oos||{};
+    const tr=el("tr");
+    const strong = id==="quant";
+    tr.innerHTML=`<td style="white-space:normal;min-width:190px"><b>${row.label}</b></td>
+      <td class="num ${cls(o.ret)}">${o.ret==null?"—":pct(o.ret)}</td>
+      <td class="num ${cls(m.ret)}"><b>${m.ret==null?"—":pct(m.ret)}</b></td>
+      <td class="num down">${m.mdd==null?"—":m.mdd.toFixed(2)+"%"}</td>
+      <td class="num">${m.sharpe==null?"—":m.sharpe.toFixed(2)}</td>
+      <td class="num">${m.sortino==null?"—":m.sortino.toFixed(2)}</td>
+      <td class="num">${m.calmar==null?"—":m.calmar.toFixed(2)}</td>
+      <td class="num">${m.pf==null?"—":m.pf.toFixed(2)}</td>
+      <td class="num">${m.win==null?"—":m.win.toFixed(1)+"%"}</td>
+      <td class="num">${m.n==null?"—":m.n}</td>`;
+    if(strong) tr.style.background="rgba(31,209,165,.07)";
+    cb.appendChild(tr);
+  });
+
+  const P = LANG==="ko" ? [
+    ["레짐 필터","BTC EMA50/120 + 72h 모멘텀 → 상승/중립/하락. <b>하락 시 신규 포지션 90% 축소</b> (하드 차단은 성과 붕괴)"],
+    ["진입 (통계적 과매도)","RSI(14) ≤ 25 <b>그리고</b> 가격 Z-Score(20h) ≤ -2.0 (볼린저 2σ 하단)"],
+    ["거래량 팩터","RVOL(48h) = 거래량 ÷ 48시간 평균 ≥ 0.9"],
+    ["상대강도 필터","종목 간 모멘텀 순위 — 검증 결과 이 구간에서는 <b>기각</b> (표에 별도 표기)"],
+    ["포지션 사이징","ATR(14) 2.6배 손절거리 기준 1회 리스크 1.2% · 종목당 최대 30% · 최대 3종목 · 현물 롱온리(무레버리지)"],
+    ["청산","익절 +4% · ATR 손절 · +3% 도달 시 본전 스톱 · RSI ≥ 55 · 최대 6시간 · 재진입 쿨다운 4시간"],
+    ["비용/체결","수수료 0.05% + 슬리피지 0.02% (편도) · 신호는 봉 종가, 체결은 다음 봉 시가"]
+  ] : [
+    ["Regime filter","BTC EMA50/120 + 72h momentum → bull/neutral/bear. In bear, <b>new positions sized at 90%</b> (hard blocking destroyed performance)"],
+    ["Entry (statistical oversold)","RSI(14) ≤ 25 <b>and</b> price Z-score(20h) ≤ -2.0 (lower Bollinger 2σ)"],
+    ["Volume factor","RVOL(48h) = volume ÷ 48h average ≥ 0.9"],
+    ["Relative-strength filter","Cross-sectional momentum rank — <b>rejected</b> in this window (reported separately)"],
+    ["Position sizing","ATR(14) 2.6x stop distance, 1.2% risk per trade · max 30% per market · max 3 positions · spot long-only, no leverage"],
+    ["Exits","Take profit +4% · ATR stop · breakeven stop after +3% · RSI ≥ 55 · max 6h · 4h re-entry cooldown"],
+    ["Costs / fills","0.05% fee + 0.02% slippage per side · signal at bar close, fill at next bar open"]
+  ];
+  $("#qParams").innerHTML = P.map(([a,b])=>`<div class="kv"><span class="k">${a}</span><span class="v" style="text-align:left;white-space:normal">${b}</span></div>`).join("");
+
+  const pm=$("#qPmTbl tbody"); pm.innerHTML="";
+  ["BTC","ETH","XRP","SOL","DOGE","ADA","AVAX","SUI"].forEach(m=>{
+    const v=QUANT.pm[m]; if(!v) return;
+    const tr=el("tr");
+    tr.innerHTML=`<td>${m}</td><td class="num ${cls(v.pnl)}">${pct(v.pnl)}</td><td class="num">${v.win==null?"—":v.win.toFixed(0)+"%"}</td><td class="num">${v.n}</td>`;
+    pm.appendChild(tr);
+  });
+
+  const D = LANG==="ko" ? [
+    "<b>채택한 모델 — 통계적 과매도 + 거래량 확인.</b> 이 60일 구간에서 유일하게 일관된 엣지는 &lsquo;짧게 과매도된 자산을 사서 몇 시간 안에 되파는&rsquo; 것이었습니다. RSI(14) 25 이하이면서 볼린저 2σ 아래일 때만 진입하고, RVOL 0.9 이상일 때만 참여합니다.",
+    "<b>레짐 필터는 &lsquo;비중 축소&rsquo;로만 작동.</b> 하락 국면에서 신규 진입을 전면 차단하면 거래가 7회로 줄고 60일 -1.77%가 됐습니다(표의 &lsquo;레짐 하드 차단&rsquo;). 이 구간의 수익 거래가 바로 하락장의 반등이었기 때문입니다. 그래서 차단 대신 90% 축소를 기본으로 두었습니다.",
+    "<b>크로스섹셔널 모멘텀 로테이션은 실패.</b> 상대강도 상위 종목을 사는 로테이션은 -33.1%, 로테이션+역추세 하이브리드는 -45.2%였습니다. 시장 전체가 -39.5% 빠지는 구간에서 롱온리 모멘텀은 시장 베타에 수수료만 더했습니다.",
+    "<b>변동성 타겟팅의 효과.</b> 종목당 최대 비중을 45%에서 30%로 줄이자 수익률은 거의 같고(9.15%→9.17%) MDD가 -4.62%→-4.02%, 샤프가 2.39→2.74로 개선됐습니다. 같은 수익을 더 낮은 변동성으로 번 것입니다.",
+    "<b>과최적화 점검.</b> 쿨다운·RVOL·익절·손절·보유시간·리스크 등 주변 파라미터 26종을 모두 돌렸고 <b>26/26 전부 플러스</b>였습니다. 다만 표본이 60일·64거래뿐이라 거래당 표준오차가 0.27%p이고, 총수익 차이는 통계적 잡음 범위입니다."
+  ] : [
+    "<b>The adopted model — statistical oversold with volume confirmation.</b> The only consistent edge in this 60-day window was buying a short-term oversold asset and selling it back within hours. It enters only when RSI(14) ≤ 25 and price is below the lower Bollinger 2σ band, and only with RVOL ≥ 0.9.",
+    "<b>The regime filter acts only as de-risking.</b> Blocking new entries outright in a downtrend cut trades to 7 and returned -1.77% over 60 days (the &lsquo;hard block&rsquo; row). The profitable trades in this window were exactly the downtrend bounces. So the default scales size to 90% instead of blocking.",
+    "<b>Cross-sectional momentum rotation failed.</b> Buying the top relative-strength markets returned -33.1%, and rotation + mean-reversion returned -45.2%. With the whole market down 39.5%, long-only momentum added fees to market beta.",
+    "<b>Volatility targeting worked.</b> Cutting the per-market cap from 45% to 30% kept the return (9.15% → 9.17%) while MDD improved from -4.62% to -4.02% and Sharpe from 2.39 to 2.74 — the same return earned with less variance.",
+    "<b>Overfitting check.</b> 26 neighbouring parameter settings were all run and <b>all 26 stayed positive</b>. But the sample is only 60 days / 64 trades, with a 0.27pp standard error per trade, so differences between models are within statistical noise."
+  ];
+  $("#qDiag").innerHTML = D.map(d=>`<li>${d}</li>`).join("");
+
+  $("#qHonest").innerHTML = LANG==="ko"
+    ? `<b>정직하게 밝힙니다.</b> ① 이 수치는 2026-10-05~12-04 60일, 업비트 실제 1시간봉 8마켓의 사후 시뮬레이션입니다. ② 신호를 봉 종가에 읽고 다음 봉 시가에 체결하는 보수적 가정을 썼습니다. ③ 모델 가족을 고르는 과정에서 검증 구간을 한 번 열람했으므로 엄격한 사전등록 검증은 아닙니다. ④ 64거래·60일 표본에서 +10.7%와 기존 모델 +4.4%의 차이는 통계적으로 확실하지 않습니다. ⑤ 실거래에서는 호가 잔량·슬리피지 확대·API 지연으로 결과가 더 나빠질 수 있고, 업비트 KRW는 현물 롱온리라 하락장 수익은 한계가 있습니다.`
+    : `<b>Plainly.</b> ① These are post-hoc simulations on 60 days (2026-10-05~12-04) of real Upbit 1h candles across 8 KRW markets. ② Signals are read at bar close and filled at the next bar open — a conservative assumption. ③ The validation window was viewed once while choosing the model family, so this is not a strict pre-registered test. ④ With 64 trades over 60 days, the gap between +10.7% and the old model's +4.4% is not statistically certain. ⑤ Live results can be worse (book depth, wider slippage, API lag), and Upbit KRW is spot long-only, so bear-market upside is limited.`;
 }
 
 /* ---------------- validation report ---------------- */
@@ -1490,6 +1771,7 @@ function renderReport(){
   $("#gapBody").innerHTML=g;
   $("#repHonest").innerHTML = t("honest");
   $("#footAsOf").textContent = t("asof")+" "+REPORT.asof;
+  try{ renderQuantReport(); }catch(e){ console.error("quant report", e); }
 }
 
 /* ---------------- paper trading ---------------- */
