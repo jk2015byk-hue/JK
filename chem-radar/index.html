@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-crr2026v02'; style-src 'unsafe-inline'; img-src 'self'; font-src 'none'; connect-src https://api.openai.com https://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-crr2026v02'; style-src 'unsafe-inline'; img-src 'self'; font-src 'none'; connect-src https://api.openai.com https://generativelanguage.googleapis.com https://api.gdeltproject.org https://www.federalregister.gov https://api.openalex.org https://api.crossref.org https://api.groq.com https://openrouter.ai https://api.anthropic.com; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <title>ChemReg Radar v0.2 — 화학·화장품 규제 변경 알림 비서</title>
 <style nonce="crr2026v02">
@@ -331,6 +331,25 @@
     .scroll-x{position:relative}
     table.tl th.rowh,table.tl td.rowh{max-width:130px;min-width:120px}
   }
+  /* ---------- live feed (v0.3) ---------- */
+  .lv-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:11px}
+  .lv-src{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff}
+  .lv-src .n{font-size:10.5px;font-weight:700;color:#33475B;display:flex;align-items:center;gap:5px}
+  .lv-src .s{font-size:10px;color:var(--muted);margin-top:2px;line-height:1.4;word-break:break-all}
+  .lv-src.ok{border-color:#BFE3D2;background:#F6FCF9}
+  .lv-src.err{border-color:#F0CFC9;background:#FEFAF9}
+  .lv-item{display:grid;grid-template-columns:1fr auto;gap:9px;border-top:1px solid var(--line);padding:9px 2px}
+  .lv-item:first-child{border-top:0}
+  .lv-item .t{font-size:12px;font-weight:600;line-height:1.45;color:var(--navy);text-decoration:none}
+  .lv-item .t:hover{text-decoration:underline}
+  .lv-item .m{font-size:10px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:3px}
+  .lv-live{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 9px;font-size:10.5px;font-weight:700;background:var(--ok-bg);color:var(--ok)}
+  .lv-live .p{width:6px;height:6px;border-radius:50%;background:var(--ok);animation:lvpulse 1.6s infinite}
+  .lv-live.off{background:#F1F4F7;color:var(--muted)}
+  .lv-live.off .p{background:#9AA9B6;animation:none}
+  @keyframes lvpulse{0%,100%{opacity:1}50%{opacity:.35}}
+  @media (max-width:1100px){.lv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:620px){.lv-grid{grid-template-columns:1fr}.lv-item{grid-template-columns:1fr}}
   @media print{
     .side,.topbar .tools,.acts,.nav{display:none}
     .app{grid-template-columns:1fr}
@@ -352,6 +371,7 @@
       <button data-view="dashboard" class="on"><span class="ic"></span>규제 레이더</button>
       <button data-view="scan"><span class="ic"></span>성분·BOM 스캔</button>
       <button data-view="calendar"><span class="ic"></span>마감 캘린더</button>
+      <button data-view="live"><span class="ic"></span>실시간 피드</button>
       <button data-view="compare"><span class="ic"></span>규제 비교표</button>
       <button data-view="brief"><span class="ic"></span>브리핑·메일</button>
       <button data-view="security"><span class="ic"></span>보안·설정</button>
@@ -644,7 +664,49 @@ FL-320 불소계 레벨링제,불소계 계면활성제,,0.5"></textarea>
       </div>
     </section>
 
-    <!-- ================= SECURITY ================= -->
+    <!-- ================= LIVE FEED ================= -->
+    <section class="view" id="view-live">
+      <p class="view-intro">공개 API를 브라우저에서 직접 호출해 최신 규제·뉴스·연구를 가져옵니다. 내장 DB(샘플)와 별개로 동작하며, 호출한 도메인은 CSP connect-src에 명시된 5곳뿐입니다.</p>
+      <div class="panel">
+        <div class="panel-h">
+          <h3>실시간 화학·화장품 규제 피드 <span class="sub" id="lvSubTxt">키워드 프리셋 · 자동 새로고침</span></h3>
+          <div class="row2">
+            <div class="seg" id="lvPreset">
+              <button data-lp="pfas" class="on">PFAS</button>
+              <button data-lp="reach">REACH·ECHA</button>
+              <button data-lp="tsca">TSCA·미국</button>
+              <button data-lp="cosmetic">화장품</button>
+            </div>
+            <div class="seg" id="lvRefresh">
+              <button data-lr="0" class="on">수동</button>
+              <button data-lr="5">5분</button>
+              <button data-lr="15">15분</button>
+            </div>
+            <button class="btn sm teal" id="lvSync">지금 새로고침</button>
+          </div>
+        </div>
+        <div class="pad">
+          <div class="row2" style="margin-bottom:9px">
+            <span class="lv-live off" id="lvBadge"><span class="p"></span><span id="lvBadgeTxt">대기</span></span>
+            <span class="hint" id="lvLast">마지막 동기화: —</span>
+            <span class="hint" id="lvNext"></span>
+            <input id="lvQuery" type="search" placeholder="피드 검색 (예: PFAS, ECHA, 잉크)" style="margin-left:auto;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;font-family:inherit;min-width:180px">
+          </div>
+          <div class="lv-grid" id="lvSources"></div>
+          <div id="lvList"></div>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:12px">
+        <div class="panel-h"><h3>이 피드 사용법·한계</h3></div>
+        <div class="pad" style="font-size:11.5px;color:#33475B;line-height:1.65">
+          <p style="margin:0 0 6px"><b>GDELT</b>는 전 세계 뉴스를 15분 단위로 갱신하며 5초당 1회 제한이 있습니다. 공유 IP·VPN에서는 일시적으로 요청이 거절될 수 있어 자동으로 한 번 재시도합니다. <b>미국 연방관보</b>는 연방 규칙·공고 원문, <b>OpenAlex·CrossRef</b>는 최신 논문을 제공합니다.</p>
+          <p style="margin:0 0 6px"><b>자동 새로고침</b>은 이 화면이 열려 있을 때만 동작합니다. 화면을 닫으면 요청하지 않습니다.</p>
+          <p style="margin:0"><b>한계</b> — 실시간 피드는 제목·출처·날짜·링크만 가져오며, 원문의 정확성·최신성은 제공처에 따릅니다. 법적 판단 전에는 기관 원문을 확인하세요.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SECURITY ================= --> -->
     <section class="view" id="view-security">
       <p class="view-intro">이 파일은 서버·설치·로그인 없이 동작하는 단일 HTML입니다. 아래 항목은 화면에서 바로 확인할 수 있는 실제 상태입니다.</p>
       <div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">
@@ -657,7 +719,7 @@ FL-320 불소계 레벨링제,불소계 계면활성제,,0.5"></textarea>
           <div class="card">
             <h4>적용 중인 CSP</h4>
             <p id="secCspText" style="word-break:break-all;font-family:ui-monospace,monospace;font-size:10.5px;color:#33475B"></p>
-            <p style="margin-top:6px">스크립트는 nonce가 붙은 이 파일의 것만 실행됩니다. connect-src는 OpenAI·Gemini 두 도메인만 허용하므로 그 밖의 요청은 브라우저가 차단합니다.</p>
+            <p style="margin-top:6px">스크립트는 nonce가 붙은 이 파일의 것만 실행됩니다. connect-src는 AI 제공자(OpenAI·Gemini·Groq·OpenRouter·Anthropic)와 실시간 피드용 공개 API(GDELT·미국 연방관보·OpenAlex·CrossRef) 도메인만 허용하므로 그 밖의 요청은 브라우저가 차단합니다.</p>
           </div>
           <div class="card">
             <h4>키·데이터 보관</h4>
@@ -2274,6 +2336,7 @@ const VIEW_META = {
   dashboard: ['규제 변경 레이더', '2026년 12월 2일 수요일 · 샘플 규제 변경 ' + REGS.length + '건 (실서비스는 기관 원문을 매일 수집)'],
   scan: ['성분·BOM 스캔', 'CAS·물질명으로 규제 DB 대조 · 로컬 계산 · 결과 CSV 내보내기'],
   calendar: ['마감 캘린더', '시행·전환·보고 마감을 .ics로 내보내 Outlook·Google 캘린더에 등록'],
+  live: ['실시간 규제·뉴스 피드', 'GDELT · 미국 연방관보 · OpenAlex · CrossRef 직접 호출 (CSP 허용 5개 도메인)'],
   compare: ['규제 비교표', '관할·대상·한도·시행일·의무를 한 장으로 비교'],
   brief: ['브리핑·메일', '주간 브리핑 생성과 고객사·본사 메일 초안'],
   security: ['보안·설정', 'CSP · 키 보관 · 네트워크 기록 · 전체 초기화']
@@ -2288,11 +2351,231 @@ function switchView(v) {
   if (v === 'calendar') renderCalendar();
   if (v === 'compare') renderCompare();
   if (v === 'security') renderSecurity();
+  if (v === 'live') renderLiveFeed();
   if (v === 'scan') { renderScan(); renderSubTable(); }
   if (v === 'brief') { populateMailSelects(); }
   window.scrollTo({ top: 0, behavior: 'auto' });
   saveState();
 }
+
+/* ---------------- 16b. live public-API feed (v0.3) ---------------- */
+const LV_PRESETS = {
+  pfas: { label: 'PFAS', gdelt: '(PFAS OR "forever chemicals" OR "PFAS restriction")', fr: 'PFAS', oa: '"PFAS"', cr: 'PFAS' },
+  reach: { label: 'REACH·ECHA', gdelt: '("REACH restriction" OR ECHA OR "REACH annex")', fr: 'REACH regulation', oa: '"REACH regulation"', cr: 'REACH regulation' },
+  tsca: { label: 'TSCA·미국', gdelt: '(TSCA OR "Toxic Substances Control Act")', fr: 'TSCA', oa: '"TSCA"', cr: 'TSCA chemical regulation' },
+  cosmetic: { label: '화장품', gdelt: '("cosmetic regulation" OR "cosmetic ingredients" OR "cosmetics restriction")', fr: 'cosmetic ingredients', oa: '"cosmetic regulation"', cr: 'cosmetic ingredients regulation' }
+};
+const LV_SRC = [
+  {
+    id: 'gdelt', name: 'GDELT 뉴스', host: 'api.gdeltproject.org', retry: true,
+    url: function (p) {
+      return 'https://api.gdeltproject.org/api/v2/doc/doc?query=' + encodeURIComponent(p.gdelt) +
+        '&mode=artlist&maxrecords=40&format=json&sort=datedesc&timespan=2w';
+    },
+    parse: function (d) {
+      return ((d && d.articles) || []).map(function (a) {
+        const s = String(a.seendate || '');
+        return {
+          kind: '뉴스', title: String(a.title || '').trim(), url: a.url, source: a.domain || '',
+          date: s.length >= 8 ? s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6, 8) : ''
+        };
+      }).filter(function (x) { return x.title && x.url; });
+    }
+  },
+  {
+    id: 'fr', name: '미국 연방관보', host: 'www.federalregister.gov',
+    url: function (p) {
+      return 'https://www.federalregister.gov/api/v1/documents.json?per_page=8&order=newest' +
+        '&conditions%5Bterm%5D=' + encodeURIComponent(p.fr) +
+        '&fields%5B%5D=title&fields%5B%5D=html_url&fields%5B%5D=publication_date&fields%5B%5D=agencies';
+    },
+    parse: function (d) {
+      return ((d && d.results) || []).map(function (x) {
+        return {
+          kind: '규제', title: String(x.title || '').trim(), url: x.html_url, date: x.publication_date || '',
+          source: (x.agencies || []).map(function (a) { return a.name || ''; }).filter(Boolean).slice(0, 2).join(', ') || 'Federal Register'
+        };
+      }).filter(function (x) { return x.title && x.url; });
+    }
+  },
+  {
+    id: 'oa', name: 'OpenAlex 논문', host: 'api.openalex.org',
+    url: function (p) {
+      return 'https://api.openalex.org/works?filter=title_and_abstract.search:' + encodeURIComponent(p.oa) +
+        ',from_publication_date:2026-06-01,to_publication_date:2026-12-31&sort=publication_date:desc' +
+        '&per-page=8&select=id,title,publication_date,doi,primary_location';
+    },
+    parse: function (d) {
+      return ((d && d.results) || []).map(function (w) {
+        return {
+          kind: '논문', title: String(w.title || '').trim(), url: w.doi || w.id, date: w.publication_date || '',
+          source: (w.primary_location && w.primary_location.source && w.primary_location.source.display_name) || 'OpenAlex'
+        };
+      }).filter(function (x) { return x.title; });
+    }
+  },
+  {
+    id: 'cr', name: 'CrossRef 논문', host: 'api.crossref.org',
+    url: function (p) {
+      return 'https://api.crossref.org/works?query.title=' + encodeURIComponent(p.cr) +
+        '&filter=from-pub-date:2026-01-01,until-pub-date:2026-12-31&rows=8' +
+        '&select=title,DOI,URL,issued,container-title,type';
+    },
+    parse: function (d) {
+      return (((d || {}).message || {}).items || []).map(function (w) {
+        const dp = (w.issued && w.issued['date-parts'] && w.issued['date-parts'][0]) || [];
+        const dt = dp.length ? (dp[0] + '-' + (dp[1] < 10 ? '0' : '') + (dp[1] || 1) + '-' + (dp[2] < 10 ? '0' : '') + (dp[2] || 1)) : '';
+        return {
+          kind: '논문', title: String((w.title && w.title[0]) || '').replace(/<[^>]+>/g, '').trim(),
+          url: w.URL || (w.DOI ? 'https://doi.org/' + w.DOI : ''), date: dt,
+          source: (w['container-title'] && w['container-title'][0]) || 'CrossRef'
+        };
+      }).filter(function (x) { return x.title && x.url; });
+    }
+  }
+];
+const lvState = { items: [], src: {}, last: '', lastTs: 0, busy: false, preset: 'pfas', refresh: 0, q: '' };
+function lvSetSrc(id, r) { lvState.src[id] = r; lvRenderSources(); }
+async function lvAttempt(src, preset) {
+  const t0 = Date.now();
+  const ctrl = new AbortController();
+  const timer = setTimeout(function () { ctrl.abort(); }, 26000);
+  try {
+    const res = await fetch(src.url(preset), { signal: ctrl.signal, headers: { 'Accept': 'application/json' } });
+    if (!res.ok) { lvSetSrc(src.id, { ok: false, status: res.status, ms: Date.now() - t0, n: 0, err: 'HTTP ' + res.status }); return []; }
+    let data = null;
+    try { data = await res.json(); } catch (e) { lvSetSrc(src.id, { ok: false, status: res.status, ms: Date.now() - t0, n: 0, err: 'JSON 아님' }); return []; }
+    const items = src.parse(data) || [];
+    lvSetSrc(src.id, { ok: true, status: res.status, ms: Date.now() - t0, n: items.length });
+    return items;
+  } catch (e) {
+    lvSetSrc(src.id, {
+      ok: false, status: 0, ms: Date.now() - t0, n: 0,
+      err: (e && e.name === 'AbortError') ? '시간 초과' : (src.id === 'gdelt' ? 'CORS·요청제한' : 'CORS·차단')
+    });
+    return [];
+  } finally { clearTimeout(timer); }
+}
+async function lvFetch(src, preset) {
+  const first = await lvAttempt(src, preset);
+  if (first.length || !src.retry) return first;
+  await new Promise(function (r) { setTimeout(r, 6500); });
+  return await lvAttempt(src, preset);
+}
+async function lvSync() {
+  if (lvState.busy) return;
+  lvState.busy = true;
+  lvRenderSources();
+  const preset = LV_PRESETS[lvState.preset] || LV_PRESETS.pfas;
+  const bags = await Promise.all(LV_SRC.map(function (s) { return lvFetch(s, preset); }));
+  const seen = {}; const out = [];
+  bags.forEach(function (arr) {
+    arr.forEach(function (x) {
+      const k = String(x.url || '').replace(/[?#].*$/, '');
+      if (!k || seen[k]) return;
+      seen[k] = 1; out.push(x);
+    });
+  });
+  out.sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
+  lvState.items = out;
+  lvState.busy = false;
+  lvState.last = new Date().toTimeString().slice(0, 8);
+  lvState.lastTs = Date.now();
+  lvRenderSources(); lvRenderList();
+  const ok = LV_SRC.filter(function (s) { return lvState.src[s.id] && lvState.src[s.id].ok; }).length;
+  if (ok === LV_SRC.length) toast('실시간 피드 ' + out.length + '건 동기화');
+  else if (ok) toast('일부 소스 실패 · ' + out.length + '건 수집');
+  else toast('모든 소스 호출 실패 — 네트워크를 확인하세요');
+}
+function lvRenderSources() {
+  const box = $('#lvSources');
+  if (!box) return;
+  box.innerHTML = LV_SRC.map(function (s) {
+    const st = lvState.src[s.id];
+    let cls = '', line = lvState.busy ? '호출 중…' : '대기 중';
+    if (st) {
+      if (st.ok) { cls = 'ok'; line = 'HTTP ' + st.status + ' · ' + st.n + '건 · ' + (st.ms / 1000).toFixed(1) + '초'; }
+      else { cls = 'err'; line = st.err; }
+    }
+    return '<div class="lv-src ' + cls + '"><div class="n">' + (st && st.ok ? '<span style="width:6px;height:6px;border-radius:50%;background:#2F7D5B;display:inline-block"></span>' : st ? '<span style="width:6px;height:6px;border-radius:50%;background:#C0392B;display:inline-block"></span>' : '') + esc(s.name) + '</div>' +
+      '<div class="s">' + esc(line) + '</div><div class="s" style="color:#9AA9B6">' + esc(s.host) + '</div></div>';
+  }).join('');
+  const ok = LV_SRC.filter(function (s) { return lvState.src[s.id] && lvState.src[s.id].ok; }).length;
+  const badge = $('#lvBadge');
+  if (badge) {
+    badge.className = 'lv-live' + (lvState.busy ? '' : lvState.last ? '' : ' off');
+    $('#lvBadgeTxt').textContent = lvState.busy ? '동기화 중' : lvState.last ? ('LIVE · ' + ok + '/' + LV_SRC.length) : '대기';
+  }
+  if ($('#lvLast')) $('#lvLast').textContent = '마지막 동기화: ' + (lvState.last || '—');
+  const sub = $('#lvSubTxt');
+  if (sub) sub.textContent = (LV_PRESETS[lvState.preset] || {}).label + ' · 항목 ' + lvState.items.length + '건 · 자동 ' + (lvState.refresh ? lvState.refresh + '분' : '수동');
+  lvUpdateNext();
+}
+function lvRenderList() {
+  const box = $('#lvList');
+  if (!box) return;
+  let list = lvState.items.slice();
+  const q = (lvState.q || '').trim().toLowerCase();
+  if (q) list = list.filter(function (x) { return (x.title + ' ' + (x.source || '')).toLowerCase().indexOf(q) >= 0; });
+  if (!lvState.items.length) {
+    box.innerHTML = '<div class="empty" style="padding:22px;text-align:center;color:#8A99A6;font-size:11.5px">' +
+      (lvState.busy ? '공개 API에서 자료를 불러오는 중입니다…' : '아직 동기화하지 않았습니다. “지금 새로고침”을 누르거나 잠시 기다리세요.') + '</div>';
+    return;
+  }
+  if (!list.length) { box.innerHTML = '<div class="empty" style="padding:18px;text-align:center;color:#8A99A6;font-size:11.5px">검색어에 맞는 항목이 없습니다.</div>'; return; }
+  box.innerHTML = list.slice(0, 80).map(function (x) {
+    const cls = x.kind === '규제' ? 'info' : x.kind === '논문' ? 'ghost' : 'ok';
+    return '<div class="lv-item"><div><a class="t" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">' + esc(x.title) + '</a>' +
+      '<div class="m"><span class="badge ' + cls + '">' + esc(x.kind) + '</span><span>' + esc(x.source) + '</span><span>' + esc(x.date) + '</span></div></div>' +
+      '<a class="btn sm" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">열기</a></div>';
+  }).join('');
+}
+function lvUpdateNext() {
+  const el = $('#lvNext');
+  if (!el) return;
+  if (!lvState.refresh) { el.textContent = '자동 새로고침 꺼짐'; return; }
+  if (!lvState.lastTs) { el.textContent = ''; return; }
+  const left = Math.max(0, Math.round((lvState.lastTs + lvState.refresh * 60000 - Date.now()) / 1000));
+  el.textContent = '다음 ' + Math.floor(left / 60) + '분 ' + (left % 60) + '초 후';
+}
+function renderLiveFeed() {
+  lvRenderSources(); lvRenderList();
+  if (!lvState.lastTs && !lvState.busy) lvSync();
+}
+function wireLiveFeed() {
+  if (!$('#lvSync')) return;
+  $('#lvSync').addEventListener('click', lvSync);
+  $$('#lvPreset button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      lvState.preset = b.dataset.lp;
+      $$('#lvPreset button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      lvState.items = []; lvState.src = {};
+      lvRenderSources(); lvRenderList(); lvSync();
+    });
+  });
+  $$('#lvRefresh button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      lvState.refresh = Number(b.dataset.lr);
+      $$('#lvRefresh button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      lvUpdateNext(); lvRenderSources();
+      toast(lvState.refresh ? lvState.refresh + '분마다 자동 새로고침' : '자동 새로고침 꺼짐(수동)');
+    });
+  });
+  let t = null;
+  $('#lvQuery').addEventListener('input', function (e) {
+    clearTimeout(t);
+    const v = e.target.value;
+    t = setTimeout(function () { lvState.q = v; lvRenderList(); }, 180);
+  });
+  setInterval(function () {
+    if (!lvState.refresh || !lvState.lastTs) return;
+    if (!$('#view-live') || !$('#view-live').classList.contains('on')) return;
+    if (document.visibilityState !== 'visible') return;
+    if (Date.now() - lvState.lastTs > lvState.refresh * 60000) lvSync();
+    else lvUpdateNext();
+  }, 15000);
+}
+document.addEventListener('DOMContentLoaded', wireLiveFeed);
 
 /* ---------------- 17. presets & selects ---------------- */
 const PRESETS = {

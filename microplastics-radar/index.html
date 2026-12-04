@@ -472,6 +472,7 @@
             <span id="liveNext" style="color:#8A99A6"></span>
           </div>
           <div class="srcgrid" id="srcGrid"></div>
+          <p style="font-size:10.5px;color:#8A99A6;margin:0 0 11px;line-height:1.5">GDELT는 5초당 1회 요청 제한이 있어 공유 IP·VPN에서 일시 실패할 수 있습니다(자동 1회 재시도). 실패하면 잠시 후 <b>지금 동기화</b>를 다시 누르세요. 나머지 세 소스는 제한 없이 호출됩니다.</p>
           <div class="row" style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:11px">
             <input id="liveQ" type="search" placeholder="피드 검색 (예: ECHA, pellet, 화장품)" style="border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:13px;flex:1 1 240px;font-family:inherit;min-width:0">
             <div class="seg" id="liveType">
@@ -2590,13 +2591,13 @@ function renderLiveSources() {
   }).join('');
   const badge = $('#liveBadge');
   const txt = $('#liveBadgeText');
+  const okCnt = LIVE_SRC.filter(function (s) { return state.live.src[s.id] && state.live.src[s.id].ok; }).length;
   badge.className = 'livebadge ' + (state.live.busy ? '' : state.live.err ? 'err' : state.live.last ? '' : 'off');
   if (state.live.busy) txt.textContent = '동기화 중';
   else if (state.live.err) txt.textContent = '일부 소스 오류';
-  else if (state.live.last) txt.textContent = 'LIVE';
+  else if (state.live.last) txt.textContent = 'LIVE · ' + okCnt + '/' + LIVE_SRC.length;
   else txt.textContent = '대기';
   $('#liveLast').textContent = '마지막 동기화: ' + (state.live.last ? state.live.last : '—');
-  const okCnt = LIVE_SRC.filter(function (s) { return state.live.src[s.id] && state.live.src[s.id].ok; }).length;
   $('#liveCount').textContent = '소스 ' + okCnt + '/' + LIVE_SRC.length + ' 정상 · 항목 ' + state.live.items.length + '건';
 }
 function renderLiveItems() {
