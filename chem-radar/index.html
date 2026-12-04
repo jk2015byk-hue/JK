@@ -3102,7 +3102,12 @@ async function lvAttempt(src, preset) {
     const res = await fetch(src.url(preset), { signal: ctrl.signal, headers: { 'Accept': 'application/json' } });
     if (!res.ok) { lvSetSrc(src.id, { ok: false, status: res.status, ms: Date.now() - t0, n: 0, err: 'HTTP ' + res.status }); return []; }
     let data = null;
-    try { data = await res.json(); } catch (e) { lvSetSrc(src.id, { ok: false, status: res.status, ms: Date.now() - t0, n: 0, err: 'JSON 아님' }); return []; }
+    const raw = await res.text();
+    try { data = JSON.parse(raw); } catch (e) {
+      const limited = /limit requests|Too Many Requests/i.test(raw);
+      lvSetSrc(src.id, { ok: false, status: res.status, ms: Date.now() - t0, n: 0, err: limited ? '요청 제한(5초 1회)' : 'JSON 아님' });
+      return [];
+    }
     const items = src.parse(data) || [];
     lvSetSrc(src.id, { ok: true, status: res.status, ms: Date.now() - t0, n: items.length });
     return items;
@@ -3174,7 +3179,7 @@ function lvRenderSources() {
     if (st) {
       if (st.skip) { cls = 'skip'; line = st.err; }
       else if (st.ok) { cls = 'ok'; line = 'HTTP ' + st.status + ' · ' + st.n + '건 · ' + (st.ms / 1000).toFixed(1) + '초'; }
-      else { cls = 'err'; line = st.err; }
+      else { cls = 'err'; line = (st.status ? 'HTTP ' + st.status + ' · ' : '') + st.err; }
     }
     const dot = st && st.ok ? '<span style="width:6px;height:6px;border-radius:50%;background:#2F7D5B;display:inline-block"></span>'
       : st && st.skip ? '<span style="width:6px;height:6px;border-radius:50%;background:#B3C0CB;display:inline-block"></span>'
