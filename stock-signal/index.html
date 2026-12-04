@@ -819,9 +819,9 @@ function flash(kind, text) {
 }
 
 /* ---------- data ---------- */
-async function getJSON(url, ms = 9000) {
+async function getJSON(url, ms = 9000, init) {
   const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), ms);
-  try { const r = await fetch(url, { signal: ctl.signal }); if (!r.ok) throw new Error('http ' + r.status); return await r.json(); }
+  try { const r = await fetch(url, Object.assign({ signal: ctl.signal }, init || {})); if (!r.ok) throw new Error('http ' + r.status); return await r.json(); }
   finally { clearTimeout(to); }
 }
 const PROXY = 'https://api.cors.lol/?url=';
@@ -870,7 +870,7 @@ async function loadHistory() {
   if (state.bars) return state.bars;
   if (window.HISTORY) { state.bars = window.HISTORY; }
   else {
-    try { state.bars = await getJSON('history.json', 25000); }
+    try { state.bars = await getJSON('history.json?ts=' + Date.now(), 25000, { cache: 'no-store' }); }
     catch (e) { throw new Error('history load failed'); }
   }
   state.idx = { KOSPI: state.bars.bars['069500'], KOSDAQ: state.bars.bars['229200'] };

@@ -12,7 +12,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;            // never touch third-party quote calls
   if (req.mode === 'navigate' || url.pathname.endsWith('.js') || url.pathname.endsWith('.json') || url.pathname.endsWith('.html')) {
-    e.respondWith(fetch(req).then(r => { const cp = r.clone(); caches.open(CACHE).then(c => c.put(req, cp)); return r; })
+    e.respondWith(fetch(req, { cache: 'no-cache' }).then(r => { const cp = r.clone(); caches.open(CACHE).then(c => c.put(req, cp)); return r; })
       .catch(() => caches.match(req).then(hit => hit || caches.match('./index.html'))));
     return;
   }
