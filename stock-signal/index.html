@@ -208,6 +208,17 @@ canvas{display:block;width:100%}
 .legend{display:flex;gap:12px;font-size:10.5px;color:var(--muted);flex-wrap:wrap}
 .legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
 
+@media(max-width:560px){
+  #regimePill{display:none}
+  .brand h1{font-size:14px}
+  .brand small{font-size:10px;max-width:58vw}
+  .lang button{padding:4px 7px;font-size:11px}
+  .iconbtn{width:30px;height:30px;border-radius:9px}
+  .regime{flex-wrap:wrap}
+  .regime>div:last-child{width:100%;text-align:left;margin-top:8px;display:flex;gap:10px;flex-wrap:wrap}
+  .regime .big{font-size:14.5px;line-height:1.35}
+  .price{font-size:26px}
+}
 @media(max-width:760px){
   .grid2{grid-template-columns:1fr}
   .grid4{grid-template-columns:repeat(2,1fr)}
