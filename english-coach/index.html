@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0PklH3EyI4LYv49OHPam9sX1pbaEcsfR4bNuMj66Txg='; style-src 'sha256-szxEkPWjpyi6ysXDA6oCA+kP2kaDPYrS353SUwniOrg='; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.openai.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NXrKIANUNkHVU/9ToBrZ5r/2w8xRnaxR9w7YYDx6rno='; style-src 'sha256-mpp23/u+4VBgDzcth8vwh5muUV9gsntWwQhlwMYXbw4='; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.openai.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>코리아타임즈 회화 코치 — English · 中文</title>
 <meta name="description" content="코리아타임즈 Top 5 기사로 영어·중국어 회화를 연습하고, 문법·억양·발음을 교정받는 AI 말하기 코치. 녹음·음성인식·텍스트·파일 지원.">
 <meta name="referrer" content="no-referrer">
@@ -211,9 +211,18 @@ body.practice-mode .tabbar{display:none}
 }
 .acard .exps{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
 .expchip{font-size:11px;background:var(--card-2);border:1px solid var(--line-2);color:var(--ink-2);padding:3px 8px;border-radius:8px}
-.acard-foot{display:flex;align-items:center;gap:8px;margin-top:12px}
+.acard-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
 .acard-foot .btn{flex:1}
 .acard-foot .btn-ghost{flex:none;padding:0 12px}
+/* 기사 전문 보기 — 카드에서는 한 줄 전체, 연습 화면에서는 상단 버튼 */
+.btn-ft{
+  background:var(--brand-soft);color:#4338ca;border:1px solid #dcdcff;
+  font-weight:700;
+}
+.btn-ft:active{background:#e4e6ff}
+.acard-foot .btn-ft{flex:1 1 100%;padding:0 12px}
+.prac-tools{display:flex;gap:8px;margin:0 0 10px;flex:none}
+.prac-tools .btn{flex:1}
 
 /* ---------- custom box ---------- */
 .custombox{margin-top:14px;background:var(--card);border:1px dashed #c9d1e6;border-radius:var(--radius);padding:0 14px}
@@ -468,6 +477,33 @@ select{min-height:44px}
 #sheetActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;justify-content:stretch}
 #sheetActions .btn{flex:1 1 calc(50% - 4px);min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;padding:10px 8px;min-height:46px}
 #sheetActions .btn.one{flex:1 1 100%}
+/* 긴 내용(기사 전문)용 높은 시트 */
+.sheet.is-tall .sheet-card{
+  max-height:92dvh;display:flex;flex-direction:column;
+  height:92dvh;padding-bottom:calc(12px + env(safe-area-inset-bottom));
+}
+.sheet.is-tall .sheet-body{max-height:none;flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
+.sheet.is-tall #sheetActions{flex:none}
+/* 기사 전문 */
+.ft-head{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:4px}
+.ft-title{font-size:15.5px;font-weight:800;line-height:1.42;color:var(--ink);letter-spacing:-.01em}
+.ft-ko{font-size:12.5px;color:var(--muted);margin-top:3px}
+.ft-by{font-size:12px;color:var(--ink-2);margin-top:6px;font-weight:600}
+.ft-count{font-size:11px;color:var(--muted);margin-top:2px}
+.ft-status{font-size:11.5px;color:var(--brand);font-weight:700;margin-top:4px;min-height:0}
+.ft-status:empty{display:none}
+.ft-body{margin-top:10px}
+.ft-p{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-radius:10px}
+.ft-p p{flex:1;font-size:14px;line-height:1.78;color:var(--ink-2);margin:0;font-family:Georgia,"Times New Roman",serif}
+.ft-p:first-child p::first-letter{font-weight:700}
+.ft-spk{
+  flex:none;width:30px;height:30px;border-radius:9px;border:1px solid var(--line);
+  background:var(--card-2);color:var(--brand);font-size:13px;line-height:1;
+  display:grid;place-items:center;margin-top:2px;padding:0;
+}
+.ft-spk:active{background:var(--brand-soft)}
+.ft-src{font-size:11.5px;color:var(--muted);margin-top:12px;padding-top:10px;border-top:1px solid var(--line-2)}
+.ft-src a{color:var(--brand);font-weight:700;text-decoration:none}
 .toast{
   position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);
   background:#101a33;color:#fff;font-size:12.5px;font-weight:600;
@@ -577,6 +613,10 @@ select{min-height:44px}
           <p class="prac-meta" id="prMeta"></p>
         </div>
         <button type="button" class="btn btn-ghost btn-sm" id="btnEnd">대화 종료</button>
+      </div>
+
+      <div class="prac-tools">
+        <button type="button" class="btn btn-ft btn-sm" id="btnFullText">📰 기사 전문 보기</button>
       </div>
 
       <div class="speedbar" aria-label="재생 속도">
@@ -761,6 +801,16 @@ var KT_DATA = {
       summaryEn: "The National Assembly passed next year's budget of 825 trillion won on Wednesday, after the ruling Democratic Party and the main opposition People Power Party reached a last-minute agreement. The deal adds 4.1 trillion won to the government's original proposal of 821 trillion won. The two sides also agreed to create a 162.3 trillion-won Future Fund that redirects excess tax revenue from the semiconductor industry into future growth and regional development, while lowering the government's freedom to adjust the fund without parliamentary approval from 30 percent to 20 percent.",
       summaryKo: "국회가 12월 2일(수) 825조 원 규모의 내년도 예산안을 통과시켰다. 여당인 더불어민주당과 제1야당 국민의힘이 막판에 합의하면서 정부 원안(821조 원)보다 4조 1천억 원이 늘었다. 양당은 반도체 호황으로 생긴 초과 세수를 미래 성장 동력과 지역 개발에 쓰는 162조 3천억 원 규모의 '미래펀드'를 만들기로 했고, 국회 승인 없이 정부가 펀드 지출을 조정할 수 있는 한도는 30%에서 20%로 낮췄다.",
       summaryZh: "国会于周三通过了明年825万亿韩元的预算案，执政的共同民主党与最大在野党国民力量党在最后时刻达成协议。新预算比政府原案（821万亿韩元）增加4.1万亿韩元。双方还同意设立162.3万亿韩元的“未来基金”，把半导体产业产生的超额税收用于未来增长动力和地区开发，同时将政府未经国会批准调整基金支出的权限从30%降至20%。",
+      byline: "By Yonhap · Published Dec 3, 2026",
+      bodyEn: [
+        "The National Assembly on Wednesday passed next year's national budget of 825 trillion won ($621.4 billion) after reaching bipartisan agreement on newly creating funds to redirect excess tax revenue from the booming semiconductor industry.",
+        "The budget bill was passed by the National Assembly late Wednesday, after rival parties reached a last-minute deal on next year's national budget and agreed to pass it through the parliament earlier in the day.",
+        "After several rounds of negotiations, the floor leaders of the ruling Democratic Party (DP) and the main opposition People Power Party (PPP) agreed to expand spending by 4.1 trillion won from the government's proposed budget of 821 trillion won.",
+        "The government's budget plan had been pending in parliament, with the two sides seeking to narrow their differences on key sticking points, including a proposal to channel excess tax revenue from the booming semiconductor industry into a new fund called the \"Future Fund.\"",
+        "Initially proposed by the government, the 162.3 trillion-won fund is aimed at fostering future growth engines and boosting regional development, but the proposal drew opposition from the PPP, which argued that the excess tax revenue should instead be used to repay government debt.",
+        "Under Wednesday's agreement, the fund will be established, but the limit on the government's authority to adjust the fund's spending without parliamentary approval will be lowered from 30 percent to 20 percent.",
+        "The bill also lays the legal groundwork for using the fund's surplus funds to redeem government bonds."
+      ],
       expressions: [
         { en: "pass a budget", ko: "예산안을 통과시키다", zh: "通过预算案", pinyin: "tōngguò yùsuàn'àn", ex: "The National Assembly passed the budget on Wednesday." },
         { en: "reach a bipartisan agreement", ko: "초당적 합의에 이르다", zh: "达成两党协议", pinyin: "dáchéng liǎngdǎng xiéyì", ex: "The two parties reached a bipartisan agreement at the last minute." },
@@ -849,6 +899,27 @@ var KT_DATA = {
       summaryEn: "Unfold X 2026, an exhibition at Culture Station Seoul 284, asks how much of reality we can still trust when AI-generated content and algorithms shape what we see. Curated by Quebec-born digital art pioneer Alain Thibault, the show is subtitled 'When Reality Is Optional'. Its works include a life-sized digital reconstruction of the last male northern white rhino, a deepfake film that revives Sean Connery and Marilyn Monroe, and a robot that arranges single grains of rice in rows. Thibault argues that artists should bring a clear vision and a critical point of view to AI rather than letting the tool decide.",
       summaryKo: "서울 문화역서울284에서 열리는 전시 '언폴드 X 2026'은 AI 생성 콘텐츠와 알고리즘이 우리가 보는 것을 형성하는 시대에 현실을 얼마나 믿을 수 있는지 묻습니다. 퀘벡 출신 디지털 아트 선구자 알랭 티보가 기획했고, 부제는 '현실은 선택 사항일 때'입니다. 마지막 수컷 북부흰코뿔소를 실물 크기로 디지털 재현한 작품, 숀 코너리와 마릴린 먼로를 되살린 딥페이크 영화, 쌀알을 하나씩 집어 줄을 맞추는 로봇 작품 등이 전시됩니다. 티보는 예술가가 도구에 끌려가지 말고 뚜렷한 비전과 비판적 관점을 가져야 한다고 말합니다.",
       summaryZh: "在首尔文化站284举行的“Unfold X 2026”展览，追问在AI生成内容和算法塑造我们所见的世界里，我们还能多大程度相信现实。展览由魁北克数字艺术先驱阿兰·蒂博策划，副标题为“当现实成为选项”。展品包括以实物大小数字重建的最后一头雄性北方白犀牛、让肖恩·康纳利和玛丽莲·梦露“复活”的深度伪造影片，以及把一粒粒米排成行的机器人。蒂博认为，艺术家应带着清晰的愿景和批判性视角使用AI，而不是让工具决定一切。",
+      byline: "By Kim Bo-kyoung · Published Dec 2, 2026",
+      bodyEn: [
+        "In an era of artificial intelligence (AI), how much of the reality we perceive can we still trust?",
+        "This question lies at the heart of Unfold X 2026, themed \"Reality Check — When Reality Is Optional.\" Held at Culture Station Seoul 284, the exhibition explores the blurring boundaries between fact, fiction and simulation, examining how AI-generated content and algorithms shape our perception and how easily our senses and beliefs can be manipulated.",
+        "The exhibition is curated by Alain Thibault, a Quebec-born digital art pioneer who founded the ELEKTRA International Digital Art Festival in 1999 and the International Digital Art Biennial in 2012.",
+        "Thibault said the theme reflects the need to question the information and realities presented to us amid the rapid rise of AI and growing misinformation.",
+        "\"At some point, we had to question ourselves: What is real, and what is the truth?\" he told The Korea Times.",
+        "The show's subtitle, \"When Reality Is Optional,\" also points to the growing tendency to construct alternative realities, particularly in politics.",
+        "\"Some politicians live in a kind of alternate reality and try to bring us their version of it — that everything is perfect, the economy is good, and there are no environmental problems,\" Thibault said.",
+        "Beyond politics, Thibault is interested in the philosophical questions technology raises. His recent interest in quantum physics has led him to question whether humans fully understand reality in the first place.",
+        "\"We have only five senses. We understand the world through them, but is that enough? Am I missing something?\" he asked.",
+        "Thibault's engagement with digital art dates back decades, long before AI became a mainstream creative tool. As AI tools become increasingly accessible, he believes the key question for artists is not whether to use them, but how.",
+        "\"What matters is what information you put into it, what results you want to achieve and what critical point of view you bring to the process,\" he said.",
+        "According to Thibault, rather than letting technology dictate the creative direction, artists should have a clear vision of how they want to use it. \"The important thing is to become more critical through the way you use it.\"",
+        "The curator also emphasized the importance of finding ways to divert a tool from its original purpose. He recalled his frustration when an update to an AI image-generation system removed a technical glitch he had found useful in his work. After contacting the developer, he eventually gained access to an earlier version. What may appear to be a technical error, he said, can sometimes lead to unexpected creative possibilities.",
+        "Several works at Unfold X 2026 explore how technology can do more than reproduce reality — it can challenge our understanding of it. British artist Alexandra Daisy Ginsberg's \"The Substitute\" features a life-sized digital reconstruction of the last male northern white rhinoceros in Sudan, which died in 2018. As the pixelated image gradually becomes lifelike, the work asks whether a digital replica can ever replace a living creature.",
+        "The question of what makes reality runs through \"DUCK,\" a deepfake short film by British artist Rachel Maclean, which uses AI-generated images and voices to bring actors Sean Connery and Marilyn Monroe back to life. The work challenges our instinct to trust what we see and hear.",
+        "In \"Prosperity,\" Quebec artist Samuel St-Aubin presents a robotic installation that picks up individual grains of rice and arranges them in rows. Thibault sees the repetitive task as an absurd exercise, inviting viewers to consider whether humans could face similarly meaningless work as AI and automation advance.",
+        "\"On Air,\" by Quebec-based artists Peter van Haaften, Michael Montanaro and Garnet Willis, invites visitors to contribute their voices to an interactive installation, transforming them into light and a five-part harmonic composition.",
+        "\"You have to dig a little deeper,\" Thibault said, encouraging visitors to look beyond the visual experience to discover the deeper meanings behind each work."
+      ],
       expressions: [
         { en: "blur the boundaries between fact and fiction", ko: "사실과 허구의 경계를 흐리다", zh: "模糊事实与虚构的界限", pinyin: "móhú shìshí yǔ xūgòu de jièxiàn", ex: "AI tools blur the boundaries between fact and fiction." },
         { en: "a deepfake film", ko: "딥페이크 영화", zh: "深度伪造影片", pinyin: "shēndù wěizào yǐngpiàn", ex: "The show includes a deepfake film from Rachel Maclean." },
@@ -937,6 +1008,23 @@ var KT_DATA = {
       summaryEn: "KORAIL agreed on Wednesday to let three government-backed AI consortia, led by SK Telecom, KT and Kakao, search, book and pay for train tickets through official APIs. Other AI agents, including previously blocked services, still cannot automate the KORAIL website or app. Critics say the selective access may disadvantage smaller developers and could be seen abroad as a nontariff trade barrier, while KORAIL says the same rules apply to domestic and foreign services to protect security, privacy and fair access for ordinary passengers.",
       summaryKo: "코레일은 12월 2일 SK텔레콤·KT·카카오가 이끄는 정부 지원 AI 컨소시엄 3곳이 공식 API로 기차표를 검색·예약·결제할 수 있도록 하는 업무협약을 맺었습니다. 앞서 차단된 서비스를 포함한 다른 AI 에이전트들은 여전히 코레일 웹사이트나 앱을 자동으로 조작해 예약할 수 없습니다. 비판 측은 선택적 접근이 소규모 개발사에 불리하고 해외에서 비관세 무역 장벽으로 보일 수 있다고 지적하고, 코레일은 보안·개인정보 보호와 일반 승객의 공정한 접근을 위해 국내외 서비스에 같은 원칙을 적용한다고 밝혔습니다.",
       summaryZh: "韩国铁路公司（KORAIL）周三同意，由SK电讯、KT和Kakao牵头的三个政府支持AI联盟可通过官方API搜索、预订并支付火车票。其他AI代理，包括此前被封锁的服务，仍不能自动操作KORAIL网站或应用订票。批评者认为这种选择性开放可能不利于小型开发者，并可能被海外视为非关税贸易壁垒；KORAIL则表示，为保护安全、隐私和普通乘客的公平购票机会，对国内外服务适用相同原则。",
+      byline: "By Nam Hyun-woo · Published Dec 2, 2026",
+      bodyEn: [
+        "Korea Railroad Corp. (KORAIL)'s move to block some artificial intelligence (AI) agents from its train ticket reservation system is raising fair competition concerns, particularly after it agreed to grant access to three consortia in a government-backed AI development program.",
+        "The railway operator restricted access to several AI agents already on the market, citing fairness in ticket reservations. The selective access has raised concerns over unequal treatment of developers and could give foreign players grounds to challenge the restrictions as nontariff trade barriers.",
+        "KORAIL, the Ministry of Science and ICT and the three consortia participating in the government's \"AI for all\" project signed a memorandum of understanding in Seoul on Wednesday. The agreement will allow the consortia's AI agents to access KORAIL's reservation system for KTX bullet trains and other rail services.",
+        "The government-backed project aims to provide all citizens with free, unlimited access to AI services. The participating consortia are in the final stages of development ahead of their planned launch on Dec. 15.",
+        "The agreement allows the three consortia, led respectively by SK Telecom, KT and Kakao, to develop features that let users search for train services, book tickets and make payments through their AI agents.",
+        "According to KORAIL and the ministry, the AI agents will be able to find and book tickets based on a single request from users, such as \"Find me two seats on a KTX train from Seoul to Busan tomorrow morning.\"",
+        "To enable this, KORAIL plans to give the consortia access to its application programming interfaces (APIs), allowing their AI services to handle ticket reservations, payments and issuance.",
+        "The agreement comes after KORAIL last month blocked Pickle, a U.S.-developed AI agent that has rapidly gained popularity among users here, from accessing its reservation system. With growing travel demand making KTX tickets increasingly difficult to book, KORAIL restricted automated bookings through the AI agent, citing concerns over fairness to other customers and system stability. Other AI agents, including OpenAI's Dot, are also unable to book KTX tickets for similar reasons.",
+        "In a statement to The Korea Times, KORAIL said that it was not discriminating against specific service providers but restricting AI agents that automatically control the KORAIL website or mobile app on behalf of users.",
+        "\"The 'AI for all' consortia have signed an agreement with KORAIL and will access our reservation services through official APIs,\" the statement read. \"In contrast, using customers' account information to automatically operate our website or mobile app without prior consultation or approval raises security and privacy concerns and could undermine fair access to ticket reservations for ordinary users.\"",
+        "Despite the technical differences, concerns are emerging that the government itself could be creating barriers to market entry for new AI agent developers by selectively granting access to public services. The government is also considering integrating the AI for all agents with a broader range of public services.",
+        "\"Even if the same restrictions on unauthorized automated access apply to domestic and foreign services, the question remains whether everyone has an equal opportunity to access official APIs,\" a startup official said.",
+        "There are also concerns that such a strategy could give foreign players grounds to argue that it amounts to a nontariff trade barrier. Google had been seeking permission from the Korean government to export the country's precision map data since 2007, but the issue took 19 years to settle, with the government granting conditional approval in February this year.",
+        "Given that the AI for all project is a key government initiative to foster sovereign AI, questions also remain over what criteria the government would apply if foreign players such as Meta, Google and OpenAI were to seek the same access to official APIs."
+      ],
       expressions: [
         { en: "grant access to", ko: "접근권을 부여하다", zh: "授予访问权限", pinyin: "shòuyǔ fǎngwèn quánxiàn", ex: "KORAIL granted access to three consortia." },
         { en: "an application programming interface (API)", ko: "응용 프로그램 인터페이스", zh: "应用程序编程接口", pinyin: "yìngyòng chéngxù biānchéng jiēkǒu", ex: "They will book tickets through official APIs." },
@@ -1025,6 +1113,20 @@ var KT_DATA = {
       summaryEn: "North Korean leader Kim Jong-un held a summit with Chinese President Xi Jinping in Beijing on Tuesday, during the first state visit to China by a North Korean leader in 44 years. Analysts say closer Pyongyang-Beijing ties could open the way for North Korea's economic engagement, but also leave Seoul with fewer incentives to offer and little leverage on denuclearization. Seoul's presidential office said it hopes the exchanges will support peace and stability and help create conditions for talks to resume.",
       summaryKo: "김정은 북한 국무위원장이 12월 1일 베이징에서 시진핑 중국 국가주석과 정상회담을 했습니다. 북한 지도자의 중국 국빈 방문은 44년 만입니다. 전문가들은 북중 밀착이 북한의 경제적 개방으로 이어질 수 있는 한편, 서울이 내놓을 유인책과 비핵화 협상력은 줄어들 수 있다고 봅니다. 대통령실은 이번 교류가 평화와 안정에 기여하고 대화 재개 여건을 만드는 데 도움이 되길 바란다고 밝혔습니다.",
       summaryZh: "朝鲜领导人金正恩周二在北京与中国国家主席习近平举行首脑会谈，这是44年来朝鲜领导人首次对中国进行国事访问。分析人士认为，朝中关系趋近可能为朝鲜的经济接触打开道路，但也会使首尔可提供的激励减少，在无核化问题上的筹码变少。韩国总统办公室表示，希望此次交流有助于和平与稳定，并为重启对话创造条件。",
+      byline: "By Yi Whan-woo · Published Dec 2, 2026",
+      bodyEn: [
+        "North Korean leader Kim Jong-un's historic state visit to China presents Seoul with an opportunity and a challenge, analysts said Wednesday, as a Beijing-backed diplomatic breakthrough could ease tensions on the Korean Peninsula while leaving Seoul less room to offer Pyongyang incentives to resume talks.",
+        "Kim held a summit with Chinese President Xi Jinping on Tuesday, the same day he arrived in Beijing for his state visit to China — the first by a North Korean leader since his grandfather, Kim Il-sung, made one 44 years ago. Denuclearization was not publicly addressed afterward.",
+        "\"I find Kim's visit a possible starting point for North Korea to pursue reform and opening up by adopting Chinese-style market socialism,\" said Ahn Chan-il, who heads the World Institute for North Korea Studies.",
+        "He noted that Kim and Xi called for closer cooperation in trade, tourism and infrastructure — areas where access to Chinese markets and capital could help North Korea gradually open its economy.",
+        "Ahn also noted that U.S. President Donald Trump, unlike Xi, has little to offer Pyongyang at present, giving Kim few reasons to take up Trump's offer to meet again after their summits during the U.S. president's first term.",
+        "Choo Jae-woo, a professor at Kyung Hee University's Department of Chinese Studies, characterized Kim's Beijing trip as \"a first step toward engaging with the rest of the world as a regular member of the international community, with China as its top partner.\"",
+        "\"And this could also be an opportunity for South Korea,\" Choo said, adding that if North Korea becomes active on the global stage next year, \"the two Koreas would have more chances to cross paths, potentially easing tensions on the peninsula.\"",
+        "At the same time, Choo warned that Seoul would have fewer options for drawing Pyongyang back to the negotiating table, as North Korea deepens its economic ties with China and Russia and expands cooperation with countries in Central Asia and the Middle East.",
+        "Analysts remained optimistic that Pyongyang could dial back its nuclear threats, a step that would support President Lee Jae Myung's push for peaceful coexistence. However, they also remained skeptical about disarmament, warning that wider acceptance of North Korea as a de facto nuclear power could undermine South Korea's security.",
+        "Ahn remained skeptical about denuclearization, saying, \"South Korea appears to have very little leverage at the moment. Tensions across the border may ease, but recognition of North Korea as a de facto nuclear power would raise Pyongyang's diplomatic standing and weaken Seoul's position in regional security discussions.\"",
+        "Meanwhile, Cheong Wa Dae said Wednesday that the government is closely following Kim's state visit and hoped the summit and other exchanges between Beijing and Pyongyang would contribute to peace and stability on the peninsula. It added Seoul would work closely with China and other countries to address the North Korean nuclear issue, promote peaceful coexistence and create conditions for talks to resume."
+      ],
       expressions: [
         { en: "a state visit", ko: "국빈 방문", zh: "国事访问", pinyin: "guóshì fǎngwèn", ex: "It was the first state visit in 44 years." },
         { en: "ease tensions", ko: "긴장을 완화하다", zh: "缓和紧张局势", pinyin: "huǎnhé jǐnzhāng júshì", ex: "The summit could ease tensions on the peninsula." },
@@ -1113,6 +1215,20 @@ var KT_DATA = {
       summaryEn: "Kbank began offering deposit, savings and debit card services to foreign residents in Korea on Tuesday, joining KakaoBank and Toss Bank in competing beyond Korean nationals. Foreign residents from more than 200 countries can open accounts remotely and verify their identity with a foreign registration card or a residency card. KakaoBank attracted 20,000 foreign-resident accounts within a month of launching its service. Banks still struggle to assess foreign borrowers' credit history and to recover loans when customers leave Korea.",
       summaryKo: "케이뱅크가 12월 1일부터 국내 외국인 거주자에게 예금·적금과 체크카드 서비스를 제공하기 시작했습니다. 카카오뱅크와 토스뱅크도 앞서 이 시장에 뛰어들었습니다. 200개국 이상 외국인 거주자는 외국인등록증이나 영주권으로 신원을 확인하고 비대면으로 계좌를 만들 수 있습니다. 카카오뱅크는 서비스 출시 한 달 만에 외국인 계좌 2만 개를 모았습니다. 다만 외국인 차입자의 신용 이력을 평가하고, 고객이 한국을 떠났을 때 대출을 회수하는 일은 여전히 어렵습니다.",
       summaryZh: "Kbank从周二开始向在韩外籍居民提供存款、储蓄和借记卡服务，与KakaoBank、Toss Bank一道争取韩国国民以外的客户。来自200多个国家的外籍居民可凭外国人登录证或永久居留证远程开户。KakaoBank推出服务一个月内吸引了2万个外籍居民账户。不过，评估外籍借款人的信用记录、在客户离境后追回贷款，仍是银行面临的难题。",
+      byline: "By Lee Hyo-jin · Published Dec 2, 2026",
+      bodyEn: [
+        "Competition for foreign customers is heating up among Korea's three internet-only banks — KakaoBank, Toss Bank and Kbank — as lenders seek to expand their customer base beyond Korean nationals, industry officials said Wednesday.",
+        "Kbank began offering financial services to foreign residents on Tuesday, including deposit and savings accounts, debit cards and accounts for sole proprietors.",
+        "Under the new service, foreign residents from more than 200 countries can open accounts remotely through Kbank's mobile app. Customers aged 17 or older can verify their identities using a foreign registration card or permanent residency card, followed by facial recognition or verification through an account at another bank.",
+        "The service also targets foreign business owners, who can open accounts designed for sole proprietors and link them to the bank's parking account to manage business funds. The bank plans to introduce overseas remittance services covering about 70 countries in the first quarter of 2027.",
+        "The move puts Kbank in more direct competition with KakaoBank and Toss Bank, which have already established a presence in the market.",
+        "KakaoBank launched its foreigner-only account in October and attracted 20,000 accounts within a month, with subscribers from 124 countries, according to the lender. International students accounted for the largest share at 37.8 percent, followed by foreign workers at 26.3 percent. The bank also issued more than 10,000 debit cards linked to the accounts.",
+        "Toss Bank was the first internet-only lender to introduce financial products targeting foreign residents, launching them in May 2022. Customers with a foreign registration card can open their bank account through the app without visiting a branch.",
+        "As the country's foreign resident population grows, their contribution to economic activity, including consumer spending, payments and cross-border remittances, is also increasing, prompting local banks to pay greater attention to the segment.",
+        "Industry officials say internet-only banks' mobile-first business model could give them an edge in attracting foreign customers, who may find it more convenient to handle financial matters through mobile apps than visit bank branches.",
+        "However, expanding services for foreign customers also presents challenges, particularly in lending. Assessing foreign borrowers' creditworthiness remains difficult, as many have limited credit histories in Korea. Recovering unpaid loans can also be challenging when borrowers leave the country.",
+        "\"The competition will ultimately shift from opening accounts to determining which bank becomes the primary banking partner for long-term foreign residents. To achieve that, offering lending products will be essential,\" a banking industry official said. \"Going forward, banks will need to develop credit assessment systems that incorporate income information and transaction data, while also establishing systems to manage default risks.\""
+      ],
       expressions: [
         { en: "foreign residents", ko: "외국인 거주자", zh: "外籍居民", pinyin: "wàijí jūmín", ex: "Kbank now serves foreign residents in Korea." },
         { en: "open an account remotely", ko: "비대면으로 계좌를 개설하다", zh: "远程开户", pinyin: "yuǎnchéng kāihù", ex: "You can open an account remotely through the app." },
@@ -1231,10 +1347,13 @@ function toast(msg, ms) {
   toastTimer = setTimeout(function () { el.classList.remove("show"); }, ms || 2600);
 }
 
-/* modal sheet: body html (already escaped by caller), actions [{label, cls, fn, keep}] */
-function openSheet(title, bodyHtml, actions) {
+/* modal sheet: body html (already escaped by caller), actions [{label, cls, fn, keep}]
+   opts.tall: 기사 전문처럼 긴 내용을 위한 높은 시트 */
+function openSheet(title, bodyHtml, actions, opts) {
+  $("#sheet").classList.toggle("is-tall", !!(opts && opts.tall));
   $("#sheetTitle").textContent = title;
   $("#sheetBody").innerHTML = bodyHtml;
+  $("#sheetBody").scrollTop = 0;
   var box = $("#sheetActions");
   box.innerHTML = "";
   var list = actions || [{ label: "닫기", cls: "btn btn-ghost", fn: closeSheet }];
@@ -1254,7 +1373,71 @@ function openSheet(title, bodyHtml, actions) {
   var first = box.querySelector("button");
   if (first) first.focus();
 }
-function closeSheet() { $("#sheet").hidden = true; }
+function closeSheet() {
+  $("#sheet").hidden = true;
+  $("#sheet").classList.remove("is-tall");
+  if (FT.open) { FT.open = false; FT.reading = false; readStop(); }
+}
+
+/* ---------- article full text (기사 전문) ----------
+   홈 카드와 연습 화면의 "📰 기사 전문 보기"가 연다. 본문은 data.js 의 bodyEn 문단 배열. */
+var FT = { open: false, reading: false, article: null };
+
+function ftParaCount(a) { return (a && a.bodyEn && a.bodyEn.length) || 0; }
+
+function openFullText(id) {
+  var a = (id && typeof id === "object") ? id
+    : KT_DATA.articles.filter(function (x) { return x.id === id; })[0];
+  if (!a) return;
+  if (!ftParaCount(a)) {
+    toast(isZH() ? "这篇文章没有保存全文。请打开原文链接。" : "이 기사는 전문이 저장되어 있지 않습니다. 원문 링크를 이용해 주세요.", 3200);
+    return;
+  }
+  FT.open = true;
+  FT.reading = false;
+  FT.article = a;
+  var body = '<div class="ft-head">' +
+    '<h4 class="ft-title">' + esc(articleTitle(a)) + "</h4>" +
+    (a.titleKo && S.lang === "zh" ? '<p class="ft-ko">' + esc(a.titleKo) + "</p>" : "") +
+    '<p class="ft-by">' + esc(a.byline || "") + "</p>" +
+    '<p class="ft-count">' + (isZH() ? "英文全文 · " : "영문 전문 · ") + ftParaCount(a) + (isZH() ? " 段" : "문단") + "</p>" +
+    '<p class="ft-status" id="ftStatus" aria-live="polite"></p>' +
+    "</div>" +
+    '<div class="ft-body">' + a.bodyEn.map(function (p, i) {
+      return '<div class="ft-p">' +
+        '<button type="button" class="ft-spk" data-ft-para="' + i + '" aria-label="' +
+          esc(isZH() ? (i + 1) + "段 朗读" : (i + 1) + "번 문단 읽기") + '">🔊</button>' +
+        "<p>" + esc(p) + "</p></div>";
+    }).join("") + "</div>" +
+    '<p class="ft-src">The Korea Times · <a href="' + esc(a.url || "#") + '" target="_blank" rel="noopener noreferrer">' +
+      (isZH() ? "打开原文 ↗" : "원문 기사 열기 ↗") + "</a></p>";
+  openSheet(isZH() ? "📰 文章全文" : "📰 기사 전문", body, [
+    { label: isZH() ? "🔊 朗读全文" : "🔊 전문 읽어주기", cls: "btn btn-brand", keep: true, fn: function () { readFullText(a); } },
+    { label: isZH() ? "⏹ 停止" : "⏹ 정지", cls: "btn btn-ghost", keep: true, fn: function () { stopFullText(); } },
+    { label: isZH() ? "关闭" : "닫기", cls: "btn btn-ghost" }
+  ], { tall: true });
+  $$("[data-ft-para]", $("#sheetBody")).forEach(function (b) {
+    b.addEventListener("click", function () {
+      var i = parseInt(b.dataset.ftPara, 10) || 0;
+      stopFullText();
+      readNow(a.bodyEn[i], S.rate, (isZH() ? "第 " + (i + 1) + " 段" : "문단 " + (i + 1)));
+    });
+  });
+}
+
+function readFullText(a) {
+  readStop();
+  FT.reading = true;
+  var n = ftParaCount(a);
+  a.bodyEn.forEach(function (p, i) {
+    readEnqueue(p, S.rate, (isZH() ? "全文 " : "전문 ") + (i + 1) + "/" + n, false, false);
+  });
+}
+
+function stopFullText() {
+  FT.reading = false;
+  readStop();
+}
 $("#sheet").addEventListener("click", function (e) { if (e.target.id === "sheet") closeSheet(); });
 document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("#sheet").hidden) closeSheet(); });
 
@@ -1644,6 +1827,14 @@ function readBar(kind, label) {
   $("#ttsState").textContent = kind === "loop" ? "🔁 반복 재생 중" : "🔊 읽는 중";
   $("#ttsLabel").textContent = label || "";
 }
+/* 기사 전문 시트 안에서도 같은 재생 상태를 보여 준다 */
+function ftStatus(kind, label) {
+  var st = $("#ftStatus");
+  if (!st) return;
+  st.textContent = kind
+    ? (kind === "loop" ? "🔁 " : "🔊 ") + (label || "")
+    : "";
+}
 function readStop() {
   READ.gen++;
   clearTimeout(READ.timer);
@@ -1651,7 +1842,9 @@ function readStop() {
   READ.queue.length = 0;
   READ.cur = null;
   READ.loopText = "";
+  if (FT.reading) FT.reading = false;
   readBar("");
+  ftStatus("");
   stopSpeaking();
 }
 function readIsLooping() {
@@ -1660,12 +1853,18 @@ function readIsLooping() {
 function readPump() {
   if (READ.cur) return;
   var item = READ.queue.shift();
-  if (!item) { readBar(""); return; }
+  if (!item) {
+    readBar("");
+    if (FT.reading) { FT.reading = false; }
+    ftStatus("");
+    return;
+  }
   item.loop = !!(item.loop || (item.auto && S.loop));
   READ.cur = item;
   READ.loopText = item.loop ? item.text : "";
   var gen = READ.gen;
   readBar(item.loop ? "loop" : "play", item.label);
+  ftStatus(item.loop ? "loop" : "play", item.label);
   speakOnce(item.text, item.rate, function (ok) {
     if (gen !== READ.gen) return;
     READ.cur = null;
@@ -1748,6 +1947,7 @@ function setLang(lang) {
   $("#top5Title").textContent = S.lang === "zh" ? "今日 Korea Times Top 5" : "오늘의 코리아타임즈 Top 5";
   $("#answer").placeholder = S.lang === "zh" ? "用中文回答" : "영어로 답하세요";
   $("#btnExample").textContent = S.lang === "zh" ? "💡 看示例回答" : "💡 예시 답 보기";
+  $("#btnFullText").textContent = S.lang === "zh" ? "📰 看全文" : "📰 기사 전문 보기";
   $("#btnFile").textContent = S.lang === "zh" ? "📁 音频文件" : "📁 오디오 파일";
   $("#btnSend").textContent = S.lang === "zh" ? "发送" : "보내기";
   renderHome();
@@ -1790,6 +1990,7 @@ function renderHome() {
       '<p class="sum">' + esc((S.lang === "zh" ? a.summaryZh : a.summaryKo) || a.summaryEn || "") + "</p>" +
       '<div class="exps">' + exps + "</div>" +
       '<div class="acard-foot">' +
+        (ftParaCount(a) ? '<button type="button" class="btn btn-ft btn-sm" data-fulltext="' + esc(a.id) + '">' + (S.lang === "zh" ? "📰 看全文" : "📰 기사 전문 보기") + "</button>" : "") +
         '<a class="btn btn-ghost btn-sm" href="' + esc(a.url) + '" target="_blank" rel="noopener noreferrer">원문 ↗</a>' +
         '<button type="button" class="btn btn-brand btn-sm" data-start="' + esc(a.id) + '">' + (S.lang === "zh" ? "开始练习" : "연습 시작") + "</button>" +
       "</div>" +
@@ -1799,6 +2000,9 @@ function renderHome() {
   $("#editionLine").textContent = KT_DATA.editionLabel + " · " + (S.lang === "zh" ? "5 篇文章" : "기사 5편");
   $$("[data-start]", list).forEach(function (b) {
     b.addEventListener("click", function () { startPractice(b.dataset.start); });
+  });
+  $$("[data-fulltext]", list).forEach(function (b) {
+    b.addEventListener("click", function () { openFullText(b.dataset.fulltext); });
   });
   renderStats();
   renderHeroStats();
@@ -2099,8 +2303,8 @@ function beginSession(a) {
   showView("practice");
   renderPracticeHeader();
   addSys(isZH()
-    ? "对话没有次数限制。想结束时按右上角「结束对话」。上面的 🔊 自动朗读 · 🔁 循环 可以一直听下去。"
-    : "대화는 횟수 제한이 없습니다. 그만하고 싶을 때 오른쪽 위 '대화 종료'를 누르세요. 위의 🔊 자동 읽기 · 🔁 무한 반복으로 계속 들을 수 있습니다.");
+    ? "对话没有次数限制。想结束时按右上角「结束对话」。上面的 🔊 自动朗读 · 🔁 循环 可以一直听下去。全文可以在上面的「📰 看全文」里阅读和收听。"
+    : "대화는 횟수 제한이 없습니다. 그만하고 싶을 때 오른쪽 위 '대화 종료'를 누르세요. 위의 🔊 자동 읽기 · 🔁 무한 반복으로 계속 들을 수 있습니다. 기사 전체 내용은 위의 '📰 기사 전문 보기'에서 읽고 들을 수 있습니다.");
   setTimeout(askNext, 220);
 }
 function startPractice(id) {
@@ -3738,6 +3942,10 @@ $("#btnQuickStart").addEventListener("click", function () {
 $("#btnReviewJump").addEventListener("click", function () { showView("review"); });
 $("#btnBack").addEventListener("click", function () { endConversation(); });
 $("#btnEnd").addEventListener("click", endConversation);
+$("#btnFullText").addEventListener("click", function () {
+  if (S.article) openFullText(S.article);
+  else toast(isZH() ? "先选择一篇文章。" : "먼저 기사를 선택해 주세요.");
+});
 $("#btnCustomStart").addEventListener("click", startCustom);
 $("#btnExample").addEventListener("click", showHintSheet);
 $("#btnMic").addEventListener("click", function () { startRec("answer"); });
