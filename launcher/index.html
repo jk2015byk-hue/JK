@@ -169,6 +169,18 @@ body.standalone .modepill{display:inline-flex}
 .card.pending .tile{filter:saturate(.65) brightness(.92)}
 .card.pending .cname{color:var(--ink2)}
 
+/* 통합 상태 대시보드 */
+.dash{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:4px 0 10px}
+.ditem{position:relative;border:1px solid var(--line);border-radius:14px;padding:10px 11px;background:linear-gradient(160deg,rgba(20,32,49,.9),rgba(12,19,30,.9))}
+.ditem .dl{display:block;font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:.2px}
+.ditem b{display:block;font-size:17px;font-weight:850;letter-spacing:-.4px;margin-top:2px;font-variant-numeric:tabular-nums}
+.ditem.ok b{color:var(--teal)} .ditem.warn b{color:var(--gold)}
+.bundles{display:flex;gap:7px;overflow-x:auto;padding:0 0 8px;scrollbar-width:none}
+.bundles::-webkit-scrollbar{display:none}
+.bnd{flex:0 0 auto;border:1px dashed var(--line2);background:rgba(14,22,34,.7);color:var(--ink2);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:800;white-space:nowrap}
+.bnd[aria-pressed="true"]{border-style:solid;border-color:transparent;background:linear-gradient(140deg,#2ee6c0,#4f8cff);color:#04121a;box-shadow:0 6px 16px rgba(47,126,247,.28)}
+.bnd .n{opacity:.7;font-size:10.5px;margin-left:4px}
+
 /* 빈 상태 */
 .empty{grid-column:1/-1;text-align:center;padding:44px 16px;color:var(--muted)}
 .empty .e1{font-size:30px}
@@ -237,6 +249,14 @@ footer .dot{opacity:.5;margin:0 5px}
       <span class="stat">⟳ <b id="stRecent">0</b><span id="stRecentTxt">최근 실행</span></span>
     </div>
   </section>
+
+  <section class="dash" id="dashBar" aria-label="통합 상태">
+    <div class="ditem" id="dashAppsBox"><span class="dl" id="dashAppsL">등록 앱</span><b id="dashApps">10</b></div>
+    <div class="ditem" id="dashTodayBox"><span class="dl" id="dashTodayL">오늘 실행한 앱</span><b id="dashToday">0</b></div>
+    <div class="ditem" id="dashCacheBox"><span class="dl" id="dashCacheL">오프라인 캐시</span><b id="dashCache">확인 중</b></div>
+  </section>
+
+  <div class="bundles" id="bundles" aria-label="빠른 묶음"></div>
 
   <section class="inst" id="instBar" hidden>
     <div class="ict" aria-hidden="true">📲</div>
@@ -357,7 +377,10 @@ footer .dot{opacity:.5;margin:0 5px}
       s1b:'Android Chrome', s1s:'오른쪽 위 ⋮ → "앱 설치" 또는 "홈 화면에 추가" (위 배너의 설치 버튼도 동작합니다)',
       s2b:'iPhone · iPad Safari', s2s:'하단 공유 버튼 → "홈 화면에 추가" → 우측 상단 "추가"',
       s3b:'PC Chrome · Edge', s3s:'주소창 오른쪽의 설치 아이콘(⊕ 모양) 클릭 → 설치',
-      close:'닫기', confirm:'설치'
+      close:'닫기', confirm:'설치',
+      dashApps:'등록 앱', dashToday:'오늘 실행한 앱', dashCache:'오프라인 캐시',
+      cacheReady:'v3 준비됨', cacheNone:'미설치', cacheNo:'지원 안 함', cacheOn:'오프라인에서도 허브가 열립니다', cacheOff:'한 번 열어 두면 오프라인에서도 열립니다',
+      bWork:'🏢 출근/영업', bInvest:'📈 투자/모니터링', bLearn:'🎓 학습/여행', bAll:'묶음 해제'
     },
     en:{
       title:'JK Smart App Hub', sub:'All my web apps in one place, like an app',
@@ -377,12 +400,21 @@ footer .dot{opacity:.5;margin:0 5px}
       s1b:'Android Chrome', s1s:'⋮ menu → "Install app" or "Add to Home screen" (the banner button works too)',
       s2b:'iPhone · iPad Safari', s2s:'Share button → "Add to Home Screen" → "Add"',
       s3b:'PC Chrome · Edge', s3s:'Click the install icon in the address bar → Install',
-      close:'Close', confirm:'Install'
+      close:'Close', confirm:'Install',
+      dashApps:'Apps', dashToday:'Opened today', dashCache:'Offline cache',
+      cacheReady:'v3 ready', cacheNone:'Not installed', cacheNo:'Unsupported', cacheOn:'The hub opens offline too', cacheOff:'Open once to cache it for offline use',
+      bWork:'🏢 Work/Sales', bInvest:'📈 Invest/Monitor', bLearn:'🎓 Learn/Travel', bAll:'Clear bundle'
     }
   };
 
+  var BUNDLES = [
+    { id:'work',   ids:['visit','buyer','chem','micro','expense'],  key:'bWork' },
+    { id:'invest', ids:['upbit','stock','dollar'],         key:'bInvest' },
+    { id:'learn',  ids:['english','flight','shorts'],      key:'bLearn' }
+  ];
+
   var LS = 'jk_hub_v1';
-  var state = { lang:'ko', cat:'all', q:'', sort:'rec', fav:[], recent:[] };
+  var state = { lang:'ko', cat:'all', q:'', sort:'rec', fav:[], recent:[], bundle:'' };
 
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
@@ -399,10 +431,11 @@ footer .dot{opacity:.5;margin:0 5px}
       if(Array.isArray(o.recent)) state.recent = o.recent.filter(function(r){ return r && APPS.some(function(a){ return a.id === r.id; }); }).slice(0,8);
       if(['rec','recent','name'].indexOf(o.sort) >= 0) state.sort = o.sort;
       if(o.cat && CATS.some(function(c){ return c.id === o.cat; })) state.cat = o.cat;
+      if(o.bundle && BUNDLES.some(function(b){ return b.id === o.bundle; })) state.bundle = o.bundle;
     }catch(e){}
   }
   function save(){
-    try{ localStorage.setItem(LS, JSON.stringify({ lang:state.lang, fav:state.fav, recent:state.recent, sort:state.sort, cat:state.cat })); }catch(e){}
+    try{ localStorage.setItem(LS, JSON.stringify({ lang:state.lang, fav:state.fav, recent:state.recent, sort:state.sort, cat:state.cat, bundle:state.bundle })); }catch(e){}
   }
 
   /* ───────── 도우미 ───────── */
@@ -462,6 +495,9 @@ footer .dot{opacity:.5;margin:0 5px}
     $('sheetClose').textContent = t('close');
     $('langBtn').textContent = state.lang === 'ko' ? 'EN' : '한';
     $('langBtn').setAttribute('aria-label', state.lang === 'ko' ? 'Switch to English' : '한국어로 전환');
+    $('dashAppsL').textContent = t('dashApps');
+    $('dashTodayL').textContent = t('dashToday');
+    $('dashCacheL').textContent = t('dashCache');
     $('stApps').textContent = String(APPS.length);
     $('stFav').textContent = String(state.fav.length);
     $('stRecent').textContent = String(state.recent.length);
@@ -489,13 +525,46 @@ footer .dot{opacity:.5;margin:0 5px}
 
   function filtered(){
     var q = state.q.trim().toLowerCase();
+    var bnd = BUNDLES.filter(function(b){ return b.id === state.bundle; })[0];
     return APPS.filter(function(a){
+      if(bnd && bnd.ids.indexOf(a.id) < 0) return false;
       if(state.cat === 'fav'){ if(!isFav(a.id)) return false; }
       else if(state.cat !== 'all' && a.cat !== state.cat) return false;
       if(!q) return true;
       var hay = [a.ko.n, a.en.n, a.ko.d, a.en.d, catLabel(a.cat)].join(' ').toLowerCase();
       return hay.indexOf(q) >= 0;
     });
+  }
+
+  function renderBundles(){
+    var box = $('bundles'); if(!box) return;
+    box.innerHTML = BUNDLES.map(function(b){
+      var n = b.ids.filter(function(id){ return APPS.some(function(a){ return a.id === id; }); }).length;
+      return '<button class="bnd" type="button" data-bundle="'+b.id+'" aria-pressed="'+(state.bundle === b.id)+'">'+esc(t(b.key))+'<span class="n">'+n+'</span></button>';
+    }).join('') + (state.bundle ? '<button class="bnd" type="button" data-bundle="">'+esc(t('bAll'))+'</button>' : '');
+  }
+
+  function renderDash(){
+    var a = $('dashApps'), d = $('dashToday'), c = $('dashCache');
+    if(!a) return;
+    a.textContent = String(APPS.length);
+    $('dashAppsBox').className = 'ditem';
+    var today = new Date().toDateString();
+    var n = state.recent.filter(function(r){ return r.t && new Date(r.t).toDateString() === today; }).length;
+    d.textContent = String(n);
+    $('dashTodayBox').className = 'ditem' + (n ? ' ok' : '');
+    $('dashCacheBox').className = 'ditem warn';
+    c.textContent = t('cacheNone');
+    if('caches' in window){
+      caches.keys().then(function(keys){
+        var has = keys.some(function(k){ return k.indexOf('jk-hub-v3') === 0; });
+        c.textContent = has ? t('cacheReady') : t('cacheNone');
+        $('dashCacheBox').className = 'ditem ' + (has ? 'ok' : 'warn');
+        $('dashCacheBox').title = has ? t('cacheOn') : t('cacheOff');
+      }).catch(function(){});
+    } else {
+      c.textContent = t('cacheNo');
+    }
   }
 
   function sorted(list){
@@ -537,19 +606,22 @@ footer .dot{opacity:.5;margin:0 5px}
     var list = sorted(filtered());
     var grid = $('grid');
     var head = $('countLbl');
-    var label = state.cat === 'fav' ? t('favF') : (state.cat === 'all' ? t('all') : catLabel(state.cat));
+    var bnd = BUNDLES.filter(function(b){ return b.id === state.bundle; })[0];
+    var label = bnd ? t(bnd.key) : (state.cat === 'fav' ? t('favF') : (state.cat === 'all' ? t('all') : catLabel(state.cat)));
     head.innerHTML = esc(label) + ' <b>' + list.length + '</b>';
     if(!list.length){
       grid.innerHTML = '<div class="empty"><div class="e1">'+t('empty1')+'</div><p>'+esc(t('empty'))+'</p>'+
         '<button class="btn gho" type="button" id="emptyBtn">'+esc(t('emptyBtn'))+'</button></div>';
       var eb = $('emptyBtn');
-      if(eb) eb.addEventListener('click', function(){ state.q=''; state.cat='all'; $('q').value=''; $('searchBox').classList.remove('has'); save(); render(); });
+      if(eb) eb.addEventListener('click', function(){ state.q=''; state.cat='all'; state.bundle=''; $('q').value=''; $('searchBox').classList.remove('has'); save(); render(); });
     }else{
       grid.innerHTML = list.map(card).join('');
     }
     renderRecent();
     $('stFav').textContent = String(state.fav.length);
     renderChips();
+    renderBundles();
+    renderDash();
   }
 
   function renderRecent(){
@@ -624,6 +696,12 @@ footer .dot{opacity:.5;margin:0 5px}
 
   /* ───────── 이벤트 ───────── */
   document.addEventListener('click', function(ev){
+    var bnd = ev.target.closest('[data-bundle]');
+    if(bnd){
+      state.bundle = bnd.getAttribute('data-bundle') || '';
+      save(); render();
+      return;
+    }
     var star = ev.target.closest('[data-fav]');
     if(star){
       ev.preventDefault(); ev.stopPropagation();
@@ -636,6 +714,7 @@ footer .dot{opacity:.5;margin:0 5px}
     var chip = ev.target.closest('[data-cat]');
     if(chip){
       state.cat = chip.getAttribute('data-cat');
+      state.bundle = '';
       save(); render();
       return;
     }
@@ -652,6 +731,7 @@ footer .dot{opacity:.5;margin:0 5px}
       }
       markRecent(aid);
       renderRecent();
+      renderDash();
       $('stRecent').textContent = String(state.recent.length);
       return;  /* 새 탭 이동은 기본 동작에 맡긴다 */
     }

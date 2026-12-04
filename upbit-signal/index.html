@@ -10,7 +10,7 @@
 <meta name="application-name" content="Upbit Signal &amp; Sim">
 <meta name="theme-color" content="#0b0f14">
 <meta name="description" content="업비트 시세·기술적 시그널 알림과 6개 전략(RSI·EMA·변동성돌파·검증 최적·퀀트 멀티팩터·국면전환 혼합) 백테스트/시뮬레이션 및 14종 퀀트 모델 전수 검증, 샤프·소르티노·칼마 지표">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-ubt2026sig'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://api.upbit.com https://api.binance.com https://www.okx.com https://api.coingecko.com; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-ubt2026sig'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://api.upbit.com wss://api.upbit.com https://api.binance.com https://www.okx.com https://api.coingecko.com; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <title>업비트 시그널 &amp; 시뮬레이터 | Upbit Signal &amp; Sim</title>
 <link rel="icon" href="icon-192.png">
@@ -242,7 +242,10 @@ footer b{color:var(--muted)}
               <div class="price num" id="dashPrice">—<small>KRW</small></div>
               <div class="delta num" id="dashDelta">—</div>
             </div>
-            <div class="pill" id="srcPill"><span class="dot" id="srcDot"></span><span id="srcText">연결 중…</span></div>
+            <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+              <div class="pill" id="srcPill"><span class="dot" id="srcDot"></span><span id="srcText">연결 중…</span></div>
+              <div class="pill" id="wsPill" title="WebSocket 상태">🟡 REST 폴백</div>
+            </div>
           </div>
           <div class="meta">
             <span>고가 <b class="num" id="mHigh">—</b></span>
@@ -263,7 +266,7 @@ footer b{color:var(--muted)}
         </div>
 
         <div class="card">
-          <h2 class="sec"><span data-i18n="sig_now">현재 시그널</span><span class="tag" id="sigTag">1H</span></h2>
+          <h2 class="sec"><span data-i18n="sig_now">현재 시그널</span><span class="tag" id="sigTag">1H</span><button class="btn small" id="sigNotifyBtn" type="button" style="margin-left:auto;font-size:10.5px;padding:4px 8px">🔕 시그널 알림 OFF</button></h2>
           <div id="sigList" style="display:flex;flex-direction:column;gap:9px"></div>
         </div>
       </div>
@@ -345,6 +348,24 @@ footer b{color:var(--muted)}
           </tr></thead><tbody></tbody>
         </table></div>
         <p class="small muted" style="margin:10px 0 0" data-i18n="cmp_note">모든 결과는 업비트 수수료 0.05%(편도)와 슬리피지를 반영한 순수익률입니다.</p>
+      </div>
+
+      <div class="card" id="wfCard">
+        <h2 class="sec"><span data-i18n="wf_title">워크포워드 자동 재검증</span><span class="tag" id="wfScope">4 WINDOWS · 65/35</span></h2>
+        <p class="small muted" style="margin:0 0 10px;line-height:1.6" data-i18n="wf_note">전체 구간을 4개 롤링 창으로 나눠 앞 65%에서 파라미터를 고르고(In-Sample) 뒤 35%에 그대로 적용합니다(Out-of-Sample). 학습 대비 검증 성과가 무너지면 과최적화 신호입니다.</p>
+        <div class="row" style="align-items:center">
+          <button class="btn primary" id="wfRun" type="button" data-i18n="wf_run">워크포워드 실행</button>
+          <span class="small muted" id="wfStatus"></span>
+        </div>
+        <div class="tblwrap" style="margin-top:10px"><table class="t" id="wfTbl" style="min-width:640px">
+          <thead><tr>
+            <th data-i18n="wf_win">창</th><th data-i18n="wf_period">기간</th>
+            <th data-i18n="wf_is">IS 학습</th><th data-i18n="wf_oos">OOS 검증</th>
+            <th data-i18n="wf_params">선택 파라미터</th><th data-i18n="wf_bh">B&amp;H</th><th data-i18n="wf_verdict">판정</th>
+          </tr></thead><tbody></tbody>
+        </table></div>
+        <div class="grid4" id="wfKpis" style="margin-top:10px"></div>
+        <p class="small muted" style="margin:10px 0 0" id="wfFoot"></p>
       </div>
     </section>
   </div>
@@ -709,6 +730,29 @@ en:{
  ens_title:"🧬 Quant-like model sweep · ensemble optimisation", ens_win_h:"Final model (regime-switch blend) — by window", ens_zoo_h:"Model sweep — 14 single models", ens_zoo_note:"60d window: BTC −39.7%. The 120d window contains both an uptrend and a downtrend, which splits performance by family.", ens_ens_h:"Three ensemble styles — did blending really beat a single model?", ens_kind:"Family / style", ens_wf_h:"Walk-forward — 4 × 15 days", ens_wf_note:"+ picking the best train-Sharpe model each block: +11.46% over 60 days", ens_rob_h:"Robustness — 16 parameter neighbours", ens_pm_h:"Per-market contribution (60d, vs starting capital)",ens_tune_h:"Tuned on train → tested on the next 30 days", ens_tune_note:"Best Sharpe of a 27–36 point grid on the 90-day train window, applied unchanged to the next 30 days", ens_meta:"Upbit KRW 1h candles, 8 markets · 60d (2026-10-05~12-04) + extended 120d (08-06~12-04) · signal at bar close, fill at next bar open · 0.05% fee + 0.02% slippage per side",
  why_rank_out:"Rank exit", why_z_recover:"Z recovered", why_regime_off:"Regime exit",
 }};
+/* --- v1.1: WebSocket · walk-forward · signal notification labels --- */
+Object.assign(I18N.ko, {
+  ws_live:"🟢 WS 실시간", ws_fallback:"🟡 REST 폴백", ws_hint_live:"업비트 WebSocket 연결됨 — 체결 시세를 즉시 반영", ws_hint_fallback:"WebSocket 연결 실패 — 8초 REST 폴링으로 계속 갱신",
+  wf_title:"워크포워드 자동 재검증", wf_run:"워크포워드 실행", wf_note:"전체 구간을 4개 롤링 창으로 나눠 앞 65%에서 파라미터를 고르고(In-Sample) 뒤 35%에 그대로 적용합니다(Out-of-Sample). 학습 대비 검증 성과가 무너지면 과최적화 신호입니다.",
+  wf_win:"창", wf_period:"기간", wf_is:"IS 학습", wf_oos:"OOS 검증", wf_params:"선택 파라미터", wf_verdict:"판정",
+  wf_keep:"유지", wf_overfit:"과최적 의심", wf_need:"봉이 부족합니다(최소 300봉 필요)", wf_running:"창별 학습·검증 계산 중…", wf_done:"워크포워드 완료",
+  wf_mean_is:"평균 IS 샤프", wf_mean_oos:"평균 OOS 샤프", wf_mean_ret:"평균 OOS 수익", wf_hold:"IS 샤프 유지율",
+  wf_bh:"B&H", wf_scope:"4 WINDOWS · 65/35", wf_default:"기본값",
+  sig_notify_on:"🔔 시그널 알림 ON", sig_notify_off:"🔕 시그널 알림 OFF",
+  sig_notify_need:"알림 권한이 필요합니다", sig_notify_body:"매수·청산 시그널이 새로 발생했습니다",
+  src_ws:"업비트 WS 실시간"
+});
+Object.assign(I18N.en, {
+  ws_live:"🟢 WS live", ws_fallback:"🟡 REST fallback", ws_hint_live:"Upbit WebSocket connected — trades reflected instantly", ws_hint_fallback:"WebSocket unavailable — refreshing by REST every 8s",
+  wf_title:"Walk-forward re-validation", wf_run:"Run walk-forward", wf_note:"The full range is split into 4 rolling windows: parameters are chosen on the first 65% (in-sample) and applied unchanged to the last 35% (out-of-sample). A collapse from IS to OOS is an overfitting signal.",
+  wf_win:"Window", wf_period:"Period", wf_is:"IS train", wf_oos:"OOS test", wf_params:"Chosen params", wf_verdict:"Verdict",
+  wf_keep:"Holds", wf_overfit:"Overfit?", wf_need:"Not enough bars (300 required)", wf_running:"Scoring each window…", wf_done:"Walk-forward done",
+  wf_mean_is:"Mean IS Sharpe", wf_mean_oos:"Mean OOS Sharpe", wf_mean_ret:"Mean OOS return", wf_hold:"IS Sharpe retention",
+  wf_bh:"B&H", wf_scope:"4 WINDOWS · 65/35", wf_default:"defaults",
+  sig_notify_on:"🔔 Signal alerts ON", sig_notify_off:"🔕 Signal alerts OFF",
+  sig_notify_need:"Notification permission required", sig_notify_body:"A new buy or exit signal fired",
+  src_ws:"Upbit WS live"
+});
 let LANG = localStorage.getItem("ubt_lang") || "ko";
 const t = k => (I18N[LANG] && I18N[LANG][k]) || I18N.ko[k] || k;
 
@@ -1435,6 +1479,7 @@ function renderSignals(){
   }
   const regArr = btcRegimeArr(bars);
   const i=bars.length-1;
+  const statuses={};
   { const rr=rsiArr(bars.map(x=>x.c),14)[i]; $("#mRsi").textContent = rr==null?"—":rr.toFixed(1); }
   for(const key of ["rsib","ema","vbreak","optimal","quant","ensemble"]){
     const def=STRATEGIES[key];
@@ -1477,7 +1522,46 @@ function renderSignals(){
     card.innerHTML=`<div class="head"><span class="name">${def.name[LANG]||def.name.ko}</span>${badge}</div>
       <div class="why">${why}</div>`;
     box.appendChild(card);
+    statuses[key]={status, why};
   }
+  checkSignalNotify(statuses);
+}
+
+/* ---------------- signal notification toggle ---------------- */
+let SIG_NOTIFY = localStorage.getItem("ubt_signotify")==="1";
+function renderSigNotify(){
+  const b=$("#sigNotifyBtn"); if(!b) return;
+  b.textContent = SIG_NOTIFY ? t("sig_notify_on") : t("sig_notify_off");
+  b.style.borderColor = SIG_NOTIFY ? "rgba(31,209,165,.5)" : "var(--line)";
+  b.style.color = SIG_NOTIFY ? "var(--teal)" : "var(--muted)";
+  const perm = ("Notification" in window) ? Notification.permission : "unsupported";
+  b.title = perm==="granted" ? t("notify_granted") : perm==="denied" ? t("notify_denied") : t("sig_notify_need");
+}
+async function toggleSigNotify(){
+  if(!SIG_NOTIFY){
+    if(!("Notification" in window)){ toast(t("notify_unsupported")); return; }
+    let p = Notification.permission;
+    if(p==="default"){ try{ p = await Notification.requestPermission(); }catch(e){} }
+    if(p!=="granted"){ SIG_NOTIFY=false; toast(t("notify_denied")); }
+    else { SIG_NOTIFY=true; toast(t("notify_granted")); }
+  } else { SIG_NOTIFY=false; }
+  try{ localStorage.setItem("ubt_signotify", SIG_NOTIFY?"1":"0"); }catch(e){}
+  renderSigNotify();
+}
+function checkSignalNotify(statuses){
+  const prev = (state.sigPrev||{})[state.market];
+  if(SIG_NOTIFY && prev){
+    Object.keys(statuses).forEach(k=>{
+      const now = statuses[k].status, was = prev[k] && prev[k].status;
+      if(now!==was && (now==="buy"||now==="exit")){
+        const sym = M[state.market]?M[state.market].sym:state.market;
+        const nm = STRATEGIES[k].name[LANG]||STRATEGIES[k].name.ko;
+        notifyBrowser(`${sym} · ${now==="buy"?t("sig_buy"):t("sig_exit")}`, `${nm} — ${statuses[k].why}`);
+      }
+    });
+  }
+  state.sigPrev = state.sigPrev || {};
+  state.sigPrev[state.market] = statuses;
 }
 function renderOverview(){
   const tb=$("#overviewTbl tbody"); tb.innerHTML="";
@@ -1502,6 +1586,68 @@ function setSource(src, note){
   dot.className="dot "+(src==="upbit"?"live":src==="binance"||src==="coingecko"||src==="okx"?"warn":"");
   txt.textContent = src==="upbit"? t("src_live") : (src==="binance"||src==="coingecko"||src==="okx") ? t("src_delayed") : src==="cached"? t("src_cached") : t("src_offline");
   if(note) txt.textContent += " · "+note;
+}
+
+/* ---------------- realtime WebSocket (wss://api.upbit.com/websocket/v1) ---------------- */
+const WS = { sock:null, ok:false, market:null, retry:0, timer:null };
+function wsBadge(){
+  const p=$("#wsPill"); if(!p) return;
+  p.textContent = WS.ok ? t("ws_live") : t("ws_fallback");
+  p.title = WS.ok ? t("ws_hint_live") : t("ws_hint_fallback");
+  p.style.borderColor = WS.ok ? "rgba(31,209,165,.45)" : "rgba(245,181,69,.35)";
+  p.style.color = WS.ok ? "var(--teal)" : "var(--gold)";
+}
+function wsTicker(d){
+  if(!d || d.type!=="ticker" || !d.code) return;
+  state.tickers[d.code] = { market:d.code, trade_price:d.trade_price, signed_change_rate:d.signed_change_rate,
+    signed_change_price:d.signed_change_price, high_price:d.high_price, low_price:d.low_price,
+    acc_trade_price_24h:d.acc_trade_price_24h };
+  state.lastTick = Date.now();
+  renderHeaderPrice(); renderChips(); renderOverview(); renderPaper(); checkAlerts();
+}
+function wsSubscribe(){
+  const s=WS.sock;
+  if(!s || s.readyState!==1) return;
+  try{ s.send(JSON.stringify([{ticket:"jkhub"}, {type:"ticker", codes:[state.market], isOnlyRealtime:true}])); }catch(e){}
+}
+function wsClose(silent){
+  const s=WS.sock; WS.sock=null; WS.ok=false;
+  if(WS.timer){ clearTimeout(WS.timer); WS.timer=null; }
+  if(s){ try{ s.onclose=null; s.close(); }catch(e){} }
+  wsBadge();
+}
+function wsConnect(){
+  if(!("WebSocket" in window)){ wsBadge(); return; }
+  wsClose(true);
+  let s;
+  try{ s = new WebSocket("wss://api.upbit.com/websocket/v1"); }catch(e){ WS.ok=false; wsBadge(); return; }
+  WS.sock = s; WS.market = state.market;
+  s.onopen = () => {
+    if(WS.sock!==s) return;
+    WS.ok = true; WS.retry = 0; wsBadge(); wsSubscribe();
+  };
+  s.onmessage = ev => {
+    const handle = txt => {
+      let arr; try{ arr = JSON.parse(txt); }catch(e){ return; }
+      if(Array.isArray(arr)) arr.forEach(wsTicker);
+      else wsTicker(arr);
+    };
+    if(ev.data && typeof ev.data === "object" && typeof ev.data.text === "function"){
+      ev.data.text().then(handle).catch(()=>{});
+    } else if(typeof ev.data === "string"){ handle(ev.data); }
+  };
+  s.onerror = () => { WS.ok=false; wsBadge(); };
+  s.onclose = () => {
+    if(WS.sock!==s) return;
+    WS.sock=null; WS.ok=false; wsBadge();
+    WS.retry = Math.min(6, WS.retry+1);
+    const wait = 3000 * WS.retry + Math.random()*2000;
+    WS.timer = setTimeout(()=>{ if(!WS.sock) wsConnect(); }, wait);
+  };
+}
+function wsSwitchMarket(){
+  if(WS.ok && WS.sock && WS.sock.readyState===1){ wsSubscribe(); }
+  else wsConnect();
 }
 
 /* ---------------- state & data loading ---------------- */
@@ -1586,6 +1732,7 @@ async function ensureCandles(id, days){
 
 async function selectMarket(id){
   state.market=id;
+  wsSwitchMarket();
   renderChips();
   renderHeaderPrice();
   renderSignals();
@@ -1738,6 +1885,101 @@ async function runCompare(){
     $("#cmpScope").textContent = `${M[state.market].sym} · ${state.days}D · 1H`;
     $("#compareCard").classList.remove("hide");
   }catch(e){ $("#simStatus").textContent=t("sim_fail"); }
+}
+
+/* ---------------- walk-forward re-validation ---------------- */
+function wfCandidates(def){
+  const base = Object.assign({}, def.defaults);
+  const out = [base];
+  (def.fields||[]).forEach(([id,,min,max,step])=>{
+    if(out.length>=12) return;
+    const v = base[id];
+    if(typeof v!=="number" || !isFinite(v)) return;
+    const s = Math.abs(step)||1;
+    [v-s, v+s, v+2*s].forEach(nv=>{
+      if(out.length>=12) return;
+      if(min!=null && nv<min) return;
+      if(max!=null && nv>max) return;
+      const c = Object.assign({}, base); c[id] = Math.round(nv*1000)/1000;
+      out.push(c);
+    });
+  });
+  return out;
+}
+function wfParamLabel(p, def){
+  const parts=[];
+  (def.fields||[]).forEach(([id,label])=>{
+    if(p[id]!=null && p[id]!==def.defaults[id]) parts.push(`${id}=${p[id]}`);
+  });
+  return parts.length ? parts.join(" · ") : t("wf_default");
+}
+function wfDate(ts){ const d=new Date(ts); return `${d.getMonth()+1}/${d.getDate()}`; }
+async function runWalkForward(){
+  const btn=$("#wfRun"), st=$("#wfStatus");
+  if(btn) btn.disabled=true;
+  if(st) st.textContent=t("wf_running");
+  try{
+    const bars = await ensureCandles(state.market, 30);
+    if(!bars || bars.length<300){ if(st) st.textContent=t("wf_need"); return; }
+    const env = {regime: btcRegimeArr(bars)||[]};
+    const seed = parseFloat($("#seedInput").value)||1e7;
+    const fee = parseFloat($("#feeInput").value)||0;
+    const slip = parseFloat($("#slipInput").value)||0;
+    const key = state.strat, def = STRATEGIES[key];
+    const cands = wfCandidates(def);
+    const NW = 4, len = Math.floor(bars.length/NW);
+    const rows = [];
+    for(let w=0; w<NW; w++){
+      const s0 = w*len, e0 = Math.min(bars.length-1, (w+1)*len-1);
+      const cut = Math.min(e0-20, s0 + Math.max(40, Math.round((e0-s0+1)*0.65)));
+      if(cut<=s0+5 || e0-cut<5) continue;
+      let best = null;
+      cands.forEach(p=>{
+        const r = runSim(bars, key, p, s0, cut-1, seed, fee, slip, env);
+        if(!r) return;
+        const score = r.n>=2 ? r.sharpe : -999;
+        if(!best || score>best.score) best = {score, p, r};
+      });
+      if(!best) continue;
+      const oos = runSim(bars, key, best.p, cut, e0, seed, fee, slip, env);
+      if(!oos) continue;
+      rows.push({w:w+1, t0:bars[s0].t, t1:bars[e0].t, is:best.r, oos, params:best.p});
+    }
+    if(!rows.length){ if(st) st.textContent=t("wf_need"); return; }
+    const tb = $("#wfTbl tbody"); tb.innerHTML="";
+    rows.forEach(row=>{
+      const over = row.is.sharpe>0.8 && row.oos.sharpe<0;
+      const keep = row.oos.sharpe>=0 && row.oos.ret>=0;
+      const tr = el("tr");
+      tr.innerHTML = `<td><b>${row.w}</b></td>
+        <td class="small num">${wfDate(row.t0)}–${wfDate(row.t1)}</td>
+        <td class="num ${cls(row.is.ret)}">${pct(row.is.ret)} <span class="muted">S ${isFinite(row.is.sharpe)?row.is.sharpe.toFixed(2):"—"}</span></td>
+        <td class="num ${cls(row.oos.ret)}"><b>${pct(row.oos.ret)}</b> <span class="muted">S ${isFinite(row.oos.sharpe)?row.oos.sharpe.toFixed(2):"—"}</span></td>
+        <td class="small" style="white-space:normal;min-width:130px">${wfParamLabel(row.params, def)}</td>
+        <td class="num ${cls(row.oos.bh)}">${pct(row.oos.bh)}</td>
+        <td><span class="badge ${over?"sell":keep?"buy":"hold"}">${over?t("wf_overfit"):keep?t("wf_keep"):"—"}</span></td>`;
+      tb.appendChild(tr);
+    });
+    const avg = a => a.length? a.reduce((x,y)=>x+y,0)/a.length : 0;
+    const isS = avg(rows.map(r=>r.is.sharpe));
+    const ooS = avg(rows.map(r=>r.oos.sharpe));
+    const ooR = avg(rows.map(r=>r.oos.ret));
+    const hold = Math.abs(isS)>0.01 ? ooS/isS*100 : 0;
+    const box = $("#wfKpis"); box.innerHTML="";
+    box.innerHTML = kpiCard(t("wf_mean_is"), isS.toFixed(2), rows.length+(LANG==="ko"?"개 창":" windows"), cls(isS))
+      + kpiCard(t("wf_mean_oos"), ooS.toFixed(2), pct(ooR), cls(ooS))
+      + kpiCard(t("wf_mean_ret"), pct(ooR), `${M[state.market].sym} · ${state.days}D`, cls(ooR))
+      + kpiCard(t("wf_hold"), hold.toFixed(0)+"%", LANG==="ko"?"OOS/IS 샤프 비율":"OOS ÷ IS Sharpe", hold>=60?"up":"down");
+    if($("#wfScope")) $("#wfScope").textContent = `${rows.length} WINDOWS · 65/35`;
+    if($("#wfFoot")) $("#wfFoot").textContent = (LANG==="ko"
+      ? `${M[state.market].sym} 1시간봉 ${bars.length}봉 · ${def.name.ko} · 창마다 후보 ${cands.length}개 중 학습 샤프 1위를 선택해 검증 구간에 적용`
+      : `${M[state.market].sym} 1H · ${bars.length} bars · ${def.name.en||def.name.ko} · best train-Sharpe of ${cands.length} candidates per window, applied unchanged out of sample`);
+    if(st) st.textContent=t("wf_done");
+  }catch(e){
+    if(st) st.textContent=t("sim_fail");
+  }finally{
+    if(btn) btn.disabled=false;
+  }
 }
 
 /* ---------------- quant multi-factor model (verified in Python) ---------------- */
@@ -2258,7 +2500,7 @@ function applyLang(){
   $("#langBtn").textContent = LANG==="ko"?"EN":"한";
   $("#srcText").textContent = state.src==="upbit"?t("src_live"):(state.src==="binance"||state.src==="okx"||state.src==="coingecko")?t("src_delayed"):t("src_offline");
   renderChips(); renderHeaderPrice(); renderSignals(); renderOverview();
-  renderParamBox(); renderReport(); renderPaper(); renderAlerts();
+  renderParamBox(); renderReport(); renderPaper(); renderAlerts(); renderSigNotify();
   const bs=(state.candles[state.market]||{}).bars||[];
   if(state.sim && bs.length>10) renderSim(state.sim, bs, windowIdx(bs, state.days)[0], state.strat);
   if(state.cmp) runCompare();
@@ -2299,6 +2541,8 @@ function bind(){
   });
   $("#runBtn").addEventListener("click",()=>runSelected(false));
   $("#compareBtn").addEventListener("click",runCompare);
+  $("#wfRun").addEventListener("click",runWalkForward);
+  $("#sigNotifyBtn").addEventListener("click",toggleSigNotify);
   $("#paperBuy").addEventListener("click",paperBuy);
   $("#paperSell").addEventListener("click",paperSell);
   $("#paperMarket").addEventListener("change",e=>{ state.market=e.target.value; selectMarket(e.target.value); });
@@ -2324,8 +2568,9 @@ function bind(){
 }
 
 async function boot(){
-  renderChips(); fillSelects(); renderParamBox(); renderReport(); renderPaper(); renderAlerts();
+  renderChips(); fillSelects(); renderParamBox(); renderReport(); renderPaper(); renderAlerts(); renderSigNotify();
   bind();
+  wsConnect();
   $("#simStatus").textContent=t("sim_running");
   await refreshTickers();
   try{
