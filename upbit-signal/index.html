@@ -728,15 +728,16 @@ async function loadCandles(id, need, onPage){
     }
   }catch(e){ upErr = e; }
 
-  // 2) Fallback: OKX then Binance USDT klines (same coin; % returns unaffected by quote currency)
-  if(rows.length < need*0.8){
+  // 2) If Upbit could not deliver the requested window, take the source that covers it best
+  //    (same coin; USDT quote does not change % returns). Label is shown in the UI.
+  if(rows.length < need*0.92){
     const mk = M[id];
     let alt = null, src = "okx";
     if(mk){
       alt = await API.okx(mk.sym, need).catch(()=>null);
       if(!alt || alt.length < 60){ alt = await API.binance(mk.bn, need).catch(()=>null); src="binance"; }
     }
-    if(alt && alt.length > rows.length){
+    if(alt && alt.length >= rows.length){
       rows = alt; source = src;
       cacheSet(key+"_fb", {ts:Date.now(), rows});
     }
@@ -1200,6 +1201,7 @@ async function refreshTickers(){
     arr.forEach(x=>{ map[x.market]=x; });
     if(!Object.keys(map).length) throw new Error("empty");
     state.tickers = map; state.lastTick = Date.now();
+    cacheSet("ubt_tick", {ts:Date.now(), map:Object.fromEntries(Object.entries(map).map(([k,v])=>[k,{market:v.market,trade_price:v.trade_price,signed_change_rate:v.signed_change_rate,signed_change_price:v.signed_change_price,high_price:v.high_price,low_price:v.low_price,acc_trade_price_24h:v.acc_trade_price_24h}]))});
     if(state.src!=="okx"&&state.src!=="binance") setSource("upbit");
     renderChips(); renderHeaderPrice(); renderOverview(); renderPaper(); checkAlerts();
   }catch(e){
@@ -1212,6 +1214,12 @@ async function refreshTickers(){
         return;
       }
     }catch(e2){}
+    const cached=cacheGet("ubt_tick");
+    if(cached && cached.map && Date.now()-cached.ts < 60*60*1000){
+      state.tickers=cached.map; state.lastTick=cached.ts;
+      setSource("cached");
+      renderChips(); renderHeaderPrice(); renderOverview(); renderPaper(); return;
+    }
     setSource("offline");
   }
 }
@@ -1723,7 +1731,7 @@ async function boot(){
     setSource("offline");
   }
   // periodic quote refresh (Upbit ticker supports multi-market in one call)
-  state.timer=setInterval(refreshTickers, 5000);
+  state.timer=setInterval(refreshTickers, 8000);
   // refresh candles every 10 minutes while open
   setInterval(async()=>{
     try{
