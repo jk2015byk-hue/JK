@@ -21,7 +21,7 @@
     { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ],
   "shortcuts": [
-    { "name": "업비트 퀀트 시그널", "short_name": "업비트", "url": "../upbit-signal/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "업비트 암호화폐 시그널", "short_name": "업비트", "url": "../upbit-signal/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
     { "name": "VisitReport", "short_name": "VisitReport", "url": "../", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
     { "name": "DollarHub 24H", "short_name": "DollarHub", "url": "../dollar-hub/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
   ]

@@ -1,5 +1,5 @@
 /* JK 스마트 앱 허브 — 오프라인 캐시 서비스 워커 */
-const CACHE = 'jk-hub-v1';
+const CACHE = 'jk-hub-v2';
 const SHELL = [
   './',
   './index.html',
