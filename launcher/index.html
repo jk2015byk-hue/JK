@@ -645,7 +645,9 @@ footer .dot{opacity:.5;margin:0 5px}
         return;
       }
       markRecent(aid);
-      return;  /* 기본 이동 유지 */
+      renderRecent();
+      $('stRecent').textContent = String(state.recent.length);
+      return;  /* 새 탭 이동은 기본 동작에 맡긴다 */
     }
   });
 
