@@ -2422,7 +2422,7 @@ const EN_TAG = {
   '일본': 'Japan', '화심법': 'CSCL', '안전위생법': 'ISHL', '위험화학물질': 'Hazardous chemicals',
   '캘리포니아': 'California', '알레르겐': 'Allergens', '유해물질': 'Substances of concern',
   '신오염물질': 'Emerging pollutants', '화학전략': 'Chemicals strategy', '화학산업': 'Chemical industry',
-  '정책': 'Policy', '기본계획': 'Master plan', '화학안전': 'Chemical safety', '수질': 'Water quality',
+  '정책': 'Policy', '기본계획': 'Master plan', '화학안전': 'Chemical safety', '수질': 'Water quality', '화학물질': 'Chemicals',
   '탄소중립': 'Carbon neutrality', '녹색제조': 'Green manufacturing', 'R&D': 'R&D'
 };
 
@@ -3403,7 +3403,7 @@ function renderFeed() {
         (pol ? '<span class="badge policy">' + L('정책 발표', 'Policy') + '</span>' : '<span class="badge ghost">' + L('규제·법령', 'Regulation') + '</span>') +
         '<span class="badge ' + SEV[r.severity].cls + '">' + sevLabel(r.severity) + '</span>' +
         r.tags.slice(0, 2).map(function (t) { return '<span class="badge ghost">' + esc(tagName(t)) + '</span>'; }).join('') +
-        (n ? '<span class="badge ghost">' + L('자사 ' + n + '개 제품', n + ' products') + '</span>' : '') +
+        (n ? '<span class="badge ghost">' + L('자사 ' + n + '개 제품', n + (n === 1 ? ' product' : ' products')) + '</span>' : '') +
         '</div></div><div class="right"><span class="date">' + esc(r.nextDate ? fmtDate(r.nextDate) + ' · ' + dlabel(r.nextDate) : L('일정 미정', 'Date TBC')) + '</span>' +
         '<span class="impact-pill ' + impCls + '">' + impTxt + '</span></div></article>';
     }).join('');
@@ -4675,7 +4675,12 @@ document.addEventListener('DOMContentLoaded', function () {
     const kb = t.closest('[data-kind]');
     if (kb) {
       state.kind = kb.dataset.kind;
-      renderKindBar(); renderFeed(); saveState();
+      const act = state.active ? REGS.find(function (x) { return x.id === state.active; }) : null;
+      if (!act || (state.kind !== 'all' && kindOf(act) !== state.kind)) {
+        const first = visibleRegs()[0];
+        state.active = first ? first.id : null;
+      }
+      renderKindBar(); renderFeed(); renderDetail(); saveState();
       return;
     }
     const sev = t.closest('[data-sev]');
