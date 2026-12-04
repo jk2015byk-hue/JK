@@ -10,7 +10,7 @@
 <meta name="application-name" content="KQ Signal">
 <meta name="theme-color" content="#080b11">
 <meta name="description" content="코스피200·코스닥100 51종목 퀀트 시그널. 국면전환 혼합 전략(듀얼 모멘텀+과매도 역추세), 14종 단일모델·10종 앙상블·분할매수 백테스트, 시뮬레이터·모의매매·알림">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-kq2026sig' 'self'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.cors.lol https://r.jina.ai https://query1.finance.yahoo.com https://api.finance.naver.com https://polling.finance.naver.com; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-kq2026sig' 'self'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.cors.lol https://r.jina.ai https://query1.finance.yahoo.com https://api.finance.naver.com https://polling.finance.naver.com; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'; worker-src 'self';">
 <meta name="referrer" content="no-referrer">
 <title>K200·KQ100 퀀트 시그널 | Quant Signal</title>
 <link rel="icon" href="icon-192.png">
@@ -1013,7 +1013,8 @@ function card({ u, a, q }) {
   const chg = q.chg || 0;
   const st = a ? a.state : 'wait';
   const held = !!(state.paper.pos && state.paper.pos[u.code]);
-  const badge = st === 'buy' ? `<span class="badge buy">${a.leg === 1 ? '매수·모멘텀' : '매수·과매도'}</span>`
+  const koB = state.lang === 'ko';
+  const badge = st === 'buy' ? `<span class="badge buy">${a.leg === 1 ? (koB ? '매수·모멘텀' : 'BUY·MOM') : (koB ? '매수·과매도' : 'BUY·OVS')}</span>`
     : (st === 'sell' && held) ? '<span class="badge sell">매도</span>'
     : '<span class="badge wait">관망</span>';
   const spark = (D.snapshot[u.code] || {}).spark || [];
@@ -1225,7 +1226,7 @@ async function fetchUSQuotes(force) {
     state.usQuoteTime = Date.now(); renderSignal(); return;
   } catch (e) {}
   try {
-    let n = store(await getJSON(PROXY + encodeURIComponent(url), 9000));
+    const n = store(jsonFrom(await getText('https://r.jina.ai/' + url.replace('query1.finance.yahoo.com', 'query2.finance.yahoo.com'), 12000)));
     if (n >= 5) { state.usQuoteTime = Date.now(); renderSignal(); }
   } catch (e) {}
 }
