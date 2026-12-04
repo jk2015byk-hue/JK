@@ -1392,7 +1392,7 @@ const COUNTRY_REGS = [
   },
   {
     id: 'r17',
-    title: 'EU REACH PFHxA 제한 — 식품접촉 포장·섬유·소비자 혼합물 2026-10-10 적용',
+    title: 'EU REACH PFHxA 제한 — 식품접촉 포장·섬유·화장품 2026-10-10 적용',
     authority: 'European Commission · REACH Annex XVII Entry 79 (EU 2024/2462)',
     published: '2024-09-19 (EU 2024/2462)',
     effective: '2026-10-10 (일반 적용) / 용도별 2027~2030년 유예',
@@ -1401,8 +1401,8 @@ const COUNTRY_REGS = [
     severity: 'watch',
     tags: ['PFAS', 'PFHxA', 'REACH'],
     summary: [
-      'EU가 PFHxA(운데카플루오로헥산산)와 그 염·관련 물질을 REACH 부속서 XVII 제79항으로 제한했습니다. 2026년 10월 10일부터 식품접촉 포장, 섬유·가죽, 소비자 혼합물 등에 적용됩니다.',
-      'PFHxA는 PFAS 계열 불소계 계면활성제의 분해산물로, 코팅·잉크·레벨링제의 불순물로 남을 수 있습니다. 제품 자체뿐 아니라 원료 잔류량도 확인 대상입니다.',
+      'EU가 PFHxA(운데카플루오로헥산산)와 그 염·관련 물질을 REACH 부속서 XVII 제79항으로 제한했습니다. 2026년 10월 10일부터 식품접촉 종이·포장, 섬유·가죽, 소비자 혼합물, 화장품에 적용됩니다.',
+      '한도는 PFHxA와 염의 합계 25 ppb, PFHxA 관련 물질 합계 1,000 ppb(균질 물질 기준)입니다. PFHxA는 PFAS 계열 불소계 계면활성제의 분해산물로, 코팅·잉크·레벨링제의 불순물로 남을 수 있습니다.',
       '일반 제한과 별개로 EU 범용 PFAS 제한안이 진행 중이므로, PFHxA 대체 원료는 향후 범용 제한에도 대응하는지 함께 검토해야 합니다.'
     ],
     actions: [
@@ -1410,7 +1410,7 @@ const COUNTRY_REGS = [
       '식품접촉 포장·섬유향 제품의 PFHxA 불검출 확인서 준비',
       '대체 원료가 범용 PFAS 제한에도 적합한지 공급사에 확인'
     ],
-    products: { p1: 'direct', p4: 'direct', p3: 'indirect' },
+    products: { p1: 'direct', p4: 'direct', p6: 'indirect', p3: 'indirect' },
     clauses: [
       { ref: 'Commission Regulation (EU) 2024/2462 — PFHxA 제한', url: 'https://eur-lex.europa.eu/eli/reg/2024/2462/oj' },
       { ref: 'REACH Annex XVII Entry 79', url: 'https://eur-lex.europa.eu/eli/reg/2006/1907/oj' },
@@ -1775,7 +1775,7 @@ Object.assign(REG_META, {
   r14: { cat: 'fcm', region: 'eu', scope: 'EU에 출하되는 포장·포장재 제조·수입·유통', limit: 'DoC·적합성 평가, 중금속 4종 합계 100 ppm, 식품접촉 PFAS 한도' },
   r15: { cat: 'register', region: 'eu', scope: 'CLP 대상 물질·혼합물의 분류·표시·SDS', limit: 'ED·PBT/vPvB·PMT/vPvM 신규 등급, 기존 혼합물 2028-05-01까지 유예' },
   r16: { cat: 'cosmetic', region: 'eu', scope: 'EU향 화장품의 향료 알레르겐 표시', limit: '약 80종, leave-on 0.001% / rinse-off 0.01% 초과 시 개별 표시' },
-  r17: { cat: 'pfas', region: 'eu', scope: 'PFHxA·염·관련물질 함유 식품접촉 포장·섬유·소비자 혼합물', limit: '용도별 제한, 2026-10-10 적용' },
+  r17: { cat: 'pfas', region: 'eu', scope: 'PFHxA·염·관련물질 함유 식품접촉 종이·섬유·소비자 혼합물·화장품', limit: 'PFHxA+염 합계 25 ppb / 관련물질 합계 1,000 ppb' },
   r18: { cat: 'register', region: 'us', scope: '캘리포니아에 판매되는 소비자 제품', limit: '단축 경고에 화학물질명 1개 이상, 2028-01-01부터' },
   r19: { cat: 'register', region: 'us', scope: '캘리포니아 우선제품·후보화학물질', limit: 'TPP 250 ppm·MMA 1,000 ppm, 미세플라스틱 후보목록' },
   r20: { cat: 'register', region: 'us', scope: '미국 내 신규·기존화학물질 제조·수입·용도', limit: 'PMN 90일 검토, SNUR 사전 통지·제한' },
@@ -2970,7 +2970,7 @@ const LV_COUNTRY = {
 };
 const LV_SRC = [
   {
-    id: 'gdelt', name: 'GDELT 뉴스', host: 'api.gdeltproject.org', retry: true,
+    id: 'gdelt', name: 'GDELT 뉴스', host: 'api.gdeltproject.org', retry: false,
     url: function (p) {
       return 'https://api.gdeltproject.org/api/v2/doc/doc?query=' + encodeURIComponent(p.gdelt) +
         '&mode=artlist&maxrecords=40&format=json&sort=datedesc&timespan=2w';
@@ -3109,7 +3109,7 @@ async function lvAttempt(src, preset) {
   } catch (e) {
     lvSetSrc(src.id, {
       ok: false, status: 0, ms: Date.now() - t0, n: 0,
-      err: (e && e.name === 'AbortError') ? '시간 초과' : (src.id === 'gdelt' ? 'CORS·요청제한' : 'CORS·차단')
+      err: (e && e.name === 'AbortError') ? '시간 초과' : (src.id === 'gdelt' ? '요청 제한 또는 CORS' : 'CORS·차단')
     });
     return [];
   } finally { clearTimeout(timer); }
