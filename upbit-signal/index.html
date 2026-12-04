@@ -679,7 +679,7 @@ const API = {
   }
 };
 
-const CANDLE_TTL = 5*60*1000;
+const CANDLE_TTL = 30*60*1000;
 function cacheGet(k){ try{ return JSON.parse(localStorage.getItem(k)||"null"); }catch(e){ return null; } }
 function cacheSet(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 
@@ -700,7 +700,7 @@ function normalizeCandles(rows, source){
   return {bars: out, source};
 }
 
-async function loadCandles(id, need){
+async function loadCandles(id, need, onPage){
   const key = "ubt_cand_"+id;
   const hit = cacheGet(key);
   let rows = (hit && Date.now()-hit.ts < CANDLE_TTL) ? hit.rows : [];
@@ -720,6 +720,7 @@ async function loadCandles(id, need){
       rows = rows.concat(page);
       to = page[page.length-1].candle_date_time_utc;
       cacheSet(key, {ts:Date.now(), rows: dedupe(rows)});
+      if(onPage) onPage(rows.length, need);
       if(page.length < 200) break;
     }
   }catch(e){ upErr = e; }
@@ -1218,7 +1219,18 @@ async function ensureCandles(id, days){
   if(cur && cur.bars && cur.bars.length >= need) return cur.bars;
   if(state.pending[id]) return state.pending[id];
   const p = (async()=>{
-    const res = await loadCandles(id, need);
+    let lastDraw = Date.now();
+    const onPage = (have, total) => {
+      if(id!==state.market) return;
+      $("#simStatus").textContent = `${t("sim_running")} ${have}/${total}`;
+      if(have>=140 && Date.now()-lastDraw>500){
+        lastDraw = Date.now();
+        const partial = normalizeCandles(cacheGet("ubt_cand_"+id).rows, "upbit").bars;
+        state.candles[id] = {bars: partial, source:"upbit"};
+        drawPriceChart($("#priceChart"), partial); renderSignals();
+      }
+    };
+    const res = await loadCandles(id, need, onPage);
     state.candles[id] = res;
     if(id===state.market){
       setSource(res.source, res.source==="okx"?"OKX USDT":res.source==="binance"?"Binance USDT":null);
