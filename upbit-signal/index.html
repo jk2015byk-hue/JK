@@ -1521,6 +1521,7 @@ function renderSim(r, bars, i0, key){
 }
 async function runSelected(silent){
   const key=state.strat;
+  const params=readParams();
   if(!silent) $("#simStatus").textContent=t("sim_running");
   try{
     if(key==="quant"){ try{ await ensureCandles("KRW-BTC", state.days); }catch(e){} }
@@ -1530,8 +1531,9 @@ async function runSelected(silent){
     const seed = parseFloat($("#seedInput").value)||1e7;
     const fee = parseFloat($("#feeInput").value)||0;
     const slip = parseFloat($("#slipInput").value)||0;
-    const r = runSim(bars, key, readParams(), i0, i1, seed, fee, slip, env);
+    const r = runSim(bars, key, params, i0, i1, seed, fee, slip, env);
     if(!r){ $("#simStatus").textContent = t("sim_fail")+" · "+t("need_data"); return; }
+    if(key!==state.strat) return;   // a newer strategy was selected while loading
     renderSim(r, bars, i0, key);
     renderCoverage(bars, i0);
   }catch(e){
