@@ -1,0 +1,22 @@
+{
+  "name": "BizExpense Pro — 기업용 영수증·비용처리 정리",
+  "short_name": "BizExpense",
+  "description": "영수증 촬영·업로드, 17개 항목 분류, 사용목적·참석자, 다중통화 환산, 부가세, 중복·규정 점검, 일자별 집계, A4 비용처리 요약서·영수증 첨부 시트 인쇄(PDF), CSV·HTML 리포트 메일 발송.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0f14",
+  "theme_color": "#0b0f14",
+  "lang": "ko",
+  "categories": ["productivity", "business", "finance"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "영수증 추가", "url": "./#add", "description": "촬영·직접 입력" },
+    { "name": "출력·내보내기", "url": "./#report", "description": "비용처리 요약서 PDF·CSV" }
+  ]
+}
