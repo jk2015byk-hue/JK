@@ -7,7 +7,7 @@
 |---|---|---|
 | **VisitReport** | `/` | 고객방문 보고서 다국어 작성기 (한국어·English·中文·日本語·Deutsch) |
 | **BuyerBrief** | `/buyer-brief/` | 해외 바이어 메일·회의록 1분 정리기 |
-| **ChemReg Radar** | `/chem-radar/` | 화학·화장품 규제 변경 알림 비서 |
+| **ChemReg Radar** | `/chem-radar/` | 5개국 화학·화장품 규제 + 정부 정책 발표 레이더 v0.5 (🇰🇷/🇺🇸 전환) |
 | **ShortFlow** | `/shorts-flow/` | 유튜브 롱폼 → 다국어 쇼츠·더빙 자동화 |
 | **KT 회화 코치** | `/english-coach/` | 코리아타임즈 Top 5 기사로 영어·중국어 회화 연습 + 문법·억양·발음 교정 |
 | **DollarHub 24H** | `/dollar-hub/` | 글로벌 달러 수익 허브 — 방치형·설문·AI 작업·암호화폐 31개 플랫폼, 실시간 수익 모니터링, 지갑·계좌 정산함 |
