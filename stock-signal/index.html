@@ -1021,7 +1021,7 @@ function card({ u, a, q }) {
   const spark = (D.snapshot[u.code] || {}).spark || [];
   const path = sparkPath(spark, 240, 26);
   const rsi = a && a.rsi != null ? a.rsi.toFixed(1) : '-';
-  const pulse = st === 'buy' ? 'sig-buy pulse-buy' : (st === 'sell' && held) ? 'sig-sell pulse-sell' : '';
+  const pulse = st === 'buy' ? 'sig-buy pulse-buy' : st === 'sell' ? 'sig-sell pulse-sell' : '';
   return `<div class="scard ${pulse}" data-code="${u.code}">
     <div class="hd"><div><div class="nm">${u.name}</div><div class="cd">${u.code} · ${u.market === 'KOSPI' ? 'K200' : 'KQ100'}</div></div>${badge}</div>
     <div class="px num">${fmtN(q.price || (a && a.close))}<span class="small muted"> 원</span></div>
