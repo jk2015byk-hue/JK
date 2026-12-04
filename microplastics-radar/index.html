@@ -2516,7 +2516,7 @@ const LIVE_SRC = [
     id: 'openalex', name: 'OpenAlex 논문', type: 'paper', host: 'api.openalex.org',
     desc: '학술·정책 연구 2억 6천만 건 · 무료',
     url: function () {
-      return 'https://api.openalex.org/works?filter=title_and_abstract.search:microplastics,from_publication_date:2026-06-01,to_publication_date:2026-12-31' +
+      return 'https://api.openalex.org/works?filter=title_and_abstract.search:microplastics,from_publication_date:2026-06-01,to_publication_date:2026-12-31,type:article' +
         '&sort=publication_date:desc&per-page=8&select=id,title,publication_date,doi,type,primary_location';
     },
     parse: function (data) {
@@ -2535,7 +2535,7 @@ const LIVE_SRC = [
     desc: 'DOI 등록 학술지 · 중국·일본 저널 포함',
     url: function () {
       return 'https://api.crossref.org/works?query.title=' + encodeURIComponent('microplastics') +
-        '&filter=from-pub-date:2026-01-01,until-pub-date:2026-12-31&rows=10' +
+        '&filter=from-pub-date:2026-01-01,until-pub-date:2026-12-31,type:journal-article&rows=10' +
         '&select=title,DOI,URL,issued,container-title,type';
     },
     parse: function (data) {

@@ -666,7 +666,7 @@ FL-320 불소계 레벨링제,불소계 계면활성제,,0.5"></textarea>
 
     <!-- ================= LIVE FEED ================= -->
     <section class="view" id="view-live">
-      <p class="view-intro">공개 API를 브라우저에서 직접 호출해 최신 규제·뉴스·연구를 가져옵니다. 내장 DB(샘플)와 별개로 동작하며, 호출한 도메인은 CSP connect-src에 명시된 5곳뿐입니다.</p>
+      <p class="view-intro">공개 API를 브라우저에서 직접 호출해 최신 규제·뉴스·연구를 가져옵니다. 내장 DB(샘플)와 별개로 동작하며, 호출한 도메인은 CSP connect-src에 명시된 공개 API 4곳뿐입니다.</p>
       <div class="panel">
         <div class="panel-h">
           <h3>실시간 화학·화장품 규제 피드 <span class="sub" id="lvSubTxt">키워드 프리셋 · 자동 새로고침</span></h3>
@@ -2402,7 +2402,7 @@ const LV_SRC = [
     id: 'oa', name: 'OpenAlex 논문', host: 'api.openalex.org',
     url: function (p) {
       return 'https://api.openalex.org/works?filter=title_and_abstract.search:' + encodeURIComponent(p.oa) +
-        ',from_publication_date:2026-06-01,to_publication_date:2026-12-31&sort=publication_date:desc' +
+        ',from_publication_date:2026-06-01,to_publication_date:2026-12-31,type:article&sort=publication_date:desc' +
         '&per-page=8&select=id,title,publication_date,doi,primary_location';
     },
     parse: function (d) {
@@ -2418,13 +2418,14 @@ const LV_SRC = [
     id: 'cr', name: 'CrossRef 논문', host: 'api.crossref.org',
     url: function (p) {
       return 'https://api.crossref.org/works?query.title=' + encodeURIComponent(p.cr) +
-        '&filter=from-pub-date:2026-01-01,until-pub-date:2026-12-31&rows=8' +
+        '&filter=from-pub-date:2026-01-01,until-pub-date:2026-12-31,type:journal-article&rows=8' +
         '&select=title,DOI,URL,issued,container-title,type';
     },
     parse: function (d) {
       return (((d || {}).message || {}).items || []).map(function (w) {
         const dp = (w.issued && w.issued['date-parts'] && w.issued['date-parts'][0]) || [];
-        const dt = dp.length ? (dp[0] + '-' + (dp[1] < 10 ? '0' : '') + (dp[1] || 1) + '-' + (dp[2] < 10 ? '0' : '') + (dp[2] || 1)) : '';
+        const p2 = function (n) { n = n || 1; return (n < 10 ? '0' : '') + n; };
+        const dt = dp.length ? (dp[0] + '-' + p2(dp[1]) + '-' + p2(dp[2])) : '';
         return {
           kind: '논문', title: String((w.title && w.title[0]) || '').replace(/<[^>]+>/g, '').trim(),
           url: w.URL || (w.DOI ? 'https://doi.org/' + w.DOI : ''), date: dt,
