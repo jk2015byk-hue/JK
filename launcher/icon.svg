@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="JK Hub">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1fd1a5"/>
+      <stop offset="0.5" stop-color="#2f7ef7"/>
+      <stop offset="1" stop-color="#8b5cf6"/>
+    </linearGradient>
+    <radialGradient id="v" cx="0.5" cy="0.45" r="0.75">
+      <stop offset="0.45" stop-color="#040810" stop-opacity="0"/>
+      <stop offset="1" stop-color="#040810" stop-opacity="0.35"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#g)"/>
+  <rect width="512" height="512" fill="url(#v)"/>
+  <rect x="82" y="82" width="348" height="348" rx="79" fill="#ffffff" fill-opacity="0.10" stroke="#ffffff" stroke-opacity="0.25" stroke-width="3"/>
+  <g fill="#ffffff" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-weight="700" font-size="120" text-anchor="middle">
+    <text x="256" y="246">JK</text>
+  </g>
+  <g fill="#ffffff">
+    <rect x="216" y="311" width="37" height="37" rx="10"/>
+    <rect x="259" y="311" width="37" height="37" rx="10" fill-opacity="0.85"/>
+    <rect x="216" y="354" width="37" height="37" rx="10" fill-opacity="0.85"/>
+    <rect x="259" y="354" width="37" height="37" rx="10" fill-opacity="0.68"/>
+  </g>
+</svg>

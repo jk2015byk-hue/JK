@@ -1,0 +1,28 @@
+{
+  "id": "./",
+  "name": "JK 스마트 앱 허브",
+  "short_name": "JK Hub",
+  "description": "JK 님이 만든 모든 웹앱을 한 화면에서 앱처럼 실행하는 런처 — 투자·여행·업무 앱 10종, 검색·즐겨찾기·최근 실행, 오프라인 지원",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "any",
+  "background_color": "#080c13",
+  "theme_color": "#0b1220",
+  "categories": ["productivity", "business", "finance", "travel"],
+  "prefer_related_applications": false,
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-1024.png", "sizes": "1024x1024", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "업비트 퀀트 시그널", "short_name": "업비트", "url": "../upbit-signal/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "VisitReport", "short_name": "VisitReport", "url": "../", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "DollarHub 24H", "short_name": "DollarHub", "url": "../dollar-hub/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ]
+}
