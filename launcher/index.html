@@ -139,7 +139,7 @@ body.standalone .modepill{display:inline-flex}
 /* 카드 그리드 */
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(min-width:560px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
-.chips{flex-wrap:wrap;overflow:visible}}
+@media(min-width:860px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.chips{flex-wrap:wrap;overflow:visible}}
 .card{position:relative;display:flex;flex-direction:column;gap:9px;padding:13px 13px 11px;border-radius:var(--r);
   background:linear-gradient(165deg,rgba(23,34,50,.92),rgba(13,20,31,.95));
   border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.22);min-height:146px;
