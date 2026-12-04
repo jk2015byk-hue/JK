@@ -62,7 +62,9 @@
     bindEvents();
     renderAll();
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { }); });
+      var regSW = function () { navigator.serviceWorker.register('sw.js').catch(function () { }); };
+      if (document.readyState === 'complete') regSW();
+      else window.addEventListener('load', regSW);
     }
   }
 
