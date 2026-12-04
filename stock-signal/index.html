@@ -1015,8 +1015,9 @@ function card({ u, a, q }) {
   const held = !!(state.paper.pos && state.paper.pos[u.code]);
   const koB = state.lang === 'ko';
   const badge = st === 'buy' ? `<span class="badge buy">${a.leg === 1 ? (koB ? '매수·모멘텀' : 'BUY·MOM') : (koB ? '매수·과매도' : 'BUY·OVS')}</span>`
-    : (st === 'sell' && held) ? '<span class="badge sell">매도</span>'
-    : '<span class="badge wait">관망</span>';
+    : st === 'sell' ? (held ? `<span class="badge sell">${koB ? '매도' : 'SELL'}</span>`
+      : `<span class="badge wait" title="보유 시 청산 조건 충족">${koB ? '청산조건' : 'EXIT'}</span>`)
+    : `<span class="badge wait">${koB ? '관망' : 'Watch'}</span>`;
   const spark = (D.snapshot[u.code] || {}).spark || [];
   const path = sparkPath(spark, 240, 26);
   const rsi = a && a.rsi != null ? a.rsi.toFixed(1) : '-';
