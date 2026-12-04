@@ -345,7 +345,7 @@ footer .dot{opacity:.5;margin:0 5px}
       all:'전체', favF:'★ 즐겨찾기',
       sortRec:'추천순', sortRecent:'최근순', sortName:'이름순',
       instTitle:'앱으로 설치하기', instSub:'홈 화면에 추가하면 전체화면 앱처럼 열립니다',
-      instSubIos:'Safari 공유 버튼 → 홈 화면에 추가', instGo:'설치', instHow:'설치 방법',
+      instSubIos:'Safari 공유 버튼 → 홈 화면에 추가', instGo:'설치', instGoFull:'📲 앱으로 설치하기', instHow:'설치 방법',
       foot:'설치·로그인 없이 동작 · 입력값은 기기 안에만 저장', footHow:'설치 안내', mode:'앱 모드',
       empty1:'🔎', empty:'조건에 맞는 앱이 없어요', emptyBtn:'필터 초기화',
       waitBadge:'준비 중', waitToast:'아직 배포 준비 중인 앱입니다. 곧 열립니다.',
@@ -365,7 +365,7 @@ footer .dot{opacity:.5;margin:0 5px}
       all:'All', favF:'★ Favourites',
       sortRec:'Recommended', sortRecent:'Recent first', sortName:'Name',
       instTitle:'Install as an app', instSub:'Add to your home screen and it opens full screen like a native app',
-      instSubIos:'Safari Share button → Add to Home Screen', instGo:'Install', instHow:'How to',
+      instSubIos:'Safari Share button → Add to Home Screen', instGo:'Install', instGoFull:'📲 Install app', instHow:'How to',
       foot:'No install or login · everything stays on this device', footHow:'Install guide', mode:'App mode',
       empty1:'🔎', empty:'No app matches this filter', emptyBtn:'Reset filters',
       waitBadge:'Soon', waitToast:'This app is still being deployed. It opens shortly.',
@@ -449,7 +449,7 @@ footer .dot{opacity:.5;margin:0 5px}
     $('recentLbl').textContent = t('recent');
     $('instTitle').textContent = t('instTitle');
     if(!deferred) $('instSub').textContent = isIOS() ? t('instSubIos') : t('instSub');
-    $('instGo').textContent = t('instGo');
+    $('instGo').textContent = t('instGoFull');
     $('instHow').textContent = t('instHow');
     $('footNote').textContent = t('foot');
     $('footHow').textContent = t('footHow');
@@ -593,11 +593,14 @@ footer .dot{opacity:.5;margin:0 5px}
     if(dismissed){ bar.hidden = true; return; }
     bar.hidden = false;
     var go = $('instGo');
+    var how = $('instHow');
     if(deferred){
       go.hidden = false;
+      how.hidden = true;
       $('instSub').textContent = t('instSub');
     }else{
       go.hidden = true;
+      how.hidden = false;
       $('instSub').textContent = isIOS() ? t('instSubIos') : t('instSub');
     }
   }
