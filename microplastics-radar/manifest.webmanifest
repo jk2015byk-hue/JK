@@ -1,0 +1,16 @@
+{
+  "name": "Microplastics RegMonitor — 글로벌 미세플라스틱 규제 모니터",
+  "short_name": "MP RegMonitor",
+  "description": "EU·미국·중국·한국·일본의 미세플라스틱 규제를 한 화면에서. 국가 비교표·마감 타임라인·실시간 뉴스·연구 피드.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7fa",
+  "theme_color": "#11314f",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-1024.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" }
+  ]
+}
