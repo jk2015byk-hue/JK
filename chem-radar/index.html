@@ -350,6 +350,24 @@
   @keyframes lvpulse{0%,100%{opacity:1}50%{opacity:.35}}
   @media (max-width:1100px){.lv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media (max-width:620px){.lv-grid{grid-template-columns:1fr}.lv-item{grid-template-columns:1fr}}
+  /* ---------- country selector (v0.4) ---------- */
+  .ctrybar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 11px;margin-bottom:12px;box-shadow:var(--shadow)}
+  .ctrybar .lbl{font-size:11px;font-weight:700;color:var(--navy);white-space:nowrap;display:flex;align-items:center;gap:5px}
+  .ctry{display:flex;gap:5px;flex-wrap:wrap}
+  .ctry button{border:1px solid #D5DFE8;background:#F8FAFC;color:#33475B;border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:600;cursor:pointer;transition:.15s;white-space:nowrap}
+  .ctry button:hover{border-color:#22B8A6;color:#0B6A73}
+  .ctry button.on{background:#11314F;border-color:#11314F;color:#fff}
+  .ctry button:focus-visible{outline:2px solid #22B8A6;outline-offset:1px}
+  .ctrybar .hint{margin-left:auto;font-size:10.5px;color:var(--muted);line-height:1.4}
+  .badge.ctry{background:#EEF4FB;color:#2C5378}
+  .livebar{display:inline-flex;align-items:center;gap:7px;border:1px solid #CBE7DF;background:#F4FBF8;color:#1F6B52;border-radius:999px;padding:6px 11px;font-size:11.5px;font-weight:600;cursor:pointer;max-width:390px}
+  .livebar .dot{width:7px;height:7px;border-radius:50%;background:#2F7D5B;flex:0 0 auto}
+  .livebar.idle{border-color:#DFE7EE;background:#F7FAFC;color:#5C6B7A}
+  .livebar.idle .dot{background:#9AA9B6}
+  .livebar span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lv-src.skip{border-style:dashed;background:#FAFBFC}
+  @media (max-width:760px){.ctrybar .hint{margin-left:0;flex:1 1 100%}.livebar{max-width:100%}}
+  @media (max-width:620px){.ctry button{padding:4px 8px;font-size:10.5px}.ctrybar{gap:6px}}
   @media print{
     .side,.topbar .tools,.acts,.nav{display:none}
     .app{grid-template-columns:1fr}
@@ -386,15 +404,29 @@
       <div id="prodList"></div>
     </div>
 
-    <p class="note"><b>샘플 데이터</b> · 2026-12-02 기준<br>실서비스는 기관 원문을 매일 수집·요약하며, 모든 요약에 원문 조항 링크를 붙입니다. 이 파일은 서버·로그인 없이 브라우저에서만 동작합니다.</p>
+    <p class="note"><b>샘플 데이터</b> · 2026-12-04 기준 · EU·US·CN·KR·JP 5개 관할<br>실서비스는 기관 원문을 매일 수집·요약하며, 모든 요약에 원문 조항 링크를 붙입니다. 이 파일은 서버·로그인 없이 브라우저에서만 동작합니다.</p>
   </aside>
 
   <main class="main">
     <div class="topbar">
       <div class="ttl"><b id="viewTitle">규제 변경 레이더</b><span id="viewSub">2026년 12월 2일 수요일 · 샘플 규제 변경 13건 (실서비스는 기관 원문을 매일 수집)</span></div>
       <div class="tools">
+        <button class="livebar idle" id="liveBar" title="실시간 피드 화면으로 이동"><span class="dot"></span><span id="liveBarText">실시간 피드 · 대기</span></button>
         <button class="netbadge" id="netBadge" title="보안·설정 화면으로 이동"><span class="dot"></span><span id="netBadgeText">로컬 모드 · 외부 전송 0건</span></button>
       </div>
+    </div>
+
+    <div class="ctrybar" role="group" aria-label="국가·지역 선택">
+      <span class="lbl">🌐 국가·지역</span>
+      <div class="ctry" id="ctryBar">
+        <button data-ctry="all" class="on" aria-pressed="true">🌐 전체</button>
+        <button data-ctry="eu" aria-pressed="true">🇪🇺 유럽(EU)</button>
+        <button data-ctry="us" aria-pressed="true">🇺🇸 미국(US)</button>
+        <button data-ctry="cn" aria-pressed="true">🇨🇳 중국(CN)</button>
+        <button data-ctry="kr" aria-pressed="true">🇰🇷 한국(KR)</button>
+        <button data-ctry="jp" aria-pressed="true">🇯🇵 일본(JP)</button>
+      </div>
+      <span class="hint" id="ctryHint">5개 관할 전체 · 복수 선택해 비교할 수 있습니다</span>
     </div>
 
     <!-- ================= DASHBOARD ================= -->
@@ -548,8 +580,9 @@ FL-320 불소계 레벨링제,불소계 계면활성제,,0.5"></textarea>
               <button data-cmp="all" class="on">전체</button>
               <button data-cmp="eu">EU</button>
               <button data-cmp="us">미국</button>
-              <button data-cmp="kr">한국</button>
               <button data-cmp="cn">중국</button>
+              <button data-cmp="kr">한국</button>
+              <button data-cmp="jp">일본</button>
             </div>
             <button class="btn sm" id="cmpCsv">⬇ CSV</button>
           </div>
@@ -666,7 +699,7 @@ FL-320 불소계 레벨링제,불소계 계면활성제,,0.5"></textarea>
 
     <!-- ================= LIVE FEED ================= -->
     <section class="view" id="view-live">
-      <p class="view-intro">공개 API를 브라우저에서 직접 호출해 최신 규제·뉴스·연구를 가져옵니다. 내장 DB(샘플)와 별개로 동작하며, 호출한 도메인은 CSP connect-src에 명시된 공개 API 4곳뿐입니다.</p>
+      <p class="view-intro">공개 API를 브라우저에서 직접 호출해 선택한 관할(EU·US·CN·KR·JP)의 최신 규제·뉴스·연구를 가져옵니다. 상단 국가 선택을 바꾸면 검색어·국가 필터·연방관보 호출도 함께 바뀝니다. 호출 도메인은 CSP connect-src에 명시된 공개 API 4곳뿐입니다.</p>
       <div class="panel">
         <div class="panel-h">
           <h3>실시간 화학·화장품 규제 피드 <span class="sub" id="lvSubTxt">키워드 프리셋 · 자동 새로고침</span></h3>
@@ -837,6 +870,15 @@ const REG_META = {
   r12: { cat: 'cosmetic', region: 'us', scope: '미국 화장품 시설·제품·책임자', limit: '시설등록·제품목록·부작용 보고·GMP' },
   r13: { cat: 'pfas', region: 'us', scope: '미네소타주 판매 제품의 의도적 PFAS', limit: '제품별 PFAS 보고(2026-01-01 개시)' }
 };
+
+const REGIONS = {
+  eu: { flag: '🇪🇺', label: '유럽(EU)', short: 'EU' },
+  us: { flag: '🇺🇸', label: '미국(US)', short: 'US' },
+  cn: { flag: '🇨🇳', label: '중국(CN)', short: 'CN' },
+  kr: { flag: '🇰🇷', label: '한국(KR)', short: 'KR' },
+  jp: { flag: '🇯🇵', label: '일본(JP)', short: 'JP' }
+};
+const REGION_KEYS = ['eu', 'us', 'cn', 'kr', 'jp'];
 
 const REGS = [
   {
@@ -1185,28 +1227,29 @@ const NEW_REGS = [
   },
   {
     id: 'r11',
-    title: '중국 신화학물질 환경관리등록(CSAR) — 연 1톤 이상 등록·신고',
-    authority: '중국 생태환경부(MEE) · 신화학물질 환경관리등록管理办法',
-    published: '2020-04-29 개정 / 2021-01-01 시행',
-    effective: '2021-01-01 (상시 운영)',
-    transition: '일반·위험·중점관리 물질로 구분. 등록증 또는 간이신고 없이는 수입 통관 불가',
+    title: '중국 신화학물질 환경관리등록(Order 40) — 2026-10-24 개정·즉시 시행',
+    authority: '중국 생태환경부(MEE) · 신화학물질 환경관리등록办法 (부령 제40호)',
+    published: '2026-10-24 (부령 제40호 공포) / 기존 Order 12 폐지',
+    effective: '2026-10-24 (공포일부터 시행)',
+    transition: '연 10톤 이상=정규등록, 1~10톤=간이등록, 1톤 미만=형식등록. 기존 등록증·2026-08-15 이전 신고(备案)는 유효',
     nextDate: '',
     severity: 'watch',
-    tags: ['중국', '등록'],
+    tags: ['중국', '등록', 'MEE'],
     summary: [
-      '중국에 신화학물질을 제조·수입하는 기업은 연 1톤 이상이면 환경관리등록을 해야 합니다. 위험·중점관리 물질은 추가 자료와 위험평가가 필요합니다.',
-      '등록은 물질 단위로 이뤄지며, 한국에서 완제품·혼합물로 수출하더라도 성분이 중국에서 신규물질이면 수입자가 등록을 요구받습니다.',
-      '중국 고객사가 등록증 사본·성분표를 요청하는 사례가 늘고 있어, 제품별 성분 공개 범위를 미리 정해 두는 편이 좋습니다.'
+      '중국 생태환경부가 2026년 10월 24일 「신화학물질 환경관리등록办法」(부령 제40호)을 공포하고 즉시 시행했습니다. 2021년 Order 12를 대체하는 개정으로, 2026-08-15 시행된 생태환경법전(法典)을 반영했습니다.',
+      '등록은 연간 생산·수입량에 따라 정규(10톤 이상)·간이(1~10톤)·형식(1톤 미만 및 저관심 폴리머)으로 나뉘며, 등록증 없이는 생산·수입이 금지됩니다. 기존 신고(备案)는 형식등록으로 전환됩니다.',
+      '한국에서 완제품·혼합물로 수출해도 성분이 중국 신규물질이면 중국 수입자가 등록을 요구받습니다. 수입자·대리점의 등록증 보유 여부와 성분 공개 범위를 미리 확인해야 합니다.'
     ],
     actions: [
-      '중국향 제품의 성분을 신화학물질 목록(IECSC)과 대조',
-      '중국 수입자·대리점에 등록 주체와 등록증 보유 여부 확인',
-      '성분 공개 범위(비밀성분 처리) 방침을 본사와 합의'
+      '중국향 제품 성분을 중국 기존화학물질 목록(IECSC)과 대조',
+      '중국 수입자·대리점에 Order 40 기준 등록증·형식등록 보유 여부 확인',
+      '성분 공개 범위(비밀성분 처리)와 등록 주체를 본사·대리점과 합의'
     ],
-    products: { p3: 'indirect', p5: 'indirect', p8: 'indirect' },
+    products: { p3: 'direct', p5: 'indirect', p8: 'indirect' },
     clauses: [
-      { ref: 'MEE 신화학물질 환경관리등록 관리办法 (2020 개정)', url: 'https://www.mee.gov.cn/' },
-      { ref: 'IECSC 중국 기존화학물질 목록', url: 'https://www.mee.gov.cn/' }
+      { ref: 'MEE 신화학물질 환경관리등록办法 (부령 제40호, 2026-10-24)', url: 'https://www.mee.gov.cn/xxgk2018/xxgk/xxgk02/202610/t20261027_1184708.html' },
+      { ref: 'MEE Order 40 관련 Q&A (2026-11-02)', url: 'https://www.21jingji.com/article/20261102/herald/1433b8b86405c4ffe7bb96854e7a1bb9.html' },
+      { ref: '2026-08-15 신규물질 등록 전환 통지', url: 'https://www.mee.gov.cn/xxgk2018/xxgk/xxgk06/202608/t20260804_1163416.html' }
     ]
   },
   {
@@ -1214,25 +1257,25 @@ const NEW_REGS = [
     title: '미국 MoCRA — 화장품 시설등록·제품목록·부작용 보고 의무',
     authority: 'U.S. FDA · FD&C Act § 605–613 (MoCRA)',
     published: '2022-12-29 제정',
-    effective: '시설등록·제품목록 2023-12-29 기한(FDA 집행 유예 운영) · 향료 알레르겐 표시는 별도 규칙 진행',
-    transition: '책임자(Responsible Person) 지정, 안전성 입증·GMP·부작용 보고 체계 요구',
+    effective: '시설등록·제품목록 2023-12-29 기한 · 2024-07-01부터 집행 · GMP·향 알레르겐 규칙은 2026-11 기준 미제정',
+    transition: '책임자(Responsible Person)·미국 내 연락처, 안전성 입증, 중대 부작용 15영업일 보고. 시설등록은 2년마다 갱신',
     nextDate: '',
     severity: 'watch',
-    tags: ['화장품', '미국'],
+    tags: ['화장품', '미국', 'MoCRA'],
     summary: [
-      'MoCRA는 미국 화장품 규제를 처음으로 전면 정비한 법입니다. 시설 등록과 제품 목록 등록, 중대 부작용 보고, 안전성 입증, GMP가 의무입니다.',
-      '미국향 완제품을 만드는 고객사는 원료 공급사에 성분·안전성 자료를 요구합니다. 특히 향료 알레르겐 표시 규칙이 진행 중이어서 향료 성분 문의가 늘고 있습니다.',
-      'BYK·ECKART 같은 원료 공급자는 완제품 등록의 주체는 아니지만, 고객의 등록·PIF 갱신에 필요한 성분 자료를 제공해야 합니다.'
+      'MoCRA의 시설 등록·제품 목록·중대 부작용 보고·안전성 입증·미국 내 연락처 의무는 2024년 7월 1일부터 집행되고 있습니다. 시설 등록은 2년마다 갱신합니다.',
+      'GMP 규칙과 향료 알레르겐 표시 규칙은 2026년 11월 기준 아직 제정되지 않았습니다. FDA는 GMP 제안을 2027년 11월, 향료 알레르겐 제안을 2026년 11월로 계획했지만 확정되지 않았습니다.',
+      'FDA는 2025년 12월 MoCRA §3506에 따른 PFAS 보고서를 냈고, 1,744개 제품 처방에서 PFAS 51종을 확인했습니다. 미국향 화장품 고객사는 원료 공급사에 PFAS·향료 성분 자료를 요구하고 있습니다.'
     ],
     actions: [
-      '미국향 화장품 고객사의 시설·제품 등록 여부 확인',
-      '향료·보존제 성분의 알레르겐 해당 여부 자료 준비',
+      '미국향 화장품 고객사의 시설·제품 등록 갱신 일정 확인',
+      '향료·보존제 성분의 알레르겐·PFAS 해당 여부 자료 준비',
       '중대 부작용 보고 시 원료 연관성 문의에 답할 창구 지정'
     ],
     products: { p2: 'indirect', p6: 'indirect', p5: 'indirect' },
     clauses: [
       { ref: 'FDA MoCRA 안내', url: 'https://www.fda.gov/cosmetics/cosmetics-laws-regulations/modernization-cosmetics-regulation-act-2022-mocra' },
-      { ref: 'FD&C Act § 605–613', url: 'https://www.fda.gov/cosmetics/cosmetics-laws-regulations' }
+      { ref: 'FDA MoCRA PFAS 보고서 (2025-12-29)', url: 'https://www.fda.gov/cosmetics/cosmetics-laws-regulations/modernization-cosmetics-regulation-act-2022-mocra' }
     ]
   },
   {
@@ -1263,6 +1306,491 @@ const NEW_REGS = [
   }
 ];
 NEW_REGS.forEach(r => REGS.push(r));
+
+/* ---------------- 5-country regulation records (v0.4) ---------------- */
+const COUNTRY_REGS = [
+  {
+    id: 'r14',
+    title: 'EU PPWR 적합성 선언(DoC) — 포장 유해물질 최소화·중금속·PFAS 입증',
+    authority: 'European Commission · Regulation (EU) 2025/40',
+    published: '2025-02-11 (발효) / 2026-08-12 (적용)',
+    effective: '2026-08-12 (적합성 평가·DoC 의무)',
+    transition: '단일사용 포장 기술문서 5년, 재사용 포장 10년 보관. 집행위 SoC 보고서는 2026-12-31까지',
+    nextDate: '2026-08-12',
+    severity: 'info',
+    tags: ['PPWR', 'DoC', '유해물질'],
+    summary: [
+      '포장·포장재 규정(PPWR)이 2026년 8월 12일 적용되면서, EU에 포장을 출하하는 제조사는 적합성 평가를 거쳐 EU 적합성 선언(DoC)을 작성·보관해야 합니다.',
+      'DoC에는 중금속 4종 합계 100 ppm 이하, 식품접촉 포장 PFAS 한도, 유해물질(SoC) 최소화 원칙의 이행이 포함됩니다. PFAS·중금속은 포장 단위 전체(잉크·코팅·접착제 포함)에 적용됩니다.',
+      '집행위는 2026년 12월 31일까지 포장 내 유해물질 실태 보고서를 낼 예정이며, ECHA의 공식 SoC 목록은 이후 단계에서 나옵니다. 고객사가 DoC용 원료 성적서를 요구하는 사례가 늘고 있습니다.'
+    ],
+    actions: [
+      '고객사 포장 DoC에 들어갈 원료별 중금속·PFAS 성적서와 성분표 준비',
+      '잉크·코팅·접착제 포함 포장 단위 전체 기준으로 자료 제공 범위 정리',
+      '2026-12-31 집행위 SoC 보고서·ECHA 목록 발표를 모니터링해 DoC 문구 갱신'
+    ],
+    products: { p4: 'direct', p1: 'indirect', p3: 'indirect' },
+    clauses: [
+      { ref: 'Regulation (EU) 2025/40 — PPWR', url: 'https://eur-lex.europa.eu/eli/reg/2025/40/oj' },
+      { ref: '집행위 PPWR 이행·일정 안내', url: 'https://green-forum.ec.europa.eu/green-business/packaging-and-packaging-waste-regulation-implementation_en' },
+      { ref: 'PPWR Art. 5·15·38·39 — SoC·적합성 평가·DoC', url: 'https://eur-lex.europa.eu/eli/reg/2025/40/oj' }
+    ]
+  },
+  {
+    id: 'r15',
+    title: 'EU CLP 신규 유해성 등급 — ED·PBT/vPvB·PMT/vPvM 혼합물 유예 2028-05-01 종료',
+    authority: 'European Commission · CLP (EC) 1272/2008, Delegated Regulation (EU) 2023/707',
+    published: '2023-03-31 (2023/707 관보) / 2026-07-01 (2024/2865 1차 적용)',
+    effective: '2025-05-01 (물질) / 2026-05-01 (혼합물) / 2026-11-01 (기존 물질 재고) / 2028-05-01 (기존 혼합물 재고)',
+    transition: '2026-05-01 이전 출하 혼합물은 2028-05-01까지 기존 분류·표시 유지 가능',
+    nextDate: '2028-05-01',
+    severity: 'watch',
+    tags: ['CLP', 'ED', 'PBT', 'PMT'],
+    summary: [
+      'CLP에 내분비계 장애(ED), PBT/vPvB, PMT/vPvM 4개 유해성 등급이 새로 들어왔습니다. 물질은 2025년 5월 1일, 혼합물은 2026년 5월 1일부터 의무 적용됩니다.',
+      '2026년 5월 1일 이전에 시장에 출하된 혼합물은 2028년 5월 1일까지 기존 분류·표시를 유지할 수 있습니다. 그 이후에는 재고 포함 신규 등급으로 SDS·라벨을 갱신해야 합니다.',
+      'D4·D5·D6, 일부 실록산·계면활성제·UV 필터가 PBT/vPvB 또는 ED로 분류될 수 있어, 코팅·화장품 원료의 SDS 2·3·9·12항과 라벨을 다시 확인해야 합니다.'
+    ],
+    actions: [
+      '원료별 PBT/vPvB·PMT/vPvM·ED 분류 여부를 공급사 SDS 최신본으로 확인',
+      '2028-05-01 이후 출하분부터 혼합물 SDS·라벨에 신규 등급 반영',
+      '고객사 PIF·SDS 갱신 일정에 맞춰 분류 근거 자료 제공'
+    ],
+    products: { p2: 'direct', p3: 'direct', p1: 'indirect', p8: 'indirect' },
+    clauses: [
+      { ref: 'Commission Delegated Regulation (EU) 2023/707 — 신규 유해성 등급', url: 'https://eur-lex.europa.eu/eli/reg_del/2023/707/oj' },
+      { ref: 'ECHA 신규 유해성 등급 안내', url: 'https://echa.europa.eu/new-hazard-classes' },
+      { ref: 'Regulation (EU) 2024/2865 — CLP 개정', url: 'https://eur-lex.europa.eu/eli/reg/2024/2865/oj' }
+    ]
+  },
+  {
+    id: 'r16',
+    title: 'EU 화장품 향료 알레르겐 표시 확대 — 2028-07-31 기존 제품까지 전면 적용',
+    authority: 'European Commission · Regulation (EC) 1223/2009, Regulation (EU) 2023/1545',
+    published: '2023-07-31 (EU 2023/1545)',
+    effective: '2026-07-31 (신규 출하 제품) / 2028-07-31 (기존 제품)',
+    transition: '신규 제품 3년, 기존 제품 5년 유예. 0.001%(leave-on)·0.01%(rinse-off) 초과 시 개별 표시',
+    nextDate: '2028-07-31',
+    severity: 'watch',
+    tags: ['화장품', '알레르겐', '1223/2009'],
+    summary: [
+      'EU 화장품 규정 부속서 III가 개정(EU 2023/1545)되어 향료 알레르겐 표시 대상이 기존 24종에서 약 80종으로 늘었습니다.',
+      '2026년 7월 31일부터 새로 출하되는 제품은 확대 목록을 적용해야 하고, 이미 시장에 있는 제품은 2028년 7월 31일까지 유예됩니다.',
+      '향료를 “parfum”으로 묶어 표시하던 제품도 임계값을 넘는 알레르겐은 개별 표시해야 하므로, 향료 공급사의 성분 공개가 필요합니다.'
+    ],
+    actions: [
+      '향료 원료의 알레르겐 80종 함량 자료를 공급사에 요청',
+      'leave-on 0.001%·rinse-off 0.01% 초과 여부를 제품별로 계산',
+      '2028-07-31 이전 라벨·PIF 갱신 일정 수립'
+    ],
+    products: { p2: 'indirect', p5: 'indirect', p6: 'indirect' },
+    clauses: [
+      { ref: 'Commission Regulation (EU) 2023/1545 — 향료 알레르겐', url: 'https://eur-lex.europa.eu/eli/reg/2023/1545/oj' },
+      { ref: 'EU Cosmetics Regulation 1223/2009', url: 'https://eur-lex.europa.eu/eli/reg/2009/1223/oj' },
+      { ref: '집행위 화장품 규정 개정 안내', url: 'https://single-market-economy.ec.europa.eu/sectors/cosmetics/cosmetic-products-specific-topics_en' }
+    ]
+  },
+  {
+    id: 'r17',
+    title: 'EU REACH PFHxA 제한 — 식품접촉 포장·섬유·소비자 혼합물 2026-10-10 적용',
+    authority: 'European Commission · REACH Annex XVII Entry 79 (EU 2024/2462)',
+    published: '2024-09-19 (EU 2024/2462)',
+    effective: '2026-10-10 (일반 적용) / 용도별 2027~2030년 유예',
+    transition: '식품접촉 포장·섬유·소비자 혼합물은 2026-10-10부터, 일부 산업 용도는 추가 유예',
+    nextDate: '2026-10-10',
+    severity: 'watch',
+    tags: ['PFAS', 'PFHxA', 'REACH'],
+    summary: [
+      'EU가 PFHxA(운데카플루오로헥산산)와 그 염·관련 물질을 REACH 부속서 XVII 제79항으로 제한했습니다. 2026년 10월 10일부터 식품접촉 포장, 섬유·가죽, 소비자 혼합물 등에 적용됩니다.',
+      'PFHxA는 PFAS 계열 불소계 계면활성제의 분해산물로, 코팅·잉크·레벨링제의 불순물로 남을 수 있습니다. 제품 자체뿐 아니라 원료 잔류량도 확인 대상입니다.',
+      '일반 제한과 별개로 EU 범용 PFAS 제한안이 진행 중이므로, PFHxA 대체 원료는 향후 범용 제한에도 대응하는지 함께 검토해야 합니다.'
+    ],
+    actions: [
+      '불소계 레벨링제·이형제의 PFHxA 잔류량 성적서 확인',
+      '식품접촉 포장·섬유향 제품의 PFHxA 불검출 확인서 준비',
+      '대체 원료가 범용 PFAS 제한에도 적합한지 공급사에 확인'
+    ],
+    products: { p1: 'direct', p4: 'direct', p3: 'indirect' },
+    clauses: [
+      { ref: 'Commission Regulation (EU) 2024/2462 — PFHxA 제한', url: 'https://eur-lex.europa.eu/eli/reg/2024/2462/oj' },
+      { ref: 'REACH Annex XVII Entry 79', url: 'https://eur-lex.europa.eu/eli/reg/2006/1907/oj' },
+      { ref: 'ECHA PFAS 제한 안내', url: 'https://echa.europa.eu/hot-topics/perfluoroalkyl-chemicals-pfas' }
+    ]
+  },
+  {
+    id: 'r18',
+    title: '미국 캘리포니아 Prop 65 — 단축 경고문 2028-01-01 전면 시행, PFAS 3종 목록 추진',
+    authority: 'California OEHHA · Proposition 65 (Safe Drinking Water and Toxic Enforcement Act)',
+    published: '2024-12-06 (단축 경고 규정 승인) / 2026-10-30 (PFBA·PFHxA·PFDA 목록 제안)',
+    effective: '2025-01-01 (신규 규정) / 2028-01-01 (단축 경고 전면 적용)',
+    transition: '2028-01-01 이전 제조·라벨링 제품은 기존 단축 경고로 무기한 판매 가능',
+    nextDate: '2028-01-01',
+    severity: 'info',
+    tags: ['Prop 65', 'PFAS', '캘리포니아'],
+    summary: [
+      '캘리포니아 Prop 65 단축 경고문은 2025년 1월 1일부터 새 규정이 적용됐고, 2028년 1월 1일부터 제조되는 제품은 발암·생식독성 각각 최소 1개 화학물질명을 표시해야 합니다.',
+      '2026년 10월 30일 OEHHA는 PFBA·PFHxA·PFDA와 관련 염을 생식독성 물질로 목록에 추가하는 제안을 냈고, 의견 수렴은 2027년 1월 14일까지입니다.',
+      '코팅·안료·화장품 원료 중 Prop 65 목록 물질(예: TiO₂ 흡입, 일부 프탈레이트)을 함유한 제품은 미국향 라벨·e-commerce 경고 문구를 점검해야 합니다.'
+    ],
+    actions: [
+      '미국향 제품의 Prop 65 목록 물질 함유 여부와 노출 경로 확인',
+      '2028-01-01 이후 제조분 라벨에 화학물질명 포함 단축 경고 적용',
+      'PFAS 3종 목록 확정 시 고객사 경고 문구·성적서 갱신 대비'
+    ],
+    products: { p5: 'direct', p1: 'indirect', p4: 'indirect' },
+    clauses: [
+      { ref: 'OEHHA Prop 65 화학물질 목록 (2026-07-31)', url: 'https://oehha.ca.gov/proposition-65/proposition-65-list' },
+      { ref: 'OEHHA 단축 경고 규정 안내', url: 'https://oehha.ca.gov/proposition-65/general-info/preposition-65-warning-requirements' },
+      { ref: 'PFBA·PFHxA·PFDA 목록 제안 (2026-10-30)', url: 'https://oehha.ca.gov/proposition-65' }
+    ]
+  },
+  {
+    id: 'r19',
+    title: '미국 캘리포니아 Safer Consumer Products — 네일 TPP·미세플라스틱 규제 확대',
+    authority: 'California DTSC · Safer Consumer Products (SCP)',
+    published: '2026-06-18 (미세플라스틱 후보목록) / 2026-10-29 (어린이 제품 프탈레이트 초안)',
+    effective: '2026-10-01 (TPP 네일제품·미세플라스틱 후보목록)',
+    transition: '우선제품 지정 시 대체평가·규제 대응의무 발생. 어린이 제품 프탈레이트는 의견수렴 단계',
+    nextDate: '',
+    severity: 'info',
+    tags: ['SCP', '캘리포니아', '미세플라스틱'],
+    summary: [
+      '캘리포니아 DTSC는 네일 제품의 트리페닐포스페이트(TPP) 250 ppm 초과와 메틸메타크릴레이트(MMA) 1,000 ppm 초과를 우선제품으로 지정해 2026년 4월·10월부터 규제를 적용합니다.',
+      '2026년 6월 미세플라스틱을 후보화학물질 목록에 추가해 10월 1일부터 효력이 발생했고, 10월 29일에는 어린이 제품의 ortho-프탈레이트 우선제품 지정 초안을 공개했습니다(의견 2026-12-21까지).',
+      '코팅·화장품 원료 중 폴리머 비드·프탈레이트·TPP가 미국향 제품에 쓰이면 우선제품 지정 여부와 대체평가 의무를 확인해야 합니다.'
+    ],
+    actions: [
+      '미국향 화장품·코팅에 TPP·프탈레이트·미세플라스틱 성분 포함 여부 확인',
+      'DTSC 우선제품 목록과 어린이 제품 프탈레이트 규정 진행 상황 모니터링',
+      '고객사 대체평가 요청에 대응할 원료 대체안·노출 자료 준비'
+    ],
+    products: { p3: 'indirect', p7: 'direct', p10: 'indirect' },
+    clauses: [
+      { ref: 'DTSC 우선제품 목록', url: 'https://dtsc.ca.gov/scp/priority-products/' },
+      { ref: 'DTSC 후보화학물질 목록 변경 (2026 Q3)', url: 'https://dtsc.ca.gov/scp/candidate-chemicals-list-changelog/' },
+      { ref: 'Safer Consumer Products 프로그램', url: 'https://dtsc.ca.gov/scp/' }
+    ]
+  },
+  {
+    id: 'r20',
+    title: '미국 TSCA 신규·기존화학물질 — PMN 90일 검토·SNUR 준수',
+    authority: 'U.S. EPA · Toxic Substances Control Act (TSCA)',
+    published: 'TSCA §5 (신규화학물질) / §5(a)(2) (SNUR)',
+    effective: '상시 — 신규물질 제조·수입 전 PMN, SNUR 대상물질은 사전 통지·제한 준수',
+    transition: 'PMN 심사 90일(연장 가능), 상업적 제조 전 SNUR 확인 필요',
+    nextDate: '',
+    severity: 'info',
+    tags: ['TSCA', 'PMN', 'SNUR'],
+    summary: [
+      '미국에 신규 화학물질을 제조·수입하려면 EPA에 사전제조신고(PMN)를 내고 90일 검토를 거쳐야 합니다. 기존화학물질도 SNUR(중요신규용도규칙) 대상이면 용도별 사전 통지·제한이 적용됩니다.',
+      '한국에서 원료를 수출하더라도 미국 수입자가 PMN·SNUR 의무를 지므로, 성분이 TSCA 목록에 있는지와 SNUR 대상 용도인지 확인을 요청받습니다.',
+      '2026년에도 EPA는 PFAS·용제류 SNUR을 계속 갱신하고 있어, 미국향 신제품·용도 변경 시 사전 검토가 필요합니다.'
+    ],
+    actions: [
+      '미국향 신규 원료의 TSCA 목록 등재 여부 확인',
+      '용도 변경·신제품 출시 전 SNUR 해당 여부 검토',
+      '미국 수입자에게 PMN·SNUR 대응 자료(성분·용도·노출) 제공'
+    ],
+    products: { p3: 'direct', p5: 'indirect', p1: 'indirect' },
+    clauses: [
+      { ref: 'EPA TSCA 신규화학물질 검토', url: 'https://www.epa.gov/reviewing-new-chemicals-under-toxic-substances-control-act-tsca' },
+      { ref: 'EPA SNUR 안내', url: 'https://www.epa.gov/chemicals-under-tsca/significant-new-use-rules' },
+      { ref: 'TSCA §5 — 신규화학물질', url: 'https://www.law.cornell.edu/uscode/text/15/2604' }
+    ]
+  },
+  {
+    id: 'r21',
+    title: '중국 위험화학물질 등록(NRCC) — 수입 전 등록·3년마다 갱신',
+    authority: '중국 응급관리부(MEM) · 위험화학품등기관리방법 (령 제53호)',
+    published: '2012-07-01 (령 제53호) / 2012-08-01 시행',
+    effective: '상시 — 수입 전 등록, 등록증 유효기간 3년',
+    transition: '유효기간 만료 3개월 전 갱신 신청. 변경 시 15영업일 내 변경등록',
+    nextDate: '',
+    severity: 'info',
+    tags: ['중국', '위험화학물질', 'NRCC'],
+    summary: [
+      '중국에서 위험화학물질 목록에 든 물질을 생산·수입하는 기업은 수입 전 NRCC(응급관리부 화학품등기센터)에 등록하고 등록증을 받아야 합니다.',
+      '등록증 유효기간은 3년이며, 만료 3개월 전부터 갱신해야 합니다. 기업명·주소·품목·비상연락처가 바뀌면 15영업일 내 변경등록이 필요합니다.',
+      '중국 고객사·통관 대리점이 등록증 사본과 중국어 SDS·라벨을 요구하는 경우가 많아, 제품별 등록 주체와 서류 보유 여부를 미리 정리해야 합니다.'
+    ],
+    actions: [
+      '중국향 제품이 위험화학물질 목록에 해당하는지 확인',
+      '중국 수입자·대리점의 NRCC 등록증 유효기간·갱신 일정 확인',
+      '중국어 SDS·라벨과 비상연락처 정보 최신화'
+    ],
+    products: { p3: 'direct', p8: 'direct', p10: 'indirect' },
+    clauses: [
+      { ref: '위험화학품등기관리방법 (령 제53호)', url: 'https://www.mem.gov.cn/gk/gwgg/agwzlfl/zjl_01/201207/t20120711_233721.shtml' },
+      { ref: '중국 응급관리부 화학품등기센터', url: 'https://www.nrcc.com.cn/' },
+      { ref: '위험화학품 안전관리조례 (국무원 령 제591호)', url: 'https://www.gov.cn/zhengce/2020-12/26/content_5574288.htm' }
+    ]
+  },
+  {
+    id: 'r22',
+    title: '중국 화장품 안전 일반요구(GB 7916—2026) — 2028-01-01 시행',
+    authority: '중국 국가약품감독관리국(NMPA) · 국가표준 GB 7916—2026',
+    published: '2026-08-06 (GB 7916—2026 발표)',
+    effective: '2028-01-01 (시행) / 기존 GB 7916-1987 폐지',
+    transition: '시행 전 생산·수입 제품은 사용기한까지 판매 가능',
+    nextDate: '2028-01-01',
+    severity: 'watch',
+    tags: ['중국', '화장품', 'GB 7916'],
+    summary: [
+      '중국이 2026년 8월 6일 화장품 안전 일반요구 강제국가표준 GB 7916—2026을 발표했습니다. 2028년 1월 1일 시행되며 1987년 표준을 대체합니다.',
+      '어린이 화장품 미생물 한도가 일반 제품보다 10배 엄격해지고(≤100 CFU/g), 기술적으로 불가피한 금지물질 혼입은 한도 또는 안전성 평가로 관리해야 합니다.',
+      '화장품 등록·备案 시 원료 안전정보 코드와 전성분 표시가 계속 요구되므로, 원료 공급사는 성분·안전성 자료를 중국 고객사에 제공해야 합니다.'
+    ],
+    actions: [
+      '중국향 화장품 원료의 금지·제한 물질 및 미생물 기준 적합성 확인',
+      '어린이 화장품용 원료의 미생물·안전성 자료 준비',
+      'GB 7916—2026 시행 전 고객사 등록·备案 자료 갱신 지원'
+    ],
+    products: { p5: 'direct', p6: 'direct', p7: 'indirect' },
+    clauses: [
+      { ref: 'GB 7916—2026 화장품 안전 일반요구 (2028-01-01 시행)', url: 'https://yjj.beijing.gov.cn/yjj/xxcx/kpxc/hzp36/744134589/index.html' },
+      { ref: 'NMPA 화장품 감독관리조례(CSAR)', url: 'https://www.nmpa.gov.cn/' },
+      { ref: '화장품 등록·备案 정보서비스 플랫폼', url: 'https://zwfw.nmpa.gov.cn/' }
+    ]
+  },
+  {
+    id: 'r23',
+    title: '중국 중점관리 신오염물질 목록 — PFOS·PFOA 등 14종 생산·사용 제한',
+    authority: '중국 생태환경부(MEE) · 중점관리 신오염물질 목록(2023年版)',
+    published: '2022-12-30 (목록 발표) / 2023-03-01 (시행)',
+    effective: '2023-03-01 (단계적 금지·제한)',
+    transition: '물질별 금지·제한·배출저감 조치, 일부는 2025년까지 단계적 전환',
+    nextDate: '',
+    severity: 'watch',
+    tags: ['중국', 'PFAS', '신오염물질'],
+    summary: [
+      '중국은 2023년 3월 1일부터 중점관리 신오염물질 목록(2023年版)을 시행해 PFOS·PFOA·PFHxS, SCCPs, 데카브로모디페닐에테르 등 14종을 중점 관리합니다.',
+      '물질별로 생산·사용·수입 금지 또는 제한, 배출 저감·환경 모니터링 의무가 붙고, 일부 용도는 단계적 전환 기한이 있습니다.',
+      '중국 고객사가 PFAS-free 확인서와 대체 원료 자료를 요구하는 배경이 되며, 코팅·잉크·화장품 원료의 불소계 성분 관리가 필요합니다.'
+    ],
+    actions: [
+      '중국향 제품의 PFOS·PFOA·PFHxS·SCCPs 함유 여부 확인',
+      '중국 고객사에 PFAS-free 확인서·대체 원료 자료 제공',
+      '목록 개정·배출 기준 강화 동향 모니터링'
+    ],
+    products: { p1: 'direct', p3: 'indirect', p4: 'indirect' },
+    clauses: [
+      { ref: '중점관리 신오염물질 목록(2023年版)', url: 'https://www.mee.gov.cn/' },
+      { ref: '신오염물질治理行动方案 (2022)', url: 'https://www.gov.cn/zhengce/2022-05/24/content_5692059.htm' },
+      { ref: 'MEE 화학물질 환경관리', url: 'https://www.mee.gov.cn/' }
+    ]
+  },
+  {
+    id: 'r24',
+    title: '한국 화관법 유해화학물질 4분류 개편 — 신규 지정물질 취급기준 2027-01-01',
+    authority: '기후에너지환경부 · 화학물질안전원 (화학물질관리법)',
+    published: '2025-08-07 (화관법·시행규칙 개정 시행) / 2026-03-27·09-18 (지정고시)',
+    effective: '2026-07-01 (표시·수입신고) / 2027-01-01 (취급기준) / 2028-01-01 (사고예방계획서)',
+    transition: '신규 지정 물질을 기존에 취급하던 사업장은 항목별 유예기한까지 순차 적용',
+    nextDate: '2027-01-01',
+    severity: 'watch',
+    tags: ['화관법', '유해화학물질', '취급기준'],
+    summary: [
+      '2025년 8월 7일 화관법 개정으로 유해화학물질이 인체급성유해성·인체만성유해성·생태유해성·사고대비물질로 재편됐습니다. 신규 지정 물질은 2026년 1월·7월부터 지정고시에 반영됐습니다.',
+      '기존에 취급하던 사업장은 표시·수입신고 2026-07-01, 취급기준 2027-01-01, 화학사고예방관리계획서·영업허가 2028-01-01 등 항목별 유예기한을 적용받습니다.',
+      '코팅·잉크·첨가제 원료 중 신규 지정 물질이 있으면 취급시설 기준·종사자 교육·장외영향 정보를 갱신해야 합니다.'
+    ],
+    actions: [
+      '국내 취급 원료를 인체등유해성물질 지정고시와 대조',
+      '2027-01-01 취급기준 대상 물질의 시설·보관·표시 적합성 점검',
+      '수입자·고객사에 물질 분류·SDS 변경 사항 통지'
+    ],
+    products: { p3: 'direct', p8: 'direct', p10: 'indirect' },
+    clauses: [
+      { ref: '화학물질관리법 (2025-08-07 개정)', url: 'https://www.law.go.kr/법령/화학물질관리법' },
+      { ref: '인체등유해성물질 지정고시 (2026-09-18 개정)', url: 'https://www.law.go.kr/LSW/flDownload.do?flSeq=169420471' },
+      { ref: '화학물질안전원 화관법 안내', url: 'https://www.nics.go.kr/' }
+    ]
+  },
+  {
+    id: 'r25',
+    title: '한국 K-BPR 살생물제품 승인·생활화학제품 안전확인 — 2026년 개정 시행',
+    authority: '기후에너지환경부 · 화학물질안전원 (생활화학제품 및 살생물제 안전관리법)',
+    published: '2025-11-11 (법률 제21125호) / 2026-05-12·07-01 (시행령·시행규칙)',
+    effective: '2026-05-12 (승인 유효기간·개선명령) / 2026-07-01 (표시·광고 기준)',
+    transition: '살생물제품 승인 경과기간 2년→3년 연장, 유효기간 10년(일부 5·3년)',
+    nextDate: '',
+    severity: 'info',
+    tags: ['K-BPR', '살생물제', '생활화학제품'],
+    summary: [
+      'K-BPR(화학제품안전법) 개정으로 살생물제품 승인 유효기간이 10년(일부 5·3년)으로 정리되고, 승인 신청 경과기간이 2년에서 3년으로 1년 연장됐습니다.',
+      '2026년 5월 12일 시행령·시행규칙 개정으로 안전확인대상 생활화학제품의 적합확인 유효기간 연장(성분 자발적 공개 등)과 개선명령 절차가 도입됐습니다.',
+      '2026년 7월 1일부터 살생물제품·살생물처리제품으로 오인될 우려가 있는 표시·광고 기준이 새로 적용됩니다.'
+    ],
+    actions: [
+      '국내 판매 제품의 살생물제품·안전확인대상 해당 여부 확인',
+      '승인·적합확인 유효기간과 갱신 일정 점검',
+      '표시·광고 문구가 2026-07-01 기준에 맞는지 검토'
+    ],
+    products: { p8: 'direct', p2: 'indirect', p7: 'indirect' },
+    clauses: [
+      { ref: '생활화학제품 및 살생물제 안전관리법', url: 'https://www.law.go.kr/법령/생활화학제품및살생물제의안전관리에관한법률' },
+      { ref: '시행규칙 (2026-07-01 개정)', url: 'https://www.law.go.kr/LSW/lsRvsDocListP.do?chrClsCd=010202&lsId=013231&lsRvsGubun=all' },
+      { ref: '화학제품관리시스템 (승인·신고)', url: 'https://chemp.mcee.go.kr' }
+    ]
+  },
+  {
+    id: 'r26',
+    title: '한국 식약처 화장품 안전기준 개정 — 자외선 차단 성분 추가·염모제 목록 정비',
+    authority: '식품의약품안전처 · 화장품 안전기준 등에 관한 규정 (고시 제2026-16호)',
+    published: '2026-03-18 (고시 시행)',
+    effective: '2026-03-18 (즉시 적용)',
+    transition: '신규 자외선 차단 성분은 사용한도 5%, 흡입 노출 제품 사용 금지',
+    nextDate: '',
+    severity: 'info',
+    tags: ['화장품', '식약처', '안전기준'],
+    summary: [
+      '식약처가 2026년 3월 18일 「화장품 안전기준 등에 관한 규정」을 개정해 자외선 차단 성분 페닐렌 비스-디페닐트리아진을 사용상 제한 원료로 추가했습니다(한도 5%, 흡입 노출 제품 금지).',
+      '염모제 성분만 사용 가능한 원료 목록을 정비하고, 디옥산·포름알데히드·유리알칼리 유통 화장품 시험방법도 변경했습니다.',
+      '국내 화장품 원료 공급사는 고객사 PIF·시험성적서 갱신에 필요한 사용한도·시험방법 자료를 최신 기준으로 제공해야 합니다.'
+    ],
+    actions: [
+      '국내향 화장품 원료의 사용금지·사용한도 목록 최신본 대조',
+      '신규 UV 필터 사용 제품의 5% 한도·흡입 노출 금지 확인',
+      '고객사 PIF·유통화장품 시험성적서 갱신 자료 제공'
+    ],
+    products: { p6: 'direct', p5: 'direct', p7: 'indirect' },
+    clauses: [
+      { ref: '화장품 안전기준 등에 관한 규정 (2026-03-18 시행)', url: 'https://www.mfds.go.kr/brd/m_211/view.do?seq=14956' },
+      { ref: '식약처 개정고시 안내 (2026-03-27)', url: 'https://www.cosmorning.com/news/article.html?no=52458' },
+      { ref: '화장품법', url: 'https://www.law.go.kr/법령/화장품법' }
+    ]
+  },
+  {
+    id: 'r27',
+    title: '일본 화심법(CSCL) — 일반화학물질 연간 제조·수입량 2027-06-30까지 신고',
+    authority: '경제산업성(METI) · 화학물질의 심사 및 제조 등 규제에 관한 법률(化審法)',
+    published: '2011-04-01 (현행 신고제도) / 2026-03-30 (2026년도 신고요령)',
+    effective: '매년 6월 30일까지 전년도 실적 신고 (2027-06-30 = 2026년도 실적)',
+    transition: '연 1톤 이상 일반화학물질·우선평가·감시물질(감시물질 1 kg 이상)이 대상. 신규물질은 제조·수입 전 신고',
+    nextDate: '2027-06-30',
+    severity: 'watch',
+    tags: ['일본', 'CSCL', '화심법'],
+    summary: [
+      '일본에서 일반화학물질·우선평가화학물질·감시화학물질을 연 1톤 이상(감시물질 1 kg 이상) 제조·수입한 사업자는 매년 6월 30일까지 전년도 실적을 METI에 신고해야 합니다.',
+      '신규화학물질은 제조·수입 전에 화심법 제3조에 따라 신고하고 심사·확인을 받아야 하며, 2026년도부터 전자신고에 GビズID가 필요합니다.',
+      '한국 원료를 일본 고객사에 공급할 때 성분이 화심법 기존화학물질인지, 신규 신고가 필요한지 확인을 요청받는 경우가 많습니다.'
+    ],
+    actions: [
+      '일본향 원료의 화심법 기존화학물질(公示整理番号) 여부 확인',
+      '일본 수입자·고객사의 연간 신고 대상 여부와 2027-06-30 일정 확인',
+      '신규물질·용도 변경 시 사전 신고 자료(성분·시험자료) 준비'
+    ],
+    products: { p3: 'direct', p5: 'indirect', p8: 'direct' },
+    clauses: [
+      { ref: 'METI 화심법 일반화학물질 신고 안내', url: 'https://www.meti.go.jp/policy/chemical_management/kasinhou/general-chemical.html' },
+      { ref: '화심법 (e-Gov)', url: 'https://laws.e-gov.go.jp/law/348AC0000000117' },
+      { ref: 'NITE 화심법 물질 확인', url: 'https://www.nite.go.jp/chem/kasinn/kasinn_faq.html' }
+    ]
+  },
+  {
+    id: 'r28',
+    title: '일본 안전위생법 — 라벨·SDS 대상 2,900물질로 확대, 2027-04-01 추가 지정',
+    authority: '후생노동성(MHLW) · 노동안전위생법(安衛法)',
+    published: '2025-05-14 (개정법 공포) / 2026-04-01 (단계 시행)',
+    effective: '2026-04-01 (약 2,900물질) / 2027-04-01·2028-04-01 (추가 지정)',
+    transition: '2029년까지 단계적으로 대상 확대. SDS 변경 시 재통지 의무화·위반 벌칙 신설',
+    nextDate: '2027-04-01',
+    severity: 'watch',
+    tags: ['일본', 'SDS', '안전위생법'],
+    summary: [
+      '일본 노동안전위생법 개정으로 2026년 4월 1일부터 위험·유해성이 확인된 약 2,900물질로 라벨 표시·SDS 교부·리스크평가 대상이 확대됐습니다.',
+      '2027년 4월 1일과 2028년 4월 1일에도 추가 물질이 지정되며, SDS 통지사항 변경 시 재통지가 의무화되고 위반에 대한 벌칙이 신설됐습니다.',
+      '일본 고객사에 원료를 공급할 때 GHS 분류·라벨·SDS(일본어)와 성분명 비공개(대체명) 요건을 확인해야 합니다.'
+    ],
+    actions: [
+      '일본향 원료의 2026·2027년 추가 지정 물질 포함 여부 확인',
+      '일본어 SDS·라벨의 GHS 분류와 재통지 체계 정비',
+      '고객사 리스크평가용 노출 시나리오·취급 정보 제공'
+    ],
+    products: { p8: 'direct', p3: 'direct', p10: 'indirect' },
+    clauses: [
+      { ref: '후생노동성 화학물질 관리 종합 사이트', url: 'https://cheminfo.johas.go.jp/step/1-3.html' },
+      { ref: '안전위생법 개정 개요 (2026-04-01 단계 시행)', url: 'https://www.mhlw.go.jp/content/11300000/001497667.pdf' },
+      { ref: '라벨·SDS 대상 물질 목록', url: 'https://www.jniosh.johas.go.jp/groups/ghs/arikataken_report.html' }
+    ]
+  },
+  {
+    id: 'r29',
+    title: '일본 화관법(PRTR) — 배출량·이동량 2027-06-30까지 신고',
+    authority: '경제산업성(METI)·환경성 · 화학물질배출파악관리촉진법(化管法)',
+    published: '2021-10-20 (시행령 개정) / 2023-04-01 (현행 물질 적용)',
+    effective: '매년 6월 30일까지 전년도 배출량·이동량 신고',
+    transition: '제1종 지정화학물질 515종(특정 23종)·제2종 134종. SDS 제도 병행',
+    nextDate: '2027-06-30',
+    severity: 'info',
+    tags: ['일본', 'PRTR', '화관법'],
+    summary: [
+      '일본 화관법(PRTR법)은 제1종 지정화학물질 515종을 연 1톤 이상 취급하는 사업장에 매년 6월 30일까지 전년도 배출량·이동량 신고를 요구합니다.',
+      'SDS 제도는 제1종 515종과 제2종 134종을 대상으로 하며, 2023년 4월 1일부터 현행 물질 목록이 적용되고 있습니다.',
+      '일본 고객사가 PRTR 대상 물질의 함량·SDS를 요청할 수 있어, 원료 성분표와 취급량 정보를 정리해 두는 편이 좋습니다.'
+    ],
+    actions: [
+      '일본향 원료의 PRTR 제1·2종 지정물질 해당 여부 확인',
+      '고객사 PRTR 신고·SDS 제공에 필요한 함량·취급 정보 제공',
+      '2027-06-30 신고 일정과 2026년도 실적 자료 점검'
+    ],
+    products: { p3: 'direct', p8: 'indirect', p10: 'indirect' },
+    clauses: [
+      { ref: 'METI 화관법 PRTR 안내', url: 'https://www.meti.go.jp/policy/chemical_management/law/prtr/8_4.html' },
+      { ref: 'NITE 화관법 SDS 대상물질', url: 'https://www.nite.go.jp/chem/prtr/msds/msmate.html' },
+      { ref: '환경성 PRTR 인포메이션', url: 'https://www.env.go.jp/chemi/prtr/' }
+    ]
+  },
+  {
+    id: 'r30',
+    title: '일본 화장품 기준·화심법 PFAS — 금지원료 30종·positive list·PFOS/PFOA/PFHxS 규제',
+    authority: '후생노동성(MHLW) · 화장품 기준 / 경제산업성 · 화심법',
+    published: '2000-09-29 (화장품 기준) / 2024-07-12 (최근 개정)',
+    effective: '상시 — 화장품 제조·수입 전 기준 적합성 확인',
+    transition: '화장품 기준 별표 1(금지 30종)·별표 2~4(한도·positive list). PFOS·PFOA·PFHxS는 화심법 제1종 특정화학물질',
+    nextDate: '',
+    severity: 'info',
+    tags: ['일본', '화장품', 'PFAS'],
+    summary: [
+      '일본 화장품은 후생노동성 「화장품 기준」의 금지원료 30종, 보존제·자외선흡수제·타르색소 positive list, 성분별 한도를 따라야 합니다.',
+      '화심법은 PFOS·PFOA·PFHxS와 관련 물질을 제1종 특정화학물질로 규제해 제조·수입·사용을 제한합니다. 화장품 원료에 불소계 성분이 있으면 화심법과 화장품 기준을 함께 확인해야 합니다.',
+      '일본 화장품은 사전 허가보다 제조판매업자의 자기책임·기준 적합성 확인이 중심이므로, 원료 공급사가 성분·안전성 자료를 제공하는 역할이 큽니다.'
+    ],
+    actions: [
+      '일본향 화장품 원료의 금지원료·positive list·한도 적합성 확인',
+      '불소계 원료의 PFOS·PFOA·PFHxS 규제 해당 여부 확인',
+      '일본 고객사 제조판매업자 자료 요청에 대응할 성분·안전성 문서 준비'
+    ],
+    products: { p1: 'direct', p6: 'indirect', p2: 'indirect' },
+    clauses: [
+      { ref: '후생노동성 화장품 기준', url: 'https://www.mhlw.go.jp/web/t_doc?dataId=81aa1263&dataType=0&pageNo=1' },
+      { ref: '화장품 기준 개정 (2024-07-12)', url: 'https://www.japal.org/dom/amendment/20240731012024073101.html' },
+      { ref: '일본 화장품 규제 개요 (2026-08 갱신)', url: 'https://cosmetic.chemlinked.com/cosmepedia/japan-cosmetic-regulation' }
+    ]
+  }
+];
+COUNTRY_REGS.forEach(function (r) { REGS.push(r); });
+
+Object.assign(REG_META, {
+  r14: { cat: 'fcm', region: 'eu', scope: 'EU에 출하되는 포장·포장재 제조·수입·유통', limit: 'DoC·적합성 평가, 중금속 4종 합계 100 ppm, 식품접촉 PFAS 한도' },
+  r15: { cat: 'register', region: 'eu', scope: 'CLP 대상 물질·혼합물의 분류·표시·SDS', limit: 'ED·PBT/vPvB·PMT/vPvM 신규 등급, 기존 혼합물 2028-05-01까지 유예' },
+  r16: { cat: 'cosmetic', region: 'eu', scope: 'EU향 화장품의 향료 알레르겐 표시', limit: '약 80종, leave-on 0.001% / rinse-off 0.01% 초과 시 개별 표시' },
+  r17: { cat: 'pfas', region: 'eu', scope: 'PFHxA·염·관련물질 함유 식품접촉 포장·섬유·소비자 혼합물', limit: '용도별 제한, 2026-10-10 적용' },
+  r18: { cat: 'register', region: 'us', scope: '캘리포니아에 판매되는 소비자 제품', limit: '단축 경고에 화학물질명 1개 이상, 2028-01-01부터' },
+  r19: { cat: 'register', region: 'us', scope: '캘리포니아 우선제품·후보화학물질', limit: 'TPP 250 ppm·MMA 1,000 ppm, 미세플라스틱 후보목록' },
+  r20: { cat: 'register', region: 'us', scope: '미국 내 신규·기존화학물질 제조·수입·용도', limit: 'PMN 90일 검토, SNUR 사전 통지·제한' },
+  r21: { cat: 'register', region: 'cn', scope: '중국 내 위험화학물질 생산·수입 기업', limit: '수입 전 등록, 등록증 3년 유효' },
+  r22: { cat: 'cosmetic', region: 'cn', scope: '중국 화장품·원료의 안전·표시·등록', limit: 'GB 7916—2026, 2028-01-01 시행' },
+  r23: { cat: 'pfas', region: 'cn', scope: '중점관리 신오염물질 14종의 생산·사용·수입', limit: '물질별 금지·제한·배출저감' },
+  r24: { cat: 'register', region: 'kr', scope: '국내 유해화학물질 취급 사업장', limit: '4분류 지정, 취급기준 2027-01-01' },
+  r25: { cat: 'register', region: 'kr', scope: '살생물제품·안전확인대상 생활화학제품', limit: '승인·적합확인, 표시·광고 기준 2026-07-01' },
+  r26: { cat: 'cosmetic', region: 'kr', scope: '국내 화장품 원료·유통 화장품', limit: '사용금지·사용한도, UV 필터 5%' },
+  r27: { cat: 'register', region: 'jp', scope: '일본 내 화학물질 제조·수입 사업자', limit: '연 1톤 이상 연간 신고, 신규물질 사전 신고' },
+  r28: { cat: 'register', region: 'jp', scope: '일본 내 화학물질 취급·공급 사업장', limit: '라벨·SDS·리스크평가, 약 2,900물질' },
+  r29: { cat: 'register', region: 'jp', scope: 'PRTR 제1종 지정화학물질 취급 사업장', limit: '연 1톤 이상 배출량 신고, 매년 6월 30일' },
+  r30: { cat: 'cosmetic', region: 'jp', scope: '일본 화장품·원료', limit: '금지원료 30종·positive list·PFAS 규제' }
+});
+
 
 /* substance registry used by the local rule engine */
 const SUBS = [
@@ -1386,6 +1914,7 @@ const state = {
   tags: new Set(),
   severity: 'all',
   query: '',
+  countries: new Set(REGION_KEYS),
   products: new Set(PRODUCTS.map(function (p) { return p.id; })),
   active: null,
   checks: {},
@@ -1400,6 +1929,7 @@ function saveState() {
   try {
     sessionStorage.setItem(SS_STATE, JSON.stringify({
       products: Array.from(state.products),
+      countries: Array.from(state.countries),
       checks: state.checks,
       scan: state.scan,
       view: state.view
@@ -1412,6 +1942,7 @@ function restoreState() {
     if (!raw) return;
     const s = JSON.parse(raw);
     if (s && Array.isArray(s.products)) state.products = new Set(s.products);
+    if (s && Array.isArray(s.countries) && s.countries.length) state.countries = new Set(s.countries.filter(function (c) { return REGION_KEYS.indexOf(c) >= 0; }));
     if (s && s.checks && typeof s.checks === 'object') state.checks = s.checks;
     if (s && s.scan && typeof s.scan === 'object') state.scan = s.scan;
     if (s && s.view) state.view = s.view;
@@ -1454,8 +1985,10 @@ function download(name, text, mime) {
 }
 
 /* ---------------- 5. filtering ---------------- */
+function inScope(r) { return state.countries.has(regionOf(r)); }
 function visibleRegs() {
   return REGS.filter(function (r) {
+    if (!inScope(r)) return false;
     if (state.severity !== 'all' && r.severity !== state.severity) return false;
     if (state.tags.size && !r.tags.some(function (t) { return state.tags.has(t); })) return false;
     if (state.query) {
@@ -1480,6 +2013,46 @@ function visibleRegs() {
 }
 
 /* ---------------- 6. dashboard render ---------------- */
+function renderCountryBar() {
+  const bar = $('#ctryBar');
+  if (!bar) return;
+  const all = state.countries.size === REGION_KEYS.length;
+  $$('button[data-ctry]', bar).forEach(function (b) {
+    const c = b.dataset.ctry;
+    const on = c === 'all' ? all : state.countries.has(c);
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const hint = $('#ctryHint');
+  if (hint) hint.textContent = all
+    ? '5개 관할 전체 · 복수 선택해 비교할 수 있습니다'
+    : state.countries.size + '개 관할 선택 · 피드·캘린더·비교표·브리핑에 동시 적용';
+  renderLiveBar();
+}
+function toggleCountry(c) {
+  if (c === 'all') {
+    state.countries = new Set(REGION_KEYS);
+  } else if (state.countries.has(c)) {
+    if (state.countries.size === 1) { state.countries = new Set(REGION_KEYS); toast('최소 1개 관할은 표시합니다 · 전체로 전환'); }
+    else state.countries.delete(c);
+  } else {
+    state.countries.add(c);
+  }
+  const act = state.active ? REGS.find(function (x) { return x.id === state.active; }) : null;
+  if (!act || !inScope(act)) {
+    const first = visibleRegs()[0];
+    state.active = first ? first.id : null;
+  }
+  renderCountryBar();
+  renderFeed();
+  renderDetail();
+  renderCompare();
+  renderCalendar();
+  updateSideFilterCount();
+  saveState();
+  if (state.view === 'live') lvResetForCountries();
+}
+
 function renderTags() {
   const tags = [];
   REGS.forEach(function (r) { r.tags.forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); });
@@ -1512,7 +2085,7 @@ function renderHeatmap() {
     prods.forEach(function (p) {
       html += '<tr><td class="rowh" style="text-align:left;color:#16202B;font-weight:600;font-size:11.2px">' + esc(p.name) + '</td>';
       CATS.forEach(function (c) {
-        const regs = REGS.filter(function (r) { return catOf(r) === c.k && impactOf(r, p.id) !== 'none'; });
+        const regs = REGS.filter(function (r) { return catOf(r) === c.k && inScope(r) && impactOf(r, p.id) !== 'none'; });
         if (!regs.length) { html += '<td class="h-n">·</td>'; return; }
         regs.sort(function (a, b) { return rankSev(b.severity) - rankSev(a.severity); });
         const w = regs[0];
@@ -1540,7 +2113,7 @@ function renderTimeline() {
     '</tr></thead><tbody>';
 
   const rows = REGS.filter(function (r) {
-    if (!r.nextDate) return false;
+    if (!r.nextDate || !inScope(r)) return false;
     const k = qKey(parseISO(r.nextDate));
     return k >= firstKey && k <= lastKey && daysFrom(r.nextDate) >= 0;
   }).sort(function (a, b) { return a.nextDate.localeCompare(b.nextDate); });
@@ -1563,7 +2136,7 @@ function renderTimeline() {
   if (!rows.length) html += '<tr><td colspan="' + (quarters.length + 1) + '" class="empty">해당 기간에 확정된 마감이 없습니다.</td></tr>';
   $('#timeline').innerHTML = html + '</tbody>';
 
-  const chips = REGS.filter(function (r) { const n = r.nextDate ? daysFrom(r.nextDate) : null; return n !== null && n >= 0 && n <= 180; })
+  const chips = REGS.filter(function (r) { const n = r.nextDate ? daysFrom(r.nextDate) : null; return inScope(r) && n !== null && n >= 0 && n <= 180; })
     .sort(function (a, b) { return a.nextDate.localeCompare(b.nextDate); })
     .slice(0, 6);
   $('#dchips').innerHTML = chips.map(function (r) {
@@ -1587,6 +2160,7 @@ function renderFeed() {
       return '<article class="item sev-' + r.severity + (state.active === r.id ? ' on' : '') + '" data-id="' + esc(r.id) + '" tabindex="0">' +
         '<div class="bar"></div><div class="body"><h4>' + esc(r.title) + '</h4>' +
         '<p>' + esc(r.summary[0].slice(0, 118)) + '…</p><div class="row">' +
+        '<span class="badge ctry">' + REGIONS[regionOf(r)].flag + ' ' + REGIONS[regionOf(r)].short + '</span>' +
         '<span class="badge ' + SEV[r.severity].cls + '">' + SEV[r.severity].label + '</span>' +
         r.tags.slice(0, 3).map(function (t) { return '<span class="badge ghost">' + esc(t) + '</span>'; }).join('') +
         (n ? '<span class="badge ghost">자사 ' + n + '개 제품</span>' : '') +
@@ -1620,7 +2194,8 @@ function renderDetail() {
   const impLevel = worstImpact(r);
   const impText = impLevel === 'direct' ? '직접 영향' : impLevel === 'indirect' ? '확인 필요' : '해당 없음';
   const m = metaOf(r);
-  box.innerHTML = '<div class="dh"><div class="meta"><span class="badge ' + SEV[r.severity].cls + '">' + SEV[r.severity].label + '</span>' +
+  box.innerHTML = '<div class="dh"><div class="meta"><span class="badge ctry">' + REGIONS[regionOf(r)].flag + ' ' + REGIONS[regionOf(r)].label + '</span>' +
+    '<span class="badge ' + SEV[r.severity].cls + '">' + SEV[r.severity].label + '</span>' +
     '<span>' + esc(r.authority) + '</span><span>·</span><span>' + esc(r.published) + '</span></div>' +
     '<h2>' + esc(r.title) + '</h2></div><div class="db">' +
     '<div class="grid2" style="grid-template-columns:1fr 1fr">' +
@@ -1952,7 +2527,7 @@ function renderSubTable() {
 /* ---------------- 10. calendar & ICS ---------------- */
 function calRows() {
   const onlyUrgent = $('#calUrgentOnly').checked;
-  return REGS.filter(function (r) { return r.nextDate && (!onlyUrgent || r.severity === 'urgent'); })
+  return REGS.filter(function (r) { return inScope(r) && r.nextDate && (!onlyUrgent || r.severity === 'urgent'); })
     .sort(function (a, b) {
       const na = daysFrom(a.nextDate), nb = daysFrom(b.nextDate);
       const fa = na >= 0 ? 0 : 1, fb = nb >= 0 ? 0 : 1;
@@ -1962,7 +2537,7 @@ function calRows() {
 }
 function renderCalendar() {
   const rows = calRows();
-  $('#calMeta').textContent = '확정 ' + rows.length + '건 · ' + REGS.filter(function (r) { return !r.nextDate; }).length + '건은 일정 미정';
+  $('#calMeta').textContent = '확정 ' + rows.length + '건 · ' + REGS.filter(function (r) { return inScope(r) && !r.nextDate; }).length + '건은 일정 미정';
   let html = '<thead><tr><th style="width:34px">선택</th><th>마감일</th><th>D-day</th><th>규제</th><th>관할</th><th>구분</th><th>다음 조치</th></tr></thead><tbody>';
   rows.forEach(function (r) {
     const n = daysFrom(r.nextDate);
@@ -1973,7 +2548,7 @@ function renderCalendar() {
       '<td class="nw"><span class="badge ' + SEV[r.severity].cls + '">' + SEV[r.severity].label + '</span></td>' +
       '<td>' + esc(r.actions[0] || '') + '</td></tr>';
   });
-  const undated = REGS.filter(function (r) { return !r.nextDate; });
+  const undated = REGS.filter(function (r) { return inScope(r) && !r.nextDate; });
   if (undated.length) {
     html += '<tr><td colspan="7" style="background:#FBFCFD;font-size:10.5px;color:#8A99A8">일정 미정 · ' +
       esc(undated.map(function (r) { return r.title; }).join(' / ')) + '</td></tr>';
@@ -2027,7 +2602,7 @@ function buildIcs(regs, withAlarm) {
 
 /* ---------------- 11. compare ---------------- */
 function renderCompare() {
-  const rows = REGS.filter(function (r) { return state.cmp === 'all' || regionOf(r) === state.cmp; })
+  const rows = REGS.filter(function (r) { return inScope(r) && (state.cmp === 'all' || regionOf(r) === state.cmp); })
     .sort(function (a, b) { return rankSev(b.severity) - rankSev(a.severity); });
   let html = '<thead><tr><th>규제</th><th>관할</th><th>대상</th><th>핵심 기준·한도</th><th>시행·적용</th><th>전환·유예</th><th>주요 의무·조치</th><th>자사 영향</th></tr></thead><tbody>';
   rows.forEach(function (r) {
@@ -2047,8 +2622,8 @@ function renderCompare() {
 function buildBrief(scope) {
   const selected = visibleRegs();
   let picked = selected;
-  if (scope === 'urgent') picked = REGS.filter(function (r) { return r.severity === 'urgent'; });
-  else if (scope === '90') picked = REGS.filter(function (r) { const n = r.nextDate ? daysFrom(r.nextDate) : null; return n !== null && n >= 0 && n <= 90; });
+  if (scope === 'urgent') picked = REGS.filter(function (r) { return inScope(r) && r.severity === 'urgent'; });
+  else if (scope === '90') picked = REGS.filter(function (r) { const n = r.nextDate ? daysFrom(r.nextDate) : null; return inScope(r) && n !== null && n >= 0 && n <= 90; });
   const scan = state.scan;
   const today = isoToday();
   const out = [];
@@ -2333,7 +2908,7 @@ function renderSecurity() {
 
 /* ---------------- 16. views ---------------- */
 const VIEW_META = {
-  dashboard: ['규제 변경 레이더', '2026년 12월 2일 수요일 · 샘플 규제 변경 ' + REGS.length + '건 (실서비스는 기관 원문을 매일 수집)'],
+  dashboard: ['규제 변경 레이더', '2026년 12월 4일 금요일 · 5개 관할 규제 변경 ' + REGS.length + '건 (실서비스는 기관 원문을 매일 수집)'],
   scan: ['성분·BOM 스캔', 'CAS·물질명으로 규제 DB 대조 · 로컬 계산 · 결과 CSV 내보내기'],
   calendar: ['마감 캘린더', '시행·전환·보고 마감을 .ics로 내보내 Outlook·Google 캘린더에 등록'],
   live: ['실시간 규제·뉴스 피드', 'GDELT · 미국 연방관보 · OpenAlex · CrossRef 직접 호출'],
@@ -2360,10 +2935,38 @@ function switchView(v) {
 
 /* ---------------- 16b. live public-API feed (v0.3) ---------------- */
 const LV_PRESETS = {
-  pfas: { label: 'PFAS', gdelt: '(PFAS OR "forever chemicals" OR "PFAS restriction")', fr: 'PFAS', oa: '"PFAS"', cr: 'PFAS' },
+  pfas: { label: 'PFAS', gdelt: '(PFAS OR "forever chemicals" OR "PFAS restriction")', fr: 'PFAS', oa: '"PFAS"', cr: 'PFAS regulation' },
   reach: { label: 'REACH·ECHA', gdelt: '("REACH restriction" OR ECHA OR "REACH annex")', fr: 'REACH regulation', oa: '"REACH regulation"', cr: 'REACH regulation' },
   tsca: { label: 'TSCA·미국', gdelt: '(TSCA OR "Toxic Substances Control Act")', fr: 'TSCA', oa: '"TSCA"', cr: 'TSCA chemical regulation' },
   cosmetic: { label: '화장품', gdelt: '("cosmetic regulation" OR "cosmetic ingredients" OR "cosmetics restriction")', fr: 'cosmetic ingredients', oa: '"cosmetic regulation"', cr: 'cosmetic ingredients regulation' }
+};
+/* 국가별 검색어·소스 조합 — 상단 국가 선택과 연동 */
+const LV_COUNTRY = {
+  eu: {
+    gdelt: 'ECHA OR "REACH restriction" OR "European Commission" OR "CLP regulation" OR PPWR',
+    oaCodes: 'DE|FR|NL|BE|IT|ES|SE|DK|FI|AT|PL|IE|CZ|PT',
+    crAff: 'European Union'
+  },
+  us: {
+    gdelt: 'TSCA OR "Environmental Protection Agency" OR "Federal Register" OR "Proposition 65" OR MoCRA',
+    oaCodes: 'US',
+    crAff: 'United States'
+  },
+  cn: {
+    gdelt: '生态环境部 OR 新化学物质 OR 危险化学品 OR 化妆品监督管理 OR 新污染物',
+    oaCodes: 'CN',
+    crAff: 'China'
+  },
+  kr: {
+    gdelt: '화평법 OR 화관법 OR 화학물질안전원 OR 화장품 안전기준 OR 환경부 화학물질',
+    oaCodes: 'KR',
+    crAff: 'Korea'
+  },
+  jp: {
+    gdelt: '化審法 OR 化管法 OR PRTR OR 化学物質 規制 OR 化粧品基準',
+    oaCodes: 'JP',
+    crAff: 'Japan'
+  }
 };
 const LV_SRC = [
   {
@@ -2384,6 +2987,7 @@ const LV_SRC = [
   },
   {
     id: 'fr', name: '미국 연방관보', host: 'www.federalregister.gov',
+    available: function (p) { return p.countries.indexOf('us') >= 0; },
     url: function (p) {
       return 'https://www.federalregister.gov/api/v1/documents.json?per_page=8&order=newest' +
         '&conditions%5Bterm%5D=' + encodeURIComponent(p.fr) +
@@ -2401,8 +3005,10 @@ const LV_SRC = [
   {
     id: 'oa', name: 'OpenAlex 논문', host: 'api.openalex.org',
     url: function (p) {
-      return 'https://api.openalex.org/works?filter=title_and_abstract.search:' + encodeURIComponent(p.oa) +
-        ',from_publication_date:2026-06-01,to_publication_date:2026-12-31,type:article&sort=publication_date:desc' +
+      let filter = 'title_and_abstract.search:' + encodeURIComponent(p.oa) +
+        ',from_publication_date:2025-06-01,to_publication_date:2026-12-31,type:article';
+      if (p.oaCodes) filter += ',institutions.country_code:' + p.oaCodes;
+      return 'https://api.openalex.org/works?filter=' + filter + '&sort=publication_date:desc' +
         '&per-page=8&select=id,title,publication_date,doi,primary_location';
     },
     parse: function (d) {
@@ -2417,8 +3023,9 @@ const LV_SRC = [
   {
     id: 'cr', name: 'CrossRef 논문', host: 'api.crossref.org',
     url: function (p) {
-      return 'https://api.crossref.org/works?query.title=' + encodeURIComponent(p.cr) +
-        '&filter=from-pub-date:2026-01-01,until-pub-date:2026-12-31,type:journal-article&rows=8' +
+      let u = 'https://api.crossref.org/works?query.title=' + encodeURIComponent(p.cr);
+      if (p.crAff) u += '&query.affiliation=' + encodeURIComponent(p.crAff);
+      return u + '&filter=from-pub-date:2026-01-01,until-pub-date:2026-12-31,type:journal-article&rows=8' +
         '&select=title,DOI,URL,issued,container-title,type';
     },
     parse: function (d) {
@@ -2436,6 +3043,56 @@ const LV_SRC = [
   }
 ];
 const lvState = { items: [], src: {}, last: '', lastTs: 0, busy: false, preset: 'pfas', refresh: 0, q: '' };
+function lvCountries() { return REGION_KEYS.filter(function (c) { return state.countries.has(c); }); }
+function lvBuildPreset() {
+  const base = LV_PRESETS[lvState.preset] || LV_PRESETS.pfas;
+  const cs = lvCountries();
+  const gParts = cs.map(function (c) { return '(' + LV_COUNTRY[c].gdelt + ')'; });
+  return {
+    label: base.label,
+    countries: cs,
+    gdelt: '(' + base.gdelt + ') (' + gParts.join(' OR ') + ')',
+    fr: base.fr,
+    oa: base.oa,
+    cr: base.cr,
+    oaCodes: cs.length < REGION_KEYS.length ? cs.map(function (c) { return LV_COUNTRY[c].oaCodes; }).join('|') : '',
+    crAff: cs.length < REGION_KEYS.length ? cs.map(function (c) { return LV_COUNTRY[c].crAff; }).join(' ') : ''
+  };
+}
+function lvDetectCountry(text) {
+  const t = String(text || '').toLowerCase();
+  if (/化審法|化管法|厚生労働省|経済産業省|日本|japan|cscl|prtr|化粧品基準/.test(t)) return 'jp';
+  if (/生态环境部|新化学物质|危险化学品|化妆品|中国|china|nmpa|\bmee\b/.test(t)) return 'cn';
+  if (/화평법|화관법|화학물질안전원|환경부|식약처|한국|korea|k-reach|mcee/.test(t)) return 'kr';
+  if (/tsca|\bepa\b|\bfda\b|proposition 65|prop 65|california|federal register|united states|u\.s\.|mocra/.test(t)) return 'us';
+  if (/echa|reach|european commission|european union|clp|ppwr/.test(t)) return 'eu';
+  return '';
+}
+function lvCountryBadge(c) {
+  if (!c || !REGIONS[c]) return '<span class="badge ctry">🌐</span>';
+  return '<span class="badge ctry">' + REGIONS[c].flag + ' ' + REGIONS[c].short + '</span>';
+}
+function renderLiveBar() {
+  const btn = $('#liveBar'); const txt = $('#liveBarText');
+  if (!btn || !txt) return;
+  const flags = lvCountries().map(function (c) { return REGIONS[c].flag + REGIONS[c].short; }).join(' ');
+  if (lvState.busy) {
+    btn.classList.remove('idle');
+    txt.textContent = '국가별 실시간 동기화 중… ' + flags;
+    btn.title = '선택한 관할의 공개 소스를 호출하고 있습니다';
+    return;
+  }
+  if (lvState.lastTs) {
+    btn.classList.remove('idle');
+    const top = lvState.items[0];
+    txt.textContent = '실시간 ' + lvState.items.length + '건 · ' + lvState.last + (top ? ' · ' + top.title.slice(0, 34) : ' · ' + flags);
+    btn.title = top ? top.title : '실시간 피드';
+  } else {
+    btn.classList.add('idle');
+    txt.textContent = '실시간 피드 · ' + flags + ' · 대기';
+    btn.title = '실시간 피드 화면에서 국가별 공개 API를 호출합니다';
+  }
+}
 function lvSetSrc(id, r) { lvState.src[id] = r; lvRenderSources(); }
 async function lvAttempt(src, preset) {
   const t0 = Date.now();
@@ -2466,9 +3123,15 @@ async function lvFetch(src, preset) {
 async function lvSync() {
   if (lvState.busy) return;
   lvState.busy = true;
-  lvRenderSources();
-  const preset = LV_PRESETS[lvState.preset] || LV_PRESETS.pfas;
-  const bags = await Promise.all(LV_SRC.map(function (s) { return lvFetch(s, preset); }));
+  lvRenderSources(); renderLiveBar();
+  const preset = lvBuildPreset();
+  const bags = await Promise.all(LV_SRC.map(function (s) {
+    if (s.available && !s.available(preset)) {
+      lvState.src[s.id] = { ok: false, skip: true, status: 0, n: 0, ms: 0, err: '미국(US) 선택 시 호출' };
+      return [];
+    }
+    return lvFetch(s, preset);
+  }));
   const seen = {}; const out = [];
   bags.forEach(function (arr) {
     arr.forEach(function (x) {
@@ -2477,40 +3140,60 @@ async function lvSync() {
       seen[k] = 1; out.push(x);
     });
   });
-  out.sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
-  lvState.items = out;
+  const fallback = preset.countries.length === 1 ? preset.countries[0] : '';
+  out.forEach(function (x) { x.ctry = lvDetectCountry(x.title + ' ' + (x.source || '')) || fallback; });
+  const scoped = out.filter(function (x) {
+    if (preset.countries.length === REGION_KEYS.length) return true;
+    return !x.ctry || preset.countries.indexOf(x.ctry) >= 0;
+  });
+  scoped.sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
+  lvState.items = scoped;
   lvState.busy = false;
   lvState.last = new Date().toTimeString().slice(0, 8);
   lvState.lastTs = Date.now();
-  lvRenderSources(); lvRenderList();
-  const ok = LV_SRC.filter(function (s) { return lvState.src[s.id] && lvState.src[s.id].ok; }).length;
-  if (ok === LV_SRC.length) toast('실시간 피드 ' + out.length + '건 동기화');
-  else if (ok) toast('일부 소스 실패 · ' + out.length + '건 수집');
-  else toast('모든 소스 호출 실패 — 네트워크를 확인하세요');
+  lvRenderSources(); lvRenderList(); renderLiveBar();
+  const called = LV_SRC.filter(function (s) { return !(lvState.src[s.id] && lvState.src[s.id].skip); });
+  const ok = called.filter(function (s) { return lvState.src[s.id] && lvState.src[s.id].ok; }).length;
+  const flags = preset.countries.map(function (c) { return REGIONS[c].short; }).join('·');
+  if (ok === called.length) toast(flags + ' 실시간 피드 ' + scoped.length + '건 동기화');
+  else if (ok) toast(flags + ' 일부 소스 실패 · ' + scoped.length + '건 수집');
+  else toast('모든 소스 호출 실패 — 네트워크·요청 제한을 확인하세요');
+}
+function lvResetForCountries() {
+  lvState.items = []; lvState.src = {}; lvState.last = ''; lvState.lastTs = 0;
+  lvRenderSources(); lvRenderList(); renderLiveBar();
+  if (state.view === 'live') lvSync();
 }
 function lvRenderSources() {
   const box = $('#lvSources');
   if (!box) return;
+  const flags = lvCountries().map(function (c) { return REGIONS[c].flag + REGIONS[c].short; }).join(' ');
   box.innerHTML = LV_SRC.map(function (s) {
     const st = lvState.src[s.id];
     let cls = '', line = lvState.busy ? '호출 중…' : '대기 중';
     if (st) {
-      if (st.ok) { cls = 'ok'; line = 'HTTP ' + st.status + ' · ' + st.n + '건 · ' + (st.ms / 1000).toFixed(1) + '초'; }
+      if (st.skip) { cls = 'skip'; line = st.err; }
+      else if (st.ok) { cls = 'ok'; line = 'HTTP ' + st.status + ' · ' + st.n + '건 · ' + (st.ms / 1000).toFixed(1) + '초'; }
       else { cls = 'err'; line = st.err; }
     }
-    return '<div class="lv-src ' + cls + '"><div class="n">' + (st && st.ok ? '<span style="width:6px;height:6px;border-radius:50%;background:#2F7D5B;display:inline-block"></span>' : st ? '<span style="width:6px;height:6px;border-radius:50%;background:#C0392B;display:inline-block"></span>' : '') + esc(s.name) + '</div>' +
-      '<div class="s">' + esc(line) + '</div><div class="s" style="color:#9AA9B6">' + esc(s.host) + '</div></div>';
+    const dot = st && st.ok ? '<span style="width:6px;height:6px;border-radius:50%;background:#2F7D5B;display:inline-block"></span>'
+      : st && st.skip ? '<span style="width:6px;height:6px;border-radius:50%;background:#B3C0CB;display:inline-block"></span>'
+        : st ? '<span style="width:6px;height:6px;border-radius:50%;background:#C0392B;display:inline-block"></span>' : '';
+    return '<div class="lv-src ' + cls + '"><div class="n">' + dot + esc(s.name) + '</div>' +
+      '<div class="s">' + esc(line) + '</div><div class="s" style="color:#9AA9B6">' + esc(s.host) + ' · ' + esc(flags) + '</div></div>';
   }).join('');
-  const ok = LV_SRC.filter(function (s) { return lvState.src[s.id] && lvState.src[s.id].ok; }).length;
+  const called = LV_SRC.filter(function (s) { return !(lvState.src[s.id] && lvState.src[s.id].skip); });
+  const ok = called.filter(function (s) { return lvState.src[s.id] && lvState.src[s.id].ok; }).length;
   const badge = $('#lvBadge');
   if (badge) {
     badge.className = 'lv-live' + (lvState.busy ? '' : lvState.last ? '' : ' off');
-    $('#lvBadgeTxt').textContent = lvState.busy ? '동기화 중' : lvState.last ? ('LIVE · ' + ok + '/' + LV_SRC.length) : '대기';
+    $('#lvBadgeTxt').textContent = lvState.busy ? '국가별 동기화 중' : lvState.last ? ('LIVE · ' + ok + '/' + called.length + ' · ' + lvCountries().length + '개 관할') : '대기';
   }
   if ($('#lvLast')) $('#lvLast').textContent = '마지막 동기화: ' + (lvState.last || '—');
   const sub = $('#lvSubTxt');
-  if (sub) sub.textContent = (LV_PRESETS[lvState.preset] || {}).label + ' · 항목 ' + lvState.items.length + '건 · 자동 ' + (lvState.refresh ? lvState.refresh + '분' : '수동');
+  if (sub) sub.textContent = (LV_PRESETS[lvState.preset] || {}).label + ' · ' + flags + ' · 항목 ' + lvState.items.length + '건 · 자동 ' + (lvState.refresh ? lvState.refresh + '분' : '수동');
   lvUpdateNext();
+  renderLiveBar();
 }
 function lvRenderList() {
   const box = $('#lvList');
@@ -2520,14 +3203,14 @@ function lvRenderList() {
   if (q) list = list.filter(function (x) { return (x.title + ' ' + (x.source || '')).toLowerCase().indexOf(q) >= 0; });
   if (!lvState.items.length) {
     box.innerHTML = '<div class="empty" style="padding:22px;text-align:center;color:#8A99A6;font-size:11.5px">' +
-      (lvState.busy ? '공개 API에서 자료를 불러오는 중입니다…' : '아직 동기화하지 않았습니다. “지금 새로고침”을 누르거나 잠시 기다리세요.') + '</div>';
+      (lvState.busy ? '선택한 관할의 공개 API에서 자료를 불러오는 중입니다…' : '아직 동기화하지 않았습니다. “지금 새로고침”을 누르거나 잠시 기다리세요.') + '</div>';
     return;
   }
   if (!list.length) { box.innerHTML = '<div class="empty" style="padding:18px;text-align:center;color:#8A99A6;font-size:11.5px">검색어에 맞는 항목이 없습니다.</div>'; return; }
   box.innerHTML = list.slice(0, 80).map(function (x) {
     const cls = x.kind === '규제' ? 'info' : x.kind === '논문' ? 'ghost' : 'ok';
     return '<div class="lv-item"><div><a class="t" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">' + esc(x.title) + '</a>' +
-      '<div class="m"><span class="badge ' + cls + '">' + esc(x.kind) + '</span><span>' + esc(x.source) + '</span><span>' + esc(x.date) + '</span></div></div>' +
+      '<div class="m">' + lvCountryBadge(x.ctry) + '<span class="badge ' + cls + '">' + esc(x.kind) + '</span><span>' + esc(x.source) + '</span><span>' + esc(x.date) + '</span></div></div>' +
       '<a class="btn sm" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">열기</a></div>';
   }).join('');
 }
@@ -2545,6 +3228,7 @@ function renderLiveFeed() {
 }
 function wireLiveFeed() {
   if (!$('#lvSync')) return;
+  if ($('#liveBar')) $('#liveBar').addEventListener('click', function () { switchView('live'); });
   $('#lvSync').addEventListener('click', lvSync);
   $$('#lvPreset button').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -2610,6 +3294,8 @@ function populateMailSelects() {
 
 /* ---------------- 18. init ---------------- */
 function renderAll() {
+  const act = state.active ? REGS.find(function (x) { return x.id === state.active; }) : null;
+  if (act && !inScope(act)) state.active = null;
   renderTags();
   renderProducts();
   renderFeed();
@@ -2658,6 +3344,14 @@ function resetAllData() {
 
 document.addEventListener('DOMContentLoaded', function () {
   restoreState();
+  renderCountryBar();
+  const ctryBar = $('#ctryBar');
+  if (ctryBar) {
+    ctryBar.addEventListener('click', function (e) {
+      const b = e.target.closest('[data-ctry]');
+      if (b) toggleCountry(b.dataset.ctry);
+    });
+  }
 
   /* nav */
   const sfToggle = $('#sideFilterToggle');
@@ -2849,14 +3543,14 @@ document.addEventListener('DOMContentLoaded', function () {
     toast(picked.length + '건을 .ics로 내보냈습니다');
   });
   $('#calAll').addEventListener('click', function () {
-    REGS.forEach(function (r) { if (r.nextDate && daysFrom(r.nextDate) >= 0) state.calSel.add(r.id); });
+    REGS.forEach(function (r) { if (inScope(r) && r.nextDate && daysFrom(r.nextDate) >= 0) state.calSel.add(r.id); });
     renderCalendar();
   });
   $('#calAlarm').addEventListener('change', function () { /* applied at export */ });
 
   /* compare */
   $('#cmpCsv').addEventListener('click', function () {
-    const rows = REGS.filter(function (r) { return state.cmp === 'all' || regionOf(r) === state.cmp; });
+    const rows = REGS.filter(function (r) { return inScope(r) && (state.cmp === 'all' || regionOf(r) === state.cmp); });
     const q = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
     const lines = [['규제', '관할', '대상', '기준', '시행', '유예', '조치'].map(q).join(',')];
     rows.forEach(function (r) {
@@ -2943,6 +3637,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const data = {
       exportedAt: new Date().toISOString(),
       products: Array.from(state.products),
+      countries: Array.from(state.countries),
       checks: state.checks,
       scan: state.scan,
       note: 'API 키는 포함하지 않습니다.'
