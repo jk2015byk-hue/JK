@@ -435,14 +435,21 @@ footer b{color:var(--muted)}
           <tbody></tbody>
         </table></div>
 
+        <h3 class="sub" data-i18n="ens_wf_h">워크포워드 — 15일 × 4구간</h3>
+        <div class="tblwrap"><table class="t" id="ensWfTbl" style="min-width:420px">
+          <thead><tr><th data-i18n="q_model">모델</th><th>F1<br><span class="muted" style="font-weight:400">10-05~10-20</span></th><th>F2<br><span class="muted" style="font-weight:400">10-20~11-04</span></th><th>F3<br><span class="muted" style="font-weight:400">11-04~11-19</span></th><th>F4<br><span class="muted" style="font-weight:400">11-19~12-04</span></th><th>합계</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <p class="small muted" style="margin:6px 0 0" data-i18n="ens_wf_note">+ 매 구간 학습 샤프 1위 모델을 골랐다면 60일 +11.46%</p>
+
         <div class="grid2" style="margin-top:12px">
           <div>
-            <h3 class="sub" data-i18n="ens_wf_h">워크포워드 — 15일 × 4구간</h3>
-            <div class="tblwrap"><table class="t" id="ensWfTbl" style="min-width:360px">
-              <thead><tr><th data-i18n="q_model">모델</th><th>F1<br><span class="muted" style="font-weight:400">10-05~10-20</span></th><th>F2<br><span class="muted" style="font-weight:400">10-20~11-04</span></th><th>F3<br><span class="muted" style="font-weight:400">11-04~11-19</span></th><th>F4<br><span class="muted" style="font-weight:400">11-19~12-04</span></th><th>합계</th></tr></thead>
+            <h3 class="sub" data-i18n="ens_tune_h">학습구간 최적화 → 검증구간 (과최적화 실측)</h3>
+            <div class="tblwrap"><table class="t" id="ensTuneTbl" style="min-width:380px">
+              <thead><tr><th data-i18n="q_model">모델</th><th>학습 90일</th><th data-i18n="th_sharpe">샤프</th><th>검증 30일</th><th data-i18n="th_sharpe">샤프</th></tr></thead>
               <tbody></tbody>
             </table></div>
-            <p class="small muted" style="margin:6px 0 0" data-i18n="ens_wf_note">+ 매 구간 학습 샤프 1위 모델을 골랐다면 60일 +11.46%</p>
+            <p class="small muted" style="margin:6px 0 0" data-i18n="ens_tune_note">학습 90일 격자(27~36개)에서 최고 샤프를 고른 뒤 그대로 다음 30일에 적용</p>
           </div>
           <div>
             <h3 class="sub" data-i18n="ens_rob_h">강건성 — 파라미터 이웃 16종</h3>
@@ -645,7 +652,7 @@ ko:{
  q_period:"구간", q_cmp_h:"전략 비교 — 같은 기간·같은 비용·같은 체결 규칙", q_model:"모델",
  q_param_h:"모델 구성 (정량 조건)", q_pm_h:"마켓별 기여 (60일, 초기자본 대비)",
  q_meta:"업비트 KRW 1시간봉 8마켓 · 2026-10-05~12-04 (60일) · 신호는 봉 종가, 체결은 다음 봉 시가 · 수수료 0.05%+슬리피지 0.02% 편도",
- ens_title:"🧬 퀀트 유사 모델 전수 테스트 · 앙상블 최적화", ens_win_h:"최종 모델(국면전환 혼합) — 구간별 성과", ens_zoo_h:"전수 테스트 — 단일 모델 14종", ens_zoo_note:"60일 구간 BTC −39.7% · 120일 확장 구간은 상승·하락 국면이 모두 있어 계열별 성과가 갈립니다.", ens_ens_h:"혼합(앙상블) 3방식 — 단일 전략보다 실제로 나았는가", ens_kind:"계열/방식", ens_wf_h:"워크포워드 — 15일 × 4구간", ens_wf_note:"+ 매 구간 학습 샤프 1위 모델을 골랐다면 60일 +11.46%", ens_rob_h:"강건성 — 파라미터 이웃 16종", ens_pm_h:"마켓별 기여 (60일, 초기자본 대비)", ens_meta:"업비트 KRW 1시간봉 8마켓 · 60일(2026-10-05~12-04) + 확장 120일(08-06~12-04) · 신호는 봉 종가, 체결은 다음 봉 시가 · 수수료 0.05%+슬리피지 0.02% 편도",
+ ens_title:"🧬 퀀트 유사 모델 전수 테스트 · 앙상블 최적화", ens_win_h:"최종 모델(국면전환 혼합) — 구간별 성과", ens_zoo_h:"전수 테스트 — 단일 모델 14종", ens_zoo_note:"60일 구간 BTC −39.7% · 120일 확장 구간은 상승·하락 국면이 모두 있어 계열별 성과가 갈립니다.", ens_ens_h:"혼합(앙상블) 3방식 — 단일 전략보다 실제로 나았는가", ens_kind:"계열/방식", ens_wf_h:"워크포워드 — 15일 × 4구간", ens_wf_note:"+ 매 구간 학습 샤프 1위 모델을 골랐다면 60일 +11.46%", ens_rob_h:"강건성 — 파라미터 이웃 16종", ens_pm_h:"마켓별 기여 (60일, 초기자본 대비)",ens_tune_h:"학습구간 최적화 → 검증구간 (과최적화 실측)", ens_tune_note:"학습 90일 격자(27~36개)에서 최고 샤프를 고른 뒤 그대로 다음 30일에 적용", ens_meta:"업비트 KRW 1시간봉 8마켓 · 60일(2026-10-05~12-04) + 확장 120일(08-06~12-04) · 신호는 봉 종가, 체결은 다음 봉 시가 · 수수료 0.05%+슬리피지 0.02% 편도",
  why_rank_out:"순위 이탈", why_z_recover:"Z 회복", why_regime_off:"레짐 이탈",
 },
 en:{
@@ -699,7 +706,7 @@ en:{
  q_period:"Window", q_cmp_h:"Strategy comparison — same window, costs and fill rules", q_model:"Model",
  q_param_h:"Model specification (quantitative rules)", q_pm_h:"Per-market contribution (60d, vs starting capital)",
  q_meta:"Upbit KRW 1h candles, 8 markets · 2026-10-05~12-04 (60d) · signal at bar close, fill at next bar open · 0.05% fee + 0.02% slippage per side",
- ens_title:"🧬 Quant-like model sweep · ensemble optimisation", ens_win_h:"Final model (regime-switch blend) — by window", ens_zoo_h:"Model sweep — 14 single models", ens_zoo_note:"60d window: BTC −39.7%. The 120d window contains both an uptrend and a downtrend, which splits performance by family.", ens_ens_h:"Three ensemble styles — did blending really beat a single model?", ens_kind:"Family / style", ens_wf_h:"Walk-forward — 4 × 15 days", ens_wf_note:"+ picking the best train-Sharpe model each block: +11.46% over 60 days", ens_rob_h:"Robustness — 16 parameter neighbours", ens_pm_h:"Per-market contribution (60d, vs starting capital)", ens_meta:"Upbit KRW 1h candles, 8 markets · 60d (2026-10-05~12-04) + extended 120d (08-06~12-04) · signal at bar close, fill at next bar open · 0.05% fee + 0.02% slippage per side",
+ ens_title:"🧬 Quant-like model sweep · ensemble optimisation", ens_win_h:"Final model (regime-switch blend) — by window", ens_zoo_h:"Model sweep — 14 single models", ens_zoo_note:"60d window: BTC −39.7%. The 120d window contains both an uptrend and a downtrend, which splits performance by family.", ens_ens_h:"Three ensemble styles — did blending really beat a single model?", ens_kind:"Family / style", ens_wf_h:"Walk-forward — 4 × 15 days", ens_wf_note:"+ picking the best train-Sharpe model each block: +11.46% over 60 days", ens_rob_h:"Robustness — 16 parameter neighbours", ens_pm_h:"Per-market contribution (60d, vs starting capital)",ens_tune_h:"Tuned on train → tested on the next 30 days", ens_tune_note:"Best Sharpe of a 27–36 point grid on the 90-day train window, applied unchanged to the next 30 days", ens_meta:"Upbit KRW 1h candles, 8 markets · 60d (2026-10-05~12-04) + extended 120d (08-06~12-04) · signal at bar close, fill at next bar open · 0.05% fee + 0.02% slippage per side",
  why_rank_out:"Rank exit", why_z_recover:"Z recovered", why_regime_off:"Regime exit",
 }};
 let LANG = localStorage.getItem("ubt_lang") || "ko";
@@ -1929,6 +1936,16 @@ function renderEnsembleReport(){
     tr.innerHTML=`<td>${WFL[k2]}</td>` + w.blocks.map(b=>`<td class="num ${cls(b[1])}">${pct(b[1])}</td>`).join("") +
       `<td class="num ${cls(w.total)}"><b>${pct(w.total)}</b></td>`;
     ftb.appendChild(tr);
+  });
+
+  const ttb=$("#ensTuneTbl tbody"); ttb.innerHTML="";
+  E.tuned.forEach(r=>{
+    const [key,label,trR,trS,ooR,ooS]=r;
+    const tr=el("tr");
+    tr.innerHTML=`<td style="white-space:normal;min-width:120px">${label}</td>
+      <td class="num ${cls(trR)}">${pct(trR)}</td><td class="num">${trS==null?"—":trS.toFixed(2)}</td>
+      <td class="num ${cls(ooR)}"><b>${pct(ooR)}</b></td><td class="num">${ooS==null?"—":ooS.toFixed(2)}</td>`;
+    ttb.appendChild(tr);
   });
 
   const rtb=$("#ensRobTbl tbody"); rtb.innerHTML="";
