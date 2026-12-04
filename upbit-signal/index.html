@@ -1429,7 +1429,7 @@ function renderSignals(){
   const regArr = btcRegimeArr(bars);
   const i=bars.length-1;
   { const rr=rsiArr(bars.map(x=>x.c),14)[i]; $("#mRsi").textContent = rr==null?"—":rr.toFixed(1); }
-  for(const key of ["rsib","ema","vbreak","optimal","quant"]){
+  for(const key of ["rsib","ema","vbreak","optimal","quant","ensemble"]){
     const def=STRATEGIES[key];
     const S=def.make(bars, def.defaults, {regime: regArr||[]});
     const inf=S.info? S.info(i):null;
@@ -1446,6 +1446,13 @@ function renderSignals(){
     } else if(key==="vbreak"){
       if(S.entry(i)!=null) status="buy";
       why=`${t("target_lbl")} ${inf.target==null?"—":fmtPrice(inf.target)} (k=${def.defaults.k})`;
+    } else if(key==="ensemble"){
+      const inf2=S.info(i);
+      if(S.entry(i)!=null) status="buy";
+      else if(inf2.rsi!=null && inf2.rsi>=55) status="exit";
+      why=(inf2.regime==="bull"? (LANG==="ko"?"상승 국면 · 추세 다리 ON":"bull regime · trend leg ON")
+            : (LANG==="ko"?"추세 다리 OFF · 코어만":"trend leg OFF · core only"))
+          + ` · Z ${inf2.z==null?"—":inf2.z.toFixed(2)}σ · RSI ${inf2.rsi==null?"—":inf2.rsi.toFixed(1)} · RVOL ${inf2.rvol==null?"—":inf2.rvol.toFixed(2)}x`;
     } else if(key==="quant"){
       const inf2=S.info(i);
       if(S.entry(i)!=null) status="buy";
