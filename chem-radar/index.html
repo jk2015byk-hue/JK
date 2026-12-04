@@ -2996,7 +2996,7 @@ const LV_SRC = [
     parse: function (d) {
       return ((d && d.results) || []).map(function (x) {
         return {
-          kind: '규제', title: String(x.title || '').trim(), url: x.html_url, date: x.publication_date || '',
+          kind: '규제', title: String(x.title || '').trim(), url: x.html_url, date: x.publication_date || '', ctry: 'us',
           source: (x.agencies || []).map(function (a) { return a.name || ''; }).filter(Boolean).slice(0, 2).join(', ') || 'Federal Register'
         };
       }).filter(function (x) { return x.title && x.url; });
@@ -3146,7 +3146,7 @@ async function lvSync() {
     });
   });
   const fallback = preset.countries.length === 1 ? preset.countries[0] : '';
-  out.forEach(function (x) { x.ctry = lvDetectCountry(x.title + ' ' + (x.source || '')) || fallback; });
+  out.forEach(function (x) { x.ctry = x.ctry || lvDetectCountry(x.title + ' ' + (x.source || '')) || fallback; });
   const scoped = out.filter(function (x) {
     if (preset.countries.length === REGION_KEYS.length) return true;
     return !x.ctry || preset.countries.indexOf(x.ctry) >= 0;
