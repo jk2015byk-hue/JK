@@ -1143,7 +1143,7 @@ function renderSim(r, cmp, cfg) {
       </tbody></table></div>
     </div>
     <div class="card"><p class="note">${state.lang === 'ko'
-      ? `신호는 종가, 체결은 다음 거래일 시가. 비용 왕복 0.31%(수수료 0.03% + 거래세 0.18% + 슬리피지 0.10%). 초기자본 ${fmtN(cfg.capital)}원, 최대 ${$('simMaxPos').value}종목, 1회 리스크 ${(+$('simRisk').value * 100).toFixed(1)}%. 리서치 리포트의 수치와 같은 엔진·같은 데이터(${state.bars.d ? '' : '560봉'})입니다.`
+      ? `신호는 종가, 체결은 다음 거래일 시가. 비용 왕복 0.31%(수수료 0.03% + 거래세 0.18% + 슬리피지 0.10%). 초기자본 ${fmtN(cfg.capital)}원, 최대 ${$('simMaxPos').value}종목, 1회 리스크 ${(+$('simRisk').value * 100).toFixed(1)}%. 리서치 리포트와 같은 엔진·같은 데이터(${(state.bars.bars['005930'].c || []).length}봉)입니다.`
       : 'Signal at close, fill at next open. Round-trip cost 0.31%. Same engine as the research report.'}</p></div>`;
   drawEquity(r.equity);
 }
@@ -1422,7 +1422,10 @@ function switchTab(name) {
   state.tab = name;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
   ['signal', 'sim', 'report', 'paper', 'alert'].forEach(x => $('tab-' + x).classList.toggle('hide', x !== name));
-  if (name === 'report' && !$('reportBody').dataset.done) { renderReport(); $('reportBody').dataset.done = '1'; }
+  if (name === 'report' && !$('reportBody').dataset.done) {
+    try { renderReport(); $('reportBody').dataset.done = '1'; }
+    catch (e) { $('reportBody').innerHTML = `<div class="card"><p class="muted">리포트 렌더 오류: ${e.message}</p></div>`; }
+  }
   if (name === 'paper') renderPaper();
   if (name === 'alert') renderAlerts();
   if (name === 'sim' && !state.bars) loadHistory().catch(() => {});
