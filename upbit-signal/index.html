@@ -1,0 +1,1656 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Upbit Signal">
+<meta name="application-name" content="Upbit Signal &amp; Sim">
+<meta name="theme-color" content="#0b0f14">
+<meta name="description" content="업비트 시세·기술적 시그널 알림과 3대 전략 + 검증 최적 모델 백테스트/1주 시뮬레이션">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-ubt2026sig'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://api.upbit.com https://api.binance.com https://api.coingecko.com; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
+<meta name="referrer" content="no-referrer">
+<title>업비트 시그널 &amp; 시뮬레이터 | Upbit Signal &amp; Sim</title>
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style nonce="ubt2026sig">
+:root{
+  --bg:#0b0f14; --bg2:#0f151d; --card:#141c26; --card2:#19232f; --line:#22303f;
+  --ink:#e8eef6; --muted:#8fa3b8; --muted2:#6b7f95;
+  --up:#f0424d; --down:#3a7bfd; --teal:#1fd1a5; --gold:#f5b545; --purple:#9b7bff;
+  --radius:16px; --shadow:0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);overflow-x:hidden}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",Roboto,sans-serif;
+  font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+button,input,select{font-family:inherit;font-size:14px}
+button{cursor:pointer;-webkit-appearance:none;appearance:none}
+a{color:var(--teal);text-decoration:none}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--muted)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.card,.grid2>*,.grid3>*,.grid4>*,.rep-grid>*{min-width:0}
+.tblwrap{max-width:100%;-webkit-overflow-scrolling:touch}
+
+/* header */
+header{position:sticky;top:0;z-index:40;background:linear-gradient(180deg,rgba(11,15,20,.98),rgba(11,15,20,.92));backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:12px;padding:12px 0 10px}
+.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#1fd1a5,#116a8a);display:grid;place-items:center;font-weight:800;font-size:17px;color:#04181a;flex:0 0 auto;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.brand h1{font-size:16px;margin:0;letter-spacing:.2px;line-height:1.15}
+.brand small{display:block;font-size:10.5px;color:var(--muted);margin-top:2px;letter-spacing:.3px}
+.spacer{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 10px;white-space:nowrap}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--muted2);flex:0 0 auto}
+.dot.live{background:var(--teal);box-shadow:0 0 0 3px rgba(31,209,165,.15);animation:pulse 2s infinite}
+.dot.warn{background:var(--gold)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.lang button{border:0;background:transparent;color:var(--muted);padding:5px 10px;font-size:11.5px}
+.lang button.on{background:var(--card2);color:var(--ink);font-weight:700}
+.iconbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:15px}
+
+/* market chips */
+.chips{display:flex;gap:6px;overflow-x:auto;padding:0 0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:10px;padding:7px 11px;font-size:12.5px;display:flex;flex-direction:column;gap:1px;min-width:82px;text-align:left;transition:.15s}
+.chip .sym{font-weight:700;color:var(--ink);font-size:12.5px}
+.chip .pct{font-size:11px}
+.chip.on{border-color:var(--teal);background:rgba(31,209,165,.10)}
+.chip.on .sym{color:var(--teal)}
+
+/* nav tabs */
+nav.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;border-top:1px solid var(--line);padding:6px 0 0}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{flex:0 0 auto;border:0;background:transparent;color:var(--muted);padding:9px 12px 11px;font-size:13px;border-bottom:2px solid transparent;white-space:nowrap}
+nav.tabs button.on{color:var(--ink);border-bottom-color:var(--teal);font-weight:700}
+
+main{padding:16px 0 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.card+.card{margin-top:12px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1.35fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+h2.sec{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+h2.sec .tag{font-size:10px;font-weight:600;color:var(--teal);border:1px solid rgba(31,209,165,.35);background:rgba(31,209,165,.08);border-radius:999px;padding:2px 7px}
+h3.sub{font-size:12.5px;color:var(--muted);margin:14px 0 8px;letter-spacing:.02em}
+.muted{color:var(--muted)}
+.small{font-size:11.5px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+/* price block */
+.price{font-size:30px;font-weight:800;letter-spacing:-.5px;line-height:1.1}
+.price small{font-size:14px;font-weight:600;color:var(--muted);margin-left:4px}
+.delta{font-size:14px;font-weight:700;margin-top:4px}
+.meta{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:11.5px;color:var(--muted)}
+.meta b{color:var(--ink);font-weight:600}
+
+/* kpi */
+.kpi{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;min-width:0}
+.kpi .lab{font-size:10.5px;color:var(--muted);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .val{font-size:17px;font-weight:800;margin-top:3px;letter-spacing:-.2px}
+.kpi .val.sm{font-size:14px}
+.kpi .note{font-size:10px;color:var(--muted2);margin-top:2px}
+
+/* strategy signal */
+.sig{border:1px solid var(--line);background:var(--card2);border-radius:14px;padding:12px 13px}
+.sig .head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.sig .name{font-size:12.5px;font-weight:700;flex:1;min-width:0}
+.badge{font-size:10.5px;font-weight:800;border-radius:999px;padding:3px 9px;letter-spacing:.02em;white-space:nowrap}
+.badge.buy{background:rgba(240,66,77,.16);color:#ff7b83;border:1px solid rgba(240,66,77,.4)}
+.badge.sell{background:rgba(58,123,253,.16);color:#82aaff;border:1px solid rgba(58,123,253,.4)}
+.badge.hold{background:rgba(143,163,184,.12);color:var(--muted);border:1px solid var(--line)}
+.badge.warn{background:rgba(245,181,69,.14);color:#f7c66b;border:1px solid rgba(245,181,69,.35)}
+.sig .why{font-size:11.5px;color:var(--muted);line-height:1.55;min-height:32px}
+.sig .lvl{display:flex;gap:10px;font-size:10.5px;color:var(--muted2);margin-top:6px;flex-wrap:wrap}
+
+/* forms */
+label.f{display:block;font-size:11px;color:var(--muted);margin:0 0 5px}
+input[type=number],input[type=text],select{width:100%;background:var(--bg2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:9px 10px;outline:none}
+input:focus,select:focus{border-color:var(--teal)}
+.btn{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:10px;padding:9px 14px;font-weight:600;font-size:13px}
+.btn.primary{background:linear-gradient(135deg,#1fd1a5,#14a58a);border-color:transparent;color:#04211c}
+.btn.danger{color:#ff8a90;border-color:rgba(240,66,77,.35)}
+.btn.small{padding:6px 10px;font-size:11.5px;border-radius:8px}
+.btn:disabled{opacity:.5;cursor:default}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg2)}
+.seg button{flex:1;border:0;background:transparent;color:var(--muted);padding:8px 6px;font-size:12px;white-space:nowrap}
+.seg button.on{background:var(--card2);color:var(--ink);font-weight:700}
+
+/* charts */
+.chartbox{position:relative;background:var(--bg2);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+canvas{display:block;width:100%}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:10.5px;color:var(--muted);padding:7px 10px 0}
+.legend i{display:inline-block;width:9px;height:2px;border-radius:2px;margin-right:4px;vertical-align:middle}
+
+/* table */
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table.t{width:100%;border-collapse:collapse;font-size:11.5px;min-width:620px}
+table.t th{background:var(--bg2);color:var(--muted);font-weight:600;text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:10.5px}
+table.t td{padding:8px 10px;border-bottom:1px solid rgba(34,48,63,.6);text-align:right;white-space:nowrap}
+table.t td:first-child,table.t th:first-child{text-align:left}
+table.t tr:last-child td{border-bottom:0}
+table.t tr.tot td{background:var(--bg2);font-weight:700}
+
+/* alert / notice */
+.notice{border:1px solid rgba(245,181,69,.35);background:rgba(245,181,69,.08);border-radius:12px;padding:11px 13px;font-size:11.5px;color:#f0d29a;line-height:1.6}
+.notice b{color:#ffd98a}
+.alertitem{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:10px 12px;font-size:12px}
+.alertitem .cond{flex:1;min-width:0}
+.alertitem .cond b{color:var(--ink)}
+.banner{position:fixed;left:12px;right:12px;top:12px;z-index:99;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:#1d2a3a;border:1px solid rgba(31,209,165,.5);border-left:4px solid var(--teal);border-radius:12px;padding:11px 14px;font-size:12.5px;box-shadow:var(--shadow);pointer-events:auto;animation:slide .25s ease-out}
+.toast.alert{border-left-color:var(--gold);border-color:rgba(245,181,69,.5)}
+@keyframes slide{from{transform:translateY(-10px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* report */
+.rep-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.rep-card{border:1px solid var(--line);border-radius:14px;padding:13px;background:var(--card2);position:relative}
+.rep-card.best{border-color:rgba(31,209,165,.55);background:linear-gradient(180deg,rgba(31,209,165,.10),rgba(31,209,165,.02))}
+.rep-card .step{font-size:10px;color:var(--muted);letter-spacing:.06em}
+.rep-card .ttl{font-size:13px;font-weight:800;margin:3px 0 9px}
+.rep-card .big{font-size:22px;font-weight:800;letter-spacing:-.5px}
+.rep-card .sub{font-size:11px;color:var(--muted);margin-top:2px}
+ul.diag{margin:6px 0 0;padding-left:18px;font-size:12px;color:#c9d6e4;line-height:1.7}
+ul.diag li{margin-bottom:4px}
+ul.diag b{color:#fff}
+.pillrow{display:flex;gap:6px;flex-wrap:wrap}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:6px 0;border-bottom:1px dashed rgba(34,48,63,.8)}
+.kv:last-child{border-bottom:0}
+.kv .k{color:var(--muted)}
+.kv .v{font-weight:600;text-align:right}
+
+/* footer */
+footer{border-top:1px solid var(--line);padding:20px 0 90px;color:var(--muted2);font-size:11px;line-height:1.7}
+footer b{color:var(--muted)}
+.hide{display:none!important}
+
+/* bottom nav mobile */
+.botnav{display:none}
+@media (max-width:820px){
+  .grid2{grid-template-columns:1fr}
+  .grid4{grid-template-columns:repeat(2,1fr)}
+  .grid3{grid-template-columns:repeat(2,1fr)}
+  .rep-grid{grid-template-columns:1fr}
+  .price{font-size:26px}
+  nav.tabs{display:none}
+  .botnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(15,21,29,.97);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(12px)}
+  .botnav button{border:0;background:transparent;color:var(--muted2);font-size:9.5px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px}
+  .botnav button .ic{font-size:16px;line-height:1}
+  .botnav button.on{color:var(--teal)}
+  main{padding:12px 0 30px}
+  .top{padding:10px 0 8px}
+  .brand small{display:none}
+  .price{font-size:25px}
+  table.t{min-width:560px}
+}
+@media (max-width:420px){
+  .wrap{padding:0 12px}
+  .kpi .val{font-size:15px}
+  .card{padding:13px}
+}
+</style>
+</head>
+<body>
+<div class="banner" id="banner"></div>
+
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="logo">📈</div>
+      <div class="brand">
+        <h1>업비트 시그널 &amp; 시뮬레이터</h1>
+        <small>UPBIT SIGNAL &amp; SIM · KRW SPOT</small>
+      </div>
+      <div class="spacer"></div>
+      <button class="iconbtn" id="langBtn" title="Language" aria-label="Language">EN</button>
+      <button class="iconbtn" id="refreshBtn" title="Refresh" aria-label="Refresh">⟳</button>
+    </div>
+    <div class="chips" id="marketChips"></div>
+    <nav class="tabs" id="tabs">
+      <button data-tab="dash" class="on" data-i18n="tab_dash">시그널</button>
+      <button data-tab="sim" data-i18n="tab_sim">시뮬레이터</button>
+      <button data-tab="report" data-i18n="tab_report">검증 리포트</button>
+      <button data-tab="paper" data-i18n="tab_paper">페이퍼 트레이딩</button>
+      <button data-tab="alerts" data-i18n="tab_alerts">알림</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="notice" id="topNotice">
+      <b data-i18n="disc_bold">가상 시뮬레이션 안내</b> — <span data-i18n="disc_top">모든 수익률은 과거 데이터 기반 가상 시뮬레이션이며 미래 수익을 보장하지 않습니다. 실제 주문은 업비트 앱/웹에서 직접 실행해야 하며, 이 앱은 주문 권한이 없습니다.</span>
+    </div>
+
+    <!-- ============ DASHBOARD ============ -->
+    <section id="view-dash" class="view" style="margin-top:12px">
+      <div class="grid2">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+            <div>
+              <div class="muted small" id="dashMarketName">KRW-BTC · 비트코인</div>
+              <div class="price num" id="dashPrice">—<small>KRW</small></div>
+              <div class="delta num" id="dashDelta">—</div>
+            </div>
+            <div class="pill" id="srcPill"><span class="dot" id="srcDot"></span><span id="srcText">연결 중…</span></div>
+          </div>
+          <div class="meta">
+            <span>고가 <b class="num" id="mHigh">—</b></span>
+            <span>저가 <b class="num" id="mLow">—</b></span>
+            <span>24h 거래대금 <b class="num" id="mVol">—</b></span>
+            <span>RSI14 <b class="num" id="mRsi">—</b></span>
+          </div>
+          <div class="chartbox" style="margin-top:12px">
+            <div class="legend">
+              <span><i style="background:#1fd1a5"></i><span data-i18n="lg_price">종가</span></span>
+              <span><i style="background:#8fa3b8"></i><span data-i18n="lg_bb">볼린저(20,2)</span></span>
+              <span><i style="background:#f0424d"></i><span data-i18n="lg_buy">매수</span></span>
+              <span><i style="background:#3a7bfd"></i><span data-i18n="lg_sell">청산</span></span>
+            </div>
+            <canvas id="priceChart" height="260"></canvas>
+          </div>
+          <div class="small muted" id="dashUpdated" style="margin-top:8px">—</div>
+        </div>
+
+        <div class="card">
+          <h2 class="sec"><span data-i18n="sig_now">현재 시그널</span><span class="tag" id="sigTag">1H</span></h2>
+          <div id="sigList" style="display:flex;flex-direction:column;gap:9px"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="sec"><span data-i18n="mkt_overview">주요 KRW 마켓</span><span class="tag">24H</span></h2>
+        <div class="tblwrap">
+          <table class="t" id="overviewTbl">
+            <thead><tr>
+              <th data-i18n="th_market">마켓</th><th data-i18n="th_price">현재가</th><th data-i18n="th_chg">24h</th>
+              <th data-i18n="th_high">고가</th><th data-i18n="th_low">저가</th><th data-i18n="th_vol">거래대금(24h)</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SIMULATOR ============ -->
+    <section id="view-sim" class="view hide" style="margin-top:12px">
+      <div class="card">
+        <h2 class="sec"><span data-i18n="sim_title">백테스트 · 시뮬레이션</span><span class="tag" id="simSrcTag">UPBIT 1H</span></h2>
+        <div class="grid4" style="gap:10px">
+          <div><label class="f" data-i18n="lbl_period">기간</label>
+            <div class="seg" id="periodSeg">
+              <button data-days="7" class="on" data-i18n="p7">7일</button>
+              <button data-days="30" data-i18n="p30">30일</button>
+            </div>
+          </div>
+          <div><label class="f" data-i18n="lbl_seed">시드머니 (KRW)</label><input type="number" id="seedInput" value="10000000" step="100000" min="100000"></div>
+          <div><label class="f" data-i18n="lbl_fee">수수료 (편도 %)</label><input type="number" id="feeInput" value="0.05" step="0.01" min="0" max="1"></div>
+          <div><label class="f" data-i18n="lbl_slip">슬리피지 (편도 %)</label><input type="number" id="slipInput" value="0.02" step="0.01" min="0" max="1"></div>
+        </div>
+
+        <h3 class="sub" data-i18n="strat_h">전략 선택</h3>
+        <div class="seg" id="stratSeg" style="flex-wrap:wrap">
+          <button data-strat="rsib">① RSI+BB</button>
+          <button data-strat="ema">② EMA 크로스</button>
+          <button data-strat="vbreak">③ 변동성 돌파</button>
+          <button data-strat="optimal" class="on">✨ 최적 모델</button>
+        </div>
+        <div id="paramBox" style="margin-top:10px"></div>
+        <div class="row" style="margin-top:12px;align-items:center">
+          <button class="btn primary" id="runBtn" data-i18n="run_sim">시뮬레이션 실행</button>
+          <button class="btn" id="compareBtn" data-i18n="run_all">4개 전략 비교</button>
+          <span class="small muted" id="simStatus"></span>
+        </div>
+      </div>
+
+      <div class="card" id="simResultCard">
+        <div class="grid4" id="simKpis"></div>
+        <div class="chartbox" style="margin-top:12px">
+          <div class="legend">
+            <span><i style="background:#1fd1a5"></i><span data-i18n="lg_equity">전략 자산</span></span>
+            <span><i style="background:#f5b545"></i><span data-i18n="lg_bh">Buy &amp; Hold</span></span>
+          </div>
+          <canvas id="equityChart" height="240"></canvas>
+        </div>
+        <h3 class="sub" data-i18n="trades_h">거래 내역</h3>
+        <div class="tblwrap"><table class="t" id="tradeTbl">
+          <thead><tr>
+            <th data-i18n="th_no">#</th><th data-i18n="th_in">진입</th><th data-i18n="th_out">청산</th>
+            <th data-i18n="th_inpx">진입가</th><th data-i18n="th_outpx">청산가</th><th data-i18n="th_pnl">손익</th>
+            <th data-i18n="th_ret">수익률</th><th data-i18n="th_why">사유</th>
+          </tr></thead><tbody></tbody>
+        </table></div>
+      </div>
+
+      <div class="card hide" id="compareCard">
+        <h2 class="sec"><span data-i18n="cmp_title">전략 비교</span><span class="tag" id="cmpScope">—</span></h2>
+        <div class="tblwrap"><table class="t" id="cmpTbl" style="min-width:680px">
+          <thead><tr>
+            <th data-i18n="th_strategy">전략</th><th data-i18n="th_netret">순수익률</th><th data-i18n="th_win">승률</th>
+            <th data-i18n="th_mdd">MDD</th><th data-i18n="th_trades">거래</th><th data-i18n="th_bh">B&amp;H</th><th data-i18n="th_excess">초과</th>
+          </tr></thead><tbody></tbody>
+        </table></div>
+        <p class="small muted" style="margin:10px 0 0" data-i18n="cmp_note">모든 결과는 업비트 수수료 0.05%(편도)와 슬리피지를 반영한 순수익률입니다.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="botnav" id="botnav">
+  <button data-tab="dash" class="on"><span class="ic">📊</span><span data-i18n="nav_dash">시그널</span></button>
+  <button data-tab="sim"><span class="ic">🧪</span><span data-i18n="nav_sim">시뮬</span></button>
+  <button data-tab="report"><span class="ic">📄</span><span data-i18n="nav_report">리포트</span></button>
+  <button data-tab="paper"><span class="ic">💼</span><span data-i18n="nav_paper">페이퍼</span></button>
+  <button data-tab="alerts"><span class="ic">🔔</span><span data-i18n="nav_alerts">알림</span></button>
+</div>
+  <div class="wrap">
+    <!-- ============ REPORT ============ -->
+    <section id="view-report" class="view hide" style="margin-top:12px">
+      <div class="card">
+        <h2 class="sec"><span data-i18n="rep_title">전략 검증 &amp; 최적화 리포트</span><span class="tag">v1.0</span></h2>
+        <p class="small muted" style="margin:0 0 12px" id="repMeta">—</p>
+        <div class="rep-grid" id="repCards"></div>
+
+        <h3 class="sub" data-i18n="rep_cmp_h">수정 전 → 수정 후 비교 (30일 / 7일 실측)</h3>
+        <div class="tblwrap"><table class="t" id="repTbl" style="min-width:720px">
+          <thead><tr>
+            <th data-i18n="rep_c_model">모델</th><th data-i18n="rep_c_rule">핵심 규칙</th>
+            <th>30D</th><th data-i18n="th_win">승률</th><th data-i18n="th_mdd">MDD</th><th data-i18n="th_trades">거래</th>
+            <th>7D</th><th data-i18n="rep_c_bh">B&amp;H(30D)</th>
+          </tr></thead><tbody></tbody>
+        </table></div>
+        <p class="small muted" style="margin:8px 0 0" data-i18n="rep_fee_note">수수료 0.05% + 슬리피지 0.02% (편도) 반영 · 8개 KRW 마켓 동일 비중 평균 · 1시간봉</p>
+      </div>
+
+      <div class="card">
+        <h2 class="sec"><span data-i18n="diag_title">진단과 수정 과정</span></h2>
+        <ul class="diag" id="diagList"></ul>
+      </div>
+
+      <div class="card">
+        <div class="grid2">
+          <div>
+            <h2 class="sec"><span data-i18n="opt_param">최적 모델 파라미터</span><span class="tag">✨</span></h2>
+            <div id="optParams"></div>
+          </div>
+          <div>
+            <h2 class="sec"><span data-i18n="mkt_result">마켓별 30일 결과 (최적 모델)</span></h2>
+            <div class="tblwrap"><table class="t" id="pmTbl" style="min-width:420px">
+              <thead><tr><th data-i18n="th_market">마켓</th><th data-i18n="th_netret">순수익률</th><th data-i18n="th_win">승률</th><th data-i18n="th_mdd">MDD</th><th data-i18n="th_trades">거래</th></tr></thead>
+              <tbody></tbody>
+            </table></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="sec"><span data-i18n="gap_title">월 20% 목표 — 실제 데이터가 말하는 것</span><span class="tag" id="gapTag">REALITY</span></h2>
+        <div id="gapBody"></div>
+        <div class="notice" style="margin-top:12px" id="repHonest"></div>
+      </div>
+    </section>
+
+    <!-- ============ PAPER ============ -->
+    <section id="view-paper" class="view hide" style="margin-top:12px">
+      <div class="card">
+        <h2 class="sec"><span data-i18n="paper_title">페이퍼 트레이딩 (가상 포트폴리오)</span><span class="tag">LOCAL</span></h2>
+        <div class="grid4" id="paperKpis"></div>
+        <p class="small muted" style="margin:10px 0 0" data-i18n="paper_note">이 기록은 사용자의 브라우저(localStorage)에만 저장되며 실제 주문과 무관합니다. 현재가로 체결되는 가상 매매입니다.</p>
+      </div>
+
+      <div class="card">
+        <h2 class="sec"><span data-i18n="paper_order">가상 주문</span></h2>
+        <div class="grid4">
+          <div><label class="f" data-i18n="th_market">마켓</label><select id="paperMarket"></select></div>
+          <div><label class="f" data-i18n="paper_amt">금액 (KRW)</label><input type="number" id="paperAmt" value="100000" step="10000" min="5000"></div>
+          <div style="display:flex;align-items:flex-end;gap:8px">
+            <button class="btn primary" id="paperBuy" style="flex:1" data-i18n="paper_buy">가상 매수</button>
+            <button class="btn danger" id="paperSell" style="flex:1" data-i18n="paper_sell">전량 매도</button>
+          </div>
+          <div style="display:flex;align-items:flex-end"><button class="btn small" id="paperReset" data-i18n="paper_reset" style="width:100%">기록 초기화</button></div>
+        </div>
+        <p class="small muted" id="paperHint" style="margin:8px 0 0"></p>
+      </div>
+
+      <div class="card">
+        <h2 class="sec"><span data-i18n="paper_pos">보유 포지션</span></h2>
+        <div class="tblwrap"><table class="t" id="posTbl" style="min-width:560px">
+          <thead><tr><th data-i18n="th_market">마켓</th><th data-i18n="paper_qty">수량</th><th data-i18n="paper_avg">평균단가</th><th data-i18n="th_price">현재가</th><th data-i18n="paper_value">평가금액</th><th data-i18n="th_pnl">손익</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <h3 class="sub" data-i18n="paper_log">거래 기록</h3>
+        <div class="tblwrap"><table class="t" id="paperTbl" style="min-width:560px">
+          <thead><tr><th data-i18n="paper_time">시각</th><th data-i18n="paper_side">구분</th><th data-i18n="th_market">마켓</th><th data-i18n="th_price">가격</th><th data-i18n="paper_amt">금액</th><th data-i18n="th_pnl">손익</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- ============ ALERTS ============ -->
+    <section id="view-alerts" class="view hide" style="margin-top:12px">
+      <div class="card">
+        <h2 class="sec"><span data-i18n="alert_title">알림 조건</span><span class="tag" id="alertPermTag">—</span></h2>
+        <div class="grid4">
+          <div><label class="f" data-i18n="th_market">마켓</label><select id="alertMarket"></select></div>
+          <div><label class="f" data-i18n="alert_cond">조건</label><select id="alertType">
+            <option value="price_above" data-i18n="c_pa">현재가 ≥</option>
+            <option value="price_below" data-i18n="c_pb">현재가 ≤</option>
+            <option value="rsi_above" data-i18n="c_ra">RSI14 ≥</option>
+            <option value="rsi_below" data-i18n="c_rb">RSI14 ≤</option>
+            <option value="chg_above" data-i18n="c_ca">24h 상승률 ≥ (%)</option>
+            <option value="chg_below" data-i18n="c_cb">24h 하락률 ≤ (%)</option>
+          </select></div>
+          <div><label class="f" data-i18n="alert_val">값</label><input type="number" id="alertVal" value="0" step="any"></div>
+          <div style="display:flex;align-items:flex-end"><button class="btn primary" id="alertAdd" style="width:100%" data-i18n="alert_add">알림 추가</button></div>
+        </div>
+        <div class="row" style="margin-top:10px;align-items:center">
+          <button class="btn small" id="notifyBtn" data-i18n="notify_on">브라우저 알림 허용</button>
+          <button class="btn small" id="notifyTest" data-i18n="notify_test">테스트 알림</button>
+          <span class="small muted" id="notifyState"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="sec"><span data-i18n="alert_list">등록된 알림</span></h2>
+        <div id="alertList" style="display:flex;flex-direction:column;gap:8px"></div>
+        <p class="small muted" style="margin:12px 0 0" data-i18n="alert_note">알림은 앱이 열려 있는 동안 5초마다 시세를 확인해 화면 배너와 브라우저 알림으로 알려줍니다. 앱을 닫으면 동작하지 않습니다.</p>
+      </div>
+    </section>
+
+    <footer>
+      <div class="wrap" style="padding:0">
+        <p><b data-i18n="foot_b">고지</b> — <span data-i18n="foot_t">본 앱은 정보·교육용 도구입니다. 표시되는 모든 수익률은 과거 데이터를 이용한 가상 시뮬레이션이며 미래의 수익을 보장하지 않습니다. 투자 판단과 실제 주문의 책임은 사용자 본인에게 있습니다. 업비트 API는 시세 조회만 사용하며 주문·출금 권한이 없습니다.</span></p>
+        <p style="margin:8px 0 0">Upbit Signal &amp; Sim · v1.0 · <span id="footAsOf">—</span> · <a href="../">JK Apps</a></p>
+      </div>
+    </footer>
+  </div>
+
+<script nonce="ubt2026sig">
+"use strict";
+/* =========================================================
+   Upbit Signal & Sim — single-file app
+   data: Upbit public quotation API (CORS enabled, verified)
+   ========================================================= */
+const MARKETS = [
+  {id:"KRW-BTC", sym:"BTC",  ko:"비트코인",  en:"Bitcoin",   cg:"bitcoin",  bn:"BTCUSDT"},
+  {id:"KRW-ETH", sym:"ETH",  ko:"이더리움",  en:"Ethereum",  cg:"ethereum", bn:"ETHUSDT"},
+  {id:"KRW-XRP", sym:"XRP",  ko:"리플",      en:"XRP",       cg:"ripple",   bn:"XRPUSDT"},
+  {id:"KRW-SOL", sym:"SOL",  ko:"솔라나",    en:"Solana",    cg:"solana",   bn:"SOLUSDT"},
+  {id:"KRW-DOGE",sym:"DOGE", ko:"도지코인",  en:"Dogecoin",  cg:"dogecoin", bn:"DOGEUSDT"},
+  {id:"KRW-ADA", sym:"ADA",  ko:"에이다",    en:"Cardano",   cg:"cardano",  bn:"ADAUSDT"},
+  {id:"KRW-AVAX",sym:"AVAX", ko:"아발란체",  en:"Avalanche", cg:"avalanche-2", bn:"AVAXUSDT"},
+  {id:"KRW-SUI", sym:"SUI",  ko:"수이",      en:"Sui",       cg:"sui",      bn:"SUIUSDT"}
+];
+const M = Object.fromEntries(MARKETS.map(m=>[m.id,m]));
+
+/* ---------------- i18n ---------------- */
+const I18N = {
+ko:{
+ tab_dash:"시그널", tab_sim:"시뮬레이터", tab_report:"검증 리포트", tab_paper:"페이퍼 트레이딩", tab_alerts:"알림",
+ nav_dash:"시그널", nav_sim:"시뮬", nav_report:"리포트", nav_paper:"페이퍼", nav_alerts:"알림",
+ disc_bold:"가상 시뮬레이션 안내",
+ disc_top:"모든 수익률은 과거 데이터 기반 가상 시뮬레이션이며 미래 수익을 보장하지 않습니다. 실제 주문은 업비트 앱/웹에서 직접 실행해야 하며, 이 앱은 주문 권한이 없습니다.",
+ lg_price:"종가", lg_bb:"볼린저(20,2)", lg_buy:"매수", lg_sell:"청산",
+ sig_now:"현재 시그널", mkt_overview:"주요 KRW 마켓",
+ th_market:"마켓", th_price:"현재가", th_chg:"24h", th_high:"고가", th_low:"저가", th_vol:"거래대금(24h)",
+ th_no:"#", th_in:"진입", th_out:"청산", th_inpx:"진입가", th_outpx:"청산가", th_pnl:"손익", th_ret:"수익률", th_why:"사유",
+ th_strategy:"전략", th_netret:"순수익률", th_win:"승률", th_mdd:"MDD", th_trades:"거래", th_bh:"B&H", th_excess:"초과",
+ sim_title:"백테스트 · 시뮬레이션", lbl_period:"기간", p7:"7일", p30:"30일",
+ lbl_seed:"시드머니 (KRW)", lbl_fee:"수수료 (편도 %)", lbl_slip:"슬리피지 (편도 %)",
+ strat_h:"전략 선택", run_sim:"시뮬레이션 실행", run_all:"4개 전략 비교",
+ lg_equity:"전략 자산", lg_bh:"Buy & Hold", trades_h:"거래 내역",
+ cmp_title:"전략 비교", cmp_note:"모든 결과는 업비트 수수료 0.05%(편도)와 슬리피지를 반영한 순수익률입니다.",
+ rep_title:"전략 검증 & 최적화 리포트", rep_cmp_h:"수정 전 → 수정 후 비교 (30일 / 7일 실측)",
+ rep_c_model:"모델", rep_c_rule:"핵심 규칙", rep_c_bh:"B&H(30D)",
+ rep_fee_note:"수수료 0.05% + 슬리피지 0.02% (편도) 반영 · 8개 KRW 마켓 동일 비중 평균 · 1시간봉",
+ diag_title:"진단과 수정 과정", opt_param:"최적 모델 파라미터", mkt_result:"마켓별 30일 결과 (최적 모델)",
+ gap_title:"월 20% 목표 — 실제 데이터가 말하는 것",
+ paper_title:"페이퍼 트레이딩 (가상 포트폴리오)", paper_note:"이 기록은 사용자의 브라우저(localStorage)에만 저장되며 실제 주문과 무관합니다. 현재가로 체결되는 가상 매매입니다.",
+ paper_order:"가상 주문", paper_amt:"금액 (KRW)", paper_buy:"가상 매수", paper_sell:"전량 매도", paper_reset:"기록 초기화",
+ paper_pos:"보유 포지션", paper_qty:"수량", paper_avg:"평균단가", paper_value:"평가금액", paper_log:"거래 기록", paper_time:"시각", paper_side:"구분",
+ paper_cash:"보유 현금", paper_equity:"총 평가금액", paper_pnl:"총 손익", paper_ret:"수익률",
+ alert_title:"알림 조건", alert_cond:"조건", alert_val:"값", alert_add:"알림 추가",
+ c_pa:"현재가 ≥", c_pb:"현재가 ≤", c_ra:"RSI14 ≥", c_rb:"RSI14 ≤", c_ca:"24h 상승률 ≥ (%)", c_cb:"24h 하락률 ≤ (%)",
+ notify_on:"브라우저 알림 허용", notify_test:"테스트 알림", alert_list:"등록된 알림",
+ alert_note:"알림은 앱이 열려 있는 동안 5초마다 시세를 확인해 화면 배너와 브라우저 알림으로 알려줍니다. 앱을 닫으면 동작하지 않습니다.",
+ foot_b:"고지", foot_t:"본 앱은 정보·교육용 도구입니다. 표시되는 모든 수익률은 과거 데이터를 이용한 가상 시뮬레이션이며 미래의 수익을 보장하지 않습니다. 투자 판단과 실제 주문의 책임은 사용자 본인에게 있습니다. 업비트 API는 시세 조회만 사용하며 주문·출금 권한이 없습니다.",
+ sig_buy:"매수 조건", sig_exit:"청산 검토", sig_hold:"관찰", sig_watch:"대기",
+ src_live:"업비트 실시간", src_delayed:"대체 데이터(지연)", src_offline:"연결 실패", src_loading:"연결 중…", src_cached:"캐시 데이터",
+ kpi_net:"순수익률(수수료 반영)", kpi_win:"승률", kpi_mdd:"최대낙폭(MDD)", kpi_trades:"거래 횟수", kpi_bh:"Buy & Hold", kpi_excess:"B&H 초과", kpi_monthly:"월 환산(단순)", kpi_pf:"손익비(PF)", kpi_expo:"시장 노출",
+ sim_running:"데이터 불러오는 중…", sim_done:"완료", sim_fail:"데이터를 불러오지 못했습니다", need_data:"1시간봉 데이터를 먼저 불러옵니다",
+ why_take_profit:"익절", why_stop_loss:"손절", why_atr_stop:"ATR 손절", why_rsi_exit:"RSI 회복", why_max_hold:"시간 청산", why_hour_close:"1시간 종가", why_end:"기간 종료", why_window_end:"기간 종료", why_signal:"신호", why_rsi_overbought:"RSI 과매수", why_upper_band:"상단밴드", why_stop:"손절", why_dead_cross:"데드크로스",
+ paper_empty:"아직 거래 기록이 없습니다.", paper_bought:"가상 매수되었습니다", paper_sold:"가상 매도되었습니다", paper_no_cash:"현금이 부족합니다", paper_confirm_reset:"페이퍼 트레이딩 기록을 모두 지울까요? 되돌릴 수 없습니다.", paper_reset_done:"초기화되었습니다",
+ alert_created:"알림이 추가되었습니다", alert_empty:"등록된 알림이 없습니다.", alert_triggered:"알림 도달", notify_granted:"브라우저 알림이 허용되었습니다", notify_denied:"브라우저 알림이 차단되었습니다", notify_unsupported:"이 브라우저는 알림을 지원하지 않습니다",
+ unmute:"알림 끄기", mute:"알림 켜기", del:"삭제", on:"켜짐", off:"꺼짐",
+ auto7:"최근 7일 자동 검증", data_bars:"봉", asof:"기준",
+ no_trades:"거래 없음(관망)", loading:"불러오는 중", retry:"다시 시도",
+ rsi_lbl:"RSI14", ema_lbl:"EMA9/21", bb_lbl:"볼린저", chg_lbl:"24h", target_lbl:"목표", vol_lbl:"거래량배수",
+ pf_lbl:"손익비", expo_lbl:"노출", seed_lbl:"시드",
+ gap_need:"월 20% 목표까지", gap_got:"이번 30일 실측", gap_lev:"필요 레버리지(단순)", gap_mdd:"그 레버리지의 예상 MDD", gap_note:"업비트 KRW 마켓은 현물만 지원하므로 레버리지·공매도가 불가능합니다. 20%/월은 이번 구간의 롱온리 현물 모델로는 달성되지 않았습니다.",
+ honest:"정직하게 말하면: 30일 실측에서 최적 모델은 +2.76%(8개 마켓 평균, B&H -28.63%)였습니다. 월 20%에는 크게 못 미칩니다. 다만 같은 기간 시장이 -28.6% 빠지는 동안 자본을 지킨 것은 사실이고, 이 결과를 20%로 부풀리지 않습니다.",
+},
+en:{
+ tab_dash:"Signals", tab_sim:"Simulator", tab_report:"Validation", tab_paper:"Paper", tab_alerts:"Alerts",
+ nav_dash:"Signals", nav_sim:"Sim", nav_report:"Report", nav_paper:"Paper", nav_alerts:"Alerts",
+ disc_bold:"Simulation notice",
+ disc_top:"All returns are virtual simulations on past data and do not guarantee future profit. Real orders must be placed in the Upbit app or website; this app has no order permission.",
+ lg_price:"Close", lg_bb:"Bollinger(20,2)", lg_buy:"Buy", lg_sell:"Exit",
+ sig_now:"Live signals", mkt_overview:"Major KRW markets",
+ th_market:"Market", th_price:"Price", th_chg:"24h", th_high:"High", th_low:"Low", th_vol:"Volume(24h)",
+ th_no:"#", th_in:"Entry", th_out:"Exit", th_inpx:"Entry px", th_outpx:"Exit px", th_pnl:"P&L", th_ret:"Return", th_why:"Reason",
+ th_strategy:"Strategy", th_netret:"Net return", th_win:"Win rate", th_mdd:"MDD", th_trades:"Trades", th_bh:"B&H", th_excess:"Excess",
+ sim_title:"Backtest · Simulation", lbl_period:"Period", p7:"7 days", p30:"30 days",
+ lbl_seed:"Seed capital (KRW)", lbl_fee:"Fee (per side %)", lbl_slip:"Slippage (per side %)",
+ strat_h:"Strategy", run_sim:"Run simulation", run_all:"Compare all 4",
+ lg_equity:"Strategy equity", lg_bh:"Buy & Hold", trades_h:"Trade log",
+ cmp_title:"Strategy comparison", cmp_note:"All figures are net of Upbit's 0.05% per-side fee plus slippage.",
+ rep_title:"Strategy validation & optimization report", rep_cmp_h:"Before → after (measured 30d / 7d)",
+ rep_c_model:"Model", rep_c_rule:"Core rules", rep_c_bh:"B&H(30D)",
+ rep_fee_note:"0.05% fee + 0.02% slippage per side · equal-weight average of 8 KRW markets · 1h candles",
+ diag_title:"Diagnosis and fixes", opt_param:"Optimal model parameters", mkt_result:"Per-market 30d result (optimal)",
+ gap_title:"20% monthly target — what the data actually says",
+ paper_title:"Paper trading (virtual portfolio)", paper_note:"Stored only in your browser (localStorage), never a real order. Fills use the current price with fees.",
+ paper_order:"Virtual order", paper_amt:"Amount (KRW)", paper_buy:"Virtual buy", paper_sell:"Sell all", paper_reset:"Reset records",
+ paper_pos:"Open positions", paper_qty:"Qty", paper_avg:"Avg price", paper_value:"Value", paper_log:"Trade history", paper_time:"Time", paper_side:"Side",
+ paper_cash:"Cash", paper_equity:"Total value", paper_pnl:"Total P&L", paper_ret:"Return",
+ alert_title:"Alert conditions", alert_cond:"Condition", alert_val:"Value", alert_add:"Add alert",
+ c_pa:"Price ≥", c_pb:"Price ≤", c_ra:"RSI14 ≥", c_rb:"RSI14 ≤", c_ca:"24h change ≥ (%)", c_cb:"24h change ≤ (%)",
+ notify_on:"Allow browser notifications", notify_test:"Test notification", alert_list:"Your alerts",
+ alert_note:"While the app is open it checks prices every 5 seconds and notifies with an on-screen banner and a browser notification. It does not run when the app is closed.",
+ foot_b:"Disclaimer", foot_t:"This app is an informational and educational tool. Every return shown is a virtual simulation on past data and does not guarantee future profit. Investment decisions and real orders are the user's own responsibility. The Upbit API is used for quotes only; there is no order or withdrawal permission.",
+ sig_buy:"Buy signal", sig_exit:"Exit watch", sig_hold:"Watching", sig_watch:"Standby",
+ src_live:"Upbit live", src_delayed:"Fallback data (delayed)", src_offline:"Offline", src_loading:"Connecting…", src_cached:"Cached data",
+ kpi_net:"Net return (after fees)", kpi_win:"Win rate", kpi_mdd:"Max drawdown", kpi_trades:"Trades", kpi_bh:"Buy & Hold", kpi_excess:"vs B&H", kpi_monthly:"Monthly equiv.", kpi_pf:"Profit factor", kpi_expo:"Time in market",
+ sim_running:"Loading data…", sim_done:"Done", sim_fail:"Could not load data", need_data:"Loading 1h candles first",
+ why_take_profit:"Take profit", why_stop_loss:"Stop loss", why_atr_stop:"ATR stop", why_rsi_exit:"RSI recovery", why_max_hold:"Time exit", why_hour_close:"Hour close", why_end:"Window end", why_window_end:"Window end", why_signal:"Signal", why_rsi_overbought:"RSI overbought", why_upper_band:"Upper band", why_stop:"Stop", why_dead_cross:"Dead cross",
+ paper_empty:"No trades yet.", paper_bought:"Virtual buy filled", paper_sold:"Virtual sell filled", paper_no_cash:"Not enough cash", paper_confirm_reset:"Delete all paper trading records? This cannot be undone.", paper_reset_done:"Reset complete",
+ alert_created:"Alert added", alert_empty:"No alerts yet.", alert_triggered:"Alert hit", notify_granted:"Browser notifications allowed", notify_denied:"Browser notifications blocked", notify_unsupported:"This browser does not support notifications",
+ unmute:"Mute", mute:"Unmute", del:"Delete", on:"On", off:"Off",
+ auto7:"Auto-check of the last 7 days", data_bars:"bars", asof:"as of",
+ no_trades:"No trades (standby)", loading:"Loading", retry:"Retry",
+ rsi_lbl:"RSI14", ema_lbl:"EMA9/21", bb_lbl:"Bollinger", chg_lbl:"24h", target_lbl:"Target", vol_lbl:"Vol x",
+ pf_lbl:"PF", expo_lbl:"Exposure", seed_lbl:"Seed",
+ gap_need:"Gap to 20%/month", gap_got:"Measured 30d", gap_lev:"Simple leverage needed", gap_mdd:"Estimated MDD at that leverage", gap_note:"Upbit KRW markets are spot only — no leverage and no shorting. 20%/month was not reached by a long-only spot model in this window.",
+ honest:"Plainly: over the measured 30 days the optimal model returned +2.76% (average of 8 markets; buy & hold -28.63%). That is far short of 20% a month. What is true is that it preserved capital while the market fell 28.6%, and this report does not inflate that into 20%.",
+}};
+let LANG = localStorage.getItem("ubt_lang") || "ko";
+const t = k => (I18N[LANG] && I18N[LANG][k]) || I18N.ko[k] || k;
+
+/* ---------------- utils ---------------- */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const el = (tag, cls, html) => { const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; };
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+const fmtKRW = v => (v==null||!isFinite(v)) ? "—" : Math.round(v).toLocaleString("ko-KR");
+const fmtPrice = v => {
+  if(v==null||!isFinite(v)) return "—";
+  if(v>=1000) return Math.round(v).toLocaleString("ko-KR");
+  if(v>=1) return v.toFixed(2);
+  return v.toFixed(4);
+};
+const pct = v => (v==null||!isFinite(v)) ? "—" : (v>0?"+":"") + v.toFixed(2) + "%";
+const cls = v => v>0.00001 ? "up" : (v<-0.00001 ? "down" : "flat");
+const fmtTime = ms => { const d=new Date(ms); return d.toLocaleString(LANG==="ko"?"ko-KR":"en-US",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}); };
+const fmtClock = ms => new Date(ms).toLocaleTimeString(LANG==="ko"?"ko-KR":"en-US",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+function toast(msg, kind){
+  const box=$("#banner"); const d=el("div","toast"+(kind==="alert"?" alert":""), msg);
+  box.appendChild(d); setTimeout(()=>{ d.style.opacity="0"; setTimeout(()=>d.remove(),300); }, 5200);
+}
+
+/* ---------------- data layer ---------------- */
+const API = {
+  last: 0,
+  async gap(min){
+    const now = Date.now();
+    const wait = Math.max(0, this.last + min - now);
+    if(wait>0) await sleep(wait);
+    this.last = Date.now();
+  },
+  async json(url, tries=4, minGap=900){
+    let err;
+    for(let i=0;i<tries;i++){
+      await this.gap(minGap);
+      try{
+        const r = await fetch(url, {headers:{"Accept":"application/json"}});
+        if(r.status===429){ err=new Error("429"); await sleep(1500*(i+1)); continue; }
+        if(!r.ok) throw new Error("HTTP "+r.status);
+        return await r.json();
+      }catch(e){ err=e; await sleep(700*(i+1)); }
+    }
+    throw err || new Error("request failed");
+  },
+  ticker(ids){
+    return this.json("https://api.upbit.com/v1/ticker?markets="+ids.join(","), 3, 400);
+  },
+  candlesPage(id, to){
+    let u = "https://api.upbit.com/v1/candles/minutes/60?market="+id+"&count=200";
+    if(to) u += "&to="+encodeURIComponent(to);
+    return this.json(u, 5, 1200);
+  },
+  async binance(sym, need){
+    const out = [];
+    let end = Date.now();
+    for(let g=0; g<6 && out.length<need; g++){
+      const u = "https://api.binance.com/api/v3/klines?symbol="+sym+"&interval=1h&limit=1000&endTime="+end;
+      const arr = await this.json(u, 3, 300);
+      if(!Array.isArray(arr) || !arr.length) break;
+      const mapped = arr.map(k=>({t:k[0], o:+k[1], h:+k[2], l:+k[3], c:+k[4], v:+k[5]}));
+      out.unshift(...mapped);
+      end = arr[0][0]-1;
+      if(arr.length<1000) break;
+    }
+    return out;
+  }
+};
+
+const CANDLE_TTL = 5*60*1000;
+function cacheGet(k){ try{ return JSON.parse(localStorage.getItem(k)||"null"); }catch(e){ return null; } }
+function cacheSet(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+
+function normalizeCandles(rows, source){
+  const map = new Map();
+  for(const r of rows){
+    let t;
+    if(r.candle_date_time_utc) t = Date.parse(r.candle_date_time_utc+"Z");
+    else t = r.t;
+    const c = r.trade_price!=null ? {
+      t, o:+r.opening_price, h:+r.high_price, l:+r.low_price, c:+r.trade_price, v:+r.candle_acc_trade_volume
+    } : {t:r.t, o:+r.o, h:+r.h, l:+r.l, c:+r.c, v:+r.v};
+    if(isFinite(c.t)) map.set(t, c);
+  }
+  const out = Array.from(map.values()).sort((a,b)=>a.t-b.t);
+  const now = Date.now();
+  while(out.length && out[out.length-1].t + 3600e3 > now) out.pop();
+  return {bars: out, source};
+}
+
+async function loadCandles(id, need){
+  const key = "ubt_cand_"+id;
+  const hit = cacheGet(key);
+  let rows = (hit && Date.now()-hit.ts < CANDLE_TTL) ? hit.rows : [];
+  if(rows.length && !rows[0].candle_date_time_utc) rows = [];   // cached fallback rows: refetch Upbit
+  let source = "upbit";
+  if(rows.length >= need) return {...normalizeCandles(rows,"upbit"), cached:true};
+  try{
+    let to = rows.length ? rows[0].candle_date_time_utc : null;
+    let guard = 0;
+    while(rows.length < need && guard++ < 7){
+      const page = await API.candlesPage(id, to);
+      if(!Array.isArray(page) || !page.length) break;
+      rows = rows.concat(page);
+      to = page[page.length-1].candle_date_time_utc;
+      cacheSet(key, {ts:Date.now(), rows: dedupe(rows)});
+      if(page.length < 200) break;
+    }
+    if(rows.length < 60) throw new Error("short");
+  }catch(e){
+    // fallback: Binance USDT klines (same coin, USDT denomination — % returns unaffected)
+    const mk = M[id];
+    const b = mk ? await API.binance(mk.bn, need).catch(()=>null) : null;
+    if(!b || b.length < 60) throw e;
+    rows = b; source = "binance";
+  }
+  cacheSet(key, {ts:Date.now(), rows: dedupe(rows)});
+  return normalizeCandles(rows, source);
+}
+function dedupe(rows){
+  const m = new Map();
+  for(const r of rows){
+    const k = r.candle_date_time_utc || new Date(r.t||r[0]).toISOString();
+    m.set(k, r);
+  }
+  return Array.from(m.values()).sort((a,b)=>{
+    const ka = a.candle_date_time_utc || new Date(a.t).toISOString();
+    const kb = b.candle_date_time_utc || new Date(b.t).toISOString();
+    return ka<kb?-1:ka>kb?1:0;
+  });
+}
+
+/* ---------------- indicators ---------------- */
+function smaArr(a,n){
+  const out = new Array(a.length).fill(null); let s=0;
+  for(let i=0;i<a.length;i++){ s+=a[i]; if(i>=n) s-=a[i-n]; if(i>=n-1) out[i]=s/n; }
+  return out;
+}
+function stdevArr(a,n){
+  const out = new Array(a.length).fill(null);
+  for(let i=n-1;i<a.length;i++){
+    let s=0; for(let j=i-n+1;j<=i;j++) s+=a[j];
+    const m=s/n; let v=0; for(let j=i-n+1;j<=i;j++) v+=(a[j]-m)*(a[j]-m);
+    out[i]=Math.sqrt(v/n);
+  }
+  return out;
+}
+function emaArr(a,n){
+  const out = new Array(a.length).fill(null);
+  if(a.length<n) return out;
+  const k=2/(n+1); let s=0;
+  for(let i=0;i<n;i++) s+=a[i];
+  s/=n; out[n-1]=s;
+  for(let i=n;i<a.length;i++){ s=a[i]*k+s*(1-k); out[i]=s; }
+  return out;
+}
+function rsiArr(a,n){
+  const out = new Array(a.length).fill(null);
+  if(a.length<=n) return out;
+  let g=0,l=0;
+  for(let i=1;i<=n;i++){ const d=a[i]-a[i-1]; if(d>0) g+=d; else l-=d; }
+  let ag=g/n, al=l/n;
+  out[n] = al===0?100:100-100/(1+ag/al);
+  for(let i=n+1;i<a.length;i++){
+    const d=a[i]-a[i-1];
+    ag=(ag*(n-1)+Math.max(d,0))/n;
+    al=(al*(n-1)+Math.max(-d,0))/n;
+    out[i]= al===0?100:100-100/(1+ag/al);
+  }
+  return out;
+}
+function atrArr(bars,n){
+  const tr = bars.map((b,i)=>{
+    if(i===0) return b.h-b.l;
+    const pc=bars[i-1].c;
+    return Math.max(b.h-b.l, Math.abs(b.h-pc), Math.abs(b.l-pc));
+  });
+  const out = new Array(bars.length).fill(null);
+  if(bars.length<=n) return out;
+  let s=0; for(let i=1;i<=n;i++) s+=tr[i];
+  s/=n; out[n]=s;
+  for(let i=n+1;i<bars.length;i++){ s=(s*(n-1)+tr[i])/n; out[i]=s; }
+  return out;
+}
+function donchianArr(bars,n){
+  const hi=new Array(bars.length).fill(null), lo=new Array(bars.length).fill(null);
+  for(let i=n;i<bars.length;i++){
+    let h=-Infinity,l=Infinity;
+    for(let j=i-n;j<i;j++){ if(bars[j].h>h)h=bars[j].h; if(bars[j].l<l)l=bars[j].l; }
+    hi[i]=h; lo[i]=l;
+  }
+  return [hi,lo];
+}
+
+/* ---------------- strategies ---------------- */
+const STRATEGIES = {
+  rsib: {
+    name:{ko:"① RSI(14)+볼린저 평균회귀", en:"① RSI(14)+Bollinger mean reversion"},
+    defaults:{rsiLen:14, rsiBuy:30, rsiSell:70, bbLen:20, bbK:2.0, stopPct:0},
+    fields:[["rsiBuy","RSI 매수 ≤",20,45,1],["rsiSell","RSI 매도 ≥",55,85,1],["bbK","BB σ",1,3,0.5],["stopPct","손절 %",0,10,0.5]],
+    make(bars,p){
+      const c = bars.map(b=>b.c);
+      const rsi = rsiArr(c,p.rsiLen), mid = smaArr(c,p.bbLen), sd = stdevArr(c,p.bbLen);
+      const up = mid.map((m,i)=> m==null?null:m+p.bbK*sd[i]);
+      const dn = mid.map((m,i)=> m==null?null:m-p.bbK*sd[i]);
+      const T = () => {};
+      return {
+        entry(i){
+          if(i<1 || rsi[i]==null || dn[i]==null) return null;
+          if(rsi[i] <= p.rsiBuy && bars[i].c <= dn[i]) return bars[i].c;
+          return null;
+        },
+        exit(i, ei, ep){
+          if(i-ei<1) return null;
+          if(rsi[i]!=null && rsi[i] >= p.rsiSell){ this.why="rsi_overbought"; return bars[i].c; }
+          if(up[i]!=null && bars[i].c >= up[i]){ this.why="upper_band"; return bars[i].c; }
+          if(p.stopPct && bars[i].c <= ep*(1-p.stopPct/100)){ this.why="stop"; return bars[i].c; }
+          return null;
+        },
+        info(i){ return {rsi:rsi[i], lo:dn[i], up:up[i], mid:mid[i]}; }
+      };
+    }
+  },
+  ema: {
+    name:{ko:"② EMA(9/21) 골든크로스 + 거래량", en:"② EMA(9/21) golden cross + volume"},
+    defaults:{fast:9, slow:21, volMult:1.5},
+    fields:[["fast","EMA 빠름",5,20,1],["slow","EMA 느림",15,60,1],["volMult","거래량 배수",1,3,0.1]],
+    make(bars,p){
+      const c=bars.map(b=>b.c), v=bars.map(b=>b.v);
+      const f=emaArr(c,p.fast), s=emaArr(c,p.slow), vs=smaArr(v,20);
+      return {
+        entry(i){
+          if(i<1) return null;
+          if([f[i-1],s[i-1],f[i],s[i],vs[i]].some(x=>x==null)) return null;
+          if(f[i-1]<=s[i-1] && f[i]>s[i] && bars[i].v >= vs[i]*p.volMult) return bars[i].c;
+          return null;
+        },
+        exit(i,ei,ep){
+          if(i-ei<1) return null;
+          if([f[i-1],s[i-1],f[i],s[i]].some(x=>x==null)) return null;
+          if(f[i-1]>=s[i-1] && f[i]<s[i]){ this.why="dead_cross"; return bars[i].c; }
+          return null;
+        },
+        info(i){ return {fast:f[i], slow:s[i], vol:vs[i]?bars[i].v/vs[i]:null}; }
+      };
+    }
+  },
+  vbreak: {
+    name:{ko:"③ 변동성 돌파 (k=0.5)", en:"③ Volatility breakout (k=0.5)"},
+    defaults:{k:0.5},
+    fields:[["k","k 값",0.1,1,0.1]],
+    sameBar:true,
+    make(bars,p){
+      return {
+        entry(i){
+          if(i<1) return null;
+          const prev=bars[i-1], b=bars[i];
+          const rng=prev.h-prev.l;
+          const target=b.o+p.k*rng;
+          if(b.h>=target && target>0) return Math.max(target,b.o);
+          return null;
+        },
+        exit(i,ei,ep){ this.why="hour_close"; return bars[i].c; },
+        info(i){ const prev=bars[i-1]; return {target: prev? bars[i].o+p.k*(prev.h-prev.l):null}; }
+      };
+    }
+  },
+  optimal: {
+    name:{ko:"✨ 검증 최적 모델 (월 20% 목표형)", en:"✨ Validated optimal model (20%/mo target)"},
+    defaults:{rsiBuy:25, bbK:2.0, tp:4.0, stopAtr:2.2, rsiExit:55, maxHold:6},
+    fields:[["rsiBuy","RSI 매수 ≤",10,35,1],["bbK","BB σ",1.5,3,0.5],["tp","익절 %",1,10,0.5],["stopAtr","ATR 손절 배수",1,4,0.1],["rsiExit","RSI 청산 ≥",40,70,1],["maxHold","최대 보유(시간)",1,72,1]],
+    make(bars,p){
+      const c=bars.map(b=>b.c);
+      const rsi=rsiArr(c,14), mid=smaArr(c,20), sd=stdevArr(c,20);
+      const lo=mid.map((m,i)=> m==null?null:m-p.bbK*sd[i]);
+      const a=atrArr(bars,14);
+      return {
+        entry(i){
+          if(i<1 || rsi[i]==null || lo[i]==null) return null;
+          if(rsi[i] <= p.rsiBuy && bars[i].c <= lo[i]) return bars[i].c;
+          return null;
+        },
+        exit(i,ei,ep){
+          if(i<=ei) return null;
+          const b=bars[i], c2=b.c;
+          if(p.tp && c2 >= ep*(1+p.tp/100)){ this.why="take_profit"; return c2; }
+          if(a[i]!=null){
+            const stop = ep - p.stopAtr*a[i];
+            if(b.l <= stop){ this.why="atr_stop"; return b.o < stop ? b.o : stop; }
+          }
+          if(rsi[i]!=null && rsi[i] >= p.rsiExit){ this.why="rsi_exit"; return c2; }
+          if(p.maxHold && i-ei >= p.maxHold){ this.why="max_hold"; return c2; }
+          return null;
+        },
+        info(i){ return {rsi:rsi[i], lo:lo[i], atr:a[i]}; }
+      };
+    }
+  }
+};
+
+/* ---------------- simulator ---------------- */
+function runSim(bars, key, params, startIdx, endIdx, cash, feePct, slipPct){
+  const p = Object.assign({}, STRATEGIES[key].defaults, params||{});
+  const S = STRATEGIES[key].make(bars,p);
+  const fee = feePct/100, slip = slipPct/100;
+  let acc = cash, units = 0, entryPx = null, entryI = null, cost = 0;
+  const trades = [], eq = [];
+  let barsIn = 0, peak = cash, mdd = 0;
+  const closePos = (i, px, why) => {
+    const sell = px*(1-slip);
+    const net = units*sell*(1-fee);
+    const pnl = net - cost;
+    trades.push({ei:entryI, xi:i, et:bars[entryI].t, xt:bars[i].t, ep:entryPx, xp:sell,
+                 pnl, ret: cost? pnl/cost : 0, bars:i-entryI, why});
+    acc = net; units = 0; entryPx = null; entryI = null; cost = 0;
+  };
+  for(let i=startIdx;i<=endIdx;i++){
+    const b = bars[i];
+    if(units>0){
+      S.why = "";
+      const xp = S.exit(i, entryI, entryPx);
+      if(xp!=null) closePos(i, xp, S.why || "signal");
+    }
+    if(units===0){
+      const sig = S.entry(i);
+      if(sig!=null && sig>0 && acc>0){
+        const px = sig*(1+slip);
+        units = (acc*(1-fee))/px;
+        entryPx = px; entryI = i; cost = acc; acc = 0;
+        if(STRATEGIES[key].sameBar){
+          S.why="";
+          const xp = S.exit(i, entryI, entryPx);
+          if(xp!=null) closePos(i, xp, S.why||"hour_close");
+        }
+      }
+    }
+    const v = acc + units*b.c;
+    eq.push([b.t, v]);
+    if(units>0) barsIn++;
+    if(v>peak) peak=v;
+    if(v/peak-1 < mdd) mdd = v/peak-1;
+  }
+  if(units>0) closePos(endIdx, bars[endIdx].c, "window_end");
+
+  const finalV = eq.length? eq[eq.length-1][1] : cash;
+  const ret = finalV/cash-1;
+  const wins = trades.filter(x=>x.pnl>0);
+  const gp = wins.reduce((s,x)=>s+x.pnl,0);
+  const gl = -trades.filter(x=>x.pnl<=0).reduce((s,x)=>s+x.pnl,0);
+  const days = Math.max(1, (bars[endIdx].t-bars[startIdx].t)/864e5);
+  return {
+    trades, eq: eq.map(([tt,v])=>[tt,v]),
+    ret: ret*100, mdd: mdd*100, win: trades.length? wins.length/trades.length*100 : 0,
+    n: trades.length, bh: (bars[endIdx].c/bars[startIdx].c-1)*100,
+    exposure: barsIn/Math.max(1,endIdx-startIdx+1)*100,
+    pf: gl>0? gp/gl : (gp>0? Infinity : 0),
+    days, monthly: (Math.pow(1+ret, 30/days)-1)*100,
+    finalV, params:p
+  };
+}
+function windowIdx(bars, days){
+  const end = bars.length-1;
+  const startT = bars[end].t - days*864e5;
+  let i = end;
+  while(i>0 && bars[i].t > startT) i--;
+  return [Math.max(1,i), end];
+}
+
+/* ---------------- charts ---------------- */
+function setupCanvas(cv, h){
+  const dpr = Math.min(2, window.devicePixelRatio||1);
+  const w = cv.clientWidth || cv.parentElement.clientWidth;
+  cv.width = Math.max(320, Math.round(w*dpr));
+  cv.height = Math.round((h||cv.height/dpr||220)*dpr);
+  cv.style.height = (h||220)+"px";
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx, W: cv.width/dpr, H: cv.height/dpr};
+}
+function drawPriceChart(cv, bars, opts){
+  if(!bars || bars.length<5) return;
+  const {ctx,W,H} = setupCanvas(cv, 260);
+  const n = Math.min(bars.length, 168);
+  const view = bars.slice(-n);
+  const closes = bars.map(b=>b.c);
+  const midAll=smaArr(closes,20), sdAll=stdevArr(closes,20);
+  const mid=midAll.slice(-n), sd=sdAll.slice(-n);
+  const lo = view.map((b,i)=> mid[i]==null?b.c:mid[i]-2*sd[i]);
+  const hi = view.map((b,i)=> mid[i]==null?b.c:mid[i]+2*sd[i]);
+  let min=Infinity,max=-Infinity;
+  view.forEach((b,i)=>{ min=Math.min(min,b.l,lo[i]); max=Math.max(max,b.h,hi[i]); });
+  const pad = (max-min)*0.08 || 1; min-=pad; max+=pad;
+  const L=66,R=W-8,T=10,B=H-20;
+  const x = i => L + i*(R-L)/Math.max(1,view.length-1);
+  const y = v => B - (v-min)/(max-min)*(B-T);
+  ctx.clearRect(0,0,W,H);
+  // grid
+  ctx.strokeStyle="rgba(34,48,63,.75)"; ctx.lineWidth=1; ctx.font="10px -apple-system,sans-serif"; ctx.fillStyle="#6b7f95";
+  ctx.textAlign="right";
+  for(let g=0;g<=4;g++){
+    const yy=T+(B-T)*g/4;
+    ctx.beginPath(); ctx.moveTo(L,yy); ctx.lineTo(R,yy); ctx.stroke();
+    ctx.fillText(fmtPrice(max-(max-min)*g/4), L-6, yy-2);
+  }
+  ctx.textAlign="left";
+  // band fill
+  ctx.beginPath(); ctx.moveTo(x(0),y(hi[0]));
+  hi.forEach((v,i)=>ctx.lineTo(x(i),y(v)));
+  for(let i=view.length-1;i>=0;i--) ctx.lineTo(x(i),y(lo[i]));
+  ctx.closePath(); ctx.fillStyle="rgba(143,163,184,.10)"; ctx.fill();
+  // band edges
+  ctx.strokeStyle="rgba(143,163,184,.35)"; ctx.lineWidth=1;
+  [hi,lo].forEach(arr=>{ ctx.beginPath(); arr.forEach((v,i)=> i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v))); ctx.stroke(); });
+  // price
+  ctx.beginPath(); view.forEach((b,i)=> i?ctx.lineTo(x(i),y(b.c)):ctx.moveTo(x(i),y(b.c)));
+  ctx.strokeStyle="#1fd1a5"; ctx.lineWidth=1.8; ctx.lineJoin="round"; ctx.stroke();
+  // last point
+  const last=view[view.length-1];
+  ctx.beginPath(); ctx.arc(x(view.length-1), y(last.c), 3, 0, Math.PI*2); ctx.fillStyle="#1fd1a5"; ctx.fill();
+  // time labels
+  ctx.fillStyle="#6b7f95";
+  const t0=new Date(view[0].t), t1=new Date(last.t);
+  ctx.fillText(t0.toLocaleDateString("ko-KR",{month:"2-digit",day:"2-digit"}), L, H-5);
+  ctx.textAlign="right"; ctx.fillText(t1.toLocaleDateString("ko-KR",{month:"2-digit",day:"2-digit"}), R, H-5); ctx.textAlign="left";
+}
+function drawEquityChart(cv, eq, bars, startIdx){
+  if(!eq || eq.length<2) return;
+  const {ctx,W,H} = setupCanvas(cv, 240);
+  const base = eq[0][1];
+  const bh = eq.map(([tt,v])=>{
+    let j=startIdx; while(j<bars.length-1 && bars[j].t<tt) j++;
+    return [tt, base*(bars[j].c/bars[startIdx].c)];
+  });
+  const n = eq.length;
+  const step = Math.max(1, Math.floor(n/600));
+  const pick = arr => arr.filter((_,i)=> i%step===0 || i===arr.length-1);
+  const A = pick(eq), Bh = pick(bh.map(([tt,v],i)=>[tt,v]));
+  let min=Infinity,max=-Infinity;
+  [...A,...Bh].forEach(([,v])=>{ min=Math.min(min,v); max=Math.max(max,v); });
+  const pad=(max-min)*0.10||1; min-=pad; max+=pad;
+  const L=72,R=W-8,T=10,B=H-20;
+  const x=i=>L+i*(R-L)/Math.max(1,A.length-1);
+  const y=v=>B-(v-min)/(max-min)*(B-T);
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle="rgba(34,48,63,.75)"; ctx.lineWidth=1; ctx.font="10px -apple-system,sans-serif"; ctx.fillStyle="#6b7f95";
+  ctx.textAlign="right";
+  for(let g=0;g<=4;g++){
+    const yy=T+(B-T)*g/4;
+    ctx.beginPath(); ctx.moveTo(L,yy); ctx.lineTo(R,yy); ctx.stroke();
+    ctx.fillText(Math.round(max-(max-min)*g/4).toLocaleString("ko-KR"), L-6, yy-2);
+  }
+  ctx.textAlign="left";
+  const line=(arr,color,w)=>{
+    ctx.beginPath(); arr.forEach(([,v],i)=> i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)));
+    ctx.strokeStyle=color; ctx.lineWidth=w; ctx.stroke();
+  };
+  line(Bh,"rgba(245,181,69,.75)",1.2);
+  line(A,"#1fd1a5",1.8);
+  // baseline
+  const yb=y(base);
+  ctx.setLineDash([4,4]); ctx.strokeStyle="rgba(143,163,184,.4)"; ctx.beginPath(); ctx.moveTo(L,yb); ctx.lineTo(R,yb); ctx.stroke(); ctx.setLineDash([]);
+}
+
+/* ---------------- dashboard ---------------- */
+function renderChips(){
+  const box=$("#marketChips"); box.innerHTML="";
+  MARKETS.forEach(m=>{
+    const tk=state.tickers[m.id];
+    const chg=tk? tk.signed_change_rate*100 : null;
+    const b=el("button","chip"+(m.id===state.market?" on":""));
+    b.innerHTML=`<span class="sym">${m.sym}</span><span class="pct ${chg==null?"flat":cls(chg)} num">${chg==null?"—":pct(chg)}</span>`;
+    b.addEventListener("click", ()=>selectMarket(m.id));
+    box.appendChild(b);
+  });
+}
+function renderHeaderPrice(){
+  const tk=state.tickers[state.market];
+  const mk=M[state.market];
+  $("#dashMarketName").textContent = state.market+" · "+(LANG==="ko"?mk.ko:mk.en);
+  if(!tk){ return; }
+  $("#dashPrice").innerHTML = fmtPrice(tk.trade_price)+"<small> KRW</small>";
+  const chg=tk.signed_change_rate*100;
+  $("#dashDelta").className="delta num "+cls(chg);
+  $("#dashDelta").textContent = `${chg>0?"▲":chg<0?"▼":"—"} ${pct(chg)}  ·  ${fmtKRW(tk.signed_change_price)} KRW`;
+  $("#mHigh").textContent = fmtPrice(tk.high_price);
+  $("#mLow").textContent = fmtPrice(tk.low_price);
+  $("#mVol").textContent = volText(tk.acc_trade_price_24h);
+  const _b=(state.candles[state.market]||{}).bars;
+  if(_b && _b.length>20){ const rr=rsiArr(_b.map(x=>x.c),[14])[_b.length-1]; $("#mRsi").textContent = rr==null?"—":rr.toFixed(1); }
+  $("#dashUpdated").textContent = `${t("asof")} ${fmtClock(state.lastTick||Date.now())}`;
+}
+function renderSignals(){
+  const bars=(state.candles[state.market]||{}).bars;
+  const box=$("#sigList"); box.innerHTML="";
+  if(!bars || bars.length<30){ box.appendChild(el("div","small muted","—")); return; }
+  const i=bars.length-1;
+  { const rr=rsiArr(bars.map(x=>x.c),14)[i]; $("#mRsi").textContent = rr==null?"—":rr.toFixed(1); }
+  for(const key of ["rsib","ema","vbreak","optimal"]){
+    const def=STRATEGIES[key];
+    const S=def.make(bars, def.defaults);
+    const inf=S.info? S.info(i):null;
+    let status="hold", why="";
+    if(key==="rsib"){
+      const e=S.entry(i);
+      if(e!=null) status="buy";
+      else if(inf.rsi>=def.defaults.rsiSell) status="exit";
+      why=`RSI ${inf.rsi==null?"—":inf.rsi.toFixed(1)} · ${t("lg_bb")} ${inf.lo==null?"—":fmtPrice(inf.lo)}~${inf.up==null?"—":fmtPrice(inf.up)}`;
+    } else if(key==="ema"){
+      if(S.entry(i)!=null) status="buy";
+      else if(inf.fast!=null&&inf.slow!=null&&inf.fast<inf.slow) status="exit";
+      why=`EMA ${inf.fast==null?"—":fmtPrice(inf.fast)} / ${inf.slow==null?"—":fmtPrice(inf.slow)} · ${t("vol_lbl")} ${inf.vol==null?"—":inf.vol.toFixed(2)}x`;
+    } else if(key==="vbreak"){
+      if(S.entry(i)!=null) status="buy";
+      why=`${t("target_lbl")} ${inf.target==null?"—":fmtPrice(inf.target)} (k=${def.defaults.k})`;
+    } else {
+      if(S.entry(i)!=null) status="buy";
+      else if(inf.rsi>=def.defaults.rsiExit) status="exit";
+      why=`RSI ${inf.rsi==null?"—":inf.rsi.toFixed(1)} · ${t("lg_bb")}↓ ${inf.lo==null?"—":fmtPrice(inf.lo)} · ATR ${inf.atr==null?"—":fmtPrice(inf.atr)}`;
+    }
+    const badge = status==="buy"?`<span class="badge buy">${t("sig_buy")}</span>`
+      : status==="exit"?`<span class="badge sell">${t("sig_exit")}</span>`
+      : `<span class="badge hold">${t("sig_hold")}</span>`;
+    const card=el("div","sig");
+    card.innerHTML=`<div class="head"><span class="name">${def.name[LANG]||def.name.ko}</span>${badge}</div>
+      <div class="why">${why}</div>`;
+    box.appendChild(card);
+  }
+}
+function renderOverview(){
+  const tb=$("#overviewTbl tbody"); tb.innerHTML="";
+  MARKETS.forEach(m=>{
+    const tk=state.tickers[m.id]; if(!tk) return;
+    const chg=tk.signed_change_rate*100;
+    const tr=el("tr");
+    tr.innerHTML=`<td>${m.sym}<span class="muted small"> /KRW</span></td>
+      <td class="num">${fmtPrice(tk.trade_price)}</td>
+      <td class="num ${cls(chg)}">${pct(chg)}</td>
+      <td class="num muted">${fmtPrice(tk.high_price)}</td>
+      <td class="num muted">${fmtPrice(tk.low_price)}</td>
+      <td class="num muted">${volText(tk.acc_trade_price_24h)}</td>`;
+    tr.style.cursor="pointer";
+    tr.addEventListener("click",()=>selectMarket(m.id));
+    tb.appendChild(tr);
+  });
+}
+function setSource(src, note){
+  state.src=src;
+  const dot=$("#srcDot"), txt=$("#srcText");
+  dot.className="dot "+(src==="upbit"?"live":src==="binance"||src==="coingecko"?"warn":"");
+  txt.textContent = src==="upbit"? t("src_live") : src==="binance"||src==="coingecko" ? t("src_delayed") : src==="cached"? t("src_cached") : t("src_offline");
+  if(note) txt.textContent += " · "+note;
+}
+
+/* ---------------- state & data loading ---------------- */
+const state = {
+  market:"KRW-BTC", days:7, strat:"optimal",
+  tickers:{}, candles:{}, pending:{}, sim:null, cmp:null,
+  lastTick:0, timer:null, loaded:false
+};
+const volText = v => LANG==="ko" ? (v/1e8).toFixed(0)+"억" : (v/1e8).toFixed(0)+"M";
+
+async function refreshTickers(){
+  try{
+    const arr = await API.ticker(MARKETS.map(m=>m.id));
+    const map={};
+    arr.forEach(x=>{ map[x.market]=x; });
+    if(!Object.keys(map).length) throw new Error("empty");
+    state.tickers = map; state.lastTick = Date.now();
+    if(state.src!=="binance") setSource("upbit");
+    renderChips(); renderHeaderPrice(); renderOverview(); renderPaper(); checkAlerts();
+  }catch(e){
+    setSource("offline");
+  }
+}
+
+async function ensureCandles(id, days){
+  const need = Math.min(940, days*24 + 210);
+  const cur = state.candles[id];
+  if(cur && cur.bars && cur.bars.length >= need) return cur.bars;
+  if(state.pending[id]) return state.pending[id];
+  const p = (async()=>{
+    const res = await loadCandles(id, need);
+    state.candles[id] = res;
+    if(id===state.market){
+      setSource(res.source, res.source==="binance"?"Binance USDT":null);
+    }
+    return res.bars;
+  })();
+  state.pending[id]=p;
+  try{ return await p; } finally { delete state.pending[id]; }
+}
+
+async function selectMarket(id){
+  state.market=id;
+  renderChips();
+  renderHeaderPrice();
+  renderSignals();
+  const bars = state.candles[id] && state.candles[id].bars;
+  if(bars) drawPriceChart($("#priceChart"), bars);
+  $("#paperHint").textContent="";
+  try{
+    const b = await ensureCandles(id, state.days);
+    drawPriceChart($("#priceChart"), b);
+    renderSignals();
+    if(state.loaded) runSelected(true);
+  }catch(e){ /* shown in status */ }
+}
+
+/* ---------------- simulator UI ---------------- */
+function renderParamBox(){
+  const key=state.strat, def=STRATEGIES[key], box=$("#paramBox");
+  box.innerHTML="";
+  const wrap=el("div","grid4");
+  def.fields.forEach(([id,label,min,max,step])=>{
+    const d=el("div");
+    d.innerHTML=`<label class="f">${label}</label><input type="number" id="pf_${id}" value="${def.defaults[id]}" min="${min}" max="${max}" step="${step}">`;
+    wrap.appendChild(d);
+  });
+  box.appendChild(wrap);
+}
+function readParams(){
+  const def=STRATEGIES[state.strat], out={};
+  def.fields.forEach(([id])=>{ const e=$("#pf_"+id); if(e) out[id]=parseFloat(e.value); });
+  return out;
+}
+function kpiCard(label,val,note,klass){
+  return `<div class="kpi"><div class="lab">${label}</div><div class="val ${klass||""}">${val}</div>${note?`<div class="note">${note}</div>`:""}</div>`;
+}
+function renderSim(r, bars, i0, key){
+  state.sim=r;
+  const seed = parseFloat($("#seedInput").value)||1e7;
+  const k=$("#simKpis"); k.innerHTML="";
+  k.innerHTML =
+    kpiCard(t("kpi_net"), pct(r.ret), `${t("seed_lbl")} ${fmtKRW(seed)} → ${fmtKRW(r.finalV)}`, cls(r.ret)) +
+    kpiCard(t("kpi_win"), r.win.toFixed(1)+"%", `${r.n} ${t("kpi_trades")}`, "") +
+    kpiCard(t("kpi_mdd"), r.mdd.toFixed(2)+"%", t("expo_lbl")+" "+r.exposure.toFixed(0)+"%", "down") +
+    kpiCard(t("kpi_bh"), pct(r.bh), "", cls(r.bh)) +
+    kpiCard(t("kpi_excess"), pct(r.ret-r.bh), "", cls(r.ret-r.bh)) +
+    kpiCard(t("kpi_monthly"), pct(r.monthly), (LANG==="ko"?"30일 환산(단순)":"simple 30d"), cls(r.monthly));
+  drawEquityChart($("#equityChart"), r.eq, bars, i0);
+  const tb=$("#tradeTbl tbody"); tb.innerHTML="";
+  if(!r.trades.length){
+    tb.innerHTML=`<tr><td colspan="8" class="muted">${t("no_trades")}</td></tr>`;
+  } else {
+    r.trades.slice(-60).reverse().forEach((tr,idx)=>{
+      const row=el("tr");
+      row.innerHTML=`<td>${r.trades.length-idx}</td>
+        <td>${fmtTime(tr.et)}</td><td>${fmtTime(tr.xt)}</td>
+        <td class="num">${fmtPrice(tr.ep)}</td><td class="num">${fmtPrice(tr.xp)}</td>
+        <td class="num ${cls(tr.pnl)}">${fmtKRW(tr.pnl)}</td>
+        <td class="num ${cls(tr.ret*100)}">${pct(tr.ret*100)}</td>
+        <td class="muted">${t("why_"+tr.why)||tr.why}</td>`;
+      tb.appendChild(row);
+    });
+  }
+  $("#simStatus").textContent = `${t("sim_done")} · ${key} · ${r.days.toFixed(0)}d · ${r.n} ${LANG==="ko"?"거래":""}`;
+}
+async function runSelected(silent){
+  const key=state.strat;
+  if(!silent) $("#simStatus").textContent=t("sim_running");
+  try{
+    const bars = await ensureCandles(state.market, state.days);
+    const [i0,i1]=windowIdx(bars, state.days);
+    const seed = parseFloat($("#seedInput").value)||1e7;
+    const fee = parseFloat($("#feeInput").value)||0;
+    const slip = parseFloat($("#slipInput").value)||0;
+    const r = runSim(bars, key, readParams(), i0, i1, seed, fee, slip);
+    renderSim(r, bars, i0, key);
+  }catch(e){
+    $("#simStatus").textContent = t("sim_fail");
+  }
+}
+async function runCompare(){
+  try{
+    const bars = await ensureCandles(state.market, state.days);
+    const [i0,i1]=windowIdx(bars, state.days);
+    const seed = parseFloat($("#seedInput").value)||1e7;
+    const fee = parseFloat($("#feeInput").value)||0;
+    const slip = parseFloat($("#slipInput").value)||0;
+    const rows = Object.keys(STRATEGIES).map(k=>({k, r: runSim(bars,k,{},i0,i1,seed,fee,slip)}));
+    state.cmp=rows;
+    const tb=$("#cmpTbl tbody"); tb.innerHTML="";
+    const traded = rows.filter(x=>x.r.n>0);
+    const best = (traded.length?traded:rows).reduce((a,b)=> b.r.ret>a.r.ret?b:a, (traded[0]||rows[0]));
+    rows.forEach(({k,r})=>{
+      const tr=el("tr");
+      const nm=STRATEGIES[k].name[LANG]||STRATEGIES[k].name.ko;
+      tr.innerHTML=`<td>${nm}${k===best.k?' <span class="badge buy" style="font-size:9.5px">BEST</span>':''}</td>
+        <td class="num ${cls(r.ret)}"><b>${pct(r.ret)}</b></td>
+        <td class="num">${r.win.toFixed(0)}%</td>
+        <td class="num down">${r.mdd.toFixed(1)}%</td>
+        <td class="num">${r.n}</td>
+        <td class="num ${cls(r.bh)}">${pct(r.bh)}</td>
+        <td class="num ${cls(r.ret-r.bh)}">${pct(r.ret-r.bh)}</td>`;
+      tb.appendChild(tr);
+    });
+    $("#cmpScope").textContent = `${M[state.market].sym} · ${state.days}D · 1H`;
+    $("#compareCard").classList.remove("hide");
+  }catch(e){ $("#simStatus").textContent=t("sim_fail"); }
+}
+
+/* ---------------- validation report ---------------- */
+const REPORT = {
+  asof:"2026-12-04 14:00 KST",
+  window:"2026-09-28 14:00 → 2026-12-04 14:00 (KST)",
+  bh:-28.63,
+  models:[
+    {ko:"① 초기 가설 (RSI+BB, 손절 없음)", en:"① First hypothesis (RSI+BB, no stop)",
+     rule:{ko:"RSI14≤30 & 하단밴드 터치 매수 / RSI≥70 또는 상단밴드 청산", en:"Buy RSI14≤30 & lower band / exit RSI≥70 or upper band"},
+     d30:{ret:-3.17,win:50.5,mdd:-24.0,n:47}, d7:{ret:-0.82,win:43.8,mdd:-9.6,n:14}},
+    {ko:"② 1차 수정 (손절·익절 추가)", en:"② Fix 1 (stop + take profit)",
+     rule:{ko:"진입 RSI≤25 & BB(2σ) · 익절 +4% · ATR 2.0배 손절 · RSI55 청산 · 최대 6시간", en:"Entry RSI≤25 & BB(2σ) · TP +4% · ATR 2.0x stop · RSI55 exit · max 6h"},
+     d30:{ret:1.32,win:54.2,mdd:-13.2,n:77}, d7:{ret:-1.16,win:39.0,mdd:-9.3,n:20}},
+    {ko:"✨ 최적 모델 (최종)", en:"✨ Optimal model (final)",
+     rule:{ko:"진입 RSI≤25 & BB(2σ) · 익절 +4% · ATR 2.2배 손절 · RSI55 청산 · 최대 6시간", en:"Entry RSI≤25 & BB(2σ) · TP +4% · ATR 2.2x stop · RSI55 exit · max 6h"},
+     d30:{ret:2.76,win:56.7,mdd:-10.2,n:74}, d7:{ret:0.17,win:51.5,mdd:-10.2,n:20}},
+  ],
+  perMarket:[
+    ["BTC",-5.32,40.0,15,-10.2],["ETH",-0.21,44.4,9,-6.1],["XRP",-8.51,33.3,9,-8.5],["SOL",-3.08,62.5,8,-7.9],
+    ["DOGE",1.51,60.0,10,-8.0],["ADA",5.94,80.0,5,-6.8],["AVAX",14.92,66.7,9,-8.0],["SUI",16.84,66.7,9,-5.8]
+  ]
+};
+function renderReport(){
+  $("#repMeta").textContent = `${t("asof")} ${REPORT.asof} · ${REPORT.window} · ${t("rep_fee_note")}`;
+  const cards=$("#repCards"); cards.innerHTML="";
+  REPORT.models.forEach((m,idx)=>{
+    const best = idx===REPORT.models.length-1;
+    const c=el("div","rep-card"+(best?" best":""));
+    c.innerHTML=`<div class="step">${best?"OPTIMAL":"STEP "+(idx+1)}</div>
+      <div class="ttl">${m[LANG]||m.ko}</div>
+      <div class="big num ${cls(m.d30.ret)}">${pct(m.d30.ret)}</div>
+      <div class="sub">${t("kpi_win")} ${m.d30.win.toFixed(0)}% · ${t("th_mdd")} ${m.d30.mdd.toFixed(1)}% · ${m.d30.n} ${t("th_trades")}</div>
+      <div class="sub" style="margin-top:6px">${LANG==="ko"?"7일":"7d"}: <span class="${cls(m.d7.ret)}">${pct(m.d7.ret)}</span></div>`;
+    cards.appendChild(c);
+  });
+  const tb=$("#repTbl tbody"); tb.innerHTML="";
+  REPORT.models.forEach(m=>{
+    const tr=el("tr");
+    tr.innerHTML=`<td><b>${m[LANG]||m.ko}</b></td><td class="muted" style="text-align:left;white-space:normal;min-width:200px">${m.rule[LANG]||m.rule.ko}</td>
+      <td class="num ${cls(m.d30.ret)}"><b>${pct(m.d30.ret)}</b></td><td class="num">${m.d30.win.toFixed(0)}%</td>
+      <td class="num down">${m.d30.mdd.toFixed(1)}%</td><td class="num">${m.d30.n}</td>
+      <td class="num ${cls(m.d7.ret)}">${pct(m.d7.ret)}</td>
+      <td class="num ${cls(REPORT.bh)}">${pct(REPORT.bh)}</td>`;
+    tb.appendChild(tr);
+  });
+  const diag=$("#diagList");
+  const DIAG = LANG==="ko" ? [
+    "<b>문제 1 — 손절 부재.</b> 초기 모델은 하락장에서 떨어지는 칼날을 그대로 맞았습니다. 30일 BTC -22.6%, ETH -17.1%, 최대낙폭 -24.0%.",
+    "<b>문제 2 — 늦은 청산.</b> RSI 70까지 기다리면 반등이 끝난 뒤입니다. 익절 +4%·RSI 55 조기 청산으로 보유 시간을 6시간 이내로 줄였습니다.",
+    "<b>문제 3 — 잦은 손절(노이즈).</b> 손절을 2.0 ATR에서 <b>2.2 ATR</b>로 넓히자 승률 54.2% → 56.7%, MDD -13.2% → -10.2%로 개선됐습니다.",
+    "<b>검증한 대안 — 추세추종.</b> EMA(9/21) 크로스는 30일 승률 15%, 변동성 돌파(k=0.5)는 1시간봉에서 2,331회 거래로 수수료만 -35%. 하락장 1시간봉에서는 역추세 반등 + 손절 관리가 우세했습니다.",
+    "<b>과최적화 방지.</b> 파라미터 이웃(RSI 22·25·28, 익절 3.5~5%, 손절 1.8~2.2 ATR)을 모두 확인해 한 점에만 맞춘 값이 아님을 확인했습니다. 조정 구간(9/28~11/19) +4.01%, 검증 구간(11/19~12/4) +2.10%로 방향이 유지됐습니다."
+  ] : [
+    "<b>Problem 1 — no stop.</b> The first model caught falling knives: over 30 days BTC -22.6%, ETH -17.1%, max drawdown -24.0%.",
+    "<b>Problem 2 — late exit.</b> Waiting for RSI 70 exits after the bounce dies. Early exit at +4% TP / RSI 55 cut holding time under 6 hours.",
+    "<b>Problem 3 — noise stops.</b> Widening the stop from 2.0 to <b>2.2 ATR</b> raised the win rate 54.2% → 56.7% and improved MDD from -13.2% to -10.2%.",
+    "<b>Alternative tested — trend following.</b> EMA(9/21) cross won only 15% of trades in 30 days; volatility breakout (k=0.5) on 1h bars made 2,331 trades and lost 35% to fees alone. In a downtrend, mean-reversion bounces with strict risk control won.",
+    "<b>Overfit guard.</b> Neighbouring parameters (RSI 22/25/28, TP 3.5–5%, stop 1.8–2.2 ATR) were all checked, so this is not a single-point fit. Tuning window (9/28–11/19) +4.01% and validation window (11/19–12/4) +2.10% kept the same direction."
+  ];
+  diag.innerHTML = DIAG.map(d=>`<li>${d}</li>`).join("");
+
+  const P = [
+    ["RSI(14) 진입", "≤ 25"], [LANG==="ko"?"볼린저":"Bollinger", "20, 2.0σ"], [LANG==="ko"?"익절":"Take profit", "+4%"],
+    [LANG==="ko"?"손절":"Stop", "2.2 × ATR(14)"], [LANG==="ko"?"청산":"Exit", "RSI ≥ 55"], [LANG==="ko"?"최대 보유":"Max hold", LANG==="ko"?"6시간":"6h"],
+    [LANG==="ko"?"수수료":"Fee", "0.05% / side"], [LANG==="ko"?"슬리피지":"Slippage", "0.02% / side"]
+  ];
+  $("#optParams").innerHTML = P.map(([k,v])=>`<div class="kv"><span class="k">${k}</span><span class="v num">${v}</span></div>`).join("");
+
+  const pm=$("#pmTbl tbody"); pm.innerHTML="";
+  REPORT.perMarket.forEach(([sym,ret,win,n,mdd])=>{
+    const tr=el("tr");
+    tr.innerHTML=`<td>${sym}</td><td class="num ${cls(ret)}">${pct(ret)}</td><td class="num">${win.toFixed(0)}%</td><td class="num down">${mdd.toFixed(1)}%</td><td class="num">${n}</td>`;
+    pm.appendChild(tr);
+  });
+  const lev = Math.log(1.20)/Math.log(1.0276);
+  const g = LANG==="ko" ? `
+    <div class="grid4" style="margin-bottom:10px">
+      <div class="kpi"><div class="lab">${t("gap_got")}</div><div class="val up">+2.76%</div><div class="note">8개 마켓 평균 · 30일</div></div>
+      <div class="kpi"><div class="lab">${t("gap_need")}</div><div class="val">+17.2%p</div><div class="note">20.00% − 2.76%</div></div>
+      <div class="kpi"><div class="lab">${t("gap_lev")}</div><div class="val down">약 ${lev.toFixed(1)}배</div><div class="note">(1+2.76%)^L = 1.20</div></div>
+      <div class="kpi"><div class="lab">${t("gap_mdd")}</div><div class="val down">약 ${(REPORT.models[2].d30.mdd*lev).toFixed(0)}%</div><div class="note">청산 위험</div></div>
+    </div>
+    <ul class="diag">
+      <li><b>결론: 이번 30일 구간에서 롱온리 현물 모델로 월 20%는 나오지 않았습니다.</b> 시장(B&H)이 -28.63%인 구간이라 절대 수익을 만들 구간 자체가 아니었습니다.</li>
+      <li>같은 모델을 알트 3종(ADA·AVAX·SUI)에만 적용하면 평균 +12.6%였습니다. 다만 이는 결과를 본 뒤 코인을 고른 <b>사후 선택 편향</b>이라 모델의 성과로 주장하지 않습니다.</li>
+      <li>20%를 억지로 맞추려면 약 6.7배 레버리지가 필요하고, 그 경우 예상 MDD가 -69%로 청산 위험이 현실화됩니다. 업비트 KRW 마켓은 현물만 지원합니다.</li>
+      <li>현실적 목표: <b>월 3~6% + MDD 10% 이내</b>를 추세장에서 노리는 것이며, 이 모델은 그 방향의 검증된 출발점입니다.</li>
+    </ul>` : `
+    <div class="grid4" style="margin-bottom:10px">
+      <div class="kpi"><div class="lab">${t("gap_got")}</div><div class="val up">+2.76%</div><div class="note">8-market average · 30d</div></div>
+      <div class="kpi"><div class="lab">${t("gap_need")}</div><div class="val">+17.2pp</div><div class="note">20.00% − 2.76%</div></div>
+      <div class="kpi"><div class="lab">${t("gap_lev")}</div><div class="val down">~${lev.toFixed(1)}x</div><div class="note">(1+2.76%)^L = 1.20</div></div>
+      <div class="kpi"><div class="lab">${t("gap_mdd")}</div><div class="val down">~${(REPORT.models[2].d30.mdd*lev).toFixed(0)}%</div><div class="note">liquidation risk</div></div>
+    </div>
+    <ul class="diag">
+      <li><b>Bottom line: a long-only spot model did not reach 20% a month in this window.</b> The market itself fell 28.63%, so this was not a window for absolute gains.</li>
+      <li>Applied only to three alts (ADA, AVAX, SUI) the same model averaged +12.6% — but that is <b>hindsight selection</b> and is not claimed as the model's performance.</li>
+      <li>Forcing 20% would need about 6.7x leverage, which puts expected MDD near -69% — liquidation territory. Upbit KRW markets are spot only.</li>
+      <li>A realistic target is <b>3–6% a month with MDD under 10%</b> in a trending market; this model is a validated starting point for that.</li>
+    </ul>`;
+  $("#gapBody").innerHTML=g;
+  $("#repHonest").innerHTML = t("honest");
+  $("#footAsOf").textContent = t("asof")+" "+REPORT.asof;
+}
+
+/* ---------------- paper trading ---------------- */
+const PAPER_KEY="ubt_paper_v1";
+function paperGet(){
+  let s=cacheGet(PAPER_KEY);
+  if(!s || typeof s.cash!=="number") s={cash:1e7, start:1e7, pos:{}, log:[]};
+  if(!s.pos) s.pos={}; if(!s.log) s.log=[];
+  return s;
+}
+function paperSave(s){ cacheSet(PAPER_KEY,s); }
+function paperPrice(id){ const tk=state.tickers[id]; return tk? tk.trade_price : null; }
+function paperEquity(){
+  const s=paperGet();
+  let v=s.cash;
+  for(const id in s.pos){ const px=paperPrice(id)||s.pos[id].avg; v += s.pos[id].qty*px; }
+  return v;
+}
+function renderPaper(){
+  const s=paperGet();
+  const eq=paperEquity();
+  const pnl=eq-s.start;
+  $("#paperKpis").innerHTML =
+    kpiCard(t("paper_cash"), fmtKRW(s.cash)+" KRW","","") +
+    kpiCard(t("paper_equity"), fmtKRW(eq)+" KRW","","") +
+    kpiCard(t("paper_pnl"), (pnl>=0?"+":"")+fmtKRW(pnl)+" KRW", pct(pnl/s.start*100), cls(pnl)) +
+    kpiCard(t("paper_pos"), String(Object.keys(s.pos).length), Object.keys(s.pos).map(id=>M[id]?M[id].sym:id).join(" ")||"—","");
+  const tb=$("#posTbl tbody"); tb.innerHTML="";
+  const ids=Object.keys(s.pos);
+  if(!ids.length) tb.innerHTML=`<tr><td colspan="6" class="muted">${t("paper_empty")}</td></tr>`;
+  ids.forEach(id=>{
+    const p=s.pos[id], px=paperPrice(id)||p.avg;
+    const val=p.qty*px, pnl2=val-p.qty*p.avg;
+    const tr=el("tr");
+    tr.innerHTML=`<td>${M[id]?M[id].sym:id}</td><td class="num">${p.qty.toFixed(6)}</td>
+      <td class="num">${fmtPrice(p.avg)}</td><td class="num">${fmtPrice(px)}</td>
+      <td class="num">${fmtKRW(val)}</td><td class="num ${cls(pnl2)}">${fmtKRW(pnl2)}</td>`;
+    tb.appendChild(tr);
+  });
+  const lb=$("#paperTbl tbody"); lb.innerHTML="";
+  if(!s.log.length) lb.innerHTML=`<tr><td colspan="6" class="muted">${t("paper_empty")}</td></tr>`;
+  s.log.slice(0,50).forEach(x=>{
+    const tr=el("tr");
+    tr.innerHTML=`<td>${fmtTime(x.t)}</td><td>${x.side==="buy"?(LANG==="ko"?"매수":"Buy"):(LANG==="ko"?"매도":"Sell")}</td>
+      <td>${M[x.market]?M[x.market].sym:x.market}</td><td class="num">${fmtPrice(x.px)}</td>
+      <td class="num">${fmtKRW(x.amt)}</td><td class="num ${x.pnl==null?"":cls(x.pnl)}">${x.pnl==null?"—":fmtKRW(x.pnl)}</td>`;
+    lb.appendChild(tr);
+  });
+}
+function paperBuy(){
+  const id=$("#paperMarket").value;
+  const amt=parseFloat($("#paperAmt").value)||0;
+  const px=paperPrice(id);
+  if(!px){ toast(t("sim_fail")); return; }
+  const s=paperGet();
+  if(amt>s.cash){ toast(t("paper_no_cash")); return; }
+  const fee=(parseFloat($("#feeInput").value)||0.05)/100;
+  const qty=(amt*(1-fee))/px;
+  const p=s.pos[id]||{qty:0,avg:0};
+  const totalQty=p.qty+qty;
+  p.avg=(p.qty*p.avg+amt*(1-fee))/totalQty;
+  p.qty=totalQty;
+  s.pos[id]=p; s.cash-=amt;
+  s.log.unshift({t:Date.now(),side:"buy",market:id,px,amt,pnl:null});
+  paperSave(s); renderPaper(); toast(`${t("paper_bought")}: ${M[id].sym} ${fmtKRW(amt)} KRW`);
+}
+function paperSell(){
+  const id=$("#paperMarket").value;
+  const s=paperGet(); const p=s.pos[id];
+  const px=paperPrice(id);
+  if(!p||!px){ toast(t("paper_empty")); return; }
+  const fee=(parseFloat($("#feeInput").value)||0.05)/100;
+  const amt=p.qty*px*(1-fee);
+  const pnl=amt-p.qty*p.avg;
+  s.cash+=amt; delete s.pos[id];
+  s.log.unshift({t:Date.now(),side:"sell",market:id,px,amt,pnl});
+  paperSave(s); renderPaper(); toast(`${t("paper_sold")}: ${M[id].sym} ${fmtKRW(amt)} KRW`);
+}
+
+/* ---------------- alerts ---------------- */
+const ALERT_KEY="ubt_alerts_v1";
+function alertsGet(){ return cacheGet(ALERT_KEY)||[]; }
+function alertsSave(a){ cacheSet(ALERT_KEY,a); }
+const C_LABEL = {price_above:"c_pa",price_below:"c_pb",rsi_above:"c_ra",rsi_below:"c_rb",chg_above:"c_ca",chg_below:"c_cb"};
+function rsiNow(id){
+  const c=state.candles[id];
+  if(!c||!c.bars||c.bars.length<20) return null;
+  const a=c.bars.map(b=>b.c); const r=rsiArr(a,14);
+  return r[r.length-1];
+}
+function renderAlerts(){
+  const list=alertsGet().filter(a=>a.on!==false);
+  const box=$("#alertList"); box.innerHTML="";
+  if(!list.length){ box.innerHTML=`<div class="small muted">${t("alert_empty")}</div>`; }
+  list.forEach(a=>{
+    const d=el("div","alertitem");
+    const unit=a.type.startsWith("price")?" KRW":a.type.startsWith("chg")?" %":"";
+    d.innerHTML=`<span class="cond">${M[a.market]?M[a.market].sym:a.market} · <b>${t(C_LABEL[a.type])} ${a.val}${unit}</b>
+      ${a.last?`<span class="muted small"> · ${t("alert_triggered")} ${fmtTime(a.last)}</span>`:""}</span>`;
+    const del=el("button","btn small danger",t("del"));
+    del.addEventListener("click",()=>{ alertsSave(alertsGet().filter(x=>x.id!==a.id)); renderAlerts(); });
+    d.appendChild(del);
+    box.appendChild(d);
+  });
+  const perm = ("Notification" in window)? Notification.permission : "unsupported";
+  $("#alertPermTag").textContent = perm==="granted"?"ON":perm==="denied"?"BLOCKED":perm.toUpperCase();
+  $("#notifyState").textContent = perm==="granted"?t("notify_granted"):perm==="denied"?t("notify_denied"):perm==="unsupported"?t("notify_unsupported"):"";
+  const left=alertsGet().length;
+  if(left && !$("#alertList").dataset.count) $("#alertList").dataset.count=left;
+}
+function addAlert(){
+  const market=$("#alertMarket").value, type=$("#alertType").value, val=parseFloat($("#alertVal").value);
+  if(!isFinite(val)) return;
+  const a=alertsGet();
+  a.push({id:Date.now()+"-"+Math.random().toString(36).slice(2,6), market, type, val, on:true, last:0});
+  alertsSave(a); renderAlerts(); toast(t("alert_created"));
+}
+function notifyBrowser(title, body){
+  try{
+    if("Notification" in window && Notification.permission==="granted"){
+      new Notification(title,{body, icon:"icon-192.png", tag:"ubt"});
+    }
+  }catch(e){}
+}
+function checkAlerts(){
+  const a=alertsGet(); if(!a.length) return;
+  let changed=false;
+  a.forEach(al=>{
+    if(al.on===false) return;
+    const tk=state.tickers[al.market]; if(!tk) return;
+    const price=tk.trade_price, chg=tk.signed_change_rate*100;
+    let hit=false;
+    if(al.type==="price_above") hit = price>=al.val;
+    if(al.type==="price_below") hit = price<=al.val;
+    if(al.type==="chg_above") hit = chg>=al.val;
+    if(al.type==="chg_below") hit = chg<=al.val;
+    if(al.type==="rsi_above"||al.type==="rsi_below"){
+      const r=rsiNow(al.market);
+      if(r==null) return;
+      hit = al.type==="rsi_above" ? r>=al.val : r<=al.val;
+    }
+    if(hit && (!al.last || Date.now()-al.last>30*60*1000)){
+      al.last=Date.now(); changed=true;
+      const sym=M[al.market]?M[al.market].sym:al.market;
+      const msg=`${sym} · ${t(C_LABEL[al.type])} ${al.val} → ${fmtPrice(price)}`;
+      toast(t("alert_triggered")+": "+msg,"alert");
+      notifyBrowser(t("alert_triggered")+" — "+sym, msg);
+    }
+  });
+  if(changed) alertsSave(a);
+}
+
+/* ---------------- tabs / i18n / boot ---------------- */
+function switchTab(tab){
+  $$(".view").forEach(v=>v.classList.add("hide"));
+  const v=$("#view-"+tab); if(v) v.classList.remove("hide");
+  $$("#tabs button").forEach(b=>b.classList.toggle("on", b.dataset.tab===tab));
+  $$("#botnav button").forEach(b=>b.classList.toggle("on", b.dataset.tab===tab));
+  if(tab==="report") renderReport();
+  if(tab==="paper") renderPaper();
+  if(tab==="alerts") renderAlerts();
+  if(tab==="sim" && !state.sim) runSelected(true);
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function applyLang(){
+  document.documentElement.lang = LANG;
+  $$("[data-i18n]").forEach(e=>{ e.textContent = t(e.dataset.i18n); });
+  $("#langBtn").textContent = LANG==="ko"?"EN":"한";
+  $("#srcText").textContent = state.src==="upbit"?t("src_live"):state.src==="binance"?t("src_delayed"):t("src_offline");
+  renderChips(); renderHeaderPrice(); renderSignals(); renderOverview();
+  renderParamBox(); renderReport(); renderPaper(); renderAlerts();
+  const bs=(state.candles[state.market]||{}).bars||[];
+  if(state.sim && bs.length>10) renderSim(state.sim, bs, windowIdx(bs, state.days)[0], state.strat);
+  if(state.cmp) runCompare();
+}
+function fillSelects(){
+  const html=MARKETS.map(m=>`<option value="${m.id}">${m.sym} · ${LANG==="ko"?m.ko:m.en}</option>`).join("");
+  $("#paperMarket").innerHTML=html;
+  $("#alertMarket").innerHTML=html;
+  $("#paperMarket").value=state.market;
+  $("#alertMarket").value=state.market;
+}
+function debounce(fn,ms){ let t; return ()=>{ clearTimeout(t); t=setTimeout(fn,ms); }; }
+
+function bind(){
+  $$("#tabs button, #botnav button").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
+  $("#langBtn").addEventListener("click",()=>{
+    LANG = LANG==="ko"?"en":"ko";
+    localStorage.setItem("ubt_lang",LANG);
+    applyLang(); fillSelects();
+  });
+  $("#refreshBtn").addEventListener("click",async()=>{
+    await refreshTickers();
+    const id=state.market;
+    try{ const b=await ensureCandles(id,state.days); drawPriceChart($("#priceChart"),b); renderSignals(); }
+    catch(e){ toast(t("sim_fail")); }
+  });
+  $("#periodSeg").addEventListener("click",e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    state.days=parseInt(b.dataset.days,10);
+    $$("#periodSeg button").forEach(x=>x.classList.toggle("on",x===b));
+    runSelected(); runCompare();
+  });
+  $("#stratSeg").addEventListener("click",e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    state.strat=b.dataset.strat;
+    $$("#stratSeg button").forEach(x=>x.classList.toggle("on",x===b));
+    renderParamBox(); runSelected();
+  });
+  $("#runBtn").addEventListener("click",()=>runSelected(false));
+  $("#compareBtn").addEventListener("click",runCompare);
+  $("#paperBuy").addEventListener("click",paperBuy);
+  $("#paperSell").addEventListener("click",paperSell);
+  $("#paperMarket").addEventListener("change",e=>{ state.market=e.target.value; selectMarket(e.target.value); });
+  $("#paperReset").addEventListener("click",()=>{
+    if(!confirm(t("paper_confirm_reset"))) return;
+    paperSave({cash:1e7,start:1e7,pos:{},log:[]}); renderPaper(); toast(t("paper_reset_done"));
+  });
+  $("#alertAdd").addEventListener("click",addAlert);
+  $("#notifyBtn").addEventListener("click",async()=>{
+    if(!("Notification" in window)){ toast(t("notify_unsupported")); return; }
+    try{ const p=await Notification.requestPermission(); renderAlerts();
+      toast(p==="granted"?t("notify_granted"):t("notify_denied")); }catch(e){}
+  });
+  $("#notifyTest").addEventListener("click",()=>{
+    notifyBrowser("Upbit Signal","Test notification · 알림 테스트");
+    toast("Test notification","alert");
+  });
+  window.addEventListener("resize", debounce(()=>{
+    const b=(state.candles[state.market]||{}).bars;
+    if(b) drawPriceChart($("#priceChart"),b);
+    if(state.sim) drawEquityChart($("#equityChart"), state.sim.eq, b, windowIdx(b||[],state.days)[0]);
+  },250));
+}
+
+async function boot(){
+  renderChips(); fillSelects(); renderParamBox(); renderReport(); renderPaper(); renderAlerts();
+  bind();
+  $("#simStatus").textContent=t("sim_running");
+  await refreshTickers();
+  try{
+    const b=await ensureCandles(state.market, state.days);
+    drawPriceChart($("#priceChart"), b);
+    renderSignals();
+    state.loaded=true;
+    await runSelected(true);
+    await runCompare();
+    $("#simStatus").textContent=`${t("auto7")} · ${t("sim_done")}`;
+  }catch(e){
+    $("#simStatus").textContent=t("sim_fail");
+    setSource("offline");
+  }
+  // periodic quote refresh (Upbit ticker supports multi-market in one call)
+  state.timer=setInterval(refreshTickers, 5000);
+  // refresh candles every 10 minutes while open
+  setInterval(async()=>{
+    try{
+      const b=await ensureCandles(state.market, state.days);
+      drawPriceChart($("#priceChart"),b); renderSignals();
+    }catch(e){}
+  }, 10*60*1000);
+  document.addEventListener("visibilitychange",()=>{
+    if(document.visibilityState==="visible") refreshTickers();
+  });
+}
+document.addEventListener("DOMContentLoaded", boot);
+</script>
+</body>
+</html>
