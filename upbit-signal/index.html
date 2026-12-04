@@ -1244,9 +1244,21 @@ async function ensureCandles(id, days){
       }
     };
     const res = await loadCandles(id, need, onPage);
+    // USDT-denominated fallback: rescale to the KRW quote so prices on screen stay in KRW
+    if((res.source==="okx"||res.source==="binance") && res.bars && res.bars.length && state.tickers[id]){
+      const px = state.tickers[id].trade_price;
+      const last = res.bars[res.bars.length-1].c;
+      if(px>0 && last>0){
+        const k = px/last;
+        if(isFinite(k) && k>0){
+          res.bars = res.bars.map(b=>({t:b.t,o:b.o*k,h:b.h*k,l:b.l*k,c:b.c*k,v:b.v}));
+          res.scaled = k;
+        }
+      }
+    }
     state.candles[id] = res;
     if(id===state.market){
-      setSource(res.source, res.source==="okx"?"OKX USDT":res.source==="binance"?"Binance USDT":null);
+      setSource(res.source, res.source==="okx"?"OKX→KRW":res.source==="binance"?"Binance→KRW":null);
     }
     return res.bars;
   })();
@@ -1294,7 +1306,7 @@ function renderCoverage(bars, i0){
   const note = days < want*0.9
     ? ` · ⚠ ${LANG==="ko"?"데이터 "+days.toFixed(1)+"일치만 확보":"only "+days.toFixed(1)+"d of data"}`
     : "";
-  const srcTxt = src==="upbit" ? "Upbit" : src==="okx" ? "OKX(USDT)" : src==="binance" ? "Binance(USDT)" : src==="cached" ? (LANG==="ko"?"캐시":"cache") : src;
+  const srcTxt = src==="upbit" ? "Upbit" : src==="okx" ? "OKX→KRW" : src==="binance" ? "Binance→KRW" : src==="cached" ? (LANG==="ko"?"캐시":"cache") : src;
   $("#simStatus").textContent = `${t("sim_done")} · ${srcTxt} · ${days.toFixed(1)}${LANG==="ko"?"일":"d"}${note}`;
 }
 function kpiCard(label,val,note,klass){
