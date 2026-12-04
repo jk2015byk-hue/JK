@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NXrKIANUNkHVU/9ToBrZ5r/2w8xRnaxR9w7YYDx6rno='; style-src 'sha256-mpp23/u+4VBgDzcth8vwh5muUV9gsntWwQhlwMYXbw4='; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.openai.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LkGsKxXcWyLPBLgbgTE0Uz/CHXEDsDmS6ybP0dFb7Eo='; style-src 'sha256-mpp23/u+4VBgDzcth8vwh5muUV9gsntWwQhlwMYXbw4='; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.openai.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>코리아타임즈 회화 코치 — English · 中文</title>
 <meta name="description" content="코리아타임즈 Top 5 기사로 영어·중국어 회화를 연습하고, 문법·억양·발음을 교정받는 AI 말하기 코치. 녹음·음성인식·텍스트·파일 지원.">
 <meta name="referrer" content="no-referrer">
@@ -1353,7 +1353,6 @@ function openSheet(title, bodyHtml, actions, opts) {
   $("#sheet").classList.toggle("is-tall", !!(opts && opts.tall));
   $("#sheetTitle").textContent = title;
   $("#sheetBody").innerHTML = bodyHtml;
-  $("#sheetBody").scrollTop = 0;
   var box = $("#sheetActions");
   box.innerHTML = "";
   var list = actions || [{ label: "닫기", cls: "btn btn-ghost", fn: closeSheet }];
@@ -1370,6 +1369,7 @@ function openSheet(title, bodyHtml, actions, opts) {
     box.appendChild(b);
   });
   $("#sheet").hidden = false;
+  $("#sheetBody").scrollTop = 0;
   var first = box.querySelector("button");
   if (first) first.focus();
 }
