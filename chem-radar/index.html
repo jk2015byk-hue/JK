@@ -706,7 +706,7 @@ FL-320 불소계 레벨링제,불소계 계면활성제,,0.5"></textarea>
       </div>
     </section>
 
-    <!-- ================= SECURITY ================= --> -->
+    <!-- ================= SECURITY ================= -->
     <section class="view" id="view-security">
       <p class="view-intro">이 파일은 서버·설치·로그인 없이 동작하는 단일 HTML입니다. 아래 항목은 화면에서 바로 확인할 수 있는 실제 상태입니다.</p>
       <div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">
@@ -2298,7 +2298,7 @@ function renderNetBadge() {
     txt.textContent = '로컬 모드 · 외부 전송 0건';
     badge.classList.remove('warn');
   } else {
-    txt.textContent = '외부 전송 ' + net.count + '건 (AI 요청)';
+    txt.textContent = '외부 전송 ' + net.count + '건 (AI·실시간 피드)';
     badge.classList.add('warn');
   }
 }
@@ -2336,7 +2336,7 @@ const VIEW_META = {
   dashboard: ['규제 변경 레이더', '2026년 12월 2일 수요일 · 샘플 규제 변경 ' + REGS.length + '건 (실서비스는 기관 원문을 매일 수집)'],
   scan: ['성분·BOM 스캔', 'CAS·물질명으로 규제 DB 대조 · 로컬 계산 · 결과 CSV 내보내기'],
   calendar: ['마감 캘린더', '시행·전환·보고 마감을 .ics로 내보내 Outlook·Google 캘린더에 등록'],
-  live: ['실시간 규제·뉴스 피드', 'GDELT · 미국 연방관보 · OpenAlex · CrossRef 직접 호출 (CSP 허용 5개 도메인)'],
+  live: ['실시간 규제·뉴스 피드', 'GDELT · 미국 연방관보 · OpenAlex · CrossRef 직접 호출'],
   compare: ['규제 비교표', '관할·대상·한도·시행일·의무를 한 장으로 비교'],
   brief: ['브리핑·메일', '주간 브리핑 생성과 고객사·본사 메일 초안'],
   security: ['보안·설정', 'CSP · 키 보관 · 네트워크 기록 · 전체 초기화']
