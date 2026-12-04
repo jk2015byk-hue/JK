@@ -620,7 +620,7 @@ const API = {
       await this.gap(minGap);
       try{
         const r = await fetch(url, {headers:{"Accept":"application/json"}});
-        if(r.status===429){ err=new Error("429"); await sleep(2200*(i+1)); continue; }
+        if(r.status===429){ err=new Error("429"); await sleep(1600*(i+1)); continue; }
         if(!r.ok) throw new Error("HTTP "+r.status);
         return await r.json();
       }catch(e){ err=e; await sleep(700*(i+1)); }
@@ -633,7 +633,7 @@ const API = {
   candlesPage(id, to){
     let u = "https://api.upbit.com/v1/candles/minutes/60?market="+id+"&count=200";
     if(to) u += "&to="+encodeURIComponent(to);
-    return this.json(u, 6, 2200);
+    return this.json(u, 2, 1600);
   },
   async okx(sym, need){
     const out=[]; let after=null;
@@ -712,15 +712,18 @@ async function loadCandles(id, need, onPage){
   try{
     let to = rows.length ? rows[0].candle_date_time_utc : null;
     let guard = 0;
-    while(rows.length < need && guard++ < 7){
+    while(rows.length < need && guard++ < 9){
       let page = null;
-      try{ page = await API.candlesPage(id, to); }
-      catch(e){ upErr = e; break; }
+      for(let attempt=0; attempt<2 && !page; attempt++){
+        try{ page = await API.candlesPage(id, to); }
+        catch(e){ upErr = e; if(attempt===0) await sleep(2800); }
+      }
+      if(!page) break;
       if(!Array.isArray(page) || !page.length) break;
       rows = rows.concat(page);
       to = page[page.length-1].candle_date_time_utc;
       cacheSet(key, {ts:Date.now(), rows: dedupe(rows)});
-      if(onPage) onPage(rows.length, need);
+      if(onPage) onPage(dedupe(rows), need);
       if(page.length < 200) break;
     }
   }catch(e){ upErr = e; }
@@ -1220,14 +1223,16 @@ async function ensureCandles(id, days){
   if(state.pending[id]) return state.pending[id];
   const p = (async()=>{
     let lastDraw = Date.now();
-    const onPage = (have, total) => {
-      if(id!==state.market) return;
-      $("#simStatus").textContent = `${t("sim_running")} ${have}/${total}`;
-      if(have>=140 && Date.now()-lastDraw>500){
+    const onPage = (partialRows, total) => {
+      if(id!==state.market || !partialRows || !partialRows.length) return;
+      $("#simStatus").textContent = `${t("sim_running")} ${partialRows.length}/${total}`;
+      if(partialRows.length>=140 && Date.now()-lastDraw>500){
         lastDraw = Date.now();
-        const partial = normalizeCandles(cacheGet("ubt_cand_"+id).rows, "upbit").bars;
-        state.candles[id] = {bars: partial, source:"upbit"};
-        drawPriceChart($("#priceChart"), partial); renderSignals();
+        const partial = normalizeCandles(partialRows, "upbit").bars;
+        if(partial.length>=100){
+          state.candles[id] = {bars: partial, source:"upbit"};
+          drawPriceChart($("#priceChart"), partial); renderSignals();
+        }
       }
     };
     const res = await loadCandles(id, need, onPage);
