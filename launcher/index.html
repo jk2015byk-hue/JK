@@ -71,6 +71,7 @@ body.standalone .modepill{display:inline-flex}
 .hero h2{margin:0;font-size:26px;line-height:1.22;font-weight:850;letter-spacing:-.8px}
 .hero h2 em{font-style:normal;background:linear-gradient(100deg,#2ee6c0,#4f8cff 55%,#b07cff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .hero p{margin:7px 0 0;font-size:12.5px;color:var(--muted);max-width:46ch}
+.hero .hint{margin:6px 0 0;font-size:11.5px;color:#7f93ab;max-width:none}
 .stats{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
 .stat{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--ink2);
   background:rgba(18,28,43,.75);border:1px solid var(--line);border-radius:999px;padding:5px 10px}
@@ -154,7 +155,8 @@ body.standalone .modepill{display:inline-flex}
   flex:0 0 auto}
 .cname{font-size:13.5px;font-weight:800;letter-spacing:-.35px;line-height:1.3;padding-right:22px}
 .cdesc{font-size:11px;line-height:1.45;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.cfoot{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:auto}
+.card .ext{position:absolute;right:10px;bottom:8px;font-size:11px;color:var(--muted2);line-height:1;pointer-events:none}
+.cfoot{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:auto;padding-right:14px}
 .tag{font-size:10px;font-weight:800;letter-spacing:.2px;padding:3px 7px;border-radius:70px;
   color:var(--ink2);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
 .badge{font-size:9.5px;font-weight:900;letter-spacing:.4px;padding:3px 6px;border-radius:70px}
@@ -228,6 +230,7 @@ footer .dot{opacity:.5;margin:0 5px}
   <section class="hero">
     <h2 id="heroTitle">모든 앱을 <em>한 화면</em>에서</h2>
     <p id="heroSub">검색하고, 즐겨찾기를 고정하고, 최근 쓴 앱부터 바로 열어 보세요.</p>
+    <p class="hint" id="heroHint">↗ 카드를 누르면 새 탭에서 열립니다 — 여러 앱을 동시에 띄워 두고 오가세요.</p>
     <div class="stats">
       <span class="stat"><b id="stApps">10</b><span id="stAppsTxt">개 앱</span></span>
       <span class="stat">★ <b id="stFav">0</b><span id="stFavTxt">즐겨찾기</span></span>
@@ -336,6 +339,7 @@ footer .dot{opacity:.5;margin:0 5px}
     ko:{
       title:'JK 스마트 앱 허브', sub:'내 웹앱을 한 화면에서, 앱처럼',
       hero:'모든 앱을 <em>한 화면</em>에서', heroSub:'검색하고, 즐겨찾기를 고정하고, 최근 쓴 앱부터 바로 열어 보세요.',
+      newtab:'↗ 카드를 누르면 새 탭에서 열립니다 — 여러 앱을 동시에 띄워 두고 오가세요.',
       apps:'개 앱', fav:'즐겨찾기', recentN:'최근 실행',
       search:'앱 검색 — 예: 업비트, 규제, 회화', recent:'최근 실행',
       all:'전체', favF:'★ 즐겨찾기',
@@ -355,6 +359,7 @@ footer .dot{opacity:.5;margin:0 5px}
     en:{
       title:'JK Smart App Hub', sub:'All my web apps in one place, like an app',
       hero:'Every app on <em>one screen</em>', heroSub:'Search, pin favourites, and jump back into what you used last.',
+      newtab:'↗ Each card opens in a new tab, so you can keep several apps open at once.',
       apps:'apps', fav:'favourites', recentN:'recent',
       search:'Search apps — e.g. upbit, regulation, speaking', recent:'Recent',
       all:'All', favF:'★ Favourites',
@@ -409,6 +414,17 @@ footer .dot{opacity:.5;margin:0 5px}
     state.recent = state.recent.slice(0,8);
     save();
   }
+  /* 각 앱을 별도 창(새 탭)으로 — 런처 화면은 그대로 남겨 둔다 */
+  function openApp(url){
+    try{
+      var a = document.createElement('a');
+      a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); }, 0);
+    }catch(e){ window.location.href = url; }
+  }
   function catLabel(id){
     for(var i=0;i<CATS.length;i++){ if(CATS[i].id === id) return CATS[i][state.lang] || CATS[i].ko; }
     return '';
@@ -424,6 +440,7 @@ footer .dot{opacity:.5;margin:0 5px}
     $('hSub').textContent = t('sub');
     $('heroTitle').innerHTML = t('hero');
     $('heroSub').textContent = t('heroSub');
+    $('heroHint').textContent = t('newtab');
     $('stAppsTxt').textContent = t('apps');
     $('stFavTxt').textContent = t('fav');
     $('stRecentTxt').textContent = t('recentN');
@@ -501,7 +518,7 @@ footer .dot{opacity:.5;margin:0 5px}
     var isNew = a.neu ? '<span class="badge new">NEW</span>' : '';
     var wait = a.wait ? '<span class="badge wait" data-wait="'+a.id+'">'+esc(t('waitBadge'))+'</span>' : '';
     return '<div class="card'+(a.wait?' pending':'')+'" data-id="'+a.id+'" style="--c1:'+a.c1+';--c2:'+a.c2+'">'+
-      '<a class="hit" href="'+esc(a.url)+'" data-id="'+a.id+'" aria-label="'+esc(appLabel(a)+' — '+appDesc(a))+'"'+
+      '<a class="hit" href="'+esc(a.url)+'" target="_blank" rel="noopener noreferrer" data-id="'+a.id+'" aria-label="'+esc(appLabel(a)+' — '+appDesc(a))+'"'+
         (a.wait?' data-pending="1"':'')+'></a>'+
       '<button class="star" type="button" data-fav="'+a.id+'" aria-pressed="'+fav+'" aria-label="'+
         esc((state.lang==='ko'?'즐겨찾기 ':'Favourite ')+appLabel(a))+'" title="'+esc(state.lang==='ko'?'즐겨찾기':'Favourite')+'">'+(fav==='true'?'★':'☆')+'</button>'+
@@ -509,6 +526,7 @@ footer .dot{opacity:.5;margin:0 5px}
       '<div class="cname">'+esc(appLabel(a))+'</div>'+
       '<div class="cdesc">'+esc(appDesc(a))+'</div>'+
       '<div class="cfoot"><span class="tag">'+esc(catLabel(a.cat))+'</span>'+isNew+wait+'</div>'+
+      '<span class="ext" aria-hidden="true">↗</span>'+
     '</div>';
   }
 
@@ -539,7 +557,7 @@ footer .dot{opacity:.5;margin:0 5px}
     $('recentRow').innerHTML = items.map(function(r){
       var a = APPS.filter(function(x){ return x.id === r.id; })[0];
       if(!a) return '';
-      return '<a class="rchip" href="'+esc(a.url)+'" data-id="'+a.id+'"><i>'+a.emoji+'</i>'+esc(appLabel(a))+'</a>';
+      return '<a class="rchip" href="'+esc(a.url)+'" target="_blank" rel="noopener noreferrer" data-id="'+a.id+'"><i>'+a.emoji+'</i>'+esc(appLabel(a))+'</a>';
     }).join('');
   }
 
@@ -555,7 +573,7 @@ footer .dot{opacity:.5;margin:0 5px}
   var toastTimer = null;
   function toast(msg, linkHref, linkTxt){
     var el = $('toast');
-    el.innerHTML = '<span>'+esc(msg)+'</span>' + (linkHref ? '<a href="'+esc(linkHref)+'">'+esc(linkTxt)+'</a>' : '');
+    el.innerHTML = '<span>'+esc(msg)+'</span>' + (linkHref ? '<a href="'+esc(linkHref)+'" target="_blank" rel="noopener noreferrer">'+esc(linkTxt)+'</a>' : '');
     el.classList.add('on');
     if(toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(function(){ el.classList.remove('on'); }, 3200);
@@ -684,7 +702,7 @@ footer .dot{opacity:.5;margin:0 5px}
           var c = document.querySelector('.card[data-id="'+app.id+'"]');
           if(c) c.classList.remove('pending');
           markRecent(app.id);
-          location.href = app.url;
+          openApp(app.url);
         }else{ soon(); }
       })
       .catch(soon);
