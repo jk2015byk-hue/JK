@@ -628,12 +628,12 @@ const API = {
     throw err || new Error("request failed");
   },
   ticker(ids){
-    return this.json("https://api.upbit.com/v1/ticker?markets="+ids.join(","), 3, 400);
+    return this.json("https://api.upbit.com/v1/ticker?markets="+ids.join(","), 3, 600);
   },
   candlesPage(id, to){
     let u = "https://api.upbit.com/v1/candles/minutes/60?market="+id+"&count=200";
     if(to) u += "&to="+encodeURIComponent(to);
-    return this.json(u, 5, 1500);
+    return this.json(u, 6, 2200);
   },
   async okx(sym, need){
     const out=[]; let after=null;
@@ -705,30 +705,44 @@ async function loadCandles(id, need){
   const hit = cacheGet(key);
   let rows = (hit && Date.now()-hit.ts < CANDLE_TTL) ? hit.rows : [];
   if(rows.length && !rows[0].candle_date_time_utc) rows = [];   // cached fallback rows: refetch Upbit
-  let source = "upbit";
+  let source = "upbit", upErr = null;
   if(rows.length >= need) return {...normalizeCandles(rows,"upbit"), cached:true};
+
+  // 1) Upbit (primary). Keep partial progress; a failed page does not discard what we already have.
   try{
     let to = rows.length ? rows[0].candle_date_time_utc : null;
     let guard = 0;
     while(rows.length < need && guard++ < 7){
-      const page = await API.candlesPage(id, to);
+      let page = null;
+      try{ page = await API.candlesPage(id, to); }
+      catch(e){ upErr = e; break; }
       if(!Array.isArray(page) || !page.length) break;
       rows = rows.concat(page);
       to = page[page.length-1].candle_date_time_utc;
       cacheSet(key, {ts:Date.now(), rows: dedupe(rows)});
       if(page.length < 200) break;
     }
-    if(rows.length < 60) throw new Error("short");
-  }catch(e){
-    // fallback: OKX then Binance USDT klines (same coin, USDT denomination — % returns unaffected)
+  }catch(e){ upErr = e; }
+
+  // 2) Fallback: OKX then Binance USDT klines (same coin; % returns unaffected by quote currency)
+  if(rows.length < need*0.8){
     const mk = M[id];
-    let b = mk ? await API.okx(mk.sym, need).catch(()=>null) : null;
-    let src = "okx";
-    if(!b || b.length < 60){ b = mk ? await API.binance(mk.bn, need).catch(()=>null) : null; src="binance"; }
-    if(!b || b.length < 60) throw e;
-    rows = b; source = src;
+    let alt = null, src = "okx";
+    if(mk){
+      alt = await API.okx(mk.sym, need).catch(()=>null);
+      if(!alt || alt.length < 60){ alt = await API.binance(mk.bn, need).catch(()=>null); src="binance"; }
+    }
+    if(alt && alt.length > rows.length){
+      rows = alt; source = src;
+      cacheSet(key+"_fb", {ts:Date.now(), rows});
+    }
   }
-  cacheSet(key, {ts:Date.now(), rows: dedupe(rows)});
+  if(rows.length < 60){
+    const fb = cacheGet(key+"_fb");
+    if(fb && fb.rows && fb.rows.length >= 60){ rows = fb.rows; source = "cached"; }
+    else throw upErr || new Error("short");
+  }
+  if(source === "upbit") cacheSet(key, {ts:Date.now(), rows: dedupe(rows)});
   return normalizeCandles(rows, source);
 }
 function dedupe(rows){
@@ -914,6 +928,7 @@ const STRATEGIES = {
 
 /* ---------------- simulator ---------------- */
 function runSim(bars, key, params, startIdx, endIdx, cash, feePct, slipPct){
+  if(!bars || bars.length<3) return null;
   const p = Object.assign({}, STRATEGIES[key].defaults, params||{});
   const S = STRATEGIES[key].make(bars,p);
   const fee = feePct/100, slip = slipPct/100;
@@ -973,6 +988,7 @@ function runSim(bars, key, params, startIdx, endIdx, cash, feePct, slipPct){
   };
 }
 function windowIdx(bars, days){
+  if(!bars || bars.length<2) return [0,0];
   const end = bars.length-1;
   const startT = bars[end].t - days*864e5;
   let i = end;
@@ -1225,7 +1241,7 @@ async function selectMarket(id){
     const b = await ensureCandles(id, state.days);
     drawPriceChart($("#priceChart"), b);
     renderSignals();
-    if(state.loaded) runSelected(true);
+    if(state.loaded){ await runSelected(true); runCompare(); }
   }catch(e){ /* shown in status */ }
 }
 
@@ -1245,6 +1261,16 @@ function readParams(){
   const def=STRATEGIES[state.strat], out={};
   def.fields.forEach(([id])=>{ const e=$("#pf_"+id); if(e) out[id]=parseFloat(e.value); });
   return out;
+}
+function renderCoverage(bars, i0){
+  const days = (bars[bars.length-1].t - bars[i0].t)/864e5;
+  const src = (state.candles[state.market]||{}).source || "upbit";
+  const want = state.days;
+  const note = days < want*0.9
+    ? ` · ⚠ ${LANG==="ko"?"데이터 "+days.toFixed(1)+"일치만 확보":"only "+days.toFixed(1)+"d of data"}`
+    : "";
+  const srcTxt = src==="upbit" ? "Upbit" : src==="okx" ? "OKX(USDT)" : src==="binance" ? "Binance(USDT)" : src==="cached" ? (LANG==="ko"?"캐시":"cache") : src;
+  $("#simStatus").textContent = `${t("sim_done")} · ${srcTxt} · ${days.toFixed(1)}${LANG==="ko"?"일":"d"}${note}`;
 }
 function kpiCard(label,val,note,klass){
   return `<div class="kpi"><div class="lab">${label}</div><div class="val ${klass||""}">${val}</div>${note?`<div class="note">${note}</div>`:""}</div>`;
@@ -1276,7 +1302,7 @@ function renderSim(r, bars, i0, key){
       tb.appendChild(row);
     });
   }
-  $("#simStatus").textContent = `${t("sim_done")} · ${key} · ${r.days.toFixed(0)}d · ${r.n} ${LANG==="ko"?"거래":""}`;
+
 }
 async function runSelected(silent){
   const key=state.strat;
@@ -1288,7 +1314,9 @@ async function runSelected(silent){
     const fee = parseFloat($("#feeInput").value)||0;
     const slip = parseFloat($("#slipInput").value)||0;
     const r = runSim(bars, key, readParams(), i0, i1, seed, fee, slip);
+    if(!r){ $("#simStatus").textContent = t("sim_fail")+" · "+t("need_data"); return; }
     renderSim(r, bars, i0, key);
+    renderCoverage(bars, i0);
   }catch(e){
     $("#simStatus").textContent = t("sim_fail");
   }
@@ -1300,7 +1328,8 @@ async function runCompare(){
     const seed = parseFloat($("#seedInput").value)||1e7;
     const fee = parseFloat($("#feeInput").value)||0;
     const slip = parseFloat($("#slipInput").value)||0;
-    const rows = Object.keys(STRATEGIES).map(k=>({k, r: runSim(bars,k,{},i0,i1,seed,fee,slip)}));
+    const rows = Object.keys(STRATEGIES).map(k=>({k, r: runSim(bars,k,{},i0,i1,seed,fee,slip)})).filter(x=>x.r);
+    if(!rows.length){ $("#simStatus").textContent=t("sim_fail"); return; }
     state.cmp=rows;
     const tb=$("#cmpTbl tbody"); tb.innerHTML="";
     const traded = rows.filter(x=>x.r.n>0);
