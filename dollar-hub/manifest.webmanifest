@@ -1,0 +1,17 @@
+{
+  "name": "DollarHub 24H — 글로벌 달러 수익 허브",
+  "short_name": "DollarHub",
+  "description": "27개 글로벌 달러 수익 플랫폼의 실제 출금 조건과 현실 수익 범위, 내 지갑·계좌 정산 허브.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f7f4",
+  "theme_color": "#0f7a5a",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
