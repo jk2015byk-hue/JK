@@ -821,8 +821,13 @@ footer .dot{opacity:.5;margin:0 5px}
   refreshPendingBadges();
   if('serviceWorker' in navigator){
     window.addEventListener('load', function(){
-      navigator.serviceWorker.register('sw.js', { scope:'./' }).catch(function(){});
+      navigator.serviceWorker.register('sw.js', { scope:'./' })
+        .then(function(){ setTimeout(renderDash, 1200); })
+        .catch(function(){});
     });
+    if(navigator.serviceWorker.ready){
+      navigator.serviceWorker.ready.then(function(){ renderDash(); }).catch(function(){});
+    }
   }
 })();
 </script>
