@@ -11,7 +11,7 @@
 <meta name="application-name" content="CommerceFlow">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="국내 Top 5 쇼핑몰 + T월드(티딜·T다이렉트샵) 소싱 · 30% 가격차 선별 · 저작권 안전 상세페이지 · 오더/발주/배송 · AI CS까지 한 화면에서. 실제 결제·자동 크롤링 없는 반자동 워크플로우.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DYlgar8dmz8A8v/i6tbryDAYZuMn7zvOXJ4kWNr49WA=' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'none'; connect-src https://api.groq.com; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vap8gSEUysZ6bL+LUFWohq1MliL7yUJbdt+wXKhyDWg=' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'none'; connect-src https://api.groq.com; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'; manifest-src 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -387,6 +387,7 @@ img.imgfail{opacity:0}
 .twpos.mid{color:var(--warn);background:var(--warnbg);border:1px solid #f2dfb4}
 .twpos.worst{color:var(--bad);background:var(--badbg);border:1px solid #f0c7c1}
 .twbar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:8px}
+.prow .nm .rt{white-space:nowrap}
 
 @media (max-width:900px){
   .g6{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -421,6 +422,18 @@ img.imgfail{opacity:0}
   .sechd{align-items:flex-start;flex-direction:column;gap:2px}
   .tbl{font-size:10.5px}
   .tbl th,.tbl td{padding:6px 5px}
+  /* T월드 비교표 → 모바일 카드 */
+  .twtbl{min-width:0;display:block}
+  .twtbl thead{display:none}
+  .twtbl tbody{display:block}
+  .twtbl tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;padding:11px 12px;border-bottom:1px solid var(--line2)}
+  .twtbl tr:last-child{border-bottom:0}
+  .twtbl td{display:flex;justify-content:space-between;align-items:baseline;gap:6px;border:0;padding:0;white-space:normal;font-size:11px;text-align:left}
+  .twtbl td.num{text-align:right}
+  .twtbl td::before{content:attr(data-l);color:var(--muted);font-size:9.5px;font-weight:800}
+  .twtbl td.nm2{grid-column:1/-1;display:block;padding-bottom:3px}
+  .twtbl td.nm2::before{content:none}
+  .twtbl td.nm2 span{display:block}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none;transition:none}}
 </style>
@@ -1630,12 +1643,12 @@ function renderTWorld(){
     const badge = pos==='best' ? '<span class="twpos best">T월드 최저</span>' : (pos==='worst' ? '<span class="twpos worst">T월드 최고</span>' : '<span class="twpos mid">중간</span>');
     return `<tr data-open="${p.id}" style="cursor:pointer">
       <td class="nm2"><b>${esc(p.name)}</b><span>${esc(p.cat)} · ${esc(tw.label||mallName(tw.mall))}${p.rating?' · ★ '+p.rating:''}</span></td>
-      <td class="num"><b>${won(tw.eff)}</b></td>
-      <td class="num">${won(oLo.eff)}<br><span class="mini">${esc(oLo.label||mallName(oLo.mall))}</span></td>
-      <td class="num">${won(oHi.eff)}<br><span class="mini">${esc(oHi.label||mallName(oHi.mall))}</span></td>
-      <td>${badge} <span class="mini" style="color:${diff<=0?'var(--ok)':'var(--bad)'}">${diff>0?'+':''}${diff.toFixed(1)}%</span></td>
-      <td class="num"><b style="color:${m.profit>0?'var(--teal2)':'var(--bad)'}">${won(m.profit)}</b><br><span class="mini">${pct(m.rate,1)}</span></td>
-      <td>${(p.src&&p.src[0])?`<a href="${p.src[0].u}" target="_blank" rel="noopener noreferrer">상품 ↗</a>`:'-'}</td>
+      <td class="num" data-l="T월드"><b>${won(tw.eff)}</b></td>
+      <td class="num" data-l="Top5 최저">${won(oLo.eff)}<br><span class="mini">${esc(oLo.label||mallName(oLo.mall))}</span></td>
+      <td class="num" data-l="Top5 최고">${won(oHi.eff)}<br><span class="mini">${esc(oHi.label||mallName(oHi.mall))}</span></td>
+      <td data-l="T월드 위치">${badge} <span class="mini" style="color:${diff<=0?'var(--ok)':'var(--bad)'}">${diff>0?'+':''}${diff.toFixed(1)}%</span></td>
+      <td class="num" data-l="순마진"><b style="color:${m.profit>0?'var(--teal2)':'var(--bad)'}">${won(m.profit)}</b><br><span class="mini">${pct(m.rate,1)}</span></td>
+      <td data-l="출처">${(p.src&&p.src[0])?`<a href="${p.src[0].u}" target="_blank" rel="noopener noreferrer">상품 ↗</a>`:'-'}</td>
     </tr>`;
   }).join('');
   $$('#twBody [data-open]').forEach(tr=>tr.addEventListener('click', e=>{
@@ -1684,7 +1697,7 @@ function renderGap(){
     const m=calcMargin(p, saleDefault(p), 'smartstore');
     return `<div class="prow ${pass?'pass':'fail'}" data-open="${p.id}" role="button" tabindex="0">
       <div class="ic" style="background:${(catColor[p.cat]||'#888')}18;border-color:${(catColor[p.cat]||'#888')}33">${firstImg(p.id)?`<img src="${firstImg(p.id)}" alt="${esc(p.name)} 실제 상품 이미지" loading="lazy" referrerpolicy="no-referrer">`:(p.emoji||'📦')}</div>
-      <div class="nm"><b>${esc(p.name)}</b><span>${esc(p.cat)} · ${statusTag(p)} ${hasTW(p)?'<span class="tag tw">T월드</span>':''}${isTW(lo.mall)?'<span class="tag twbest">T월드 최저</span>':''} ${p.rating?`★ ${p.rating} (${p.reviews||0})`:''}</span><span class="pxm">${won(lo.eff)} → ${won(hi.eff)}</span></div>
+      <div class="nm"><b>${esc(p.name)}</b><span>${esc(p.cat)} · ${statusTag(p)} ${hasTW(p)?'<span class="tag tw">T월드</span>':''}${isTW(lo.mall)?'<span class="tag twbest">T월드 최저</span>':''} ${p.rating?`<span class="rt">★ ${p.rating} (${p.reviews||0})</span>`:''}</span><span class="pxm">${won(lo.eff)} → ${won(hi.eff)}</span></div>
       <div class="px"><b>${won(lo.eff)}</b><span>${mallName(lo.mall)} → ${won(hi.eff)} ${mallName(hi.mall)}</span></div>
       <div class="gap"><b>${pct(g,1)}</b><span>${pass?'기준 통과':'기준 미달'}</span></div>
       <div class="mg"><b>${won(m.profit)}</b>${pct(m.rate,1)}</div>
