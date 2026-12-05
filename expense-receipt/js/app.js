@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var BE = window.BE;
-  var APP_VERSION = '3.1.0';
+  var APP_VERSION = '3.2.0';
   var S = {
     receipts: [],
     urls: {},          // imgId -> objectURL
@@ -152,8 +152,8 @@
     $('aiNoKeyMsg').textContent = t('aiNoKeyHint');
     if ($('aiNoKeyInput')) $('aiNoKeyInput').placeholder = ko() ? 'Groq 키(gsk_...) 붙여넣기' : 'Paste a Groq key (gsk_...)';
     $('repHint').textContent = ko()
-      ? "출력은 A4 기준입니다. 요약 1페이지 + 영수증 첨부(한 페이지 4개)로 인쇄되고, 같은 날짜·비슷한 시간대·같은 목적의 영수증 3건 이상은 전용 페이지에 모여 합산됩니다. iPhone·Android는 인쇄 대화상자에서 'PDF로 저장'을 고르세요."
-      : 'A4 print: 1 summary page + receipt pages (4 per page). Receipts on the same date, within 2 hours and with the same purpose are grouped (3+) onto a dedicated page. On iPhone/Android choose "Save as PDF".';
+      ? "출력 기본은 '항목별(17개) 묶음 → 일자별'입니다. 요약서는 항목마다 개별 블록(항목명·건수·소계)으로 묶이고 블록 안은 오래된 날짜순이며, 영수증 사진도 같은 항목끼리 4장/페이지로 인쇄됩니다. '전체 일자별'로 바꾸면 예전처럼 날짜순 한 장 요약서로 나갑니다. iPhone·Android는 인쇄 대화상자에서 'PDF로 저장'을 고르세요."
+      : "The default is 'By category (17) → date': each category is its own block (name · count · subtotal), oldest date first, and photos print 4 per page within the same category. Switch to 'All by date' for the previous single-page date-ordered summary. On iPhone/Android choose 'Save as PDF'.";
     $('capHint').textContent = ko()
       ? '사진은 이 기기(IndexedDB)에만 저장되고, 자동으로 최대 1400px·JPEG 78%로 줄여 보관합니다.'
       : 'Photos stay on this device (IndexedDB), auto-resized to max 1400px at JPEG 78%.';
@@ -765,6 +765,7 @@
     $('repTo').value = withData.length ? withData[withData.length - 1].date : today;
     if (withData.length && withData[withData.length - 1].date < today) $('repTo').value = today;
     $('repImgs').checked = !!BE.settings.includeImages;
+    if ($('repGroup')) $('repGroup').value = BE.settings.reportMode === 'date' ? 'date' : 'cat';
     renderBundleSelects();
   }
 
@@ -808,7 +809,7 @@
       '<span>' + esc(BE.today()) + ' · ' + pn + ' / ' + total + '</span></div>';
   }
 
-  function summaryPageHTML(list, st, groups, lang, pn, total) {
+  function summaryPageDateHTML(list, st, groups, lang, pn, total) {
     var s = BE.settings;
     var k = lang === 'ko';
     var period = (list[0].date || '') + ' ~ ' + (list[list.length - 1].date || '');
@@ -941,7 +942,7 @@
     return h;
   }
 
-  function buildReportPages(list, opts) {
+  function buildReportPagesDate(list, opts) {
     opts = opts || {};
     var lang = opts.lang || BE.settings.lang;
     var imgOf = opts.imgOf || function (r) { return urlOf(r.img); };
@@ -961,7 +962,7 @@
     var restPages = Math.ceil(rest.length / 4);
     var total = 1 + (withImg ? bigPages + restPages : 0);
     var pn = 1;
-    var pages = [summaryPageHTML(list, st, groups, lang, pn, total)];
+    var pages = [summaryPageDateHTML(list, st, groups, lang, pn, total)];
 
     if (withImg) {
       big.forEach(function (g) {
@@ -979,6 +980,293 @@
     return pages;
   }
 
+  /* ═════════ 항목별(17개) 묶음 → 일자별 (기본 출력) ═════════
+     각 항목을 개별 블록으로 묶고, 블록 안은 오래된 날짜→최신 날짜·시간순으로 정리한다.
+     한 장에 다 들어가지 않으면 실제 렌더 높이를 재서 다음 장으로 넘긴다(A4 넘침 방지). */
+  var PAGE_CAP = 978;            /* A4 한 장 본문 높이(px, 760px 폭) */
+  var CAT_COLGROUP = '<colgroup><col style="width:5%"><col style="width:10%"><col style="width:8%"><col style="width:40%"><col style="width:8%"><col style="width:29%"></colgroup>';
+
+  function reportMode() {
+    var el = $('repGroup');
+    return (el && el.value) || BE.settings.reportMode || 'cat';
+  }
+
+  function measureNodes(builders) {
+    var host = document.createElement('div');
+    host.className = 'pg';
+    host.style.cssText = 'position:absolute;left:-10000px;top:0;width:760px;min-height:0;height:auto;visibility:hidden';
+    var doc = document.createElement('div');
+    doc.className = 'doc';
+    host.appendChild(doc);
+    document.body.appendChild(host);
+    var out = [];
+    builders.forEach(function (b) {
+      var wrap = document.createElement('div');
+      wrap.style.display = 'flow-root';
+      var n = b();
+      if (typeof n === 'string') wrap.innerHTML = n; else wrap.appendChild(n);
+      doc.appendChild(wrap);
+      out.push(wrap.getBoundingClientRect().height);
+    });
+    document.body.removeChild(host);
+    return out;
+  }
+
+  function measureRows(rows, colgroup) {
+    var host = document.createElement('div');
+    host.className = 'pg';
+    host.style.cssText = 'position:absolute;left:-10000px;top:0;width:760px;min-height:0;height:auto;visibility:hidden';
+    var doc = document.createElement('div');
+    doc.className = 'doc';
+    host.appendChild(doc);
+    var tb = document.createElement('table');
+    tb.innerHTML = colgroup + '<tbody></tbody>';
+    var body = tb.querySelector('tbody');
+    rows.forEach(function (r) { body.appendChild(r); });
+    doc.appendChild(tb);
+    document.body.appendChild(host);
+    var hs = rows.map(function (r) { return r.getBoundingClientRect().height; });
+    document.body.removeChild(host);
+    return hs;
+  }
+
+  function trFromHTML(html) {
+    var tb = document.createElement('tbody');
+    tb.innerHTML = html;
+    return tb.firstElementChild;
+  }
+
+  function measureFrags(frags) {
+    var live = frags.filter(function (f) { return f.h == null; });
+    if (!live.length) return frags;
+    var hs = measureNodes(live.map(function (f) { return function () { return f.html; }; }));
+    live.forEach(function (f, i) { f.h = hs[i] + 8; });
+    return frags;
+  }
+
+  function packFrags(frags, cap) {
+    var pages = [], cur = [], h = 0;
+    frags.forEach(function (f) {
+      if (cur.length && h + f.h > cap) { pages.push(cur); cur = []; h = 0; }
+      cur.push(f); h += f.h;
+    });
+    if (cur.length) pages.push(cur);
+    return pages.length ? pages : [[]];
+  }
+
+  function catTableHeadHTML(k) {
+    return '<thead><tr><th>#</th><th>' + (k ? '일자' : 'Date') + '</th><th>' + (k ? '시간' : 'Time') + '</th>' +
+      '<th>' + (k ? '사용목적' : 'Purpose') + '</th><th>' + (k ? '결제' : 'Paid') + '</th>' +
+      '<th class="r">' + (k ? '금액' : 'Amount') + '</th></tr></thead>';
+  }
+
+  function catItemRowHTML(r, k) {
+    var krw = BE.toKRW(r.amount, r.cur, r.rate);
+    var amtCell = r.cur === 'KRW' ? BE.fmtNum(krw, 0) : BE.curMoney(r.amount, r.cur) + ' (' + BE.fmtNum(krw, 0) + ')';
+    return '<tr><td class="r" style="width:26px">' + pad2(r._no) + '</td>' +
+      '<td>' + esc((r.date || '').slice(5)) + '</td>' +
+      '<td>' + esc(r.time || '') + '</td>' +
+      '<td>' + esc(r.purpose || '') + (r.attendees ? '<br><span style="color:#555">↳ ' + esc(r.attendees) + '</span>' : '') + '</td>' +
+      '<td>' + esc(BE.payShort(r.pay)) + '</td>' +
+      '<td class="r">' + amtCell + '</td></tr>';
+  }
+
+  function dayRowHTML(dstr, rr, k) {
+    return '<tr class="dsub"><td></td><td colspan="4">' + esc(BE.dayLabel(dstr)) + ' · ' + rr.length +
+      (k ? '건 소계' : ' items') + '</td><td class="r">' + BE.fmtNum(totalKRW(rr), 0) + '</td></tr>';
+  }
+
+  function catHeadHTML(cat, items, k, cont) {
+    return '<div class="cath"><span class="em">' + cat.em + '</span><b>' + esc(BE.lab(cat)) + '</b>' +
+      '<span class="cn">' + items.length + (k ? '건' : ' items') + '</span>' +
+      '<span class="cs">' + BE.money(totalKRW(items)) + '</span>' +
+      (cont ? '<span class="cc">' + (k ? '계속' : 'cont.') + '</span>' : '') + '</div>';
+  }
+
+  function catChunkFrags(cat, items, k) {
+    var byDay = {}, days = [];
+    items.forEach(function (r) {
+      var d = r.date || '';
+      if (!byDay[d]) { byDay[d] = []; days.push(d); }
+      byDay[d].push(r);
+    });
+    days.sort();
+    var multiDay = days.length > 1;
+    var rows = [];
+    days.forEach(function (d) {
+      if (multiDay) rows.push(dayRowHTML(d, byDay[d], k));
+      byDay[d].forEach(function (r) { rows.push(catItemRowHTML(r, k)); });
+    });
+    var nodes = rows.map(trFromHTML);
+    var hs = measureRows(nodes, CAT_COLGROUP);
+    var cap = PAGE_CAP - 66;   /* 항목 머리말 + 표 머리 높이만큼 남긴다 */
+    var chunks = [], cur = [], ch = 0;
+    hs.forEach(function (x, i) {
+      if (cur.length && ch + x > cap) { chunks.push(cur); cur = []; ch = 0; }
+      cur.push(i); ch += x;
+    });
+    if (cur.length) chunks.push(cur);
+    return chunks.map(function (idx, ci) {
+      return {
+        html: catHeadHTML(cat, items, k, ci > 0) +
+          '<table>' + CAT_COLGROUP + catTableHeadHTML(k) + '<tbody>' +
+          idx.map(function (i) { return rows[i]; }).join('') + '</tbody></table>'
+      };
+    });
+  }
+
+  function summaryCatPages(list, st, groups, lang) {
+    var k = lang === 'ko';
+    var s = BE.settings;
+    var period = (list[0].date || '') + ' ~ ' + (list[list.length - 1].date || '');
+    var bundle = $('repBundle') ? $('repBundle').value : '';
+    var frags = [];
+
+    frags.push({
+      html: '<h1>' + (k ? '비용처리 요약서' : 'Expense Report Summary') + '<small>' + (k ? 'Expense Report' : '비용처리 요약서') + '</small></h1>' +
+        '<div class="meta">' +
+        '<div><b>' + (k ? '작성자' : 'Prepared by') + '</b> ' + esc(s.author || '') + '</div>' +
+        '<div><b>' + (k ? '회사' : 'Company') + '</b> ' + esc(s.company || '') + (s.dept ? ' · ' + esc(s.dept) : '') + '</div>' +
+        '<div><b>' + (k ? '기간' : 'Period') + '</b> ' + esc(period) + '</div>' +
+        '<div><b>' + (k ? '작성일' : 'Date') + '</b> ' + esc(BE.today()) + '</div>' +
+        '<div><b>' + (k ? '건수' : 'Items') + '</b> ' + st.tot.n + (k ? '건' : '') + '</div>' +
+        '<div><b>' + (k ? '합계' : 'Total') + '</b> ' + BE.money(st.tot.krw) + '</div>' +
+        (bundle ? '<div><b>' + (k ? '묶음' : 'Bundle') + '</b> ' + esc(bundle === '__none' ? (k ? '묶음 없음' : 'No bundle') : bundle) + '</div>' : '') +
+        '<div><b>' + (k ? '정리' : 'Grouping') + '</b> ' + esc(k ? '17개 항목별 묶음 → 일자별' : 'By category (17) → date') + '</div>' +
+        '</div>'
+    });
+
+    var used = BE.CATS.filter(function (c) { return st.agg[c.id]; });
+    var ov = '<h2>' + esc(k ? '1. 항목별 요약 (17개 항목)' : '1. Totals by category (17)') + '</h2>' +
+      '<table><colgroup><col style="width:56%"><col style="width:14%"><col style="width:30%"></colgroup>' +
+      '<thead><tr><th>' + (k ? '항목' : 'Category') + '</th><th class="r">' + (k ? '건수' : 'Items') + '</th>' +
+      '<th class="r">' + (k ? '합산 금액' : 'Total') + '</th></tr></thead><tbody>';
+    used.forEach(function (c) {
+      var a = st.agg[c.id];
+      ov += '<tr><td>' + c.em + ' ' + esc(BE.lab(c)) + '</td><td class="r">' + a.n + '</td><td class="r">' + BE.fmtNum(a.krw, 0) + '</td></tr>';
+    });
+    ov += '<tr class="tot"><td>' + esc(k ? '합계 · 17개 항목 중 ' + used.length + '개 사용' : 'Total · ' + used.length + ' of 17 categories used') +
+      '</td><td class="r">' + st.tot.n + '</td><td class="r">' + BE.fmtNum(st.tot.krw, 0) + '</td></tr></tbody></table>';
+    frags.push({ html: ov });
+
+    var gs = groups.filter(function (g) { return g.n >= 2; });
+    var singles = groups.filter(function (g) { return g.n === 1; });
+    var gt = '<h2>' + (k ? '2. 통합 그룹 합산' : '2. Grouped totals') + '</h2>' +
+      '<table><colgroup><col style="width:40%"><col style="width:24%"><col style="width:9%"><col style="width:27%"></colgroup>' +
+      '<thead><tr><th>' + (k ? '그룹 (날짜·시간대)' : 'Group (day · time)') + '</th><th>' + (k ? '항목' : 'Category') + '</th>' +
+      '<th class="r">' + (k ? '건' : 'No.') + '</th><th class="r">' + (k ? '합산 금액' : 'Total') + '</th></tr></thead><tbody>';
+    if (!gs.length) {
+      gt += '<tr><td colspan="4" style="color:#666">' + (k ? '통합된 그룹이 없습니다.' : 'No groups.') + '</td></tr>';
+    }
+    gs.forEach(function (g, i) {
+      gt += '<tr><td><b>' + esc('G' + (i + 1) + ' ' + (g.date || '').slice(5) + ' ' + BE.groupTimeLabel(g)) + '</b><br>' +
+        '<span style="color:#444">' + esc((g.purpose || (k ? '목적 미입력' : 'No purpose')).slice(0, 70)) + '</span></td>' +
+        '<td>' + esc(groupCatLabel(g)) + '</td><td class="r">' + g.n + '</td><td class="r">' + BE.fmtNum(g.total, 0) + '</td></tr>';
+    });
+    if (singles.length) {
+      var sSum = singles.reduce(function (a, g) { return a + g.total; }, 0);
+      gt += '<tr><td>' + (k ? '통합 없음 (단일 건)' : 'Ungrouped') + '</td><td>—</td><td class="r">' + singles.length + '</td><td class="r">' + BE.fmtNum(sSum, 0) + '</td></tr>';
+    }
+    gt += '<tr class="tot"><td>' + esc(k ? '총 합계' : 'Grand total') + '</td><td></td><td class="r">' + st.tot.n + '</td><td class="r">' + BE.fmtNum(st.tot.krw, 0) + '</td></tr></tbody></table>';
+    frags.push({ html: gt });
+
+    frags.push({
+      html: '<h2>' + esc(k ? '3. 항목별 상세 (일자순)' : '3. Category detail (by date)') + '</h2><div class="catnote">' +
+        esc(k ? '17개 항목마다 개별 블록으로 묶고, 블록 안은 오래된 날짜 → 최신 날짜·시간순입니다. 같은 날짜가 2건 이상이면 일자 소계를 표시하며, 영수증이 없는 항목은 표시하지 않습니다.'
+          : 'Each of the 17 categories is its own block, oldest date first (time order within a day). Date subtotals appear when a day has 2+ receipts; empty categories are omitted.') +
+        '</div>'
+    });
+
+    var byCat = {};
+    list.forEach(function (r) { (byCat[r.cat] = byCat[r.cat] || []).push(r); });
+    used.forEach(function (c) {
+      catChunkFrags(c, (byCat[c.id] || []).slice().sort(cmpAsc), k).forEach(function (f) { frags.push(f); });
+    });
+
+    measureFrags(frags);
+    var pages = packFrags(frags, PAGE_CAP - 22);
+    return pages.map(function (fp, i) {
+      return function (pn, total) {
+        return (i > 0 ? '<div class="conth">' + esc(k ? '비용처리 요약서 계속 · 항목별 상세' : 'Expense report continued') + '</div>' : '') +
+          fp.map(function (f) { return f.html; }).join('');
+      };
+    });
+  }
+
+  /* 영수증 사진 시트도 항목(17개) 단위로 묶고, 항목 안은 일자순 4장/페이지 */
+  function sheetCatPage(cat, pageItems, allItems, part, parts, catSum, imgOf, lang) {
+    return function (pn, total) {
+      var k = lang === 'ko';
+      var pSum = totalKRW(pageItems);
+      var sub = [];
+      if (parts > 1) sub.push((k ? '항목 ' : 'cat. ') + allItems.length + (k ? '건 ' : ' items ') + BE.money(catSum) + ' · ' + part + '/' + parts);
+      sub.push('p.' + pn + ' / ' + total);
+      return '<div class="ph2"><span>' + esc(cat.em + ' ' + BE.lab(cat)) + '</span>' +
+        '<span class="cnt">' + esc('· ' + pageItems.length + (k ? '건' : ' items') + ' · ' + BE.money(pSum)) + '</span>' +
+        '<span class="sub">' + esc(sub.join(' · ')) + '</span></div>' +
+        shotsGridHTML(pageItems, imgOf, lang);
+    };
+  }
+
+  function sheetCatGroupPage(cat, g, part, parts, imgOf, lang) {
+    return function (pn, total) {
+      var k = lang === 'ko';
+      var items = g.items.slice(part * 4, part * 4 + 4);
+      return '<div class="gph"><div class="gt">' + esc(cat.em + ' ' + BE.lab(cat)) + ' · ' + (k ? '통합 그룹 (같은 날짜·시간대·목적)' : 'GROUP · same day, time window, purpose') + '</div>' +
+        '<h3>' + esc(BE.dayLabel(g.date)) + ' ' + esc(BE.groupTimeLabel(g)) + ' · ' + esc(g.purpose || (k ? '목적 미입력' : 'No purpose')) + '</h3>' +
+        '<div class="gm"><span>' + (k ? '이 항목 ' : 'Category ') + '<b>' + esc(cat.em + ' ' + BE.lab(cat)) + '</b></span>' +
+        '<span><b>' + g.n + (k ? '건' : ' items') + '</b></span>' +
+        '<span>' + (k ? '그룹 합산 ' : 'Group total ') + '<b>' + BE.money(g.total) + '</b></span>' +
+        '<span>p.' + pn + ' / ' + total + (parts > 1 ? ' · ' + (part + 1) + '/' + parts : '') + '</span>' +
+        '</div></div>' +
+        shotsGridHTML(items, imgOf, lang);
+    };
+  }
+
+  function catSheetPages(list, groups, imgOf, lang) {
+    var byCat = {};
+    list.forEach(function (r) { (byCat[r.cat] = byCat[r.cat] || []).push(r); });
+    var out = [];
+    BE.CATS.forEach(function (c) {
+      var items = (byCat[c.id] || []).slice().sort(cmpAsc);
+      if (!items.length) return;
+      var catSum = totalKRW(items);
+      var big = groups.filter(function (g) {
+        if (g.n < 3) return false;
+        return g.items.every(function (r) { return r.cat === c.id; });
+      });
+      var inBig = {};
+      big.forEach(function (g) { g.items.forEach(function (r) { inBig[r.id] = 1; }); });
+      var rest = items.filter(function (r) { return !inBig[r.id]; });
+      big.forEach(function (g) {
+        var parts = Math.ceil(g.n / 4);
+        for (var part = 0; part < parts; part++) out.push(sheetCatGroupPage(c, g, part, parts, imgOf, lang));
+      });
+      var restParts = Math.ceil(rest.length / 4);
+      for (var i = 0; i < rest.length; i += 4) {
+        out.push(sheetCatPage(c, rest.slice(i, i + 4), items, i / 4 + 1, restParts, catSum, imgOf, lang));
+      }
+    });
+    return out;
+  }
+
+  function buildReportPages(list, opts) {
+    opts = opts || {};
+    if ((opts.mode || reportMode()) !== 'cat') return buildReportPagesDate(list, opts);
+    var lang = opts.lang || BE.settings.lang;
+    var imgOf = opts.imgOf || function (r) { return urlOf(r.img); };
+    var withImg = opts.withImg !== false;
+    var st = reportStats(list);
+    var groups = BE.groupReceipts(list);
+    list.forEach(function (r, i) { r._no = i + 1; });
+    var builders = summaryCatPages(list, st, groups, lang);
+    if (withImg) builders = builders.concat(catSheetPages(list, groups, imgOf, lang));
+    var total = builders.length;
+    return builders.map(function (b, i) {
+      return '<div class="pg"><div class="doc">' + b(i + 1, total) + pageFoot(i + 1, total) + '</div></div>';
+    });
+  }
+
   function renderReport() {
     var list = reportSet();
     var lang = BE.settings.lang;
@@ -992,7 +1280,7 @@
       requestAnimationFrame(fitPreview);
       return;
     }
-    $('prevPage').innerHTML = buildReportPages(list, { withImg: withImg, lang: lang }).join('');
+    $('prevPage').innerHTML = buildReportPages(list, { withImg: withImg, lang: lang, mode: reportMode() }).join('');
     requestAnimationFrame(fitPreview);
   }
 
@@ -1055,6 +1343,7 @@
     var pages = buildReportPages(list, {
       withImg: withImg,
       lang: 'ko',
+      mode: opts.mode || reportMode(),
       imgOf: function (r) { return imgs[r.id] || ''; }
     });
     var css = 'body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:#111;margin:0;background:#dde4ec;padding:16px}' +
@@ -1080,10 +1369,20 @@
       '.gph .gm{font-size:9.8px;color:#333;display:flex;gap:12px;flex-wrap:wrap}.gph .gm b{color:#111}' +
       '.ph2{display:flex;align-items:baseline;gap:8px;border-bottom:1.5px solid #111;padding-bottom:3px;margin:0 0 9px;font-size:12.5px;font-weight:800}' +
       '.ph2 .sub{font-size:9.5px;font-weight:600;color:#666;margin-left:auto}' +
+      '.ph2 .cnt{font-size:10.5px;font-weight:800;color:#333}' +
+      '.cath{display:flex;align-items:baseline;gap:7px;margin:10px 0 3px;padding:4px 7px;border-left:4px solid #0b6b52;background:#f1f6f9;border-radius:3px;font-size:12px;break-after:avoid;page-break-after:avoid}' +
+      '.cath .em{font-size:13px}.cath b{font-size:12.4px;letter-spacing:-.2px}.cath .cn{font-size:10px;color:#444;font-weight:800}' +
+      '.cath .cs{margin-left:auto;font-weight:900;font-variant-numeric:tabular-nums}.cath .cc{font-size:9px;font-weight:800;color:#0b6b52;border:1px solid #9fc7bb;border-radius:6px;padding:0 4px}' +
+      'tr.dsub td{background:#f6f9fb;color:#333;font-size:10px;font-weight:800}tr.dsub td.r{font-weight:900}' +
+      '.catnote{font-size:9.4px;color:#555;margin:2px 0 4px}' +
+      '.conth{font-size:9px;color:#0b6b52;font-weight:900;letter-spacing:.4px;border-bottom:1px dashed #b9cdd8;padding-bottom:3px;margin-bottom:2px}' +
       '.pgfoot{margin-top:auto;padding-top:6px;border-top:1px solid #dde3ea;font-size:8.6px;color:#777;display:flex;justify-content:space-between}' +
       '.sign{display:flex;justify-content:flex-end;gap:26px;font-size:11px;margin-top:14px}.sign span{border-top:1px solid #111;padding-top:3px;min-width:110px;text-align:center}' +
       '.foot{font-size:9.5px;color:#777;margin-top:10px;border-top:1px solid #dde3ea;padding-top:5px}' +
-      '@page{size:A4;margin:10mm 9mm}@media print{body{background:#fff;padding:0}.pg{width:auto;min-height:0;margin:0;padding:0;box-shadow:none;border-radius:0;break-after:page;page-break-after:always}.pg:last-child{break-after:auto;page-break-after:auto}.shot{break-inside:avoid}}';
+      '@page{size:A4;margin:10mm 9mm}@media print{body{background:#fff;padding:0}.pg{width:auto;min-height:0;margin:0;padding:0;box-shadow:none;border-radius:0;break-after:page;page-break-after:always}.pg:last-child{break-after:auto;page-break-after:auto}.shot{break-inside:avoid}' +
+      '.drop{display:none}.doc{font-size:8.8px;line-height:1.28}.doc h1{font-size:16px}.doc h2{font-size:10.5px;margin:7px 0 3px}.doc th,.doc td{font-size:8.4px;padding:2px 3px}' +
+      '.doc th,.doc thead{display:table-header-group}.cath{margin:4px 0 2px;padding:2px 5px;font-size:9.4px;border-left-width:3px}.cath b{font-size:9.6px}.cath .cn,.cath .cs{font-size:8.2px}' +
+      'tr.dsub td{font-size:8px}.conth{font-size:7.6px}.pgfoot{margin-top:6mm}}';
     return '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
       '<title>' + esc('비용처리 요약서 ' + (list.length ? list[0].date + ' ~ ' + list[list.length - 1].date : '')) + '</title>' +
       '<style>' + css + '</style></head><body>' + pages.join('') + '</body></html>';
@@ -1123,7 +1422,7 @@
   async function doShare() {
     var list = reportSet();
     if (!list.length) { toast(ko() ? '내보낼 영수증이 없습니다.' : 'Nothing to export.'); return; }
-    var html = await buildStandaloneHTML(list, { withImg: $('repImgs').checked });
+    var html = await buildStandaloneHTML(list, { withImg: $('repImgs').checked, mode: reportMode() });
     var csv = buildCSV(list);
     var base = fileBase();
     var files = [
@@ -1191,7 +1490,7 @@
     var list = reportSet();
     if (!list.length) { toast(ko() ? '내보낼 영수증이 없습니다.' : 'Nothing to export.'); return; }
     toast(ko() ? 'HTML 리포트 만드는 중…' : 'Building report…');
-    var html = await buildStandaloneHTML(list, { withImg: $('repImgs').checked });
+    var html = await buildStandaloneHTML(list, { withImg: $('repImgs').checked, mode: reportMode() });
     download(fileBase() + '.html', html, 'text/html;charset=utf-8');
     toast(ko() ? 'HTML 리포트를 저장했습니다. (사진 포함, 메일 첨부용)' : 'HTML report saved with photos.');
   }
@@ -1981,6 +2280,11 @@
 
     ['repFrom', 'repTo', 'repBundle'].forEach(function (id) {
       $(id).addEventListener('change', function () { renderReport(); });
+    });
+    if ($('repGroup')) $('repGroup').addEventListener('change', function () {
+      BE.settings.reportMode = $('repGroup').value === 'date' ? 'date' : 'cat';
+      BE.saveSettings();
+      renderReport();
     });
     $('repImgs').addEventListener('change', function () { BE.settings.includeImages = $('repImgs').checked; BE.saveSettings(); renderReport(); });
     $('printBtn').addEventListener('click', doPrint);

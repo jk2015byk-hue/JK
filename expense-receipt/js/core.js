@@ -97,6 +97,8 @@
       draftTtl: '작성 대기', draftSub: '눌러서 내용 입력',
       repTtl: '보고서 범위', from: '시작일', to: '종료일', bundleF: '묶음',
       repImgsL: '영수증 사진 첨부 (A4 4개/페이지)', btnPrint: '출력 / PDF 저장',
+      repOrder: '정리 방식', ordCat: '항목별(17개) 묶음 → 일자별', ordDate: '전체 일자별',
+      summaryByCat: '1. 항목별 요약 (17개 항목)', detailByCat: '2. 항목별 상세 (일자순)',
       btnShare: '메일·공유 (HTML+CSV)', btnMailto: '메일앱 열기', btnHtml: 'HTML 리포트',
       previewTtl: '미리보기',
       setProfile: '작성자 정보', setName: '이름', setComp: '회사', setDept: '부서·직함', setPay: '기본 결제수단', setCur: '기본 통화',
@@ -143,6 +145,8 @@
       draftTtl: 'Drafts', draftSub: 'Tap to fill in',
       repTtl: 'Report range', from: 'From', to: 'To', bundleF: 'Bundle',
       repImgsL: 'Attach receipt photos (A4, 4 per page)', btnPrint: 'Print / Save PDF',
+      repOrder: 'Grouping', ordCat: 'By category (17) → date', ordDate: 'All by date',
+      summaryByCat: '1. Totals by category (17)', detailByCat: '2. Category detail (by date)',
       btnShare: 'Mail · share (HTML+CSV)', btnMailto: 'Open mail app', btnHtml: 'HTML report',
       previewTtl: 'Preview',
       setProfile: 'Author', setName: 'Name', setComp: 'Company', setDept: 'Department/Title', setPay: 'Default payment', setCur: 'Default currency',
@@ -203,7 +207,8 @@
       api: { provider: 'gemini', gemini: '', openai: '', groq: '', openrouter: '' },
       autoAI: true,
       autoAIV: 1,
-      includeImages: true
+      includeImages: true,
+      reportMode: 'cat'
     };
   };
   BE.settings = BE.defaultSettings();

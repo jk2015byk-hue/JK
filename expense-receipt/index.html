@@ -272,6 +272,17 @@ tr.total td{border-top:2px solid var(--line2);font-weight:900;background:rgba(25
 .doc .grpnote{font-size:9.4px;color:#555;margin:2px 0 0}
 .doc .duo{display:grid;grid-template-columns:44% 56%;gap:10px;align-items:start;margin-top:8px}
 .doc .duo h2{margin-top:0}
+.doc .cath{display:flex;align-items:baseline;gap:7px;margin:10px 0 3px;padding:4px 7px;border-left:4px solid #0b6b52;background:#f1f6f9;border-radius:3px;font-size:12px;break-after:avoid;page-break-after:avoid}
+.doc .cath .em{font-size:13px}
+.doc .cath b{font-size:12.4px;letter-spacing:-.2px}
+.doc .cath .cn{font-size:10px;color:#444;font-weight:800}
+.doc .cath .cs{margin-left:auto;font-weight:900;font-variant-numeric:tabular-nums}
+.doc .cath .cc{font-size:9px;font-weight:800;color:#0b6b52;border:1px solid #9fc7bb;border-radius:6px;padding:0 4px}
+.doc tr.dsub td{background:#f6f9fb;color:#333;font-size:10px;font-weight:800}
+.doc tr.dsub td.r{font-weight:900}
+.doc .ph2 .cnt{font-size:10.5px;font-weight:800;color:#333}
+.doc .catnote{font-size:9.4px;color:#555;margin:2px 0 4px}
+.doc .conth{font-size:9px;color:#0b6b52;font-weight:900;letter-spacing:.4px;border-bottom:1px dashed #b9cdd8;padding-bottom:3px;margin-bottom:2px}
 
 @media print{
   @page{size:A4;margin:10mm 9mm}
@@ -305,6 +316,11 @@ tr.total td{border-top:2px solid var(--line2);font-weight:900;background:rgba(25
   .doc .shot{break-inside:avoid;page-break-inside:avoid}
   .doc .shot .im{height:82mm}
   .doc .pgfoot{margin-top:6mm}
+  .doc .cath{margin:4px 0 2px;padding:2px 5px;font-size:9.4px;border-left-width:3px}
+  .doc .cath b{font-size:9.6px}
+  .doc .cath .cn,.doc .cath .cs{font-size:8.2px}
+  .doc tr.dsub td{font-size:8px}
+  .doc .conth{font-size:7.6px}
 }
 </style>
 </head>
@@ -412,6 +428,11 @@ tr.total td{border-top:2px solid var(--line2);font-weight:900;background:rgba(25
         <label class="field"><span data-i18n="to">종료일</span><input type="date" id="repTo"></label>
       </div>
       <label class="field"><span data-i18n="bundleF">묶음</span><select id="repBundle"></select></label>
+      <label class="field"><span data-i18n="repOrder">정리 방식</span>
+        <select id="repGroup">
+          <option value="cat" data-i18n="ordCat">항목별(17개) 묶음 → 일자별</option>
+          <option value="date" data-i18n="ordDate">전체 일자별</option>
+        </select></label>
       <label class="switch"><input type="checkbox" id="repImgs" checked><span data-i18n="repImgsL">영수증 사진 첨부 (A4 4개/페이지 · 통합 3건 이상 전용 페이지)</span></label>
       <div class="row" style="margin-top:8px">
         <button class="btn pri" id="printBtn" type="button">🖨️ <span data-i18n="btnPrint">출력 / PDF 저장</span></button>

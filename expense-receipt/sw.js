@@ -1,7 +1,8 @@
-/* BizExpense Pro service worker — app shell cache (v4)
+/* BizExpense Pro service worker — app shell cache (v5)
+   v5: 인쇄 요약서·영수증 시트를 17개 항목별 묶음 → 일자별로 바꾼 코드.
    v4: 코드·HTML은 네트워크 우선으로 받아 아이폰 Safari가 옛 JS를 계속 쓰지 않게 함.
    캐시는 오프라인 폴백용으로만 쓰고, 새 워커는 skipWaiting + clients.claim으로 바로 교체된다. */
-const VERSION = 'bizexpense-v4';
+const VERSION = 'bizexpense-v5';
 const CACHE = VERSION;
 const SHELL = [
   './',
