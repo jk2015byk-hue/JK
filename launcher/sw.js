@@ -1,5 +1,5 @@
-/* JK 스마트 앱 허브 — 오프라인 캐시 서비스 워커 (v4: ScheduleAI 추가) */
-const CACHE = 'jk-hub-v4';
+/* JK 스마트 앱 허브 — 오프라인 캐시 서비스 워커 (v5: GlobalFlow 플랫폼 허브 추가) */
+const CACHE = 'jk-hub-v5';
 const SHELL = [
   './',
   './index.html',

@@ -1,0 +1,23 @@
+{
+  "id": "./",
+  "name": "GlobalFlow — 글로벌 플랫폼 · 수익 통합 관리",
+  "short_name": "GlobalFlow",
+  "description": "한국(유튜브·블로그·네이버)과 해외(Hashnode·Dev.to·Medium·Substack·부수입 앱) 플랫폼을 한 화면에서 — 수익 대시보드, 댓글 AI 답글, 법률·정책 사전 점검, 앱 오류 점검, 플랫폼별 자동 변환. Personal Coach · made by AI",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "any",
+  "background_color": "#070b12",
+  "theme_color": "#070b12",
+  "categories": ["productivity", "business", "news"],
+  "prefer_related_applications": false,
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-1024.png", "sizes": "1024x1024", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
