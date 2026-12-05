@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- 보안 정책: 인라인 코드만 허용, 이미지·오디오는 로컬 데이터만, 네트워크는 HTTPS(AI 제공자 엔드포인트·사용자 Webhook)만 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YJpMVr6QODygKC4chsa9wKyltMMth5S63YFw28cvidI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.openai.com https://api.anthropic.com https://api.groq.com https://openrouter.ai https://generativelanguage.googleapis.com https:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7Rv1BwTC9/K7OSUVEQRb9QHAb4COmi0QGbcJHsOYHcA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.openai.com https://api.anthropic.com https://api.groq.com https://openrouter.ai https://generativelanguage.googleapis.com https:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="color-scheme" content="light">
 <style>
 /* ============ 1. Design tokens ============ */
@@ -1524,6 +1524,15 @@ select.prio.medium{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 
           <button class="btn ghost tiny" id="exportJsonBtn" type="button">백업 JSON 다운로드</button>
         </div>
       </div>
+      <div class="block">
+        <h4>메일 기본 수신자 (mailto)</h4>
+        <p>감사 메일의 <b>메일 앱으로 열기</b>에 기본으로 들어갈 주소입니다. 필요하면 <code>jk2015byk@gmail.com</code> 등으로 바꾸세요.</p>
+        <div class="webhook-row">
+          <input type="email" id="mailToSetting" placeholder="chongkook.jung@altana.com" autocomplete="off" spellcheck="false" autocapitalize="off">
+          <button class="btn ghost tiny" id="mailToSaveBtn" type="button">저장</button>
+        </div>
+        <div class="ai-status" id="mailToStatus"></div>
+      </div>
       <div class="block" style="border-color:color-mix(in srgb,var(--danger) 28%,var(--line))">
         <h4 style="color:var(--danger)">모든 데이터 · 키 초기화</h4>
         <p>이 브라우저에 저장된 초안·보고서·고객 마스터·별칭·API 키·Webhook 설정을 모두 삭제합니다. 백업 JSON을 먼저 받아 두세요.</p>
@@ -1583,6 +1592,10 @@ select.prio.medium{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 
         </div>
       </div>
       <div class="field">
+        <label for="emailToAddr">받는 사람 메일 <span class="sub">기본값 · 바꾸면 설정에 저장됩니다</span></label>
+        <input type="email" id="emailToAddr" placeholder="chongkook.jung@altana.com" autocomplete="off" spellcheck="false" autocapitalize="off">
+      </div>
+      <div class="field">
         <label for="emailSubject">제목</label>
         <input type="text" id="emailSubject">
       </div>
@@ -1596,7 +1609,7 @@ select.prio.medium{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 
         <button class="btn soft tiny" id="emailAiBtn" type="button">AI로 다듬기</button>
       </div>
       <div class="ai-status" id="emailStatus"></div>
-      <p class="card-field-note">템플릿은 방문 내용·샘플·액션·다음 미팅을 자동으로 채웁니다. AI 키가 있으면 선택 언어의 자연스러운 비즈니스 문장으로 다듬습니다. 발송 전 내용을 확인하세요.</p>
+      <p class="card-field-note">템플릿은 방문 내용·샘플·액션·다음 미팅을 자동으로 채웁니다. AI 키가 있으면 선택 언어의 자연스러운 비즈니스 문장으로 다듬습니다. 발송 전 내용을 확인하세요. 메일 앱으로 열기(mailto)는 기본 수신자 <b>chongkook.jung@altana.com</b>으로 열리며, 받는 사람 메일란에서 바꾸면 설정에 저장됩니다([백업·연동]에서도 변경).</p>
     </div>
   </div>
 </div>
@@ -2173,7 +2186,8 @@ function normalizeState(raw){
 let state = defaultState();
 let prefs = {
   lang:'ko', bilingual:false, lang2:'en', theme:'light',
-  mode:'form', view:'input', voiceLang:'ko-KR', voiceTarget:'memo', aiMask:true
+  mode:'form', view:'input', voiceLang:'ko-KR', voiceTarget:'memo', aiMask:true,
+  mailTo:'chongkook.jung@altana.com'
 };
 let aiCfg = { provider:'groq', model:'openai/gpt-oss-20b', key:'', remember:false };
 
@@ -2862,7 +2876,8 @@ function loadPrefs(){
     view: p.view === 'preview' ? 'preview' : 'input',
     voiceLang: typeof p.voiceLang === 'string' ? p.voiceLang : 'ko-KR',
     voiceTarget: ['memo','discussions','purpose','competitors'].includes(p.voiceTarget) ? p.voiceTarget : 'memo',
-    aiMask: p.aiMask !== false
+    aiMask: p.aiMask !== false,
+    mailTo: typeof p.mailTo === 'string' ? p.mailTo : prefs.mailTo
   });
 }
 function savePrefs(){ lsSet(STORE.prefs, prefs); }
@@ -6864,7 +6879,7 @@ function bindAll(){
   bind('newReportBtn', () => applyPreset('blank'));
   bind('aliasManageBtn', () => { renderAliasList(); openModal('aliasModal'); });
   bind('importContactsBtn', () => { pendingContacts = []; renderContactsPreview(); openModal('importModal'); });
-  bind('backupBtn', () => { fillWebhookUI(); openModal('backupModal'); });
+  bind('backupBtn', () => { fillWebhookUI(); const m = $('#mailToSetting'); if (m) m.value = prefs.mailTo || ''; openModal('backupModal'); });
   const search = $('#archSearch');
   if (search) search.addEventListener('input', renderArchive);
   $$('#archViewSeg button').forEach(b => b.addEventListener('click', () => {
@@ -7427,6 +7442,8 @@ function openEmailModal(){
   if (langSel) langSel.value = prefs.lang || 'ko';
   const toEl = $('#emailTo');
   if (toEl) toEl.value = (parsePeople(state.attendees.customer)[0] || {}).name || '';
+  const addrEl = $('#emailToAddr');
+  if (addrEl) addrEl.value = prefs.mailTo || 'chongkook.jung@altana.com';
   regenerateEmail();
   openModal('emailModal');
   const st = $('#emailStatus'); if (st) { st.className = 'ai-status'; st.textContent = ''; }
@@ -7447,11 +7464,26 @@ async function copyEmail(){
   const st = $('#emailStatus');
   if (st) { st.className = 'ai-status show ' + (ok ? 'ok' : 'err'); st.textContent = ok ? '메일 전체를 복사했습니다. Gmail·Outlook에 붙여넣으세요.' : '복사에 실패했습니다.'; }
 }
+function validEmail(v){ return /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(String(v || '').trim()); }
+function setMailTo(v, quiet){
+  const val = String(v || '').trim();
+  const status = document.getElementById('mailToStatus');
+  if (val && !validEmail(val)) {
+    if (status) { status.className = 'ai-status show err'; status.textContent = '메일 주소 형식을 확인하세요.'; }
+    return false;
+  }
+  prefs.mailTo = val || 'chongkook.jung@altana.com';
+  savePrefs();
+  ['emailToAddr', 'mailToSetting'].forEach(id => { const el = document.getElementById(id); if (el) el.value = prefs.mailTo; });
+  if (status) { status.className = 'ai-status show ok'; status.textContent = '기본 수신자를 저장했습니다 · ' + prefs.mailTo; }
+  if (!quiet) toast('메일 기본 수신자: ' + prefs.mailTo, 'ok');
+  return true;
+}
 function mailtoEmail(){
   const sub = ($('#emailSubject') || {}).value || '';
   const body = ($('#emailBody') || {}).value || '';
-  const toEl = $('#emailTo');
-  const addr = '';
+  const typed = (($('#emailToAddr') || {}).value || '').trim();
+  const addr = validEmail(typed) ? typed : (prefs.mailTo || '');
   window.location.href = 'mailto:' + addr + '?subject=' + encodeURIComponent(sub) + '&body=' + encodeURIComponent(body);
 }
 async function polishEmail(){
@@ -7562,6 +7594,11 @@ function downloadICS(){
   bind('emailCopyBtn', copyEmail);
   bind('emailMailtoBtn', mailtoEmail);
   bind('emailAiBtn', polishEmail);
+  const eta = $('#emailToAddr');
+  if (eta) eta.addEventListener('change', () => setMailTo(eta.value, true));
+  const mts = $('#mailToSetting');
+  bind('mailToSaveBtn', () => setMailTo(mts ? mts.value : '', false));
+  if (mts) mts.addEventListener('change', () => setMailTo(mts.value, true));
 
   const fu = $('#followupBanner');
   if (fu) {
