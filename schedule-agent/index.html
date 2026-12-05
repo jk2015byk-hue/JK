@@ -152,7 +152,7 @@ select.sel{border:1px solid var(--line);background:rgba(14,22,34,.9);color:var(-
 .item.done{opacity:.55}
 .item.done .ititle{text-decoration:line-through}
 .item.overdue{border-color:rgba(255,107,107,.4)}
-.chk{flex:0 0 auto;width:24px;height:24px;border-radius:8px;border:1.5px solid var(--line2);display:grid;place-items:center;
+.chk{flex:0 0 auto;width:26px;height:26px;border-radius:8px;border:1.5px solid var(--line2);display:grid;place-items:center;
   color:transparent;font-size:13px;font-weight:900;margin-top:1px;transition:.15s}
 .chk:hover{border-color:var(--teal)}
 .item.done .chk{background:linear-gradient(140deg,#2ee6c0,#4f8cff);border-color:transparent;color:#04121a}
@@ -169,7 +169,7 @@ select.sel{border:1px solid var(--line);background:rgba(14,22,34,.9);color:var(-
 .imeta b{color:var(--ink2);font-weight:700}
 .inote{font-size:11.5px;color:var(--muted2);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .iact{flex:0 0 auto;display:flex;flex-direction:column;gap:3px;align-items:flex-end}
-.iact button,.iact a{width:28px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:12px;color:var(--muted2);border:1px solid transparent}
+.iact button,.iact a{width:32px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:12px;color:var(--muted2);border:1px solid transparent}
 .iact button:hover,.iact a:hover{background:rgba(255,255,255,.06);color:#fff;border-color:var(--line)}
 
 /* capture */
@@ -246,11 +246,7 @@ input[type="text"],input[type="password"],input[type="number"],input[type="date"
 .nav button[aria-pressed="true"]{color:var(--teal);background:rgba(46,230,192,.09)}
 
 /* fab */
-.fab{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));z-index:41;
-  width:52px;height:52px;border-radius:17px;display:grid;place-items:center;font-size:24px;color:#04121a;
-  background:linear-gradient(140deg,#2ee6c0,#4f8cff);box-shadow:0 12px 26px rgba(47,126,247,.42)}
-.fab:active{transform:scale(.95)}
-body:not([data-tab="today"]) .fab{display:none}
+.fab{display:none}
 
 /* alarm dock */
 .dock{position:fixed;left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:45;max-width:736px;margin:0 auto;
@@ -316,8 +312,8 @@ body:not([data-tab="today"]) .fab{display:none}
       <h1>ScheduleAI</h1>
       <p id="hSub">JK 님의 개인 일정 에이전트</p>
     </div>
+    <button class="iconbtn" id="btnAddTop" type="button" aria-label="일정 추가" title="일정 추가">＋</button>
     <button class="iconbtn" id="btnBell" type="button" aria-label="알림 설정">🔔<span class="dot" id="bellDot">0</span></button>
-    <button class="iconbtn" id="btnGear" type="button" aria-label="설정">⚙️</button>
   </div>
 </header>
 
@@ -478,8 +474,6 @@ body:not([data-tab="today"]) .fab{display:none}
     <p class="note" style="text-align:center;margin:18px 0 8px">ScheduleAI · 입력값은 이 브라우저에만 저장됩니다 · v1.0</p>
   </section>
 </div>
-
-<button class="fab" id="fabAdd" type="button" aria-label="일정 직접 추가">＋</button>
 
 <nav class="nav" aria-label="탭">
   <button type="button" data-tab="today" aria-pressed="true"><span class="i">📋</span><span>일정</span></button>
@@ -1127,7 +1121,7 @@ function renderTop3(){
   var list = top3List();
   var box = $('top3');
   if(!state.items.length){
-    box.innerHTML = '<div class="empty"><div class="e1">🌤️</div><p>아직 일정이 없어요.<br>아래 <b>＋</b>로 추가하거나 <b>✨ AI 입력</b>에 메모를 붙여넣어 보세요.</p>' +
+    box.innerHTML = '<div class="empty"><div class="e1">🌤️</div><p>아직 일정이 없어요.<br>상단 <b>＋</b>로 추가하거나 <b>✨ AI 입력</b>에 메모를 붙여넣어 보세요.</p>' +
       '<button class="btn gho sm" id="emptyDemo" type="button">예시로 시작하기</button></div>';
     var b = $('emptyDemo'); if(b) b.addEventListener('click', seedDemo);
     $('t3n').textContent = 'Top 3';
@@ -1768,7 +1762,6 @@ function bind(){
   document.querySelectorAll('.nav button').forEach(function(b){
     b.addEventListener('click', function(){ setTab(b.getAttribute('data-tab')); });
   });
-  $('btnGear').addEventListener('click', function(){ setTab('settings'); renderSettings(); });
   $('btnBell').addEventListener('click', function(){ setTab('settings'); renderSettings(); });
 
   /* 목록 델리게이트 */
@@ -1995,7 +1988,7 @@ function bind(){
   });
 
   /* 모달 */
-  $('fabAdd').addEventListener('click', function(){ openModal(); });
+  $('btnAddTop').addEventListener('click', function(){ openModal(); });
   $('mCancel').addEventListener('click', closeModal);
   $('mSave').addEventListener('click', saveModal);
   $('fCat').addEventListener('click', function(ev){
