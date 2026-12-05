@@ -1,7 +1,8 @@
-/* ScheduleAI — 서비스 워커 v2
+/* ScheduleAI — 서비스 워커 v3
     네트워크 우선(항상 최신 index.html) + skipWaiting/clients.claim
-    → 아이폰 Safari·홈화면 앱에서도 배포 직후 새 버전이 바로 반영된다. */
-const CACHE = 'scheduleai-v2';
+    → 아이폰 Safari·홈화면 앱에서도 배포 직후 새 버전이 바로 반영된다.
+    v3: 음성 입력(Whisper 전사)·시간대 자동 반영 배포에 맞춰 캐시 갱신 */
+const CACHE = 'scheduleai-v3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {

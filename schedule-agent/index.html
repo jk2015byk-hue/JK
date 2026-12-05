@@ -244,6 +244,35 @@ input[type="text"],input[type="password"],input[type="number"],input[type="date"
 .samples{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0 0}
 .smp{font-size:11px;color:var(--ink2);border:1px dashed var(--line2);border-radius:999px;padding:5px 10px;background:rgba(14,22,34,.6)}
 .smp:hover{border-style:solid;border-color:var(--teal);color:#fff}
+
+/* 음성 입력 */
+.voicebox{display:flex;gap:8px;align-items:stretch;margin-top:11px}
+.vbtn{flex:1 1 auto;min-height:54px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;
+  border:1px solid rgba(46,230,192,.42);background:linear-gradient(150deg,rgba(46,230,192,.17),rgba(79,140,255,.14));
+  color:#eaf7f4;font-size:16px;font-weight:850;letter-spacing:-.3px;line-height:1.2;padding:0 12px;transition:.15s}
+.vbtn:hover{border-color:var(--teal);color:#fff}
+.vbtn.on{border-color:rgba(255,107,107,.7);background:linear-gradient(150deg,rgba(255,107,107,.26),rgba(255,107,107,.1));color:#ffe3e3}
+.vbtn:disabled{opacity:.72}
+.vbtn .vic{font-size:20px;line-height:1}
+.vbtn.on .vic{animation:vpulse 1s ease-in-out infinite}
+@keyframes vpulse{0%,100%{opacity:1}50%{opacity:.3}}
+.vcancel{flex:0 0 auto;min-height:54px;padding:0 14px;border-radius:14px;border:1px solid var(--line2);
+  background:rgba(10,16,25,.7);color:var(--muted);font-size:14px;font-weight:850}
+.vcancel:hover{color:#fff;border-color:var(--red)}
+.vmeta{font-size:12px;line-height:1.55;color:var(--muted);margin-top:8px;word-break:break-word}
+.vmeta.live{color:var(--teal)} .vmeta.rec{color:#ff9b9b} .vmeta.err{color:#ffb3b3}
+.inrow{display:flex;gap:7px;align-items:center}
+.inrow input{flex:1 1 auto;min-width:0}
+.vmini{flex:0 0 auto;width:46px;height:46px;border-radius:12px;border:1px solid rgba(46,230,192,.42);
+  background:rgba(46,230,192,.1);font-size:20px;display:grid;place-items:center;line-height:1}
+.vmini:hover{border-color:var(--teal)}
+.vmini.on{border-color:rgba(255,107,107,.7);background:rgba(255,107,107,.18)}
+.vmini:disabled{opacity:.6}
+.vmeta2{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#ff9b9b;margin-top:6px}
+.vmeta2[hidden]{display:none}
+.vmeta2 button{font-size:11.5px;font-weight:850;color:var(--muted);border:1px solid var(--line2);border-radius:9px;padding:4px 9px}
+.vmeta2 button[hidden]{display:none}
+
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;padding:11px 14px;font-size:13px;font-weight:850;transition:.15s}
 .btn.pri{background:linear-gradient(140deg,#2ee6c0,#4f8cff);color:#04121a;box-shadow:0 8px 20px rgba(47,126,247,.3)}
 .btn.pri:hover{filter:brightness(1.06)}
@@ -393,6 +422,11 @@ input[type="text"],input[type="password"],input[type="number"],input[type="date"
   .modal{align-items:center}
   .modal .mp{border-radius:22px;border-bottom:1px solid var(--line2)}
 }
+/* iOS Safari 자동 확대 방지 — 입력창·녹음 버튼 글꼴 16px 이상 */
+@media(max-width:639px){
+  textarea,input[type="text"],input[type="password"],input[type="number"],input[type="date"],input[type="time"],select{font-size:16px}
+  .vcancel{font-size:15px}
+}
 </style>
 </head>
 <body data-tab="today">
@@ -462,6 +496,13 @@ input[type="text"],input[type="password"],input[type="number"],input[type="date"
       <p class="sub">형식 없이 아무렇게나 적으세요. 한 줄에 하나씩, 또는 메모처럼 통째로 붙여넣어도 됩니다.<br>
         AI가 <b>제목·영역(회사일/개인일/학습)·일정·마감·중요도·우선순위·알람</b>을 자동으로 평가합니다.</p>
       <div class="field"><textarea id="aiText" placeholder="예)&#10;금요일까지 삼성전자 제안서 마감, 엄청 중요&#10;다음주 화 3시 치과&#10;오늘 저녁 항공권 결제&#10;내일 9시 영어회화 30분"></textarea></div>
+      <div class="voicebox">
+        <button class="vbtn" id="btnVoice" type="button" aria-pressed="false" aria-label="음성으로 일정 입력">
+          <span class="vic" id="voiceIcon">🎤</span><span class="vtx" id="voiceLabel">음성으로 입력하기</span>
+        </button>
+        <button class="vcancel" id="voiceCancel" type="button" hidden>취소</button>
+      </div>
+      <div class="vmeta" id="voiceMeta">🎤를 누르고 말하면 받아 적어 일정으로 정리합니다.</div>
       <div class="samples" id="samples"></div>
       <div style="display:flex;gap:7px;margin-top:12px">
         <button class="btn pri" id="btnAI" type="button" style="flex:1">✨ AI 자동 평가</button>
@@ -508,7 +549,7 @@ input[type="text"],input[type="password"],input[type="number"],input[type="date"
         <button class="btn gho sm" id="btnTestAI" type="button">연결 테스트</button>
         <button class="btn gho sm" id="btnClearKey" type="button">키 삭제</button>
       </div>
-      <div class="note">사용 모델 <b>openai/gpt-oss-20b</b> · 404·한도 초과 시 <b>gpt-oss-120b → qwen3.8-27b</b>로 자동 폴백합니다. 발급: <a href="https://console.groq.com" target="_blank" rel="noopener noreferrer" class="good">console.groq.com</a> → API Keys.
+      <div class="note">사용 모델 <b>openai/gpt-oss-20b</b> · 404·한도 초과 시 <b>gpt-oss-120b → qwen3.8-27b</b>로 자동 폴백합니다. 음성은 <b>whisper-large-v3-turbo → whisper-large-v3</b>로 전사합니다. 발급: <a href="https://console.groq.com" target="_blank" rel="noopener noreferrer" class="good">console.groq.com</a> → API Keys.
         메일로 받은 <code>#groq_key=…</code> 링크로 열면 자동 저장되고 주소창의 키는 즉시 지워집니다. 키는 코드에 넣지 않습니다.</div>
       <div class="modelrow" id="modelRow"></div>
     </div>
@@ -569,7 +610,7 @@ input[type="text"],input[type="password"],input[type="number"],input[type="date"
         <div class="sr"><button class="btn gho sm" id="btnReset" type="button" style="color:#ff9b9b;border-color:rgba(255,107,107,.35)">초기화</button></div>
       </div>
     </div>
-    <p class="note" style="text-align:center;margin:18px 0 8px">ScheduleAI · 입력값은 이 브라우저에만 저장됩니다 · v2.0</p>
+    <p class="note" style="text-align:center;margin:18px 0 8px">ScheduleAI · 입력값은 이 브라우저에만 저장됩니다 · v2.1</p>
   </section>
 </div>
 
@@ -591,7 +632,13 @@ input[type="text"],input[type="password"],input[type="number"],input[type="date"
   <div class="mbd" data-close></div>
   <div class="mp" role="dialog" aria-modal="true" aria-labelledby="mTitle">
     <h3 id="mTitle">일정 추가</h3>
-    <div class="field"><label>제목</label><input type="text" id="fTitle" placeholder="예) 삼성전자 제안서 마감" maxlength="120"></div>
+    <div class="field"><label for="fTitle">제목</label>
+      <div class="inrow">
+        <input type="text" id="fTitle" placeholder="예) 삼성전자 제안서 마감" maxlength="120">
+        <button class="vmini" id="btnVoiceM" type="button" aria-label="음성으로 제목 입력" title="음성으로 입력">🎤</button>
+      </div>
+      <div class="vmeta2" id="voiceMMeta" hidden><span id="voiceMMetaTx">녹음 중…</span><button type="button" id="voiceMCancel" hidden>취소</button></div>
+    </div>
     <div class="field"><label>구분</label>
       <div class="chipset" id="fCat">
         <button class="mchip fld c-work" type="button" data-cat="work" aria-pressed="true">🏢 회사일</button>
@@ -725,6 +772,16 @@ function toast(msg){ var el=$('toast'); el.textContent=msg; el.classList.add('on
 
 function iso(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
 function todayISO(){ return iso(new Date()); }
+/* 기기 시간대 자동 반영 (예전 Asia/Shanghai 하드코딩 대체). 기본 Asia/Seoul */
+var TZ_CACHE = '';
+function userTZ(){
+  if(TZ_CACHE) return TZ_CACHE;
+  var tz = '';
+  try { tz = String((Intl.DateTimeFormat().resolvedOptions() || {}).timeZone || ''); } catch(e){ tz = ''; }
+  if(!tz || !/^[A-Za-z][A-Za-z0-9_+\-]*(\/[A-Za-z0-9_+\-]+)*$/.test(tz)) tz = 'Asia/Seoul';
+  TZ_CACHE = tz;
+  return tz;
+}
 function parseDate(s){
   var m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(String(s||'')); if(!m) return null;
   return new Date(+m[1], +m[2]-1, +m[3]);
@@ -1037,7 +1094,7 @@ function aiPrompt(text){
   for(var i=0;i<21;i++){ var cd = parseDate(addDays(t, i)); cal.push((cd.getMonth()+1)+'-'+pad(cd.getDate())+'('+WEEK_KO[cd.getDay()]+')'); }
   var sys = 'You are a Korean personal schedule assistant. You convert free-form Korean notes into structured schedule items. Output JSON only, no prose.';
   var user =
-    '오늘은 ' + t + ' (' + WEEK_KO[parseDate(t).getDay()] + '요일), 시간대 Asia/Shanghai 이다.\n' +
+    '오늘은 ' + t + ' (' + WEEK_KO[parseDate(t).getDay()] + '요일), 사용자 기기 시간대 ' + userTZ() + ' 이다.\n' +
     '요일 달력(오늘부터 21일): ' + cal.join(', ') + '\n\n' +
     '다음 메모를 일정/할일로 구조화해 JSON만 출력하라.\n\n' +
     '메모:\n' + text + '\n\n' +
@@ -1560,7 +1617,7 @@ function icsTrigger(min){
 }
 function buildICS(list, calName){
   var L = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ScheduleAI//JK//KO','CALSCALE:GREGORIAN','METHOD:PUBLISH',
-    'X-WR-CALNAME:'+icsEsc(calName||'ScheduleAI'),'X-WR-TIMEZONE:Asia/Shanghai'];
+    'X-WR-CALNAME:'+icsEsc(calName||'ScheduleAI'),'X-WR-TIMEZONE:'+userTZ()];
   list.forEach(function(it){
     var d = it._date || it.date;
     var m = catMeta(it.cat);
@@ -1921,6 +1978,7 @@ function openModal(item, pendingIdx){
   syncTimeChips();
   updateModalPreview();
   $('modal').hidden = false;
+  var vm = $('voiceMMeta'); if(vm) vm.hidden = true;
   document.body.style.overflow = 'hidden';
   setTimeout(function(){ try{ $('fTitle').focus({ preventScroll:true }); $('modal').querySelector('.mp').scrollTop = 0; }catch(e){} }, 60);
 }
@@ -1942,6 +2000,8 @@ function updateModalPreview(){
     (sug !== pr ? ' <span style="color:var(--muted2)">· 마감 기준 자동 제안 P' + sug + '</span>' : '');
 }
 function closeModal(){
+  if(VREC.target === 'modal' && (VREC.state === 'rec' || VREC.state === 'asking' || VREC.state === 'stopping')) voiceCancel(true);
+  var vm = $('voiceMMeta'); if(vm) vm.hidden = true;
   $('modal').hidden = true;
   document.body.style.overflow = '';
   state.modal = null;
@@ -2049,9 +2109,12 @@ function addAllPending(){
   toast(n + '건 등록했습니다');
 }
 
-async function runAI(){
+async function runAI(quiet){
   var text = $('aiText').value.trim();
-  if(!text){ toast('메모를 먼저 입력하세요'); $('aiText').focus(); return; }
+  if(!text){
+    if(!quiet){ toast('메모를 먼저 입력하세요'); $('aiText').focus(); }
+    return;
+  }
   var btn = $('btnAI');
   btn.disabled = true; btn.textContent = '평가 중…';
   var engine = 'rule';
@@ -2071,7 +2134,7 @@ async function runAI(){
     } else {
       state.pending = ruleParse(text);
       engine = 'rule';
-      showAiErr({ message:'Groq API 키가 없습니다. 설정에서 무료 키를 넣으면 AI가 평가합니다.', tried:[] });
+      if(!quiet) showAiErr({ message:'Groq API 키가 없습니다. 설정에서 무료 키를 넣으면 AI가 평가합니다.', tried:[] });
     }
   } finally {
     btn.disabled = false; btn.textContent = '✨ AI 자동 평가';
@@ -2107,6 +2170,372 @@ function humanErr(e){
   if(/Failed to fetch|NetworkError|Load failed/i.test(m)) return '네트워크 문제로 AI에 연결하지 못했습니다';
   return m;
 }
+
+/* ═════════════ 음성 입력 (Groq Whisper 녹음 전사 + 브라우저 음성인식) ═════════════ */
+var STT_MODELS = [ { id:'whisper-large-v3-turbo', label:'whisper-large-v3-turbo' }, { id:'whisper-large-v3', label:'whisper-large-v3' } ];
+var VREC = { state:'idle', target:'', mode:'', stream:null, mr:null, chunks:[], mime:'', started:0, tick:null, sr:null, live:'', base:'' };
+
+function speechCtor(){ return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
+function mediaRecSupported(){ return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder); }
+/* 자동 선택: Groq 키 + 녹음 가능 → Whisper 녹음, 아니면 브라우저 음성인식, 그래도 안 되면 녹음(키 입력 안내) */
+function voiceMode(){
+  if(mediaRecSupported() && aiReady()) return 'whisper';
+  if(speechCtor()) return 'speech';
+  if(mediaRecSupported()) return 'whisper';
+  return '';
+}
+function voiceModeNote(){
+  var m = voiceMode();
+  if(m === 'whisper') return '🎤를 누르고 말하면 녹음 → Groq Whisper 전사 → AI가 일정으로 정리합니다. 다시 누르면 중지됩니다.';
+  if(m === 'speech') return '🎤를 누르고 말하면 브라우저 음성인식으로 받아 적고 내장 규칙 파서가 일정으로 정리합니다.';
+  return '이 브라우저는 음성 입력을 지원하지 않습니다. 설정에서 Groq 키를 넣으면 녹음 전사로 입력할 수 있습니다.';
+}
+function mmss(s){ s = Math.max(0, Math.round(Number(s)||0)); return Math.floor(s/60)+':'+pad(s%60); }
+function vrecElapsed(){ return VREC.started ? (Date.now()-VREC.started)/1000 : 0; }
+function recMime(){
+  if(!window.MediaRecorder) return '';
+  var cands = ['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus','audio/ogg'];
+  for(var i=0;i<cands.length;i++){
+    try { if(!MediaRecorder.isTypeSupported || MediaRecorder.isTypeSupported(cands[i])) return cands[i]; } catch(e){}
+  }
+  return '';
+}
+function recFileName(type){
+  var t = String(type||'').toLowerCase();
+  if(t.indexOf('mp4') >= 0 || t.indexOf('aac') >= 0 || t.indexOf('m4a') >= 0) return 'schedule.m4a';
+  if(t.indexOf('ogg') >= 0) return 'schedule.ogg';
+  if(t.indexOf('wav') >= 0) return 'schedule.wav';
+  return 'schedule.webm';
+}
+function transErrMsg(code, detail){
+  if(code === 401) return 'Groq 키가 올바르지 않습니다 (401). 설정에서 키를 다시 확인해 주세요.';
+  if(code === 403) return '이 키로는 음성 전사를 쓸 수 없습니다 (403).';
+  if(code === 404) return '음성 전사 모델을 찾을 수 없습니다 (404). 잠시 뒤 다시 시도해 주세요.';
+  if(code === 400) return '녹음 형식을 읽지 못했습니다 (400). 다시 녹음해 주세요.';
+  if(code === 413) return '녹음이 너무 깁니다 (413). 25MB 이하로 짧게 나누어 말해 주세요.';
+  if(code === 429) return '무료 한도를 넘었습니다 (429). 잠시 뒤 다시 시도해 주세요.';
+  if(code >= 500) return 'AI 서버 오류입니다 (' + code + '). 잠시 뒤 다시 시도해 주세요.';
+  if(detail === 'NO_KEY') return '설정에서 Groq 키를 넣으면 녹음 전사로 입력할 수 있습니다.';
+  if(detail === 'empty') return '말소리를 알아듣지 못했습니다. 조금 더 가까이에서 다시 말해 주세요.';
+  if(detail === 'network') return '네트워크 문제로 전사 서버에 연결하지 못했습니다.';
+  return '음성 전사에 실패했습니다. 잠시 뒤 다시 시도해 주세요.';
+}
+function mkTransErr(code, detail){ var e = new Error(transErrMsg(code, detail)); e.code = code; e.detail = detail; return e; }
+
+/* Groq Whisper /v1/audio/transcriptions — 한국어(ko) 전사, 모델 자동 폴백 */
+async function groqTranscribe(blob, filename, target){
+  var key = String(state.cfg.key||'').trim();
+  if(!key) throw mkTransErr(0, 'NO_KEY');
+  var last = null;
+  for(var i=0;i<STT_MODELS.length;i++){
+    var fd = new FormData();
+    fd.append('file', blob, filename);
+    fd.append('model', STT_MODELS[i].id);
+    fd.append('language', 'ko');
+    fd.append('response_format', 'json');
+    fd.append('temperature', '0');
+    fd.append('prompt', '일정 메모: 회사일, 개인일, 학습, 마감, 회의, 출장, 병원, 약속, 결제');
+    var res;
+    try {
+      res = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
+        method:'POST', headers:{ 'Authorization':'Bearer '+key }, body: fd
+      });
+    } catch(e){ last = mkTransErr(0, 'network'); break; }
+    if(res.ok){
+      var j = await res.json().catch(function(){ return {}; });
+      var text = String((j && j.text) || '').replace(/\s+/g,' ').trim();
+      if(text){ state.lastSttModel = STT_MODELS[i].id; return { text: text, model: STT_MODELS[i].id }; }
+      last = mkTransErr(0, 'empty');
+      continue;
+    }
+    var body = await res.text().catch(function(){ return ''; });
+    last = mkTransErr(res.status, String(body||'').slice(0,200));
+    if(res.status === 401 || res.status === 413 || res.status === 429) break;
+  }
+  throw last || mkTransErr(0, 'empty');
+}
+
+/* UI 상태 */
+function voiceNote(txt, cls){
+  var m = $('voiceMeta'); if(!m) return;
+  m.textContent = txt;
+  m.className = 'vmeta' + (cls ? ' ' + cls : '');
+}
+function voiceRender(){
+  var st = VREC.state, t = VREC.target;
+  var b1 = $('btnVoice'), l1 = $('voiceLabel'), ic = $('voiceIcon'), c1 = $('voiceCancel');
+  var b2 = $('btnVoiceM'), m2 = $('voiceMMeta'), t2 = $('voiceMMetaTx'), c2 = $('voiceMCancel');
+  var busy = (st === 'asking' || st === 'stopping' || st === 'transcribe' || st === 'analyzing');
+  var rec = (st === 'rec');
+  if(b1){
+    var on1 = rec && t === 'capture';
+    b1.disabled = busy;
+    b1.classList.toggle('on', on1);
+    b1.setAttribute('aria-pressed', on1 ? 'true' : 'false');
+    var lab = '음성으로 입력하기';
+    if(st === 'asking' && t === 'capture') lab = '마이크 허용 대기…';
+    else if(on1) lab = (VREC.mode === 'speech' ? '듣는 중' : '녹음 중지') + ' · ' + mmss(vrecElapsed());
+    else if(busy && t === 'capture') lab = (st === 'transcribe' || st === 'stopping') ? '전사 중…' : 'AI가 정리 중…';
+    l1.textContent = lab;
+    if(ic) ic.textContent = on1 ? '⏹' : '🎤';
+    if(c1) c1.hidden = !on1;
+    if(m1text(st, t, on1)) voiceNote(m1text(st, t, on1), on1 ? 'rec' : 'live');
+  }
+  if(b2){
+    var on2 = rec && t === 'modal';
+    b2.disabled = busy;
+    b2.classList.toggle('on', on2);
+    b2.textContent = on2 ? '⏹' : '🎤';
+    b2.setAttribute('aria-label', on2 ? '음성 입력 중지' : '음성으로 제목 입력');
+    if(m2){
+      m2.hidden = !on2;
+      if(on2){ if(t2) t2.textContent = (VREC.mode === 'speech' ? '듣는 중 ' : '녹음 중 ') + mmss(vrecElapsed()); if(c2) c2.hidden = false; }
+    }
+  }
+}
+function m1text(st, t, on1){
+  if(t !== 'capture') return '';
+  if(st === 'asking') return '마이크 권한을 허용해 주세요…';
+  if(on1) return (VREC.mode === 'speech' ? '듣는 중 ' : '녹음 중 ') + mmss(vrecElapsed()) + ' · ' + (VREC.mode === 'speech' ? '말이 끝나면 자동으로 멈춥니다' : '다시 눌러 중지');
+  if(st === 'stopping' || st === 'transcribe') return '녹음을 Groq Whisper로 전사하는 중…';
+  if(st === 'analyzing') return '전사한 내용을 AI가 일정으로 정리하는 중…';
+  return '';
+}
+function stopStream(){
+  try { if(VREC.stream && VREC.stream.getTracks) VREC.stream.getTracks().forEach(function(tr){ try { tr.stop(); } catch(e){} }); } catch(e){}
+  VREC.stream = null; VREC.mr = null;
+}
+
+async function voiceToggle(target){
+  if(VREC.state === 'rec'){ voiceStop(); return; }
+  if(VREC.state !== 'idle') return;
+  var mode = voiceMode();
+  if(!mode){
+    if(target === 'capture') voiceNote('이 브라우저는 음성 입력을 지원하지 않습니다. 설정에서 Groq 키를 넣거나 아이폰 Safari에서 열어 주세요.', 'err');
+    else toast('음성 입력을 지원하지 않는 브라우저입니다');
+    return;
+  }
+  VREC.target = target; VREC.mode = mode; VREC.chunks = []; VREC.live = ''; VREC.base = '';
+  if(target === 'modal'){ var mm = $('voiceMMeta'); if(mm) mm.hidden = false; }
+  if(mode === 'speech') return speechStart(target);
+  return recStart(target);
+}
+
+async function recStart(target){
+  VREC.state = 'asking'; voiceRender();
+  var stream = null;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch(e){
+    VREC.state = 'idle'; voiceRender();
+    var nm = (e && e.name) || '';
+    var msg;
+    if(nm === 'NotAllowedError' || nm === 'SecurityError' || nm === 'PermissionDeniedError'){
+      msg = '마이크 사용이 허용되지 않았습니다. 아이폰은 설정 → Safari → 마이크 → 허용, 또는 주소창의 자물쇠에서 마이크를 켜 주세요.';
+    } else if(nm === 'NotFoundError' || nm === 'DevicesNotFoundError'){
+      msg = '마이크를 찾지 못했습니다. 마이크가 연결돼 있는지 확인해 주세요.';
+    } else {
+      msg = '마이크를 열지 못했습니다 (' + (nm || '오류') + '). 잠시 뒤 다시 시도해 주세요.';
+    }
+    if(target === 'capture') voiceNote(msg, 'err'); else toast(msg);
+    return;
+  }
+  VREC.stream = stream;
+  VREC.mime = recMime();
+  var mr = null;
+  try {
+    mr = VREC.mime ? new MediaRecorder(stream, { mimeType: VREC.mime, audioBitsPerSecond: 64000 }) : new MediaRecorder(stream);
+  } catch(e){
+    try { mr = new MediaRecorder(stream); VREC.mime = ''; } catch(e2){ mr = null; }
+  }
+  if(!mr){
+    stopStream(); VREC.state = 'idle'; voiceRender();
+    if(target === 'capture') voiceNote('이 브라우저에서는 녹음을 시작하지 못했습니다. 잠시 뒤 다시 시도해 주세요.', 'err');
+    else toast('녹음을 시작하지 못했습니다');
+    return;
+  }
+  VREC.mr = mr; VREC.chunks = [];
+  mr.ondataavailable = function(ev){ if(ev.data && ev.data.size) VREC.chunks.push(ev.data); };
+  mr.onerror = function(){ if(target === 'capture') voiceNote('녹음 중 오류가 발생했습니다. 다시 시도해 주세요.', 'err'); };
+  mr.onstop = function(){ onRecStop(); };
+  try { mr.start(250); } catch(e){
+    stopStream(); VREC.state = 'idle'; voiceRender();
+    if(target === 'capture') voiceNote('녹음을 시작하지 못했습니다. 다시 시도해 주세요.', 'err');
+    return;
+  }
+  VREC.state = 'rec'; VREC.started = Date.now();
+  if(VREC.tick) clearInterval(VREC.tick);
+  VREC.tick = setInterval(function(){
+    if(VREC.state !== 'rec') return;
+    if(VREC.mode === 'whisper' && vrecElapsed() > 120){ voiceStop(); return; }   /* 2분 자동 종료 */
+    voiceRender();
+  }, 200);
+  voiceRender();
+}
+
+function voiceStop(){
+  if(VREC.state !== 'rec') return;
+  if(VREC.mode === 'speech' && VREC.sr){ try { VREC.sr.stop(); } catch(e){} return; }  /* onend에서 마무리 */
+  VREC.state = 'stopping';
+  if(VREC.tick){ clearInterval(VREC.tick); VREC.tick = null; }
+  voiceRender();
+  try { VREC.mr.stop(); } catch(e){ onRecStop(); }
+}
+
+function voiceCancel(silent){
+  VREC.cancel = true;
+  if(VREC.tick){ clearInterval(VREC.tick); VREC.tick = null; }
+  if(VREC.sr){ try { VREC.sr.onend = null; VREC.sr.onerror = null; VREC.sr.abort(); } catch(e){} VREC.sr = null; }
+  if(VREC.mr){ try { VREC.mr.onstop = null; VREC.mr.stop(); } catch(e){} }
+  stopStream();
+  VREC.state = 'idle'; VREC.target = '';
+  var mm = $('voiceMMeta'); if(mm) mm.hidden = true;
+  voiceRender();
+  if(!silent) voiceNote('녹음을 취소했습니다', '');
+}
+
+function onRecStop(){
+  if(VREC.tick){ clearInterval(VREC.tick); VREC.tick = null; }
+  var target = VREC.target;
+  var type = VREC.mime || (VREC.chunks[0] && VREC.chunks[0].type) || 'audio/webm';
+  var blob = new Blob(VREC.chunks, { type: type });
+  stopStream();
+  if(VREC.cancel){ VREC.cancel = false; VREC.state = 'idle'; voiceRender(); return; }
+  if(!blob.size || blob.size < 1200){
+    VREC.state = 'idle'; voiceRender();
+    var shortMsg = '녹음이 너무 짧습니다. 🎤를 누르고 2초 이상 말해 주세요.';
+    if(target === 'capture') voiceNote(shortMsg, 'err'); else toast(shortMsg);
+    return;
+  }
+  VREC.state = 'transcribe'; voiceRender();
+  groqTranscribe(blob, recFileName(type), target).then(function(r){
+    if(!r || !r.text) throw mkTransErr(0, 'empty');
+    applyTranscript(r.text, target);
+  }).catch(function(e){
+    VREC.state = 'idle'; voiceRender();
+    var msg = String((e && e.message) || '음성 전사에 실패했습니다');
+    if(target === 'capture'){
+      voiceNote(msg, 'err');
+      if(e && e.code === 401) showAiErr({ message: msg, tried:[] });
+    } else toast(msg);
+  });
+}
+
+function speechStart(target){
+  var C = speechCtor();
+  if(!C){
+    VREC.state = 'idle'; voiceRender();
+    voiceNote('이 브라우저에서는 브라우저 음성인식을 지원하지 않습니다.', 'err');
+    return;
+  }
+  var sr;
+  try { sr = new C(); } catch(e){ VREC.state = 'idle'; voiceRender(); voiceNote('음성인식을 시작하지 못했습니다.', 'err'); return; }
+  sr.lang = 'ko-KR'; sr.interimResults = true; sr.continuous = false; sr.maxAlternatives = 1;
+  VREC.sr = sr; VREC.cancel = false; VREC.live = '';
+  var finalText = '', errMsg = '';
+  sr.onresult = function(ev){
+    var interim = '';
+    try {
+      for(var i=ev.resultIndex;i<ev.results.length;i++){
+        var r = ev.results[i];
+        if(r.isFinal) finalText += r[0].transcript;
+        else interim += r[0].transcript;
+      }
+    } catch(e){}
+    VREC.live = (finalText + ' ' + interim).replace(/\s+/g,' ').trim();
+    if(target === 'capture') voiceNote('🗣 ' + (VREC.live || '듣는 중…'), 'rec');
+    else { var t2 = $('voiceMMetaTx'); if(t2) t2.textContent = (VREC.live || '듣는 중…'); }
+  };
+  sr.onerror = function(ev){
+    var ec = (ev && ev.error) || '';
+    if(ec === 'no-speech') errMsg = '아무 말도 들리지 않았습니다. 🎤를 다시 눌러 말해 주세요.';
+    else if(ec === 'not-allowed' || ec === 'service-not-allowed') errMsg = '마이크·음성인식 사용이 허용되지 않았습니다. 아이폰은 설정 → Safari → 마이크를 허용해 주세요.';
+    else if(ec === 'audio-capture') errMsg = '마이크를 찾지 못했습니다.';
+    else if(ec === 'network') errMsg = '음성인식 서버에 연결하지 못했습니다(네트워크).';
+    else if(ec === 'aborted') errMsg = '';
+    else errMsg = '음성인식 오류 (' + ec + ')';
+  };
+  sr.onend = function(){
+    VREC.sr = null;
+    if(VREC.tick){ clearInterval(VREC.tick); VREC.tick = null; }
+    if(VREC.cancel){ VREC.cancel = false; VREC.state = 'idle'; voiceRender(); return; }
+    if(errMsg && !finalText){
+      /* 브라우저 음성인식이 막혔으면 Groq 키가 있는 경우 녹음 전사로 자동 전환 */
+      if(aiReady() && mediaRecSupported() && VREC.mode === 'speech'){
+        VREC.mode = 'whisper';
+        if(target === 'capture') voiceNote(errMsg + ' Groq 녹음 전사로 다시 시도합니다…', 'live');
+        recStart(target); return;
+      }
+      VREC.state = 'idle'; voiceRender();
+      if(target === 'capture') voiceNote(errMsg, 'err'); else toast(errMsg);
+      return;
+    }
+    var text = String(finalText || VREC.live || '').replace(/\s+/g,' ').trim();
+    if(!text){
+      VREC.state = 'idle'; voiceRender();
+      var m = errMsg || '아무 말도 들리지 않았습니다. 🎤를 다시 눌러 말해 주세요.';
+      if(target === 'capture') voiceNote(m, 'err'); else toast(m);
+      return;
+    }
+    applyTranscript(text, target);
+  };
+  VREC.state = 'rec'; VREC.started = Date.now();
+  voiceRender();
+  VREC.tick = setInterval(function(){ if(VREC.state === 'rec') voiceRender(); }, 250);
+  try { sr.start(); } catch(e){
+    VREC.state = 'idle';
+    if(VREC.tick){ clearInterval(VREC.tick); VREC.tick = null; }
+    voiceRender();
+    if(target === 'capture') voiceNote('음성인식을 시작하지 못했습니다. 잠시 뒤 다시 시도해 주세요.', 'err');
+  }
+}
+
+/* 전사 결과 반영 — AI 입력은 자동 분석까지, 수기 모달은 제목·날짜·시간 채움 */
+function applyTranscript(text, target){
+  text = String(text||'').replace(/\s+/g,' ').trim();
+  if(!text){ VREC.state = 'idle'; voiceRender(); voiceNote('말소리를 알아듣지 못했습니다. 다시 시도해 주세요.', 'err'); return; }
+  if(target === 'capture'){
+    var ta = $('aiText');
+    var cur = ta.value.trim();
+    ta.value = cur ? cur + '\n' + text : text;
+    voiceNote('🗣 ' + text, 'live');
+    VREC.state = 'analyzing'; voiceRender();
+    runAI(true).then(function(){
+      VREC.state = 'idle'; voiceRender();
+      if(state.pending && state.pending.length){
+        voiceNote('✅ ' + state.pending.length + '건으로 정리했습니다 · 아래 [평가 결과]에서 확인 후 [등록]을 누르세요', '');
+      } else {
+        voiceNote('말은 받아 적었지만 일정을 찾지 못했습니다. [✨ AI 자동 평가]를 다시 눌러 보세요', 'err');
+      }
+    }, function(){
+      VREC.state = 'idle'; voiceRender();
+      voiceNote('AI 정리에 실패했습니다. [✨ AI 자동 평가]를 다시 눌러 주세요', 'err');
+    });
+    return;
+  }
+  var p = ruleParseOne(text);
+  $('fTitle').value = p ? p.title : text;
+  if(p){
+    if(p.date) $('fDate').value = p.date;
+    if(p.time) $('fTime').value = p.time;
+    if(p.deadline) $('fDeadline').value = p.deadline;
+    setChip('fCat','data-cat', p.cat);
+    setChip('fPri','data-pri', String(p.priority));
+    setChip('fKind','data-kind', p.kind);
+    syncQuickChips(); syncTimeChips(); updateModalPreview();
+  }
+  VREC.state = 'idle'; VREC.target = '';
+  var mm = $('voiceMMeta'); if(mm) mm.hidden = true;
+  voiceRender();
+  toast('음성으로 입력했습니다 · 내용을 확인하세요');
+}
+
+/* 진단용: 음성 입력 상태(테스트·문의 확인용, 화면 영향 없음) */
+window.__schedVoice = function(){
+  return { state:VREC.state, target:VREC.target, mode:VREC.mode, modeNow:voiceMode(),
+    hasKey:aiReady(), rec:mediaRecSupported(), sr:!!speechCtor(), secure:!!window.isSecureContext,
+    mime:VREC.mime, lastStt:state.lastSttModel || '', pending:(state.pending||[]).length };
+};
 
 /* ═════════════ 예시 ═════════════ */
 function seedDemo(){
@@ -2237,7 +2666,7 @@ function bind(){
   });
 
   /* AI */
-  $('btnAI').addEventListener('click', runAI);
+  $('btnAI').addEventListener('click', function(){ runAI(false); });
   $('btnClearAI').addEventListener('click', function(){ $('aiText').value=''; state.pending=[]; renderPending(); });
   $('btnAddAll').addEventListener('click', addAllPending);
   (function(){
@@ -2273,10 +2702,13 @@ function bind(){
     if(!v){ toast('키를 입력하세요'); return; }
     if(v.length < 8 || /\s/.test(v)){ toast('키 형식이 올바르지 않습니다'); return; }
     state.cfg.key = v; save(); renderSettings();
+    if(VREC.state === 'idle') voiceNote(voiceModeNote(), '');
     toast('Groq 키를 저장했습니다' + (state.cfg.remember ? '' : ' (이 탭에서만)'));
   });
   $('btnClearKey').addEventListener('click', function(){
-    state.cfg.key=''; $('keyInput').value=''; save(); renderSettings(); toast('키를 삭제했습니다');
+    state.cfg.key=''; $('keyInput').value=''; save(); renderSettings();
+    if(VREC.state === 'idle') voiceNote(voiceModeNote(), '');
+    toast('키를 삭제했습니다');
   });
   $('btnTestAI').addEventListener('click', async function(){
     var key = $('keyInput').value.trim() || state.cfg.key;
@@ -2378,6 +2810,12 @@ function bind(){
     toast('초기화했습니다');
   });
 
+  /* 음성 입력 */
+  if($('btnVoice')) $('btnVoice').addEventListener('click', function(){ voiceToggle('capture'); });
+  if($('voiceCancel')) $('voiceCancel').addEventListener('click', function(){ voiceCancel(false); });
+  if($('btnVoiceM')) $('btnVoiceM').addEventListener('click', function(){ voiceToggle('modal'); });
+  if($('voiceMCancel')) $('voiceMCancel').addEventListener('click', function(){ voiceCancel(false); });
+
   /* 모달 */
   $('btnAddTop').addEventListener('click', function(){ openModal(); });
   $('mCancel').addEventListener('click', closeModal);
@@ -2468,6 +2906,7 @@ function boot(){
   try { checkAlarms(); } catch(e){}
 
   var r = applyKeyFromHash();
+  voiceNote(voiceModeNote(), '');
   if(r === 'ok'){
     renderSettings();
     setTimeout(function(){ toast('Groq 무료 키가 자동 연결되었습니다'); }, 350);
