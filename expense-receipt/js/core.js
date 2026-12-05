@@ -36,6 +36,18 @@
     return BE.CATS[BE.CATS.length - 1];
   };
 
+  /* ───────── 무료 AI 제공자 ───────── */
+  BE.AI_PROVIDERS = [
+    { id: 'gemini', ko: 'Google Gemini (무료 티어)', en: 'Google Gemini (free tier)', keyLabel: 'Gemini API Key', keyUrl: 'https://aistudio.google.com/apikey', vision: 'gemini-2.0-flash', text: 'gemini-2.0-flash' },
+    { id: 'groq', ko: 'Groq (무료)', en: 'Groq (free)', keyLabel: 'Groq API Key', keyUrl: 'https://console.groq.com/keys', vision: 'meta-llama/llama-4-scout-17b-16e-instruct', text: 'llama-3.3-70b-versatile' },
+    { id: 'openrouter', ko: 'OpenRouter (무료 모델)', en: 'OpenRouter (free models)', keyLabel: 'OpenRouter API Key', keyUrl: 'https://openrouter.ai/keys', vision: 'meta-llama/llama-3.2-11b-vision-instruct:free', text: 'meta-llama/llama-3.3-70b-instruct:free' },
+    { id: 'openai', ko: 'OpenAI (유료)', en: 'OpenAI (paid)', keyLabel: 'OpenAI API Key', keyUrl: 'https://platform.openai.com/api-keys', vision: 'gpt-4o-mini', text: 'gpt-4o-mini' }
+  ];
+  BE.aiProvider = function (id) {
+    for (var i = 0; i < BE.AI_PROVIDERS.length; i++) if (BE.AI_PROVIDERS[i].id === id) return BE.AI_PROVIDERS[i];
+    return BE.AI_PROVIDERS[0];
+  };
+
   BE.PAYS = [
     { id: 'corp', ko: '법인카드', en: 'Corporate card', sko: '법인', sen: 'Corp.', em: '💳' },
     { id: 'personal', ko: '개인카드', en: 'Personal card', sko: '개인', sen: 'Personal', em: '💠' },
@@ -72,16 +84,27 @@
       capUp: '사진 업로드', capUpS: '여러 장 한 번에', capMan: '직접 입력', capManS: '사진 없이 기록',
       draftTtl: '작성 대기', draftSub: '눌러서 내용 입력',
       repTtl: '보고서 범위', from: '시작일', to: '종료일', bundleF: '묶음',
-      repImgsL: '영수증 사진 시트 포함 (A4 2단)', btnPrint: '출력 / PDF 저장',
+      repImgsL: '영수증 사진 첨부 (A4 4개/페이지)', btnPrint: '출력 / PDF 저장',
       btnShare: '메일·공유 (HTML+CSV)', btnMailto: '메일앱 열기', btnHtml: 'HTML 리포트',
       previewTtl: '미리보기',
       setProfile: '작성자 정보', setName: '이름', setComp: '회사', setDept: '부서·직함', setPay: '기본 결제수단', setCur: '기본 통화',
-      setRates: '환율 (원화 환산)', ratesRefresh: '환율 새로고침', setAI: 'AI 영수증 자동 인식 (선택)', aiProv: '제공자',
+      setRates: '환율 (원화 환산)', ratesRefresh: '환율 새로고침', setAI: 'AI 자동 인식·정리 (무료 API)', aiProv: '제공자',
       setLimits: '항목별 1건 한도 (규정 점검)', setBundles: '묶음 관리', setData: '데이터', setAbout: '정보',
       add: '추가', backup: '백업(JSON)', restore: '복원', wipe: '전체 삭제',
       fDate: '일자', fTime: '시간', fCat: '항목 (17종)', fMerchant: '가맹점 · 사용처', fCur: '통화', fAmount: '금액',
-      fVat: '부가세', fPurpose: '사용목적 (방문처·참석자·사유) *', fAttendees: '참석자 (외부 인원)',
+      fPurpose: '사용목적 (방문처·참석자·사유) *', fAttendees: '참석자 (외부 인원)',
       fPay: '결제수단', fBundle: '묶음', fNote: '비고', checkTtl: '자동 점검',
+      groupTtl: '통합 그룹 (같은 날짜·시간대·목적)', groupSumTtl: '통합 그룹 합산', groupBadge: '통합',
+      groupNone: '같은 날짜·비슷한 시간대(±2시간)·같은 목적의 영수증이 2건 이상이면 자동으로 묶여 합산됩니다.',
+      groupPts: '건 · 합산', gCats: '항목', gItems: '건',
+      aiTtl: 'AI 자동 정리 (무료 API)', aiGetKey: '무료 키 발급', aiSaved: '저장됨', aiNoKey: '키 없음 — 규칙 기반으로 동작',
+      aiAuto: '사진을 추가하면 AI가 자동으로 읽기', aiFill: 'AI 영수증 자동 입력',
+      aiGroupBtn: 'AI 자동 정리·묶음', aiGroupUndo: 'AI 정리 해제',
+      aiNeedKey: '무료 AI 키가 없어 규칙 기반(같은 날짜·±2시간·같은 목적)으로 묶었습니다. 설정에서 Gemini·Groq·OpenRouter 키를 넣으면 목적 표현까지 비교합니다.',
+      aiWorking: 'AI가 정리하는 중…', aiFail: 'AI 정리 실패 — 규칙 기반 묶음을 유지합니다',
+      aiApplied: 'AI가 묶었습니다', aiUndone: 'AI 정리를 해제하고 규칙 기반으로 되돌렸습니다',
+      sampleFill: '샘플 데이터 채우기', sampleDel: '샘플만 지우기',
+      sampleHint: '같은 날짜·비슷한 시간대·같은 목적의 영수증 3~5건 그룹과 일반 영수증을 섞은 예시 16건을 넣습니다. 인쇄 미리보기·PDF 확인용이며 “샘플만 지우기”로 한 번에 삭제할 수 있습니다.',
       save: '저장', del: '삭제', cancel: '취소', close: '닫기'
     },
     en: {
@@ -94,16 +117,27 @@
       capUp: 'Upload photos', capUpS: 'Several at once', capMan: 'Manual entry', capManS: 'No photo needed',
       draftTtl: 'Drafts', draftSub: 'Tap to fill in',
       repTtl: 'Report range', from: 'From', to: 'To', bundleF: 'Bundle',
-      repImgsL: 'Include receipt photo sheet (A4, 2 columns)', btnPrint: 'Print / Save PDF',
+      repImgsL: 'Attach receipt photos (A4, 4 per page)', btnPrint: 'Print / Save PDF',
       btnShare: 'Mail · share (HTML+CSV)', btnMailto: 'Open mail app', btnHtml: 'HTML report',
       previewTtl: 'Preview',
       setProfile: 'Author', setName: 'Name', setComp: 'Company', setDept: 'Department/Title', setPay: 'Default payment', setCur: 'Default currency',
-      setRates: 'Exchange rates (to KRW)', ratesRefresh: 'Refresh rates', setAI: 'AI receipt reading (optional)', aiProv: 'Provider',
+      setRates: 'Exchange rates (to KRW)', ratesRefresh: 'Refresh rates', setAI: 'AI reading & organizing (free API)', aiProv: 'Provider',
       setLimits: 'Per-receipt limit (policy check)', setBundles: 'Bundles', setData: 'Data', setAbout: 'About',
       add: 'Add', backup: 'Backup (JSON)', restore: 'Restore', wipe: 'Delete all',
       fDate: 'Date', fTime: 'Time', fCat: 'Category (17)', fMerchant: 'Merchant', fCur: 'Currency', fAmount: 'Amount',
-      fVat: 'VAT', fPurpose: 'Purpose (client · attendees · reason) *', fAttendees: 'Attendees (external)',
+      fPurpose: 'Purpose (client · attendees · reason) *', fAttendees: 'Attendees (external)',
       fPay: 'Payment', fBundle: 'Bundle', fNote: 'Note', checkTtl: 'Automatic checks',
+      groupTtl: 'Grouped receipts (same day · time · purpose)', groupSumTtl: 'Group totals', groupBadge: 'Group',
+      groupNone: 'Receipts on the same date, within 2 hours, with the same purpose are grouped and summed automatically (2 or more).',
+      groupPts: 'items · total', gCats: 'Category', gItems: 'items',
+      aiTtl: 'AI organizing (free API)', aiGetKey: 'Get a free key', aiSaved: 'Saved', aiNoKey: 'No key — rule-based only',
+      aiAuto: 'Read photos with AI automatically', aiFill: 'AI auto-fill',
+      aiGroupBtn: 'AI organize & group', aiGroupUndo: 'Undo AI groups',
+      aiNeedKey: 'No free AI key, so receipts were grouped by rule (same date, ±2h, same purpose). Add a Gemini/Groq/OpenRouter key in Settings to compare meaning.',
+      aiWorking: 'AI is organizing…', aiFail: 'AI organizing failed — keeping rule-based groups',
+      aiApplied: 'Grouped by AI', aiUndone: 'AI groups removed — back to rules',
+      sampleFill: 'Load sample data', sampleDel: 'Delete samples',
+      sampleHint: 'Loads 16 example receipts: groups of 3–5 sharing date, close times and purpose, plus ordinary receipts. For print/PDF preview; remove them all with “Delete samples”.',
       save: 'Save', del: 'Delete', cancel: 'Cancel', close: 'Close'
     }
   };
@@ -128,7 +162,8 @@
       ratesAt: '',
       limits: JSON.parse(JSON.stringify(BE.DEFAULT_LIMITS)),
       bundles: ['2026-12 주하이 출장'],
-      api: { provider: 'gemini', gemini: '', openai: '', groq: '' },
+      api: { provider: 'gemini', gemini: '', openai: '', groq: '', openrouter: '' },
+      autoAI: false,
       includeImages: true
     };
   };
@@ -145,7 +180,8 @@
       if (!s.rates || typeof s.rates !== 'object') s.rates = BE.defaultSettings().rates;
       if (!s.limits || typeof s.limits !== 'object') s.limits = BE.defaultSettings().limits;
       if (!Array.isArray(s.bundles)) s.bundles = [];
-      if (!s.api) s.api = { provider: 'gemini', gemini: '', openai: '', groq: '' };
+      if (!s.api) s.api = { provider: 'gemini', gemini: '', openai: '', groq: '', openrouter: '' };
+      if (s.api.openrouter === undefined) s.api.openrouter = '';
       BE.settings = s;
     } catch (e) { /* ignore */ }
   };
@@ -225,11 +261,128 @@
     var r = rate != null && BE.n(rate) > 0 ? BE.n(rate) : BE.rateOf(cur);
     return BE.round(BE.n(amount) * r, 0);
   };
-  BE.vatOf = function (amount, cur, mode) {
-    var a = BE.n(amount);
-    if (mode === 'none') return { supply: a, vat: 0 };
-    var supply = BE.round(a / 1.1, 2);
-    return { supply: supply, vat: BE.round(a - supply, 2) };
+  /* ───────── 통합 그룹: 같은 날짜 · 비슷한 시간대(±2시간) · 같은 목적 ───────── */
+  BE.GROUP_WINDOW_MIN = 120;
+
+  BE.minOf = function (hhmm) {
+    var m = String(hhmm == null ? '' : hhmm).match(/^(\d{1,2}):(\d{2})/);
+    if (!m) return null;
+    var v = (+m[1]) * 60 + (+m[2]);
+    return isFinite(v) ? v : null;
+  };
+  BE.hmOf = function (min) {
+    if (min == null) return '';
+    var h = Math.floor(min / 60), m = min % 60;
+    return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+  };
+  /* 목적 비교용 정규화 — 공백·대소문자 무시 */
+  BE.normPurpose = function (s) {
+    return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, '').replace(/[.,;:·…]+$/, '');
+  };
+  BE.groupTimeLabel = function (g) {
+    if (!g) return '';
+    if (g.start == null) return BE.settings.lang === 'en' ? 'no time' : '시간 미기록';
+    if (g.end == null || g.end === g.start) return BE.hmOf(g.start);
+    return BE.hmOf(g.start) + '–' + BE.hmOf(g.end);
+  };
+  /*
+    list → [{ key, date, purpose, items, n, cats, total, start, end }]
+    같은 날짜 + 같은 목적(정규화) 안에서 시간이 ±2시간 안에 이어지는 건을 한 그룹으로 묶는다.
+    시간이 없는 건은 같은 날짜·목적의 첫 그룹에 붙인다(그룹이 없으면 따로 묶는다).
+  */
+  BE.groupReceipts = function (list) {
+    /* AI가 부여한 그룹(aiGid)이 있으면 그것을 우선 사용하고, 나머지는 규칙으로 묶는다. */
+    var aiBuckets = {}, aiOrder = [], plain = [];
+    (list || []).forEach(function (r) {
+      if (!r || r.draft) return;
+      if (r.aiGid) {
+        if (!aiBuckets[r.aiGid]) { aiBuckets[r.aiGid] = []; aiOrder.push(r.aiGid); }
+        aiBuckets[r.aiGid].push(r);
+      } else {
+        plain.push(r);
+      }
+    });
+    var out = [];
+    var byTime = function (a, d) {
+      var am = BE.minOf(a.time), dm = BE.minOf(d.time);
+      if (am == null && dm == null) return (a.created || 0) - (d.created || 0);
+      if (am == null) return -1;
+      if (dm == null) return 1;
+      return am - dm;
+    };
+    aiOrder.forEach(function (gid) {
+      var items = aiBuckets[gid].slice().sort(byTime);
+      var cats = [], total = 0, s = null, e = null;
+      items.forEach(function (r) {
+        total += BE.toKRW(r.amount, r.cur, r.rate);
+        if (cats.indexOf(r.cat) < 0) cats.push(r.cat);
+        var m = BE.minOf(r.time);
+        if (m != null) { if (s == null || m < s) s = m; if (e == null || m > e) e = m; }
+      });
+      out.push({
+        gid: gid, key: 'ai|' + gid, date: items[0].date || '', purpose: items[0].aiPurpose || items[0].purpose || '',
+        items: items, n: items.length, cats: cats, total: total, start: s, end: e, ai: true
+      });
+    });
+    var buckets = {}, order = [];
+    plain.forEach(function (r) {
+      var key = (r.date || '') + '|' + BE.normPurpose(r.purpose);
+      if (!buckets[key]) {
+        buckets[key] = { key: key, date: r.date || '', purpose: r.purpose || '', items: [] };
+        order.push(key);
+      }
+      buckets[key].items.push(r);
+    });
+    order.forEach(function (k) {
+      var b = buckets[k];
+      var timed = [], untimed = [];
+      b.items.forEach(function (r) { (BE.minOf(r.time) == null ? untimed : timed).push(r); });
+      timed.sort(function (a, c) { return BE.minOf(a.time) - BE.minOf(c.time); });
+      var clusters = [];
+      timed.forEach(function (r) {
+        var m = BE.minOf(r.time);
+        var last = clusters[clusters.length - 1];
+        if (last && m - last.s <= BE.GROUP_WINDOW_MIN) {
+          last.items.push(r);
+          last.e = Math.max(last.e, m);
+        } else {
+          clusters.push({ s: m, e: m, items: [r] });
+        }
+      });
+      if (untimed.length) {
+        if (clusters.length) clusters[0].items = untimed.concat(clusters[0].items);
+        else clusters.push({ s: null, e: null, items: untimed.slice() });
+      }
+      clusters.forEach(function (c) {
+        var items = c.items.slice().sort(function (a, d) {
+          var am = BE.minOf(a.time), dm = BE.minOf(d.time);
+          if (am == null && dm == null) return (a.created || 0) - (d.created || 0);
+          if (am == null) return -1;
+          if (dm == null) return 1;
+          return am - dm;
+        });
+        var cats = [], total = 0;
+        items.forEach(function (r) {
+          total += BE.toKRW(r.amount, r.cur, r.rate);
+          if (cats.indexOf(r.cat) < 0) cats.push(r.cat);
+        });
+        out.push({
+          key: k, date: b.date, purpose: b.purpose, items: items,
+          n: items.length, cats: cats, total: total, start: c.s, end: c.e
+        });
+      });
+    });
+    out.sort(function (a, b) {
+      if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+      var am = a.start == null ? -1 : a.start, bm = b.start == null ? -1 : b.start;
+      return am - bm;
+    });
+    return out;
+  };
+  BE.groupKeyOf = function (g) {
+    if (!g) return '';
+    if (g.gid) return 'g|' + g.gid;
+    return g.date + '|' + BE.normPurpose(g.purpose) + '|' + (g.start == null ? '' : g.start);
   };
   BE.chkNo = function (r, all) {
     var list = [];

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0f14">
-<meta name="description" content="기업용 영수증·비용처리 정리 웹앱 — 영수증 촬영·업로드, 17개 항목 분류, 사용목적(방문처·참석자) 기록, 다중통화 환산, 부가세 계산, 중복·규정 체크, 일자별 집계와 A4 비용처리 요약서·영수증 첨부 시트 인쇄(PDF), CSV·HTML 리포트 메일 발송.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src https://open.er-api.com https://api.frankfurter.app https://api.frankfurter.dev https://generativelanguage.googleapis.com https://api.openai.com https://api.groq.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="description" content="기업용 영수증·비용처리 정리 웹앱 — 영수증 촬영·업로드, 17개 항목 분류, 사용목적(방문처·참석자) 기록, 다중통화 환산, 같은 날짜·시간대·목적 자동 통합 합산, 중복·규정 체크, 일자별 집계와 A4 비용처리 요약서·영수증 첨부 시트(4개/페이지) 인쇄(PDF), CSV·HTML 리포트 메일 발송.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src https://open.er-api.com https://api.frankfurter.app https://api.frankfurter.dev https://generativelanguage.googleapis.com https://api.openai.com https://api.groq.com https://openrouter.ai; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -137,6 +137,17 @@ tr.total td{border-top:2px solid var(--line2);font-weight:900;background:rgba(25
 .tag.office{background:rgba(155,123,255,.13);color:#cfc0ff;border-color:rgba(155,123,255,.3)}
 .tag.car{background:rgba(78,168,255,.13);color:#a9d3ff;border-color:rgba(78,168,255,.3)}
 .tag.etc{background:rgba(143,163,184,.13);color:#c6d4e3;border-color:rgba(143,163,184,.3)}
+.badge.grp{background:rgba(155,123,255,.16);border-color:rgba(155,123,255,.42);color:#d8ccff}
+.grphead{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:2px 0 5px;padding:6px 9px;border-radius:10px;
+  background:rgba(155,123,255,.08);border:1px dashed rgba(155,123,255,.35)}
+.grphead .gtt{font-size:11.5px;font-weight:700;color:var(--ink2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.grphead .gsum{font-size:12px;font-weight:900;color:#d8ccff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.grow{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid rgba(34,48,63,.6)}
+.grow:last-child{border-bottom:0}
+.grow .gd{font-size:12px;font-weight:800;white-space:nowrap;color:var(--ink2)}
+.grow .gp{font-size:11.5px;color:var(--muted);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grow .ga{font-size:12.5px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--teal)}
+.grow .gc{font-size:10.5px;color:var(--muted2);white-space:nowrap}
 .empty{text-align:center;padding:26px 10px;color:var(--muted)}
 .empty .e{font-size:26px;display:block;margin-bottom:6px}
 
@@ -206,10 +217,13 @@ tr.total td{border-top:2px solid var(--line2);font-weight:900;background:rgba(25
   box-shadow:0 16px 40px rgba(0,0,0,.5);transition:.2s}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
-/* report preview */
-.prev{background:#fff;color:#111;border-radius:12px;padding:12px;overflow:hidden}
-.prev .pg{background:#fff;width:760px;max-width:none;margin:0;transform-origin:top left;border:1px solid #dde3ea;border-radius:4px;padding:18px 18px 22px;box-shadow:0 4px 16px rgba(0,0,0,.12)}
-.doc{color:#111;background:#fff;font-size:12px;line-height:1.45}
+/* report preview & print pages */
+.prev{background:#dde4ec;border-radius:12px;padding:10px;overflow:hidden}
+#prevPage{width:760px;transform-origin:top left}
+.pg{background:#fff;color:#111;width:760px;min-height:1075px;margin:0;padding:24px 24px 18px;border-radius:4px;
+  box-shadow:0 4px 16px rgba(0,0,0,.18);display:flex;flex-direction:column}
+.pg+.pg{margin-top:12px}
+.doc{color:#111;background:#fff;font-size:12px;line-height:1.45;flex:1;display:flex;flex-direction:column;min-height:0}
 .doc h1{font-size:19px;margin:0 0 2px;letter-spacing:-.4px}
 .doc h1 small{font-size:11px;font-weight:600;color:#666;margin-left:6px}
 .doc h2{font-size:13px;margin:14px 0 6px;padding-bottom:3px;border-bottom:1.5px solid #111}
@@ -221,42 +235,63 @@ tr.total td{border-top:2px solid var(--line2);font-weight:900;background:rgba(25
 .doc th{background:#eef2f6;font-weight:800;font-size:10.5px}
 .doc td.r,.doc th.r{text-align:right;font-variant-numeric:tabular-nums}
 .doc tr.tot td{background:#f4f7fa;font-weight:900}
-.doc .rcards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.doc .rc{border:1px solid #c9d1da;border-radius:4px;overflow:hidden;break-inside:avoid;page-break-inside:avoid}
-.doc .rc .lb{font-size:9.5px;line-height:1.35;padding:4px 5px;background:#f4f7fa;border-bottom:1px solid #c9d1da;color:#111}
-.doc .rc .lb b{font-size:10px}
-.doc .rc .im{height:118px;display:grid;place-items:center;background:#fafbfc;overflow:hidden}
-.doc .rc .im img{max-width:100%;max-height:118px;object-fit:contain}
-.doc .rc .im .no{font-size:9px;color:#999}
-.doc .sign{margin-top:16px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px 26px;font-size:11px;color:#333}
+.doc .sign{margin-top:14px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px 26px;font-size:11px;color:#333}
 .doc .sign span{border-top:1px solid #111;padding-top:3px;min-width:110px;text-align:center;flex:0 1 auto}
-.doc .foot{font-size:9.5px;color:#777;margin-top:12px;border-top:1px solid #dde3ea;padding-top:5px}
-.doc .rsec{break-before:page;page-break-before:always}
-.pg.hideimg .rcards{display:none}
+.doc .foot{font-size:9.5px;color:#777;margin-top:10px;border-top:1px solid #dde3ea;padding-top:5px}
+
+/* 2×2 영수증 첨부 (한 페이지 최대 4개) */
+.doc .shots{display:grid;grid-template-columns:1fr 1fr;gap:9px;align-content:start}
+.doc .shot{border:1px solid #c9d1da;border-radius:4px;overflow:hidden;break-inside:avoid;page-break-inside:avoid;background:#fff;display:flex;flex-direction:column}
+.doc .shot .im{height:82mm;display:grid;place-items:center;background:#fafbfc;overflow:hidden;border-bottom:1px solid #e3e8ee}
+.doc .shot .im img{max-width:100%;max-height:82mm;object-fit:contain;display:block}
+.doc .shot .im .no{font-size:9px;color:#999}
+.doc .shot .lb{font-size:9.6px;line-height:1.38;padding:4px 6px 5px;color:#111}
+.doc .shot .lb .l1{display:flex;gap:6px;justify-content:space-between;align-items:baseline;font-weight:900}
+.doc .shot .lb .meta2{color:#555;font-size:9px;margin-top:1px}
+.doc .gph{border:1.5px solid #111;border-radius:5px;padding:6px 9px;margin:0 0 9px;background:#f4f7fa}
+.doc .gph .gt{font-size:9.2px;font-weight:900;letter-spacing:.5px;color:#0b6b52}
+.doc .gph h3{margin:2px 0 3px;font-size:13px;line-height:1.35;letter-spacing:-.2px}
+.doc .gph .gm{font-size:9.8px;color:#333;display:flex;gap:12px;flex-wrap:wrap;align-items:baseline}
+.doc .gph .gm b{color:#111}
+.doc .ph2{display:flex;align-items:baseline;gap:8px;border-bottom:1.5px solid #111;padding-bottom:3px;margin:0 0 9px;font-size:12.5px;font-weight:800}
+.doc .ph2 .sub{font-size:9.5px;font-weight:600;color:#666;margin-left:auto}
+.doc .pgfoot{margin-top:auto;padding-top:6px;border-top:1px solid #dde3ea;font-size:8.6px;color:#777;display:flex;justify-content:space-between;gap:10px}
+.doc .grpnote{font-size:9.4px;color:#555;margin:2px 0 0}
+.doc .duo{display:grid;grid-template-columns:44% 56%;gap:10px;align-items:start;margin-top:2px}
+.doc .duo h2{margin-top:12px}
 
 @media print{
-  @page{size:A4;margin:11mm 10mm}
+  @page{size:A4;margin:10mm 9mm}
   html,body{background:#fff!important;padding:0!important}
   .top,.tabs,main>section:not(#tab-report),.no-print,#tab-report>.card:not(#prevCard),.toast,#editor,.modal{display:none!important}
   #tab-report{display:block!important}
   #prevCard{border:0;padding:0;margin:0;background:#fff;box-shadow:none}
   #prevCard h3{display:none}
   .prev{background:#fff;padding:0;border-radius:0;overflow:visible;height:auto!important}
-  .prev .pg{max-width:none!important;width:auto!important;transform:none!important;border:0;box-shadow:none;border-radius:0;padding:0;margin:0}
+  #prevPage{width:auto!important;transform:none!important}
+  .pg{width:auto!important;min-height:0!important;max-width:none!important;border:0;box-shadow:none;border-radius:0;padding:0;margin:0;
+    break-after:page;page-break-after:always}
+  .pg:last-child{break-after:auto;page-break-after:auto}
+  .pg+.pg{margin-top:0}
   body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .doc{font-size:10px}
-  .doc h1{font-size:18px}
-  .doc h2{font-size:12px;margin:10px 0 4px}
-  .doc .meta{font-size:10.5px;gap:2px 14px;margin:7px 0 2px}
-  .doc th,.doc td{padding:3px 4px;font-size:9.6px}
-  .doc .rc{break-inside:avoid;page-break-inside:avoid}
-  .doc .rc .im{height:132px}
-  .doc .rc .im img{max-height:132px}
-  .doc .sign{margin-top:10px}
-  .doc .rsec{break-before:page;page-break-before:always}
+  .doc{font-size:8.8px;line-height:1.28;display:block}
+  .doc h1{font-size:16px;margin:0 0 1px}
+  .doc h1 small{font-size:9.5px}
+  .doc h2{font-size:10.5px;margin:7px 0 3px;padding-bottom:2px}
+  .doc .meta{font-size:9px;gap:1px 12px;margin:4px 0 1px}
+  .doc th,.doc td{padding:2px 3px;font-size:8.4px}
+  .doc .duo{gap:8px}
+  .doc .duo h2{margin-top:7px}
+  .doc .sign{margin-top:6px;font-size:9px;gap:6px 20px}
+  .doc .sign span{min-width:90px;padding-top:2px}
+  .doc .foot{font-size:7.6px;margin-top:4px;padding-top:3px}
   .doc h2{break-after:avoid;page-break-after:avoid}
   .doc tr{break-inside:avoid;page-break-inside:avoid}
   .doc thead{display:table-header-group}
+  .doc .shots{gap:4mm}
+  .doc .shot{break-inside:avoid;page-break-inside:avoid}
+  .doc .shot .im{height:82mm}
+  .doc .pgfoot{margin-top:6mm}
 }
 </style>
 </head>
@@ -294,6 +329,16 @@ tr.total td{border-top:2px solid var(--line2);font-weight:900;background:rgba(25
     <div class="card">
       <h3><span data-i18n="catTtl">항목별 집계</span><span class="sub" id="homePeriod"></span></h3>
       <div id="catSummary"></div>
+    </div>
+    <div class="card">
+      <h3><span data-i18n="groupTtl">통합 그룹 (같은 날짜·시간대·목적)</span><span class="sub" id="groupSub"></span></h3>
+      <div class="row" style="margin-bottom:8px">
+        <button class="btn sm" id="aiGroupBtn" type="button">✨ <span data-i18n="aiGroupBtn">AI 자동 정리·묶음</span></button>
+        <button class="btn sm gho hidden" id="aiGroupUndoBtn" type="button">↩︎ <span data-i18n="aiGroupUndo">AI 정리 해제</span></button>
+        <span class="tiny" id="aiGroupState"></span>
+      </div>
+      <div id="groupSummary"></div>
+      <p class="hint" data-i18n="groupNone">같은 날짜·비슷한 시간대(±2시간)·같은 목적의 영수증이 2건 이상이면 자동으로 묶여 합산됩니다.</p>
     </div>
     <div class="card">
       <h3><span data-i18n="bundleSumTtl">묶음별 합계 (출장·프로젝트)</span></h3>
@@ -353,7 +398,7 @@ tr.total td{border-top:2px solid var(--line2);font-weight:900;background:rgba(25
         <label class="field"><span data-i18n="to">종료일</span><input type="date" id="repTo"></label>
       </div>
       <label class="field"><span data-i18n="bundleF">묶음</span><select id="repBundle"></select></label>
-      <label class="switch"><input type="checkbox" id="repImgs" checked><span data-i18n="repImgsL">영수증 사진 시트 포함 (A4 2단)</span></label>
+      <label class="switch"><input type="checkbox" id="repImgs" checked><span data-i18n="repImgsL">영수증 사진 첨부 (A4 4개/페이지 · 통합 3건 이상 전용 페이지)</span></label>
       <div class="row" style="margin-top:8px">
         <button class="btn pri" id="printBtn" type="button">🖨️ <span data-i18n="btnPrint">출력 / PDF 저장</span></button>
         <button class="btn gold" id="shareBtn" type="button">📤 <span data-i18n="btnShare">메일·공유 (HTML+CSV)</span></button>
@@ -365,7 +410,7 @@ tr.total td{border-top:2px solid var(--line2);font-weight:900;background:rgba(25
     </div>
     <div class="card" id="prevCard">
       <h3><span data-i18n="previewTtl">미리보기</span><span class="sub" id="prevNote"></span></h3>
-      <div class="prev"><div class="pg" id="prevPage"><div class="doc" id="printArea"></div></div></div>
+      <div class="prev"><div id="prevPage"></div></div>
     </div>
   </section>
 
@@ -394,16 +439,12 @@ tr.total td{border-top:2px solid var(--line2);font-weight:900;background:rgba(25
     </div>
 
     <div class="card">
-      <h3><span data-i18n="setAI">AI 영수증 자동 인식 (선택)</span><span class="badge gold">OPTIONAL</span></h3>
-      <label class="field"><span data-i18n="aiProv">제공자</span><select id="aiProvider">
-        <option value="gemini">Google Gemini (무료 티어)</option>
-        <option value="openai">OpenAI (gpt-4o-mini)</option>
-        <option value="groq">Groq (무료, vision)</option>
-      </select></label>
-      <label class="field"><span>Gemini API Key</span><input id="keyGemini" type="password" autocomplete="off" placeholder="AIza..."></label>
-      <label class="field"><span>OpenAI API Key</span><input id="keyOpenai" type="password" autocomplete="off" placeholder="sk-..."></label>
-      <label class="field"><span>Groq API Key</span><input id="keyGroq" type="password" autocomplete="off" placeholder="gsk_..."></label>
-      <p class="hint" id="aiHint">키를 넣지 않아도 수동 입력은 그대로 동작합니다. 키는 이 브라우저(localStorage)에만 저장되고, 사진은 선택한 제공자에게만 전송됩니다.</p>
+      <h3><span data-i18n="setAI">AI 자동 인식·정리 (무료 API)</span><span class="badge ok">FREE</span></h3>
+      <label class="field"><span data-i18n="aiProv">제공자</span><select id="aiProvider"></select></label>
+      <div id="aiKeyBox"></div>
+      <label class="switch"><input type="checkbox" id="aiAuto"><span data-i18n="aiAuto">사진을 추가하면 AI가 자동으로 읽기</span></label>
+      <p class="hint" id="aiHint">키를 넣지 않아도 수동 입력과 규칙 기반 자동 묶음(같은 날짜·±2시간·같은 목적)은 그대로 동작합니다. 키는 이 브라우저(localStorage)에 마스킹해 보관하고, 사진·영수증 목록은 선택한 제공자에게만 전송합니다. Gemini·Groq·OpenRouter 모두 무료 티어로 시작할 수 있습니다.</p>
+      <div class="tiny" id="aiKeysState"></div>
     </div>
 
     <div class="card">
@@ -429,6 +470,11 @@ tr.total td{border-top:2px solid var(--line2);font-weight:900;background:rgba(25
         <button class="btn sm" id="restoreBtn" type="button">📥 <span data-i18n="restore">복원</span></button>
         <button class="btn sm red" id="wipeBtn" type="button">🗑️ <span data-i18n="wipe">전체 삭제</span></button>
       </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn sm gold" id="sampleBtn" type="button">🧪 <span data-i18n="sampleFill">샘플 데이터 채우기</span></button>
+        <button class="btn sm red hidden" id="sampleDelBtn" type="button">🧹 <span data-i18n="sampleDel">샘플만 지우기</span></button>
+      </div>
+      <p class="hint" data-i18n="sampleHint">같은 날짜·비슷한 시간대·같은 목적의 영수증 3~5건 그룹과 일반 영수증을 섞은 예시 16건을 넣습니다. 인쇄 미리보기·PDF 확인용이며 "샘플만 지우기"로 한 번에 삭제할 수 있습니다.</p>
       <input type="file" id="restoreInput" accept="application/json,.json" class="hidden">
       <p class="hint" id="dataHint">모든 자료는 이 기기의 브라우저에만 있습니다(서버 전송 없음). 기기를 바꾸면 백업 파일로 옮기세요.</p>
     </div>
@@ -451,7 +497,7 @@ tr.total td{border-top:2px solid var(--line2);font-weight:900;background:rgba(25
     <div class="edimg" id="edImg"><div class="ph">사진 없음</div></div>
 
     <div class="row" style="margin-bottom:8px">
-      <button class="btn sm gho" id="aiBtn" type="button">🔍 AI 자동 인식</button>
+      <button class="btn sm gho" id="aiBtn" type="button">✨ <span data-i18n="aiFill">AI 영수증 자동 입력</span></button>
       <button class="btn sm gho" id="camBtn" type="button">📷 촬영/교체</button>
       <span class="tiny" id="aiState"></span>
     </div>
@@ -465,18 +511,15 @@ tr.total td{border-top:2px solid var(--line2);font-weight:900;background:rgba(25
 
     <label class="field"><span data-i18n="fMerchant">가맹점 · 사용처</span><input id="fMerchant" placeholder="예: 광저우 뉴파워 호텔" autocomplete="off"></label>
 
-    <div class="grid3">
+    <div class="grid2">
       <label class="field"><span data-i18n="fCur">통화</span><select id="fCur"></select></label>
-      <label class="field"><span data-i18n="fAmount">금액</span><input id="fAmount" inputmode="decimal" placeholder="0"></label>
-      <label class="field"><span data-i18n="fVat">부가세</span><select id="fVat">
-        <option value="included">포함 10%</option>
-        <option value="none">없음/불공제</option>
-      </select></label>
+      <label class="field"><span data-i18n="fAmount">금액 (총 결제금액)</span><input id="fAmount" inputmode="decimal" placeholder="0"></label>
     </div>
-    <p class="hint" id="krwHint" style="margin:-4px 0 8px">₩0 · 공급가액 ₩0 · 부가세 ₩0</p>
+    <p class="hint" id="krwHint" style="margin:-4px 0 8px">₩0</p>
 
     <label class="field"><span data-i18n="fPurpose">사용목적 (방문처·참석자·사유) *</span>
       <textarea id="fPurpose" placeholder="예: 주하이 OO사 미팅 후 점심 — 구매팀 3명"></textarea></label>
+    <div class="grphead hidden" id="grpInfo" style="margin:-2px 0 9px"></div>
     <label class="field"><span data-i18n="fAttendees">참석자 (외부 인원)</span><input id="fAttendees" placeholder="예: 김철수 부장(OO사), 이영희 과장"></label>
 
     <div class="grid2">

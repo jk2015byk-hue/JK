@@ -1,5 +1,5 @@
 /* BizExpense Pro service worker — app shell cache */
-const CACHE = 'bizexpense-v1';
+const CACHE = 'bizexpense-v2';
 const SHELL = [
   './',
   './index.html',

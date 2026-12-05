@@ -5,6 +5,8 @@
   var S = {
     receipts: [],
     urls: {},          // imgId -> objectURL
+    groups: [],        // 통합 그룹 (전체 영수증 기준)
+    groupOf: {},       // receipt id -> group
     tab: 'home',
     bundle: '',        // dashboard bundle filter
     listGroup: 'all',
@@ -12,14 +14,14 @@
     listBundle: '',
     edit: null,
     editIsNew: false,
-    newBlob: null,
-    dirty: false
+    newBlob: null
   };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return BE.esc(s); }
   function t(k) { return BE.t(k); }
-  function el(html) { var d = document.createElement('div'); d.innerHTML = html; return d.firstElementChild; }
+  function ko() { return BE.settings.lang === 'ko'; }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function toast(msg) {
     var x = $('toast');
     x.textContent = msg;
@@ -46,6 +48,25 @@
   }
   function urlOf(imgId) { return imgId ? (S.urls[imgId] || '') : ''; }
 
+  /* ───────── 통합 그룹 ───────── */
+  function refreshGroups() {
+    var all = S.receipts.filter(function (r) { return !r.draft; });
+    S.groups = BE.groupReceipts(all);
+    S.groupOf = {};
+    S.groups.forEach(function (g) {
+      g.items.forEach(function (r) { S.groupOf[r.id] = g; });
+    });
+  }
+  function groupCatLabel(g) {
+    var names = (g.cats || []).map(function (id) { return BE.lab(BE.cat(id)); });
+    if (!names.length) return '';
+    if (names.length === 1) return names[0];
+    return names[0] + (ko() ? ' 외 ' + (names.length - 1) : ' +' + (names.length - 1));
+  }
+  function groupWhen(g) {
+    return BE.dayLabel(g.date) + ' ' + BE.groupTimeLabel(g);
+  }
+
   /* ───────── 부팅 ───────── */
   async function boot() {
     try {
@@ -60,6 +81,8 @@
     initSettingsForm();
     initReportRange();
     bindEvents();
+    hashKey();
+    refreshGroups();
     renderAll();
     if ('serviceWorker' in navigator) {
       var regSW = function () { navigator.serviceWorker.register('sw.js').catch(function () { }); };
@@ -79,7 +102,7 @@
       if (s) s.classList.toggle('on', k === tab);
     });
     window.scrollTo(0, 0);
-    if (tab === 'report') { S.dirty = true; renderReport(); }
+    if (tab === 'report') renderReport();
     if (tab === 'settings') renderSettings();
   }
 
@@ -89,18 +112,18 @@
       n.textContent = t(n.getAttribute('data-i18n'));
     });
     $('brandSub').textContent = t('brandSub');
-    $('langBtn').textContent = BE.settings.lang === 'ko' ? 'EN' : '한';
-    $('search').placeholder = BE.settings.lang === 'ko' ? '가맹점·사용목적 검색' : 'Search merchant or purpose';
-    $('fPurpose').placeholder = BE.settings.lang === 'ko' ? '예: 주하이 OO사 미팅 후 점심 — 구매팀 3명' : 'e.g. Lunch after meeting at ACME, 3 buyers';
-    $('fMerchant').placeholder = BE.settings.lang === 'ko' ? '예: 광저우 뉴파워 호텔' : 'e.g. Guangzhou New Power Hotel';
-    $('fAttendees').placeholder = BE.settings.lang === 'ko' ? '예: 김철수 부장(OO사), 이영희 과장' : 'e.g. Mr. Kim (ACME), Ms. Lee';
-    $('repHint').textContent = BE.settings.lang === 'ko'
-      ? "출력은 A4 기준입니다. iPhone·Android는 인쇄 대화상자에서 'PDF로 저장'을 고르면 그대로 첨부할 수 있습니다."
-      : 'Printing is A4. On iPhone/Android choose "Save as PDF" in the print sheet to attach it.';
-    $('capHint').textContent = BE.settings.lang === 'ko'
+    $('langBtn').textContent = ko() ? 'EN' : '한';
+    $('search').placeholder = ko() ? '가맹점·사용목적 검색' : 'Search merchant or purpose';
+    $('fPurpose').placeholder = ko() ? '예: 주하이 OO사 미팅 후 점심 — 구매팀 3명' : 'e.g. Lunch after meeting at ACME, 3 buyers';
+    $('fMerchant').placeholder = ko() ? '예: 광저우 뉴파워 호텔' : 'e.g. Guangzhou New Power Hotel';
+    $('fAttendees').placeholder = ko() ? '예: 김철수 부장(OO사), 이영희 과장' : 'e.g. Mr. Kim (ACME), Ms. Lee';
+    $('repHint').textContent = ko()
+      ? "출력은 A4 기준입니다. 요약 1페이지 + 영수증 첨부(한 페이지 4개)로 인쇄되고, 같은 날짜·비슷한 시간대·같은 목적의 영수증 3건 이상은 전용 페이지에 모여 합산됩니다. iPhone·Android는 인쇄 대화상자에서 'PDF로 저장'을 고르세요."
+      : 'A4 print: 1 summary page + receipt pages (4 per page). Receipts on the same date, within 2 hours and with the same purpose are grouped (3+) onto a dedicated page. On iPhone/Android choose "Save as PDF".';
+    $('capHint').textContent = ko()
       ? '사진은 이 기기(IndexedDB)에만 저장되고, 자동으로 최대 1200px·JPEG 78%로 줄여 보관합니다.'
       : 'Photos stay on this device (IndexedDB), auto-resized to max 1200px at JPEG 78%.';
-    $('aiHint').textContent = BE.settings.lang === 'ko'
+    $('aiHint').textContent = ko()
       ? '키를 넣지 않아도 수동 입력은 그대로 동작합니다. 키는 이 브라우저(localStorage)에만 저장되고, 사진은 선택한 제공자에게만 전송됩니다.'
       : 'Manual entry works without a key. Keys are stored only in this browser (localStorage) and photos go only to the chosen provider.';
     $('draftSub').textContent = t('draftSub');
@@ -108,10 +131,49 @@
 
   /* ───────── 공통 렌더 ───────── */
   function renderAll() {
+    refreshGroups();
     renderHome();
     renderList();
     renderAdd();
     if (S.tab === 'report') renderReport();
+    var hasSample = S.receipts.some(function (r) { return r.sample; });
+    if ($('sampleDelBtn')) $('sampleDelBtn').classList.toggle('hidden', !hasSample);
+    renderAIState();
+  }
+
+  /* #groq_key=... 로 전달된 무료 키를 이 브라우저에만 저장하고 주소창에서 지운다. */
+  function hashKey() {
+    var h = String(location.hash || '');
+    if (!h || h.indexOf('groq_key=') < 0) return;
+    var m = h.match(/[#&?]groq_key=([^&]+)/i);
+    if (!m) return;
+    var key = '';
+    try { key = decodeURIComponent(m[1]).trim(); } catch (e) { key = m[1].trim(); }
+    if (key) {
+      BE.settings.api = BE.settings.api || {};
+      BE.settings.api.groq = key;
+      BE.settings.api.provider = 'groq';
+      BE.saveSettings();
+      if ($('aiProvider')) $('aiProvider').value = 'groq';
+      renderAIKeys();
+      renderAIState();
+      toast(ko() ? 'Groq 무료 AI 키가 자동 연결되었습니다.' : 'Groq free AI key connected.');
+    }
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; }
+  }
+
+  function renderAIState() {
+    if (!$('aiGroupState')) return;
+    var marked = S.receipts.filter(function (r) { return r.aiGid; });
+    var gs = S.groups.filter(function (g) { return g.gid; });
+    $('aiGroupUndoBtn').classList.toggle('hidden', !marked.length);
+    if (marked.length) {
+      $('aiGroupState').textContent = (ko() ? 'AI 그룹 ' + gs.length + '개 · ' + marked.length + '건' : 'AI: ' + gs.length + ' groups · ' + marked.length + ' items');
+    } else if (providerKey()) {
+      $('aiGroupState').textContent = ko() ? '무료 AI 연결됨' : 'Free AI ready';
+    } else {
+      $('aiGroupState').textContent = ko() ? '규칙 기반 · 무료 AI 키 없음' : 'Rule-based · no free AI key';
+    }
   }
 
   function scoped() { /* dashboard scope */
@@ -140,7 +202,7 @@
       counts[''] = (counts[''] || 0) + 1;
     });
     $('homeBundles').innerHTML = bundles.map(function (b) {
-      var label = b === '' ? (BE.settings.lang === 'ko' ? '전체' : 'All') : b === '__none' ? (BE.settings.lang === 'ko' ? '미지정' : 'No bundle') : b;
+      var label = b === '' ? (ko() ? '전체' : 'All') : b === '__none' ? (ko() ? '미지정' : 'No bundle') : b;
       var n = counts[b || '__none'] || 0;
       return '<button class="chip" type="button" data-bundle="' + esc(b) + '" aria-pressed="' + (S.bundle === b) + '">' +
         esc(label) + '<span class="n">' + n + '</span></button>';
@@ -164,7 +226,7 @@
     var byCat = {};
     list.forEach(function (r) {
       var k = r.cat || 'etc';
-      byCat[k] = byCat[k] || { n: 0, krw: 0, amount: 0 };
+      byCat[k] = byCat[k] || { n: 0, krw: 0 };
       byCat[k].n++;
       byCat[k].krw += BE.toKRW(r.amount, r.cur, r.rate);
     });
@@ -175,8 +237,20 @@
       var pct = Math.max(2, Math.round(x.v.krw / max * 100));
       return '<div class="catrow"><span class="nm">' + x.c.em + ' ' + esc(BE.lab(x.c)) + '</span>' +
         '<span class="bar"><i style="width:' + pct + '%"></i></span>' +
-        '<span class="amt">' + BE.money(x.v.krw) + ' <em style="font-style:normal;color:var(--muted2);font-size:10.5px">' + x.v.n + '건</em></span></div>';
-    }).join('') : '<div class="empty"><span class="e">🧾</span>' + (BE.settings.lang === 'ko' ? '아직 영수증이 없습니다. [추가]에서 촬영하거나 직접 입력하세요.' : 'No receipts yet. Add one from the Add tab.') + '</div>';
+        '<span class="amt">' + BE.money(x.v.krw) + ' <em style="font-style:normal;color:var(--muted2);font-size:10.5px">' + x.v.n + (ko() ? '건' : '') + '</em></span></div>';
+    }).join('') : '<div class="empty"><span class="e">🧾</span>' + (ko() ? '아직 영수증이 없습니다. [추가]에서 촬영하거나 직접 입력하세요.' : 'No receipts yet. Add one from the Add tab.') + '</div>';
+
+    /* 통합 그룹 */
+    var gs = S.groups.filter(function (g) { return g.n >= 2; });
+    var gSum = gs.reduce(function (a, g) { return a + g.total; }, 0);
+    $('groupSub').textContent = gs.length ? (gs.length + (ko() ? '개 그룹 · ' : ' groups · ') + BE.money(gSum)) : '';
+    $('groupSummary').innerHTML = gs.length ? gs.slice().reverse().slice(0, 8).map(function (g) {
+      return '<div class="grow"><span class="badge grp">' + (ko() ? '통합 ' : 'Group ') + g.n + (ko() ? '건' : '') + '</span>' +
+        '<span class="gd">' + esc(BE.dayLabel(g.date)) + ' ' + esc(BE.groupTimeLabel(g)) + '</span>' +
+        '<span class="gp">' + esc(g.purpose || (ko() ? '목적 미입력' : 'No purpose')) + '</span>' +
+        '<span class="gc">' + esc(groupCatLabel(g)) + '</span>' +
+        '<span class="ga">' + BE.money(g.total) + '</span></div>';
+    }).join('') : '<div class="tiny">' + (ko() ? '통합할 영수증이 아직 없습니다.' : 'Nothing grouped yet.') + '</div>';
 
     /* 묶음별 */
     var byB = {};
@@ -187,9 +261,9 @@
       byB[k].n++; byB[k].krw += BE.toKRW(r.amount, r.cur, r.rate);
     });
     var bks = Object.keys(byB).sort(function (a, b) { return byB[b].krw - byB[a].krw; });
-    $('bundleSummary').innerHTML = bks.length ? '<table><thead><tr><th>' + (BE.settings.lang === 'ko' ? '묶음' : 'Bundle') + '</th><th class="r">' + (BE.settings.lang === 'ko' ? '건수' : 'Items') + '</th><th class="r">' + (BE.settings.lang === 'ko' ? '금액' : 'Amount') + '</th></tr></thead><tbody>' +
+    $('bundleSummary').innerHTML = bks.length ? '<table><thead><tr><th>' + (ko() ? '묶음' : 'Bundle') + '</th><th class="r">' + (ko() ? '건수' : 'Items') + '</th><th class="r">' + (ko() ? '금액' : 'Amount') + '</th></tr></thead><tbody>' +
       bks.map(function (k) {
-        var nm = k === '__none' ? (BE.settings.lang === 'ko' ? '미지정' : 'No bundle') : k;
+        var nm = k === '__none' ? (ko() ? '미지정' : 'No bundle') : k;
         return '<tr><td>' + esc(nm) + '</td><td class="r num">' + byB[k].n + '</td><td class="r num">' + BE.money(byB[k].krw) + '</td></tr>';
       }).join('') + '</tbody></table>' : '<div class="tiny">—</div>';
 
@@ -201,7 +275,7 @@
       byMonth[k].n++; byMonth[k].krw += BE.toKRW(r.amount, r.cur, r.rate);
     });
     var mks = Object.keys(byMonth).sort().reverse().slice(0, 8);
-    $('monthSummary').innerHTML = mks.length ? '<table><thead><tr><th>' + (BE.settings.lang === 'ko' ? '월' : 'Month') + '</th><th class="r">' + (BE.settings.lang === 'ko' ? '건수' : 'Count') + '</th><th class="r">' + (BE.settings.lang === 'ko' ? '금액' : 'Amount') + '</th></tr></thead><tbody>' +
+    $('monthSummary').innerHTML = mks.length ? '<table><thead><tr><th>' + (ko() ? '월' : 'Month') + '</th><th class="r">' + (ko() ? '건수' : 'Count') + '</th><th class="r">' + (ko() ? '금액' : 'Amount') + '</th></tr></thead><tbody>' +
       mks.map(function (k) {
         return '<tr><td>' + esc(k) + '</td><td class="r num">' + byMonth[k].n + '</td><td class="r num">' + BE.money(byMonth[k].krw) + '</td></tr>';
       }).join('') + '</tbody></table>' : '<div class="tiny">—</div>';
@@ -221,7 +295,7 @@
         '<span class="mid"><span class="l1"><b class="mname">' + esc(x.r.merchant || '(가맹점 없음)') + '</b></span>' +
         '<span class="l2">' + esc(x.ws[0][BE.settings.lang] || x.ws[0].ko) + (x.ws.length > 1 ? ' 외 ' + (x.ws.length - 1) + '건' : '') + '</span></span>' +
         '<span class="amt">' + BE.curMoney(x.r.amount, x.r.cur) + '<small>' + esc(x.r.date || '') + '</small></span></button>';
-    }).join('') : '<div class="chk ok"><span class="i">✅</span><span class="t">' + (BE.settings.lang === 'ko' ? '점검이 필요한 영수증이 없습니다.' : 'Nothing needs attention.') + '</span></div>';
+    }).join('') : '<div class="chk ok"><span class="i">✅</span><span class="t">' + (ko() ? '점검이 필요한 영수증이 없습니다.' : 'Nothing needs attention.') + '</span></div>';
 
     /* 최근 */
     var recent = S.receipts.filter(function (r) { return !r.draft; }).sort(cmpDesc).slice(0, 5);
@@ -234,16 +308,21 @@
     var krw = BE.toKRW(r.amount, r.cur, r.rate);
     var ws = earlyWarnings(r);
     var isF = r.cur !== 'KRW';
+    var g = S.groupOf[r.id];
+    var gTag = (g && g.n >= 2)
+      ? '<span class="badge grp" title="' + esc(groupWhen(g) + ' · ' + groupCatLabel(g)) + '">🔗 ' + t('groupBadge') + ' ' + g.n + (ko() ? '건 · ' : ' · ') + BE.money(g.total) + '</span>'
+      : '';
     return '<button type="button" class="item" data-edit="' + esc(r.id) + '">' +
       '<span class="thumb">' + (urlOf(r.img) ? '<img src="' + esc(urlOf(r.img)) + '" alt="" loading="lazy">' : c.em) + '</span>' +
       '<span class="mid"><span class="l1">' +
-      (no ? '<span class="no">#' + String(no).padStart(2, '0') + '</span>' : '') +
+      (no ? '<span class="no">#' + pad2(no) + '</span>' : '') +
       '<span class="tag ' + c.g + '">' + c.em + ' ' + esc(BE.lab(c)) + '</span>' +
       (ws.length ? '<span class="badge warn">⚠ ' + ws.length + '</span>' : '') +
+      gTag +
       (r.bundle ? '<span class="badge">' + esc(r.bundle) + '</span>' : '') +
       '</span>' +
       '<span class="mname" style="display:block">' + esc(r.merchant || '(가맹점 없음)') + '</span>' +
-      '<span class="l2">' + esc(r.purpose || (BE.settings.lang === 'ko' ? '사용목적 미입력' : 'No purpose yet')) + '</span></span>' +
+      '<span class="l2">' + esc(r.purpose || (ko() ? '사용목적 미입력' : 'No purpose yet')) + '</span></span>' +
       '<span class="amt">' + (isF ? BE.curMoney(r.amount, r.cur) + '<small>' + BE.money(krw) + '</small>' : BE.money(krw)) +
       '<small>' + esc((r.date || '').slice(5)) + (r.time ? ' ' + esc(r.time) : '') + '</small></span>' +
       '</button>';
@@ -288,11 +367,26 @@
     $('listBody').innerHTML = days.length ? days.map(function (d) {
       var rr = byDay[d];
       var sum = totalKRW(rr);
+      var seen = {};
+      var body = rr.sort(cmpAsc).map(function (r) {
+        var g = S.groupOf[r.id];
+        var head = '';
+        if (g && g.n >= 2) {
+          var gk = BE.groupKeyOf(g);
+          if (!seen[gk]) {
+            seen[gk] = 1;
+            head = '<div class="grphead"><span class="badge grp">🔗 ' + t('groupBadge') + ' ' + g.n + (ko() ? '건' : '') + '</span>' +
+              '<span class="gtt">' + esc(BE.groupTimeLabel(g)) + ' · ' + esc(g.purpose || (ko() ? '목적 미입력' : 'No purpose')) + '</span>' +
+              '<span class="gsum">' + BE.money(g.total) + '</span></div>';
+          }
+        }
+        return head + itemHTML(r, nums[r.id]);
+      }).join('');
       return '<div class="daygroup"><div class="dayhead"><span class="dt">' + esc(BE.dayLabel(d)) + '</span>' +
         '<span class="badge">' + rr.length + '</span><span class="sum">' + BE.money(sum) + '</span></div>' +
-        rr.sort(cmpAsc).map(function (r) { return itemHTML(r, nums[r.id]); }).join('') + '</div>';
+        body + '</div>';
     }).join('') : '<div class="card"><div class="empty"><span class="e">🧾</span>' +
-      (BE.settings.lang === 'ko' ? '조건에 맞는 영수증이 없습니다.' : 'No receipts match.') +
+      (ko() ? '조건에 맞는 영수증이 없습니다.' : 'No receipts match.') +
       '<div style="margin-top:10px"><button class="btn pri sm" type="button" data-goto="add">➕ ' + t('tabAdd') + '</button></div></div></div>';
   }
 
@@ -304,10 +398,10 @@
       var url = urlOf(r.img);
       return '<div class="draft" data-edit="' + esc(r.id) + '" role="button" tabindex="0">' +
         (url ? '<img src="' + esc(url) + '" alt="">' : '<div class="thumb" style="width:46px;height:46px;border-radius:8px;display:grid;place-items:center;background:#0e151e;border:1px solid var(--line)">📝</div>') +
-        '<div class="tx"><b>' + esc(r.merchant || (BE.settings.lang === 'ko' ? '내용 입력 필요' : 'Needs details')) + '</b>' +
+        '<div class="tx"><b>' + esc(r.merchant || (ko() ? '내용 입력 필요' : 'Needs details')) + '</b>' +
         '<span>' + esc(r.date || '') + ' · ' + esc(BE.lab(BE.cat(r.cat))) + (r.amount ? ' · ' + BE.curMoney(r.amount, r.cur) : '') + '</span></div>' +
-        '<button class="btn sm gho" type="button" data-edit="' + esc(r.id) + '">' + (BE.settings.lang === 'ko' ? '입력' : 'Edit') + '</button></div>';
-    }).join('') : '<div class="tiny">' + (BE.settings.lang === 'ko' ? '대기 중인 영수증이 없습니다.' : 'No drafts.') + '</div>';
+        '<button class="btn sm gho" type="button" data-edit="' + esc(r.id) + '">' + (ko() ? '입력' : 'Edit') + '</button></div>';
+    }).join('') : '<div class="tiny">' + (ko() ? '대기 중인 영수증이 없습니다.' : 'No drafts.') + '</div>';
   }
 
   /* ───────── 입력 처리(촬영·업로드) ───────── */
@@ -316,7 +410,7 @@
     if (!arr.length) return;
     var made = [];
     for (var i = 0; i < arr.length; i++) {
-      toast((BE.settings.lang === 'ko' ? '사진 처리 중… ' : 'Processing… ') + (i + 1) + '/' + arr.length);
+      toast((ko() ? '사진 처리 중… ' : 'Processing… ') + (i + 1) + '/' + arr.length);
       try {
         var blob = await BE.resizeImage(arr[i], 1200, 0.78);
         var id = BE.uid();
@@ -326,19 +420,20 @@
           id: id, draft: true, date: BE.today(), time: BE.nowHM(), cat: 'trip-lunch',
           merchant: '', amount: '', cur: BE.settings.currency, rate: BE.rateOf(BE.settings.currency),
           pay: BE.settings.pay, purpose: '', attendees: '', note: '', bundle: '',
-          vat: 'included', img: id + '-img', created: Date.now(), updated: Date.now()
+          img: id + '-img', created: Date.now(), updated: Date.now()
         };
         await BE.dbPut('receipts', rec);
         S.receipts.push(rec);
         made.push(rec);
       } catch (e) {
-        toast(BE.settings.lang === 'ko' ? '사진을 읽지 못했습니다: ' + e.message : 'Could not read image: ' + e.message);
+        toast(ko() ? '사진을 읽지 못했습니다: ' + e.message : 'Could not read image: ' + e.message);
       }
     }
     renderAdd(); renderHome();
     if (made.length) {
       openEditor(made[0]);
-      if (made.length > 1) toast((BE.settings.lang === 'ko' ? made.length + '장을 추가했습니다. 저장 후 다음 장으로 이어집니다.' : made.length + ' photos added. Save to continue.'));
+      if (made.length > 1) toast(ko() ? made.length + '장을 추가했습니다. 저장 후 다음 장으로 이어집니다.' : made.length + ' photos added. Save to continue.');
+      if (BE.settings.autoAI && providerKey()) runAI();
     }
   }
 
@@ -347,7 +442,7 @@
       id: BE.uid(), draft: true, date: BE.today(), time: BE.nowHM(), cat: 'trip-lunch',
       merchant: '', amount: '', cur: BE.settings.currency, rate: BE.rateOf(BE.settings.currency),
       pay: BE.settings.pay, purpose: '', attendees: '', note: '', bundle: '',
-      vat: 'included', img: '', created: Date.now(), updated: Date.now()
+      img: '', created: Date.now(), updated: Date.now()
     };
     S.receipts.push(rec);
     BE.dbPut('receipts', rec);
@@ -361,22 +456,20 @@
     S.newBlob = null;
     $('editor').hidden = false;
     document.body.style.overflow = 'hidden';
-    $('edTitle').textContent = (S.editIsNew ? (BE.settings.lang === 'ko' ? '영수증 입력' : 'New receipt') : (BE.settings.lang === 'ko' ? '영수증 수정' : 'Edit receipt'));
+    $('edTitle').textContent = (S.editIsNew ? (ko() ? '영수증 입력' : 'New receipt') : (ko() ? '영수증 수정' : 'Edit receipt'));
     $('fDate').value = rec.date || BE.today();
     $('fTime').value = rec.time || BE.nowHM();
 
-    /* 통화·결제·묶음 옵션 */
     $('fCur').innerHTML = BE.CUR_ORDER.map(function (c) {
       return '<option value="' + c + '"' + (rec.cur === c ? ' selected' : '') + '>' + c + '</option>';
     }).join('');
     $('fPay').innerHTML = BE.PAYS.map(function (p) {
       return '<option value="' + p.id + '"' + (rec.pay === p.id ? ' selected' : '') + '>' + p.em + ' ' + esc(BE.lab(p)) + '</option>';
     }).join('');
-    var bopts = '<option value="">' + (BE.settings.lang === 'ko' ? '(없음)' : '(none)') + '</option>' +
+    var bopts = '<option value="">' + (ko() ? '(없음)' : '(none)') + '</option>' +
       BE.settings.bundles.map(function (b) { return '<option value="' + esc(b) + '"' + (rec.bundle === b ? ' selected' : '') + '>' + esc(b) + '</option>'; }).join('') +
-      '<option value="__new">➕ ' + (BE.settings.lang === 'ko' ? '새 묶음…' : 'New bundle…') + '</option>';
+      '<option value="__new">➕ ' + (ko() ? '새 묶음…' : 'New bundle…') + '</option>';
     $('fBundle').innerHTML = bopts;
-    $('fVat').value = rec.vat || 'included';
     $('fMerchant').value = rec.merchant || '';
     $('fAmount').value = rec.amount === 0 || rec.amount === '' ? '' : rec.amount;
     $('fPurpose').value = rec.purpose || '';
@@ -388,11 +481,10 @@
     updateKRW();
     updateChecks();
     $('aiState').textContent = '';
-    setTimeout(function () { if (BE.settings.lang === 'ko') $('fMerchant').focus(); }, 120);
+    setTimeout(function () { if (ko()) $('fMerchant').focus(); }, 120);
   }
 
   function closeEditor(saved) {
-    /* 아무것도 입력하지 않은 새 초안은 남기지 않는다 (저장 직후는 제외) */
     var r = S.edit;
     if (!saved && r && r.draft && !r.merchant && !BE.n(r.amount) && !r.purpose && !S.newBlob) {
       (async function () {
@@ -400,7 +492,7 @@
           if (r.img) { await BE.delImage(r.img); if (S.urls[r.img]) { URL.revokeObjectURL(S.urls[r.img]); delete S.urls[r.img]; } }
           await BE.dbDel('receipts', r.id);
           S.receipts = S.receipts.filter(function (x) { return x.id !== r.id; });
-          renderAdd(); renderHome();
+          renderAll();
         } catch (e) { }
       })();
     }
@@ -429,7 +521,7 @@
     }
     $('edImg').innerHTML = url
       ? '<img src="' + esc(url) + '" alt="영수증 사진">'
-      : '<div class="ph">' + (BE.settings.lang === 'ko' ? '사진 없음 — 촬영하거나 업로드하세요' : 'No photo — capture or upload') + '</div>';
+      : '<div class="ph">' + (ko() ? '사진 없음 — 촬영하거나 업로드하세요' : 'No photo — capture or upload') + '</div>';
   }
 
   function readEditor() {
@@ -437,12 +529,13 @@
     if (!rec) return null;
     var cur = $('fCur').value || 'KRW';
     var amount = BE.n($('fAmount').value);
+    var sel = document.querySelector('#catPick [aria-pressed="true"]');
     return {
       id: rec.id,
       draft: rec.draft,
       date: $('fDate').value || '',
       time: $('fTime').value || '',
-      cat: (document.querySelector('#catPick [aria-pressed="true"]') || {}).getAttribute ? document.querySelector('#catPick [aria-pressed="true"]').getAttribute('data-cat') : rec.cat,
+      cat: sel ? sel.getAttribute('data-cat') : rec.cat,
       merchant: $('fMerchant').value.trim(),
       amount: amount,
       cur: cur,
@@ -452,8 +545,8 @@
       attendees: $('fAttendees').value.trim(),
       note: $('fNote').value.trim(),
       bundle: $('fBundle').value === '__new' ? '' : $('fBundle').value,
-      vat: $('fVat').value,
       img: rec.img || '',
+      sample: rec.sample || false,
       created: rec.created || Date.now(),
       updated: Date.now()
     };
@@ -464,12 +557,9 @@
     var amount = BE.n($('fAmount').value);
     var rate = cur === 'KRW' ? 1 : BE.rateOf(cur);
     var krw = BE.toKRW(amount, cur, rate);
-    var v = BE.vatOf(amount, cur, $('fVat').value);
-    var vk = BE.toKRW(v.vat, cur, rate);
-    var sk = BE.toKRW(v.supply, cur, rate);
-    $('krwHint').textContent = (cur !== 'KRW'
+    $('krwHint').textContent = cur !== 'KRW'
       ? BE.curMoney(amount, cur) + ' × ' + BE.fmtNum(rate, 2) + ' = ' + BE.money(krw)
-      : BE.money(krw)) + ' · ' + (BE.settings.lang === 'ko' ? '공급가액 ' : 'net ') + BE.money(sk) + ' · ' + (BE.settings.lang === 'ko' ? '부가세 ' : 'VAT ') + BE.money(vk);
+      : BE.money(krw);
   }
 
   var chkTimer = null;
@@ -484,14 +574,32 @@
         var ic = c.lv === 'warn' ? '⚠️' : c.lv === 'info' ? '💡' : '✅';
         return '<div class="chk ' + c.lv + '"><span class="i">' + ic + '</span><span class="t">' + esc(c[BE.settings.lang] || c.ko) + '</span></div>';
       }).join('');
+
+      /* 같은 날짜·비슷한 시간대·같은 목적이면 통합 그룹 안내 */
+      var tmp = all.concat([Object.assign({}, r, { draft: false })]);
+      var gs = BE.groupReceipts(tmp);
+      var mine = null;
+      gs.forEach(function (g) {
+        g.items.forEach(function (x) { if (x.id === r.id) mine = g; });
+      });
+      var info = $('grpInfo');
+      if (mine && mine.n >= 2) {
+        info.classList.remove('hidden');
+        info.innerHTML = '<span class="badge grp">🔗 ' + t('groupBadge') + ' ' + mine.n + (ko() ? '건' : '') + '</span>' +
+          '<span class="gtt">' + esc(BE.groupTimeLabel(mine)) + ' · ' + esc(groupCatLabel(mine)) + '</span>' +
+          '<span class="gsum">' + BE.money(mine.total) + '</span>';
+      } else {
+        info.classList.add('hidden');
+        info.innerHTML = '';
+      }
     }, 220);
   }
 
   async function saveEditor() {
     var r = readEditor();
     if (!r) return;
-    if (!r.date) { toast(BE.settings.lang === 'ko' ? '일자를 입력하세요.' : 'Date is required.'); return; }
-    if (!r.amount) { toast(BE.settings.lang === 'ko' ? '금액을 입력하세요.' : 'Amount is required.'); return; }
+    if (!r.date) { toast(ko() ? '일자를 입력하세요.' : 'Date is required.'); return; }
+    if (!r.amount) { toast(ko() ? '금액을 입력하세요.' : 'Amount is required.'); return; }
     if (r.bundle === '__new' || $('fBundle').value === '__new') { r.bundle = promptBundle(); }
     if (S.newBlob) {
       var imgId = r.id + '-img';
@@ -500,7 +608,6 @@
       r.img = imgId;
     }
     r.draft = false;
-    if (!r.purpose) r.draft = false;
     await BE.dbPut('receipts', r);
     var i = S.receipts.findIndex(function (x) { return x.id === r.id; });
     if (i >= 0) S.receipts[i] = r; else S.receipts.push(r);
@@ -509,11 +616,14 @@
     closeEditor(true);
     renderAll();
     var ws = BE.chkNo(r, S.receipts.filter(function (x) { return !x.draft && x.id !== r.id; })).filter(function (c) { return c.lv !== 'ok'; });
-    toast((BE.settings.lang === 'ko' ? '저장했습니다' : 'Saved') + (ws.length ? ' · ' + (BE.settings.lang === 'ko' ? '점검 ' + ws.length + '건' : ws.length + ' checks') : ''));
+    var g = S.groupOf[r.id];
+    toast((ko() ? '저장했습니다' : 'Saved') +
+      (g && g.n >= 2 ? ' · ' + (ko() ? '통합 ' + g.n + '건 ' + BE.money(g.total) : 'group of ' + g.n + ' · ' + BE.money(g.total)) : '') +
+      (ws.length ? ' · ' + (ko() ? '점검 ' + ws.length + '건' : ws.length + ' checks') : ''));
   }
 
   function promptBundle() {
-    var v = window.prompt(BE.settings.lang === 'ko' ? '새 묶음 이름 (예: 2026-12 주하이 출장)' : 'New bundle name');
+    var v = window.prompt(ko() ? '새 묶음 이름 (예: 2026-12 주하이 출장)' : 'New bundle name');
     if (v && v.trim()) {
       v = v.trim();
       if (BE.settings.bundles.indexOf(v) < 0) BE.settings.bundles.push(v);
@@ -530,7 +640,7 @@
 
   async function deleteEditor() {
     if (!S.edit) return;
-    var ok = window.confirm(BE.settings.lang === 'ko' ? '이 영수증을 삭제할까요? 사진도 함께 삭제됩니다.' : 'Delete this receipt and its photo?');
+    var ok = window.confirm(ko() ? '이 영수증을 삭제할까요? 사진도 함께 삭제됩니다.' : 'Delete this receipt and its photo?');
     if (!ok) return;
     var id = S.edit.id, img = S.edit.img;
     if (img) { await BE.delImage(img); if (S.urls[img]) { URL.revokeObjectURL(S.urls[img]); delete S.urls[img]; } }
@@ -538,10 +648,10 @@
     S.receipts = S.receipts.filter(function (x) { return x.id !== id; });
     closeEditor();
     renderAll();
-    toast(BE.settings.lang === 'ko' ? '삭제했습니다.' : 'Deleted.');
+    toast(ko() ? '삭제했습니다.' : 'Deleted.');
   }
 
-  /* ───────── 보고서 ───────── */
+  /* ───────── 보고서 데이터 ───────── */
   function initReportRange() {
     var withData = S.receipts.filter(function (r) { return !r.draft && r.date; }).sort(cmpAsc);
     var today = BE.today();
@@ -554,8 +664,8 @@
   }
 
   function renderBundleSelects() {
-    var html = '<option value="">' + (BE.settings.lang === 'ko' ? '전체' : 'All') + '</option>' +
-      '<option value="__none">' + (BE.settings.lang === 'ko' ? '묶음 없음' : 'No bundle') + '</option>' +
+    var html = '<option value="">' + (ko() ? '전체' : 'All') + '</option>' +
+      '<option value="__none">' + (ko() ? '묶음 없음' : 'No bundle') + '</option>' +
       BE.settings.bundles.map(function (b) { return '<option value="' + esc(b) + '">' + esc(b) + '</option>'; }).join('');
     var curR = $('repBundle').value, curL = $('filterBundle').value;
     $('repBundle').innerHTML = html;
@@ -576,122 +686,222 @@
   }
 
   function reportStats(list) {
-    var agg = {};
-    var tot = { n: 0, krw: 0, supply: 0, vat: 0 };
+    var agg = {}, tot = { n: 0, krw: 0 };
     list.forEach(function (r) {
       var krw = BE.toKRW(r.amount, r.cur, r.rate);
-      var v = BE.vatOf(r.amount, r.cur, r.vat);
-      var sup = BE.toKRW(v.supply, r.cur, r.rate), vt = krw - sup;
-      if (!agg[r.cat]) agg[r.cat] = { n: 0, krw: 0, supply: 0, vat: 0 };
-      agg[r.cat].n++; agg[r.cat].krw += krw; agg[r.cat].supply += sup; agg[r.cat].vat += vt;
-      tot.n++; tot.krw += krw; tot.supply += sup; tot.vat += vt;
+      if (!agg[r.cat]) agg[r.cat] = { n: 0, krw: 0 };
+      agg[r.cat].n++; agg[r.cat].krw += krw;
+      tot.n++; tot.krw += krw;
     });
     return { agg: agg, tot: tot };
   }
 
-  function renderReport() {
-    var list = reportSet();
-    var st = reportStats(list);
-    var lang = BE.settings.lang;
-    var withImg = $('repImgs').checked;
-    $('prevNote').textContent = list.length + (lang === 'ko' ? '건 · ' : ' items · ') + BE.money(st.tot.krw);
-    $('prevPage').classList.toggle('hideimg', !withImg);
+  /* ───────── 인쇄 페이지 구성 ───────── */
+  /* A4 1장 = 영수증 최대 4개(2×2). 3건 이상 통합 그룹은 그룹 전용 페이지. */
+  function pageFoot(pn, total) {
+    return '<div class="pgfoot"><span>' + esc('BizExpense Pro · ' + (BE.settings.company || '')) + '</span>' +
+      '<span>' + esc(BE.today()) + ' · ' + pn + ' / ' + total + '</span></div>';
+  }
 
-    if (!list.length) {
-      $('printArea').innerHTML = '<div style="text-align:center;padding:40px 10px;color:#667">' +
-        (lang === 'ko' ? '선택한 기간에 영수증이 없습니다.' : 'No receipts in this range.') + '</div>';
-      $('prevPage').classList.remove('hideimg');
-      return;
-    }
-
+  function summaryPageHTML(list, st, groups, lang, pn, total) {
     var s = BE.settings;
+    var k = lang === 'ko';
     var period = (list[0].date || '') + ' ~ ' + (list[list.length - 1].date || '');
-    var h = '';
-    h += '<h1>' + (lang === 'ko' ? '비용처리 요약서' : 'Expense Report Summary') + '<small>' + (lang === 'ko' ? 'Expense Report' : '비용처리 요약서') + '</small></h1>';
+    var h = '<div class="pg"><div class="doc">';
+    h += '<h1>' + (k ? '비용처리 요약서' : 'Expense Report Summary') + '<small>' + (k ? 'Expense Report' : '비용처리 요약서') + '</small></h1>';
     h += '<div class="meta">' +
-      '<div><b>' + (lang === 'ko' ? '작성자' : 'Prepared by') + '</b> ' + esc(s.author || '') + '</div>' +
-      '<div><b>' + (lang === 'ko' ? '회사' : 'Company') + '</b> ' + esc(s.company || '') + (s.dept ? ' · ' + esc(s.dept) : '') + '</div>' +
-      '<div><b>' + (lang === 'ko' ? '기간' : 'Period') + '</b> ' + esc(period) + '</div>' +
-      '<div><b>' + (lang === 'ko' ? '작성일' : 'Date') + '</b> ' + esc(BE.today()) + '</div>' +
-      '<div><b>' + (lang === 'ko' ? '건수' : 'Items') + '</b> ' + st.tot.n + (lang === 'ko' ? '건' : '') + '</div>' +
-      '<div><b>' + (lang === 'ko' ? '합계' : 'Total') + '</b> ' + BE.money(st.tot.krw) + '</div>' +
+      '<div><b>' + (k ? '작성자' : 'Prepared by') + '</b> ' + esc(s.author || '') + '</div>' +
+      '<div><b>' + (k ? '회사' : 'Company') + '</b> ' + esc(s.company || '') + (s.dept ? ' · ' + esc(s.dept) : '') + '</div>' +
+      '<div><b>' + (k ? '기간' : 'Period') + '</b> ' + esc(period) + '</div>' +
+      '<div><b>' + (k ? '작성일' : 'Date') + '</b> ' + esc(BE.today()) + '</div>' +
+      '<div><b>' + (k ? '건수' : 'Items') + '</b> ' + st.tot.n + (k ? '건' : '') + '</div>' +
+      '<div><b>' + (k ? '합계' : 'Total') + '</b> ' + BE.money(st.tot.krw) + '</div>' +
       (function () {
         var b = $('repBundle').value;
         if (!b) return '';
-        return '<div><b>' + (lang === 'ko' ? '묶음' : 'Bundle') + '</b> ' + esc(b === '__none' ? (lang === 'ko' ? '묶음 없음' : 'No bundle') : b) + '</div>';
+        return '<div><b>' + (k ? '묶음' : 'Bundle') + '</b> ' + esc(b === '__none' ? (k ? '묶음 없음' : 'No bundle') : b) + '</div>';
       })() +
       '</div>';
 
-    /* 1) 항목별 집계 */
-    h += '<h2>' + (lang === 'ko' ? '1. 항목별 집계' : '1. Totals by category') + '</h2>';
-    h += '<table><colgroup><col style="width:34%"><col style="width:12%"><col style="width:18%"><col style="width:18%"><col style="width:18%"></colgroup><thead><tr><th>' + (lang === 'ko' ? '항목' : 'Category') + '</th><th class="r">' + (lang === 'ko' ? '건수' : 'Items') + '</th><th class="r">' + (lang === 'ko' ? '공급가액' : 'Net') + '</th><th class="r">' + (lang === 'ko' ? '부가세' : 'VAT') + '</th><th class="r">' + (lang === 'ko' ? '합계' : 'Total') + '</th></tr></thead><tbody>';
-    BE.GROUPS.forEach(function (g) {
-      var rows = BE.CATS.filter(function (c) { return c.g === g.id && st.agg[c.id]; });
-      if (!rows.length) return;
-      h += '<tr><td colspan="5" style="background:#f7f9fb;font-weight:800">' + esc(BE.lab(g)) + '</td></tr>';
-      rows.forEach(function (c) {
-        var a = st.agg[c.id];
-        h += '<tr><td>' + esc(BE.lab(c)) + '</td><td class="r">' + a.n + '</td><td class="r">' + BE.fmtNum(a.supply, 0) + '</td><td class="r">' + BE.fmtNum(a.vat, 0) + '</td><td class="r">' + BE.fmtNum(a.krw, 0) + '</td></tr>';
-      });
-    });
-    h += '<tr class="tot"><td>' + (lang === 'ko' ? '합계' : 'Total') + '</td><td class="r">' + st.tot.n + '</td><td class="r">' + BE.fmtNum(st.tot.supply, 0) + '</td><td class="r">' + BE.fmtNum(st.tot.vat, 0) + '</td><td class="r">' + BE.fmtNum(st.tot.krw, 0) + '</td></tr>';
-    h += '</tbody></table>';
-
-    /* 2) 일자별 상세 */
-    h += '<h2>' + (lang === 'ko' ? '2. 일자별 상세 내역' : '2. Details by date') + '</h2>';
-    h += '<table><colgroup><col style="width:5%"><col style="width:12%"><col style="width:14%"><col style="width:17%"><col style="width:29%"><col style="width:8%"><col style="width:15%"></colgroup><thead><tr><th>#</th><th>' + (lang === 'ko' ? '일자' : 'Date') + '</th><th>' + (lang === 'ko' ? '항목' : 'Category') + '</th><th>' + (lang === 'ko' ? '가맹점' : 'Merchant') + '</th><th>' + (lang === 'ko' ? '사용목적' : 'Purpose') + '</th><th>' + (lang === 'ko' ? '결제' : 'Paid') + '</th><th class="r">' + (lang === 'ko' ? '금액' : 'Amount') + '</th></tr></thead><tbody>';
+    /* 1) 일자별 내역 (부가세 없음) */
+    h += '<h2>' + (k ? '1. 일자별 내역' : '1. Details by date') + '</h2>';
+    h += '<table><colgroup><col style="width:5%"><col style="width:11%"><col style="width:8%"><col style="width:15%"><col style="width:17%"><col style="width:25%"><col style="width:7%"><col style="width:12%"></colgroup>' +
+      '<thead><tr><th>#</th><th>' + (k ? '일자' : 'Date') + '</th><th>' + (k ? '시간' : 'Time') + '</th><th>' + (k ? '항목' : 'Category') + '</th><th>' + (k ? '가맹점' : 'Merchant') + '</th><th>' + (k ? '사용목적' : 'Purpose') + '</th><th>' + (k ? '결제' : 'Paid') + '</th><th class="r">' + (k ? '금액' : 'Amount') + '</th></tr></thead><tbody>';
     var byDay = {};
-    list.forEach(function (r, i) { r._no = i + 1; (byDay[r.date] = byDay[r.date] || []).push(r); });
+    list.forEach(function (r) { (byDay[r.date] = byDay[r.date] || []).push(r); });
     Object.keys(byDay).sort().forEach(function (d) {
       var rr = byDay[d];
-      var sub = totalKRW(rr);
       rr.forEach(function (r) {
-        var cur = BE.curMoney(r.amount, r.cur);
         var krw = BE.toKRW(r.amount, r.cur, r.rate);
-        var amtCell = r.cur === 'KRW' ? BE.fmtNum(krw, 0) : cur + ' (' + BE.fmtNum(krw, 0) + ')';
-        h += '<tr><td class="r" style="width:26px">' + String(r._no).padStart(2, '0') + '</td>' +
-          '<td>' + esc((r.date || '').slice(5)) + (r.time ? '<br>' + esc(r.time) : '') + '</td>' +
+        var amtCell = r.cur === 'KRW' ? BE.fmtNum(krw, 0) : BE.curMoney(r.amount, r.cur) + ' (' + BE.fmtNum(krw, 0) + ')';
+        h += '<tr><td class="r" style="width:26px">' + pad2(r._no) + '</td>' +
+          '<td>' + esc((r.date || '').slice(5)) + '</td>' +
+          '<td>' + esc(r.time || '') + '</td>' +
           '<td>' + esc(BE.lab(BE.cat(r.cat))) + '</td>' +
           '<td>' + esc(r.merchant || '') + '</td>' +
           '<td>' + esc(r.purpose || '') + (r.attendees ? '<br><span style="color:#555">↳ ' + esc(r.attendees) + '</span>' : '') + '</td>' +
           '<td>' + esc(BE.payShort(r.pay)) + '</td>' +
           '<td class="r">' + amtCell + '</td></tr>';
       });
-      if (rr.length > 1) h += '<tr><td></td><td colspan="5" style="text-align:right;color:#555;font-size:10px">' + esc(BE.dayLabel(d)) + ' ' + (lang === 'ko' ? '소계' : 'subtotal') + '</td><td class="r" style="font-weight:800">' + BE.fmtNum(sub, 0) + '</td></tr>';
+      if (rr.length > 1) {
+        h += '<tr><td></td><td colspan="6" style="text-align:right;color:#555;font-size:9.6px">' +
+          esc(BE.dayLabel(d)) + ' ' + (k ? '소계' : 'subtotal') + '</td><td class="r" style="font-weight:800">' + BE.fmtNum(totalKRW(rr), 0) + '</td></tr>';
+      }
     });
     h += '</tbody></table>';
 
-    h += '<div class="sign"><span>' + (lang === 'ko' ? '작성자' : 'Prepared by') + ' ' + esc(s.author || '') + '</span><span>' + (lang === 'ko' ? '확인' : 'Checked') + '</span><span>' + (lang === 'ko' ? '승인' : 'Approved') + '</span></div>';
-    h += '<div class="foot">' + (lang === 'ko' ? 'BizExpense Pro로 작성 · ' : 'Generated with BizExpense Pro · ') + esc(BE.today()) + ' · ' + st.tot.n + (lang === 'ko' ? '건 · ' : ' items · ') + BE.money(st.tot.krw) + '</div>';
-
-    /* 3) 영수증 사진 시트 */
-    if (withImg) {
-      h += '<div class="rsec"><h2>' + (lang === 'ko' ? '첨부 — 영수증 사진' : 'Attachment — receipt photos') + ' (' + list.length + ')</h2><div class="rcards">';
-      list.forEach(function (r) {
-        var u = urlOf(r.img);
-        h += '<div class="rc"><div class="lb"><b>#' + String(r._no).padStart(2, '0') + '</b> · ' + esc(r.date || '') +
-          ' · ' + esc(BE.lab(BE.cat(r.cat))) + ' · ' + esc(r.merchant || '') + ' · <b>' + BE.curMoney(r.amount, r.cur) + '</b>' +
-          '<br>' + esc((r.purpose || '').slice(0, 70)) + '</div>' +
-          '<div class="im">' + (u ? '<img src="' + esc(u) + '" alt="">' : '<span class="no">' + (lang === 'ko' ? '사진 없음' : 'No photo') + '</span>') + '</div></div>';
-      });
-      h += '</div></div>';
+    /* 2)+3) 항목별 합산 · 통합 그룹 합산 (나란히 배치해 1페이지 유지) */
+    h += '<div class="duo"><div>';
+    h += '<h2>' + (k ? '2. 항목별 합산' : '2. Totals by category') + '</h2>';
+    h += '<table><colgroup><col style="width:56%"><col style="width:14%"><col style="width:30%"></colgroup>' +
+      '<thead><tr><th>' + (k ? '항목' : 'Category') + '</th><th class="r">' + (k ? '건수' : 'Items') + '</th><th class="r">' + (k ? '합산 금액' : 'Total') + '</th></tr></thead><tbody>';
+    var catRows = [];
+    BE.CATS.forEach(function (c) { if (st.agg[c.id]) catRows.push(c); });
+    if (!catRows.length) {
+      h += '<tr><td colspan="3" style="color:#666">' + (k ? '내역 없음' : 'None') + '</td></tr>';
     }
-    $('printArea').innerHTML = h;
+    catRows.forEach(function (c) {
+      var a = st.agg[c.id];
+      h += '<tr><td>' + c.em + ' ' + esc(BE.lab(c)) + '</td><td class="r">' + a.n + '</td><td class="r">' + BE.fmtNum(a.krw, 0) + '</td></tr>';
+    });
+    h += '<tr class="tot"><td>' + (k ? '합계' : 'Total') + '</td><td class="r">' + st.tot.n + '</td><td class="r">' + BE.fmtNum(st.tot.krw, 0) + '</td></tr>';
+    h += '</tbody></table></div><div>';
+
+    var gs = groups.filter(function (g) { return g.n >= 2; });
+    var singles = groups.filter(function (g) { return g.n === 1; });
+    h += '<h2>' + (k ? '3. 통합 그룹 합산' : '3. Grouped totals') + '</h2>';
+    h += '<table><colgroup><col style="width:40%"><col style="width:24%"><col style="width:9%"><col style="width:27%"></colgroup>' +
+      '<thead><tr><th>' + (k ? '그룹 (날짜·시간대)' : 'Group (day · time)') + '</th><th>' + (k ? '항목' : 'Category') + '</th><th class="r">' + (k ? '건' : 'No.') + '</th><th class="r">' + (k ? '합산 금액' : 'Total') + '</th></tr></thead><tbody>';
+    if (!gs.length) {
+      h += '<tr><td colspan="4" style="color:#666">' + (k ? '통합된 그룹이 없습니다.' : 'No groups.') + '</td></tr>';
+    }
+    gs.forEach(function (g, i) {
+      h += '<tr><td><b>' + esc('G' + (i + 1) + ' ' + BE.groupTimeLabel(g)) + '</b><br>' +
+        '<span style="color:#444">' + esc((g.purpose || (k ? '목적 미입력' : 'No purpose')).slice(0, 70)) + '</span></td>' +
+        '<td>' + esc(groupCatLabel(g)) + '</td><td class="r">' + g.n + '</td><td class="r">' + BE.fmtNum(g.total, 0) + '</td></tr>';
+    });
+    if (singles.length) {
+      var sSum = singles.reduce(function (a, g) { return a + g.total; }, 0);
+      h += '<tr><td>' + (k ? '통합 없음 (단일 건)' : 'Ungrouped') + '</td><td>—</td><td class="r">' + singles.length + '</td><td class="r">' + BE.fmtNum(sSum, 0) + '</td></tr>';
+    }
+    h += '<tr class="tot"><td>' + esc(k ? '총 합계' : 'Grand total') + '</td><td></td><td class="r">' + st.tot.n + '</td><td class="r">' + BE.fmtNum(st.tot.krw, 0) + '</td></tr>';
+    h += '</tbody></table></div></div>';
+
+    h += '<div class="sign"><span>' + (k ? '작성자' : 'Prepared by') + ' ' + esc(s.author || '') + '</span><span>' + (k ? '확인' : 'Checked') + '</span><span>' + (k ? '승인' : 'Approved') + '</span></div>';
+    h += '<div class="foot">' + (k ? 'BizExpense Pro로 작성 · ' : 'Generated with BizExpense Pro · ') + esc(BE.today()) + ' · ' + st.tot.n + (k ? '건 · ' : ' items · ') + BE.money(st.tot.krw) + '</div>';
+    h += pageFoot(pn, total);
+    h += '</div></div>';
+    return h;
+  }
+
+  function shotsGridHTML(items, imgOf, lang) {
+    var k = lang === 'ko';
+    return '<div class="shots">' + items.map(function (r) {
+      var u = imgOf(r);
+      var c = BE.cat(r.cat);
+      var krw = BE.toKRW(r.amount, r.cur, r.rate);
+      var amt = r.cur === 'KRW' ? BE.money(krw) : BE.curMoney(r.amount, r.cur) + ' <span style="color:#666">(' + BE.money(krw) + ')</span>';
+      return '<div class="shot"><div class="im">' +
+        (u ? '<img src="' + esc(u) + '" alt="">' : '<span class="no">' + (k ? '사진 없음' : 'No photo') + '</span>') +
+        '</div><div class="lb"><div class="l1"><span>#' + pad2(r._no) + ' · ' + esc((r.date || '').slice(5)) + (r.time ? ' ' + esc(r.time) : '') + '</span><span>' + amt + '</span></div>' +
+        '<div class="meta2">' + c.em + ' ' + esc(BE.lab(c)) + ' · ' + esc(r.merchant || '') + '</div>' +
+        '<div class="meta2">' + esc((r.purpose || '').slice(0, 64)) + '</div></div></div>';
+    }).join('') + '</div>';
+  }
+
+  function groupPageHTML(g, part, parts, imgOf, lang, pn, total) {
+    var k = lang === 'ko';
+    var items = g.items.slice(part * 4, part * 4 + 4);
+    var h = '<div class="pg"><div class="doc">';
+    h += '<div class="gph"><div class="gt">' + (k ? '통합 그룹 · 같은 날짜·시간대·목적' : 'GROUP · same day, time window, purpose') + '</div>' +
+      '<h3>' + esc(BE.dayLabel(g.date)) + ' ' + esc(BE.groupTimeLabel(g)) + ' · ' + esc(g.purpose || (k ? '목적 미입력' : 'No purpose')) + '</h3>' +
+      '<div class="gm"><span>' + (k ? '항목' : 'Category') + ' <b>' + esc(groupCatLabel(g)) + '</b></span>' +
+      '<span><b>' + g.n + (k ? '건' : ' items') + '</b></span>' +
+      '<span>' + (k ? '그룹 합산' : 'Group total') + ' <b>' + BE.money(g.total) + '</b></span>' +
+      (parts > 1 ? '<span>' + (k ? '이 그룹 ' : 'pages ') + (part + 1) + '/' + parts + '</span>' : '') +
+      '</div></div>';
+    h += shotsGridHTML(items, imgOf, lang);
+    h += pageFoot(pn, total);
+    h += '</div></div>';
+    return h;
+  }
+
+  function shotsPageHTML(items, part, parts, imgOf, lang, pn, total, allN) {
+    var k = lang === 'ko';
+    var h = '<div class="pg"><div class="doc">';
+    h += '<div class="ph2"><span>' + (k ? '영수증 첨부' : 'Receipt photos') + '</span>' +
+      '<span class="sub">' + (k ? '통합 그룹 외 ' + allN + '건' : allN + ' ungrouped items') + (parts > 1 ? ' · ' + part + '/' + parts : '') + ' · ' + (k ? '최대 4개/페이지' : 'max 4 per page') + '</span></div>';
+    h += shotsGridHTML(items, imgOf, lang);
+    h += pageFoot(pn, total);
+    h += '</div></div>';
+    return h;
+  }
+
+  function buildReportPages(list, opts) {
+    opts = opts || {};
+    var lang = opts.lang || BE.settings.lang;
+    var imgOf = opts.imgOf || function (r) { return urlOf(r.img); };
+    var withImg = opts.withImg !== false;
+    var st = reportStats(list);
+    var groups = BE.groupReceipts(list);
+    var gmap = {};
+    groups.forEach(function (g) { g.items.forEach(function (r) { gmap[r.id] = g; }); });
+    list.forEach(function (r, i) { r._no = i + 1; });
+
+    var big = groups.filter(function (g) { return g.n >= 3; });
+    var rest = list.filter(function (r) {
+      var g = gmap[r.id];
+      return !(g && g.n >= 3);
+    });
+    var bigPages = big.reduce(function (a, g) { return a + Math.ceil(g.n / 4); }, 0);
+    var restPages = Math.ceil(rest.length / 4);
+    var total = 1 + (withImg ? bigPages + restPages : 0);
+    var pn = 1;
+    var pages = [summaryPageHTML(list, st, groups, lang, pn, total)];
+
+    if (withImg) {
+      big.forEach(function (g) {
+        var parts = Math.ceil(g.n / 4);
+        for (var part = 0; part < parts; part++) {
+          pn++;
+          pages.push(groupPageHTML(g, part, parts, imgOf, lang, pn, total));
+        }
+      });
+      for (var i = 0; i < rest.length; i += 4) {
+        pn++;
+        pages.push(shotsPageHTML(rest.slice(i, i + 4), i / 4 + 1, restPages, imgOf, lang, pn, total, rest.length));
+      }
+    }
+    return pages;
+  }
+
+  function renderReport() {
+    var list = reportSet();
+    var lang = BE.settings.lang;
+    var withImg = $('repImgs').checked;
+    var st = reportStats(list);
+    $('prevNote').textContent = list.length ? list.length + (ko() ? '건 · ' : ' items · ') + BE.money(st.tot.krw) : '';
+
+    if (!list.length) {
+      $('prevPage').innerHTML = '<div class="pg"><div class="doc"><div style="text-align:center;padding:40px 10px;color:#667">' +
+        (ko() ? '선택한 기간에 영수증이 없습니다.' : 'No receipts in this range.') + '</div></div></div>';
+      requestAnimationFrame(fitPreview);
+      return;
+    }
+    $('prevPage').innerHTML = buildReportPages(list, { withImg: withImg, lang: lang }).join('');
     requestAnimationFrame(fitPreview);
   }
 
   function fitPreview() {
     var pg = $('prevPage');
     if (!pg) return;
-    var wrap = pg.parentElement;
+    var wrapEl = pg.parentElement;
     pg.style.transform = '';
-    pg.style.width = '760px';
-    wrap.style.height = '';
-    var avail = wrap.clientWidth - 24;
-    if (avail >= 740) { pg.style.width = ''; return; }
-    var sc = Math.max(0.38, avail / 760);
+    var avail = wrapEl.clientWidth - 20;
+    var sc = Math.min(1, avail / 760);
     pg.style.transform = 'scale(' + sc.toFixed(4) + ')';
-    wrap.style.height = Math.ceil(pg.offsetHeight * sc) + 'px';
+    pg.style.transformOrigin = 'top left';
+    wrapEl.style.height = Math.ceil(pg.offsetHeight * sc + 20) + 'px';
   }
 
   /* ───────── CSV · HTML · 메일 ───────── */
@@ -701,30 +911,32 @@
     return s;
   }
   function buildCSV(list) {
-    var lang = BE.settings.lang;
-    var head = ['No', 'Date', 'Time', 'Category', 'Merchant', 'Currency', 'Amount', 'KRW', 'Supply(KRW)', 'VAT(KRW)', 'Payment', 'Purpose', 'Attendees', 'Bundle', 'Note'];
+    var head = ['No', 'Date', 'Time', 'Category', 'Merchant', 'Currency', 'Amount', 'KRW', 'Payment', 'Purpose', 'Attendees', 'Group', 'Bundle', 'Note'];
     var rows = [head.join(',')];
+    var groups = BE.groupReceipts(list);
+    var gmap = {};
+    groups.forEach(function (g, i) {
+      g.items.forEach(function (r) { gmap[r.id] = { id: 'G' + (i + 1), g: g }; });
+    });
     list.forEach(function (r, i) {
       var krw = BE.toKRW(r.amount, r.cur, r.rate);
-      var v = BE.vatOf(r.amount, r.cur, r.vat);
-      var sup = BE.toKRW(v.supply, r.cur, r.rate);
+      var gm = gmap[r.id];
+      var gcell = (gm && gm.g.n >= 2)
+        ? gm.id + ' ' + BE.groupTimeLabel(gm.g) + ' (' + gm.g.n + '건 ' + BE.money(gm.g.total) + ')'
+        : '';
       rows.push([
         i + 1, r.date || '', r.time || '', BE.lab(BE.cat(r.cat)), r.merchant || '', r.cur, r.amount,
-        krw, sup, krw - sup, BE.lab(BE.pay(r.pay)), r.purpose || '', r.attendees || '', r.bundle || '', r.note || ''
+        krw, BE.lab(BE.pay(r.pay)), r.purpose || '', r.attendees || '', gcell, r.bundle || '', r.note || ''
       ].map(csvCell).join(','));
     });
     var tot = totalKRW(list);
-    rows.push(['', '', '', '', '', '', '', tot, '', '', '', '', '', '', ''].map(csvCell).join(','));
+    rows.push(['', '', '', '', '', '', '', tot, '', '', '', '', '', ''].map(csvCell).join(','));
     return '\uFEFF' + rows.join('\r\n');
   }
 
   async function buildStandaloneHTML(list, opts) {
     opts = opts || {};
     var withImg = opts.withImg !== false;
-    var st = reportStats(list);
-    var s = BE.settings;
-    var lang = 'ko';
-    var period = list.length ? list[0].date + ' ~ ' + list[list.length - 1].date : '';
     var imgs = {};
     if (withImg) {
       for (var i = 0; i < list.length; i++) {
@@ -736,57 +948,41 @@
         } catch (e) { }
       }
     }
-    var css = 'body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:#111;margin:0;background:#eef2f6;padding:18px}' +
-      '.pg{background:#fff;max-width:780px;margin:0 auto 16px;padding:26px 24px;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.12)}' +
-      'h1{font-size:22px;margin:0 0 2px}h1 small{font-size:12px;font-weight:600;color:#666;margin-left:6px}' +
-      'h2{font-size:14px;margin:18px 0 6px;padding-bottom:3px;border-bottom:1.5px solid #111}' +
-      '.meta{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;font-size:12px;margin:10px 0 4px;color:#333}' +
-      'table{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:4px}' +
-      'th,td{border:1px solid #c9d1da;padding:5px 6px;text-align:left;vertical-align:top}' +
-      'th{background:#eef2f6;font-size:11px}td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}' +
-      'tr.tot td{background:#f4f7fa;font-weight:800}' +
-      '.rcards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}' +
-      '.rc{border:1px solid #c9d1da;border-radius:4px;overflow:hidden;break-inside:avoid}' +
-      '.lb{font-size:10px;line-height:1.4;padding:5px 6px;background:#f4f7fa;border-bottom:1px solid #c9d1da}' +
-      '.im{height:150px;display:grid;place-items:center;background:#fafbfc}.im img{max-width:100%;max-height:150px;object-fit:contain}' +
-      '.sign{display:flex;justify-content:flex-end;gap:30px;font-size:12px;margin-top:24px}.sign span{border-top:1px solid #111;padding-top:4px;min-width:130px;text-align:center}' +
-      '.foot{font-size:10px;color:#777;margin-top:16px;border-top:1px solid #dde3ea;padding-top:6px}' +
-      '@media print{body{background:#fff;padding:0}.pg{box-shadow:none;margin:0;max-width:none;padding:0}.rc{break-inside:avoid}.rsec{break-before:page}}';
-    var h = '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' +
-      esc('비용처리 요약서 ' + period) + '</title><style>' + css + '</style></head><body><div class="pg">';
-    h += '<h1>비용처리 요약서<small>Expense Report</small></h1><div class="meta">' +
-      '<div><b>작성자</b> ' + esc(s.author) + '</div><div><b>회사</b> ' + esc(s.company) + (s.dept ? ' · ' + esc(s.dept) : '') + '</div>' +
-      '<div><b>기간</b> ' + esc(period) + '</div><div><b>작성일</b> ' + esc(BE.today()) + '</div>' +
-      '<div><b>건수</b> ' + st.tot.n + '건</div><div><b>합계</b> ' + BE.money(st.tot.krw) + '</div></div>';
-    h += '<h2>1. 항목별 집계</h2><table><thead><tr><th>항목</th><th class="r">건수</th><th class="r">공급가액</th><th class="r">부가세</th><th class="r">합계</th></tr></thead><tbody>';
-    BE.GROUPS.forEach(function (g) {
-      var cs = BE.CATS.filter(function (c) { return c.g === g.id && st.agg[c.id]; });
-      if (!cs.length) return;
-      h += '<tr><td colspan="5" style="background:#f7f9fb;font-weight:700">' + esc(BE.lab(g)) + '</td></tr>';
-      cs.forEach(function (c) {
-        var a = st.agg[c.id];
-        h += '<tr><td>' + esc(BE.lab(c)) + '</td><td class="r">' + a.n + '</td><td class="r">' + BE.fmtNum(a.supply, 0) + '</td><td class="r">' + BE.fmtNum(a.vat, 0) + '</td><td class="r">' + BE.fmtNum(a.krw, 0) + '</td></tr>';
-      });
+    var pages = buildReportPages(list, {
+      withImg: withImg,
+      lang: 'ko',
+      imgOf: function (r) { return imgs[r.id] || ''; }
     });
-    h += '<tr class="tot"><td>합계</td><td class="r">' + st.tot.n + '</td><td class="r">' + BE.fmtNum(st.tot.supply, 0) + '</td><td class="r">' + BE.fmtNum(st.tot.vat, 0) + '</td><td class="r">' + BE.fmtNum(st.tot.krw, 0) + '</td></tr></tbody></table>';
-    h += '<h2>2. 일자별 상세 내역</h2><table><thead><tr><th>#</th><th>일자</th><th>항목</th><th>가맹점</th><th>사용목적</th><th>결제</th><th class="r">금액</th></tr></thead><tbody>';
-    list.forEach(function (r, i) {
-      var krw = BE.toKRW(r.amount, r.cur, r.rate);
-      h += '<tr><td>' + String(i + 1).padStart(2, '0') + '</td><td>' + esc(r.date) + (r.time ? ' ' + esc(r.time) : '') + '</td><td>' + esc(BE.lab(BE.cat(r.cat))) + '</td><td>' + esc(r.merchant || '') + '</td><td>' + esc(r.purpose || '') + (r.attendees ? '<br><span style="color:#555">↳ ' + esc(r.attendees) + '</span>' : '') + '</td><td>' + esc(BE.lab(BE.pay(r.pay))) + '</td><td class="r">' + (r.cur === 'KRW' ? BE.fmtNum(krw, 0) : BE.curMoney(r.amount, r.cur) + ' (' + BE.fmtNum(krw, 0) + ')') + '</td></tr>';
-    });
-    h += '</tbody></table><div class="sign"><span>작성자 ' + esc(s.author) + '</span><span>확인</span><span>승인</span></div>';
-    h += '<div class="foot">BizExpense Pro · ' + esc(BE.today()) + ' · ' + st.tot.n + '건 · ' + BE.money(st.tot.krw) + '</div></div>';
-
-    if (withImg) {
-      h += '<div class="pg rsec"><h2>첨부 — 영수증 사진 (' + list.length + ')</h2><div class="rcards">';
-      list.forEach(function (r, i) {
-        h += '<div class="rc"><div class="lb"><b>#' + String(i + 1).padStart(2, '0') + '</b> · ' + esc(r.date) + ' · ' + esc(BE.lab(BE.cat(r.cat))) + ' · ' + esc(r.merchant || '') + ' · <b>' + BE.curMoney(r.amount, r.cur) + '</b><br>' + esc((r.purpose || '').slice(0, 70)) + '</div>' +
-          '<div class="im">' + (imgs[r.id] ? '<img src="' + imgs[r.id] + '" alt="">' : '<span style="font-size:10px;color:#999">사진 없음</span>') + '</div></div>';
-      });
-      h += '</div></div>';
-    }
-    h += '</body></html>';
-    return h;
+    var css = 'body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:#111;margin:0;background:#dde4ec;padding:16px}' +
+      '.pg{background:#fff;width:760px;min-height:1075px;margin:0 auto 14px;padding:24px;border-radius:4px;box-shadow:0 2px 12px rgba(0,0,0,.16);display:flex;flex-direction:column;box-sizing:border-box}' +
+      '.doc{flex:1;display:flex;flex-direction:column;font-size:12px;line-height:1.45}' +
+      'h1{font-size:19px;margin:0 0 2px;letter-spacing:-.4px}h1 small{font-size:11px;font-weight:600;color:#666;margin-left:6px}' +
+      'h2{font-size:13px;margin:14px 0 6px;padding-bottom:3px;border-bottom:1.5px solid #111}' +
+      '.meta{display:grid;grid-template-columns:1fr 1fr;gap:3px 14px;font-size:11.5px;margin:8px 0 2px;color:#333}' +
+      'table{width:100%;border-collapse:collapse;font-size:11px;color:#111;table-layout:fixed}' +
+      'th,td{border:1px solid #c9d1da;padding:4px 5px;text-align:left;vertical-align:top;word-break:keep-all;overflow-wrap:anywhere}' +
+      'th{background:#eef2f6;font-weight:800;font-size:10.5px}td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}' +
+      'tr.tot td{background:#f4f7fa;font-weight:900}' +
+      '.shots{display:grid;grid-template-columns:1fr 1fr;gap:9px;align-content:start}' +
+      '.shot{border:1px solid #c9d1da;border-radius:4px;overflow:hidden;break-inside:avoid;background:#fff;display:flex;flex-direction:column}' +
+      '.shot .im{height:82mm;display:grid;place-items:center;background:#fafbfc;overflow:hidden;border-bottom:1px solid #e3e8ee}' +
+      '.shot .im img{max-width:100%;max-height:82mm;object-fit:contain;display:block}' +
+      '.shot .im .no{font-size:9px;color:#999}' +
+      '.shot .lb{font-size:9.6px;line-height:1.38;padding:4px 6px 5px}' +
+      '.shot .lb .l1{display:flex;gap:6px;justify-content:space-between;align-items:baseline;font-weight:900}' +
+      '.shot .lb .meta2{color:#555;font-size:9px;margin-top:1px}' +
+      '.gph{border:1.5px solid #111;border-radius:5px;padding:6px 9px;margin:0 0 9px;background:#f4f7fa}' +
+      '.gph .gt{font-size:9.2px;font-weight:900;letter-spacing:.5px;color:#0b6b52}.gph h3{margin:2px 0 3px;font-size:13px;line-height:1.35}' +
+      '.gph .gm{font-size:9.8px;color:#333;display:flex;gap:12px;flex-wrap:wrap}.gph .gm b{color:#111}' +
+      '.ph2{display:flex;align-items:baseline;gap:8px;border-bottom:1.5px solid #111;padding-bottom:3px;margin:0 0 9px;font-size:12.5px;font-weight:800}' +
+      '.ph2 .sub{font-size:9.5px;font-weight:600;color:#666;margin-left:auto}' +
+      '.pgfoot{margin-top:auto;padding-top:6px;border-top:1px solid #dde3ea;font-size:8.6px;color:#777;display:flex;justify-content:space-between}' +
+      '.sign{display:flex;justify-content:flex-end;gap:26px;font-size:11px;margin-top:14px}.sign span{border-top:1px solid #111;padding-top:3px;min-width:110px;text-align:center}' +
+      '.foot{font-size:9.5px;color:#777;margin-top:10px;border-top:1px solid #dde3ea;padding-top:5px}' +
+      '@page{size:A4;margin:10mm 9mm}@media print{body{background:#fff;padding:0}.pg{width:auto;min-height:0;margin:0;padding:0;box-shadow:none;border-radius:0;break-after:page;page-break-after:always}.pg:last-child{break-after:auto;page-break-after:auto}.shot{break-inside:avoid}}';
+    return '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<title>' + esc('비용처리 요약서 ' + (list.length ? list[0].date + ' ~ ' + list[list.length - 1].date : '')) + '</title>' +
+      '<style>' + css + '</style></head><body>' + pages.join('') + '</body></html>';
   }
 
   function download(name, blobOrText, type) {
@@ -809,11 +1005,9 @@
 
   async function doPrint() {
     if (S.tab !== 'report') go('report');
-    S.dirty = true;
     renderReport();
-    if (!$('repImgs').checked) $('prevPage').classList.add('hideimg');
     try {
-      var imgs = Array.prototype.slice.call(document.querySelectorAll('#printArea img'));
+      var imgs = Array.prototype.slice.call(document.querySelectorAll('#prevPage img'));
       await Promise.all(imgs.map(function (im) {
         if (im.complete) return Promise.resolve();
         return new Promise(function (res) { im.onload = im.onerror = res; });
@@ -824,7 +1018,7 @@
 
   async function doShare() {
     var list = reportSet();
-    if (!list.length) { toast(BE.settings.lang === 'ko' ? '내보낼 영수증이 없습니다.' : 'Nothing to export.'); return; }
+    if (!list.length) { toast(ko() ? '내보낼 영수증이 없습니다.' : 'Nothing to export.'); return; }
     var html = await buildStandaloneHTML(list, { withImg: $('repImgs').checked });
     var csv = buildCSV(list);
     var base = fileBase();
@@ -836,36 +1030,43 @@
     if (navigator.canShare && navigator.canShare({ files: files })) {
       try {
         await navigator.share({
-          title: BE.settings.lang === 'ko' ? '비용처리 요약서' : 'Expense report',
+          title: ko() ? '비용처리 요약서' : 'Expense report',
           text: summaryText(list),
           files: files
         });
         return;
       } catch (e) { if (e && e.name === 'AbortError') return; }
     }
-    /* 폴백: 파일 내려받기 + 메일앱 열기 */
     download(base + '.html', html, 'text/html;charset=utf-8');
     setTimeout(function () { download(base + '.csv', csv, 'text/csv;charset=utf-8'); }, 300);
     setTimeout(function () { window.location.href = mailto; }, 700);
-    toast(BE.settings.lang === 'ko' ? '파일 2개를 내려받았습니다. 메일앱에 첨부하세요.' : 'Downloaded 2 files. Attach them to your mail.');
+    toast(ko() ? '파일 2개를 내려받았습니다. 메일앱에 첨부하세요.' : 'Downloaded 2 files. Attach them to your mail.');
   }
 
   function summaryText(list) {
     var st = reportStats(list);
+    var groups = BE.groupReceipts(list).filter(function (g) { return g.n >= 2; });
     var lines = [];
-    lines.push((BE.settings.lang === 'ko' ? '비용처리 요약' : 'Expense summary') + ' · ' + st.tot.n + (BE.settings.lang === 'ko' ? '건' : ' items'));
-    lines.push((BE.settings.lang === 'ko' ? '기간' : 'Period') + ': ' + list[0].date + ' ~ ' + list[list.length - 1].date);
-    lines.push((BE.settings.lang === 'ko' ? '합계' : 'Total') + ': ' + BE.money(st.tot.krw) + ((BE.settings.lang === 'ko' ? ' (공급가액 ' : ' (net ') + BE.money(st.tot.supply) + ', VAT ' + BE.money(st.tot.vat) + ')'));
+    lines.push((ko() ? '비용처리 요약' : 'Expense summary') + ' · ' + st.tot.n + (ko() ? '건' : ' items'));
+    lines.push((ko() ? '기간' : 'Period') + ': ' + list[0].date + ' ~ ' + list[list.length - 1].date);
+    lines.push((ko() ? '합계' : 'Total') + ': ' + BE.money(st.tot.krw));
     BE.CATS.forEach(function (c) {
       if (st.agg[c.id]) lines.push('- ' + BE.lab(c) + ': ' + BE.money(st.agg[c.id].krw) + ' (' + st.agg[c.id].n + ')');
     });
+    if (groups.length) {
+      lines.push('');
+      lines.push(ko() ? '[통합 그룹]' : '[Groups]');
+      groups.forEach(function (g, i) {
+        lines.push('- G' + (i + 1) + ' ' + g.date + ' ' + BE.groupTimeLabel(g) + ' · ' + g.n + (ko() ? '건 · ' : ' · ') + BE.money(g.total) + ' · ' + (g.purpose || ''));
+      });
+    }
     lines.push('');
-    lines.push(BE.settings.lang === 'ko' ? '※ 영수증 사진과 상세 내역은 첨부한 HTML 리포트를 참고하세요.' : 'See the attached HTML report for photos and details.');
+    lines.push(ko() ? '※ 영수증 사진과 상세 내역은 첨부한 HTML 리포트를 참고하세요.' : 'See the attached HTML report for photos and details.');
     return lines.join('\n');
   }
 
   function mailLink(list) {
-    var subject = (BE.settings.lang === 'ko' ? '[비용처리] ' : '[Expense] ') + (BE.settings.author || '') + ' · ' + (list.length ? list[0].date + '~' + list[list.length - 1].date : '');
+    var subject = (ko() ? '[비용처리] ' : '[Expense] ') + (BE.settings.author || '') + ' · ' + (list.length ? list[0].date + '~' + list[list.length - 1].date : '');
     var body = summaryText(list);
     var to = '';
     try {
@@ -877,78 +1078,251 @@
 
   async function doCSV() {
     var list = reportSet();
-    if (!list.length) { toast(BE.settings.lang === 'ko' ? '내보낼 영수증이 없습니다.' : 'Nothing to export.'); return; }
+    if (!list.length) { toast(ko() ? '내보낼 영수증이 없습니다.' : 'Nothing to export.'); return; }
     download(fileBase() + '.csv', buildCSV(list), 'text/csv;charset=utf-8');
-    toast(BE.settings.lang === 'ko' ? 'CSV를 저장했습니다. (엑셀에서 바로 열림)' : 'CSV saved — opens directly in Excel.');
+    toast(ko() ? 'CSV를 저장했습니다. (엑셀에서 바로 열림)' : 'CSV saved — opens directly in Excel.');
   }
 
   async function doHTML() {
     var list = reportSet();
-    if (!list.length) { toast(BE.settings.lang === 'ko' ? '내보낼 영수증이 없습니다.' : 'Nothing to export.'); return; }
-    toast(BE.settings.lang === 'ko' ? 'HTML 리포트 만드는 중…' : 'Building report…');
+    if (!list.length) { toast(ko() ? '내보낼 영수증이 없습니다.' : 'Nothing to export.'); return; }
+    toast(ko() ? 'HTML 리포트 만드는 중…' : 'Building report…');
     var html = await buildStandaloneHTML(list, { withImg: $('repImgs').checked });
     download(fileBase() + '.html', html, 'text/html;charset=utf-8');
-    toast(BE.settings.lang === 'ko' ? 'HTML 리포트를 저장했습니다. (사진 포함, 메일 첨부용)' : 'HTML report saved with photos.');
+    toast(ko() ? 'HTML 리포트를 저장했습니다. (사진 포함, 메일 첨부용)' : 'HTML report saved with photos.');
   }
 
-  /* ───────── AI 영수증 인식 ───────── */
-  function providerKey() {
+  /* ───────── 샘플 데이터 ───────── */
+  function sampleRows() {
+    var B = '2026-12 주하이 출장';
+    var P1 = '주하이 OO사 미팅 후 점심 — 구매팀 3명';
+    var P2 = '주하이 OO사 저녁 접대 — 구매팀 3명·영업팀 1명';
+    var P3 = '주하이 출장 숙박·주차 정산';
+    var A2 = '김철수 부장(OO사), 이영희 과장, 박민수 대리';
+    return [
+      { date: '2026-11-28', time: '08:20', cat: 'fuel', merchant: '판교 셀프주유소', amount: 72000, cur: 'KRW', purpose: '판교 사무소 출근 주유 — 법인차량', attendees: '', pay: 'corp', bundle: '', note: '샘플' },
+      { date: '2026-12-01', time: '12:30', cat: 'company-lunch', merchant: '김밥천국 판교점', amount: 12000, cur: 'KRW', purpose: '사내 점심 — 영업팀 2명', attendees: '', pay: 'corp', bundle: '', note: '샘플' },
+      { date: '2026-12-02', time: '11:55', cat: 'trip-lunch', merchant: '딤섬하우스 주하이점', amount: 28000, cur: 'KRW', purpose: P1, attendees: '구매팀 3명', pay: 'corp', bundle: B, note: '샘플 · 팀 3명 각자 결제' },
+      { date: '2026-12-02', time: '12:35', cat: 'trip-lunch', merchant: '우육면관 화창점', amount: 26500, cur: 'KRW', purpose: P1, attendees: '구매팀 3명', pay: 'personal', bundle: B, note: '샘플 · 팀 3명 각자 결제' },
+      { date: '2026-12-02', time: '13:15', cat: 'trip-lunch', merchant: '홍콩식당 차이완', amount: 29000, cur: 'KRW', purpose: P1, attendees: '구매팀 3명', pay: 'corp', bundle: B, note: '샘플 · 팀 3명 각자 결제' },
+      { date: '2026-12-03', time: '07:40', cat: 'trip-transport', merchant: '공항리무진 6000번', amount: 17000, cur: 'KRW', purpose: '인천공항 → 김포 출장 이동', attendees: '', pay: 'corp', bundle: B, note: '샘플' },
+      { date: '2026-12-03', time: '15:20', cat: 'bf', merchant: '투썸플레이스 김포공항점', amount: 8500, cur: 'KRW', purpose: '출장 대기 중 커피 — 고객사 미팅 전', attendees: '', pay: 'personal', bundle: B, note: '샘플' },
+      { date: '2026-12-04', time: '18:10', cat: 'ent-dinner', merchant: '진짜사천요리', amount: 168000, cur: 'KRW', purpose: P2, attendees: A2, pay: 'corp', bundle: B, note: '샘플' },
+      { date: '2026-12-04', time: '18:40', cat: 'ent-drink', merchant: '청도맥주하우스', amount: 62000, cur: 'KRW', purpose: P2, attendees: A2, pay: 'corp', bundle: B, note: '샘플' },
+      { date: '2026-12-04', time: '19:05', cat: 'ent-dinner', merchant: '사천요리 2차', amount: 84000, cur: 'KRW', purpose: P2, attendees: A2, pay: 'corp', bundle: B, note: '샘플' },
+      { date: '2026-12-04', time: '19:35', cat: 'ent-drink', merchant: '골든노래방', amount: 120000, cur: 'KRW', purpose: P2, attendees: A2, pay: 'corp', bundle: B, note: '샘플' },
+      { date: '2026-12-04', time: '20:00', cat: 'daeri', merchant: '대리운전 기사', amount: 35000, cur: 'KRW', purpose: P2, attendees: A2, pay: 'cash', bundle: B, note: '샘플' },
+      { date: '2026-12-04', time: '22:40', cat: 'carwash', merchant: '스피드세차 분당점', amount: 15000, cur: 'KRW', purpose: '출장 복귀 후 세차 — 법인차량', attendees: '', pay: 'corp', bundle: '', note: '샘플' },
+      { date: '2026-12-05', time: '09:05', cat: 'trip-stay', merchant: '광저우 뉴파워 호텔', amount: 780, cur: 'CNY', purpose: P3, attendees: '', pay: 'corp', bundle: B, note: '샘플 · 2박' },
+      { date: '2026-12-05', time: '09:30', cat: 'parking', merchant: '뉴파워 호텔 주차장', amount: 60, cur: 'CNY', purpose: P3, attendees: '', pay: 'corp', bundle: B, note: '샘플' },
+      { date: '2026-12-05', time: '10:05', cat: 'trip-breakfast', merchant: '호텔 조식(2인)', amount: 88, cur: 'CNY', purpose: P3, attendees: '', pay: 'corp', bundle: B, note: '샘플' }
+    ];
+  }
+
+  function sampleImage(rec) {
+    return new Promise(function (res, rej) {
+      try {
+        var cv = document.createElement('canvas');
+        cv.width = 620; cv.height = 840;
+        var c = cv.getContext('2d');
+        c.fillStyle = '#fff'; c.fillRect(0, 0, 620, 840);
+        c.strokeStyle = '#111'; c.lineWidth = 2; c.strokeRect(14, 14, 592, 812);
+        c.fillStyle = '#111'; c.textAlign = 'center';
+        c.font = 'bold 30px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+        c.fillText(String(rec.merchant || '').slice(0, 18), 310, 82);
+        c.font = '16px sans-serif'; c.fillStyle = '#666';
+        c.fillText('SAMPLE RECEIPT · 샘플 영수증', 310, 112);
+        function dash(y) {
+          c.save(); c.strokeStyle = '#999'; c.setLineDash([5, 5]);
+          c.beginPath(); c.moveTo(40, y); c.lineTo(580, y); c.stroke(); c.restore();
+        }
+        dash(136);
+        c.fillStyle = '#111'; c.font = '19px "Apple SD Gothic Neo","Malgun Gothic",sans-serif'; c.textAlign = 'left';
+        c.fillText('일자', 40, 174); c.textAlign = 'right'; c.fillText(rec.date + ' ' + rec.time, 580, 174);
+        c.textAlign = 'left'; c.fillText('결제', 40, 206); c.textAlign = 'right'; c.fillText(BE.lab(BE.pay(rec.pay)), 580, 206);
+        c.textAlign = 'left';
+        dash(230);
+        var names = ['정식 세트', '음료 2잔', '추가 메뉴'];
+        var splits = [0.45, 0.3, 0.25];
+        var total = BE.n(rec.amount), acc = 0;
+        for (var i = 0; i < 3; i++) {
+          var v = i === 2 ? total - acc : Math.round(total * splits[i] * 100) / 100;
+          acc += v;
+          c.font = '19px "Apple SD Gothic Neo","Malgun Gothic",sans-serif'; c.fillStyle = '#222';
+          c.fillText(names[i], 40, 280 + i * 44);
+          c.textAlign = 'right'; c.fillText(BE.curMoney(v, rec.cur), 580, 280 + i * 44); c.textAlign = 'left';
+        }
+        dash(430);
+        c.fillStyle = '#111'; c.font = 'bold 24px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+        c.fillText('합계', 40, 476);
+        c.textAlign = 'right'; c.font = 'bold 30px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+        c.fillText(BE.curMoney(total, rec.cur), 580, 476); c.textAlign = 'left';
+        c.font = '17px "Apple SD Gothic Neo","Malgun Gothic",sans-serif'; c.fillStyle = '#444';
+        c.fillText(BE.lab(BE.cat(rec.cat)), 40, 532);
+        c.font = '15px "Apple SD Gothic Neo","Malgun Gothic",sans-serif'; c.fillStyle = '#666';
+        c.fillText('사용처  ' + String(rec.merchant || '').slice(0, 22), 40, 566);
+        c.fillStyle = '#111';
+        for (var b = 0; b < 38; b++) {
+          var w = 2 + (b * 7 % 5);
+          c.fillRect(120 + b * 10, 640, w, 110);
+        }
+        c.fillStyle = '#333'; c.font = '15px monospace'; c.textAlign = 'center';
+        c.fillText('2026-0000-' + String(Math.round(total)).padStart(6, '0'), 310, 790);
+        c.textAlign = 'left';
+        cv.toBlob(function (bl) { bl ? res(bl) : rej(new Error('canvas encode failed')); }, 'image/jpeg', 0.9);
+      } catch (e) { rej(e); }
+    });
+  }
+
+  async function removeSamples() {
+    var s = S.receipts.filter(function (r) { return r.sample; });
+    for (var i = 0; i < s.length; i++) {
+      try {
+        if (s[i].img) { await BE.delImage(s[i].img); if (S.urls[s[i].img]) { URL.revokeObjectURL(S.urls[s[i].img]); delete S.urls[s[i].img]; } }
+        await BE.dbDel('receipts', s[i].id);
+      } catch (e) { }
+    }
+    S.receipts = S.receipts.filter(function (r) { return !r.sample; });
+  }
+
+  async function fillSample() {
+    var ok = window.confirm(ko()
+      ? '샘플 영수증 16건을 넣습니다.\n같은 날짜·비슷한 시간대·같은 목적의 그룹 3개(3건·5건·3건)와 일반 영수증 5건이 들어갑니다.\n기존 샘플은 먼저 지우고 다시 넣으며, “샘플만 지우기”로 한 번에 삭제할 수 있습니다.'
+      : 'Load 16 sample receipts (3 groups of 3/5/3 plus 5 ordinary receipts). Existing samples are replaced; you can remove them all with “Delete samples”.');
+    if (!ok) return;
+    $('sampleBtn').disabled = true;
+    toast(ko() ? '샘플을 만드는 중…' : 'Building samples…');
+    try {
+      await removeSamples();
+      var rows = sampleRows();
+      var bundle = '2026-12 주하이 출장';
+      if (BE.settings.bundles.indexOf(bundle) < 0) { BE.settings.bundles.push(bundle); BE.saveSettings(); }
+      for (var i = 0; i < rows.length; i++) {
+        var d = rows[i];
+        var id = BE.uid();
+        var rec = {
+          id: id, draft: false, date: d.date, time: d.time, cat: d.cat,
+          merchant: d.merchant, amount: d.amount, cur: d.cur,
+          rate: d.cur === 'KRW' ? 1 : BE.rateOf(d.cur),
+          pay: d.pay, purpose: d.purpose, attendees: d.attendees, note: d.note,
+          bundle: d.bundle, img: '', created: Date.now() + i, updated: Date.now(), sample: true
+        };
+        try {
+          var blob = await sampleImage(rec);
+          rec.img = id + '-img';
+          await BE.putImage(rec.img, blob);
+          try { S.urls[rec.img] = URL.createObjectURL(blob); } catch (e) { }
+        } catch (e) { }
+        await BE.dbPut('receipts', rec);
+        S.receipts.push(rec);
+      }
+      S.receipts.sort(cmpDesc);
+      refreshGroups();
+      $('repFrom').value = '2026-11-28';
+      $('repTo').value = BE.today() > '2026-12-05' ? BE.today() : '2026-12-05';
+      renderBundleSelects();
+      renderAll();
+      go('report');
+      toast(ko() ? '샘플 16건을 넣었습니다. 인쇄 미리보기를 확인하세요.' : 'Loaded 16 samples — check the print preview.');
+    } catch (e) {
+      toast((ko() ? '샘플을 넣지 못했습니다: ' : 'Could not load samples: ') + (e.message || e));
+    }
+    $('sampleBtn').disabled = false;
+  }
+
+  /* ───────── 무료 AI (Gemini · Groq · OpenRouter) ───────── */
+  function providerKey(id) {
     var a = BE.settings.api || {};
-    if (a.provider === 'openai') return a.openai || '';
-    if (a.provider === 'groq') return a.groq || '';
-    return a.gemini || '';
+    var p = id || a.provider || 'gemini';
+    return String(a[p] || '').trim();
+  }
+  function maskKey(k) {
+    k = String(k || '');
+    if (!k) return '';
+    if (k.length <= 8) return k.slice(0, 2) + '…' + k.slice(-2);
+    return k.slice(0, 4) + '…' + k.slice(-4);
+  }
+
+  async function fetchJSON(url, opts, ms) {
+    var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, ms || 45000);
+    try {
+      var res = await fetch(url, Object.assign({}, opts, ctl ? { signal: ctl.signal } : {}));
+      var txt = await res.text();
+      if (!res.ok) throw new Error((res.status || '') + ' ' + txt.slice(0, 160));
+      try { return JSON.parse(txt); } catch (e) { throw new Error('JSON parse: ' + txt.slice(0, 120)); }
+    } finally { clearTimeout(timer); }
+  }
+
+  /* parts: [{text:'...'}, {image:'<base64 jpeg>'}] — 제공자별 요청 형식으로 변환 */
+  async function aiGenerate(parts, opts) {
+    opts = opts || {};
+    var a = BE.settings.api || {};
+    var id = a.provider || 'gemini';
+    var key = providerKey(id);
+    if (!key) throw new Error(ko() ? '설정에서 무료 AI 키를 먼저 넣어 주세요.' : 'Add a free AI key in Settings first.');
+    var p = BE.aiProvider(id);
+    var model = opts.text ? p.text : p.vision;
+    if (id === 'gemini') {
+      var gparts = parts.map(function (x) {
+        if (x.image) return { inline_data: { mime_type: 'image/jpeg', data: x.image } };
+        return { text: x.text || '' };
+      });
+      var j = await fetchJSON('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(key), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ role: 'user', parts: gparts }], generationConfig: { temperature: 0, responseMimeType: 'application/json' } })
+      });
+      var cand = (j.candidates || [])[0] || {};
+      return (((cand.content || {}).parts) || []).map(function (x) { return x.text || ''; }).join('');
+    }
+    var url = id === 'openai' ? 'https://api.openai.com/v1/chat/completions'
+      : id === 'groq' ? 'https://api.groq.com/openai/v1/chat/completions'
+        : 'https://openrouter.ai/api/v1/chat/completions';
+    var content = parts.map(function (x) {
+      if (x.image) return { type: 'image_url', image_url: { url: 'data:image/jpeg;base64,' + x.image } };
+      return { type: 'text', text: x.text || '' };
+    });
+    var headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key };
+    if (id === 'openrouter') { headers['HTTP-Referer'] = location.origin; headers['X-Title'] = 'BizExpense Pro'; }
+    var j2 = await fetchJSON(url, {
+      method: 'POST', headers: headers,
+      body: JSON.stringify({ model: model, temperature: 0, max_tokens: 1600, messages: [{ role: 'user', content: content }] })
+    });
+    return ((((j2.choices || [])[0] || {}).message || {}).content) || '';
+  }
+
+  function parseJSONLoose(txt) {
+    var s = String(txt || '').replace(/```json/gi, '```').replace(/```/g, '');
+    var m = s.match(/\{[\s\S]*\}/);
+    if (!m) throw new Error(ko() ? 'AI 응답을 읽지 못했습니다.' : 'Could not parse the AI reply.');
+    return JSON.parse(m[0]);
   }
 
   async function aiRead(blob) {
-    var key = providerKey();
-    if (!key) throw new Error(BE.settings.lang === 'ko' ? '설정에서 API 키를 먼저 넣어 주세요.' : 'Add an API key in Settings first.');
     var dataUrl = await BE.blobToDataURL(blob);
     var b64 = dataUrl.split(',')[1];
-    var prompt = 'Read this receipt photo. Reply with JSON only: {"date":"YYYY-MM-DD","merchant":"store name","total":12345.67,"currency":"KRW|USD|CNY|EUR|JPY","category":"one of trip-breakfast,trip-lunch,trip-dinner,trip-drink,trip-stay,trip-transport,ent-lunch,ent-dinner,ent-drink,company-lunch,bf,fuel,daeri,carwash,parking,golf,etc"}. Use KRW if the currency is unclear or the receipt is Korean. If a field is unreadable use "" or 0.';
-    var p = BE.settings.api.provider;
-    var txt = '';
-    if (p === 'gemini') {
-      var r1 = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(key), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: 'image/jpeg', data: b64 } }] }],
-          generationConfig: { temperature: 0, responseMimeType: 'application/json' }
-        })
-      });
-      if (!r1.ok) throw new Error('Gemini ' + r1.status);
-      var j1 = await r1.json();
-      txt = (((j1.candidates || [])[0] || {}).content || {}).parts ? j1.candidates[0].content.parts.map(function (x) { return x.text || ''; }).join('') : '';
-    } else {
-      var url = p === 'openai' ? 'https://api.openai.com/v1/chat/completions' : 'https://api.groq.com/openai/v1/chat/completions';
-      var model = p === 'openai' ? 'gpt-4o-mini' : 'meta-llama/llama-4-scout-17b-16e-instruct';
-      var r2 = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
-        body: JSON.stringify({
-          model: model, temperature: 0, max_tokens: 400,
-          messages: [{ role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: dataUrl } }] }]
-        })
-      });
-      if (!r2.ok) throw new Error((p === 'openai' ? 'OpenAI ' : 'Groq ') + r2.status);
-      var j2 = await r2.json();
-      txt = ((((j2.choices || [])[0] || {}).message || {}).content) || '';
-    }
-    var m = String(txt).match(/\{[\s\S]*\}/);
-    if (!m) throw new Error(BE.settings.lang === 'ko' ? '인식 결과를 읽지 못했습니다.' : 'Could not parse the result.');
-    return JSON.parse(m[0]);
+    var prompt = 'Read this company expense receipt. Reply with JSON only: ' +
+      '{"date":"YYYY-MM-DD","time":"HH:MM","merchant":"store name","total":12345.67,"currency":"KRW|USD|CNY|EUR|JPY","category":"one of trip-breakfast,trip-lunch,trip-dinner,trip-drink,trip-stay,trip-transport,ent-lunch,ent-dinner,ent-drink,company-lunch,bf,fuel,daeri,carwash,parking,golf,etc","purpose":"short Korean purpose: client/venue + reason + attendees"}. ' +
+      'total is the final amount paid (tax included). time is 24h HH:MM, use "" if not printed. Use KRW if the currency is unclear or the receipt is Korean. If a field is unreadable use "" or 0.';
+    var txt = await aiGenerate([{ text: prompt }, { image: b64 }]);
+    return parseJSONLoose(txt);
   }
 
   async function runAI() {
     if (!S.edit) return;
     var blob = S.newBlob;
     if (!blob && S.edit.img) blob = await BE.getImage(S.edit.img);
-    if (!blob) { toast(BE.settings.lang === 'ko' ? '먼저 사진을 촬영하거나 업로드하세요.' : 'Add a photo first.'); return; }
-    $('aiState').textContent = BE.settings.lang === 'ko' ? '인식 중…' : 'Reading…';
+    if (!blob) { toast(ko() ? '먼저 사진을 촬영하거나 업로드하세요.' : 'Add a photo first.'); return; }
+    $('aiState').textContent = ko() ? '인식 중…' : 'Reading…';
     $('aiBtn').disabled = true;
     try {
       var o = await aiRead(blob);
       if (o.date) $('fDate').value = o.date;
+      if (o.time && /^\d{1,2}:\d{2}/.test(String(o.time))) {
+        var hm = String(o.time).match(/^(\d{1,2}):(\d{2})/);
+        $('fTime').value = pad2(+hm[1]) + ':' + hm[2];
+      }
       if (o.merchant) $('fMerchant').value = o.merchant;
       if (o.total) $('fAmount').value = o.total;
       if (o.currency && BE.CURS[o.currency]) { $('fCur').value = o.currency; }
@@ -957,13 +1331,127 @@
         if (!document.querySelector('#catPick [data-cat="' + cid + '"]')) cid = 'etc';
         renderCatPick(cid);
       }
+      if (o.purpose && !$('fPurpose').value.trim()) $('fPurpose').value = o.purpose;
       updateKRW(); updateChecks();
-      $('aiState').textContent = BE.settings.lang === 'ko' ? '인식 완료 — 내용을 확인하세요' : 'Read — please check';
+      $('aiState').textContent = ko() ? 'AI 입력 완료 — 내용을 확인하세요' : 'Filled by AI — please check';
     } catch (e) {
       $('aiState').textContent = '';
-      toast((BE.settings.lang === 'ko' ? 'AI 인식 실패: ' : 'AI read failed: ') + (e.message || e));
+      var pv = BE.aiProvider((BE.settings.api || {}).provider || 'gemini');
+      toast((ko()
+        ? 'AI 사진 인식을 건너뜁니다(' + pv.ko + '). 사진이 흐리면 일자·가맹점·금액을 직접 입력하세요. [' + (e.message || e) + ']'
+        : 'Skipped AI photo reading (' + pv.en + '). Enter date/merchant/amount manually. [' + (e.message || e) + ']'));
     }
     $('aiBtn').disabled = false;
+  }
+
+  /* ───────── AI 자동 정리·묶음 (실패 시 규칙 기반 유지) ───────── */
+  async function aiOrganize() {
+    var list = S.receipts.filter(function (r) { return !r.draft && r.date; }).sort(cmpAsc);
+    if (list.length < 2) { toast(ko() ? '영수증이 2건 이상 있어야 묶을 수 있습니다.' : 'Need at least two receipts.'); return; }
+    if (!providerKey()) {
+      refreshGroups(); renderAll();
+      toast(t('aiNeedKey'));
+      return;
+    }
+    var work = list.slice(-80);
+    $('aiGroupBtn').disabled = true;
+    $('aiGroupState').textContent = t('aiWorking');
+    try {
+      var digest = work.map(function (r) {
+        return {
+          id: r.id, date: r.date, time: r.time || '', merchant: r.merchant || '',
+          amount: BE.toKRW(r.amount, r.cur, r.rate), category: BE.lab(BE.cat(r.cat)),
+          purpose: r.purpose || '', attendees: r.attendees || ''
+        };
+      });
+      var catList = BE.CATS.map(function (c) { return c.id; }).join(', ');
+      var prompt = 'You organize a company expense report. Group the receipts below into real-world occasions.\n' +
+        'Rules: only group receipts with the SAME date and times within about 3 hours, whose purpose is the same occasion even when the wording differs (for example "울산 출장 점심" and "울산 고객사 미팅 식사" are the same lunch). ' +
+        'Give each group a short normalized Korean purpose and unify its category. Every group must contain at least 2 ids. Never invent ids. Omit receipts that do not belong to a group.\n' +
+        'category must be one of: ' + catList + '.\n' +
+        'Reply with JSON only: {"groups":[{"purpose":"...","category":"...","ids":["..."]}]}\n' +
+        'Receipts: ' + JSON.stringify(digest);
+      var txt = await aiGenerate([{ text: prompt }], { text: true });
+      var out = parseJSONLoose(txt);
+      var groups = Array.isArray(out.groups) ? out.groups : [];
+      var byId = {};
+      work.forEach(function (r) { byId[r.id] = r; });
+      var planned = [], catChanges = 0, used = {};
+      groups.forEach(function (g, gi) {
+        var ids = (g.ids || []).filter(function (id) { return byId[id] && !used[id]; });
+        if (ids.length < 2) return;
+        var byDate = {};
+        ids.forEach(function (id) { var d = byId[id].date; (byDate[d] = byDate[d] || []).push(id); });
+        Object.keys(byDate).sort().forEach(function (d, di) {
+          var dayIds = byDate[d];
+          if (dayIds.length < 2) return;
+          /* 시간대가 6시간을 넘게 벌어진 묶음은 같은 자리로 보지 않는다 */
+          var mins = dayIds.map(function (id) { return BE.minOf(byId[id].time); }).filter(function (m) { return m != null; });
+          if (mins.length > 1 && Math.max.apply(null, mins) - Math.min.apply(null, mins) > 360) return;
+          var purpose = String(g.purpose || '').trim().slice(0, 120);
+          var cat = g.category && BE.CATS.some(function (c) { return c.id === g.category; }) ? g.category : '';
+          dayIds.forEach(function (id) { used[id] = 1; if (cat && byId[id].cat !== cat) catChanges++; });
+          planned.push({ gid: 'ai' + Date.now().toString(36) + '-' + gi + '-' + di, ids: dayIds, purpose: purpose, cat: cat });
+        });
+      });
+      if (!planned.length) {
+        renderAll();
+        toast(ko() ? 'AI가 새로 묶을 영수증을 찾지 못했습니다. 규칙 기반 묶음을 유지합니다.' : 'AI found nothing new to group — keeping rule-based groups.');
+        return;
+      }
+      var nItems = planned.reduce(function (a, g) { return a + g.ids.length; }, 0);
+      var ok = window.confirm(ko()
+        ? 'AI가 ' + planned.length + '개 그룹(' + nItems + '건)으로 정리합니다.' +
+        (catChanges ? '\n항목이 다른 ' + catChanges + '건은 그룹 항목으로 통일됩니다.' : '') +
+        '\n적용할까요? (AI 정리 해제로 되돌릴 수 있습니다.)'
+        : 'AI will create ' + planned.length + ' groups (' + nItems + ' items).' +
+        (catChanges ? '\n' + catChanges + ' categories will be unified.' : '') + '\nApply? (reversible)');
+      if (!ok) { renderAll(); return; }
+      var pend = [];
+      /* 다시 정리할 때는 이전 AI 그룹 중 새 결과에 없는 건은 원래대로 되돌린다 */
+      var plannedIds = {};
+      planned.forEach(function (g) { g.ids.forEach(function (id) { plannedIds[id] = 1; }); });
+      work.forEach(function (r) {
+        if (plannedIds[r.id] || !r.aiGid) return;
+        delete r.aiGid; delete r.aiPurpose;
+        if (r.aiCatBefore) { r.cat = r.aiCatBefore; delete r.aiCatBefore; }
+        pend.push(r);
+      });
+      planned.forEach(function (g) {
+        g.ids.forEach(function (id) {
+          var r = byId[id];
+          r.aiGid = g.gid;
+          r.aiPurpose = g.purpose || r.purpose;
+          if (g.cat && r.cat !== g.cat) {
+            if (!r.aiCatBefore) r.aiCatBefore = r.cat;
+            r.cat = g.cat;
+          }
+          pend.push(r);
+        });
+      });
+      for (var i = 0; i < pend.length; i++) await BE.dbPut('receipts', pend[i]);
+      refreshGroups(); renderAll();
+      toast(ko() ? 'AI가 ' + planned.length + '개 그룹(' + nItems + '건)으로 묶었습니다.' : 'AI grouped ' + nItems + ' items into ' + planned.length + ' groups.');
+    } catch (e) {
+      refreshGroups(); renderAll();
+      toast(t('aiFail') + ': ' + (e.message || e));
+    }
+    $('aiGroupBtn').disabled = false;
+    renderAIState();
+  }
+
+  async function aiUndo() {
+    var marked = S.receipts.filter(function (r) { return r.aiGid; });
+    if (!marked.length) return;
+    if (!window.confirm(ko() ? 'AI가 묶은 그룹을 모두 해제하고 항목도 원래대로 되돌릴까요?' : 'Remove all AI groups and restore the original categories?')) return;
+    for (var i = 0; i < marked.length; i++) {
+      var r = marked[i];
+      delete r.aiGid; delete r.aiPurpose;
+      if (r.aiCatBefore) { r.cat = r.aiCatBefore; delete r.aiCatBefore; }
+      try { await BE.dbPut('receipts', r); } catch (e) { }
+    }
+    renderAll();
+    toast(t('aiUndone'));
   }
 
   /* ───────── 설정 ───────── */
@@ -976,11 +1464,30 @@
     $('setPay').value = s.pay || 'corp';
     $('setCurrency').innerHTML = BE.CUR_ORDER.map(function (c) { return '<option value="' + c + '">' + c + ' · ' + esc(BE.lab(BE.CURS[c])) + '</option>'; }).join('');
     $('setCurrency').value = s.currency || 'KRW';
+    $('aiProvider').innerHTML = BE.AI_PROVIDERS.map(function (p) {
+      return '<option value="' + p.id + '">' + esc(ko() ? p.ko : p.en) + '</option>';
+    }).join('');
     $('aiProvider').value = s.api.provider || 'gemini';
-    $('keyGemini').value = s.api.gemini || '';
-    $('keyOpenai').value = s.api.openai || '';
-    $('keyGroq').value = s.api.groq || '';
+    $('aiAuto').checked = !!s.autoAI;
+    renderAIKeys();
     renderRates();
+  }
+
+  function renderAIKeys() {
+    var box = $('aiKeyBox');
+    if (!box) return;
+    box.innerHTML = BE.AI_PROVIDERS.map(function (p) {
+      var k = (BE.settings.api || {})[p.id] || '';
+      return '<label class="field" style="margin-bottom:9px"><span>' + esc(ko() ? p.ko : p.en) + ' · ' + esc(p.keyLabel) + '</span>' +
+        '<input type="password" data-aikey="' + p.id + '" autocomplete="off" spellcheck="false" placeholder="' +
+        (k ? esc((ko() ? '저장됨 ' : 'saved ') + maskKey(k) + (ko() ? ' — 바꾸려면 새 키를 붙여넣기' : ' — paste a new key to replace')) : (ko() ? 'API 키를 붙여넣기' : 'Paste API key')) + '">' +
+        '<span class="tiny" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:3px">' +
+        '<a href="' + p.keyUrl + '" target="_blank" rel="noopener">🔑 ' + t('aiGetKey') + ' ↗</a>' +
+        (k ? '<span>· ' + t('aiSaved') + ' <b class="num">' + esc(maskKey(k)) + '</b></span>' +
+          '<button type="button" class="btn sm gho" data-keydel="' + p.id + '" style="padding:1px 6px;font-size:10.5px">' + (ko() ? '삭제' : 'Remove') + '</button>'
+          : '<span>· ' + t('aiNoKey') + '</span>') +
+        '</span></label>';
+    }).join('');
   }
 
   function renderRates() {
@@ -989,8 +1496,8 @@
       return '<label class="field" style="margin-bottom:0"><span>' + c + ' → KRW</span>' +
         '<input type="number" inputmode="decimal" step="0.01" data-rate="' + c + '" value="' + (BE.n(s.rates[c]) || '') + '"></label>';
     }).join('') + '<label class="field" style="margin-bottom:0"><span>KRW</span><input value="1" disabled></label>';
-    $('ratesAt').textContent = s.ratesAt ? ((BE.settings.lang === 'ko' ? '기준 ' : 'as of ') + s.ratesAt) : '';
-    $('ratesNote').textContent = s.ratesAt ? '' : (BE.settings.lang === 'ko' ? '기본값입니다. 새로고침하면 실시간 환율로 바뀝니다.' : 'Defaults — refresh for live rates.');
+    $('ratesAt').textContent = s.ratesAt ? ((ko() ? '기준 ' : 'as of ') + s.ratesAt) : '';
+    $('ratesNote').textContent = s.ratesAt ? '' : (ko() ? '기본값입니다. 새로고침하면 실시간 환율로 바뀝니다.' : 'Defaults — refresh for live rates.');
   }
 
   async function refreshRates() {
@@ -1013,20 +1520,19 @@
         }
       } catch (e) { }
     }
-    if (!out) { toast(BE.settings.lang === 'ko' ? '환율을 가져오지 못했습니다. 직접 입력하세요.' : 'Could not fetch rates — enter manually.'); return; }
+    if (!out) { toast(ko() ? '환율을 가져오지 못했습니다. 직접 입력하세요.' : 'Could not fetch rates — enter manually.'); return; }
     Object.keys(out).forEach(function (k) { BE.settings.rates[k] = BE.round(out[k], k === 'JPY' ? 3 : 2); });
     BE.settings.rates.KRW = 1;
     BE.settings.ratesAt = BE.today();
     BE.saveSettings();
     renderRates();
-    toast(BE.settings.lang === 'ko' ? '환율을 갱신했습니다.' : 'Rates updated.');
+    toast(ko() ? '환율을 갱신했습니다.' : 'Rates updated.');
   }
 
   function renderSettings() {
     var s = BE.settings;
-    $('ratesAt').textContent = s.ratesAt ? ((BE.settings.lang === 'ko' ? '기준 ' : 'as of ') + s.ratesAt) : '';
-    /* 한도 표 */
-    var rows = '<thead><tr><th>' + (BE.settings.lang === 'ko' ? '항목' : 'Category') + '</th><th class="r">' + (BE.settings.lang === 'ko' ? '1건 한도(원)' : 'Limit (KRW)') + '</th></tr></thead><tbody>';
+    $('ratesAt').textContent = s.ratesAt ? ((ko() ? '기준 ' : 'as of ') + s.ratesAt) : '';
+    var rows = '<thead><tr><th>' + (ko() ? '항목' : 'Category') + '</th><th class="r">' + (ko() ? '1건 한도(원)' : 'Limit (KRW)') + '</th></tr></thead><tbody>';
     rows += BE.CATS.map(function (c) {
       return '<tr><td>' + c.em + ' ' + esc(BE.lab(c)) + '</td><td class="r"><input type="number" inputmode="numeric" step="1000" data-limit="' + c.id + '" value="' + (BE.n(s.limits[c.id]) || 0) + '" style="width:110px;text-align:right;border:1px solid var(--line);border-radius:8px;background:#0f1720;padding:6px 8px"></td></tr>';
     }).join('') + '</tbody>';
@@ -1035,12 +1541,14 @@
     $('bundleList').innerHTML = s.bundles.length ? s.bundles.map(function (b) {
       var n = S.receipts.filter(function (r) { return !r.draft && r.bundle === b; }).length;
       return '<div class="row" style="padding:5px 0;border-bottom:1px solid rgba(34,48,63,.6)"><span style="flex:1;font-size:12.5px">' + esc(b) + ' <span class="tiny">' + n + '</span></span><button class="btn sm red" type="button" data-delbundle="' + esc(b) + '">✕</button></div>';
-    }).join('') : '<div class="tiny">' + (BE.settings.lang === 'ko' ? '묶음이 없습니다.' : 'No bundles.') + '</div>';
+    }).join('') : '<div class="tiny">' + (ko() ? '묶음이 없습니다.' : 'No bundles.') + '</div>';
+
+    $('sampleDelBtn').classList.toggle('hidden', !S.receipts.some(function (r) { return r.sample; }));
   }
 
   /* ───────── 백업/복원 ───────── */
   async function backup() {
-    toast(BE.settings.lang === 'ko' ? '백업 만드는 중…' : 'Preparing backup…');
+    toast(ko() ? '백업 만드는 중…' : 'Preparing backup…');
     var images = [];
     for (var i = 0; i < S.receipts.length; i++) {
       var r = S.receipts[i];
@@ -1050,7 +1558,9 @@
         if (b) images.push({ id: r.img, data: await BE.blobToDataURL(b) });
       } catch (e) { }
     }
-    var data = { app: 'BizExpense Pro', v: 1, exportedAt: new Date().toISOString(), settings: BE.settings, receipts: S.receipts, images: images };
+    var safeSettings = JSON.parse(JSON.stringify(BE.settings));
+    if (safeSettings.api) { safeSettings.api.gemini = ''; safeSettings.api.groq = ''; safeSettings.api.openrouter = ''; safeSettings.api.openai = ''; }
+    var data = { app: 'BizExpense Pro', v: 2, exportedAt: new Date().toISOString(), settings: safeSettings, receipts: S.receipts, images: images };   /* API 키는 백업에 넣지 않는다 */
     download('bizexpense_backup_' + BE.today() + '.json', JSON.stringify(data), 'application/json');
   }
 
@@ -1068,7 +1578,7 @@
       var txt = await file.text();
       var o = JSON.parse(txt);
       if (!o || !Array.isArray(o.receipts)) throw new Error('형식이 올바르지 않습니다');
-      var ok = window.confirm(BE.settings.lang === 'ko' ? '백업의 영수증 ' + o.receipts.length + '건으로 복원할까요? 지금 자료에 추가됩니다.' : 'Restore ' + o.receipts.length + ' receipts? They are added to current data.');
+      var ok = window.confirm(ko() ? '백업의 영수증 ' + o.receipts.length + '건으로 복원할까요? 지금 자료에 추가됩니다.' : 'Restore ' + o.receipts.length + ' receipts? They are added to current data.');
       if (!ok) return;
       if (o.settings) { BE.settings = Object.assign(BE.defaultSettings(), o.settings); BE.saveSettings(); initSettingsForm(); }
       for (var i = 0; i < (o.images || []).length; i++) {
@@ -1079,15 +1589,16 @@
       for (var j = 0; j < o.receipts.length; j++) {
         var r = o.receipts[j];
         if (!r.id || ids[r.id]) r.id = BE.uid() + j;
+        delete r.vat;
         await BE.dbPut('receipts', r);
       }
       S.receipts = await BE.dbAll('receipts');
       S.receipts.sort(cmpDesc);
       await preloadImages();
       renderAll(); applyI18n();
-      toast(BE.settings.lang === 'ko' ? '복원했습니다.' : 'Restored.');
+      toast(ko() ? '복원했습니다.' : 'Restored.');
     } catch (e) {
-      toast((BE.settings.lang === 'ko' ? '복원 실패: ' : 'Restore failed: ') + (e.message || e));
+      toast((ko() ? '복원 실패: ' : 'Restore failed: ') + (e.message || e));
     }
   }
 
@@ -1120,7 +1631,7 @@
       var db = ev.target.closest('[data-delbundle]');
       if (db) {
         var b = db.getAttribute('data-delbundle');
-        if (!window.confirm(BE.settings.lang === 'ko' ? '"' + b + '" 묶음을 목록에서 지울까요? (영수증의 묶음 표기는 유지)' : 'Remove bundle "' + b + '" from the list?')) return;
+        if (!window.confirm(ko() ? '"' + b + '" 묶음을 목록에서 지울까요? (영수증의 묶음 표기는 유지)' : 'Remove bundle "' + b + '" from the list?')) return;
         BE.settings.bundles = BE.settings.bundles.filter(function (x) { return x !== b; });
         BE.saveSettings();
         renderSettings(); renderBundleSelects(); renderHome();
@@ -1151,37 +1662,56 @@
       $(id).addEventListener('change', function () { updateChecks(); });
     });
     $('fCur').addEventListener('change', function () { updateKRW(); updateChecks(); });
-    $('fVat').addEventListener('change', function () { updateKRW(); updateChecks(); });
     $('fPay').addEventListener('change', updateChecks);
 
     $('search').addEventListener('input', function (e) { S.q = e.target.value; renderList(); });
     $('filterBundle').addEventListener('change', function (e) { S.listBundle = e.target.value; renderList(); });
 
     ['repFrom', 'repTo', 'repBundle'].forEach(function (id) {
-      $(id).addEventListener('change', function () { S.dirty = true; renderReport(); });
+      $(id).addEventListener('change', function () { renderReport(); });
     });
     $('repImgs').addEventListener('change', function () { BE.settings.includeImages = $('repImgs').checked; BE.saveSettings(); renderReport(); });
     $('printBtn').addEventListener('click', doPrint);
     $('shareBtn').addEventListener('click', doShare);
     $('mailtoBtn').addEventListener('click', function () {
       var list = reportSet();
-      if (!list.length) { toast(BE.settings.lang === 'ko' ? '내보낼 영수증이 없습니다.' : 'Nothing to export.'); return; }
+      if (!list.length) { toast(ko() ? '내보낼 영수증이 없습니다.' : 'Nothing to export.'); return; }
       window.location.href = mailLink(list);
     });
     $('csvBtn').addEventListener('click', doCSV);
     $('htmlBtn').addEventListener('click', doHTML);
 
-    /* 설정 저장 */
     function bindSet(id, fn) { $(id).addEventListener('change', function () { fn(this); BE.saveSettings(); }); }
     bindSet('setAuthor', function (n) { BE.settings.author = n.value.trim(); });
     bindSet('setCompany', function (n) { BE.settings.company = n.value.trim(); });
     bindSet('setDept', function (n) { BE.settings.dept = n.value.trim(); });
     bindSet('setPay', function (n) { BE.settings.pay = n.value; });
     bindSet('setCurrency', function (n) { BE.settings.currency = n.value; });
-    bindSet('aiProvider', function (n) { BE.settings.api.provider = n.value; });
-    bindSet('keyGemini', function (n) { BE.settings.api.gemini = n.value.trim(); });
-    bindSet('keyOpenai', function (n) { BE.settings.api.openai = n.value.trim(); });
-    bindSet('keyGroq', function (n) { BE.settings.api.groq = n.value.trim(); });
+    bindSet('aiProvider', function (n) { BE.settings.api.provider = n.value; renderAIKeys(); renderAIState(); });
+    $('aiAuto').addEventListener('change', function () {
+      BE.settings.autoAI = $('aiAuto').checked;
+      BE.saveSettings();
+    });
+    $('aiKeyBox').addEventListener('change', function (e) {
+      var inp = e.target.closest('input[data-aikey]');
+      if (!inp) return;
+      var v = inp.value.trim();
+      if (!v) return;
+      BE.settings.api[inp.getAttribute('data-aikey')] = v;
+      BE.saveSettings();
+      inp.value = '';
+      renderAIKeys(); renderAIState();
+      toast(ko() ? '키를 저장했습니다 (이 브라우저에 마스킹 보관).' : 'Key saved in this browser.');
+    });
+    $('aiKeyBox').addEventListener('click', function (e) {
+      var d = e.target.closest('[data-keydel]');
+      if (!d) return;
+      BE.settings.api[d.getAttribute('data-keydel')] = '';
+      BE.saveSettings();
+      renderAIKeys(); renderAIState();
+    });
+    $('aiGroupBtn').addEventListener('click', aiOrganize);
+    $('aiGroupUndoBtn').addEventListener('click', aiUndo);
 
     $('ratesBox').addEventListener('change', function (e) {
       var i = e.target.closest('[data-rate]');
@@ -1207,7 +1737,7 @@
       BE.saveSettings();
       $('newBundle').value = '';
       renderSettings(); renderBundleSelects(); renderHome();
-      toast(BE.settings.lang === 'ko' ? '묶음을 추가했습니다.' : 'Bundle added.');
+      toast(ko() ? '묶음을 추가했습니다.' : 'Bundle added.');
     });
 
     $('backupBtn').addEventListener('click', backup);
@@ -1216,14 +1746,22 @@
       if (e.target.files && e.target.files[0]) restore(e.target.files[0]);
       e.target.value = '';
     });
+    $('sampleBtn').addEventListener('click', fillSample);
+    $('sampleDelBtn').addEventListener('click', async function () {
+      if (!S.receipts.some(function (r) { return r.sample; })) { toast(ko() ? '샘플 데이터가 없습니다.' : 'No sample data.'); return; }
+      if (!window.confirm(ko() ? '샘플 영수증만 삭제할까요? 직접 입력한 영수증은 그대로 남습니다.' : 'Delete only the sample receipts?')) return;
+      await removeSamples();
+      renderAll();
+      toast(ko() ? '샘플을 삭제했습니다.' : 'Samples deleted.');
+    });
     $('wipeBtn').addEventListener('click', async function () {
-      if (!window.confirm(BE.settings.lang === 'ko' ? '모든 영수증과 사진을 삭제할까요? 되돌릴 수 없습니다.' : 'Delete every receipt and photo? This cannot be undone.')) return;
-      if (!window.confirm(BE.settings.lang === 'ko' ? '정말 삭제합니다. 백업(JSON)을 먼저 받아 두셨나요?' : 'Really delete? Did you back up first?')) return;
+      if (!window.confirm(ko() ? '모든 영수증과 사진을 삭제할까요? 되돌릴 수 없습니다.' : 'Delete every receipt and photo? This cannot be undone.')) return;
+      if (!window.confirm(ko() ? '정말 삭제합니다. 백업(JSON)을 먼저 받아 두셨나요?' : 'Really delete? Did you back up first?')) return;
       await BE.dbClear('receipts'); await BE.dbClear('images');
       Object.keys(S.urls).forEach(function (k) { try { URL.revokeObjectURL(S.urls[k]); } catch (e) { } });
       S.urls = {}; S.receipts = [];
       renderAll();
-      toast(BE.settings.lang === 'ko' ? '모두 삭제했습니다.' : 'All deleted.');
+      toast(ko() ? '모두 삭제했습니다.' : 'All deleted.');
     });
 
     window.addEventListener('keydown', function (e) {
@@ -1235,11 +1773,11 @@
   async function setEditorFile(file) {
     if (!file) return;
     try {
-      toast(BE.settings.lang === 'ko' ? '사진 처리 중…' : 'Processing…');
+      toast(ko() ? '사진 처리 중…' : 'Processing…');
       var blob = await BE.resizeImage(file, 1200, 0.78);
       S.newBlob = blob;
       renderEditorImage();
-      toast(BE.settings.lang === 'ko' ? '사진을 넣었습니다. 저장을 눌러 반영하세요.' : 'Photo added — press Save.');
+      toast(ko() ? '사진을 넣었습니다. 저장을 눌러 반영하세요.' : 'Photo added — press Save.');
     } catch (e) { toast('이미지를 읽지 못했습니다: ' + e.message); }
   }
 
