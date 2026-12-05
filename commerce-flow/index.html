@@ -11,7 +11,7 @@
 <meta name="application-name" content="CommerceFlow">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="국내 Top 5 쇼핑몰 소싱 · 30% 가격차 선별 · 저작권 안전 상세페이지 · 오더/발주/배송 · AI CS까지 한 화면에서. 실제 결제·자동 크롤링 없는 반자동 워크플로우.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ahxmEwGU4yr+nmEM5jJfdOGbvkJPFylHIU922WG+/vk=' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src https://api.groq.com; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UKwh5BgNC7tpj8eNZIEPKDO165JidLoL3KwNkGjS3Xw=' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src https://api.groq.com; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'; manifest-src 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -457,7 +457,7 @@ main{max-width:1180px;margin:0 auto;padding:18px 16px 0}
   <section class="view" id="v-gap">
     <div class="sechd">
       <div><h3>30% 가격차 선별</h3><p>동일 상품의 배송비 포함 최저가·최고가를 비교합니다. 기본 기준 (최고−최저)/최저 ≥ 30%.</p></div>
-      <button class="btn sm dark" id="btnAddProduct">+ 후보 직접 추가</button>
+      <div class="btnrow"><button class="btn sm" id="btnBulkCsv">후보 CSV</button><button class="btn sm dark" id="btnAddProduct">+ 후보 직접 추가</button></div>
     </div>
 
     <div class="filters">
@@ -1652,6 +1652,18 @@ function buildCsv(channel){
   const row = [studioCopy.title, sale, 50, '카테고리 찾기에서 확인', '직접 업로드(썸네일 PNG)', desc, '원산지 찾기', '', 'A/S 템플릿 선택', 0];
   return '\ufeff'+[head,row].map(r=>r.map(csvCell).join(',')).join('\r\n');
 }
+function buildBulkCsv(){
+  const head=['순위','상품명','카테고리','최저 실결제','최저가 판매처','최고 실결제','최고가 판매처','가격차%','권장 판매가','예상 순마진','데이터','출처'];
+  const rows=allProducts().slice().sort((a,b)=>gapPct(b)-gapPct(a)).map((p,i)=>{
+    const lo=lowOffer(p), hi=highOffer(p), m=calcMargin(p,saleDefault(p),'smartstore');
+    return [i+1,p.name,p.cat,lo.eff,(lo.label||mallName(lo.mall)),hi.eff,(hi.label||mallName(hi.mall)),pct(gapPct(p),1),saleDefault(p),Math.round(m.profit),p.status==='real'?'실측':(p.custom?'직접추가':'표본'),(p.src&&p.src[0]?p.src[0].u:'')];
+  });
+  return '\ufeff'+[head,...rows].map(r=>r.map(csvCell).join(',')).join('\r\n');
+}
+$('#btnBulkCsv').addEventListener('click',()=>{
+  downloadText(buildBulkCsv(),'commerceflow-candidates-'+new Date().toISOString().slice(0,10)+'.csv','text/csv;charset=utf-8');
+  toast('후보 '+allProducts().length+'개 CSV를 내려받았습니다');
+});
 $('#btnCsvCoupang').addEventListener('click', ()=>{ if(!studioCopy) return; downloadText(buildCsv('coupang'), 'commerceflow-coupang-'+safeFile(studioCopy.title)+'.csv','text/csv;charset=utf-8'); toast('쿠팡 참고 CSV를 내려받았습니다'); });
 $('#btnCsvSmart').addEventListener('click', ()=>{ if(!studioCopy) return; downloadText(buildCsv('smartstore'), 'commerceflow-smartstore-'+safeFile(studioCopy.title)+'.csv','text/csv;charset=utf-8'); toast('스마트스토어 참고 CSV를 내려받았습니다'); });
 function buildHtmlPage(){
