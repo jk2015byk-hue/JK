@@ -2806,10 +2806,13 @@ function aiPrompt(days){
 let aiData=null, aiText='';
 function aiRender(data){
  const box=$('#aiOut'); if(!box) return;
- const b=(data&&data.budget)||{};
- const bud=(b.flight||b.hotel||b.food||b.transport||b.etc)?`
+ const b0=(data&&data.budget)||{};
+ const lb=localBudget();
+ const hasAiBud=!!(b0.flight||b0.hotel||b0.food||b0.transport||b0.etc||b0.total);
+ const b=hasAiBud?b0:{flight:lb.flight,hotel:lb.hotel,food:lb.food,transport:lb.transport,etc:lb.etc,total:lb.flight+lb.hotel+lb.food+lb.transport+lb.etc};
+ const bud=`
   <div class="estbox" style="margin-top:10px">
-   <div class="esthead">💰 ${L('AI 예산표','AI budget')} <span class="badge samp">${L('추정','estimate')}</span></div>
+   <div class="esthead">💰 ${hasAiBud?L('AI 예산표','AI budget'):L('예산표 (앱 계산 추정)','Budget (app estimate)')} <span class="badge samp">${L('추정','estimate')}</span></div>
    <div class="bud">
     <div>✈ ${L('항공','Flight')}</div><div>${money(b.flight||0,'KRW')}</div>
     <div>🏨 ${L('숙소','Hotel')}</div><div>${money(b.hotel||0,'KRW')}</div>
@@ -2818,8 +2821,9 @@ function aiRender(data){
     <div>🎟 ${L('기타·입장료','Other')}</div><div>${money(b.etc||0,'KRW')}</div>
     <div class="t">${L('합계(1인 기준 아님)','Total')}</div><div class="t">${money(b.total||((b.flight||0)+(b.hotel||0)+(b.food||0)+(b.transport||0)+(b.etc||0)),'KRW')}</div>
    </div>
-   <div class="tiny muted" style="margin-top:8px">${L('앱 계산 참고(거리·시세 기반)','App cross-check (distance-based)')}: ${L('항공','flight')} ${money(localBudget().flight,'KRW')} · ${L('숙소','hotel')} ${money(localBudget().hotel,'KRW')} · ${L('식비','food')} ${money(localBudget().food,'KRW')} · ${L('교통','transport')} ${money(localBudget().transport,'KRW')}</div>
-  </div>`:'';
+   <div class="tiny muted" style="margin-top:8px">${hasAiBud?L('앱 계산 참고(거리·시세 기반)','App cross-check (distance-based)'):L('AI가 예산을 주지 않아 앱이 거리·시세·숙박일수로 계산했습니다.','The AI gave no budget, so the app estimated it from distance, rates and nights.')}
+   ${hasAiBud?(': '+L('항공','flight')+' '+money(lb.flight,'KRW')+' · '+L('숙소','hotel')+' '+money(lb.hotel,'KRW')+' · '+L('식비','food')+' '+money(lb.food,'KRW')+' · '+L('교통','transport')+' '+money(lb.transport,'KRW')):''}</div>
+  </div>`;
  const days=(data&&Array.isArray(data.days))?data.days.map(d=>`
   <div class="aiday"><h4>Day ${esc(d.day)} <span class="tiny muted">${esc(d.date||'')}</span></h4>
    ${d.theme?'<div class="th">'+esc(d.theme)+'</div>':''}
