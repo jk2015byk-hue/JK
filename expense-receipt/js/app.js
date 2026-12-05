@@ -488,7 +488,10 @@
     aiBusy(false);
     setAIBtn(rec.aiRead ? 'retry' : 'idle');
     updateAIHint();
-    setTimeout(function () { if (rec.draft) $('fAmount').focus(); }, 120);
+    var sh = $('editor').querySelector('.sheet');
+    if (sh) sh.scrollTop = 0;
+    var willAuto = rec.draft && rec.img && !rec.aiRead && providerKey() && BE.settings.autoAI !== false;
+    if (!willAuto) setTimeout(function () { if (rec.draft) $('fAmount').focus(); }, 120);
     /* 사진을 올렸으면 버튼 없이 바로 AI 자동 읽기 — 키가 있고 자동 읽기가 꺼져 있지 않을 때 */
     if (rec.draft && rec.img && !rec.aiRead && rec.reading !== true) {
       if (providerKey() && BE.settings.autoAI !== false) setTimeout(function () { runAI(); }, 120);
@@ -508,6 +511,7 @@
     if (!st) return;
     st.classList.toggle('hidden', !on);
     if (msg) $('aiStatusText').textContent = msg;
+    if (on && st.scrollIntoView) { try { st.scrollIntoView({ block: 'nearest' }); } catch (e) { } }
   }
   function updateAIHint() {
     var has = !!providerKey();
