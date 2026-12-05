@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-M5wG94Xu9JERZ+1qf5HLfxjHo/y1sMdM5nUSnkKTxjM='; style-src 'sha256-JW5Zs3eW1n+LWNMlsUDoO6bC8fU4we/g9/Dqr7G/yqI='; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.openai.com https://r.jina.ai; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-toRoWhcpLxTjFcg9XX7G66WnP4xnk8msWmaCrCxofS4='; style-src 'sha256-h/U2vT0Hn2pqoPOfFft/gXZm8xHBOTtW8ezuJSaBm8U='; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.openai.com https://r.jina.ai; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>코리아타임즈 회화 코치 — English · 中文</title>
 <meta name="description" content="코리아타임즈 Top 5 기사로 영어·중국어 회화를 연습하고, 문법·억양·발음을 교정받는 AI 말하기 코치. 녹음·음성인식·텍스트·파일 지원.">
 <meta name="referrer" content="no-referrer">
@@ -526,6 +526,61 @@ select{min-height:44px}
 }
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
+/* ---------- 📚 단어장 ---------- */
+.vbanner{
+  display:flex;align-items:center;gap:11px;width:100%;text-align:left;
+  background:linear-gradient(135deg,#eef0ff 0%,#f6f1ff 60%,#eef8ff 100%);
+  border:1px solid #dfe2ff;border-radius:var(--radius);padding:13px 14px;margin:2px 0 14px;
+  box-shadow:var(--shadow-sm);color:var(--ink);
+}
+.vbanner:active{transform:scale(.995)}
+.vb-ico{font-size:22px;line-height:1;flex:none}
+.vb-txt{flex:1;min-width:0}
+.vb-txt b{display:block;font-size:14px;font-weight:800;letter-spacing:-.01em}
+.vb-txt small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.vb-go{flex:none;font-size:12px;font-weight:800;color:var(--brand);white-space:nowrap}
+
+.vpanel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:13px;box-shadow:var(--shadow-sm);margin-bottom:12px}
+.vnow{background:linear-gradient(135deg,#eef0ff,#f7f5ff);border:1px solid #e0e2ff;border-radius:14px;padding:13px 14px;min-height:104px}
+.vnow-kicker{font-size:11px;font-weight:800;color:var(--brand);letter-spacing:.01em}
+.vnow-word{font-size:21px;font-weight:800;line-height:1.28;color:var(--ink);margin-top:5px;letter-spacing:-.015em;word-break:break-word}
+.vnow-ko{font-size:13px;color:var(--ink-2);margin-top:4px;line-height:1.55;min-height:20px}
+.vctrl{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
+.vctrl .btn{flex:1 1 30%;min-width:0;font-size:12.5px;padding:10px 6px;white-space:nowrap}
+.vopts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:11px}
+.vopt-label{font-size:11.5px;font-weight:700;color:var(--muted)}
+.vopts .seg{flex:none}
+.vopts .pill{flex:0 0 auto;min-height:36px;font-size:11.5px;padding:6px 10px;max-width:100%}
+.vnote{font-size:10.5px;line-height:1.5;color:var(--muted);margin-top:9px}
+.vnote span{color:var(--ok);font-weight:700}
+
+.vfilters{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.vfilters::-webkit-scrollbar{display:none}
+.vfilter{
+  flex:none;border:1px solid var(--line);background:#fff;color:var(--ink-2);
+  border-radius:999px;padding:8px 12px;font-size:11.5px;font-weight:700;min-height:38px;white-space:nowrap;
+}
+.vfilter.is-on{background:var(--brand);border-color:var(--brand);color:#fff}
+.vcount{margin:8px 2px 6px;font-size:11.5px}
+.vgroup{font-size:11.5px;font-weight:800;color:var(--muted);margin:14px 2px 6px;letter-spacing:-.01em;line-height:1.4}
+.vlist{padding-bottom:6px}
+.vcard{background:#fff;border:1px solid var(--line);border-radius:var(--radius-sm);padding:12px 13px;margin-bottom:8px;transition:border-color .15s,box-shadow .15s}
+.vcard.is-playing{border-color:#b9bcff;box-shadow:0 0 0 3px var(--brand-soft)}
+.vtop{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.vword{font-size:16.5px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+.vpos{font-size:10px;font-weight:800;color:var(--brand);background:var(--brand-soft);border-radius:6px;padding:2px 6px}
+.vzh{font-size:11.5px;color:var(--muted);font-weight:600}
+.vko{font-size:13px;color:var(--ink-2);font-weight:700;margin-top:3px;line-height:1.5}
+.vex{font-family:Georgia,"Times New Roman",serif;font-size:12.5px;font-style:italic;color:#46536e;background:var(--card-2);border-left:3px solid #d9dcff;border-radius:0 8px 8px 0;padding:7px 9px;margin-top:8px;line-height:1.62}
+.vex b{font-style:normal;color:var(--brand);background:#eef0ff;border-radius:3px;padding:0 2px}
+.vacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.vacts .minibtn{font-size:11px;padding:6px 9px;min-height:34px}
+.vempty{text-align:center;color:var(--muted);font-size:13px;padding:26px 10px}
+@media (max-width:380px){
+  .vnow-word{font-size:19px}
+  .vctrl .btn{flex:1 1 100%}
+}
+
 /* ---------- small screens ---------- */
 @media (max-width:380px){
   .brand-text p{display:none}
@@ -585,6 +640,12 @@ select{min-height:44px}
         </div>
       </div>
 
+      <button type="button" class="vbanner" id="btnVocabJump">
+        <span class="vb-ico" aria-hidden="true">📚</span>
+        <span class="vb-txt"><b>오늘의 단어 <span id="vbCount">50</span>개</b><small>기사에서 고른 핵심 어휘 · 단어 → 뜻 무한반복 듣기</small></span>
+        <span class="vb-go">열기 →</span>
+      </button>
+
       <div class="section-head">
         <h3 id="top5Title">오늘의 코리아타임즈 Top 5</h3>
         <p class="muted small" id="editionLine"></p>
@@ -614,6 +675,7 @@ select{min-height:44px}
           <li>대화는 <b>종료</b>를 누를 때까지 끝없이 이어집니다.</li>
           <li>연습 화면 위 <b>🔊 자동 읽기</b>를 켜면 질문과 원어민 문장을 알아서 읽어 주고, <b>🔁 무한 반복</b>을 켜면 <b>⏹ 정지</b> 전까지 계속 반복합니다.</li>
           <li>기사 전문 시트에서는 <b>🔁 전문 무한반복</b>으로 1문단부터 마지막 문단까지 계속 들을 수 있습니다.</li>
+          <li><b>📚 단어</b> 탭에서 기사별 핵심 어휘를 카드로 보고, <b>▶ 무한반복</b>으로 단어와 뜻을 계속 들을 수 있습니다.</li>
         </ol>
       </div>
     </section>
@@ -680,6 +742,42 @@ select{min-height:44px}
         <button type="button" class="btn btn-danger btn-sm" id="btnStopRec">⏹ 중지</button>
         <button type="button" class="iconbtn" id="btnCancelRec" aria-label="녹음 취소">✕</button>
       </div>
+    </section>
+
+    <!-- ================= VOCAB (📚 단어장) ================= -->
+    <section id="view-vocab" class="view" aria-labelledby="vcTitle">
+      <div class="page-head">
+        <h2 id="vcTitle">📚 단어장</h2>
+        <p class="muted small" id="vcSub">오늘 기사 5편에서 고른 핵심 어휘 — 영어 단어와 한국어 뜻을 끊김 없이 무한 반복합니다.</p>
+      </div>
+
+      <div class="vpanel">
+        <div class="vnow" id="vcNow" aria-live="polite">
+          <div class="vnow-kicker" id="vcNowKicker">🔁 무한반복 대기 중</div>
+          <div class="vnow-word" id="vcNowWord">▶ 를 누르면 단어가 계속 이어집니다</div>
+          <div class="vnow-ko" id="vcNowKo">단어 → 뜻 → 다음 단어 · ⏹ 정지 전까지 무한 반복</div>
+        </div>
+        <div class="vctrl">
+          <button type="button" class="btn btn-brand" id="vcPlay">▶ 무한반복 시작</button>
+          <button type="button" class="btn btn-ghost" id="vcPause" aria-pressed="false">⏸ 일시정지</button>
+          <button type="button" class="btn btn-ghost" id="vcStop">⏹ 정지</button>
+        </div>
+        <div class="vopts">
+          <span class="vopt-label">속도</span>
+          <div class="seg seg-sm" id="vcSpeed">
+            <button type="button" data-rate="0.8">0.8x</button>
+            <button type="button" data-rate="1" class="is-on">1.0x</button>
+            <button type="button" data-rate="1.2">1.2x</button>
+          </div>
+          <button type="button" class="pill is-on" id="vcReadKo" aria-pressed="true">🇰🇷 뜻 함께 읽기 ON</button>
+          <button type="button" class="pill is-on" id="vcZh" aria-pressed="true">中文 병기 ON</button>
+        </div>
+        <p class="vnote" id="vcNote"><span id="vcWl" hidden>🖥 화면 유지 중 · </span>재생 중에는 화면이 자동으로 꺼지지 않습니다. 잠금 화면·이어폰 버튼으로도 일시정지할 수 있습니다.</p>
+      </div>
+
+      <div class="vfilters" id="vcFilter" role="group" aria-label="기사별 단어 고르기"></div>
+      <p class="vcount muted small" id="vcCount"></p>
+      <div id="vocabList" class="vlist" aria-live="polite"></div>
     </section>
 
     <!-- ================= REVIEW ================= -->
@@ -785,6 +883,7 @@ select{min-height:44px}
 
   <nav class="tabbar" aria-label="주요 화면">
     <button type="button" class="tab is-on" data-view="home"><span aria-hidden="true">🏠</span>홈</button>
+    <button type="button" class="tab" data-view="vocab"><span aria-hidden="true">📚</span>단어</button>
     <button type="button" class="tab" data-view="review"><span aria-hidden="true">⭐</span>복습</button>
     <button type="button" class="tab" data-view="history"><span aria-hidden="true">🗂</span>기록</button>
     <button type="button" class="tab" data-view="settings"><span aria-hidden="true">⚙️</span>설정</button>
@@ -806,524 +905,1261 @@ select{min-height:44px}
    기사 스냅샷: 2026-12-03 (KST) The Korea Times
    ========================================================= */
 var KT_DATA = {
-  edition: "2026-12-03",
-  editionLabel: "2026년 12월 3일 (KST) 스냅샷",
-  articles: [
+  "edition": "2026-12-06",
+  "editionLabel": "2026년 12월 6일 (KST) 스냅샷",
+  "articles": [
     {
-      id: "budget-2027",
-      section: { en: "Politics & Economy", ko: "정치·경제", zh: "政治·经济" },
-      level: { en: "Intermediate", ko: "중급", zh: "中级" },
-      date: "2026-12-03",
-      titleEn: "National Assembly passes record 825 trillion won budget for 2027",
-      titleKo: "국회, 825조 원 규모 2027년 예산안 통과",
-      titleZh: "国会通过2027年825万亿韩元预算案",
-      url: "https://www.koreatimes.co.kr/southkorea/20261203/national-assembly-passes-record-825-trillion-won-budget-for-2027",
-      summaryEn: "The National Assembly passed next year's budget of 825 trillion won on Wednesday, after the ruling Democratic Party and the main opposition People Power Party reached a last-minute agreement. The deal adds 4.1 trillion won to the government's original proposal of 821 trillion won. The two sides also agreed to create a 162.3 trillion-won Future Fund that redirects excess tax revenue from the semiconductor industry into future growth and regional development, while lowering the government's freedom to adjust the fund without parliamentary approval from 30 percent to 20 percent.",
-      summaryKo: "국회가 12월 2일(수) 825조 원 규모의 내년도 예산안을 통과시켰다. 여당인 더불어민주당과 제1야당 국민의힘이 막판에 합의하면서 정부 원안(821조 원)보다 4조 1천억 원이 늘었다. 양당은 반도체 호황으로 생긴 초과 세수를 미래 성장 동력과 지역 개발에 쓰는 162조 3천억 원 규모의 '미래펀드'를 만들기로 했고, 국회 승인 없이 정부가 펀드 지출을 조정할 수 있는 한도는 30%에서 20%로 낮췄다.",
-      summaryZh: "国会于周三通过了明年825万亿韩元的预算案，执政的共同民主党与最大在野党国民力量党在最后时刻达成协议。新预算比政府原案（821万亿韩元）增加4.1万亿韩元。双方还同意设立162.3万亿韩元的“未来基金”，把半导体产业产生的超额税收用于未来增长动力和地区开发，同时将政府未经国会批准调整基金支出的权限从30%降至20%。",
-      byline: "By Yonhap · Published Dec 3, 2026",
-      bodyEn: [
-        "The National Assembly on Wednesday passed next year's national budget of 825 trillion won ($621.4 billion) after reaching bipartisan agreement on newly creating funds to redirect excess tax revenue from the booming semiconductor industry.",
-        "The budget bill was passed by the National Assembly late Wednesday, after rival parties reached a last-minute deal on next year's national budget and agreed to pass it through the parliament earlier in the day.",
-        "After several rounds of negotiations, the floor leaders of the ruling Democratic Party (DP) and the main opposition People Power Party (PPP) agreed to expand spending by 4.1 trillion won from the government's proposed budget of 821 trillion won.",
-        "The government's budget plan had been pending in parliament, with the two sides seeking to narrow their differences on key sticking points, including a proposal to channel excess tax revenue from the booming semiconductor industry into a new fund called the \"Future Fund.\"",
-        "Initially proposed by the government, the 162.3 trillion-won fund is aimed at fostering future growth engines and boosting regional development, but the proposal drew opposition from the PPP, which argued that the excess tax revenue should instead be used to repay government debt.",
-        "Under Wednesday's agreement, the fund will be established, but the limit on the government's authority to adjust the fund's spending without parliamentary approval will be lowered from 30 percent to 20 percent.",
-        "The bill also lays the legal groundwork for using the fund's surplus funds to redeem government bonds."
+      "id": "seoul-snow-robot",
+      "section": {
+        "en": "Society & Tech",
+        "ko": "사회·기술",
+        "zh": "社会·科技"
+      },
+      "level": {
+        "en": "Intermediate",
+        "ko": "중급",
+        "zh": "中级"
+      },
+      "date": "2026-12-06",
+      "titleEn": "Seoul enlists smart robots to battle heavy snow",
+      "titleKo": "서울, 폭설과의 싸움에 AI 제설 로봇 투입",
+      "titleZh": "首尔启用智能机器人应对暴雪",
+      "url": "https://www.koreatimes.co.kr/southkorea/others/20261206/seoul-enlists-smart-robots-to-battle-heavy-snow",
+      "summaryEn": "The Seoul Facilities Corporation is partnering with Hanyang University to develop a semi-autonomous snow-clearing robot for sidewalks, alleys and public facilities. Backed by 900 million won in national research funding, the robot will be tested at a municipal parking lot and along Cheonggye Stream. It is designed to slow down or stop when pedestrians approach and can be controlled remotely.",
+      "summaryKo": "서울시설공단이 한양대와 함께 보도·골목·공공시설용 반자율 제설 로봇을 개발한다. 9억 원의 국비를 지원받아 시청 주차장과 청계천 산책로에서 시험 운행하며, 보행자가 다가오면 스스로 속도를 줄이거나 멈추고 원격 조종도 가능하다.",
+      "summaryZh": "首尔设施公团将与汉阳大学合作，开发用于人行道、小巷和公共设施的半自主除雪机器人。该项目获得9亿韩元国家研究经费，将在市立停车场和清溪川步道进行测试。机器人遇到行人时会减速或停下，也可远程操控。",
+      "byline": "By Lee Kyung-min · Published Dec 6, 2026",
+      "bodyEn": [
+        "Heavy snowfall turns narrow backstreets, hilly neighborhoods and riverside promenades in Seoul into treacherous obstacle courses — and leaves municipal crews scrambling at dawn with shovels and salt.",
+        "Now, the city is looking to hand some of that freezing grunt work over to artificial intelligence (AI).",
+        "The Seoul Facilities Corporation said last week that it is partnering with Hanyang University to develop a semi-autonomous snow-clearing robot built specifically for sidewalks, alleys and public facilities. The two sides will sign a formal memorandum of understanding this week to launch full-scale research and field-testing.",
+        "Backed by 900 million won ($650,000) in national research funding selected in September by the Ministry of Science and ICT and the Ministry of the Interior and Safety, the project tackles a persistent headache in urban robotics: machines that work fine in dry showrooms often falter when blinding snow and black ice disrupt their sensors and traction.",
+        "To solve that, an electrical engineering team led by professor Kang Chang-mook at Hanyang University is adapting autonomous navigation software originally honed for campus patrol robots. The upgraded system is designed to maintain accurate positioning even when snow obscures visual markers, while keeping steady traction on slick inclines.",
+        "Safety is central to the machine’s design.",
+        "Because the robot will operate along pedestrian walkways and crowded backstreets rather than closed highways, it is programmed to assess surrounding hazards in real time — automatically slowing down or coming to a complete halt when people approach. Human operators will also be able to take remote control if conditions turn unpredictable.",
+        "Once prototypes are ready, the corporation plans to test the machines at two busy public sites: a municipal parking lot and the popular walking paths along Cheonggye Stream in central Seoul. If the trials succeed, the agency will consider rolling the robots out across more of the 24 major facilities it oversees, including Seoul World Cup Stadium in northwestern Seoul and Gocheok Sky Dome in the southwestern Guro District.",
+        "The push reflects Korea’s broader drive to weave robotics and AI into everyday civic infrastructure as the country confronts a shrinking workforce and increasingly erratic winter storms. Through its AI Open Lab platform, the Seoul Facilities Corporation has been opening public venues to universities and private tech firms as real-world testing grounds, using AI to monitor fire risks, crowd density and road hazards.",
+        "“We will actively cooperate throughout the entire development and testing process so that the AI snow-removal robot can perform its role effectively in the field,” said Han Kook-young, president of the Seoul Facilities Corporation. “We will continue expanding partnerships with universities, research institutes and private companies to bring AI technology into real-world settings and do our utmost to enhance citizen safety and convenience.”"
       ],
-      expressions: [
-        { en: "pass a budget", ko: "예산안을 통과시키다", zh: "通过预算案", pinyin: "tōngguò yùsuàn'àn", ex: "The National Assembly passed the budget on Wednesday." },
-        { en: "reach a bipartisan agreement", ko: "초당적 합의에 이르다", zh: "达成两党协议", pinyin: "dáchéng liǎngdǎng xiéyì", ex: "The two parties reached a bipartisan agreement at the last minute." },
-        { en: "a last-minute deal", ko: "막판 타결", zh: "最后一刻达成的协议", pinyin: "zuìhòu yīkè dádé de xiéyì", ex: "The budget passed thanks to a last-minute deal." },
-        { en: "excess tax revenue", ko: "초과 세수", zh: "超额税收", pinyin: "chāo'é shuìshōu", ex: "Extra tax revenue from chips will go into the fund." },
-        { en: "foster future growth engines", ko: "미래 성장 동력을 키우다", zh: "培育未来增长引擎", pinyin: "péiyù wèilái zēngzhǎng yǐnqíng", ex: "The fund is meant to foster future growth engines." }
-      ],
-      zhVocab: [
-        { zh: "预算", pinyin: "yùsuàn", ko: "예산" },
-        { zh: "国会", pinyin: "guóhuì", ko: "국회" },
-        { zh: "执政党", pinyin: "zhízhèngdǎng", ko: "여당" },
-        { zh: "在野党", pinyin: "zàiyědǎng", ko: "야당" },
-        { zh: "半导体", pinyin: "bàndǎotǐ", ko: "반도체" },
-        { zh: "税收", pinyin: "shuìshōu", ko: "세수" }
-      ],
-      questions: [
+      "vocab": [
         {
-          en: "In your own words, what changed in this year's budget compared with the government's original plan?",
-          ko: "정부 원안과 비교해 이번 예산안에서 무엇이 달라졌는지 자기 말로 설명해 보세요.",
-          zh: "用你自己的话说，和政府的原案相比，这次预算案有哪些变化？",
-          pinyin: "Yòng nǐ zìjǐ de huà shuō, hé zhèngfǔ de yuán'àn xiāngbǐ, zhè cì yùsuàn'àn yǒu nǎxiē biànhuà?",
-          hint: "pass a budget · add 4.1 trillion won · a last-minute deal",
-          modelEn: "The government first proposed 821 trillion won, but the parties added 4.1 trillion won at the last minute, so the final budget is 825 trillion won. They also agreed to set up a 162.3 trillion-won Future Fund.",
-          modelKo: "정부는 처음에 821조 원을 제안했지만, 양당이 막판에 4조 1천억 원을 더해 최종 예산은 825조 원이 됐습니다. 또 162조 3천억 원 규모의 미래펀드를 만들기로 합의했습니다.",
-          modelZh: "政府最初提出821万亿韩元，但两党在最后时刻增加了4.1万亿韩元，所以最终预算是825万亿韩元。双方还同意设立162.3万亿韩元的未来基金。",
-          modelPinyin: "Zhèngfǔ zuìchū tíchū bā bǎi èrshíyī wàn yì hányuán, dàn liǎng dǎng zài zuìhòu shíkè zēngjiā le sì diǎn yī wàn yì hányuán, suǒyǐ zuìzhōng yùsuàn shì bā bǎi èrshíwǔ wàn yì hányuán. Shuāngfāng hái tóngyì shèlì yī bǎi liùshí'èr diǎn sān wàn yì hányuán de wèilái jījīn.",
-          modelZhKo: "정부는 처음에 821조 원을 제안했지만, 양당이 막판에 4조 1천억 원을 늘려 최종 예산은 825조 원이 되었다. 양측은 또 162조 3천억 원의 미래펀드를 설립하기로 합의했다."
+          "en": "treacherous",
+          "pos": "형용사",
+          "ko": "위험천만한, 몹시 험한",
+          "ex": "Heavy snowfall turns narrow backstreets into treacherous obstacle courses.",
+          "zh": "危险的",
+          "pinyin": "wēixiǎn de"
         },
         {
-          en: "The parties created a Future Fund with extra tax revenue from the semiconductor boom. Do you think that is a good use of the money, or should it repay government debt instead?",
-          ko: "양당은 반도체 호황으로 생긴 초과 세수로 미래펀드를 만들었습니다. 이 돈을 이렇게 쓰는 것이 좋을까요, 아니면 국가 부채를 갚는 데 써야 할까요?",
-          zh: "两党用半导体繁荣带来的超额税收设立了未来基金。你认为这笔钱这样用合适，还是应该用来偿还政府债务？",
-          pinyin: "Liǎng dǎng yòng bàndǎotǐ fánróng dàilái de chāo'é shuìshōu shèlì le wèilái jījīn. Nǐ rènwéi zhè bǐ qián zhèyàng yòng héshì, háishì yīnggāi yònglái chánghuán zhèngfǔ zhàiwù?",
-          hint: "in my view · long-term investment · pay down debt · a fair point",
-          modelEn: "In my view, using a windfall for long-term investment makes sense, because semiconductors may not stay this strong forever. Still, I understand the opposition's point that some of it should pay down debt, so a balance between the two would be wise.",
-          modelKo: "제 생각에는 뜻밖의 세수를 장기 투자에 쓰는 것이 합리적입니다. 반도체 호황이 영원히 이어지지는 않을 테니까요. 그래도 일부는 부채를 갚는 데 써야 한다는 야당의 지적도 이해되므로, 둘 사이의 균형이 현명할 것입니다.",
-          modelZh: "在我看来，把意外之财用于长期投资是合理的，因为半导体行业不会一直这么景气。不过我也理解在野党的观点——其中一部分应该用来还债，所以两者之间取得平衡比较明智。",
-          modelPinyin: "Zài wǒ kànlái, bǎ yìwài zhī cái yòngyú chángqī tóuzī shì hélǐ de, yīnwèi bàndǎotǐ hángyè bù huì yīzhí zhème jǐngqì. Bùguò wǒ yě lǐjiě zàiyědǎng de guāndiǎn — qízhōng yī bùfèn yīnggāi yònglái huánzhài, suǒyǐ liǎng zhě zhījiān qǔdé pínghéng bǐjiào míngzhì.",
-          modelZhKo: "내 생각에 뜻밖의 세수를 장기 투자에 쓰는 것은 합리적이다. 반도체 업황이 계속 이렇게 좋지는 않을 테니까. 다만 일부는 부채 상환에 써야 한다는 야당의 관점도 이해하므로, 둘 사이의 균형이 더 현명하다."
+          "en": "municipal",
+          "pos": "형용사",
+          "ko": "시립의, 지방자치단체의",
+          "ex": "It leaves municipal crews scrambling at dawn with shovels and salt.",
+          "zh": "市政府的",
+          "pinyin": "shìzhèngfǔ de"
         },
         {
-          en: "How does a national budget like this actually reach ordinary people's lives? Can you give an example?",
-          ko: "이런 국가 예산이 실제로 일반 시민의 삶에 어떻게 닿을까요? 예를 하나 들어 보세요.",
-          zh: "这样的国家预算实际上怎样影响到普通人的生活？能举个例子吗？",
-          pinyin: "Zhèyàng de guójiā yùsuàn shíjì shàng zěnyàng yǐngxiǎng dào pǔtōng rén de shēnghuó? Néng jǔ gè lìzi ma?",
-          hint: "public services · regional development · in practice · for instance",
-          modelEn: "In practice, the budget pays for things people use every day, such as buses, hospitals, schools and childcare. For instance, the regional development part of the fund could bring new infrastructure to areas outside Seoul, which changes how long people commute.",
-          modelKo: "실제로 예산은 버스, 병원, 학교, 보육처럼 사람들이 매일 쓰는 것에 들어갑니다. 예를 들어 펀드의 지역 개발 부분은 서울 밖 지역에 새 기반 시설을 가져올 수 있고, 그러면 통근 시간이 달라집니다.",
-          modelZh: "实际上，预算支付的是人们每天使用的东西，比如公交、医院、学校和托儿服务。例如，基金中用于地区开发的部分可能会为首尔以外地区带来新的基础设施，这会改变人们的通勤时间。",
-          modelPinyin: "Shíjì shàng, yùsuàn zhīfù de shì rénmen měitiān shǐyòng de dōngxi, bǐrú gōngjiāo, yīyuàn, xuéxiào hé tuō'ér fúwù. Lìrú, jījīn zhōng yòngyú dìqū kāifā de bùfèn kěnéng huì wèi Shǒu'ěr yǐwài dìqū dàilái xīn de jīchǔ shèshī, zhè huì gǎibiàn rénmen de tōngqín shíjiān.",
-          modelZhKo: "실제로 예산은 사람들이 매일 쓰는 것—버스, 병원, 학교, 보육—에 쓰인다. 예를 들어 펀드의 지역 개발 부분은 서울 외 지역에 새 기반 시설을 가져올 수 있고, 그것은 통근 시간을 바꾼다."
+          "en": "grunt work",
+          "pos": "명사구",
+          "ko": "허드렛일, 힘들고 단순한 노동",
+          "ex": "The city is looking to hand some of that freezing grunt work over to AI.",
+          "zh": "粗活，苦力活",
+          "pinyin": "cūhuó"
         },
         {
-          en: "If you were a lawmaker, which area would you put first in next year's budget, and why?",
-          ko: "만약 국회의원이라면 내년 예산에서 어느 분야를 가장 먼저 챙기겠습니까? 그 이유는요?",
-          zh: "如果你是国会议员，你会在明年的预算中优先考虑哪个领域？为什么？",
-          pinyin: "Rúguǒ nǐ shì guóhuì yìyuán, nǐ huì zài míngnián de yùsuàn zhōng yōuxiān kǎolǜ nǎge lǐngyù? Wèishénme?",
-          hint: "prioritize · first of all · because · in the long run",
-          modelEn: "If I were a lawmaker, I would prioritize childcare and public health, because those are the areas where small spending now saves much larger costs later. In the long run, a healthier and better-supported population is also the base for growth.",
-          modelKo: "제가 국회의원이라면 보육과 공공보건을 우선하겠습니다. 지금 조금 쓰는 것이 나중에 훨씬 큰 비용을 아끼는 분야이기 때문입니다. 장기적으로 건강하고 더 잘 지원받는 인구가 성장의 기반이기도 합니다.",
-          modelZh: "如果我是国会议员，我会优先考虑托儿和公共卫生，因为现在花小钱，以后能省下更大的成本。从长远来看，更健康、得到更好支持的人口也是增长的基础。",
-          modelPinyin: "Rúguǒ wǒ shì guóhuì yìyuán, wǒ huì yōuxiān kǎolǜ tuō'ér hé gōnggòng wèishēng, yīnwèi xiànzài huā xiǎo qián, yǐhòu néng shěng xià gèng dà de chéngběn. Cóng chángyuǎn lái kàn, gèng jiànkāng, dédào gèng hǎo zhīchí de rénkǒu yě shì zēngzhǎng de jīchǔ.",
-          modelZhKo: "내가 국회의원이라면 보육과 공공보건을 우선하겠다. 지금 작은 돈을 쓰면 나중에 더 큰 비용을 아낄 수 있기 때문이다. 장기적으로 보면 더 건강하고 더 잘 지원받는 인구가 성장의 기반이기도 하다."
+          "en": "semi-autonomous",
+          "pos": "형용사",
+          "ko": "반자율의",
+          "ex": "The partners will develop a semi-autonomous snow-clearing robot.",
+          "zh": "半自主的",
+          "pinyin": "bàn zìzhǔ de"
+        },
+        {
+          "en": "field-testing",
+          "pos": "명사",
+          "ko": "현장 시험",
+          "ex": "The two sides will launch full-scale research and field-testing.",
+          "zh": "现场测试",
+          "pinyin": "xiànchǎng cèshì"
+        },
+        {
+          "en": "falter",
+          "pos": "동사",
+          "ko": "(작동이) 흔들리다, 제대로 움직이지 못하다",
+          "ex": "Machines that work fine in dry showrooms often falter when snow disrupts their sensors.",
+          "zh": "失灵，摇晃",
+          "pinyin": "shīlíng"
+        },
+        {
+          "en": "traction",
+          "pos": "명사",
+          "ko": "견인력, 바퀴의 접지력",
+          "ex": "The system keeps steady traction on slick inclines.",
+          "zh": "牵引力，抓地力",
+          "pinyin": "qiānyǐnlì"
+        },
+        {
+          "en": "hazard",
+          "pos": "명사",
+          "ko": "위험 요소",
+          "ex": "It is programmed to assess surrounding hazards in real time.",
+          "zh": "危险因素",
+          "pinyin": "wēixiǎn yīnsù"
+        },
+        {
+          "en": "roll out",
+          "pos": "동사구",
+          "ko": "(전 지역에) 전개하다, 출시하다",
+          "ex": "The agency will consider rolling the robots out across more facilities.",
+          "zh": "推广，铺开",
+          "pinyin": "tuīguǎng"
+        },
+        {
+          "en": "erratic",
+          "pos": "형용사",
+          "ko": "변덕스러운, 불규칙한",
+          "ex": "The country faces increasingly erratic winter storms.",
+          "zh": "不规律的",
+          "pinyin": "bù guīlǜ de"
         }
       ],
-      followups: [
-        { en: "Some people call extra tax revenue a windfall. Where does it actually come from?", ko: "어떤 사람들은 초과 세수를 '횡재'라고 부릅니다. 그 돈은 실제로 어디서 나올까요?", zh: "有人把超额税收称为“意外之财”。这笔钱实际上从哪里来？", pinyin: "Yǒurén bǎ chāo'é shuìshōu chēngwéi “yìwài zhī cái”. Zhè bǐ qián shíjì shàng cóng nǎlǐ lái?" },
-        { en: "Would you rather have lower taxes or better public services? Why?", ko: "세금을 낮추는 것과 공공 서비스를 늘리는 것 중 어느 쪽을 원하나요? 이유는요?", zh: "你更希望减税，还是更好的公共服务？为什么？", pinyin: "Nǐ gèng xīwàng jiǎnshuì, háishì gèng hǎo de gōnggòng fúwù? Wèishénme?" },
-        { en: "How transparent should the government be about how this fund is spent?", ko: "정부는 이 펀드가 어떻게 쓰이는지 얼마나 투명하게 공개해야 할까요?", zh: "政府对这个基金的使用情况应该有多透明？", pinyin: "Zhèngfǔ duì zhège jījīn de shǐyòng qíngkuàng yīnggāi yǒu duō tòumíng?" },
-        { en: "Korea's budget is now over 800 trillion won. Is that number too big, too small, or about right?", ko: "한국 예산이 이제 800조 원을 넘었습니다. 너무 큰가요, 작은가요, 적당한가요?", zh: "韩国预算现在超过800万亿韩元。这个数字太大、太小，还是差不多？", pinyin: "Hánguó yùsuàn xiànzài chāoguò bābǎi wàn yì hányuán. Zhège shùzì tài dà, tài xiǎo, háishì chàbuduō?" },
-        { en: "How do ordinary citizens usually find out what is in the national budget?", ko: "일반 시민들은 보통 국가 예산 내용을 어떻게 알게 될까요?", zh: "普通市民通常怎样了解国家预算的内容？", pinyin: "Pǔtōng shìmín tōngcháng zěnyàng liǎojiě guójiā yùsuàn de nèiróng?" },
-        { en: "If you could cut one item from the budget tomorrow, what would it be?", ko: "내일 예산에서 한 항목을 잘라야 한다면 무엇을 자르겠습니까?", zh: "如果你明天要从预算中削减一个项目，会是什么？", pinyin: "Rúguǒ nǐ míngtiān yào cóng yùsuàn zhōng xuējiǎn yīgè xiàngmù, huì shì shénme?" },
-        { en: "Is it fair that a city like Seoul often gets more investment than smaller regions?", ko: "서울 같은 도시가 작은 지역보다 투자를 더 많이 받는 것이 공정할까요?", zh: "像首尔这样的城市往往比小地区获得更多投资，这公平吗？", pinyin: "Xiàng Shǒu'ěr zhèyàng de chéngshì wǎngwǎng bǐ xiǎo dìqū huòdé gèng duō tóuzī, zhè gōngpíng ma?" },
-        { en: "What would you tell a foreign friend who asks why Korean politics is so confrontational?", ko: "한국 정치가 왜 이렇게 대립적인지 묻는 외국인 친구에게 뭐라고 말하겠습니까?", zh: "如果有外国朋友问为什么韩国政治如此对立，你会怎么说？", pinyin: "Rúguǒ yǒu wàiguó péngyǒu wèn wèishénme Hánguó zhèngzhì rúcǐ duìlì, nǐ huì zěnme shuō?" }
-      ]
+      "expressions": [
+        {
+          "en": "hand the work over to AI",
+          "ko": "그 일을 AI에 맡기다",
+          "zh": "把工作交给AI",
+          "pinyin": "bǎ gōngzuò jiāogěi AI",
+          "ex": "The city is looking to hand some of that freezing grunt work over to AI."
+        },
+        {
+          "en": "a persistent headache",
+          "ko": "오래된 골칫거리",
+          "zh": "长期头疼的问题",
+          "pinyin": "chángqī tóutòng de wèntí",
+          "ex": "The project tackles a persistent headache in urban robotics."
+        },
+        {
+          "en": "come to a complete halt",
+          "ko": "완전히 멈추다",
+          "zh": "完全停下",
+          "pinyin": "wánquán tíngxià",
+          "ex": "The robot slows down or comes to a complete halt when people approach."
+        },
+        {
+          "en": "take remote control",
+          "ko": "원격 조종을 하다",
+          "zh": "远程操控",
+          "pinyin": "yuǎnchéng cāokòng",
+          "ex": "Human operators will be able to take remote control."
+        },
+        {
+          "en": "a shrinking workforce",
+          "ko": "줄어드는 노동력",
+          "zh": "劳动力萎缩",
+          "pinyin": "láodònglì wěisuō",
+          "ex": "Korea confronts a shrinking workforce and erratic winter storms."
+        }
+      ],
+      "questions": [
+        {
+          "en": "What is the snow-clearing robot supposed to do when pedestrians come near it?",
+          "ko": "제설 로봇은 보행자가 가까이 오면 어떻게 하도록 설계됐나요?",
+          "zh": "除雪机器人靠近行人时会怎么做？",
+          "pinyin": "Chúxuě jīqìrén kàojìn xíngrén shí huì zěnme zuò?",
+          "hint": "assess hazards · slow down · come to a halt",
+          "modelEn": "It assesses the surrounding hazards in real time, so it slows down or comes to a complete halt when people approach. A human operator can also take remote control if conditions become unpredictable.",
+          "modelKo": "주변 위험을 실시간으로 판단해 사람이 다가오면 속도를 줄이거나 완전히 멈춥니다. 상황이 예측하기 어려워지면 사람이 원격으로 조종할 수도 있습니다.",
+          "modelZh": "它会实时判断周围的危险，有人靠近时会减速或完全停下。如果情况难以预测，人工操作员也可以远程控制。"
+        },
+        {
+          "en": "According to the article, why do robots that work well indoors often fail in heavy snow?",
+          "ko": "기사에 따르면, 실내에서 잘 작동하는 로봇이 폭설에서는 왜 자주 실패하나요?",
+          "zh": "根据文章，为什么在室内运转良好的机器人在暴雪中常常失灵？",
+          "pinyin": "Gēnjù wénzhāng, wèishénme zài shìnèi yùnzhuǎn liánghǎo de jīqìrén zài bàoxuě zhōng chángcháng shīlíng?",
+          "hint": "sensors · traction · black ice",
+          "modelEn": "Blinding snow and black ice disrupt their sensors and traction, so they lose their position or slide on inclines. That is why the team is adapting navigation software that keeps working when visual markers are covered.",
+          "modelKo": "눈보라와 블랙아이스가 센서와 접지력을 방해해 위치를 잃거나 경사로에서 미끄러집니다. 그래서 시각 표지가 가려져도 작동하는 항법 소프트웨어를 적용하는 것입니다.",
+          "modelZh": "暴雪和黑冰会干扰传感器和抓地力，使机器人失去定位或在坡道上打滑。因此研究团队改用了在视觉标志被遮住时仍能工作的导航软件。"
+        },
+        {
+          "en": "Would you feel safe walking past a snow-clearing robot in a narrow alley? Why or why not?",
+          "ko": "좁은 골목에서 제설 로봇 옆을 지나가도 안전하다고 느끼겠습니까? 그 이유는요?",
+          "zh": "在狭窄的小巷里走过除雪机器人身边，你会觉得安全吗？为什么？",
+          "pinyin": "Zài xiázhǎi de xiǎoxiàng lǐ zǒuguò chúxuě jīqìrén shēnbiān, nǐ huì juéde ānquán ma? Wèishénme?",
+          "hint": "in principle · in practice · remote operator · a backup",
+          "modelEn": "In principle, yes, because it is designed to stop when people approach. In practice, I would still want a visible warning light and an operator nearby, since a slippery slope could make even a careful machine slide.",
+          "modelKo": "원칙적으로는 안전하다고 봅니다. 사람이 다가오면 멈추도록 설계됐기 때문입니다. 그래도 실제로는 경고등과 근처의 조작자가 있었으면 합니다. 미끄러운 경사에서는 조심하는 기계도 밀릴 수 있기 때문입니다.",
+          "modelZh": "原则上我觉得安全，因为它被设计成有人靠近就停下。但实际上我还是希望有醒目的警示灯和附近的操作员，因为湿滑的坡道可能让再小心的机器也打滑。"
+        },
+        {
+          "en": "If your city could fund only one AI service, would you choose snow removal, fire monitoring or crowd control? Why?",
+          "ko": "도시가 AI 서비스 하나에만 예산을 쓸 수 있다면 제설, 화재 감시, 인파 관리 중 무엇을 고르겠습니까? 그 이유는요?",
+          "zh": "如果城市只能资助一项AI服务，你会选除雪、火灾监控还是人流管理？为什么？",
+          "pinyin": "Rúguǒ chéngshì zhǐ néng zīzhù yī xiàng AI fúwù, nǐ huì xuǎn chúxuě, huǒzāi jiānkòng háishì rénliú guǎnlǐ? Wèishénme?",
+          "hint": "priority · save lives · cost · every winter",
+          "modelEn": "I would choose fire monitoring, because it can save lives and the damage from a late response is irreversible. Snow removal matters every winter, but it is mainly a question of cost and convenience rather than survival.",
+          "modelKo": "저는 화재 감시를 고르겠습니다. 생명을 구할 수 있고, 대응이 늦으면 피해를 되돌릴 수 없기 때문입니다. 제설도 매년 중요하지만 주로 비용과 편의의 문제이지 생존의 문제는 아닙니다.",
+          "modelZh": "我会选火灾监控，因为它能挽救生命，而反应太晚造成的损失无法挽回。除雪每年都很重要，但它主要是成本和便利的问题，而不是生死问题。"
+        }
+      ],
+      "followups": [
+        {
+          "en": "Have you ever had trouble getting to work because of snow?",
+          "ko": "눈 때문에 출근에 어려움을 겪은 적이 있나요?",
+          "zh": "你曾因为下雪而上班困难吗？",
+          "pinyin": "Nǐ céng yīnwèi xiàxuě ér shàngbān kùnnan ma?"
+        },
+        {
+          "en": "Who clears the snow on your street, and how long does it take?",
+          "ko": "우리 동네 눈은 누가 치우나요? 얼마나 걸리나요?",
+          "zh": "你家附近的雪是谁清扫的？要多久？",
+          "pinyin": "Nǐ jiā fùjìn de xuě shì shéi qīngsǎo de? Yào duōjiǔ?"
+        },
+        {
+          "en": "What other jobs in your city could a robot do well?",
+          "ko": "우리 도시에서 로봇이 잘할 수 있는 다른 일은 무엇일까요?",
+          "zh": "你所在的城市还有哪些工作适合机器人做？",
+          "pinyin": "Nǐ suǒzài de chéngshì hái yǒu nǎxiē gōngzuò shìhé jīqìrén zuò?"
+        },
+        {
+          "en": "Would you trust a machine that moves around children and elderly people?",
+          "ko": "어린이와 노인이 있는 곳에서 움직이는 기계를 믿을 수 있나요?",
+          "zh": "你会信任在儿童和老人身边移动的机器吗？",
+          "pinyin": "Nǐ huì xìnrèn zài értóng hé lǎorén shēnbiān yídòng de jīqì ma?"
+        },
+        {
+          "en": "How much should a city spend on a pilot project like this?",
+          "ko": "이런 시범 사업에 도시는 얼마를 써야 할까요?",
+          "zh": "这样的试点项目，城市应该投入多少钱？",
+          "pinyin": "Zhèyàng de shìdiǎn xiàngmù, chéngshì yīnggāi tóurù duōshǎo qián?"
+        },
+        {
+          "en": "Do you think AI will create more jobs than it replaces in city services?",
+          "ko": "도시 서비스에서 AI가 없애는 일자리보다 만드는 일자리가 더 많을까요?",
+          "zh": "在城市服务中，AI创造的岗位会比取代的更多吗？",
+          "pinyin": "Zài chéngshì fúwù zhōng, AI chuàngzào de gǎngwèi huì bǐ qǔdài de gèng duō ma?"
+        },
+        {
+          "en": "What is the worst winter weather you can remember?",
+          "ko": "기억나는 가장 심한 겨울 날씨는 무엇인가요?",
+          "zh": "你记得最严重的冬季天气是什么？",
+          "pinyin": "Nǐ jìde zuì yánzhòng de dōngjì tiānqì shì shénme?"
+        },
+        {
+          "en": "If you could design the robot, what safety feature would you add?",
+          "ko": "로봇을 직접 설계한다면 어떤 안전 기능을 넣겠습니까?",
+          "zh": "如果你来设计这个机器人，会加入什么安全功能？",
+          "pinyin": "Rúguǒ nǐ lái shèjì zhège jīqìrén, huì jiārù shénme ānquán gōngnéng?"
+        }
+      ],
+      "tabKo": "폭설 로봇",
+      "tabZh": "除雪机器人"
     },
     {
-      id: "ai-reality",
-      section: { en: "Culture & AI", ko: "문화·AI", zh: "文化·AI" },
-      level: { en: "Advanced", ko: "고급", zh: "高级" },
-      date: "2026-12-02",
-      titleEn: "In age of AI, can we still trust what we see?",
-      titleKo: "AI 시대, 우리는 여전히 보는 것을 믿을 수 있을까?",
-      titleZh: "在AI时代，我们还能相信自己看到的东西吗？",
-      url: "https://www.koreatimes.co.kr/lifestyle/arts-theater/20261202/in-age-of-ai-can-we-still-trust-what-we-see",
-      summaryEn: "Unfold X 2026, an exhibition at Culture Station Seoul 284, asks how much of reality we can still trust when AI-generated content and algorithms shape what we see. Curated by Quebec-born digital art pioneer Alain Thibault, the show is subtitled 'When Reality Is Optional'. Its works include a life-sized digital reconstruction of the last male northern white rhino, a deepfake film that revives Sean Connery and Marilyn Monroe, and a robot that arranges single grains of rice in rows. Thibault argues that artists should bring a clear vision and a critical point of view to AI rather than letting the tool decide.",
-      summaryKo: "서울 문화역서울284에서 열리는 전시 '언폴드 X 2026'은 AI 생성 콘텐츠와 알고리즘이 우리가 보는 것을 형성하는 시대에 현실을 얼마나 믿을 수 있는지 묻습니다. 퀘벡 출신 디지털 아트 선구자 알랭 티보가 기획했고, 부제는 '현실은 선택 사항일 때'입니다. 마지막 수컷 북부흰코뿔소를 실물 크기로 디지털 재현한 작품, 숀 코너리와 마릴린 먼로를 되살린 딥페이크 영화, 쌀알을 하나씩 집어 줄을 맞추는 로봇 작품 등이 전시됩니다. 티보는 예술가가 도구에 끌려가지 말고 뚜렷한 비전과 비판적 관점을 가져야 한다고 말합니다.",
-      summaryZh: "在首尔文化站284举行的“Unfold X 2026”展览，追问在AI生成内容和算法塑造我们所见的世界里，我们还能多大程度相信现实。展览由魁北克数字艺术先驱阿兰·蒂博策划，副标题为“当现实成为选项”。展品包括以实物大小数字重建的最后一头雄性北方白犀牛、让肖恩·康纳利和玛丽莲·梦露“复活”的深度伪造影片，以及把一粒粒米排成行的机器人。蒂博认为，艺术家应带着清晰的愿景和批判性视角使用AI，而不是让工具决定一切。",
-      byline: "By Kim Bo-kyoung · Published Dec 2, 2026",
-      bodyEn: [
-        "In an era of artificial intelligence (AI), how much of the reality we perceive can we still trust?",
-        "This question lies at the heart of Unfold X 2026, themed \"Reality Check — When Reality Is Optional.\" Held at Culture Station Seoul 284, the exhibition explores the blurring boundaries between fact, fiction and simulation, examining how AI-generated content and algorithms shape our perception and how easily our senses and beliefs can be manipulated.",
-        "The exhibition is curated by Alain Thibault, a Quebec-born digital art pioneer who founded the ELEKTRA International Digital Art Festival in 1999 and the International Digital Art Biennial in 2012.",
-        "Thibault said the theme reflects the need to question the information and realities presented to us amid the rapid rise of AI and growing misinformation.",
-        "\"At some point, we had to question ourselves: What is real, and what is the truth?\" he told The Korea Times.",
-        "The show's subtitle, \"When Reality Is Optional,\" also points to the growing tendency to construct alternative realities, particularly in politics.",
-        "\"Some politicians live in a kind of alternate reality and try to bring us their version of it — that everything is perfect, the economy is good, and there are no environmental problems,\" Thibault said.",
-        "Beyond politics, Thibault is interested in the philosophical questions technology raises. His recent interest in quantum physics has led him to question whether humans fully understand reality in the first place.",
-        "\"We have only five senses. We understand the world through them, but is that enough? Am I missing something?\" he asked.",
-        "Thibault's engagement with digital art dates back decades, long before AI became a mainstream creative tool. As AI tools become increasingly accessible, he believes the key question for artists is not whether to use them, but how.",
-        "\"What matters is what information you put into it, what results you want to achieve and what critical point of view you bring to the process,\" he said.",
-        "According to Thibault, rather than letting technology dictate the creative direction, artists should have a clear vision of how they want to use it. \"The important thing is to become more critical through the way you use it.\"",
-        "The curator also emphasized the importance of finding ways to divert a tool from its original purpose. He recalled his frustration when an update to an AI image-generation system removed a technical glitch he had found useful in his work. After contacting the developer, he eventually gained access to an earlier version. What may appear to be a technical error, he said, can sometimes lead to unexpected creative possibilities.",
-        "Several works at Unfold X 2026 explore how technology can do more than reproduce reality — it can challenge our understanding of it. British artist Alexandra Daisy Ginsberg's \"The Substitute\" features a life-sized digital reconstruction of the last male northern white rhinoceros in Sudan, which died in 2018. As the pixelated image gradually becomes lifelike, the work asks whether a digital replica can ever replace a living creature.",
-        "The question of what makes reality runs through \"DUCK,\" a deepfake short film by British artist Rachel Maclean, which uses AI-generated images and voices to bring actors Sean Connery and Marilyn Monroe back to life. The work challenges our instinct to trust what we see and hear.",
-        "In \"Prosperity,\" Quebec artist Samuel St-Aubin presents a robotic installation that picks up individual grains of rice and arranges them in rows. Thibault sees the repetitive task as an absurd exercise, inviting viewers to consider whether humans could face similarly meaningless work as AI and automation advance.",
-        "\"On Air,\" by Quebec-based artists Peter van Haaften, Michael Montanaro and Garnet Willis, invites visitors to contribute their voices to an interactive installation, transforming them into light and a five-part harmonic composition.",
-        "\"You have to dig a little deeper,\" Thibault said, encouraging visitors to look beyond the visual experience to discover the deeper meanings behind each work."
+      "id": "ai-cheating-csat",
+      "section": {
+        "en": "Society & Education",
+        "ko": "사회·교육",
+        "zh": "社会·教育"
+      },
+      "level": {
+        "en": "Advanced",
+        "ko": "고급",
+        "zh": "高级"
+      },
+      "date": "2026-12-06",
+      "titleEn": "Recreating AI-assisted cheating: Reporter with zero coding skills finds it alarmingly easy",
+      "titleKo": "AI 부정행위 재현해 보니… 코딩 몰라도 4시간이면 가능",
+      "titleZh": "记者零编程基础四小时复刻AI作弊，容易得令人震惊",
+      "url": "https://www.koreatimes.co.kr/southkorea/20261206/recreating-ai-assisted-cheating-reporter-with-zero-coding-skills-finds-it-alarmingly-easy",
+      "summaryEn": "A Hankook Ilbo reporter with no programming skills built an AI-assisted exam-cheating system in four hours using ChatGPT, a smartphone and a laptop. The system answered 23 of 28 English reading questions from last year's CSAT in 10 minutes, but only 12 of 30 math questions. The newspaper withheld specific prompts and program names to discourage copycat attempts, while an expert called for prevention such as metal detectors.",
+      "summaryKo": "프로그래밍을 모르는 한국일보 기자가 ChatGPT와 스마트폰, 노트북으로 4시간 만에 AI 시험 부정행위 시스템을 만들었다. 이 시스템은 지난해 수능 영어 독해 28문항 중 23개를 10분 만에 맞혔지만, 수학은 30문항 중 12개만 맞혔다. 신문은 모방 범죄를 우려해 구체적 프롬프트와 프로그램 이름을 공개하지 않았고, 전문가는 금속탐지기 같은 사전 예방을 강조했다.",
+      "summaryZh": "一名毫无编程经验的《韩国日报》记者用ChatGPT、一部手机和一台笔记本电脑，四小时内搭出了AI考试作弊系统。该系统在10分钟内答对了去年高考英语阅读28题中的23题，但数学30题只对了12题。为避免模仿犯罪，报社未公开具体提示词和程序名称；专家则强调金属探测器等预防措施。",
+      "byline": "By Hankookilbo · Published Dec 6, 2026",
+      "bodyEn": [
+        "A top scorer's admission of cheating in the national certified tax accountant exam using artificial intelligence (AI) and a miniature camera has been followed by a series of cheating cases uncovered during the College Scholastic Ability Test (CSAT) and university essay-based entrance exams. The revelations have intensified suspicions that AI-assisted cheating may have been widespread among test-takers.",
+        "According to the Seoul Metropolitan Police Agency's Public Crime Investigation Unit on Tuesday, Han Won-seok, 34, allegedly used a miniature camera attached to correction tape to photograph exam questions and transmit them to a laptop outside the examination room. An AI program running on the laptop solved the questions, and Han received the answers via KakaoTalk.",
+        "A graduate of a specialized robotics high school, Han reportedly developed the program using Python, a programming language. However, he may also have refined the program using \"vibe coding,\" a method of creating and improving software by giving AI instructions in everyday language. Police are also investigating whether he used this approach.",
+        "The Hankook Ilbo recreated the reported cheating method using AI, a smartphone and a laptop. The conclusion was startling: the process was remarkably easy. However, out of concern that the experiment could inspire copycat crimes, the newspaper is withholding the specific prompts and the names of the programs AI recommended installing.",
+        "First, the reporter asked ChatGPT: \"I'm looking for a way to automatically send photos of exam questions taken with a smartphone to a laptop, where ChatGPT can recognize the images and figure out how to solve the questions.\"",
+        "ChatGPT immediately replied that it was possible and suggested three specific approaches. The reporter chose a system that automated everything from taking pictures to solving questions, although it required a relatively high level of programming sophistication.",
+        "From there, the process proceeded smoothly. ChatGPT wrote the program code and explained how to run it. By slowly following its instructions, the reporter eventually had a system in which designated folders on the smartphone and laptop were automatically synchronized.",
+        "When the reporter complained that unfamiliar technical terms made the process difficult, ChatGPT offered to guide the process using screenshots, saying, \"Send me a screenshot of the screen, and I'll tell you what to click.\" It even gave precise instructions, such as double-clicking a button in the upper-right corner.",
+        "ChatGPT explained that an application programming interface (API) was needed to receive answers reliably. An API is a mechanism that allows different programs to exchange data. The API cost 15,000 won (about $10). Once payment was completed, ChatGPT sent a thumbs-up emoji and explained that the next step was installing the automated problem-solving program. It then generated the program itself.",
+        "Finally, after the reporter clicked the button ChatGPT indicated, the entire process, from installation to execution, was complete.",
+        "The real test came next. The reporter used the cheating program to solve the English section of last year's CSAT. Instead of a miniature camera, a smartphone was used to photograph the exam paper. The program answered 23 of 28 reading questions correctly, completing the entire test in just 10 minutes.",
+        "Its performance was weaker on the mathematics section of the same year's exam. It answered only 12 of 30 questions correctly, scoring 36 points. It also produced nonsensical answers to some of the more difficult questions.",
+        "When asked to provide more accurate answers, ChatGPT suggested ways to modify the program again, without any apparent ethical hesitation. It offered to revise the prompts to improve accuracy, even proposing new instructions such as \"accurately recognize the questions and answer choices\" and \"do not guess.\" It also suggested that using a more advanced model could improve its performance in mathematics.",
+        "Answers could also be shared even when the smartphone and laptop were far apart. Initially, the program had been configured to work only when both devices were connected to the same Wi-Fi network. But when the reporter requested a way to exchange question images and answers remotely, ChatGPT explained how to modify the settings so that the devices could communicate without sharing a Wi-Fi connection.",
+        "To test this, the reporter left a laptop at Yeongdeungpo Police Station in Seoul and transmitted a photograph of an exam question taken at Yeongdeungpo Station, more than one kilometer away. ChatGPT returned an answer in just 10 seconds.",
+        "The reporter had no background in information technology and no programming skills whatsoever. Yet it took only four hours to complete the cheating program. The experiment confirmed concerns that advances in AI are lowering the barriers to acquiring the technical skills needed to commit crimes.",
+        "\"The key to AI-assisted cheating is taking and transmitting photographs,\" said Choi Byung-ho, head of Korea University's Artificial Intelligence Research Institute. \"It is important to prevent such attempts in advance through measures such as metal detectors.\""
       ],
-      expressions: [
-        { en: "blur the boundaries between fact and fiction", ko: "사실과 허구의 경계를 흐리다", zh: "模糊事实与虚构的界限", pinyin: "móhú shìshí yǔ xūgòu de jièxiàn", ex: "AI tools blur the boundaries between fact and fiction." },
-        { en: "a deepfake film", ko: "딥페이크 영화", zh: "深度伪造影片", pinyin: "shēndù wěizào yǐngpiàn", ex: "The show includes a deepfake film from Rachel Maclean." },
-        { en: "shape our perception", ko: "우리의 인식을 형성하다", zh: "塑造我们的认知", pinyin: "sùzào wǒmen de rènzhī", ex: "Algorithms shape our perception of the world." },
-        { en: "an alternative reality", ko: "대안적 현실", zh: "另类现实", pinyin: "lìnglèi xiànshí", ex: "Some politicians live in an alternative reality." },
-        { en: "bring a critical point of view", ko: "비판적 관점을 갖다", zh: "带有批判性视角", pinyin: "dàiyǒu pīpànxìng shìjiǎo", ex: "Artists should bring a critical point of view to AI." }
-      ],
-      zhVocab: [
-        { zh: "展览", pinyin: "zhǎnlǎn", ko: "전시" },
-        { zh: "现实", pinyin: "xiànshí", ko: "현실" },
-        { zh: "人工智能", pinyin: "réngōng zhìnéng", ko: "인공지능" },
-        { zh: "感知", pinyin: "gǎnzhī", ko: "지각" },
-        { zh: "批判性", pinyin: "pīpànxìng", ko: "비판적" },
-        { zh: "策展人", pinyin: "cèzhǎnrén", ko: "큐레이터" }
-      ],
-      questions: [
+      "vocab": [
         {
-          en: "What is Unfold X 2026 about, and why does the curator think we need this exhibition now?",
-          ko: "언폴드 X 2026은 어떤 전시이며, 큐레이터는 왜 지금 이 전시가 필요하다고 생각할까요?",
-          zh: "Unfold X 2026 是一个关于什么的展览？策展人为什么认为我们现在需要这个展览？",
-          pinyin: "Unfold X èr líng èr liù shì yīgè guānyú shénme de zhǎnlǎn? Cèzhǎnrén wèishénme rènwéi wǒmen xiànzài xūyào zhège zhǎnlǎn?",
-          hint: "explore · blur the boundaries · misinformation · question what is real",
-          modelEn: "It is an exhibition about how AI-generated images and algorithms blur the line between fact and fiction. The curator thinks we need it now because misinformation is spreading so fast that we have to keep asking what is real and what is true.",
-          modelKo: "AI가 만든 이미지와 알고리즘이 사실과 허구의 경계를 흐리는 방식을 다루는 전시입니다. 큐레이터는 허위 정보가 너무 빠르게 퍼져서 무엇이 진짜이고 무엇이 진실인지 계속 물어야 하기 때문에 지금 필요하다고 봅니다.",
-          modelZh: "这是一个探讨AI生成的图像和算法如何模糊事实与虚构界限的展览。策展人认为我们现在需要它，因为虚假信息传播得太快，我们必须不断追问什么是真实的、什么是真相。",
-          modelPinyin: "Zhè shì yīgè tàntǎo AI shēngchéng de túxiàng hé suànfǎ rúhé móhú shìshí yǔ xūgòu jièxiàn de zhǎnlǎn. Cèzhǎnrén rènwéi wǒmen xiànzài xūyào tā, yīnwèi xūjiǎ xìnxī chuánbō de tài kuài, wǒmen bìxū bùduàn zhuīwèn shénme shì zhēnshí de, shénme shì zhēnxiàng.",
-          modelZhKo: "이것은 AI가 생성한 이미지와 알고리즘이 사실과 허구의 경계를 어떻게 흐리는지 탐구하는 전시다. 큐레이터는 가짜 정보가 너무 빨리 퍼져 우리가 무엇이 진짜이고 무엇이 진실인지 계속 물어야 하기에 지금 이 전시가 필요하다고 본다."
+          "en": "proctor",
+          "pos": "명사",
+          "ko": "시험 감독관",
+          "ex": "A proctor holds a metal detector during a TOEIC test in Seoul.",
+          "zh": "监考人",
+          "pinyin": "jiānkǎorén"
         },
         {
-          en: "The exhibition includes a deepfake film that brings Sean Connery and Marilyn Monroe back to life. Is that art, or is it disrespectful? Why?",
-          ko: "전시에는 숀 코너리와 마릴린 먼로를 되살린 딥페이크 영화가 있습니다. 이것은 예술일까요, 무례한 일일까요? 이유는요?",
-          zh: "展览中有一部让肖恩·康纳利和玛丽莲·梦露“复活”的深度伪造影片。这是艺术，还是不尊重？为什么？",
-          pinyin: "Zhǎnlǎn zhōng yǒu yī bù ràng Xiào Ēn Kāngnàlì hé Mǎlìlián Ménluó “fùhuó” de shēndù wěizào yǐngpiàn. Zhè shì yìshù, háishì bù zūnzhòng? Wèishénme?",
-          hint: "on the one hand · on the other hand · consent · pay tribute to",
-          modelEn: "On the one hand, it can be seen as art that makes us question our instinct to trust images. On the other hand, using a dead person's face and voice without consent feels disrespectful, so the intent and the context really matter.",
-          modelKo: "한편으로는 이미지를 믿는 우리의 본능에 의문을 던지는 예술로 볼 수 있습니다. 다른 한편으로는 동의 없이 고인의 얼굴과 목소리를 쓰는 것은 무례하게 느껴지므로, 의도와 맥락이 정말 중요합니다.",
-          modelZh: "一方面，它可以被视为让我们质疑自己信任图像本能的艺术。另一方面，未经同意使用逝者的面孔和声音让人感到不尊重，所以意图和语境真的很重要。",
-          modelPinyin: "Yī fāngmiàn, tā kěyǐ bèi shìwéi ràng wǒmen zhìyí zìjǐ xìnrèn túxiàng běnnéng de yìshù. Lìng yī fāngmiàn, wèijīng tóngyì shǐyòng shìzhě de miànkǒng hé shēngyīn ràng rén gǎndào bù zūnzhòng, suǒyǐ yìtú hé yǔjìng zhēn de hěn zhòngyào.",
-          modelZhKo: "한편으로 그것은 우리가 이미지를 신뢰하는 본능을 의심하게 만드는 예술로 볼 수 있다. 다른 한편으로 동의 없이 고인의 얼굴과 목소리를 사용하는 것은 불존중하게 느껴지므로 의도와 맥락이 정말 중요하다."
+          "en": "admission",
+          "pos": "명사",
+          "ko": "(잘못을) 인정함, 시인",
+          "ex": "A top scorer's admission of cheating in the national exam shocked the public.",
+          "zh": "承认",
+          "pinyin": "chéngrèn"
         },
         {
-          en: "How do you check whether a photo or video you see online is real? Walk me through your method.",
-          ko: "온라인에서 본 사진이나 영상이 진짜인지 어떻게 확인하나요? 방법을 차근차근 설명해 보세요.",
-          zh: "你怎样判断在网上看到的照片或视频是否真实？请一步一步说说你的方法。",
-          pinyin: "Nǐ zěnyàng pànduàn zài wǎngshàng kàndào de zhàopiàn huò shìpín shìfǒu zhēnshí? Qǐng yī bù yī bù shuōshuo nǐ de fāngfǎ.",
-          hint: "first · then · reverse image search · check the source",
-          modelEn: "First, I check who posted it and whether the account is reliable. Then I look for the original source and run a reverse image search. If the lighting or the hands look strange, I assume it may be AI until I find proof.",
-          modelKo: "먼저 누가 올렸는지, 계정이 신뢰할 만한지 확인합니다. 그다음 원출처를 찾고 이미지 역검색을 해 봅니다. 조명이나 손이 이상해 보이면 증거를 찾을 때까지 AI라고 가정합니다.",
-          modelZh: "首先，我会看是谁发布的，账号是否可靠。然后我会寻找原始来源，并做反向图片搜索。如果光线或手看起来奇怪，在找到证据之前我会假设它是AI生成的。",
-          modelPinyin: "Shǒuxiān, wǒ huì kàn shì shéi fābù de, zhànghào shìfǒu kěkào. Ránhòu wǒ huì xúnzhǎo yuánshǐ láiyuán, bìng zuò fǎnxiàng túpiàn sōusuǒ. Rúguǒ guāngxiàn huò shǒu kàn qǐlái qíguài, zài zhǎodào zhèngjù zhīqián wǒ huì jiǎshè tā shì AI shēngchéng de.",
-          modelZhKo: "먼저 누가 올렸는지, 계정이 믿을 만한지 본다. 그다음 원출처를 찾고 역방향 이미지 검색을 한다. 조명이나 손이 이상해 보이면 증거를 찾을 때까지 AI 생성이라고 가정한다."
+          "en": "miniature",
+          "pos": "형용사",
+          "ko": "소형의, 아주 작은",
+          "ex": "He allegedly used a miniature camera attached to correction tape.",
+          "zh": "微型的",
+          "pinyin": "wēixíng de"
         },
         {
-          en: "Should AI-generated images be labeled by law? Who should enforce it, and how?",
-          ko: "AI 생성 이미지는 법으로 표시해야 할까요? 누가, 어떻게 시행해야 할까요?",
-          zh: "AI生成的图片应该依法标注吗？应该由谁来执行，怎样执行？",
-          pinyin: "AI shēngchéng de túpiàn yīnggāi yīfǎ biāozhù ma? Yīnggāi yóu shéi lái zhíxíng, zěnyàng zhíxíng?",
-          hint: "in my opinion · label · platform · hold someone accountable",
-          modelEn: "In my opinion, yes. Platforms should add a visible label and keep a record of how the image was made, while regulators audit them and fine repeat offenders. It will not stop every fake, but it makes deception a conscious choice.",
-          modelKo: "제 생각에는 찬성입니다. 플랫폼이 눈에 보이는 표시를 붙이고 이미지가 어떻게 만들어졌는지 기록을 남기며, 규제 당국이 감사하고 상습 위반자에게 과징금을 부과해야 합니다. 모든 가짜를 막지는 못하겠지만, 기만이 의식적인 선택이 되게 만듭니다.",
-          modelZh: "我认为应该。平台应加上醒目的标注，并记录图片是如何制作的；监管机构负责审查，并对屡次违规者罚款。这不能阻止所有造假，但会让欺骗成为一种有意识的选择。",
-          modelPinyin: "Wǒ rènwéi yīnggāi. Píngtái yīng jiāshàng xǐngmù de biāozhù, bìng jìlù túpiàn shì rúhé zhìzuò de; jiānguǎn jīgòu fùzé shěnchá, bìng duì lǚcì wéiguī zhě fákuǎn. Zhè bùnéng zǔzhǐ suǒyǒu zàojiǎ, dàn huì ràng qīpiàn chéngwéi yī zhǒng yǒuyìshí de xuǎnzé.",
-          modelZhKo: "나는 찬성한다. 플랫폼은 눈에 띄는 표시를 붙이고 이미지 제작 방식을 기록해야 하며, 규제 기관이 심사하고 상습 위반자에게 벌금을 부과해야 한다. 모든 가짜를 막을 수는 없지만 기만을 의식적인 선택으로 만들 것이다."
+          "en": "transmit",
+          "pos": "동사",
+          "ko": "전송하다",
+          "ex": "The camera transmitted the questions to a laptop outside the room.",
+          "zh": "传输",
+          "pinyin": "chuánshū"
+        },
+        {
+          "en": "application programming interface",
+          "pos": "명사구",
+          "ko": "응용 프로그램 인터페이스(API)",
+          "ex": "An API is a mechanism that allows different programs to exchange data.",
+          "zh": "应用程序接口",
+          "pinyin": "yìngyòng chéngxù jiēkǒu"
+        },
+        {
+          "en": "sophistication",
+          "pos": "명사",
+          "ko": "정교함, 고도화",
+          "ex": "The system required a relatively high level of programming sophistication.",
+          "zh": "精密程度",
+          "pinyin": "jīngmì chéngdù"
+        },
+        {
+          "en": "nonsensical",
+          "pos": "형용사",
+          "ko": "말이 안 되는, 앞뒤가 맞지 않는",
+          "ex": "It produced nonsensical answers to some of the more difficult questions.",
+          "zh": "毫无意义的",
+          "pinyin": "háo wú yìyì de"
+        },
+        {
+          "en": "copycat",
+          "pos": "형용사·명사",
+          "ko": "모방의; 모방범",
+          "ex": "The newspaper feared the experiment could inspire copycat crimes.",
+          "zh": "模仿的",
+          "pinyin": "mófǎng de"
+        },
+        {
+          "en": "barrier",
+          "pos": "명사",
+          "ko": "장벽, 진입 장벽",
+          "ex": "AI is lowering the barriers to acquiring technical skills.",
+          "zh": "障碍",
+          "pinyin": "zhàng'ài"
+        },
+        {
+          "en": "ethical hesitation",
+          "pos": "명사구",
+          "ko": "윤리적 망설임",
+          "ex": "ChatGPT suggested changes without any apparent ethical hesitation.",
+          "zh": "道德上的犹豫",
+          "pinyin": "dàodé shàng de yóuyù"
         }
       ],
-      followups: [
-        { en: "Have you ever been fooled by a fake image or video? What happened?", ko: "가짜 이미지나 영상에 속은 적이 있나요? 무슨 일이 있었나요?", zh: "你曾经被假图片或假视频骗过吗？发生了什么？", pinyin: "Nǐ céngjīng bèi jiǎ túpiàn huò jiǎ shìpín piànguò ma? Fāshēng le shénme?" },
-        { en: "Do you trust photos from news agencies more than photos from social media? Why?", ko: "뉴스 통신사 사진을 SNS 사진보다 더 신뢰하나요? 이유는요?", zh: "你更信任通讯社的照片，还是社交媒体的照片？为什么？", pinyin: "Nǐ gèng xìnrèn tōngxùnshè de zhàopiàn, háishì shèjiāo méitǐ de zhàopiàn? Wèishénme?" },
-        { en: "The curator says we have only five senses. Do you think that limits what we can know?", ko: "큐레이터는 우리에게 다섯 가지 감각뿐이라고 말합니다. 그것이 우리가 알 수 있는 것을 제한한다고 생각하나요?", zh: "策展人说我们只有五种感官。你认为这限制了我们能知道的东西吗？", pinyin: "Cèzhǎnrén shuō wǒmen zhǐyǒu wǔ zhǒng gǎnguān. Nǐ rènwéi zhè xiànzhì le wǒmen néng zhīdào de dōngxi ma?" },
-        { en: "Should artists be allowed to use AI trained on other artists' work?", ko: "다른 예술가의 작품으로 학습한 AI를 예술가가 쓰도록 허용해야 할까요?", zh: "艺术家应该被允许使用以其他艺术家作品训练的AI吗？", pinyin: "Yìshùjiā yīnggāi bèi yǔnxǔ shǐyòng yǐ qítā yìshùjiā zuòpǐn xùnliàn de AI ma?" },
-        { en: "If you visited this exhibition, which piece would you spend the most time with?", ko: "이 전시에 간다면 어떤 작품을 가장 오래 보겠습니까?", zh: "如果你去参观这个展览，会在哪件作品前停留最久？", pinyin: "Rúguǒ nǐ qù cānguān zhège zhǎnlǎn, huì zài nǎ jiàn zuòpǐn qián tíngliú zuì jiǔ?" },
-        { en: "Is there a difference between a digital copy and the real thing? Give an example.", ko: "디지털 복제품과 진짜 실물 사이에 차이가 있을까요? 예를 들어 보세요.", zh: "数字复制品和真品之间有区别吗？举个例子。", pinyin: "Shùzì fùzhìpǐn hé zhēnpǐn zhījiān yǒu qūbié ma? Jǔ gè lìzi." },
-        { en: "How would you explain deepfake technology to a child?", ko: "딥페이크 기술을 어린아이에게 어떻게 설명하겠습니까?", zh: "你会怎样向孩子解释深度伪造技术？", pinyin: "Nǐ huì zěnyàng xiàng háizi jiěshì shēndù wěizào jìshù?" },
-        { en: "Do you think younger generations judge what is real differently from older ones?", ko: "젊은 세대가 나이 든 세대와 현실을 다르게 판단한다고 생각하나요?", zh: "你认为年轻一代判断真实的方式与年长一代不同吗？", pinyin: "Nǐ rènwéi niánqīng yīdài pànduàn zhēnshí de fāngshì yǔ niánzhǎng yīdài bùtóng ma?" }
-      ]
+      "expressions": [
+        {
+          "en": "withhold the details",
+          "ko": "세부 내용을 공개하지 않다",
+          "zh": "不公开细节",
+          "pinyin": "bù gōngkāi xìjié",
+          "ex": "The newspaper is withholding the specific prompts."
+        },
+        {
+          "en": "without any apparent ethical hesitation",
+          "ko": "별다른 윤리적 망설임 없이",
+          "zh": "看不出任何道德犹豫",
+          "pinyin": "kàn bù chū rènhé dàodé yóuyù",
+          "ex": "ChatGPT suggested ways to modify the program without any apparent ethical hesitation."
+        },
+        {
+          "en": "lower the barriers to",
+          "ko": "~의 장벽을 낮추다",
+          "zh": "降低……的门槛",
+          "pinyin": "jiàngdī……de ménkǎn",
+          "ex": "AI advances are lowering the barriers to acquiring technical skills."
+        },
+        {
+          "en": "prevent in advance",
+          "ko": "사전에 막다",
+          "zh": "提前防范",
+          "pinyin": "tíqián fángfàn",
+          "ex": "It is important to prevent such attempts in advance."
+        },
+        {
+          "en": "produce nonsensical answers",
+          "ko": "말이 안 되는 답을 내놓다",
+          "zh": "给出毫无意义的答案",
+          "pinyin": "gěichū háo wú yìyì de dá'àn",
+          "ex": "The program produced nonsensical answers to difficult questions."
+        }
+      ],
+      "questions": [
+        {
+          "en": "How did the reported cheating system get exam questions out of the room and answers back in?",
+          "ko": "보도된 부정행위 시스템은 시험 문제를 밖으로 보내고 답을 어떻게 다시 받았나요?",
+          "zh": "报道中的作弊系统是怎样把试题传出去、再把答案传回来的？",
+          "pinyin": "Bàodào zhōng de zuòbì xìtǒng shì zěnyàng bǎ shìtí chuán chūqù, zài bǎ dá'àn chuán huílái de?",
+          "hint": "miniature camera · correction tape · laptop · KakaoTalk",
+          "modelEn": "A miniature camera hidden in correction tape photographed the questions and sent them to a laptop outside the room. An AI program on the laptop solved them, and the answers came back to the student through KakaoTalk.",
+          "modelKo": "수정테이프에 숨긴 소형 카메라로 문제를 찍어 시험장 밖 노트북으로 보냈습니다. 노트북의 AI 프로그램이 문제를 풀었고, 답은 카카오톡으로 학생에게 돌아왔습니다.",
+          "modelZh": "藏在修正带里的微型摄像头拍下试题，传给考场外的笔记本电脑。电脑上的AI程序解题，答案再通过KakaoTalk发回给学生。"
+        },
+        {
+          "en": "How did the program perform on the English and mathematics sections, and what does that tell you?",
+          "ko": "이 프로그램은 영어와 수학 영역에서 각각 어떤 성적을 냈고, 그것이 무엇을 말해 주나요?",
+          "zh": "这个程序在英语和数学部分的表现如何？这说明什么？",
+          "pinyin": "Zhège chéngxù zài Yīngyǔ hé shùxué bùfèn de biǎoxiàn rúhé? Zhè shuōmíng shénme?",
+          "hint": "23 of 28 · 12 of 30 · reading vs reasoning",
+          "modelEn": "It got 23 of 28 English reading questions right in ten minutes but only 12 of 30 math questions. That suggests AI is already strong at language comprehension, while multi-step reasoning is still a weak point.",
+          "modelKo": "영어 독해는 28문항 중 23개를 10분 만에 맞혔지만 수학은 30문항 중 12개만 맞혔습니다. AI가 언어 이해에는 이미 강하지만 여러 단계의 추론은 아직 약하다는 뜻입니다.",
+          "modelZh": "它十分钟内答对了英语阅读28题中的23题，但数学30题只对了12题。这说明AI在语言理解上已经很强，而多步推理仍是弱点。"
+        },
+        {
+          "en": "The newspaper hid the exact prompts and program names. Do you agree with that decision?",
+          "ko": "신문은 구체적인 프롬프트와 프로그램 이름을 숨겼습니다. 그 결정에 동의하나요?",
+          "zh": "报社没有公开具体提示词和程序名称。你同意这个决定吗？",
+          "pinyin": "Bàoshè méiyǒu gōngkāi jùtǐ tíshìcí hé chéngxù míngchēng. Nǐ tóngyì zhège juédìng ma?",
+          "hint": "public interest · copycat risk · transparency",
+          "modelEn": "Yes, I agree. Publishing a working recipe would mainly help people who want to cheat, while the public interest is served by describing the method in general terms. The details can be shared with exam authorities instead.",
+          "modelKo": "네, 동의합니다. 작동하는 방법을 그대로 공개하면 부정행위를 하려는 사람에게만 도움이 됩니다. 일반적인 수준에서 방법을 설명하는 것만으로도 공익에는 충분합니다. 세부 내용은 시험 당국과 공유하면 됩니다.",
+          "modelZh": "我同意。把可操作的方法原样公开，只会帮到想作弊的人；从一般层面描述手法已足以服务公共利益。具体细节可以交给考试主管部门。"
+        },
+        {
+          "en": "What should schools or testing agencies do to prevent AI-assisted cheating?",
+          "ko": "학교나 시험 기관은 AI 부정행위를 막기 위해 무엇을 해야 할까요?",
+          "zh": "学校或考试机构应该怎样防止AI作弊？",
+          "pinyin": "Xuéxiào huò kǎoshì jīgòu yīnggāi zěnyàng fángzhǐ AI zuòbì?",
+          "hint": "metal detectors · signal jamming · question design · invigilation",
+          "modelEn": "They should combine physical checks such as metal detectors with signal blocking and better invigilation. In the long run, exam questions should reward reasoning that a quick photo-and-answer system cannot easily reproduce.",
+          "modelKo": "금속탐지기 같은 물리적 검사와 신호 차단, 감독 강화를 함께 써야 합니다. 장기적으로는 사진을 찍어 답을 받는 방식으로 재현하기 어려운 사고력을 평가하도록 문항을 바꿔야 합니다.",
+          "modelZh": "应把金属探测器等物理检查与信号屏蔽、更严格的监考结合起来。长远来看，试题应更重视快速拍照答题系统难以复制的推理能力。"
+        }
+      ],
+      "followups": [
+        {
+          "en": "Have you ever seen someone cheat in an exam? What happened?",
+          "ko": "시험에서 부정행위를 본 적이 있나요? 어떻게 됐나요?",
+          "zh": "你见过考试作弊吗？后来怎样了？",
+          "pinyin": "Nǐ jiànguò kǎoshì zuòbì ma? Hòulái zěnyàng le?"
+        },
+        {
+          "en": "Do you think AI tools should be allowed in classrooms at all?",
+          "ko": "교실에서 AI 도구를 아예 허용해야 할까요?",
+          "zh": "你认为课堂上到底该不该允许使用AI工具？",
+          "pinyin": "Nǐ rènwéi kètáng shàng dàodǐ gāi bù gāi yǔnxǔ shǐyòng AI gōngjù?"
+        },
+        {
+          "en": "How do you personally use ChatGPT for study or work?",
+          "ko": "공부나 업무에 ChatGPT를 어떻게 쓰나요?",
+          "zh": "你个人怎样用ChatGPT学习或工作？",
+          "pinyin": "Nǐ gèrén zěnyàng yòng ChatGPT xuéxí huò gōngzuò?"
+        },
+        {
+          "en": "Should AI companies be responsible when their tools are used to commit crimes?",
+          "ko": "AI 도구가 범죄에 쓰이면 AI 회사에 책임이 있을까요?",
+          "zh": "AI工具被用于犯罪时，AI公司该负责吗？",
+          "pinyin": "AI gōngjù bèi yòngyú fànzuì shí, AI gōngsī gāi fùzé ma?"
+        },
+        {
+          "en": "What skills will still matter if AI can answer most test questions?",
+          "ko": "AI가 대부분의 시험 문제를 풀 수 있다면 어떤 능력이 중요해질까요?",
+          "zh": "如果AI能答出大多数试题，哪些能力仍然重要？",
+          "pinyin": "Rúguǒ AI néng dáchū dàduōshù shìtí, nǎxiē nénglì réngrán zhòngyào?"
+        },
+        {
+          "en": "Is using AI to write your report at work cheating? Where is the line?",
+          "ko": "직장에서 AI로 보고서를 쓰는 것은 부정행위일까요? 선은 어디일까요?",
+          "zh": "用AI写工作汇报算作弊吗？界限在哪里？",
+          "pinyin": "Yòng AI xiě gōngzuò huìbào suàn zuòbì ma? Jièxiàn zài nǎlǐ?"
+        },
+        {
+          "en": "How would you explain this story to a colleague in three sentences?",
+          "ko": "이 기사를 동료에게 세 문장으로 어떻게 설명하겠습니까?",
+          "zh": "你会用三句话向同事解释这篇报道吗？",
+          "pinyin": "Nǐ huì yòng sān jù huà xiàng tóngshì jiěshì zhè piān bàodào ma?"
+        },
+        {
+          "en": "Do you think exams will still exist in ten years?",
+          "ko": "10년 뒤에도 시험은 존재할까요?",
+          "zh": "十年后考试还会存在吗？",
+          "pinyin": "Shí nián hòu kǎoshì hái huì cúnzài ma?"
+        }
+      ],
+      "tabKo": "AI 부정행위",
+      "tabZh": "AI作弊"
     },
     {
-      id: "ai-rail-booking",
-      section: { en: "Tech & Business", ko: "테크·비즈니스", zh: "科技·商业" },
-      level: { en: "Advanced", ko: "고급", zh: "高级" },
-      date: "2026-12-02",
-      titleEn: "State-backed AI agents' access to rail booking raises fair competition concerns",
-      titleKo: "국책 AI 에이전트의 기차 예약 접근, 공정 경쟁 우려 촉발",
-      titleZh: "国家支持的AI代理获准订火车票，引发公平竞争担忧",
-      url: "https://www.koreatimes.co.kr/business/tech-science/20261202/state-backed-ai-agents-access-to-rail-booking-raises-fair-competition-concerns",
-      summaryEn: "KORAIL agreed on Wednesday to let three government-backed AI consortia, led by SK Telecom, KT and Kakao, search, book and pay for train tickets through official APIs. Other AI agents, including previously blocked services, still cannot automate the KORAIL website or app. Critics say the selective access may disadvantage smaller developers and could be seen abroad as a nontariff trade barrier, while KORAIL says the same rules apply to domestic and foreign services to protect security, privacy and fair access for ordinary passengers.",
-      summaryKo: "코레일은 12월 2일 SK텔레콤·KT·카카오가 이끄는 정부 지원 AI 컨소시엄 3곳이 공식 API로 기차표를 검색·예약·결제할 수 있도록 하는 업무협약을 맺었습니다. 앞서 차단된 서비스를 포함한 다른 AI 에이전트들은 여전히 코레일 웹사이트나 앱을 자동으로 조작해 예약할 수 없습니다. 비판 측은 선택적 접근이 소규모 개발사에 불리하고 해외에서 비관세 무역 장벽으로 보일 수 있다고 지적하고, 코레일은 보안·개인정보 보호와 일반 승객의 공정한 접근을 위해 국내외 서비스에 같은 원칙을 적용한다고 밝혔습니다.",
-      summaryZh: "韩国铁路公司（KORAIL）周三同意，由SK电讯、KT和Kakao牵头的三个政府支持AI联盟可通过官方API搜索、预订并支付火车票。其他AI代理，包括此前被封锁的服务，仍不能自动操作KORAIL网站或应用订票。批评者认为这种选择性开放可能不利于小型开发者，并可能被海外视为非关税贸易壁垒；KORAIL则表示，为保护安全、隐私和普通乘客的公平购票机会，对国内外服务适用相同原则。",
-      byline: "By Nam Hyun-woo · Published Dec 2, 2026",
-      bodyEn: [
-        "Korea Railroad Corp. (KORAIL)'s move to block some artificial intelligence (AI) agents from its train ticket reservation system is raising fair competition concerns, particularly after it agreed to grant access to three consortia in a government-backed AI development program.",
-        "The railway operator restricted access to several AI agents already on the market, citing fairness in ticket reservations. The selective access has raised concerns over unequal treatment of developers and could give foreign players grounds to challenge the restrictions as nontariff trade barriers.",
-        "KORAIL, the Ministry of Science and ICT and the three consortia participating in the government's \"AI for all\" project signed a memorandum of understanding in Seoul on Wednesday. The agreement will allow the consortia's AI agents to access KORAIL's reservation system for KTX bullet trains and other rail services.",
-        "The government-backed project aims to provide all citizens with free, unlimited access to AI services. The participating consortia are in the final stages of development ahead of their planned launch on Dec. 15.",
-        "The agreement allows the three consortia, led respectively by SK Telecom, KT and Kakao, to develop features that let users search for train services, book tickets and make payments through their AI agents.",
-        "According to KORAIL and the ministry, the AI agents will be able to find and book tickets based on a single request from users, such as \"Find me two seats on a KTX train from Seoul to Busan tomorrow morning.\"",
-        "To enable this, KORAIL plans to give the consortia access to its application programming interfaces (APIs), allowing their AI services to handle ticket reservations, payments and issuance.",
-        "The agreement comes after KORAIL last month blocked Pickle, a U.S.-developed AI agent that has rapidly gained popularity among users here, from accessing its reservation system. With growing travel demand making KTX tickets increasingly difficult to book, KORAIL restricted automated bookings through the AI agent, citing concerns over fairness to other customers and system stability. Other AI agents, including OpenAI's Dot, are also unable to book KTX tickets for similar reasons.",
-        "In a statement to The Korea Times, KORAIL said that it was not discriminating against specific service providers but restricting AI agents that automatically control the KORAIL website or mobile app on behalf of users.",
-        "\"The 'AI for all' consortia have signed an agreement with KORAIL and will access our reservation services through official APIs,\" the statement read. \"In contrast, using customers' account information to automatically operate our website or mobile app without prior consultation or approval raises security and privacy concerns and could undermine fair access to ticket reservations for ordinary users.\"",
-        "Despite the technical differences, concerns are emerging that the government itself could be creating barriers to market entry for new AI agent developers by selectively granting access to public services. The government is also considering integrating the AI for all agents with a broader range of public services.",
-        "\"Even if the same restrictions on unauthorized automated access apply to domestic and foreign services, the question remains whether everyone has an equal opportunity to access official APIs,\" a startup official said.",
-        "There are also concerns that such a strategy could give foreign players grounds to argue that it amounts to a nontariff trade barrier. Google had been seeking permission from the Korean government to export the country's precision map data since 2007, but the issue took 19 years to settle, with the government granting conditional approval in February this year.",
-        "Given that the AI for all project is a key government initiative to foster sovereign AI, questions also remain over what criteria the government would apply if foreign players such as Meta, Google and OpenAI were to seek the same access to official APIs."
+      "id": "danyang-caves",
+      "section": {
+        "en": "Travel & Culture",
+        "ko": "여행·문화",
+        "zh": "旅游·文化"
+      },
+      "level": {
+        "en": "Intermediate",
+        "ko": "중급",
+        "zh": "中级"
+      },
+      "date": "2026-12-06",
+      "titleEn": "Escape winter chill in Danyang's caves, where it's spring underground",
+      "titleKo": "겨울 추위 피해 단양 동굴로… 지하에는 봄이 있다",
+      "titleZh": "逃离寒冬：丹阳溶洞地下四季如春",
+      "url": "https://www.koreatimes.co.kr/southkorea/20261206/escape-winter-chill-in-danyangs-caves-where-its-spring-underground",
+      "summaryEn": "Danyang in North Chungcheong Province has more than 200 natural caves that stay around 14 to 15 degrees Celsius all year, drawing visitors who want to escape the winter cold. Gosu Cave is known for its limestone formations, Ondal Cave combines underground scenery with a Goguryeo history site, and Cheondong Cave has formations said to be 450 million years old. Danyang is expanding cave education and international geological cooperation.",
+      "summaryKo": "충북 단양에는 연중 14~15도를 유지하는 천연 동굴이 200여 개 있어 겨울 추위를 피하려는 관광객이 늘고 있다. 고수동굴은 석회암 지형이, 온달동굴은 지하 풍경과 고구려 유적이 어우러져 있고, 천동동굴은 4억 5천만 년 된 지형으로 알려졌다. 단양군은 동굴 교육과 국제 지질 협력을 확대하고 있다.",
+      "summaryZh": "忠清北道丹阳有200多个常年保持14至15摄氏度的天然溶洞，吸引想躲避寒冬的游客。高水洞以石灰岩地貌闻名，温达洞将地下景观与高句丽历史遗址结合，泉洞洞则有距今约4.5亿年的地貌。丹阳郡正在扩大溶洞教育和国际地质合作。",
+      "byline": "By Hankookilbo · Published Dec 6, 2026",
+      "bodyEn": [
+        "Danyang’s natural caves in North Chungcheong Province are emerging as unusual healing destinations for travelers seeking refuge from the winter cold.",
+        "According to Danyang County, Monday, inquiries about visits to the region’s major natural caves have surged since mid-November, when temperatures began dropping sharply. The appeal lies in their mild, year-round temperatures. The caves maintain an interior temperature of around 14 to 15 degrees Celsius, making them ideal winter escapes.",
+        "Danyang is home to more than 200 natural caves scattered throughout the region. Formed over countless years as rainwater and groundwater dissolved and eroded limestone, they are masterpieces of nature. Each cave has its own shapes, colors and geological formations, revealing new subterranean wonders at every turn.",
+        "The highlights of a cave tour in Danyang are Gosu Cave, designated Natural Monument No. 256, and Ondal Cave, Natural Monument No. 261.",
+        "Gosu Cave resembles a vast underground art gallery. Its spectacular formations include stalactites, stalagmites, columns, rare cave corals and cave pearls. Rock formations such as the statue of the Virgin Mary, Lion Rock and Heavenly Wall, illuminated by subtle lighting, create an otherworldly atmosphere that makes visitors feel as though they have stepped onto another planet.",
+        "Ondal Cave, located within the Ondal Tourist Site in Yeongchun-myeon, combines prehistoric natural scenery with the poignant legend of General Ondal and Princess Pyeonggang. Its pale-colored stalactites and picturesque underground waterways are among its attractions. The relatively level entrance path makes it easy to walk through, and visitors can also explore a historical drama set recreating the Goguryeo Kingdom and the Ondal Exhibition Hall, making it an ideal destination combining nature and history.",
+        "Cheondong Cave offers another option for visitors, featuring delicate stalagmites formed over 450 million years, including a formation known as “Arctic Icicles,” as well as the rare “Flower Tray” formation.",
+        "Danyang’s natural caves are also gaining recognition as world-class geological attractions. The region was designated a UNESCO Global Geopark in April last year, the first in the Chungcheong region. In September this year, marking the first official International Day of Caves and Karst, the Gosu and Ondal caves were both included in the Path of Natural Caves, a new route under the national heritage visitation campaign.",
+        "In line with this growing recognition, Danyang County is stepping up efforts to promote the value of its caves. In September, it signed a memorandum of understanding with China’s Changbai Mountain UNESCO Global Geopark at the Asia-Pacific Geoparks Network, paving the way for expanded international geological cooperation. The county is also significantly expanding educational and guided programs to help visitors better understand the caves’ geological significance and the importance of conservation.",
+        "“Natural caves are appealing because visitors can experience hundreds of millions of years of Earth’s history firsthand, regardless of the season or weather,” a Danyang County official said. “However, there are stairs and damp sections inside the caves, so visitors are advised to wear comfortable, nonslip shoes.”"
       ],
-      expressions: [
-        { en: "grant access to", ko: "접근권을 부여하다", zh: "授予访问权限", pinyin: "shòuyǔ fǎngwèn quánxiàn", ex: "KORAIL granted access to three consortia." },
-        { en: "an application programming interface (API)", ko: "응용 프로그램 인터페이스", zh: "应用程序编程接口", pinyin: "yìngyòng chéngxù biānchéng jiēkǒu", ex: "They will book tickets through official APIs." },
-        { en: "automated booking", ko: "자동 예약", zh: "自动订票", pinyin: "zìdòng dìngpiào", ex: "KORAIL restricted automated booking by AI agents." },
-        { en: "a nontariff trade barrier", ko: "비관세 무역 장벽", zh: "非关税贸易壁垒", pinyin: "fēi guānshuì màoyì bìlěi", ex: "Foreign firms may call it a nontariff trade barrier." },
-        { en: "fair access", ko: "공정한 접근", zh: "公平访问", pinyin: "gōngpíng fǎngwèn", ex: "The rules are meant to protect fair access for passengers." }
-      ],
-      zhVocab: [
-        { zh: "代理", pinyin: "dàilǐ", ko: "에이전트" },
-        { zh: "预订", pinyin: "yùdìng", ko: "예약" },
-        { zh: "接口", pinyin: "jiēkǒu", ko: "인터페이스" },
-        { zh: "竞争", pinyin: "jìngzhēng", ko: "경쟁" },
-        { zh: "壁垒", pinyin: "bìlěi", ko: "장벽" },
-        { zh: "个人信息", pinyin: "gèrén xìnxī", ko: "개인정보" }
-      ],
-      questions: [
+      "vocab": [
         {
-          en: "What exactly did KORAIL agree to, and what does it still block?",
-          ko: "코레일이 정확히 무엇에 합의했고, 여전히 무엇을 막고 있나요?",
-          zh: "KORAIL 具体同意了什么？它仍然封锁什么？",
-          pinyin: "KORAIL jùtǐ tóngyì le shénme? Tā réngrán fēngsuǒ shénme?",
-          hint: "sign an agreement · official APIs · automate the website · for security reasons",
-          modelEn: "KORAIL agreed to give three government-backed AI consortia access through official APIs so their agents can book and pay for tickets. It still blocks other agents that automate its website or app with a customer's account, citing security and fairness.",
-          modelKo: "코레일은 정부 지원 AI 컨소시엄 3곳에 공식 API를 통해 예약과 결제를 할 수 있게 해 주기로 했습니다. 반면 고객 계정으로 웹사이트나 앱을 자동 조작하는 다른 에이전트는 보안과 공정성을 이유로 계속 막고 있습니다.",
-          modelZh: "KORAIL同意通过官方API让三个政府支持的AI联盟订票和付款。但它仍然封锁其他用客户账号自动操作网站或应用的代理，理由是安全和公平。",
-          modelPinyin: "KORAIL tóngyì tōngguò guānfāng API ràng sān gè zhèngfǔ zhīchí de AI liánméng dìngpiào hé fùkuǎn. Dàn tā réngrán fēngsuǒ qítā yòng kèhù zhànghào zìdòng cāozuò wǎngzhàn huò yìngyòng de dàilǐ, lǐyóu shì ānquán hé gōngpíng.",
-          modelZhKo: "KORAIL은 공식 API를 통해 세 개의 정부 지원 AI 연합이 표를 예약하고 결제하도록 허용하기로 했다. 그러나 고객 계정으로 웹사이트나 앱을 자동 조작하는 다른 에이전트는 보안과 공정성을 이유로 계속 차단한다."
+          "en": "refuge",
+          "pos": "명사",
+          "ko": "피난처, 은신처",
+          "ex": "Travelers are seeking refuge from the winter cold in Danyang.",
+          "zh": "避难所",
+          "pinyin": "bìnàn suǒ"
         },
         {
-          en: "Is it fair that only three government-backed AI agents can book KTX tickets through official APIs?",
-          ko: "정부 지원 AI 에이전트 3곳만 공식 API로 KTX 표를 예약할 수 있는 것이 공정할까요?",
-          zh: "只有三个政府支持的AI代理能通过官方API预订KTX车票，这公平吗？",
-          pinyin: "Zhǐyǒu sān gè zhèngfǔ zhīchí de AI dàilǐ néng tōngguò guānfāng API yùdìng KTX chēpiào, zhè gōngpíng ma?",
-          hint: "on the one hand · a level playing field · smaller developers · in the long run",
-          modelEn: "On the one hand, the government is allowed to support its own AI industry. On the other hand, a level playing field matters, because smaller developers cannot sign the same deals, and in the long run that limits choice for users.",
-          modelKo: "한편으로 정부가 자국 AI 산업을 지원하는 것은 허용됩니다. 다른 한편으로는 공정한 경쟁 환경이 중요합니다. 소규모 개발자는 같은 계약을 맺을 수 없고, 장기적으로 그것은 사용자의 선택을 제한하기 때문입니다.",
-          modelZh: "一方面，政府支持本国AI产业是可以的。另一方面，公平的竞争环境很重要，因为小型开发者签不了同样的协议，从长远看这会限制用户的选择。",
-          modelPinyin: "Yī fāngmiàn, zhèngfǔ zhīchí běnguó AI chǎnyè shì kěyǐ de. Lìng yī fāngmiàn, gōngpíng de jìngzhēng huánjìng hěn zhòngyào, yīnwèi xiǎoxíng kāifāzhě qiān bù liǎo tóngyàng de xiéyì, cóng chángyuǎn kàn zhè huì xiànzhì yònghù de xuǎnzé.",
-          modelZhKo: "한편으로 정부가 자국 AI 산업을 지원하는 것은 가능하다. 다른 한편으로 공정한 경쟁 환경이 중요하다. 소규모 개발자는 같은 협약을 맺을 수 없고, 장기적으로 사용자의 선택이 제한되기 때문이다."
+          "en": "limestone",
+          "pos": "명사",
+          "ko": "석회암",
+          "ex": "Rainwater and groundwater dissolved and eroded limestone.",
+          "zh": "石灰岩",
+          "pinyin": "shíhuīyán"
         },
         {
-          en: "Have you ever let an AI assistant book or buy something for you? Tell me how it went.",
-          ko: "AI 비서에게 예약이나 구매를 맡긴 적이 있나요? 어떻게 됐는지 이야기해 주세요.",
-          zh: "你曾经让AI助手帮你预订或购买东西吗？说说经过。",
-          pinyin: "Nǐ céngjīng ràng AI zhùshǒu bāng nǐ yùdìng huò gòumǎi dōngxi ma? Shuōshuo jīngguò.",
-          hint: "I once asked · it worked well · it got stuck · I had to step in",
-          modelEn: "I once asked an AI assistant to find a train for me, and it was fast at comparing times. But when payment needed a password, it got stuck, so I had to step in and finish the booking myself.",
-          modelKo: "한 번 AI 비서에게 기차를 찾아 달라고 했는데, 시간을 비교하는 것은 빨랐습니다. 그런데 결제에 비밀번호가 필요하자 막혀서, 제가 직접 나서서 예약을 마쳐야 했습니다.",
-          modelZh: "我曾让AI助手帮我找火车，它比较时间很快。但付款需要密码时它卡住了，所以我只好自己接手完成预订。",
-          modelPinyin: "Wǒ céng ràng AI zhùshǒu bāng wǒ zhǎo huǒchē, tā bǐjiào shíjiān hěn kuài. Dàn fùkuǎn xūyào mìmǎ shí tā kǎ zhù le, suǒyǐ wǒ zhǐhǎo zìjǐ jiēshǒu wánchéng yùdìng.",
-          modelZhKo: "AI 비서에게 기차를 찾아 달라고 했더니 시간 비교는 빨랐다. 그러나 결제에 비밀번호가 필요하자 막혔고, 결국 내가 직접 이어서 예약을 마쳤다."
+          "en": "erode",
+          "pos": "동사",
+          "ko": "침식하다, 깎아내다",
+          "ex": "The caves formed as water eroded the limestone over countless years.",
+          "zh": "侵蚀",
+          "pinyin": "qīnshí"
         },
         {
-          en: "If you ran KORAIL, what rules would you set for AI agents? Think about both passengers and developers.",
-          ko: "코레일을 운영한다면 AI 에이전트에 어떤 규칙을 두겠습니까? 승객과 개발자 모두를 생각해 보세요.",
-          zh: "如果你运营KORAIL，你会为AI代理制定什么规则？请同时考虑乘客和开发者。",
-          pinyin: "Rúguǒ nǐ yùnyíng KORAIL, nǐ huì wèi AI dàilǐ zhìdìng shénme guīzé? Qǐng tóngshí kǎolǜ chéngkè hé kāifāzhě.",
-          hint: "open APIs to everyone · rate limits · user consent · transparent criteria",
-          modelEn: "I would open official APIs to any developer that meets clear security standards, with rate limits so that no single agent can take all the seats. I would also require user consent for every booking and publish the criteria, so that access feels transparent rather than political.",
-          modelKo: "명확한 보안 기준을 충족하는 모든 개발자에게 공식 API를 열되, 한 에이전트가 좌석을 독점하지 못하도록 속도 제한을 두겠습니다. 또 모든 예약에 사용자 동의를 요구하고 기준을 공개해, 접근이 정치적이지 않고 투명하게 느껴지게 하겠습니다.",
-          modelZh: "我会向符合明确安全标准的任何开发者开放官方API，并设置速率限制，防止某个代理独占所有座位。我还会要求每次预订都获得用户同意，并公开标准，让准入显得透明而不是政治性的。",
-          modelPinyin: "Wǒ huì xiàng fúhé míngquè ānquán biāozhǔn de rènhé kāifāzhě kāifàng guānfāng API, bìng shèzhì sùlǜ xiànzhì, fángzhǐ mǒu gè dàilǐ dúzhàn suǒyǒu zuòwèi. Wǒ hái huì yāoqiú měi cì yùdìng dōu huòdé yònghù tóngyì, bìng gōngkāi biāozhǔn, ràng zhǔnrù xiǎnde tòumíng ér bùshì zhèngzhìxìng de.",
-          modelZhKo: "명확한 보안 기준을 충족하는 모든 개발자에게 공식 API를 개방하고, 한 에이전트가 모든 좌석을 독점하지 못하도록 속도 제한을 두겠다. 또한 모든 예약에 사용자 동의를 요구하고 기준을 공개해, 접근이 정치적이지 않고 투명하게 보이게 하겠다."
+          "en": "stalactite",
+          "pos": "명사",
+          "ko": "종유석",
+          "ex": "Its formations include stalactites, stalagmites and columns.",
+          "zh": "钟乳石",
+          "pinyin": "zhōngrǔshí"
+        },
+        {
+          "en": "stalagmite",
+          "pos": "명사",
+          "ko": "석순",
+          "ex": "Cheondong Cave features delicate stalagmites formed over 450 million years.",
+          "zh": "石笋",
+          "pinyin": "shísǔn"
+        },
+        {
+          "en": "subterranean",
+          "pos": "형용사",
+          "ko": "지하의",
+          "ex": "Every turn reveals new subterranean wonders.",
+          "zh": "地下的",
+          "pinyin": "dìxià de"
+        },
+        {
+          "en": "picturesque",
+          "pos": "형용사",
+          "ko": "그림처럼 아름다운",
+          "ex": "Ondal Cave has picturesque underground waterways.",
+          "zh": "风景如画的",
+          "pinyin": "fēngjǐng rúhuà de"
+        },
+        {
+          "en": "conservation",
+          "pos": "명사",
+          "ko": "보전, 보존",
+          "ex": "Programs help visitors understand the importance of conservation.",
+          "zh": "保护",
+          "pinyin": "bǎohù"
+        },
+        {
+          "en": "geological",
+          "pos": "형용사",
+          "ko": "지질의, 지질학의",
+          "ex": "The caves are gaining recognition as geological attractions.",
+          "zh": "地质的",
+          "pinyin": "dìzhì de"
+        },
+        {
+          "en": "surge",
+          "pos": "동사",
+          "ko": "급증하다",
+          "ex": "Inquiries about cave visits have surged since mid-November.",
+          "zh": "激增",
+          "pinyin": "jīzēng"
         }
       ],
-      followups: [
-        { en: "Do you usually book train tickets on the app, the website, or at the station?", ko: "기차표를 보통 앱, 웹사이트, 역 중 어디서 예약하나요?", zh: "你通常用应用、网站，还是去车站订火车票？", pinyin: "Nǐ tōngcháng yòng yìngyòng, wǎngzhàn, háishì qù chēzhàn dìng huǒchēpiào?" },
-        { en: "Would you trust an AI to spend your money online? What would you limit?", ko: "AI가 온라인에서 당신의 돈을 쓰게 하시겠습니까? 어떤 부분을 제한하겠습니까?", zh: "你会让AI在网上花你的钱吗？你会限制什么？", pinyin: "Nǐ huì ràng AI zài wǎngshàng huā nǐ de qián ma? Nǐ huì xiànzhì shénme?" },
-        { en: "KTX tickets are hard to get during holidays. How should Korea solve that?", ko: "명절에는 KTX 표를 구하기 어렵습니다. 한국은 이 문제를 어떻게 풀어야 할까요?", zh: "节日期间KTX车票很难买。韩国应该怎样解决？", pinyin: "Jiérì qījiān KTX chēpiào hěn nán mǎi. Hánguó yīnggāi zěnyàng jiějué?" },
-        { en: "What does fair competition mean to you in the AI market?", ko: "AI 시장에서 '공정 경쟁'은 어떤 의미인가요?", zh: "在AI市场里，“公平竞争”对你意味着什么？", pinyin: "Zài AI shìchǎng lǐ, “gōngpíng jìngzhēng” duì nǐ yìwèizhe shénme?" },
-        { en: "Should public services like trains be opened to foreign AI companies?", ko: "기차 같은 공공 서비스를 외국 AI 기업에 개방해야 할까요?", zh: "像火车这样的公共服务应该向外国AI公司开放吗？", pinyin: "Xiàng huǒchē zhèyàng de gōnggòng fúwù yīnggāi xiàng wàiguó AI gōngsī kāifàng ma?" },
-        { en: "If an AI books the wrong ticket, who should be responsible?", ko: "AI가 잘못된 표를 예약하면 누가 책임져야 할까요?", zh: "如果AI订错了票，应该由谁负责？", pinyin: "Rúguǒ AI dìng cuò le piào, yīnggāi yóu shéi fùzé?" },
-        { en: "How much personal data would you give an AI agent to save you time?", ko: "시간을 아끼기 위해 AI 에이전트에 개인정보를 얼마나 줄 수 있나요?", zh: "为了节省时间，你愿意给AI代理多少个人数据？", pinyin: "Wèile jiéshěng shíjiān, nǐ yuànyì gěi AI dàilǐ duōshǎo gèrén shùjù?" },
-        { en: "Do you think AI agents will replace apps in five years?", ko: "5년 안에 AI 에이전트가 앱을 대체할 것이라고 생각하나요?", zh: "你认为五年内AI代理会取代应用吗？", pinyin: "Nǐ rènwéi wǔ nián nèi AI dàilǐ huì qǔdài yìngyòng ma?" }
-      ]
+      "expressions": [
+        {
+          "en": "seek refuge from the cold",
+          "ko": "추위를 피해 몸을 숨기다",
+          "zh": "躲避寒冷",
+          "pinyin": "duǒbì hánlěng",
+          "ex": "Danyang is a destination for travelers seeking refuge from the winter cold."
+        },
+        {
+          "en": "an otherworldly atmosphere",
+          "ko": "이세계 같은 분위기",
+          "zh": "宛如异世界的气氛",
+          "pinyin": "wǎnrú yìshìjiè de qìfēn",
+          "ex": "The lighting creates an otherworldly atmosphere."
+        },
+        {
+          "en": "regardless of the season or weather",
+          "ko": "계절이나 날씨와 상관없이",
+          "zh": "无论季节或天气",
+          "pinyin": "wúlùn jìjié huò tiānqì",
+          "ex": "Visitors can experience Earth's history regardless of the season or weather."
+        },
+        {
+          "en": "pave the way for",
+          "ko": "~의 길을 열다",
+          "zh": "为……铺路",
+          "pinyin": "wèi……pūlù",
+          "ex": "The agreement paved the way for expanded cooperation."
+        },
+        {
+          "en": "firsthand",
+          "ko": "직접, 몸소",
+          "zh": "亲身地",
+          "pinyin": "qīnshēn de",
+          "ex": "Visitors can experience hundreds of millions of years of history firsthand."
+        }
+      ],
+      "questions": [
+        {
+          "en": "Why have Danyang's caves become popular with winter travelers?",
+          "ko": "단양 동굴이 겨울 여행객에게 인기를 얻는 이유는 무엇인가요?",
+          "zh": "丹阳的溶洞为什么在冬季游客中流行起来？",
+          "pinyin": "Dānyáng de róngdòng wèishénme zài dōngjì yóukè zhōng liúxíng qǐlái?",
+          "hint": "14 to 15 degrees · year-round · escape the cold",
+          "modelEn": "Their interiors stay around 14 to 15 degrees Celsius all year, so visitors can escape the freezing weather outside. Inquiries have surged since temperatures dropped in mid-November.",
+          "modelKo": "동굴 내부가 연중 14~15도를 유지해 밖의 혹한을 피할 수 있기 때문입니다. 11월 중순 기온이 떨어지면서 문의가 급증했습니다.",
+          "modelZh": "洞内全年保持在14至15摄氏度左右，游客可以躲避外面的严寒。11月中旬气温下降后，咨询量激增。"
+        },
+        {
+          "en": "How is Ondal Cave different from Gosu Cave?",
+          "ko": "온달동굴은 고수동굴과 어떻게 다른가요?",
+          "zh": "温达洞与高水洞有什么不同？",
+          "pinyin": "Wēndá dòng yǔ Gāoshuǐ dòng yǒu shénme bùtóng?",
+          "hint": "legend · Goguryeo drama set · level path · pale stalactites",
+          "modelEn": "Gosu Cave is mainly about spectacular rock formations, while Ondal Cave mixes nature with history. It sits inside a tourist site with a Goguryeo drama set and an exhibition hall, has a relatively level path, and is linked to the legend of General Ondal and Princess Pyeonggang.",
+          "modelKo": "고수동굴은 화려한 암석 지형이 중심이고, 온달동굴은 자연과 역사가 섞여 있습니다. 고구려 세트장과 전시관이 있는 관광지 안에 있고, 통로가 비교적 평평하며, 온달 장군과 평강공주 전설이 깃들어 있습니다.",
+          "modelZh": "高水洞以壮观的岩石地貌为主，温达洞则把自然与历史结合在一起。它位于有高句丽拍摄场地和展览馆的景区内，通道相对平缓，还与温达将军和平冈公主的传说有关。"
+        },
+        {
+          "en": "Would you rather spend a cold winter weekend in a cave or at a ski resort? Why?",
+          "ko": "추운 겨울 주말을 동굴에서 보내고 싶나요, 스키장에서 보내고 싶나요? 그 이유는요?",
+          "zh": "寒冷的冬季周末，你更愿意在溶洞里度过还是在滑雪场？为什么？",
+          "pinyin": "Hánlěng de dōngjì zhōumò, nǐ gèng yuànyì zài róngdòng lǐ dùguò háishì zài huáxuěchǎng? Wèishénme?",
+          "hint": "relaxing · active · family · photography",
+          "modelEn": "I would choose the cave, because I prefer a quiet walk and photography to a cold, crowded slope. A ski resort is more fun with a group, but on my own I would rather take my time underground.",
+          "modelKo": "저는 동굴을 고르겠습니다. 춥고 붐비는 슬로프보다 조용한 산책과 사진 촬영을 좋아하기 때문입니다. 스키장은 여럿이 가면 더 재미있지만, 혼자라면 지하에서 천천히 둘러보고 싶습니다.",
+          "modelZh": "我会选溶洞，因为我更喜欢安静的散步和拍照，而不是寒冷拥挤的雪道。滑雪场和一群人一起去更有趣，但独自一人时我更愿意在地下慢慢看。"
+        },
+        {
+          "en": "How can a local government promote a natural site like this without damaging it?",
+          "ko": "지방자치단체가 이런 자연 유산을 훼손하지 않고 알릴 방법은 무엇일까요?",
+          "zh": "地方政府怎样才能既推广这样的自然景点又不破坏它？",
+          "pinyin": "Dìfāng zhèngfǔ zěnyàng cái néng jì tuīguǎng zhèyàng de zìrán jǐngdiǎn yòu bù pòhuài tā?",
+          "hint": "visitor limits · guided tours · education · maintenance",
+          "modelEn": "It should limit the number of visitors at busy times and rely on guided tours and education rather than mass advertising. The money from tickets should go back into maintenance, so the site is protected while people still learn from it.",
+          "modelKo": "혼잡한 시기에는 입장 인원을 제한하고, 대규모 광고보다 해설 투어와 교육에 힘써야 합니다. 입장료 수입은 유지·보수에 다시 투자해, 사람들이 배우면서도 유산은 보호되도록 해야 합니다.",
+          "modelZh": "旺季应限制游客数量，更多依靠讲解团和教育而不是大规模广告。门票收入应回投到维护上，让人们在参观的同时遗产也得到保护。"
+        }
+      ],
+      "followups": [
+        {
+          "en": "What is the most memorable cave or mountain you have visited?",
+          "ko": "가장 기억에 남는 동굴이나 산은 어디인가요?",
+          "zh": "你去过最难忘的溶洞或山是哪里？",
+          "pinyin": "Nǐ qùguò zuì nánwàng de róngdòng huò shān shì nǎlǐ?"
+        },
+        {
+          "en": "Do you prefer traveling in winter or summer? Why?",
+          "ko": "겨울 여행과 여름 여행 중 어느 쪽을 좋아하나요?",
+          "zh": "你更喜欢冬天还是夏天旅行？",
+          "pinyin": "Nǐ gèng xǐhuan dōngtiān háishì xiàtiān lǚxíng?"
+        },
+        {
+          "en": "What do you usually pack for a one-night trip in Korea?",
+          "ko": "국내 1박 여행에 보통 무엇을 챙기나요?",
+          "zh": "在韩国一晚的旅行你通常带什么？",
+          "pinyin": "Zài Hánguó yī wǎn de lǚxíng nǐ tōngcháng dài shénme?"
+        },
+        {
+          "en": "Are there any natural sites near your home worth protecting?",
+          "ko": "집 근처에 보호할 만한 자연 명소가 있나요?",
+          "zh": "你家附近有值得保护的自然景点吗？",
+          "pinyin": "Nǐ jiā fùjìn yǒu zhídé bǎohù de zìrán jǐngdiǎn ma?"
+        },
+        {
+          "en": "Is it better to travel alone or with family? Why?",
+          "ko": "혼자 여행하는 것과 가족과 함께하는 것 중 어느 쪽이 좋나요?",
+          "zh": "独自旅行和与家人一起，哪个更好？",
+          "pinyin": "Dúzì lǚxíng hé yǔ jiārén yīqǐ, nǎge gèng hǎo?"
+        },
+        {
+          "en": "How should we balance tourism income and conservation?",
+          "ko": "관광 수입과 보전 사이의 균형을 어떻게 맞춰야 할까요?",
+          "zh": "应如何平衡旅游收入与保护？",
+          "pinyin": "Yīng rúhé pínghéng lǚyóu shōurù yǔ bǎohù?"
+        },
+        {
+          "en": "What kind of place would you recommend to a visitor from abroad?",
+          "ko": "외국에서 온 손님에게 어떤 곳을 추천하겠습니까?",
+          "zh": "你会向外国客人推荐什么样的地方？",
+          "pinyin": "Nǐ huì xiàng wàiguó kèrén tuījiàn shénme yàng de dìfāng?"
+        },
+        {
+          "en": "Have you ever been surprised by the temperature underground?",
+          "ko": "지하의 온도에 놀란 적이 있나요?",
+          "zh": "你曾对地下的温度感到惊讶吗？",
+          "pinyin": "Nǐ céng duì dìxià de wēndù gǎndào jīngyà ma?"
+        }
+      ],
+      "tabKo": "단양 동굴",
+      "tabZh": "丹阳溶洞"
     },
     {
-      id: "nk-china",
-      section: { en: "Foreign Affairs", ko: "외교·안보", zh: "外交·安全" },
-      level: { en: "Advanced", ko: "고급", zh: "高级" },
-      date: "2026-12-02",
-      titleEn: "Beijing-backed diplomatic breakthrough could ease Korean Peninsula tensions: experts",
-      titleKo: "중국 뒷배 외교적 돌파구, 한반도 긴장 완화할 수도: 전문가들",
-      titleZh: "专家：北京支持的外交突破或可缓和朝鲜半岛紧张局势",
-      url: "https://www.koreatimes.co.kr/foreignaffairs/northkorea/20261202/seouls-leverage-shrinking-as-n-korea-china-draw-closer-experts-say",
-      summaryEn: "North Korean leader Kim Jong-un held a summit with Chinese President Xi Jinping in Beijing on Tuesday, during the first state visit to China by a North Korean leader in 44 years. Analysts say closer Pyongyang-Beijing ties could open the way for North Korea's economic engagement, but also leave Seoul with fewer incentives to offer and little leverage on denuclearization. Seoul's presidential office said it hopes the exchanges will support peace and stability and help create conditions for talks to resume.",
-      summaryKo: "김정은 북한 국무위원장이 12월 1일 베이징에서 시진핑 중국 국가주석과 정상회담을 했습니다. 북한 지도자의 중국 국빈 방문은 44년 만입니다. 전문가들은 북중 밀착이 북한의 경제적 개방으로 이어질 수 있는 한편, 서울이 내놓을 유인책과 비핵화 협상력은 줄어들 수 있다고 봅니다. 대통령실은 이번 교류가 평화와 안정에 기여하고 대화 재개 여건을 만드는 데 도움이 되길 바란다고 밝혔습니다.",
-      summaryZh: "朝鲜领导人金正恩周二在北京与中国国家主席习近平举行首脑会谈，这是44年来朝鲜领导人首次对中国进行国事访问。分析人士认为，朝中关系趋近可能为朝鲜的经济接触打开道路，但也会使首尔可提供的激励减少，在无核化问题上的筹码变少。韩国总统办公室表示，希望此次交流有助于和平与稳定，并为重启对话创造条件。",
-      byline: "By Yi Whan-woo · Published Dec 2, 2026",
-      bodyEn: [
-        "North Korean leader Kim Jong-un's historic state visit to China presents Seoul with an opportunity and a challenge, analysts said Wednesday, as a Beijing-backed diplomatic breakthrough could ease tensions on the Korean Peninsula while leaving Seoul less room to offer Pyongyang incentives to resume talks.",
-        "Kim held a summit with Chinese President Xi Jinping on Tuesday, the same day he arrived in Beijing for his state visit to China — the first by a North Korean leader since his grandfather, Kim Il-sung, made one 44 years ago. Denuclearization was not publicly addressed afterward.",
-        "\"I find Kim's visit a possible starting point for North Korea to pursue reform and opening up by adopting Chinese-style market socialism,\" said Ahn Chan-il, who heads the World Institute for North Korea Studies.",
-        "He noted that Kim and Xi called for closer cooperation in trade, tourism and infrastructure — areas where access to Chinese markets and capital could help North Korea gradually open its economy.",
-        "Ahn also noted that U.S. President Donald Trump, unlike Xi, has little to offer Pyongyang at present, giving Kim few reasons to take up Trump's offer to meet again after their summits during the U.S. president's first term.",
-        "Choo Jae-woo, a professor at Kyung Hee University's Department of Chinese Studies, characterized Kim's Beijing trip as \"a first step toward engaging with the rest of the world as a regular member of the international community, with China as its top partner.\"",
-        "\"And this could also be an opportunity for South Korea,\" Choo said, adding that if North Korea becomes active on the global stage next year, \"the two Koreas would have more chances to cross paths, potentially easing tensions on the peninsula.\"",
-        "At the same time, Choo warned that Seoul would have fewer options for drawing Pyongyang back to the negotiating table, as North Korea deepens its economic ties with China and Russia and expands cooperation with countries in Central Asia and the Middle East.",
-        "Analysts remained optimistic that Pyongyang could dial back its nuclear threats, a step that would support President Lee Jae Myung's push for peaceful coexistence. However, they also remained skeptical about disarmament, warning that wider acceptance of North Korea as a de facto nuclear power could undermine South Korea's security.",
-        "Ahn remained skeptical about denuclearization, saying, \"South Korea appears to have very little leverage at the moment. Tensions across the border may ease, but recognition of North Korea as a de facto nuclear power would raise Pyongyang's diplomatic standing and weaken Seoul's position in regional security discussions.\"",
-        "Meanwhile, Cheong Wa Dae said Wednesday that the government is closely following Kim's state visit and hoped the summit and other exchanges between Beijing and Pyongyang would contribute to peace and stability on the peninsula. It added Seoul would work closely with China and other countries to address the North Korean nuclear issue, promote peaceful coexistence and create conditions for talks to resume."
+      "id": "antiquarian-maps",
+      "section": {
+        "en": "Culture & History",
+        "ko": "문화·역사",
+        "zh": "文化·历史"
+      },
+      "level": {
+        "en": "Advanced",
+        "ko": "고급",
+        "zh": "高级"
+      },
+      "date": "2026-12-06",
+      "titleEn": "Antiquarian map dealer charts Korea's place in history",
+      "titleKo": "고지도 상인 T. J. 김, 유럽 지도 속 한국을 말하다",
+      "titleZh": "古董地图商T. J. Kim讲述欧洲古地图中的韩国",
+      "url": "https://www.koreatimes.co.kr/southkorea/globalcommunity/20261206/antiquarian-map-dealer-charts-koreas-place-in-history",
+      "summaryEn": "Antiquarian map dealer T. J. Kim shows how European maps from the 16th to 18th centuries pictured Korea, often as an island and with the eastern waters labeled the Korean Sea. He says early European mapmakers cared most about coastlines and seas for seafarers. His Seoul business, Tmecca Korea, has supplied old maps and books to more than 300 libraries, universities and museums.",
+      "summaryKo": "고지도 상인 T. J. 김이 16~18세기 유럽 지도가 한국을 어떻게 그렸는지 보여 준다. 한국을 섬으로 표시하고 동쪽 바다를 '한국해'로 적은 지도가 많았다. 그는 초기 유럽 지도 제작자들이 항해자를 위해 해안선과 바다를 가장 중요하게 여겼다고 설명한다. 서울의 티메카코리아는 300곳이 넘는 도서관·대학·박물관에 고지도와 고서를 공급해 왔다.",
+      "summaryZh": "古董地图商T. J. Kim展示了16至18世纪欧洲地图如何描绘韩国——常把韩国画成岛屿，并把东侧海域标为“韩国海”。他说早期欧洲制图师最重视航海者需要的海岸线和海域。他在首尔的Tmecca Korea已向300多家图书馆、大学和博物馆供应古地图与古籍。",
+      "byline": "By Steven L. Shields · Published Dec 6, 2026",
+      "bodyEn": [
+        "What did Europeans know about Korea in the 16th, 17th and 18th centuries?",
+        "At first, they thought Korea was an island. Second, most maps show the body of water to the east as the “Korean Sea.”",
+        "Antiquarian map dealer T. J. Kim, president of Tmecca Korea in western Seoul’s Yeonhui-dong, possesses the proof: several European maps of Asia made before the 19th century that call the body of water the “Sea of Korea” or “Korean Sea.” They sometimes spelled it with a “C” (reflecting the French spelling). Today, Korea calls it the East Sea, while it is usually known in other countries as the Sea of Japan.",
+        "Kim, who has been in the antiquarian map and book business for almost 30 years, says that in those early centuries, European maps were mainly for seafarers. Voyagers needed to know the bodies of water and coastlines rather than inland geography, which was useful for governance issues like tax collection and the military, so those features were secondary in European mapmaking of the region.",
+        "One of the oldest European maps showing Korea is a sea chart from 1568. The Portuguese cartographer Fernão Vaz Dúrão's map shows Korea as “Costa de Comray,” but the cartographer shows only a partial coastline on the western side of the country. In fact, Kim says, most of the maps before the 1630s show Korea as an island, but as circumnavigators explored it, it took shape as a peninsula.",
+        "Kim is a graduate of Korea University with a Bachelor of Science in mathematics. He went to the U.S. for graduate training in computer science at the University of California, Los Angeles, and Northridge University. He also studied art history at Myongji University and Japanese language and art at Waseda University.",
+        "His former teachers and colleagues needed college texts and professional books, so they contacted Kim in the U.S., who began sourcing them for buyers in Korea and Japan. Around the same time, the National Library of Korea needed a supplier for Western antiquarian books and maps. After contacting Kim, he found the many titles they were looking for, and his antiquarian business was born.",
+        "Some of the maps for sale at Tmecca Korea are between 100 and 400 years old. Since their copyrights have long since expired, Kim also makes high-quality reproductions for buyers with modest means. Customers for old maps are mostly libraries, universities and museums. He’s supplied more than 300 such institutions in the past couple of decades. Individual collectors are few in Korea, but there is growing interest in the unique beauty of maps as both an art form and a graphic display of history.",
+        "“We have been learning history from books and art since elementary school, but maps can bring an added improvement to learning, and that is only now developing,” he said. “Maps are as important as narrative accounts.”",
+        "Tmecca Korea’s inventory of antiquarian books is as impressive as the maps. Their focus is on Westerners who encountered Korea, China and Japan as seafarers, travelers, missionaries, diplomats and merchants. The bibliography includes many important books describing Korea, beginning with Hendrick Hamel’s 1658 Dutch-language memoir. The book has been published and translated into several languages — many of them in the late 1600s and early 1700s. Modern English-language translations of Hamel’s memoir have been published more recently.",
+        "Kim showed me Stewart Culin’s 1895 book, “Korean Games: With Notes on the Corresponding Games of China and Japan.” This is believed to be the first Western explanation and cataloging of Korea's traditional games. He also told me about a 1931 book by Florence Hedleston Crane titled “Flowers and Folk-lore from Far Korea,” believed to be the first book in English cataloging Korea’s wildflowers. A 1969 limited edition of 1,000 numbered copies was sponsored by then-first lady Yuk Young-soo.",
+        "Mr. Kim introduced me to antiquarian maps on a recent trip to Buyeo, South Chungcheong Province, with the Korean Research Association of Old Maps (KRAOM). We were there to view a special exhibition of ancient maps at the Buyeo Cultural Center.",
+        "For me, the most spectacular map is the huge \"Daedongyeojido,\" created in 1861 by cartographer Gosanja Kim Jeong-ho. This map has 22 accordion-folded sections for easy storage and transport, but when fully unfolded and assembled, it measures almost 7 meters tall by 4 meters wide. The map includes 18,000 place names, roads, waterways, military installations and mountain ranges. We also saw dozens of other old Korean and Western maps, including star charts of the ancient Korean skies.",
+        "KRAOM members are scholars, students and other antiquarian map enthusiasts. The association meets regularly for seminars and field trips. A parallel group, the Map Forum, includes some KRAOM members and others. The Map Forum successfully promoted appointing a national “World Map Day” in Korea. Now they are trying to make a worldwide \"International Day of Maps.\"",
+        "Besides Tmecca Korea, there are a few antiquarian booksellers in Korea that also handle maps. Kim is vice president of the Antiquarian Booksellers Association of Korea and president of the Korea Branch of the International Map Collectors Society.",
+        "I asked him how a novice map collector might begin. He said first, a collector should not consider antiquarian maps or books as investment vehicles. “Collect what you find beautiful and interesting,” he advised.",
+        "One might be interested in world maps or specific regions. Others might have specific topics like wars, wine-producing areas, weather, or cities. Some may be interested in geographical features like mountains and watersheds.",
+        "The next step, he said, is to study. Learn about the maps available for your area of interest. He recommends using the internet because thousands of digitized maps, both old and new, are available to view. The same principles apply to collecting books.",
+        "Tmecca Korea’s shop is on the second floor of the Yeonhui-dong Post Office building just off the main Yeonhui-ro in Seodaemun District. There, visitors find a dazzling collection of old things about Korea and dozens of other places. There are posters from the 1950-53 Korean War era, old movie posters, documents, photos, medals and propaganda pieces. There are hundreds of old magazines and journals that have articles about Korea.",
+        "I spied a set of silver spoons from the 918-1392 Goryeo era on one of the shelves. Tmecca has an interesting selection of pop art pieces by artists including Andy Warhol, Julian Opie and Banksy. I was especially interested in Kim's stack of old Korean school textbooks from the 1970s and 1980s. He even has a couple of old typewriters, including a 100-year-old Underwood (the company owned by the brother of Yonsei University founder Rev. H. G. Underwood). And for anyone interested in playing poker, there is a boxed set of poker chips with cards.",
+        "Visit tmecca.com for more information. Kim and his staff welcome all visitors, even if you are just window-shopping."
       ],
-      expressions: [
-        { en: "a state visit", ko: "국빈 방문", zh: "国事访问", pinyin: "guóshì fǎngwèn", ex: "It was the first state visit in 44 years." },
-        { en: "ease tensions", ko: "긴장을 완화하다", zh: "缓和紧张局势", pinyin: "huǎnhé jǐnzhāng júshì", ex: "The summit could ease tensions on the peninsula." },
-        { en: "have little leverage", ko: "협상력이 거의 없다", zh: "几乎没有筹码", pinyin: "jīhū méiyǒu chóumǎ", ex: "South Korea appears to have very little leverage." },
-        { en: "denuclearization", ko: "비핵화", zh: "无核化", pinyin: "wúhéhuà", ex: "Denuclearization was not publicly addressed." },
-        { en: "peaceful coexistence", ko: "평화적 공존", zh: "和平共处", pinyin: "hépíng gòngchǔ", ex: "The president pushes for peaceful coexistence." }
-      ],
-      zhVocab: [
-        { zh: "首脑会谈", pinyin: "shǒunǎo huìtán", ko: "정상회담" },
-        { zh: "朝鲜半岛", pinyin: "Cháoxiǎn bàndǎo", ko: "한반도" },
-        { zh: "无核化", pinyin: "wúhéhuà", ko: "비핵화" },
-        { zh: "制裁", pinyin: "zhìcái", ko: "제재" },
-        { zh: "对话", pinyin: "duìhuà", ko: "대화" },
-        { zh: "紧张局势", pinyin: "jǐnzhāng júshì", ko: "긴장 국면" }
-      ],
-      questions: [
+      "vocab": [
         {
-          en: "Why is Kim Jong-un's state visit to China significant?",
-          ko: "김정은 위원장의 중국 국빈 방문이 왜 중요한가요?",
-          zh: "金正恩对中国进行国事访问为什么重要？",
-          pinyin: "Jīn Zhèng'ēn duì Zhōngguó jìnxíng guóshì fǎngwèn wèishénme zhòngyào?",
-          hint: "the first in 44 years · a summit with Xi · signal · closer ties",
-          modelEn: "It is the first state visit by a North Korean leader to China in 44 years, so it signals that Pyongyang sees Beijing as its most important partner. The summit also came before a major G20 meeting, which makes the timing meaningful.",
-          modelKo: "북한 지도자의 중국 국빈 방문이 44년 만이라는 점에서, 평양이 베이징을 가장 중요한 파트너로 본다는 신호입니다. 이번 정상회담이 주요 G20 회의를 앞두고 열린 것도 시점상 의미가 있습니다.",
-          modelZh: "这是44年来朝鲜领导人首次对中国进行国事访问，表明平壤把北京视为最重要的伙伴。这次峰会又恰好在一次重要的G20会议之前举行，时机很有意义。",
-          modelPinyin: "Zhè shì sìshísì nián lái Cháoxiǎn lǐngdǎorén shǒucì duì Zhōngguó jìnxíng guóshì fǎngwèn, biǎomíng Píngrǎng bǎ Běijīng shìwéi zuì zhòngyào de huǒbàn. Zhè cì fēnghuì yòu qiàhǎo zài yī cì zhòngyào de G20 huìyì zhīqián jǔxíng, shíjī hěn yǒu yìyì.",
-          modelZhKo: "이는 44년 만에 북한 지도자가 중국을 국빈 방문한 것으로, 평양이 베이징을 가장 중요한 파트너로 본다는 신호다. 이번 정상회담이 중요한 G20 회의 직전에 열린 것도 시점상 의미가 있다."
+          "en": "antiquarian",
+          "pos": "형용사·명사",
+          "ko": "고서·고지도를 다루는; 골동품 상인",
+          "ex": "Antiquarian map dealer T. J. Kim possesses the proof.",
+          "zh": "古旧的；古董商",
+          "pinyin": "gǔjiù de"
         },
         {
-          en: "According to the analysts, how does closer North Korea-China cooperation affect South Korea?",
-          ko: "전문가들에 따르면 북중 협력 강화는 한국에 어떤 영향을 미칩니까?",
-          zh: "根据分析人士的说法，朝中合作加强会对韩国产生什么影响？",
-          pinyin: "Gēnjù fēnxī rénshì de shuōfǎ, Cháozhōng hézuò jiāqiáng huì duì Hánguó chǎnshēng shénme yǐngxiǎng?",
-          hint: "fewer incentives · leverage · on the one hand · a double-edged sword",
-          modelEn: "It is a double-edged sword. On the one hand, more engagement could reduce tension and give the two Koreas more chances to meet. On the other hand, Seoul has fewer incentives to offer and less leverage, because Pyongyang can get more from China and Russia.",
-          modelKo: "양날의 검입니다. 한편으로는 교류가 늘면 긴장이 줄고 남북이 만날 기회가 늘 수 있습니다. 다른 한편으로는 평양이 중국과 러시아에서 더 많이 얻을 수 있어, 서울이 내놓을 유인책과 협상력이 줄어듭니다.",
-          modelZh: "这是一把双刃剑。一方面，接触增多可能缓和紧张，给南北双方更多会面的机会。另一方面，首尔可提供的激励更少、筹码也更少，因为平壤能从中国和俄罗斯得到更多。",
-          modelPinyin: "Zhè shì yī bǎ shuāngrènjiàn. Yī fāngmiàn, jiēchù zēngduō kěnéng huǎnhé jǐnzhāng, gěi nánběi shuāngfāng gèng duō huìmiàn de jīhuì. Lìng yī fāngmiàn, Shǒu'ěr kě tígōng de jīlì gèng shǎo, chóumǎ yě gèng shǎo, yīnwèi Píngrǎng néng cóng Zhōngguó hé Éluósī dédào gèng duō.",
-          modelZhKo: "이것은 양날의 검이다. 한편으로 접촉이 늘면 긴장이 완화되고 남북이 만날 기회가 늘 수 있다. 다른 한편으로 서울이 제공할 유인과 협상력은 줄어든다. 평양이 중국과 러시아에서 더 많이 얻을 수 있기 때문이다."
+          "en": "cartographer",
+          "pos": "명사",
+          "ko": "지도 제작자",
+          "ex": "The Portuguese cartographer Fernão Vaz Dúrão drew the 1568 chart.",
+          "zh": "制图师",
+          "pinyin": "zhìtúshī"
         },
         {
-          en: "Do you think economic engagement can lead to denuclearization? Why or why not?",
-          ko: "경제적 교류가 비핵화로 이어질 수 있다고 생각하나요? 그 이유는요?",
-          zh: "你认为经济接触能带来无核化吗？为什么？",
-          pinyin: "Nǐ rènwéi jīngjì jiēchù néng dàilái wúhéhuà ma? Wèishénme?",
-          hint: "I doubt it · in my view · security guarantees · trust",
-          modelEn: "I doubt it, because a nuclear program is a security guarantee for Pyongyang, not just a bargaining chip. In my view, economic ties may reduce tension, but real denuclearization needs a broader security deal and a lot of trust.",
-          modelKo: "저는 회의적입니다. 핵 프로그램은 평양에게 협상 카드가 아니라 안보 보장이기 때문입니다. 경제 교류는 긴장을 줄일 수 있지만, 진정한 비핵화에는 더 넓은 안보 합의와 많은 신뢰가 필요합니다.",
-          modelZh: "我持怀疑态度，因为核计划对平壤来说是安全保障，而不只是谈判筹码。在我看来，经济往来可以缓和紧张，但真正的无核化需要更广泛的安全协议和大量信任。",
-          modelPinyin: "Wǒ chí huáiyí tàidù, yīnwèi hé jìhuà duì Píngrǎng lái shuō shì ānquán bǎozhàng, ér bù zhǐshì tánpàn chóumǎ. Zài wǒ kànlái, jīngjì wǎnglái kěyǐ huǎnhé jǐnzhāng, dàn zhēnzhèng de wúhéhuà xūyào gèng guǎngfàn de ānquán xiéyì hé dàliàng xìnrèn.",
-          modelZhKo: "나는 회의적이다. 핵 계획은 평양에게 협상 카드가 아니라 안전 보장이기 때문이다. 내 생각에 경제 교류는 긴장을 완화할 수 있지만 진정한 비핵화에는 더 넓은 안보 협의와 많은 신뢰가 필요하다."
+          "en": "circumnavigator",
+          "pos": "명사",
+          "ko": "세계 일주 항해자",
+          "ex": "As circumnavigators explored it, Korea took shape as a peninsula.",
+          "zh": "环球航海者",
+          "pinyin": "huánqiú hángzhǎizhě"
         },
         {
-          en: "How would you explain this situation to a friend who knows nothing about Korea? Keep it under a minute.",
-          ko: "한국을 전혀 모르는 친구에게 이 상황을 어떻게 설명하겠습니까? 1분 안으로 말해 보세요.",
-          zh: "如果向一个完全不了解韩国的朋友解释这个局势，你会怎么说？请控制在一分钟以内。",
-          pinyin: "Rúguǒ xiàng yīgè wánquán bù liǎojiě Hánguó de péngyǒu jiěshì zhège júshì, nǐ huì zěnme shuō? Qǐng kòngzhì zài yī fēnzhōng yǐnèi.",
-          hint: "in short · the Korean Peninsula · a nuclear-armed North · at a crossroads",
-          modelEn: "In short, the Korean Peninsula is still technically at war, and North Korea has nuclear weapons. Its leader just visited China for the first time in 44 years, so the region is at a crossroads: ties may calm down, or the North may become harder to negotiate with.",
-          modelKo: "간단히 말해, 한반도는 기술적으로 아직 전쟁 상태이고 북한은 핵무기를 갖고 있습니다. 북한 지도자가 44년 만에 처음 중국을 방문했으니 이 지역은 갈림길에 있습니다. 긴장이 누그러질 수도 있고, 북한과 협상하기 더 어려워질 수도 있습니다.",
-          modelZh: "简而言之，朝鲜半岛在技术上仍处于战争状态，朝鲜拥有核武器。朝鲜领导人44年来首次访问中国，所以这个地区正处在十字路口：关系可能缓和，也可能让朝鲜更难谈判。",
-          modelPinyin: "Jiǎn'éryánzhī, Cháoxiǎn bàndǎo zài jìshù shàng réng chǔyú zhànzhēng zhuàngtài, Cháoxiǎn yōngyǒu hé wǔqì. Cháoxiǎn lǐngdǎorén sìshísì nián lái shǒucì fǎngwèn Zhōngguó, suǒyǐ zhège dìqū zhèng chǔ zài shízìlùkǒu: guānxì kěnéng huǎnhé, yě kěnéng ràng Cháoxiǎn gèng nán tánpàn.",
-          modelZhKo: "간단히 말하면, 한반도는 기술적으로 여전히 전쟁 상태이고 북한은 핵무기를 보유하고 있다. 북한 지도자가 44년 만에 처음 중국을 방문했으므로 이 지역은 갈림길에 있다. 관계가 완화될 수도, 북한과의 협상이 더 어려워질 수도 있다."
+          "en": "peninsula",
+          "pos": "명사",
+          "ko": "반도",
+          "ex": "Korea appears as a peninsula on later maps.",
+          "zh": "半岛",
+          "pinyin": "bàndǎo"
+        },
+        {
+          "en": "reproduction",
+          "pos": "명사",
+          "ko": "복제품",
+          "ex": "Kim makes high-quality reproductions for buyers with modest means.",
+          "zh": "复制品",
+          "pinyin": "fùzhìpǐn"
+        },
+        {
+          "en": "inventory",
+          "pos": "명사",
+          "ko": "재고, 소장 목록",
+          "ex": "Its inventory of antiquarian books is as impressive as the maps.",
+          "zh": "库存",
+          "pinyin": "kùcún"
+        },
+        {
+          "en": "accordion-folded",
+          "pos": "형용사",
+          "ko": "병풍처럼 접히는",
+          "ex": "The map has 22 accordion-folded sections.",
+          "zh": "手风琴式折叠的",
+          "pinyin": "shǒufēngqín shì zhédié de"
+        },
+        {
+          "en": "watershed",
+          "pos": "명사",
+          "ko": "분수령, 유역",
+          "ex": "Some collectors focus on features like mountains and watersheds.",
+          "zh": "分水岭",
+          "pinyin": "fēnshuǐlǐng"
+        },
+        {
+          "en": "investment vehicle",
+          "pos": "명사구",
+          "ko": "투자 수단",
+          "ex": "Do not consider antiquarian maps as investment vehicles.",
+          "zh": "投资工具",
+          "pinyin": "tóuzī gōngjù"
+        },
+        {
+          "en": "missionary",
+          "pos": "명사",
+          "ko": "선교사",
+          "ex": "The books describe seafarers, travelers, missionaries and merchants.",
+          "zh": "传教士",
+          "pinyin": "chuánjiàoshì"
         }
       ],
-      followups: [
-        { en: "Do you follow news about North Korea closely? Where do you get it?", ko: "북한 뉴스를 자주 보나요? 주로 어디서 얻나요?", zh: "你经常关注朝鲜新闻吗？从哪里获取？", pinyin: "Nǐ jīngcháng guānzhù Cháoxiǎn xīnwén ma? Cóng nǎlǐ huòqǔ?" },
-        { en: "Would you support more economic aid to North Korea? Under what conditions?", ko: "북한에 대한 경제 지원 확대를 지지하나요? 어떤 조건에서요?", zh: "你支持向朝鲜提供更多经济援助吗？在什么条件下？", pinyin: "Nǐ zhīchí xiàng Cháoxiǎn tígōng gèng duō jīngjì yuánzhù ma? Zài shénme tiáojiàn xià?" },
-        { en: "How important is China to Korea's economy and security?", ko: "중국은 한국의 경제와 안보에 얼마나 중요한가요?", zh: "中国对韩国的经济和安全有多重要？", pinyin: "Zhōngguó duì Hánguó de jīngjì hé ānquán yǒu duō zhòngyào?" },
-        { en: "What does 'peaceful coexistence' mean in practice, in your opinion?", ko: "'평화적 공존'은 실제로 어떤 의미일까요?", zh: "在你看来，“和平共处”在实践中意味着什么？", pinyin: "Zài nǐ kànlái, “hépíng gòngchǔ” zài shíjiàn zhōng yìwèizhe shénme?" },
-        { en: "Have you visited the DMZ or a border area? What did it feel like?", ko: "DMZ나 접경 지역을 가 본 적이 있나요? 어떤 느낌이었나요?", zh: "你去过非军事区或边境地区吗？感觉如何？", pinyin: "Nǐ qùguò fēijūnshìqū huò biānjìng dìqū ma? Gǎnjué rúhé?" },
-        { en: "Should Korea rely more on its own defense or on alliances?", ko: "한국은 자체 국방과 동맹 중 어느 쪽에 더 의존해야 할까요?", zh: "韩国应该更依靠自身国防，还是依靠同盟？", pinyin: "Hánguó yīnggāi gèng yīkào zìshēn guófáng, háishì yīkào tóngméng?" },
-        { en: "How do you think a regular North Korean citizen sees these summits?", ko: "일반 북한 주민은 이런 정상회담을 어떻게 볼까요?", zh: "你认为普通朝鲜民众如何看待这些峰会？", pinyin: "Nǐ rènwéi pǔtōng Cháoxiǎn mínzhòng rúhé kàndài zhèxiē fēnghuì?" },
-        { en: "If you could ask President Xi one question, what would it be?", ko: "시진핑 주석에게 질문 하나를 할 수 있다면 무엇을 묻겠습니까?", zh: "如果你能问习主席一个问题，会问什么？", pinyin: "Rúguǒ nǐ néng wèn Xí zhǔxí yīgè wèntí, huì wèn shénme?" }
-      ]
+      "expressions": [
+        {
+          "en": "possess the proof",
+          "ko": "증거를 가지고 있다",
+          "zh": "拥有证据",
+          "pinyin": "yōngyǒu zhèngjù",
+          "ex": "Kim possesses the proof: maps that call the water the Korean Sea."
+        },
+        {
+          "en": "take shape as",
+          "ko": "~의 모습을 갖추다",
+          "zh": "逐渐成形为",
+          "pinyin": "zhújiàn chéngxíng wéi",
+          "ex": "Korea took shape as a peninsula on later maps."
+        },
+        {
+          "en": "buyers with modest means",
+          "ko": "형편이 넉넉하지 않은 구매자",
+          "zh": "财力有限的买家",
+          "pinyin": "cáilì yǒuxiàn de mǎijiā",
+          "ex": "He makes reproductions for buyers with modest means."
+        },
+        {
+          "en": "as important as narrative accounts",
+          "ko": "이야기 기록만큼 중요한",
+          "zh": "与叙事记载同样重要",
+          "pinyin": "yǔ xùshì jìzǎi tóngyàng zhòngyào",
+          "ex": "Maps are as important as narrative accounts."
+        },
+        {
+          "en": "just window-shopping",
+          "ko": "그냥 구경만 하는",
+          "zh": "只是随便看看",
+          "pinyin": "zhǐshì suíbiàn kànkàn",
+          "ex": "Kim welcomes visitors, even if they are just window-shopping."
+        }
+      ],
+      "questions": [
+        {
+          "en": "How did European mapmakers picture Korea before the 19th century?",
+          "ko": "19세기 이전 유럽 지도 제작자들은 한국을 어떻게 그렸나요?",
+          "zh": "19世纪以前，欧洲制图师怎样描绘韩国？",
+          "pinyin": "Shíjiǔ shìjì yǐqián, Ōuzhōu zhìtúshī zěnyàng miáohuì Hánguó?",
+          "hint": "an island · the Korean Sea · partial coastline",
+          "modelEn": "They often drew Korea as an island and labeled the water to the east the Korean Sea. The 1568 Portuguese chart showed only part of the western coastline, and Korea became a peninsula on maps only as explorers learned more.",
+          "modelKo": "한국을 섬으로 그리는 경우가 많았고 동쪽 바다를 '한국해'로 표기했습니다. 1568년 포르투갈 해도에는 서쪽 해안선 일부만 나오며, 탐험으로 정보가 쌓이면서 반도로 그려지게 됩니다.",
+          "modelZh": "他们常把韩国画成岛屿，并把东侧海域标为“韩国海”。1568年的葡萄牙海图只画出了西侧部分海岸线，随着探险者了解得更多，韩国才在地图上呈现为半岛。"
+        },
+        {
+          "en": "Why did early European maps emphasize coastlines and seas more than inland details?",
+          "ko": "초기 유럽 지도는 왜 내륙 정보보다 해안선과 바다를 더 중시했나요?",
+          "zh": "为什么早期欧洲地图更重视海岸线和海域，而不是内陆细节？",
+          "pinyin": "Wèishénme zǎoqī Ōuzhōu dìtú gèng zhòngshì hǎi'ànxiàn hé hǎiyù, ér bùshì nèilù xìjié?",
+          "hint": "seafarers · navigation · inland for tax and military",
+          "modelEn": "The maps were mainly made for seafarers, who needed to know coastlines and bodies of water to navigate. Inland geography mattered for taxation and the military, so it was secondary for European mapmakers working on this region.",
+          "modelKo": "지도는 주로 항해자를 위한 것이었고, 그들은 항해를 위해 해안선과 바다를 알아야 했습니다. 내륙 지리는 세금과 군사 목적에 중요했기 때문에 이 지역을 그리는 유럽 지도 제작자에게는 부차적이었습니다.",
+          "modelZh": "这些地图主要供航海者使用，他们需要了解海岸线和海域来航行。内陆地理对税收和军事有用，因此对绘制该地区的欧洲制图师来说是次要的。"
+        },
+        {
+          "en": "Kim says maps are as important as narrative accounts. Do you agree?",
+          "ko": "김 씨는 지도가 이야기 기록만큼 중요하다고 합니다. 동의하나요?",
+          "zh": "Kim说地图与叙事记载同样重要。你同意吗？",
+          "pinyin": "Kim shuō dìtú yǔ xùshì jìzǎi tóngyàng zhòngyào. Nǐ tóngyì ma?",
+          "hint": "visual evidence · what people knew · perspective",
+          "modelEn": "I agree, because a map shows what people actually knew and believed about the world at that moment, not just what a writer chose to describe. A wrong map can be more revealing than an accurate paragraph about the limits of knowledge.",
+          "modelKo": "동의합니다. 지도는 글이 설명하기로 선택한 것뿐 아니라, 그 시대 사람들이 세계에 대해 실제로 알고 믿었던 것을 보여 주기 때문입니다. 틀린 지도가 지식의 한계를 보여 주는 정확한 문단보다 더 많은 것을 말해 줄 수 있습니다.",
+          "modelZh": "我同意，因为地图展示的是当时人们真正了解并相信的世界，而不仅是作者选择描述的内容。一张错误的地图，有时比一段准确的文字更能揭示知识的边界。"
+        },
+        {
+          "en": "If you started collecting something today, what would it be, and how would you begin?",
+          "ko": "오늘 무엇인가를 수집하기 시작한다면 무엇을, 어떻게 시작하겠습니까?",
+          "zh": "如果今天开始收藏某样东西，你会收什么？怎样开始？",
+          "pinyin": "Rúguǒ jīntiān kāishǐ shōucáng mǒu yàng dōngxi, nǐ huì shōu shénme? Zěnyàng kāishǐ?",
+          "hint": "not for investment · beautiful · study first · small budget",
+          "modelEn": "I would collect old photographs of Korean streets, because they show daily life that news articles rarely record. Following Kim's advice, I would start with what I find interesting rather than what might rise in value, and study online archives before buying anything.",
+          "modelKo": "저는 한국 거리의 옛 사진을 모으겠습니다. 신문 기사가 거의 기록하지 않는 일상을 보여 주기 때문입니다. 김 씨의 조언대로 가격 상승보다 흥미로운 것을 먼저 고르고, 사기 전에 온라인 아카이브를 공부하겠습니다.",
+          "modelZh": "我会收藏韩国老街的旧照片，因为它们记录了新闻报道很少留下的日常生活。按Kim的建议，我会先选自己觉得有趣的，而不是可能升值的，并在购买前先研究网上档案。"
+        }
+      ],
+      "followups": [
+        {
+          "en": "Do you own anything older than your grandparents?",
+          "ko": "조부모님보다 오래된 물건을 가지고 있나요?",
+          "zh": "你有比祖父母更古老的物品吗？",
+          "pinyin": "Nǐ yǒu bǐ zǔfùmǔ gèng gǔlǎo de wùpǐn ma?"
+        },
+        {
+          "en": "What does the East Sea mean to you personally?",
+          "ko": "동해는 개인적으로 어떤 의미인가요?",
+          "zh": "东海对你个人意味着什么？",
+          "pinyin": "Dōnghǎi duì nǐ gèrén yìwèizhe shénme?"
+        },
+        {
+          "en": "Have you ever seen an old map of your hometown?",
+          "ko": "고향의 옛 지도를 본 적이 있나요?",
+          "zh": "你见过家乡的旧地图吗？",
+          "pinyin": "Nǐ jiànguò jiāxiāng de jiù dìtú ma?"
+        },
+        {
+          "en": "Why do you think foreign maps got Korea's shape wrong for so long?",
+          "ko": "외국 지도가 오랫동안 한국의 모양을 틀리게 그린 이유는 무엇일까요?",
+          "zh": "你认为外国地图为什么长期画错韩国的形状？",
+          "pinyin": "Nǐ rènwéi wàiguó dìtú wèishénme chángqī huà cuò Hánguó de xíngzhuàng?"
+        },
+        {
+          "en": "Would you buy a reproduction or save for an original?",
+          "ko": "복제품을 살 것인가요, 원본을 위해 돈을 모을 것인가요?",
+          "zh": "你会买复制品，还是攒钱买原件？",
+          "pinyin": "Nǐ huì mǎi fùzhìpǐn, háishì zǎnqián mǎi yuánjiàn?"
+        },
+        {
+          "en": "What old object in your home would you never sell?",
+          "ko": "집에 있는 물건 중 절대 팔지 않을 것은 무엇인가요?",
+          "zh": "家里有什么旧物你绝不会卖？",
+          "pinyin": "Jiālǐ yǒu shénme jiùwù nǐ jué bù huì mài?"
+        },
+        {
+          "en": "How do you decide whether an old item is valuable?",
+          "ko": "오래된 물건의 가치를 어떻게 판단하나요?",
+          "zh": "你怎样判断一件旧物的价值？",
+          "pinyin": "Nǐ zěnyàng pànduàn yī jiàn jiùwù de jiàzhí?"
+        },
+        {
+          "en": "Should history be taught more through objects and maps?",
+          "ko": "역사는 물건과 지도로 더 많이 가르쳐야 할까요?",
+          "zh": "历史课应该更多借助实物和地图来教吗？",
+          "pinyin": "Lìshǐkè yīnggāi gèng duō jièzhù shíwù hé dìtú lái jiāo ma?"
+        }
+      ],
+      "tabKo": "고지도",
+      "tabZh": "古地图"
     },
     {
-      id: "internet-banks",
-      section: { en: "Business & Society", ko: "비즈니스·사회", zh: "商业·社会" },
-      level: { en: "Intermediate", ko: "중급", zh: "中级" },
-      date: "2026-12-02",
-      titleEn: "Internet-only banks step up competition for foreign customers",
-      titleKo: "인터넷은행, 외국인 고객 유치 경쟁 가열",
-      titleZh: "互联网银行加码争夺外籍客户",
-      url: "https://www.koreatimes.co.kr/business/banking-finance/20261202/internet-only-banks-step-up-competition-for-foreign-customers",
-      summaryEn: "Kbank began offering deposit, savings and debit card services to foreign residents in Korea on Tuesday, joining KakaoBank and Toss Bank in competing beyond Korean nationals. Foreign residents from more than 200 countries can open accounts remotely and verify their identity with a foreign registration card or a residency card. KakaoBank attracted 20,000 foreign-resident accounts within a month of launching its service. Banks still struggle to assess foreign borrowers' credit history and to recover loans when customers leave Korea.",
-      summaryKo: "케이뱅크가 12월 1일부터 국내 외국인 거주자에게 예금·적금과 체크카드 서비스를 제공하기 시작했습니다. 카카오뱅크와 토스뱅크도 앞서 이 시장에 뛰어들었습니다. 200개국 이상 외국인 거주자는 외국인등록증이나 영주권으로 신원을 확인하고 비대면으로 계좌를 만들 수 있습니다. 카카오뱅크는 서비스 출시 한 달 만에 외국인 계좌 2만 개를 모았습니다. 다만 외국인 차입자의 신용 이력을 평가하고, 고객이 한국을 떠났을 때 대출을 회수하는 일은 여전히 어렵습니다.",
-      summaryZh: "Kbank从周二开始向在韩外籍居民提供存款、储蓄和借记卡服务，与KakaoBank、Toss Bank一道争取韩国国民以外的客户。来自200多个国家的外籍居民可凭外国人登录证或永久居留证远程开户。KakaoBank推出服务一个月内吸引了2万个外籍居民账户。不过，评估外籍借款人的信用记录、在客户离境后追回贷款，仍是银行面临的难题。",
-      byline: "By Lee Hyo-jin · Published Dec 2, 2026",
-      bodyEn: [
-        "Competition for foreign customers is heating up among Korea's three internet-only banks — KakaoBank, Toss Bank and Kbank — as lenders seek to expand their customer base beyond Korean nationals, industry officials said Wednesday.",
-        "Kbank began offering financial services to foreign residents on Tuesday, including deposit and savings accounts, debit cards and accounts for sole proprietors.",
-        "Under the new service, foreign residents from more than 200 countries can open accounts remotely through Kbank's mobile app. Customers aged 17 or older can verify their identities using a foreign registration card or permanent residency card, followed by facial recognition or verification through an account at another bank.",
-        "The service also targets foreign business owners, who can open accounts designed for sole proprietors and link them to the bank's parking account to manage business funds. The bank plans to introduce overseas remittance services covering about 70 countries in the first quarter of 2027.",
-        "The move puts Kbank in more direct competition with KakaoBank and Toss Bank, which have already established a presence in the market.",
-        "KakaoBank launched its foreigner-only account in October and attracted 20,000 accounts within a month, with subscribers from 124 countries, according to the lender. International students accounted for the largest share at 37.8 percent, followed by foreign workers at 26.3 percent. The bank also issued more than 10,000 debit cards linked to the accounts.",
-        "Toss Bank was the first internet-only lender to introduce financial products targeting foreign residents, launching them in May 2022. Customers with a foreign registration card can open their bank account through the app without visiting a branch.",
-        "As the country's foreign resident population grows, their contribution to economic activity, including consumer spending, payments and cross-border remittances, is also increasing, prompting local banks to pay greater attention to the segment.",
-        "Industry officials say internet-only banks' mobile-first business model could give them an edge in attracting foreign customers, who may find it more convenient to handle financial matters through mobile apps than visit bank branches.",
-        "However, expanding services for foreign customers also presents challenges, particularly in lending. Assessing foreign borrowers' creditworthiness remains difficult, as many have limited credit histories in Korea. Recovering unpaid loans can also be challenging when borrowers leave the country.",
-        "\"The competition will ultimately shift from opening accounts to determining which bank becomes the primary banking partner for long-term foreign residents. To achieve that, offering lending products will be essential,\" a banking industry official said. \"Going forward, banks will need to develop credit assessment systems that incorporate income information and transaction data, while also establishing systems to manage default risks.\""
+      "id": "migrant-workers-stay",
+      "section": {
+        "en": "Economy & Labor",
+        "ko": "경제·노동",
+        "zh": "经济·劳动"
+      },
+      "level": {
+        "en": "Intermediate",
+        "ko": "중급",
+        "zh": "中级"
+      },
+      "date": "2026-12-05",
+      "titleEn": "Korean companies want migrant workers to stay longer, but also fear job-switching",
+      "titleKo": "중소기업들, 외국인 근로자 더 오래 쓰고 싶지만 이직은 걱정",
+      "titleZh": "韩国中小企业希望外籍劳工停留更久，却担心跳槽",
+      "url": "https://www.koreatimes.co.kr/southkorea/globalcommunity/20261205/korean-companies-want-migrant-workers-to-stay-longer-but-also-fear-job-switching",
+      "summaryEn": "A survey of 310 small and mid-sized Korean firms found that employers want E-9 migrant workers to stay longer but are wary of letting them change jobs freely. The companies said an average stay of 6.3 years would be appropriate, compared with the current maximum of four years and 10 months. Most also said next year's E-9 intake should be at least this year's level.",
+      "summaryKo": "중소기업 310곳을 조사한 결과, 사업주들은 E-9 외국인 근로자가 더 오래 머물기를 원하면서도 자유로운 이직에는 우려를 보였다. 적정 체류 기간으로 평균 6.3년을 꼽았고, 현행 최장 4년 10개월과 차이가 있다. 대부분은 내년 E-9 도입 규모가 올해 이상이어야 한다고 답했다.",
+      "summaryZh": "对310家韩国中小企业的调查显示，雇主希望E-9外籍劳工停留更久，但又担心他们自由跳槽。企业认为平均6.3年的停留期较为合适，而现行上限为4年10个月。多数企业还表示，明年的E-9引进规模应不低于今年。",
+      "byline": "By Jung Min-ho · Published Dec 5, 2026",
+      "bodyEn": [
+        "Small and mid-sized Korean companies want to keep foreign workers for longer, but they are also wary of letting those workers change employers freely, a new report showed on Friday.",
+        "The survey covered 310 manufacturing, construction and service firms with fewer than 300 employees that hire migrant workers on the E-9 nonprofessional employment visa. It was released by the Korea Enterprises Federation, a major business advocacy group.",
+        "Under the current Employment Permit System, E-9 workers can stay for up to four years and 10 months per entry: an initial three years, plus a further one year and 10 months if their employer rehires them.",
+        "Of the 310 firms, 172 said the current limit is not appropriate. When asked what stay would be appropriate, they gave an average of 6.3 years. Sixty-four percent chose five to under 10 years, and 15.6 percent chose 10 years or more. The remaining 20.4 percent chose a period shorter than five years.",
+        "Overall, 49.4 percent of firms named the “short permitted stay” as their biggest institutional difficulty, up from 31.4 percent in 2023, 41.3 percent in 2024 and 47.4 percent last year.",
+        "The government is pursuing a plan that would let skilled workers stay longer without having to leave Korea. Asked what workers should need to qualify, firms most often cited working at the same workplace for a set period (31.3 percent), followed by Korean language ability (30.7 percent).",
+        "Employers are not enthusiastic about easing limits on workplace changes for non-Koreans, a policy under consideration as part of the government’s reform road map.",
+        "If the restrictions were relaxed, 50.3 percent said they would worry most about production disruptions from staffing gaps. Another 35.8 percent cited labor-management burdens, such as deliberate slacking to force a transfer. Another 35.2 percent cited higher costs for hiring and training new staff. Respondents could give multiple answers.",
+        "Job-switching has already become a concern for many employers. About 27.4 percent of firms said they had received a transfer request in the past year. The chief reason, at 51.8 percent, was dissatisfaction with working conditions, including demands for higher pay.",
+        "The government has cut the E-9 intake quota sharply, from 165,000 in 2024 to 80,000 this year. Now, most firms are against any further reduction, with 94.5 percent saying they need at least this year’s level next year."
       ],
-      expressions: [
-        { en: "foreign residents", ko: "외국인 거주자", zh: "外籍居民", pinyin: "wàijí jūmín", ex: "Kbank now serves foreign residents in Korea." },
-        { en: "open an account remotely", ko: "비대면으로 계좌를 개설하다", zh: "远程开户", pinyin: "yuǎnchéng kāihù", ex: "You can open an account remotely through the app." },
-        { en: "verify one's identity", ko: "신원을 확인하다", zh: "验证身份", pinyin: "yànzhèng shēnfèn", ex: "Customers verify their identity with a registration card." },
-        { en: "creditworthiness", ko: "신용도", zh: "信用状况", pinyin: "xìnyòng zhuàngkuàng", ex: "Assessing creditworthiness is difficult for newcomers." },
-        { en: "primary banking partner", ko: "주거래 은행", zh: "主要往来银行", pinyin: "zhǔyào wǎnglái yínháng", ex: "Banks want to become the primary banking partner." }
-      ],
-      zhVocab: [
-        { zh: "账户", pinyin: "zhànghù", ko: "계좌" },
-        { zh: "外籍居民", pinyin: "wàijí jūmín", ko: "외국인 거주자" },
-        { zh: "汇款", pinyin: "huìkuǎn", ko: "송금" },
-        { zh: "借记卡", pinyin: "jièjìkǎ", ko: "체크카드" },
-        { zh: "信用", pinyin: "xìnyòng", ko: "신용" },
-        { zh: "贷款", pinyin: "dàikuǎn", ko: "대출" }
-      ],
-      questions: [
+      "vocab": [
         {
-          en: "What new service did Kbank launch, and who can use it?",
-          ko: "케이뱅크가 어떤 새 서비스를 시작했고, 누가 쓸 수 있나요?",
-          zh: "Kbank 推出了什么新服务？谁可以使用？",
-          pinyin: "Kbank tuīchū le shénme xīn fúwù? Shéi kěyǐ shǐyòng?",
-          hint: "deposit and savings accounts · debit cards · foreign residents · remotely",
-          modelEn: "Kbank now offers deposit and savings accounts, debit cards and accounts for sole proprietors to foreign residents. Anyone aged 17 or older from more than 200 countries can open an account remotely and verify their identity with a foreign registration card.",
-          modelKo: "케이뱅크는 이제 외국인 거주자에게 예금·적금 계좌, 체크카드, 개인사업자 계좌를 제공합니다. 200개국 이상에서 온 17세 이상이라면 누구나 비대면으로 계좌를 열고 외국인등록증으로 신원을 확인할 수 있습니다.",
-          modelZh: "Kbank现在向外籍居民提供存款和储蓄账户、借记卡以及个体经营者账户。来自200多个国家、年满17岁的人都可以远程开户，并用外国人登录证验证身份。",
-          modelPinyin: "Kbank xiànzài xiàng wàijí jūmín tígōng cúnkuǎn hé chǔxù zhànghù, jièjìkǎ yǐjí gètǐ jīngyíngzhě zhànghù. Láizì liǎngbǎi duō gè guójiā, niánmǎn shíqī suì de rén dōu kěyǐ yuǎnchéng kāihù, bìng yòng wàiguórén dēngjìzhèng yànzhèng shēnfèn.",
-          modelZhKo: "Kbank는 이제 외국인 거주자에게 예금·적금 계좌, 체크카드, 개인사업자 계좌를 제공한다. 200여 개국에서 온 17세 이상이면 누구나 원격으로 계좌를 개설하고 외국인등록증으로 신원을 확인할 수 있다."
+          "en": "migrant worker",
+          "pos": "명사구",
+          "ko": "이주 노동자, 외국인 근로자",
+          "ex": "Firms hire migrant workers on the E-9 visa.",
+          "zh": "外籍劳工",
+          "pinyin": "wàijí láogōng"
         },
         {
-          en: "How are KakaoBank, Toss Bank and Kbank competing for foreign customers?",
-          ko: "카카오뱅크, 토스뱅크, 케이뱅크는 외국인 고객을 어떻게 두고 경쟁하나요?",
-          zh: "KakaoBank、Toss Bank 和 Kbank 怎样争夺外籍客户？",
-          pinyin: "KakaoBank, Toss Bank hé Kbank zěnyàng zhēngduó wàijí kèhù?",
-          hint: "fee-free transfers · remittances · launch first · expand products",
-          modelEn: "They compete on convenience and price. KakaoBank offers fee-free transfers and ATM withdrawals plus remittances, Toss Bank was the first to target foreign residents in 2022, and Kbank is adding sole-proprietor accounts and plans remittances to about 70 countries next year.",
-          modelKo: "편의성과 가격으로 경쟁합니다. 카카오뱅크는 무료 송금과 ATM 인출, 해외 송금을 제공하고, 토스뱅크는 2022년 외국인 거주자를 처음 겨냥했으며, 케이뱅크는 개인사업자 계좌를 더하고 내년에 약 70개국 송금을 준비하고 있습니다.",
-          modelZh: "它们在便利性和价格上竞争。KakaoBank提供免费转账、ATM取款和跨境汇款；Toss Bank在2022年率先瞄准外籍居民；Kbank增加了个体经营者账户，并计划明年开通约70个国家的汇款。",
-          modelPinyin: "Tāmen zài biànlìxìng hé jiàgé shàng jìngzhēng. KakaoBank tígōng miǎnfèi zhuǎnzhàng, ATM qǔkuǎn hé kuàjìng huìkuǎn; Toss Bank zài èr líng èr èr nián shuàixiān qiáozhǔn wàijí jūmín; Kbank zēngjiā le gètǐ jīngyíngzhě zhànghù, bìng jìhuà míngnián kāitōng yuē qīshí gè guójiā de huìkuǎn.",
-          modelZhKo: "이들은 편의성과 가격으로 경쟁한다. KakaoBank는 무료 송금, ATM 출금, 해외 송금을 제공하고, Toss Bank는 2022년 외국인 거주자를 처음 겨냥했으며, Kbank는 개인사업자 계좌를 추가하고 내년에 약 70개국 송금을 준비한다."
+          "en": "advocacy group",
+          "pos": "명사구",
+          "ko": "이익 옹호 단체",
+          "ex": "The report was released by a major business advocacy group.",
+          "zh": "倡导团体",
+          "pinyin": "chàngdǎo tuántǐ"
         },
         {
-          en: "What makes lending to foreign residents difficult for banks, and why does it matter?",
-          ko: "은행이 외국인 거주자에게 대출하는 것이 왜 어렵고, 왜 중요한가요?",
-          zh: "银行为什么难以向外籍居民放贷？这为什么重要？",
-          pinyin: "Yínháng wèishénme nányǐ xiàng wàijí jūmín fàngdài? Zhè wèishénme zhòngyào?",
-          hint: "limited credit history · leave the country · default risk · long-term customers",
-          modelEn: "Many foreign residents have a limited credit history in Korea, and if they leave the country it is hard to recover an unpaid loan. That matters because lending is how a bank becomes someone's primary banking partner, not just a place to hold a salary.",
-          modelKo: "많은 외국인 거주자는 한국에서 신용 이력이 짧고, 한국을 떠나면 미납 대출을 회수하기 어렵습니다. 대출이 있어야 은행이 단순한 급여 보관처가 아니라 주거래 은행이 될 수 있기 때문에 중요합니다.",
-          modelZh: "许多外籍居民在韩国的信用记录有限，而且一旦离境，未还贷款很难追回。这很重要，因为只有提供贷款，银行才能成为客户的主要往来银行，而不只是存放工资的地方。",
-          modelPinyin: "Xǔduō wàijí jūmín zài Hánguó de xìnyòng jìlù yǒuxiàn, érqiě yīdàn líjìng, wèihuán dàikuǎn hěn nán zhuīhuí. Zhè hěn zhòngyào, yīnwèi zhǐyǒu tígōng dàikuǎn, yínháng cái néng chéngwéi kèhù de zhǔyào wǎnglái yínháng, ér bù zhǐshì cúnfàng gōngzī de dìfāng.",
-          modelZhKo: "많은 외국인 거주자는 한국에서 신용 기록이 제한적이고, 출국하면 미상환 대출을 회수하기 어렵다. 대출을 제공해야 은행이 단순한 급여 보관처가 아니라 주거래 은행이 될 수 있기 때문에 중요하다."
+          "en": "quota",
+          "pos": "명사",
+          "ko": "할당량, 쿼터",
+          "ex": "The government has cut the E-9 intake quota sharply.",
+          "zh": "配额",
+          "pinyin": "pèi'é"
         },
         {
-          en: "If you moved to a new country, what would you check first before opening a bank account?",
-          ko: "새 나라로 이사한다면 계좌를 열기 전에 무엇을 먼저 확인하겠습니까?",
-          zh: "如果你搬到一个新国家，开户前会先了解什么？",
-          pinyin: "Rúguǒ nǐ bān dào yīgè xīn guójiā, kāihù qián huì xiān liǎojiě shénme?",
-          hint: "documents required · fees · English support · remittance",
-          modelEn: "First, I would check which documents I need and whether I can open the account without visiting a branch. Then I would compare monthly fees, ATM access, English support and the cost of sending money home, because those small costs add up quickly.",
-          modelKo: "먼저 어떤 서류가 필요한지, 지점에 가지 않고 계좌를 열 수 있는지 확인하겠습니다. 그다음 월 수수료, ATM 이용, 영어 지원, 본국 송금 비용을 비교하겠습니다. 그런 작은 비용이 금방 쌓이기 때문입니다.",
-          modelZh: "首先，我会了解需要哪些文件，以及能否不去网点就开户。然后我会比较月费、ATM使用、英语服务和往国内汇款的费用，因为这些小额成本很快就会累积起来。",
-          modelPinyin: "Shǒuxiān, wǒ huì liǎojiě xūyào nǎxiē wénjiàn, yǐjí néngfǒu bù qù wǎngdiǎn jiù kāihù. Ránhòu wǒ huì bǐjiào yuèfèi, ATM shǐyòng, Yīngyǔ fúwù hé wǎng guónèi huìkuǎn de fèiyòng, yīnwèi zhèxiē xiǎo'é chéngběn hěn kuài jiù huì lěijī qǐlái.",
-          modelZhKo: "먼저 어떤 서류가 필요한지, 지점에 가지 않고 계좌를 개설할 수 있는지 알아보겠다. 그다음 월 수수료, ATM 이용, 영어 서비스, 본국 송금 비용을 비교하겠다. 이런 작은 비용이 금방 쌓이기 때문이다."
+          "en": "rehire",
+          "pos": "동사",
+          "ko": "다시 고용하다",
+          "ex": "Workers can stay longer if their employer rehires them.",
+          "zh": "重新雇用",
+          "pinyin": "chóngxīn gùyòng"
+        },
+        {
+          "en": "staffing gap",
+          "pos": "명사구",
+          "ko": "인력 공백",
+          "ex": "Firms worry about production disruptions from staffing gaps.",
+          "zh": "人手缺口",
+          "pinyin": "rénshǒu quēkǒu"
+        },
+        {
+          "en": "disruption",
+          "pos": "명사",
+          "ko": "차질, 중단",
+          "ex": "Half of the firms worry most about production disruptions.",
+          "zh": "中断，干扰",
+          "pinyin": "zhōngduàn"
+        },
+        {
+          "en": "labor-management",
+          "pos": "명사",
+          "ko": "노사(노동과 경영)",
+          "ex": "Some cited labor-management burdens.",
+          "zh": "劳资",
+          "pinyin": "láozī"
+        },
+        {
+          "en": "deliberate slacking",
+          "pos": "명사구",
+          "ko": "의도적인 태업",
+          "ex": "Some worry about deliberate slacking to force a transfer.",
+          "zh": "故意怠工",
+          "pinyin": "gùyì dàigōng"
+        },
+        {
+          "en": "intake",
+          "pos": "명사",
+          "ko": "인력 유입 규모, 도입량",
+          "ex": "The E-9 intake quota fell from 165,000 to 80,000.",
+          "zh": "引进规模",
+          "pinyin": "yǐnjìn guīmó"
+        },
+        {
+          "en": "institutional difficulty",
+          "pos": "명사구",
+          "ko": "제도적 어려움",
+          "ex": "Firms named the short stay as their biggest institutional difficulty.",
+          "zh": "制度上的困难",
+          "pinyin": "zhìdù shàng de kùnnan"
         }
       ],
-      followups: [
-        { en: "How many bank apps do you have on your phone right now?", ko: "지금 휴대폰에 은행 앱이 몇 개 있나요?", zh: "你现在手机里有几个银行应用？", pinyin: "Nǐ xiànzài shǒujī lǐ yǒu jǐ gè yínháng yìngyòng?" },
-        { en: "Would you rather use a branch or an app for a serious problem? Why?", ko: "중요한 문제는 지점과 앱 중 어디서 해결하고 싶나요? 이유는요?", zh: "遇到重要问题，你更愿意去网点还是用应用？为什么？", pinyin: "Yùdào zhòngyào wèntí, nǐ gèng yuànyì qù wǎngdiǎn háishì yòng yìngyòng? Wèishénme?" },
-        { en: "What fees annoy you most when you use a bank?", ko: "은행을 쓸 때 어떤 수수료가 가장 짜증나나요?", zh: "使用银行时，哪些费用最让你烦？", pinyin: "Shǐyòng yínháng shí, nǎxiē fèiyòng zuì ràng nǐ fán?" },
-        { en: "Do you think banks should offer services in English by law?", ko: "은행이 법으로 영어 서비스를 제공해야 한다고 생각하나요?", zh: "你认为银行应该依法提供英语服务吗？", pinyin: "Nǐ rènwéi yínháng yīnggāi yīfǎ tígōng Yīngyǔ fúwù ma?" },
-        { en: "How do you send money to another country? Is it easy?", ko: "다른 나라로 송금할 때 어떻게 하나요? 쉬운가요?", zh: "你怎样向其他国家汇款？方便吗？", pinyin: "Nǐ zěnyàng xiàng qítā guójiā huìkuǎn? Fāngbiàn ma?" },
-        { en: "What would make you switch your main bank?", ko: "주거래 은행을 바꾸게 만드는 조건은 무엇인가요?", zh: "什么会让你更换主要银行？", pinyin: "Shénme huì ràng nǐ gēnghuàn zhǔyào yínháng?" },
-        { en: "Is it fair for banks to charge foreigners more for the same service?", ko: "은행이 같은 서비스에 외국인에게 더 많은 비용을 받는 것이 공정할까요?", zh: "银行对同样的服务向外籍人士收费更高，公平吗？", pinyin: "Yínháng duì tóngyàng de fúwù xiàng wàijí rénshì shōufèi gèng gāo, gōngpíng ma?" },
-        { en: "What is the first thing you would fix in Korea's banking system for foreigners?", ko: "외국인을 위해 한국 은행 시스템에서 가장 먼저 고칠 점은 무엇인가요?", zh: "为了外籍人士，你会最先改善韩国银行体系的哪一点？", pinyin: "Wèile wàijí rénshì, nǐ huì zuìxiān gǎishàn Hánguó yínháng tǐxì de nǎ yī diǎn?" }
-      ]
+      "expressions": [
+        {
+          "en": "be wary of",
+          "ko": "~을 경계하다, 우려하다",
+          "zh": "对……保持警惕",
+          "pinyin": "duì……bǎochí jǐngtì",
+          "ex": "They are wary of letting workers change employers freely."
+        },
+        {
+          "en": "name A as the biggest difficulty",
+          "ko": "A를 가장 큰 어려움으로 꼽다",
+          "zh": "把A列为最大困难",
+          "pinyin": "bǎ A lièwéi zuìdà kùnnan",
+          "ex": "49.4 percent named the short permitted stay as their biggest difficulty."
+        },
+        {
+          "en": "up from",
+          "ko": "~에서 증가한",
+          "zh": "高于",
+          "pinyin": "gāoyú",
+          "ex": "The share rose to 49.4 percent, up from 31.4 percent in 2023."
+        },
+        {
+          "en": "be against any further reduction",
+          "ko": "추가 감축에 반대하다",
+          "zh": "反对进一步削减",
+          "pinyin": "fǎnduì jìnyībù xuējiǎn",
+          "ex": "Most firms are against any further reduction."
+        },
+        {
+          "en": "qualify for",
+          "ko": "~할 자격을 갖추다",
+          "zh": "符合……的条件",
+          "pinyin": "fúhé……de tiáojiàn",
+          "ex": "Asked what workers should need to qualify, firms cited Korean ability."
+        }
+      ],
+      "questions": [
+        {
+          "en": "What did the 310 companies say about the current four-year-and-10-month stay limit?",
+          "ko": "310개 기업은 현행 4년 10개월 체류 한도에 대해 뭐라고 했나요?",
+          "zh": "310家企业对现行4年10个月的停留上限怎么看？",
+          "pinyin": "310 jiā qǐyè duì xiànxíng sì nián shí gè yuè de tíngliú shàngxiàn zěnme kàn?",
+          "hint": "172 firms · not appropriate · 6.3 years on average",
+          "modelEn": "More than half of them, 172 firms, said the current limit is not appropriate. On average they thought 6.3 years would be right, and 64 percent chose between five and ten years.",
+          "modelKo": "310곳 중 172곳이 현행 한도가 적절하지 않다고 답했습니다. 평균적으로 6.3년이 적절하다고 봤고, 64%는 5년 이상 10년 미만을 골랐습니다.",
+          "modelZh": "310家企业中有172家认为现行上限不合适。他们平均认为6.3年较为合适，64%选择了5年至10年之间。"
+        },
+        {
+          "en": "Why are employers worried about making job-switching easier?",
+          "ko": "사업주들은 이직을 쉽게 하는 것을 왜 걱정하나요?",
+          "zh": "雇主为什么担心放宽跳槽限制？",
+          "pinyin": "Gùzhǔ wèishénme dānxīn fàngkuān tiàocáo xiànzhì?",
+          "hint": "staffing gaps · production · slacking · training costs",
+          "modelEn": "Half of them fear production disruptions if workers leave and create staffing gaps. Others worry about labor-management problems such as deliberate slacking to force a transfer, and about the cost of hiring and training replacements.",
+          "modelKo": "절반은 근로자가 떠나 인력 공백이 생기면 생산에 차질이 빚어질까 봐 걱정합니다. 전출을 요구하려고 일부러 태업하는 노사 문제와, 새 인력을 뽑고 교육하는 비용도 우려합니다.",
+          "modelZh": "一半企业担心工人离开造成人手缺口、影响生产。其他企业则担心故意怠工以迫使调岗等劳资问题，以及招聘和培训新人的成本。"
+        },
+        {
+          "en": "Do you think letting foreign workers stay longer is good for Korea's economy? Why?",
+          "ko": "외국인 근로자가 더 오래 머무는 것이 한국 경제에 좋다고 생각하나요? 그 이유는요?",
+          "zh": "你认为让外籍劳工停留更久对韩国经济有利吗？为什么？",
+          "pinyin": "Nǐ rènwéi ràng wàijí láogōng tíngliú gèng jiǔ duì Hánguó jīngjì yǒulì ma? Wèishénme?",
+          "hint": "shrinking workforce · skills · training cost · integration",
+          "modelEn": "Yes, I think so, because Korea's workforce is shrinking and factories in the regions struggle to find workers. Keeping experienced workers longer reduces training costs and helps small firms plan, as long as their rights and safety are protected.",
+          "modelKo": "네, 그렇다고 봅니다. 한국의 노동력이 줄고 지방 공장은 일손을 구하기 어렵기 때문입니다. 숙련 인력이 더 오래 머물면 교육 비용이 줄고 중소기업이 계획을 세우기 쉬워집니다. 다만 권리와 안전이 보장되어야 합니다.",
+          "modelZh": "我认为是的。韩国劳动力在减少，地方工厂很难招到人。熟练工人留得更久能降低培训成本，也便于中小企业做规划，前提是他们的权益和安全得到保障。"
+        },
+        {
+          "en": "What would make a foreign worker want to stay at the same company longer?",
+          "ko": "외국인 근로자가 같은 회사에 더 오래 머물고 싶게 만드는 것은 무엇일까요?",
+          "zh": "什么会让外籍劳工愿意在同一家公司待更久？",
+          "pinyin": "Shénme huì ràng wàijí láogōng yuànyì zài tóngyī jiā gōngsī dài gèng jiǔ?",
+          "hint": "fair pay · housing · language support · clear promotion",
+          "modelEn": "Fair pay and predictable overtime would matter most, followed by decent housing and help with Korean. If workers can see a clear path to a better role, they are less likely to look for another company just to raise their income.",
+          "modelKo": "공정한 임금과 예측 가능한 초과근무가 가장 중요하고, 그다음이 괜찮은 주거와 한국어 지원입니다. 더 나은 자리로 가는 길이 보이면, 임금을 올리려고 다른 회사를 찾을 가능성이 줄어듭니다.",
+          "modelZh": "公平的薪酬和可预期的加班最重要，其次是像样的住房和韩语支持。如果工人能看到晋升的清晰路径，就不太会为了加薪而另找公司。"
+        }
+      ],
+      "followups": [
+        {
+          "en": "Do you work with foreign colleagues? How is it?",
+          "ko": "외국인 동료와 함께 일하나요? 어떤가요?",
+          "zh": "你和外国同事一起工作吗？感觉如何？",
+          "pinyin": "Nǐ hé wàiguó tóngshì yīqǐ gōngzuò ma? Gǎnjué rúhé?"
+        },
+        {
+          "en": "What is the biggest staffing problem in your industry?",
+          "ko": "당신 업종의 가장 큰 인력 문제는 무엇인가요?",
+          "zh": "你所在行业最大的人手问题是什么？",
+          "pinyin": "Nǐ suǒzài hángyè zuìdà de rénshǒu wèntí shì shénme?"
+        },
+        {
+          "en": "Have you ever changed jobs? What pushed you to do it?",
+          "ko": "이직한 적이 있나요? 무엇이 계기가 됐나요?",
+          "zh": "你换过工作吗？是什么促使你这么做？",
+          "pinyin": "Nǐ huànguò gōngzuò ma? Shì shénme cùshǐ nǐ zhème zuò?"
+        },
+        {
+          "en": "What would make you stay at a company for ten years?",
+          "ko": "어떤 회사라면 10년을 다닐 수 있을까요?",
+          "zh": "什么样的公司能让你待十年？",
+          "pinyin": "Shénme yàng de gōngsī néng ràng nǐ dài shí nián?"
+        },
+        {
+          "en": "Should companies provide Korean lessons for foreign staff?",
+          "ko": "회사가 외국인 직원에게 한국어 수업을 제공해야 할까요?",
+          "zh": "公司应该为外籍员工提供韩语课吗？",
+          "pinyin": "Gōngsī yīnggāi wèi wàijí yuángōng tígōng Hányǔ kè ma?"
+        },
+        {
+          "en": "Is it fair to limit how often foreign workers can change jobs?",
+          "ko": "외국인 근로자의 이직 횟수를 제한하는 것이 공정할까요?",
+          "zh": "限制外籍劳工换工作的频率公平吗？",
+          "pinyin": "Xiànzhì wàijí láogōng huàn gōngzuò de pínlǜ gōngpíng ma?"
+        },
+        {
+          "en": "How does your company keep experienced people from leaving?",
+          "ko": "당신 회사는 숙련 인력이 떠나지 않게 어떻게 하나요?",
+          "zh": "你的公司怎样留住有经验的员工？",
+          "pinyin": "Nǐ de gōngsī zěnyàng liúzhù yǒu jīngyàn de yuángōng?"
+        },
+        {
+          "en": "What would you tell a foreign worker thinking of moving to Korea?",
+          "ko": "한국으로 오려는 외국인 근로자에게 어떤 조언을 하겠습니까?",
+          "zh": "你会对想来韩国工作的外籍劳工说什么？",
+          "pinyin": "Nǐ huì duì xiǎng lái Hánguó gōngzuò de wàijí láogōng shuō shénme?"
+        }
+      ],
+      "tabKo": "외국인 근로",
+      "tabZh": "外籍劳工"
     }
   ]
 };
@@ -1686,6 +2522,26 @@ function pickVoice() {
   cands.sort(function (a, b) { return score(b) - score(a); });
   return cands[0];
 }
+function pickVoiceTag(tag) {
+  if (!ttsAvailable()) return null;
+  var voices = [];
+  try { voices = window.speechSynthesis.getVoices() || []; } catch (e) { voices = []; }
+  if (!voices.length) return null;
+  var want = normLang(tag).slice(0, 2);
+  var cands = voices.filter(function (v) { return normLang(v.lang).indexOf(want) === 0; });
+  if (!cands.length) return null;
+  var full = normLang(tag);
+  var score = function (v) {
+    var lang = normLang(v.lang), s = 0;
+    if (lang === full) s += 40;
+    if (v.localService) s += 6;
+    if (v.default) s += 4;
+    if (want === "ko" && /yuna|sora|goyang|hyeri|google 한국|korean/i.test(v.name || "")) s += 8;
+    return s;
+  };
+  cands.sort(function (a, b) { return score(b) - score(a); });
+  return cands[0];
+}
 function stopSpeaking() {
   ttsSeq++;
   ttsUtter = null;
@@ -1702,7 +2558,7 @@ function stopSpeaking() {
     }
   } catch (e) {}
 }
-function speakSynth(text, rateOverride, done) {
+function speakSynth(text, rateOverride, done, langTag) {
   text = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
   if (!text) { if (done) done(false); return; }
   if (!ttsAvailable()) {
@@ -1720,11 +2576,11 @@ function speakSynth(text, rateOverride, done) {
     try {
       if (synth.paused) synth.resume();
       var u = new SpeechSynthesisUtterance(text);
-      var v = pickVoice();
+      var v = langTag ? pickVoiceTag(langTag) : pickVoice();
       /* Only hand over a voice we know matches the target language; a wrong
          voice (or none at all) is what makes iOS read in silence. */
       try { if (v) u.voice = v; } catch (e2) { /* ignore */ }
-      u.lang = v && v.lang ? String(v.lang).replace(/_/g, "-") : ttsLang();
+      u.lang = langTag || (v && v.lang ? String(v.lang).replace(/_/g, "-") : ttsLang());
       u.rate = clamp(rateOverride || S.rate || 1, 0.5, 2);
       u.pitch = clamp(S.pitch || 1, 0.5, 2);
       u.volume = 1;
@@ -1787,7 +2643,7 @@ function estimateMs(text, rate) {
   var sec = String(text || "").length / (isZH() ? 4.2 : 13.5) / clamp(rate || 1, 0.5, 2);
   return clamp((sec + 6) * 1000, 4000, 60000);
 }
-function speakOnce(text, rateOverride, done) {
+function speakOnce(text, rateOverride, done, langTag) {
   text = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
   if (!text) { if (done) done(false); return; }
   unlockAudio();
@@ -1809,6 +2665,7 @@ function speakOnce(text, rateOverride, done) {
     }, estimateMs(text, rate));
   };
   armWatch();
+  if (langTag) { speakSynth(text, rate, fin, langTag); return; }
   if (S.apiKey) {
     var ttsRate = clamp(rate, 0.5, 1.5);
     var key = (isZH() ? "zh" : "en") + "|" + ttsRate.toFixed(2) + "|" + text.slice(0, 280);
@@ -1892,6 +2749,8 @@ function wakeChip(on) {
   if (!el) return;
   el.textContent = isZH() ? "🖥 屏幕常亮中 · " : "🖥 화면 유지 중 · ";
   el.hidden = !on;
+  var v = document.getElementById("vcWl");
+  if (v) v.hidden = !on;
 }
 function wakeOn() {
   WAKE.want = true;
@@ -1945,9 +2804,9 @@ function msInit() {
   var set = function (act, fn) {
     try { navigator.mediaSession.setActionHandler(act, fn); } catch (e) {}
   };
-  set("play", function () { readResume(); });
-  set("pause", function () { readPause(); });
-  set("stop", function () { readStop(); });
+  set("play", function () { if (typeof VOC !== "undefined" && VOC.on) { vocResume(); return; } readResume(); });
+  set("pause", function () { if (typeof VOC !== "undefined" && VOC.on) { vocPause(); return; } readPause(); });
+  set("stop", function () { if (typeof VOC !== "undefined" && VOC.on) { vocStop(true); return; } readStop(); });
 }
 msInit();
 /* 지금 읽는 것의 제목(기사) — 잠금화면에 보여 준다 */
@@ -2090,6 +2949,7 @@ function readPump() {
   });
 }
 function readEnqueue(text, rate, label, loop, auto) {
+  if (typeof VOC !== "undefined" && VOC.on) vocAbort();
   text = String(text == null ? "" : text).trim();
   if (!text) return;
   READ.queue.push({ text: text, rate: rate || S.rate, label: label || "", loop: !!loop, auto: !!auto });
@@ -2125,6 +2985,330 @@ document.addEventListener("visibilitychange", function () {
   if (READ.cur) readBar(READ.paused ? "pause" : (READ.cur.loop ? "loop" : "play"), READ.cur.label);
 });
 
+/* =========================================================
+   📚 단어장 — 기사별 핵심 어휘 카드 + 무한반복 듣기
+   · 영어 단어(en-US) → (선택) 한국어 뜻(ko-KR) → 다음 단어 → 처음부터
+   · 재생 중 Wake Lock 으로 화면 유지, MediaSession 으로 잠금화면 제어
+   ========================================================= */
+var VOC = {
+  on: false, playing: false, paused: false, gen: 0, timer: null,
+  list: [], idx: 0, step: 0, rate: 1, readKo: true, showZh: true,
+  fails: 0, single: false
+};
+var VOC_GAP_EN_KO = 420;   /* 단어가 끝나고 뜻이 나오기까지 */
+var VOC_GAP_NEXT = 620;    /* 뜻(또는 단어)이 끝나고 다음 단어까지 */
+
+function vocabWords(filter) {
+  var out = [];
+  KT_DATA.articles.forEach(function (a, ai) {
+    if (filter && filter !== "all" && a.id !== filter) return;
+    (a.vocab || []).forEach(function (w, wi) {
+      out.push({
+        key: a.id + "-" + wi,
+        en: w.en || "", pos: w.pos || "", ko: w.ko || "",
+        ex: w.ex || "", zh: w.zh || "", pinyin: w.pinyin || "",
+        articleId: a.id,
+        articleKo: a.titleKo || a.titleEn || "",
+        articleEn: a.titleEn || "",
+        tab: a.tabKo || a.tabZh || ""
+      });
+    });
+  });
+  return out;
+}
+function vocabFilterValue() {
+  var b = $("#vcFilter .vfilter.is-on");
+  return b ? b.dataset.filter : "all";
+}
+/* 예문 안에서 표제어를 강조 (여러 단어면 구 전체) */
+function vEx(text, word) {
+  var s = esc(text);
+  var w = String(word || "").trim();
+  if (!w) return s;
+  var escW = esc(w).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  try {
+    return s.replace(new RegExp("(" + escW + "\\w*)", "ig"), "<b>$1</b>");
+  } catch (e) { return s; }
+}
+function vocRate() {
+  var b = $("#vcSpeed .is-on");
+  return b ? (parseFloat(b.dataset.rate) || 1) : 1;
+}
+function renderVocab() {
+  var box = $("#vocabList");
+  if (!box) return;
+  var filter = vocabFilterValue();
+  var fl = $("#vcFilter");
+  if (fl) {
+    var fh = '<button type="button" class="vfilter' + (filter === "all" ? " is-on" : "") + '" data-filter="all">' +
+      (isZH() ? "全部 " : "전체 ") + vocabWords("all").length + "</button>";
+    KT_DATA.articles.forEach(function (a, i) {
+      var tab = isZH() ? (a.tabZh || a.tabKo || a.titleZh) : (a.tabKo || a.titleEn);
+      fh += '<button type="button" class="vfilter' + (filter === a.id ? " is-on" : "") + '" data-filter="' + esc(a.id) + '">' +
+        (i + 1) + ". " + esc(tab || a.titleKo) + "</button>";
+    });
+    fl.innerHTML = fh;
+  }
+  var words = vocabWords(filter);
+  var h = "";
+  if (!words.length) {
+    h = '<div class="vempty">' + (isZH() ? "没有可显示的单词。" : "표시할 단어가 없습니다.") + "</div>";
+  } else if (filter === "all") {
+    KT_DATA.articles.forEach(function (a, i) {
+      var ws = vocabWords(a.id);
+      if (!ws.length) return;
+      h += '<div class="vgroup">' + (i + 1) + ". " + esc(isZH() ? (a.titleZh || a.titleKo) : (a.titleKo || a.titleEn)) + " · " + ws.length + (isZH() ? "词" : "개") + "</div>";
+      h += ws.map(vCard).join("");
+    });
+  } else {
+    var a = KT_DATA.articles.filter(function (x) { return x.id === filter; })[0];
+    if (a) h += '<div class="vgroup">' + esc(isZH() ? (a.titleZh || a.titleKo) : (a.titleKo || a.titleEn)) + " · " + words.length + (isZH() ? "词" : "개") + "</div>";
+    h += words.map(vCard).join("");
+  }
+  box.innerHTML = h;
+  var cnt = $("#vcCount");
+  if (cnt) {
+    cnt.textContent = isZH()
+      ? "共 " + vocabWords("all").length + " 个单词 · 正在查看 " + words.length + " 个"
+      : "전체 " + vocabWords("all").length + "개 · 지금 " + words.length + "개";
+  }
+  if (VOC.on && VOC.list.length) vocMark();
+  var zhBtn = $("#vcZh");
+  if (zhBtn) {
+    zhBtn.textContent = VOC.showZh ? "中文 병기 ON" : "中文 병기 OFF";
+    zhBtn.classList.toggle("is-on", VOC.showZh);
+    zhBtn.setAttribute("aria-pressed", VOC.showZh ? "true" : "false");
+  }
+  if (VOC.readKo === false) $("#vcReadKo") && $("#vcReadKo").setAttribute("aria-pressed", "false");
+}
+function vCard(w) {
+  return '<article class="vcard" data-vid="' + esc(w.key) + '">' +
+    '<div class="vtop"><span class="vword">' + esc(w.en) + "</span>" +
+      (w.pos ? '<span class="vpos">' + esc(w.pos) + "</span>" : "") +
+      (VOC.showZh && w.zh ? '<span class="vzh">' + esc(w.zh) + (w.pinyin ? " · " + esc(w.pinyin) : "") + "</span>" : "") +
+    "</div>" +
+    '<div class="vko">' + esc(w.ko) + "</div>" +
+    (w.ex ? '<div class="vex">“' + vEx(w.ex, w.en) + "”</div>" : "") +
+    '<div class="vacts">' +
+      '<button type="button" class="minibtn brand" data-vact="say">🔊 듣기</button>' +
+      '<button type="button" class="minibtn" data-vact="loop">🔂 이 단어만</button>' +
+      '<button type="button" class="minibtn" data-vact="save">⭐ 복습함</button>' +
+    "</div></article>";
+}
+function vocFindCard(key) {
+  var list = $$("#vocabList .vcard");
+  for (var i = 0; i < list.length; i++) if (list[i].dataset.vid === key) return list[i];
+  return null;
+}
+function vocMark() {
+  var w = VOC.list[VOC.idx];
+  $$("#vocabList .vcard").forEach(function (c) { c.classList.remove("is-playing"); });
+  if (!w) return;
+  var el = vocFindCard(w.key);
+  if (el) {
+    el.classList.add("is-playing");
+    try { el.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {}
+  }
+}
+function vocNow(kind) {
+  var kick = $("#vcNowKicker"), word = $("#vcNowWord"), ko = $("#vcNowKo");
+  if (!kick || !word || !ko) return;
+  if (!kind) {
+    kick.textContent = isZH() ? "🔁 循环待机" : "🔁 무한반복 대기 중";
+    word.textContent = isZH() ? "按 ▶ 开始连续播放单词" : "▶ 를 누르면 단어가 계속 이어집니다";
+    ko.textContent = isZH() ? "单词 → 释义 → 下一个单词 · 直到 ⏹ 停止" : "단어 → 뜻 → 다음 단어 · ⏹ 정지 전까지 무한 반복";
+    return;
+  }
+  var w = VOC.list[VOC.idx] || {};
+  var n = VOC.list.length;
+  kick.textContent = (VOC.single ? (isZH() ? "🔂 只重复这一词" : "🔂 이 단어만 반복") : (isZH() ? "🔁 循环播放" : "🔁 무한반복")) +
+    " · " + (VOC.idx + 1) + "/" + n + (VOC.paused ? (isZH() ? " · ⏸ 暂停" : " · ⏸ 일시정지") : "");
+  word.textContent = w.en || "";
+  ko.textContent = (VOC.step === 1 ? "🇰🇷 " : "") + (w.ko || "") + (VOC.showZh && w.zh ? "  ·  " + w.zh : "");
+}
+function vocUi() {
+  var p = $("#vcPlay"), pa = $("#vcPause");
+  if (p) {
+    p.textContent = VOC.on && VOC.playing && !VOC.paused
+      ? (isZH() ? "🔁 循环中" : "🔁 반복 중")
+      : (isZH() ? "▶ 开始循环" : "▶ 무한반복 시작");
+    p.classList.toggle("is-on", VOC.on && VOC.playing && !VOC.paused);
+  }
+  if (pa) {
+    pa.textContent = VOC.paused ? (isZH() ? "▶ 继续" : "▶ 이어서") : (isZH() ? "⏸ 暂停" : "⏸ 일시정지");
+    pa.setAttribute("aria-pressed", VOC.paused ? "true" : "false");
+    pa.classList.toggle("is-on", VOC.paused);
+  }
+  var wl = $("#vcWl");
+  if (wl) wl.hidden = !WAKE.lock;
+}
+/* ---- 재생 시작 ---- */
+function vocPlay(filter) {
+  readStop();
+  var list = vocabWords(filter || vocabFilterValue());
+  if (!list.length) { toast(isZH() ? "没有单词。" : "단어가 없습니다.", 2600); return; }
+  VOC.list = list;
+  VOC.idx = 0; VOC.step = 0; VOC.fails = 0; VOC.single = false;
+  VOC.rate = vocRate();
+  VOC.readKo = $("#vcReadKo") ? $("#vcReadKo").getAttribute("aria-pressed") !== "false" : true;
+  VOC.on = true; VOC.playing = true; VOC.paused = false;
+  VOC.gen++;
+  vocUi();
+  vocStep();
+}
+function vocPlayOne(w) {
+  readStop();
+  VOC.list = [w];
+  VOC.idx = 0; VOC.step = 0; VOC.fails = 0; VOC.single = true;
+  VOC.rate = vocRate();
+  VOC.on = true; VOC.playing = true; VOC.paused = false;
+  VOC.gen++;
+  vocUi();
+  vocStep();
+}
+/* ---- 한 걸음: 영어 단어 → 뜻 ---- */
+function vocStep() {
+  if (!VOC.on || !VOC.playing || VOC.paused) return;
+  var gen = VOC.gen;
+  if (VOC.idx >= VOC.list.length) VOC.idx = 0;
+  var w = VOC.list[VOC.idx];
+  if (!w) return;
+  if (VOC.step === 0) {
+    VOC.step = 0;
+    vocNow(true); vocMark();
+    readBar("loop", (isZH() ? "单词 " : "단어 ") + (VOC.idx + 1) + "/" + VOC.list.length + " · " + w.en);
+    msMeta(w.en, w.ko || (isZH() ? "单词循环" : "단어 반복"));
+    speakOnce(w.en, VOC.rate, function (ok) {
+      if (gen !== VOC.gen || !VOC.playing || VOC.paused) return;
+      VOC.fails = ok === false ? VOC.fails + 1 : 0;
+      if (VOC.fails >= 3) {
+        vocStop(true);
+        ttsWarn(isZH() ? "语音无法播放，已停止循环。请检查静音开关后再按 🔊。" : "음성을 재생하지 못해 반복을 멈췄습니다. 아이폰 왼쪽 무음 스위치를 확인한 뒤 ▶ 를 다시 눌러 주세요.");
+        return;
+      }
+      if (VOC.readKo && w.ko) {
+        VOC.step = 1;
+        VOC.timer = setTimeout(function () { VOC.timer = null; if (gen !== VOC.gen) return; vocStep(); }, VOC_GAP_EN_KO);
+      } else {
+        VOC.step = 0;
+        VOC.timer = setTimeout(function () { VOC.timer = null; if (gen !== VOC.gen) return; vocNext(); }, VOC_GAP_NEXT);
+      }
+    }, "en-US");
+  } else {
+    vocNow(true);
+    speakOnce(w.ko, VOC.rate, function (ok) {
+      if (gen !== VOC.gen || !VOC.playing || VOC.paused) return;
+      VOC.step = 0;
+      VOC.timer = setTimeout(function () { VOC.timer = null; if (gen !== VOC.gen) return; vocNext(); }, VOC_GAP_NEXT);
+    }, "ko-KR");
+  }
+}
+function vocNext() {
+  if (!VOC.on || !VOC.playing || VOC.paused) return;
+  VOC.idx++;
+  if (VOC.idx >= VOC.list.length) VOC.idx = 0;
+  VOC.step = 0;
+  vocStep();
+}
+function vocPause() {
+  if (!VOC.on) return;
+  VOC.paused = true;
+  VOC.gen++;
+  clearTimeout(VOC.timer); VOC.timer = null;
+  stopSpeaking();
+  vocUi(); vocNow(true);
+  readBar("pause", (VOC.list[VOC.idx] || {}).en || "");
+}
+function vocResume() {
+  if (!VOC.on) return;
+  VOC.paused = false; VOC.playing = true;
+  VOC.gen++;
+  vocUi();
+  vocStep();
+}
+function vocAbort() {
+  VOC.on = false; VOC.playing = false; VOC.paused = false;
+  VOC.gen++;
+  clearTimeout(VOC.timer); VOC.timer = null;
+  VOC.list = []; VOC.idx = 0; VOC.step = 0; VOC.fails = 0; VOC.single = false;
+  $$("#vocabList .vcard").forEach(function (c) { c.classList.remove("is-playing"); });
+  vocUi(); vocNow(false);
+}
+function vocStop(silent) {
+  var was = VOC.on;
+  vocAbort();
+  readStop();
+  if (was && !silent) toast(isZH() ? "已停止单词循环。" : "단어 반복을 멈추었습니다.", 2000);
+}
+/* ---- 복습함에 담기 ---- */
+function vocabSave(w, btn) {
+  var items = lsGet(LS.review, []) || [];
+  var dup = false;
+  items.forEach(function (x) { if (String(x.text || "").toLowerCase() === String(w.en).toLowerCase()) dup = true; });
+  if (dup) { toast(isZH() ? "已在复习本里了。" : "이미 복습함에 있습니다.", 2600); return; }
+  items.unshift({
+    id: uid("r"), lang: "en", text: w.en, pinyin: "",
+    trans: w.ko, note: w.ex ? ("예문 · " + w.ex) : "",
+    article: w.articleKo, articleId: w.articleId, question: "",
+    createdAt: nowISO(), box: 1, due: todayKey(), reps: 0
+  });
+  if (!lsSet(LS.review, items.slice(0, 500))) { toast(isZH() ? "存储空间不足。" : "저장 공간이 부족합니다.", 3600); return; }
+  if (btn) { btn.textContent = isZH() ? "⭐ 已收藏" : "⭐ 담김"; btn.disabled = true; }
+  toast(isZH() ? "已加入复习本。在 ⭐ 标签复习。" : "복습함에 담았습니다 · ⭐ 탭에서 복습하세요.", 3200);
+  renderHeroStats();
+}
+/* ---- 단어장 화면 배선 ---- */
+$("#vcFilter").addEventListener("click", function (e) {
+  var b = e.target.closest(".vfilter");
+  if (!b) return;
+  var was = VOC.on && !VOC.paused;
+  if (VOC.on) vocStop(true);
+  $$("#vcFilter .vfilter").forEach(function (x) { x.classList.toggle("is-on", x === b); });
+  renderVocab();
+  if (was) vocPlay(b.dataset.filter);
+});
+$("#vcPlay").addEventListener("click", function () {
+  if (VOC.on && !VOC.paused) { vocPause(); return; }
+  if (VOC.on && VOC.paused) { vocResume(); return; }
+  vocPlay();
+});
+$("#vcPause").addEventListener("click", function () {
+  if (!VOC.on) { toast(isZH() ? "先开始循环。" : "먼저 무한반복을 시작해 주세요.", 2400); return; }
+  if (VOC.paused) vocResume(); else vocPause();
+});
+$("#vcStop").addEventListener("click", function () { vocStop(false); });
+$("#vcSpeed").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-rate]");
+  if (!b) return;
+  $$("#vcSpeed button").forEach(function (x) { x.classList.toggle("is-on", x === b); });
+  VOC.rate = parseFloat(b.dataset.rate) || 1;
+  if (VOC.on && !VOC.paused) { VOC.gen++; clearTimeout(VOC.timer); VOC.timer = null; vocStep(); }
+});
+$("#vcReadKo").addEventListener("click", function () {
+  VOC.readKo = !VOC.readKo;
+  this.textContent = VOC.readKo ? (isZH() ? "🇰🇷 连读释义 ON" : "🇰🇷 뜻 함께 읽기 ON") : (isZH() ? "🇰🇷 连读释义 OFF" : "🇰🇷 뜻 함께 읽기 OFF");
+  this.classList.toggle("is-on", VOC.readKo);
+  this.setAttribute("aria-pressed", VOC.readKo ? "true" : "false");
+});
+$("#vcZh").addEventListener("click", function () {
+  VOC.showZh = !VOC.showZh;
+  renderVocab();
+});
+$("#vcNote").addEventListener("click", function () { vocUi(); });
+$("#vocabList").addEventListener("click", function (e) {
+  var b = e.target.closest("[data-vact]");
+  if (!b) return;
+  var card = b.closest(".vcard");
+  if (!card) return;
+  var key = card.dataset.vid;
+  var w = null;
+  vocabWords("all").forEach(function (x) { if (x.key === key) w = x; });
+  if (!w) return;
+  if (b.dataset.vact === "say") readNow(w.en, vocRate(), isZH() ? "单词" : "단어");
+  else if (b.dataset.vact === "loop") vocPlayOne(w);
+  else if (b.dataset.vact === "save") vocabSave(w, b);
+});
+
 /* ---------- language switching ---------- */
 function setLang(lang) {
   S.lang = lang === "zh" ? "zh" : "en";
@@ -2158,6 +3342,7 @@ function setLang(lang) {
   if (S.article && S.session) renderPracticeHeader();
   renderReview();
   renderHistory();
+  if (S.view === "vocab") renderVocab();
   fillVoiceSelect();
 }
 
@@ -2210,6 +3395,8 @@ function renderHome() {
   });
   renderStats();
   renderHeroStats();
+  var vbc = $("#vbCount");
+  if (vbc) vbc.textContent = vocabWords("all").length;
 }
 function renderHeroStats() {
   var h = lsGet(LS.history, []) || [];
@@ -2356,6 +3543,7 @@ function showView(name) {
   if (name === "review") renderReview();
   if (name === "history") renderHistory();
   if (name === "settings") renderSettingsState();
+  if (name === "vocab") renderVocab();
 }
 
 /* ---------- practice header ---------- */
@@ -2527,6 +3715,7 @@ function askNext() {
 
 /* ---------- session ---------- */
 function beginSession(a) {
+  if (typeof VOC !== "undefined" && VOC.on) vocAbort();
   readStop();
   S.article = a;
   S.turnIndex = 0;
@@ -4179,6 +5368,7 @@ $("#btnQuickStart").addEventListener("click", function () {
   startPractice(a.id);
 });
 $("#btnReviewJump").addEventListener("click", function () { showView("review"); });
+$("#btnVocabJump").addEventListener("click", function () { showView("vocab"); });
 $("#btnBack").addEventListener("click", function () { endConversation(); });
 $("#btnEnd").addEventListener("click", endConversation);
 $("#btnFullText").addEventListener("click", function () {
