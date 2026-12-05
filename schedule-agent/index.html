@@ -731,7 +731,10 @@ function weekdayDate(target, mode){
   }
   if(mode === 'this'){
     var mon2 = new Date(now); mon2.setDate(now.getDate() - ((cur+6)%7));
-    mon2.setDate(mon2.getDate() + ((target+6)%7)); return iso(mon2);
+    mon2.setDate(mon2.getDate() + ((target+6)%7));
+    /* '이번 주'라도 이미 지난 요일이면 다음 주로 넘긴다 (지난 마감을 새로 만들지 않도록) */
+    if(diffDays(iso(mon2), todayISO()) > 0) mon2.setDate(mon2.getDate() + 7);
+    return iso(mon2);
   }
   var d = new Date(now); d.setDate(now.getDate() + ((target - cur + 7) % 7)); return iso(d);
 }
