@@ -1496,11 +1496,11 @@ async function runUSBacktest(){
   if(btn) btn.disabled = true;
   try{
     const mode = $('usBtData').value;
-    let s = null;
+    let s = null, yahooFail = false;
     if(mode === 'yahoo'){
-      if(st) st.textContent = 'Yahoo 6개월 일봉 불러오는 중…';
+      if(st) st.textContent = 'Yahoo 6개월 일봉 불러오는 중…(최대 25초)';
       try { s = await usYahooSeries(); USB.key = 'yahoo'; }
-      catch(e){ s = usEmbeddedSeries(); USB.key = 'embedded'; if(st) st.textContent = 'Yahoo 실패 — 내장 데이터로 계산'; }
+      catch(e){ s = usEmbeddedSeries(); USB.key = 'embedded'; yahooFail = true; }
     } else { s = usEmbeddedSeries(); USB.key = 'embedded'; }
     if(!s) { if(st) st.textContent = '데이터 없음'; return; }
     const opt = { strat: $('usBtStrat').value, top: +$('usBtTop').value, reb: +$('usBtReb').value };
@@ -1520,7 +1520,7 @@ async function runUSBacktest(){
       const d1 = s.dates ? new Date(s.dates[p.e]).toISOString().slice(5,10) : ('D' + (p.e+1));
       return '<tr><td class="small">' + d0 + '–' + d1 + '</td><td class="' + cls(p.ret*100) + '">' + pct(p.ret*100, 2) + '</td><td class="small">' + (p.names && p.names.length ? escHtml(p.names.join(', ')) + (p.picks.length > 3 ? ' 외 ' + (p.picks.length-3) : '') : '현금') + '</td><td class="small">B&H ' + pct(p.bh*100, 2) + '</td></tr>';
     }).join('');
-    if(st) st.textContent = '완료 · ' + s.label + ' · ' + res.periods.length + '구간';
+    if(st) st.textContent = '완료 · ' + s.label + ' · ' + res.periods.length + '구간' + (yahooFail ? ' · Yahoo 실패(내장 대체)' : '');
   }catch(e){
     if(st) st.textContent = '실패: ' + String(e.message || e).slice(0, 40);
   }finally{
