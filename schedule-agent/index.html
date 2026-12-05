@@ -220,6 +220,9 @@ input[type="text"],input[type="password"],input[type="number"],input[type="date"
 .rline .t{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;flex:0 0 auto}
 .rline .tt{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rline.done .tt{text-decoration:line-through;opacity:.6}
+.mini-chk{flex:0 0 auto;width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line2);display:grid;place-items:center;
+  color:transparent;font-size:11px;font-weight:900;margin-right:1px}
+.rline.done .mini-chk{background:linear-gradient(140deg,#2ee6c0,#4f8cff);border-color:transparent;color:#04121a}
 
 /* settings */
 .setrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid rgba(45,64,90,.45)}
@@ -1051,6 +1054,18 @@ function occurrencesIn(it, start, end){
   return out;
 }
 function effectiveDate(it){ return nextOccurrence(it); }
+function nextOccurrenceAfter(it, endISO){
+  var d = it.date, guard = 0;
+  if(it.repeat === 'none') return diffDays(d, endISO) < 0 ? d : '';
+  while(diffDays(d, endISO) <= 0 && guard++ < 800){
+    var p = parseDate(d);
+    if(it.repeat === 'daily') p.setDate(p.getDate()+1);
+    else if(it.repeat === 'weekly') p.setDate(p.getDate()+7);
+    else p.setMonth(p.getMonth()+1);
+    d = iso(p);
+  }
+  return d;
+}
 function isOverdue(it){ return !it.done && it.deadline && diffDays(todayISO(), it.deadline) < 0; }
 function dueSort(it){
   var base = it.deadline || effectiveDate(it);
@@ -1213,7 +1228,7 @@ function itemHTML(it){
       '<div class="imeta">'+meta.join('<span>·</span>')+'</div>' +
       (it.note ? '<div class="inote">'+esc(it.note)+'</div>' : '') +
       '<div class="iact">' +
-        '<a href="'+esc(gcalUrl(it, eff))+'" target="_blank" rel="noopener noreferrer" title="Google Calendar에 추가">📆 캘린더</a>' +
+        '<a href="'+esc(gcalUrl(it, eff))+'" target="_blank" rel="noopener noreferrer" title="Google Calendar에 추가">캘린더 추가</a>' +
         '<button type="button" data-edit="'+it.id+'">수정</button>' +
         '<button type="button" data-del="'+it.id+'">삭제</button>' +
       '</div>' +
@@ -1408,13 +1423,37 @@ function renderReport(){
   if(!d.rows.length){
     html = '<div class="empty"><div class="e1">📭</div><p>앞으로 3일간 잡힌 일정이 없습니다.<br>AI 입력으로 메모를 붙여넣어 보세요.</p></div>';
   } else {
+    /* 반드시 해야 할 일 — 리포트에서 바로 체크 */
+    var must = d.rows.filter(function(r){ return r.it.kind === 'mustdo'; });
+    if(must.length){
+      html += '<section class="repsec" style="--c:#ffb86b">' +
+        '<div class="rsh"><b>✅ 반드시 해야 할 일 (Must-Do)</b><span>'+must.filter(function(r){return !r.it.done;}).length+'/'+must.length+' 완료</span></div>' +
+        '<div class="repday">';
+      must.forEach(function(r){
+        html += '<div class="rline'+(r.it.done?' done':'')+'">' +
+          '<button class="mini-chk" type="button" data-done="'+r.it.id+'" aria-pressed="'+(r.it.done?'true':'false')+'" aria-label="완료 표시">✓</button>' +
+          '<span class="pb p'+r.it.priority+'">P'+r.it.priority+'</span>' +
+          '<span class="t">'+fmtMD(r.date)+(r.it.time?' '+esc(r.it.time):'')+'</span>' +
+          '<span class="tt">'+esc(r.it.title)+'</span>' +
+          '<span class="catp" style="--cl:'+catMeta(r.it.cat).color+';--cs:'+catMeta(r.it.cat).soft+'">'+catMeta(r.it.cat).icon+'</span>' +
+        '</div>';
+      });
+      html += '</div></section>';
+    }
     CAT_ORDER.forEach(function(k){
       var m = catMeta(k);
       var rows = d.rows.filter(function(r){ return r.it.cat === k; });
       html += '<section class="repsec" style="--c:'+m.color+'">' +
         '<div class="rsh"><b>'+m.icon+' '+m.label+'</b><span>'+rows.length+'건</span></div>';
       if(!rows.length){
-        html += '<div class="repday"><div class="dl" style="margin:0;font-weight:700;color:var(--muted2)">이 영역에 잡힌 일정이 없습니다</div></div>';
+        var nxt = null;
+        state.items.forEach(function(it){
+          if(it.cat !== k || it.done) return;
+          var nd = nextOccurrenceAfter(it, d.range.end);
+          if(nd && (!nxt || nd < nxt.date)) nxt = { date: nd, it: it };
+        });
+        html += '<div class="repday"><div class="dl" style="margin:0;font-weight:700;color:var(--muted2)">이 영역에 잡힌 일정이 없습니다' +
+          (nxt ? ' · 다음: ' + fmtFull(nxt.date) + ' ' + esc(nxt.it.title) : '') + '</div></div>';
       } else {
         var lastDate = '';
         rows.forEach(function(r){
