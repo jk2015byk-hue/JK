@@ -9,8 +9,10 @@
 <meta name="apple-mobile-web-app-title" content="항공권 스캐너">
 <meta name="application-name" content="Flight Fare Scanner">
 <meta name="theme-color" content="#0b0f14">
+<meta name="color-scheme" content="dark">
+<meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
 <meta name="description" content="출발지·목적지·날짜를 입력하면 실시간으로 최저가 항공권을 스캔하고 저가항공사(LCC)를 골라 보는 항공권 스캐너. Amadeus 무료 API 연동(내 키) + Google Flights·Skyscanner·네이버 항공권·카약·트립닷컴 딥링크, 목적지 교통·예상요금·결제수단 안내.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-fs2026scan'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://test.travel.api.amadeus.com https://api.travel.amadeus.com https://test.api.amadeus.com https://api.amadeus.com https://open.er-api.com; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-fs2026scan'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://test.travel.api.amadeus.com https://api.travel.amadeus.com https://test.api.amadeus.com https://api.amadeus.com https://open.er-api.com https://api.groq.com; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'; worker-src 'self'">
 <meta name="referrer" content="no-referrer">
 <title>최저가 항공권 스캐너 | Flight Fare Scanner</title>
 <link rel="icon" href="icon-192.png">
@@ -24,13 +26,16 @@
   --radius:16px; --shadow:0 10px 30px rgba(0,0,0,.35);
 }
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);overflow-x:hidden}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink)}
+/* iOS Safari: overflow:hidden on html breaks position:sticky; overflow-x:clip on body does not */
+html{overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-x:clip}
 body{
   font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",Roboto,sans-serif;
   font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;
   padding-bottom:calc(env(safe-area-inset-bottom) + 8px);
 }
-button,input,select{font-family:inherit;font-size:14px}
+button,input,select,textarea{font-family:inherit;font-size:16px}
 button{cursor:pointer;-webkit-appearance:none;appearance:none}
 a{color:var(--sky);text-decoration:none}
 .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
@@ -43,7 +48,7 @@ a{color:var(--sky);text-decoration:none}
 .hide{display:none !important}
 
 /* header */
-header{position:sticky;top:0;z-index:40;background:linear-gradient(180deg,rgba(11,15,20,.99),rgba(11,15,20,.93));backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:40;background:linear-gradient(180deg,rgba(11,15,20,.99),rgba(11,15,20,.93));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
 .top{display:flex;align-items:center;gap:11px;padding:11px 0 9px}
 .logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#4ea8ff,#116a8a);display:grid;place-items:center;font-size:19px;flex:0 0 auto;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);color:#04181a}
 .brand h1{font-size:15.5px;margin:0;letter-spacing:.1px;line-height:1.15}
@@ -51,7 +56,7 @@ header{position:sticky;top:0;z-index:40;background:linear-gradient(180deg,rgba(1
 .spacer{flex:1}
 .iconbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);min-width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:13px;padding:0 8px}
 .iconbtn.on{border-color:var(--teal);color:var(--teal)}
-nav.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;border-top:1px solid var(--line);padding:5px 0 0}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;border-top:1px solid var(--line);padding:5px 0 0}
 nav.tabs::-webkit-scrollbar{display:none}
 nav.tabs button{flex:0 0 auto;border:0;background:transparent;color:var(--muted);padding:9px 9px 10px;font-size:12.5px;border-bottom:2px solid transparent;white-space:nowrap}
 nav.tabs button.on{color:var(--ink);border-bottom-color:var(--sky);font-weight:700}
@@ -75,17 +80,23 @@ label.f{display:block;font-size:11px;color:var(--muted);margin:0 0 5px;letter-sp
 .field{position:relative;min-width:0}
 input[type=text],input[type=password],input[type=number],input[type=date],select{
   width:100%;background:var(--bg2);border:1px solid var(--line);color:var(--ink);border-radius:11px;
-  padding:11px 12px;min-height:44px;outline:none;font-size:15px
+  padding:11px 12px;min-height:44px;outline:none;font-size:16px;-webkit-appearance:none;appearance:none
 }
+/* iOS Safari date input: keep native picker, but stop the inner text clipping/misalignment */
+input[type=date]{display:flex;align-items:center;padding:10px 12px;line-height:1.25}
+input[type=date]::-webkit-date-and-time-value{text-align:left;min-height:1.25em;margin:0}
+input[type=date]::-webkit-calendar-picker-indicator{opacity:.7;margin-left:4px}
+input[type=date]:disabled{opacity:.5}
 input::placeholder{color:var(--muted2)}
 input:focus,select:focus{border-color:var(--sky);box-shadow:0 0 0 3px rgba(78,168,255,.12)}
-select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#8fa3b8 50%),linear-gradient(135deg,#8fa3b8 50%,transparent 50%);background-position:calc(100% - 17px) 20px,calc(100% - 12px) 20px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:30px}
+select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#8fa3b8 50%),linear-gradient(135deg,#8fa3b8 50%,transparent 50%);background-position:calc(100% - 18px) center,calc(100% - 13px) center;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:32px;text-overflow:ellipsis}
 .route{display:grid;grid-template-columns:1fr 34px 1fr;gap:6px;align-items:end;margin-bottom:10px}
 .swap{border:1px solid var(--line);background:var(--card2);color:var(--muted);border-radius:10px;height:44px;font-size:15px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.grid3.trip{grid-template-columns:78px minmax(0,1fr) 88px}
 .mt8{margin-top:8px}
-.ac{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:var(--card2);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.5);max-height:264px;overflow:auto;padding:4px;display:none}
+.ac{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:var(--card2);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.5);max-height:264px;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:4px;display:none}
 .ac.show{display:block}
 .ac button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;background:transparent;color:var(--ink);padding:8px 9px;border-radius:8px;font-size:13px}
 .ac button:hover,.ac button.cur{background:rgba(78,168,255,.12)}
@@ -238,11 +249,46 @@ footer{color:var(--muted2);font-size:11px;text-align:center;padding:6px 14px 24p
 /* ---------- cache · quota · trend badges ---------- */
 .optbadges{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0 2px}
 .optbadge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;border:1px solid var(--line);background:#F7FAFC;color:#4A5B6A;padding:3px 9px;font-size:10.5px;font-weight:600}
-.optbadge b{font-weight:800;color:var(--ink)}
+.optbadge b{font-weight:800;color:#0b0f14}
 .optbadge.good{border-color:#BFE3D2;background:#F6FCF9;color:#1F6B52}
 .optbadge.warn{border-color:#F3D9A8;background:#FFF8EC;color:#8A5300}
 .optbadge.bad{border-color:#F0CFC9;background:#FEFAF9;color:#A83A2A}
 .optbadge button{border:0;background:transparent;color:inherit;font:inherit;font-weight:800;cursor:pointer;padding:0 0 0 2px;text-decoration:underline}
+
+/* ---------- v2: estimate band · multi-scan · AI ---------- */
+.estbox{border:1px solid var(--line);border-radius:13px;background:var(--bg2);padding:12px;margin-top:10px}
+.esthead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:800}
+.estbar{position:relative;height:10px;border-radius:999px;margin:12px 0 6px;background:linear-gradient(90deg,rgba(31,209,165,.25),rgba(78,168,255,.25),rgba(245,181,69,.25))}
+.estbar i{position:absolute;top:-3px;width:3px;height:16px;border-radius:2px;background:var(--ink)}
+.estscale{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted2)}
+.estrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px}
+.estrow>div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0}
+.estrow .l{font-size:10.5px;color:var(--muted);letter-spacing:.02em}
+.estrow .v{font-size:13.5px;font-weight:800;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.estrow .good .v{color:var(--low)}
+.esttips{margin:10px 0 0;padding:0;list-style:none}
+.esttips li{font-size:11.5px;color:var(--muted);line-height:1.55;padding-left:13px;position:relative}
+.esttips li:before{content:'·';position:absolute;left:2px;color:var(--sky)}
+.mssite{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);background:var(--bg2);border-radius:10px;padding:9px 11px;margin-top:6px;font-size:12.5px}
+.mssite .n{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mssite .v{font-size:10.5px;color:var(--muted2);white-space:nowrap}
+.mssite.done{opacity:.5}
+.aiday{border:1px solid var(--line);border-radius:12px;background:var(--bg2);padding:11px;margin-top:9px}
+.aiday h4{margin:0 0 4px;font-size:13px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.aiday .th{font-size:11px;color:var(--muted);margin-bottom:6px}
+.aiday .it{display:grid;grid-template-columns:48px 1fr;gap:8px;padding:6px 0;border-top:1px dashed rgba(255,255,255,.06);font-size:12.5px}
+.aiday .it:first-of-type{border-top:0}
+.aiday .tm{color:var(--sky);font-weight:700;font-size:11.5px;font-variant-numeric:tabular-nums}
+.aiday .nt{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.45}
+.bud{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:12px;margin-top:4px}
+.bud div{border-bottom:1px dashed rgba(255,255,255,.07);padding:4px 0}
+.bud .t{font-weight:800;border-bottom:0;color:var(--teal)}
+.cmp{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:8px}
+.cmp th,.cmp td{border:1px solid var(--line);padding:6px 7px;text-align:left;vertical-align:top}
+.cmp th{background:var(--card2);font-size:11px;color:var(--muted);font-weight:700}
+.cmp td b{color:var(--ink)}
+.cmp tr td:first-child{white-space:nowrap;font-weight:700}
+@media(max-width:380px){.estrow{grid-template-columns:1fr 1fr}.estrow>div:last-child{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -311,7 +357,7 @@ footer{color:var(--muted2);font-size:11px;text-align:center;padding:6px 14px 24p
         </div>
       </div>
 
-      <div class="grid3 mt8">
+      <div class="grid3 trip mt8">
         <div class="field">
           <label class="f" data-i18n="adults">성인</label>
           <select id="adultSel"></select>
@@ -338,6 +384,16 @@ footer{color:var(--muted2);font-size:11px;text-align:center;padding:6px 14px 24p
         <button class="btn primary" id="scanBtn"><span data-i18n="scan">실시간 최저가 스캔</span></button>
         <button class="btn" id="sampleBtn"><span data-i18n="sample">샘플로 미리보기</span></button>
       </div>
+
+      <div class="notice ok" id="multiNote" style="margin-top:10px;line-height:1.6">
+        <b>🌐 다중 스캔 (키 없이 바로 작동)</b> — 입력한 출발지·도착지·날짜·인원 그대로 <b>비교사이트 9곳</b>과 <b>항공사 28곳</b>을 순서대로 열어 실제 최저가를 확인합니다. 스캔을 누르면 <b>예상 요금대·발권 팁</b>도 함께 계산합니다.
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn" id="multiScanBtn" style="flex:1;min-width:190px">▶ 다음 사이트 열기</button>
+        <button class="btn ghost" id="multiCopyBtn">🔗 링크 복사</button>
+      </div>
+      <div class="tiny muted" id="multiInfo" style="margin-top:6px"></div>
+      <a class="linkbtn solo hide" id="msNext" target="_blank" rel="noopener noreferrer" style="margin-top:8px"><span id="msNextLabel">—</span><span class="arr">↗</span></a>
 
       <div class="row" style="margin-top:8px;align-items:center;gap:8px">
         <label class="f" style="margin:0">⏱ <span data-i18n="auto">자동 업데이트</span></label>
@@ -394,6 +450,7 @@ footer{color:var(--muted2);font-size:11px;text-align:center;padding:6px 14px 24p
         </div>
       </div>
       <div class="optbadges" id="optBadges"></div>
+      <div id="estWrap" class="hide"></div>
       <div id="resList"></div>
       <div class="spark hide" id="sparkWrap">
         <div class="tiny muted" data-i18n="spark_title">스캔한 최저가 추이 (이 기기 기록)</div>
@@ -438,7 +495,7 @@ footer{color:var(--muted2);font-size:11px;text-align:center;padding:6px 14px 24p
 
     <div class="card">
       <h2 class="sec"><span data-i18n="wl_h">특가·목표가 워치리스트</span><span class="tag gold" id="wlCount">0</span></h2>
-      <p class="small muted" style="margin:0 0 8px" data-i18n="wl_note">저장해 두면 앱이 열려 있는 동안 자동 스캔 때마다 함께 확인하고, 목표가 이하가 되면 알림·화면 반짝임으로 알려줍니다. (Amadeus 키 필요)</p>
+      <p class="small muted" style="margin:0 0 8px" data-i18n="wl_note">저장해 두면 앱이 열려 있는 동안 자동 갱신 때마다 함께 확인하고, 목표가 이하가 되면 알림·화면 반짝임으로 알려줍니다. (키가 없으면 예상 요금대 추정값으로 확인합니다)</p>
       <div class="grid2">
         <div class="field">
           <label class="f" data-i18n="from">출발지</label>
@@ -519,6 +576,15 @@ footer{color:var(--muted2);font-size:11px;text-align:center;padding:6px 14px 24p
 
   <!-- ================= PLAN ================= -->
   <section id="view-plan" class="view hide">
+    <div class="card" id="aiCard">
+      <h2 class="sec">🤖 AI 맞춤 일정·교통·예산 <span class="tag gold" id="aiTag">FREE AI</span></h2>
+      <p class="small muted" id="aiStatus" style="margin:0">Groq 무료 AI를 연결하면 목적지·날짜·인원·예산에 맞춘 일정·교통·예산표를 만들어 줍니다. 키가 없어도 아래 <b>규칙 기반 최적 동선 일정표</b>는 그대로 작동합니다.</p>
+      <div class="row2">
+        <button class="btn primary" id="aiBtn">✨ AI 일정 생성</button>
+        <button class="btn" id="aiCopyBtn">AI 결과 복사</button>
+      </div>
+      <div id="aiOut" style="margin-top:10px"></div>
+    </div>
     <div class="card">
       <h2 class="sec"><span data-i18n="pl_title">주변 관광지 · 최적 동선 일정표</span><span class="tag" id="plDaysTag">—</span></h2>
       <div class="field">
@@ -564,6 +630,49 @@ footer{color:var(--muted2);font-size:11px;text-align:center;padding:6px 14px 24p
 
   <!-- ================= SETTINGS ================= -->
   <section id="view-settings" class="view hide">
+    <div class="card">
+      <h2 class="sec">❓ 아마데우스(Amadeus)가 뭔가요? <span class="tag gold">평가</span></h2>
+      <div class="notice ok" style="margin:0 0 8px">
+        <b>결론: 설치하는 프로그램이 아닙니다.</b> 아마데우스는 전 세계 항공사 운임·좌석 데이터를 중개하는 <b>글로벌 GDS(예약망)</b>이고, 이 앱에서는 <b>개발자 API 키(무료)를 발급해 넣는 방식</b>으로만 씁니다. <b>키 없이도 앱의 모든 기능이 작동</b>하도록 만들었습니다.
+      </div>
+      <div class="notice" style="margin:8px 0 0">📱 <b>홈 화면에 추가는 선택</b> — Safari의 공유 버튼 → <b>홈 화면에 추가</b>를 누르면 주소창 없이 앱처럼 열립니다. 설치 파일(.ipa/.exe)은 없습니다.</div>
+      <table class="cmp">
+        <tr><th>방법</th><th>비용</th><th>장점</th><th>한계</th></tr>
+        <tr><td>키 없는<br>다중 스캔<br>(이 앱 기본)</td><td>0원</td><td>9개 비교사이트 + 항공사 28곳 실제 최저가, LCC·특가 포함</td><td>사이트를 옮겨가며 봐야 함(앱이 링크를 정확히 만들어 줌)</td></tr>
+        <tr><td>Amadeus<br>테스트(무료)</td><td>0원</td><td>앱 안에서 API 응답 그대로 표시</td><td>샌드박스 DB라 LCC(진에어·티웨이·제주항공 등)·실시간 프로모 특가가 빠지거나 가상 운임이 섞임, 월 호출 한도</td></tr>
+        <tr><td>Amadeus<br>운영 키</td><td>무료 티어<br>+ 유료</td><td>실제 항공사 요금</td><td>Move to production 심사·월 한도, 브라우저 키 노출 주의</td></tr>
+      </table>
+      <ul class="list" style="margin-top:8px">
+        <li><b>무료 API 평가</b> — 가입·키 발급이 번거롭고 테스트 DB라 개인 실사용에는 한계가 있습니다. 그렇다고 나쁜 선택은 아니어서, <b>원할 때만</b> 설정에서 키를 넣으면 앱 안 실시간 조회가 켜집니다.</li>
+        <li><b>최적 방법</b> — ① 키 없이 <b>다중 스캔 + 예상 요금대·발권 팁</b>으로 실제 최저가 확인 → ② 필요하면 <b>무료 Amadeus 키</b>로 앱 안 조회 → ③ <b>Groq 무료 AI</b>로 일정·교통·예산 생성. 세 가지가 서로를 대체하지 않고 보완합니다.</li>
+        <li><b>비용</b> — Amadeus 무료 테스트·Groq 무료 티어 모두 0원입니다. 결제·예약은 이 앱이 대행하지 않습니다.</li>
+      </ul>
+      <details>
+        <summary>Amadeus 키 발급이 필요할 때 (3분)</summary>
+        <ol class="steps">
+          <li>developers.amadeus.com 접속 → 무료 회원가입</li>
+          <li>Self-Service → My Self-Service Workspace → Create new app</li>
+          <li>생성된 API Key / Secret을 아래에 붙여넣기 (테스트 키)</li>
+          <li>실제 요금이 필요하면 Move to production 신청 → 운영 키를 '운영' 환경에 입력</li>
+        </ol>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2 class="sec">✨ Groq 무료 AI 연결 <span class="tag" id="groqTag">AI</span></h2>
+      <p class="small muted" style="margin:0 0 8px">일정·교통·예산을 AI가 만들어 줍니다. <b>console.groq.com</b>에서 무료 키를 만들거나, 받은 원클릭 링크(<b>#groq_key=</b>)로 열면 자동 연결됩니다. 키는 이 기기에만 저장됩니다.</p>
+      <div class="field">
+        <label class="f">Groq API Key</label>
+        <input type="password" id="groqKey" autocomplete="off" placeholder="gsk_...">
+      </div>
+      <div class="row2" style="margin-top:8px">
+        <button class="btn primary" id="groqSaveBtn">저장</button>
+        <button class="btn" id="groqTestBtn">연결 테스트</button>
+      </div>
+      <button class="btn ghost full" id="groqClearBtn" style="margin-top:8px">키 삭제</button>
+      <div class="notice" id="groqStatus" style="margin:8px 0 0;display:none"></div>
+    </div>
+
     <div class="card">
       <h2 class="sec"><span data-i18n="am_h">Amadeus 무료 API 연결 (모드 A)</span><span class="tag" id="amTag">—</span></h2>
       <p class="small muted" style="margin:0 0 10px" data-i18n="am_intro">내 무료 키를 넣으면 실제 항공사 요금(Flight Offers Search)을 이 앱에서 직접 조회합니다. 키가 없으면 모드 B(비교 사이트 딥링크)만 동작합니다.</p>
@@ -1293,6 +1402,11 @@ const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS='flightscan.v2';
+/* iOS Safari-safe storage: Private Browsing / "Block All Cookies" throws on access */
+const MEM={};
+function lsGet(k){ try{ const v=localStorage.getItem(k); return v==null?(MEM[k]==null?null:MEM[k]):v; }catch(e){ return MEM[k]==null?null:MEM[k]; } }
+function lsSet(k,v){ MEM[k]=String(v); try{ localStorage.setItem(k,v); return true; }catch(e){ return false; } }
+function lsDel(k){ delete MEM[k]; try{ localStorage.removeItem(k); }catch(e){} }
 const AM_HOST={test:'https://test.travel.api.amadeus.com',prod:'https://api.amadeus.com'};
 const LCC_CODES=Object.keys(AIRLINES).filter(k=>AIRLINES[k].t==='LCC');
 const LL={ICN:[37.46,126.44],GMP:[37.56,126.79],PUS:[35.18,128.94],CJU:[33.51,126.49],ZUH:[22.01,113.38],MFM:[22.15,113.59],HKG:[22.31,113.91],CAN:[23.39,113.30],SZX:[22.64,113.81],PVG:[31.14,121.81],SHA:[31.20,121.34],PEK:[40.08,116.58],PKX:[39.51,116.41],NRT:[35.77,140.39],HND:[35.55,139.78],KIX:[34.43,135.23],FUK:[33.59,130.45],CTS:[42.78,141.69],TPE:[25.08,121.23],TSA:[25.06,121.55],BKK:[13.69,100.75],DMK:[13.91,100.60],SIN:[1.36,103.99],DAD:[16.04,108.20],HAN:[21.22,105.81],SGN:[10.82,106.65],MNL:[14.51,121.02],KUL:[2.75,101.71],DPS:[-8.75,115.17],GUM:[13.48,144.80]};
@@ -1305,7 +1419,7 @@ const I18N={
   tab_search:'항공권',tab_deals:'항공사·특가',tab_transport:'교통·결제',tab_hotel:'숙박',tab_plan:'일정',tab_settings:'설정',
   rt:'왕복',ow:'편도',from:'출발지',to:'목적지',dep_date:'가는 날',ret_date:'오는 날',adults:'성인',cabin:'좌석 등급',
   cb_eco:'이코노미',cb_prem:'프리미엄',cb_biz:'비즈니스',cb_first:'퍼스트',stops:'경유',st_any:'전체',st_direct:'직항만',
-  scan:'실시간 최저가 스캔',sample:'샘플로 미리보기',auto:'자동 업데이트',auto_off:'수동',airline_filter:'항공사 필터',
+  scan:'최저가 항공권 스캔',sample:'샘플로 미리보기',auto:'자동 업데이트',auto_off:'수동',airline_filter:'항공사 필터',
   lcc_all:'전체 (FSC+LCC)',lcc_only:'저가항공만',lcc_excl:'LCC 제외',select_all:'LCC 전체 선택',clear_all:'전체 해제',
   alert_h:'목표가 알림',target:'목표가 (KRW)',save:'저장',notify:'화면 알림(앱이 열려 있을 때) 표시',
   spark_title:'스캔한 최저가 추이 (이 기기 기록)',compare_h:'비교 사이트에서 실시간 확인',compare_note:'입력한 조건 그대로 검색되는 링크입니다. 실제 최종 요금은 각 사이트에서 결제 직전에 확인하세요.',
@@ -1317,7 +1431,7 @@ const I18N={
   trip_days:'여행 일수',start_day:'1일차 날짜',plan_make:'최적 동선 일정표 만들기',plan_copy:'일정 복사',plan_save:'내 일정에 저장',
   pl_disc:'같은 권역(도보권)끼리 묶어 되돌아가는 이동을 줄인 순서입니다. 실제 운영시간·휴무일·예약은 방문 전에 지도/공식 사이트에서 확인하세요.',
   pl_out_h:'일정표',pl_empty:'목적지와 일수를 정하고 <b>일정표 만들기</b>를 누르면 Day 1부터 날짜별 동선이 만들어집니다.',saved_h:'저장한 일정',
-  am_h:'Amadeus 무료 API 연결 (모드 A)',am_intro:'내 무료 키를 넣으면 실제 항공사 요금(Flight Offers Search)을 이 앱에서 직접 조회합니다. 키가 없으면 모드 B(비교 사이트 딥링크)만 동작합니다.',
+  am_h:'Amadeus 무료 API 연결 (선택)',am_intro:'키가 없어도 앱의 모든 기능(다중 스캔·예상 요금대·교통·숙소·일정)이 작동합니다. 무료 키를 넣으면 앱 안에서 실제 항공사 요금(Flight Offers Search)까지 조회합니다.',
   am_env:'환경',am_test:'테스트(무료·샌드박스)',am_prod:'운영(실제 요금)',am_cur:'표시 통화',am_test_btn:'연결 테스트',am_clear:'키 삭제',
   am_how:'무료 키 발급 방법 (3분)',am_s1:'developers.amadeus.com 접속 → 무료 회원가입',am_s2:'Self-Service → My Self-Service Workspace → Create new app',
   am_s3:'생성된 API Key / API Secret을 위에 붙여넣기 (테스트 키)',am_s4:'실제 요금이 필요하면 앱 상세에서 Move to production 신청 → 운영 키를 "운영" 환경에 입력',
@@ -1336,13 +1450,13 @@ const I18N={
   deal_h:'항공사 공식 예매·특가',deal_all:'전체',deal_lcc:'LCC',deal_fsc:'대형항공사',meta_h:'글로벌 메타서치 모든 곳',
   meta_note:'같은 조건으로 각 사이트를 바로 열어 비교합니다. 사이트마다 재고·수수료·표시 통화가 달라 최저가가 다를 수 있습니다.',
   hub_h:'특가 항공권 허브',hub_note:'국내 LCC 대형 특가는 보통 1월(하계 스케줄)과 7월(동계 스케줄)에 열리고, 예고는 시작 1~7일 전입니다. 진에어·에어부산·에어서울은 2027-03-17 통합 진에어 출범 예정이라 이후 특가 방식이 바뀔 수 있습니다.',
-  wl_h:'특가·목표가 워치리스트',wl_note:'저장해 두면 앱이 열려 있는 동안 자동 스캔 때마다 함께 확인하고, 목표가 이하가 되면 알림·화면 반짝임으로 알려줍니다. (Amadeus 키 필요)',
+  wl_h:'특가·목표가 워치리스트',wl_note:'저장해 두면 앱이 열려 있는 동안 자동 갱신 때마다 함께 확인하고, 목표가 이하가 되면 알림·화면 반짝임으로 알려줍니다. (키가 없으면 예상 요금대 추정값으로 확인)',
   wl_lcc:'LCC 허용',wl_add:'워치리스트에 추가'},
  en:{app_title:'Flight Fare Scanner',app_sub:'REAL-TIME FARES · LCC FILTER · TRIP PLANNER',
   tab_search:'Flights',tab_deals:'Deals',tab_transport:'Transport',tab_hotel:'Hotels',tab_plan:'Plan',tab_settings:'Settings',
   rt:'Round trip',ow:'One way',from:'From',to:'To',dep_date:'Departure',ret_date:'Return',adults:'Adults',cabin:'Cabin',
   cb_eco:'Economy',cb_prem:'Premium',cb_biz:'Business',cb_first:'First',stops:'Stops',st_any:'Any',st_direct:'Nonstop only',
-  scan:'Scan live lowest fares',sample:'Preview sample',auto:'Auto refresh',auto_off:'Manual',airline_filter:'Airline filter',
+  scan:'Scan lowest fares',sample:'Preview sample',auto:'Auto refresh',auto_off:'Manual',airline_filter:'Airline filter',
   lcc_all:'All (FSC+LCC)',lcc_only:'LCC only',lcc_excl:'Exclude LCC',select_all:'Select all LCC',clear_all:'Clear all',
   alert_h:'Target price alert',target:'Target price (KRW)',save:'Save',notify:'Show in-app alert while open',
   spark_title:'Lowest price history (this device)',compare_h:'Check live on comparison sites',compare_note:'These links carry your exact search. Final fares are confirmed at each site\u2019s checkout.',
@@ -1354,7 +1468,7 @@ const I18N={
   trip_days:'Trip length',start_day:'Day 1 date',plan_make:'Build optimised itinerary',plan_copy:'Copy itinerary',plan_save:'Save itinerary',
   pl_disc:'Spots are grouped by district so you do not backtrack. Check opening hours, closing days and reservations before you go.',
   pl_out_h:'Itinerary',pl_empty:'Pick a destination and length, then tap <b>Build optimised itinerary</b>.',saved_h:'Saved itineraries',
-  am_h:'Amadeus free API (Mode A)',am_intro:'Add your free key to query real airline fares (Flight Offers Search) right here. Without a key, only Mode B (metasearch deep links) works.',
+  am_h:'Amadeus free API (optional)',am_intro:'Every feature works without a key (multi-scan, estimated fare band, transport, hotels, itinerary). Add a free key to also query real airline fares (Flight Offers Search) in the app.',
   am_env:'Environment',am_test:'Test (free sandbox)',am_prod:'Production (real fares)',am_cur:'Display currency',am_test_btn:'Test connection',am_clear:'Delete keys',
   am_how:'Get a free key (3 min)',am_s1:'Go to developers.amadeus.com and sign up free',am_s2:'Self-Service → My Self-Service Workspace → Create new app',
   am_s3:'Paste the API Key / Secret above (test key)',am_s4:'For real fares, Move to production in the app page, then enter the production key with Environment = Production',
@@ -1373,10 +1487,10 @@ const I18N={
   deal_h:'Airline official booking & deals',deal_all:'All',deal_lcc:'LCC',deal_fsc:'Full service',meta_h:'Every global metasearch',
   meta_note:'Opens each site with your exact search. Inventory, fees and currencies differ, so the lowest fare can differ too.',
   hub_h:'Deal hubs',hub_note:'Korean LCC mega-sales usually open in January (summer schedule) and July (winter schedule), announced 1–7 days ahead. Jin Air, Air Busan and Air Seoul merge into a single Jin Air on 2027-03-17, so deal formats may change.',
-  wl_h:'Deal & target-price watchlist',wl_note:'While the app is open, every auto-scan also checks these and alerts you with a flash when the fare is at or below target. (Amadeus key required)',
+  wl_h:'Deal & target-price watchlist',wl_note:'While the app is open, every auto-refresh checks these and alerts you when the fare is at or below target. (Without a key it uses the estimated fare band.)',
   wl_lcc:'Allow LCC',wl_add:'Add to watchlist'}
 };
-let LANG=(localStorage.getItem(LS+'.lang')||'ko');
+let LANG=(lsGet(LS+'.lang')||'ko');
 const t=k=>(I18N[LANG]&&I18N[LANG][k])||I18N.ko[k]||k;
 const L=(ko,en)=>LANG==='ko'?ko:en;
 
@@ -1393,7 +1507,8 @@ let state={
  dest:'hongkong',style:'sight',planDays:0,planStart:DEF_DEP,
  dealFilter:'all',wlFilter:'all',
  results:[],sample:false,source:'none',updated:0,
- history:{},prev:{},recent:[],wl:[],savedPlans:[],rates:null
+ history:{},prev:{},recent:[],wl:[],savedPlans:[],rates:null,
+ groq:'',est:null,estKey:'',msIdx:0
 };
 let token={tk:'',exp:0,host:'',id:''};
 
@@ -1403,7 +1518,7 @@ function save(){
    from:state.from,to:state.to,trip:state.trip,dep:state.dep,ret:state.ret,adults:state.adults,cabin:state.cabin,stops:state.stops,
    lccMode:state.lccMode,lccOn:[...state.lccOn],am:state.am,autoMin:state.autoMin,target:state.target,notify:state.notify,
    dest:state.dest,style:state.style,planDays:state.planDays,planStart:state.planStart,
-   history:state.history,prev:state.prev,recent:state.recent,wl:state.wl,savedPlans:state.savedPlans,
+   history:state.history,prev:state.prev,recent:state.recent,wl:state.wl,savedPlans:state.savedPlans,groq:state.groq,
    lastResults:state.results.slice(0,20),sample:state.sample,source:state.source,updated:state.updated
   }));
  }catch(e){}
@@ -1415,6 +1530,7 @@ function load(){
   state.lccOn=new Set(Array.isArray(j.lccOn)&&j.lccOn.length?j.lccOn:LCC_CODES);
   state.am=Object.assign({id:'',secret:'',env:'test',cur:'KRW'},j.am||{});
   state.history=j.history||{}; state.prev=j.prev||{}; state.recent=j.recent||[]; state.wl=j.wl||[]; state.savedPlans=j.savedPlans||[];
+  state.groq=j.groq||lsGet('fs.groq')||'';
   state.results=j.lastResults||[]; state.sample=!!j.sample; state.source=j.source||'none'; state.updated=j.updated||0;
  }catch(e){}
 }
@@ -1489,7 +1605,7 @@ function applyI18n(){
  $('#kvLang').textContent=LANG==='ko'?'한국어':'English';
 }
 function setLang(l){
- LANG=l; localStorage.setItem(LS+'.lang',l); applyI18n();
+ LANG=l; lsSet(LS+'.lang',l); applyI18n();
  fillInputs(); renderLCC(); renderDeepLinks(); renderResults(); renderTransport(); renderHotel(); renderDeals(); renderMeta(); renderHubs(); renderWL(); renderSaved(); syncPlanControls(); if(currentPlan){currentPlan=buildPlan();} renderPlan(); setModeNotice(); renderRecent();
 }
 $('#langBtn').onclick=()=>setLang(LANG==='ko'?'en':'ko');
@@ -1527,8 +1643,11 @@ function combo(input,box,onPick){
   else if(e.key==='Enter'){e.preventDefault();pick(list[idx]);}
   else if(e.key==='Escape'){close();}
  });
- input.addEventListener('blur',()=>setTimeout(close,160));
- box.addEventListener('mousedown',e=>{const b=e.target.closest('button[data-c]'); if(b){e.preventDefault();pick(ap(b.dataset.c))}});
+ input.addEventListener('blur',()=>setTimeout(close,180));
+ /* iOS Safari: PointerEvent is reliable on touch; mousedown may not fire before blur. */
+ const pickEvt=e=>{const b=e.target.closest('button[data-c]'); if(b){e.preventDefault(); pick(ap(b.dataset.c));}};
+ box.addEventListener('pointerdown',pickEvt);
+ box.addEventListener('click',e=>{ if(!('PointerEvent' in window)) pickEvt(e); });
 }
 /* ---------- form fill / route ---------- */
 function fillInputs(){
@@ -1548,6 +1667,7 @@ function fillInputs(){
  $('#stopSel').value=state.stops;
  $('#autoSel').value=String(state.autoMin);
  $('#targetInput').value=state.target?nf(state.target):'';
+ const at=$('#alertTag'); if(at) at.textContent=state.target?money(state.target,'KRW'):'—';
  $('#notifyChk').checked=!!state.notify;
  $('#amId').value=state.am.id; $('#amSecret').value=state.am.secret;
  $('#amEnv').value=state.am.env; $('#amCur').value=state.am.cur;
@@ -1558,6 +1678,7 @@ function fillInputs(){
  const nights=Math.max(0,Math.round((new Date(state.ret)-new Date(state.dep))/864e5));
  $('#routeInfo').textContent=`${state.from} → ${state.to} · ${state.trip==='RT'?L(nights+'박 '+(nights+1)+'일',''+nights+' nights'):L('편도','one way')}`;
  updateModeNotice();
+ try{ renderResults(); }catch(e){}
 }
 function setModeNotice(){
  const has=!!(state.am.id&&state.am.secret);
@@ -1565,12 +1686,12 @@ function setModeNotice(){
  if(state.sample&&state.results.length){
   html=`<div class="notice sample" style="margin:0"><b>${L('샘플 시뮬레이션 데이터 (실제 요금 아님)','SAMPLE simulation data (not a real fare)')}</b> — ${L('거리 기반으로 만든 가상 결과입니다. 실제 최저가는 아래 비교 사이트나 Amadeus 키로 확인하세요.','Generated from distance, not real inventory. Check real fares via the comparison sites or your Amadeus key.')}</div>`;
  }else if(has){
-  html=`<div class="notice ok" style="margin:0"><b>${L('모드 A 준비됨','Mode A ready')}</b> — ${L('Amadeus '+state.am.env+' 환경 키로 실제 요금을 조회합니다. 자동 업데이트 '+state.autoMin+'분.','Querying real fares with your Amadeus '+state.am.env+' key. Auto-refresh '+state.autoMin+' min.')}</div>`;
+  html=`<div class="notice ok" style="margin:0"><b>${L('실시간 모드 (Amadeus)','Live mode (Amadeus)')}</b> — ${L('Amadeus '+state.am.env+' 키로 실제 요금을 조회합니다. 자동 업데이트 '+state.autoMin+'분.','Querying real fares with your Amadeus '+state.am.env+' key. Auto-refresh '+state.autoMin+' min.')}</div>`;
  }else{
-  html=`<div class="notice warn" style="margin:0"><b>${L('모드 B (키 없음)','Mode B (no key)')}</b> — ${L('앱이 요금을 지어내지 않습니다. 조건이 담긴 비교 사이트 링크로 실제 최저가를 확인하세요. 실시간 자동 스캔은 설정에서 Amadeus 무료 키를 넣으면 켜집니다.','This app never invents fares. Use the deep links with your exact search. Add a free Amadeus key in Settings to enable live auto-scan.')}</div>`;
+  html=`<div class="notice ok" style="margin:0"><b>${L('다중 스캔 모드 — 키 없이 작동','Multi-scan mode — works with no key')}</b> — ${L('입력한 조건으로 <b>비교사이트 9곳 + 항공사 28곳</b>을 바로 열고, <b>거리·시즌·D-day 기반 예상 요금대와 발권 팁</b>을 계산합니다. 원하면 설정에서 무료 Amadeus 키를 넣어 앱 안 실시간 조회를 켤 수 있습니다.','Opens <b>9 comparison sites + 28 airlines</b> with your exact search and estimates a fare band (distance, season, D-day) with booking tips. Add a free Amadeus key in Settings if you also want in-app live fares.')}</div>`;
  }
  const el=$('#modeNotice'); if(el) el.innerHTML=html;
- const tag=$('#amTag'); if(tag){tag.textContent=has?state.am.env.toUpperCase():'NO KEY';tag.className='tag'+(has?'':' gold')}
+ const tag=$('#amTag'); if(tag){tag.textContent=has?state.am.env.toUpperCase():'MULTI-SCAN';tag.className='tag'+(has?'':' gold')}
 }
 function updateModeNotice(){ setModeNotice(); }
 
@@ -1684,7 +1805,7 @@ function setBusy(b,label){
 let scanTimer=null, tickTimer=null, nextAt=0, busy=false;
 async function runScan(opts={}){
  if(busy) return;
- if(!hasKey()){ banner(L('Amadeus 키가 없어 실시간 스캔을 할 수 없습니다. 설정에서 키를 넣거나 <b>샘플</b>·비교 사이트를 쓰세요.','No Amadeus key, so live scan is unavailable. Add one in Settings, or use <b>sample</b> / comparison links.'),'info'); setModeNotice(); renderResults(); return; }
+ if(!hasKey()){ estimateScan(opts); return; }
  const cached=cacheGet();
  if(cached && !opts.force){
   state.results=cached.list; state.sample=false; state.source='cache'; state.updated=cached.t;
@@ -1842,7 +1963,7 @@ function linkCard(kind,label,sub,cls){
 }
 function renderDeepLinks(){
  const box=$('#deepLinks'); if(!box)return;
- box.innerHTML=PLATFORMS.filter(p=>p.k!=='naver').slice(0,6).map(p=>linkCard(p.k,p.n,p.d)).join('')+linkCard('naver','네이버 항공권',L('국내 OTA·한국 결제','Korean OTAs'));
+ box.innerHTML=PLATFORMS.map(p=>linkCard(p.k,p.n,p.d)).join('');
 }
 /* ---------- airlines / deals / meta / hubs ---------- */
 function routeCC(){ const a=ap(state.from),b=ap(state.to); return [a?a.cc:'KR',b?b.cc:'HK'] }
@@ -1891,7 +2012,7 @@ function renderWL(){
  $('#wlCount').textContent=String(state.wl.length);
  if(!state.wl.length){box.innerHTML=`<div class="tiny muted" style="padding:8px 2px">${L('아직 저장한 알림이 없습니다. 위에서 노선·목표가를 넣고 추가하세요.','No alerts yet. Add a route and target above.')}</div>`;return}
  box.innerHTML=state.wl.map(w=>{
-  const last=w.last?money(w.last,'KRW'):'—';
+  const last=w.last?money(w.last,'KRW')+(w.est?' (추정)':''):'—';
   const hit=w.target&&w.last&&w.last<=w.target;
   const dtxt=w.at?new Date(w.at).toLocaleString('ko-KR',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):L('미확인','not checked');
   return `<div class="wlrow">
@@ -1917,29 +2038,42 @@ $('#wlList').addEventListener('click',async e=>{
  if(del){ state.wl=state.wl.filter(x=>x.id!==del.dataset.wldel); save(); renderWL(); return; }
  if(chk){
   const w=state.wl.find(x=>x.id===chk.dataset.wlcheck); if(!w)return;
-  if(!hasKey()){banner(L('워치리스트 확인에는 Amadeus 키가 필요합니다.','Checking the watchlist needs an Amadeus key.'),'info');return}
   chk.disabled=true; chk.textContent=L('확인 중…','Checking…');
   try{
-   const list=await amSearch(w.from,w.to,w.dep,w.ret,w.adults,w.cabin||'ECONOMY',w.stops||'',state.am.cur);
-   const f=list.filter(o=>allowFor(o.carrier,w.lccMode));
-   const best=(f.length?f:list).reduce((m,o)=>m&&m<o.price?m:o.price,0);
-   w.last=best; w.at=Date.now(); save(); renderWL();
+   let best=0,isEst=false;
+   if(hasKey()){
+    const list=await amSearch(w.from,w.to,w.dep,w.ret,w.adults,w.cabin||'ECONOMY',w.stops||'',state.am.cur);
+    const f=list.filter(o=>allowFor(o.carrier,w.lccMode));
+    best=(f.length?f:list).reduce((m,o)=>m&&m<o.price?m:o.price,0);
+   }else{
+    const e=fareEstimate({from:w.from,to:w.to,dep:w.dep,ret:w.ret,adults:w.adults,cabin:w.cabin,stops:w.stops,lccMode:w.lccMode});
+    best=e.lo; isEst=true;
+   }
+   w.last=best; w.at=Date.now(); w.est=isEst; save(); renderWL();
+   const tag=isEst?L('추정 ','est. '):'';
    if(best&&w.target&&best<=w.target){
-    banner(`🎯 ${L('워치리스트 목표 도달','Watchlist target hit')} — ${esc(w.from)}→${esc(w.to)} ${money(best,'KRW')}`,'good',9000);
+    banner(`🎯 ${L('워치리스트 목표 도달','Watchlist target hit')} — ${esc(w.from)}→${esc(w.to)} ${tag}${money(best,'KRW')}${isEst?L('<br><span class="tiny">추정값입니다. 실제 요금은 비교 링크에서 확인하세요.</span>','<br><span class="tiny">Estimate — confirm on the comparison links.</span>'):''}`,'good',9000);
     flash('#wlList');
-    notify(L('워치리스트 목표 도달','Watchlist target hit'),`${w.from}→${w.to} ${money(best,'KRW')} ≤ ${money(w.target,'KRW')}`);
-   }else banner(`${esc(w.from)}→${esc(w.to)} ${L('최저','lowest')} ${best?money(best,'KRW'):'—'}`,'info',3200);
+    notify(L('워치리스트 목표 도달','Watchlist target hit'),`${w.from}→${w.to} ${tag}${money(best,'KRW')} ≤ ${money(w.target,'KRW')}`);
+   }else banner(`${esc(w.from)}→${esc(w.to)} ${tag}${L('최저','lowest')} ${best?money(best,'KRW'):'—'}${isEst?L(' (추정 · 실제는 링크 확인)',' (estimate; confirm on links)'):''}`,'info',3600);
+   chk.disabled=false; chk.textContent=L('지금 확인','Check');
   }catch(err){ banner(esc(amErrText(err)),'bad',6000); chk.disabled=false; chk.textContent=L('지금 확인','Check'); }
  }
 });
 async function checkWatchlistAuto(){
- if(!hasKey()||!state.wl.length)return;
+ if(!state.wl.length)return;
  for(const w of state.wl.slice(0,3)){
   try{
-   const list=await amSearch(w.from,w.to,w.dep,w.ret,w.adults,w.cabin||'ECONOMY',w.stops||'',state.am.cur);
-   const f=list.filter(o=>allowFor(o.carrier,w.lccMode));
-   const best=(f.length?f:list).reduce((m,o)=>m&&m<o.price?m:o.price,0);
-   const before=w.last; w.last=best; w.at=Date.now();
+   let best=0,isEst=false;
+   if(hasKey()){
+    const list=await amSearch(w.from,w.to,w.dep,w.ret,w.adults,w.cabin||'ECONOMY',w.stops||'',state.am.cur);
+    const f=list.filter(o=>allowFor(o.carrier,w.lccMode));
+    best=(f.length?f:list).reduce((m,o)=>m&&m<o.price?m:o.price,0);
+   }else{
+    const e=fareEstimate({from:w.from,to:w.to,dep:w.dep,ret:w.ret,adults:w.adults,cabin:w.cabin,stops:w.stops,lccMode:w.lccMode});
+    best=e.lo; isEst=true;
+   }
+   const before=w.last; w.last=best; w.at=Date.now(); w.est=isEst;
    if(best&&w.target&&best<=w.target&&(!before||before>w.target)){
     banner(`🎯 ${L('특가 포착','Deal spotted')} — ${esc(w.from)}→${esc(w.to)} <b>${money(best,'KRW')}</b>`,'good',9000);
     flash('#wlList'); notify(L('특가 포착','Deal spotted'),`${w.from}→${w.to} ${money(best,'KRW')}`);
@@ -2385,7 +2519,7 @@ function pushRecent(){
 function scheduleNext(){
  nextAt=state.autoMin>0?Date.now()+state.autoMin*60000:0;
  const el=$('#nextScan');
- if(el) el.textContent=!hasKey()?L('자동 스캔은 Amadeus 키 필요','auto-scan needs a key'):(nextAt?L('다음 자동 스캔 '+Math.ceil(state.autoMin)+'분 후','next in '+state.autoMin+' min'):L('자동 스캔 꺼짐','auto off'));
+ if(el) el.textContent=nextAt?L('다음 자동 갱신 '+Math.ceil(state.autoMin)+'분 후'+(hasKey()?'':' (추정·링크)'),'next in '+state.autoMin+' min'):L('자동 갱신 꺼짐','auto off');
 }
 setInterval(()=>{
  const el=$('#nextScan');
@@ -2393,11 +2527,378 @@ setInterval(()=>{
   const left=Math.max(0,Math.round((nextAt-Date.now())/1000));
   el.textContent=left>0?L('다음 스캔 '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0'),'next '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')):L('스캔 준비…','scanning…');
  }
- if(nextAt&&Date.now()>=nextAt&&!busy&&!document.hidden&&hasKey()){
+ if(nextAt&&Date.now()>=nextAt&&!busy&&!document.hidden){
   nextAt=Date.now()+state.autoMin*60000;
-  runScan(); checkWatchlistAuto();
+  runScan(); if(hasKey()) checkWatchlistAuto(); else checkWatchlistAuto();
  }
 },1000);
+
+/* ================= v2: keyless multi-scan · fare estimate · Groq AI ================= */
+const GROQ_URL='https://api.groq.com/openai/v1/chat/completions';
+const GROQ_MODEL='openai/gpt-oss-20b';
+const hasGroq=()=>!!(state.groq&&/^gsk_/.test(String(state.groq)));
+window.__fsDiag=window.__fsDiag||{errors:[],csp:[],groq:null,ai:null};
+try{ window.addEventListener('error',function(e){ try{ window.__fsDiag.errors.push(String(e.message||e.error)); }catch(_){} }); }catch(e){}
+try{ document.addEventListener('securitypolicyviolation',function(e){ try{ window.__fsDiag.csp.push((e.violatedDirective||'')+' '+(e.blockedURI||'')); }catch(_){} }); }catch(e){}
+
+function airlinesFor(o,d){
+ const A=ap(o),B=ap(d);
+ const co=A?A.cc:'KR', cd=B?B.cc:'HK';
+ const all=Object.keys(AIRLINES).map(k=>Object.assign({k},AIRLINES[k]));
+ const hit=all.filter(a=>a.rg.indexOf(co)>=0&&a.rg.indexOf(cd)>=0);
+ const pool=hit.length?hit:all.filter(a=>a.rg.indexOf(co)>=0&&['KR','JP','CN','SEA','HK','TW','MO','GU'].some(x=>a.rg.indexOf(x)>=0));
+ const out=(pool.length?pool:all).slice();
+ return out.sort((x,y)=>x.t===y.t?0:(x.t==='LCC'?-1:1));
+}
+const SEASON_F={1:1.07,2:1.04,3:0.94,4:0.97,5:1.06,6:1.0,7:1.14,8:1.15,9:0.94,10:1.07,11:0.91,12:1.09};
+const CABIN_F={ECONOMY:1,PREMIUM_ECONOMY:1.75,BUSINESS:3.3,FIRST:5.4};
+function baseFareRT(km){
+ if(km<1500) return 118000+km*58;
+ if(km<4000) return 148000+km*42;
+ if(km<7000) return 250000+km*33;
+ return 400000+km*29;
+}
+function ddayOf(dep){
+ const a=new Date(String(dep||'')+'T00:00:00');
+ if(isNaN(a.getTime())) return 30;
+ const t=new Date();
+ return Math.round((a-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5);
+}
+function fareEstimate(o){
+ o=o||{};
+ const from=o.from||state.from, to=o.to||state.to, dep=o.dep||state.dep;
+ const ret=(o.ret===undefined)?(state.trip==='RT'?state.ret:''):o.ret;
+ const ad=Math.max(1,Number(o.adults||state.adults)||1);
+ const cabin=o.cabin||state.cabin;
+ const stops=(o.stops===undefined)?state.stops:o.stops;
+ const lccMode=o.lccMode||state.lccMode;
+ const rt=!!ret;
+ const km=distKm(from,to);
+ const dday=ddayOf(dep);
+ const dt=new Date(String(dep)+'T00:00:00');
+ const season=SEASON_F[(isNaN(dt.getTime())?new Date():dt).getMonth()+1]||1;
+ const urgency=dday<0?1.0:dday<7?1.38:dday<14?1.2:dday<30?1.06:dday<90?0.96:1.0;
+ const wd=isNaN(dt.getTime())?3:dt.getDay();
+ const weekend=(wd===5||wd===0)?1.05:1;
+ let base=baseFareRT(km)*season*urgency*weekend;
+ if(!rt) base*=0.62;
+ base*=CABIN_F[cabin]||1;
+ if(stops==='0') base*=1.06;
+ const list=airlinesFor(from,to);
+ let lccs=list.filter(a=>a.t==='LCC');
+ if(lccMode==='fsc') lccs=[];
+ const hasLcc=lccs.length>0;
+ const loF=hasLcc?0.78:0.94, hiF=hasLcc?1.34:1.24;
+ const rnd=v=>Math.max(1000,Math.round(v/1000)*1000);
+ const lo=rnd(base*loF)*ad, mid=rnd(base)*ad, hi=rnd(base*hiF)*ad;
+ const buy=rnd(base*loF*1.04)*ad;
+ const tips=[];
+ if(hasLcc) tips.push(L('LCC '+lccs.length+'곳이 이 노선에 취항합니다. 주중(화·수) 출발이 금·일보다 5~12% 저렴한 경우가 많습니다.',''+lccs.length+' LCCs serve this route; Tue/Wed departures are often 5-12% cheaper than Fri/Sun.'));
+ else tips.push(L('직항 LCC가 없는 노선입니다. FSC 중심이라 2~3개월 전 얼리버드가 가장 저렴합니다.','No LCC nonstop on this route; full-service carriers are cheapest 2-3 months ahead.'));
+ if(dday<=0) tips.push(L('출발일이 지났거나 오늘입니다. 날짜를 다시 확인하세요.','Departure is today or past — check the date.'));
+ else if(dday<=14) tips.push(L('출발 '+dday+'일 전 — 임박 구간은 거의 매일 오릅니다. 비교 후 바로 결정하는 편이 좋습니다.','D-'+dday+' — last-minute fares climb daily; decide quickly after comparing.'));
+ else if(dday<=60) tips.push(L('출발 '+dday+'일 전 — 국제선 표준 예약 적기(3~8주 전) 구간입니다.','D-'+dday+' — the normal 3-8 week booking window.'));
+ else tips.push(L('출발까지 '+dday+'일 — 2~3개월 전 구간입니다. 1월·7월 LCC 메가세일(진에어 진마켓 등)을 기다릴 만합니다.',''+dday+' days out — watch the January/July LCC mega-sales.'));
+ if(rt) tips.push(L('왕복 대신 서로 다른 항공사 편도 조합이 10~20% 싼 경우가 있습니다(키위·몬도).','Mixing two one-way carriers can be 10-20% cheaper (Kiwi, Momondo).'));
+ tips.push(L('LCC는 수하물·좌석·취소 수수료가 별도인 경우가 많으니 결제 직전 총액으로 비교하세요.','LCC extras (bags, seats, changes) are usually separate — compare the final total.'));
+ return {from:from,to:to,dep:dep,ret:ret,rt:rt,adults:ad,cabin:cabin,km:km,dday:dday,season:season,hasLcc:hasLcc,lccCount:lccs.length,lo:lo,mid:mid,hi:hi,buy:buy,tips:tips};
+}
+function estKeyNow(){ return [state.from,state.to,state.dep,state.trip==='RT'?state.ret:'',state.adults,state.cabin,state.stops,state.lccMode].join('|'); }
+function currentEstimate(){
+ const k=estKeyNow();
+ if(!state.est||state.estKey!==k){ state.est=fareEstimate(); state.estKey=k; }
+ return state.est;
+}
+function estHtml(e){
+ const per=e.adults>1?` <span class="tiny muted">(1인 ${money(Math.round(e.lo/e.adults),'KRW')}~)</span>`:'';
+ return `<div class="estbox">
+  <div class="esthead"><span>📊 ${L('예상 요금대','Estimated fare band')}</span><span class="badge samp">${L('추정 · 실시간 아님','estimate · not live')}</span></div>
+  <div class="estbar"><i style="left:14%"></i><i style="left:50%;background:#4ea8ff"></i><i style="left:86%;background:#f5b545"></i></div>
+  <div class="estscale"><span>${L('최저 예상','low')} ${money(e.lo,'KRW')}${per}</span><span>${L('상한','high')} ${money(e.hi,'KRW')}</span></div>
+  <div class="estrow">
+   <div class="good"><div class="l">${L('이 가격 이하면 예약 적기','book if under')}</div><div class="v">${money(e.buy,'KRW')}</div></div>
+   <div><div class="l">${L('평균 예상','typical')}</div><div class="v">${money(e.mid,'KRW')}</div></div>
+   <div><div class="l">${L('임박·FSC 상한','last-minute / FSC')}</div><div class="v">${money(e.hi,'KRW')}</div></div>
+  </div>
+  <ul class="esttips">${e.tips.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>
+  <div class="tiny muted" style="margin-top:8px">${L('근거','Basis')}: ${e.km.toLocaleString()}km · ${L('시즌 계수','season')} ${e.season} · D-${e.dday} · ${e.hasLcc?('LCC '+e.lccCount+'\uBA85'):L('LCC 미취항','no LCC')} · ${L('성인','adults')} ${e.adults}${e.rt?L(' 왕복',' round trip'):L(' 편도',' one way')} · ${L('실제 요금은 항공사·OTA 재고에 따라 달라집니다.','Real fares vary by airline and OTA inventory.')}</div>
+ </div>`;
+}
+function estimateScan(opts){
+ opts=opts||{};
+ state.results=[]; state.sample=false; state.source='estimate'; state.updated=Date.now();
+ state.estKey=estKeyNow(); state.est=fareEstimate(); state.msIdx=0;
+ const e=state.est, tgt=Number(state.target)||0;
+ save(); renderResults(); setModeNotice(); renderMulti(); scheduleNext();
+ if(!opts.quiet){
+  banner(`🌐 <b>${L('다중 스캔 준비 완료','Multi-scan ready')}</b> — ${L('예상 최저','est. low')} <b>${money(e.lo,'KRW')}</b> ${L('(추정)','(estimate)')}<br><span class="tiny">${L('\u2018다음 사이트 열기\u2019로 9개 비교사이트·28개 항공사를 순서대로 확인하세요.','Tap \u201cnext site\u201d to check the 9 comparison sites and 28 airlines.')}</span>`,'info',7000);
+ }
+ if(tgt&&e.lo<=tgt){
+  setTimeout(function(){
+   banner(`🎯 ${L('목표가 도달(추정)','Target reached (estimate)')} — ${esc(state.from)}→${esc(state.to)} ${money(e.lo,'KRW')} ≤ ${money(tgt,'KRW')}`,'good',9000);
+   flash('#resCard');
+   notify(L('목표가 도달(추정)','Target reached (estimate)'),state.from+'→'+state.to+' '+money(e.lo,'KRW')+' ≤ '+money(tgt,'KRW'));
+  },1200);
+ }
+}
+function renderResults(){
+ const span=state.trip==='RT'?`${state.dep} ~ ${state.ret}`:state.dep;
+ $('#resRoute').textContent=`${state.from} → ${state.to} · ${span} · ${L('성인','adults')} ${state.adults}`;
+ const list=filtered(state.results);
+ const best=list.length?Math.min.apply(null,list.map(o=>o.price)):0;
+ const showEst=!list.length&&!state.sample;
+ const e=showEst?currentEstimate():null;
+ $('#bestPrice').innerHTML=list.length?`${money(best,state.am.cur)}<small>${L('최저가','lowest')}</small>`:(e?`≈ ${money(e.lo,'KRW')}<small>${L('추정 최저','est. low')}</small>`:'—');
+ const src=state.sample?`<span class="badge samp">${L('샘플(실제 요금 아님)','SAMPLE (not real)')}</span>`:list.length?(state.source==='amadeus'?`<span class="badge fscb">AMADEUS ${L('실시간','LIVE')}</span>`:`<span class="badge">${L('실시간','LIVE')}</span>`):`<span class="badge samp">${L('추정 요금대','ESTIMATE')}</span>`;
+ $('#resSource').innerHTML=src;
+ $('#resUpdated').textContent=state.updated?new Date(state.updated).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+L(' 갱신',' updated'):'—';
+ const wrap=$('#estWrap');
+ if(wrap){ if(e){ wrap.classList.remove('hide'); wrap.innerHTML=estHtml(e); } else wrap.classList.add('hide'); }
+ const box=$('#resList');
+ if(!list.length){
+  if(e){
+   box.innerHTML=`<div class="emptypad">${L('위 예상 요금대는 거리·시즌·D-day 기준 <b>참고값</b>입니다. 실제 판매 최저가는 <b>다음 사이트 열기</b>와 아래 비교 링크에서 바로 확인하세요.','The band above is an estimate from distance, season and D-day. Check real fares with <b>Next site</b> and the links below.')}</div>`;
+  }else{
+   box.innerHTML=`<div class="emptypad">${L('LCC 필터에 맞는 항공편이 없습니다. 항공사 필터를 조정해 보세요.','No flights match the LCC filter. Adjust it.')}</div>`;
+  }
+  $('#sparkWrap').classList.add('hide');
+  renderOptBadges();
+  return;
+ }
+ const cur=state.am.cur;
+ box.innerHTML=list.slice(0,14).map(o=>{
+  const al=AIRLINES[o.carrier];
+  const isL=al?al.t==='LCC':false;
+  const nm=al?L(al.n,al.e):o.carrier;
+  const d=o.delta||0;
+  const dcls=d<0?'down':d>0?'up':'flat';
+  const dtxt=d?`${d<0?'▼':'▲'} ${money(Math.abs(d),cur)}`:'';
+  const per=state.adults>1?`<div class="tiny muted">${L('1인','each')} ${money(o.price/state.adults,cur)}</div>`:'';
+  return `<div class="ofrow">
+   <div class="airl ${isL?'lcc':''}">${esc(o.carrier||'??')}</div>
+   <div class="ofmain">
+    <div class="ofname"><b>${esc(nm)}</b> ${isL?'<span class="badge lccb">LCC</span>':'<span class="badge fscb">FSC</span>'} ${state.sample?'<span class="badge samp">'+L('샘플','sample')+'</span>':''} ${o.seats&&o.seats<5?'<span class="badge">'+L('잔여 '+o.seats+'석',''+o.seats+' seats')+'</span>':''}</div>
+    <div class="time">${hhmm(o.out.dep)} → ${hhmm(o.out.arr)}${dayShift(o.out.dep,o.out.arr)} <span class="dur">${hm(o.out.dur||durMin(o.out.dep,o.out.arr))}</span> <span class="stop ${o.out.stops?'':'direct'}">${o.out.stops?L(o.out.stops+'회 경유',o.out.stops+' stop'):L('직항','direct')}</span></div>
+    ${o.back?`<div class="time">${hhmm(o.back.dep)} → ${hhmm(o.back.arr)} <span class="dur">${hm(o.back.dur)}</span> <span class="stop ${o.back.stops?'':'direct'}">${o.back.stops?L(o.back.stops+'회 경유',o.back.stops+' stop'):L('직항','direct')}</span></div>`:''}
+   </div>
+   <div class="ofprice"><div class="p num">${money(o.price,cur)}</div><div class="d num ${dcls}">${dtxt}</div>${per}</div>
+  </div>`;
+ }).join('');
+ const h=(state.history[routeKey()]||[]).slice(-30);
+ if(h.length>2){
+  const vals=h.map(x=>x.p), mn=Math.min.apply(null,vals), mx=Math.max.apply(null,vals), rg=Math.max(1,mx-mn);
+  const pts=vals.map((v,i)=>`${(i/(vals.length-1))*298+1},${52-((v-mn)/rg)*44}`).join(' ');
+  $('#sparkSvg').innerHTML=`<polyline points="${pts}" fill="none" stroke="#4ea8ff" stroke-width="2"/><circle cx="${(vals.length-1)/(vals.length-1)*298+1}" cy="${52-((vals[vals.length-1]-mn)/rg)*44}" r="3" fill="#1fd1a5"/>`;
+  $('#sparkWrap').classList.remove('hide');
+ } else $('#sparkWrap').classList.add('hide');
+ renderOptBadges();
+}
+
+/* ---------- multi-scan (works with no key) ---------- */
+const MS_ORDER=['skyscanner','google','kayak','trip','naver','momondo','kiwi','expedia','wego'];
+function multiList(){
+ const byk={}; PLATFORMS.forEach(p=>{byk[p.k]=p});
+ const out=[];
+ MS_ORDER.forEach(k=>{ if(byk[k]) out.push({n:byk[k].n,kind:'METASEARCH',u:dlUrl(k),serve:true}); });
+ PLATFORMS.forEach(p=>{ if(MS_ORDER.indexOf(p.k)<0) out.push({n:p.n,kind:'METASEARCH',u:dlUrl(p.k),serve:true}); });
+ const serve=airlinesFor(state.from,state.to).map(a=>a.k);
+ const all=Object.keys(AIRLINES).map(k=>Object.assign({k:k},AIRLINES[k]));
+ all.sort((x,y)=>{
+  const sx=serve.indexOf(x.k)>=0?0:1, sy=serve.indexOf(y.k)>=0?0:1;
+  if(sx!==sy) return sx-sy;
+  if(x.t!==y.t) return x.t==='LCC'?-1:1;
+  return 0;
+ });
+ all.forEach(a=>out.push({n:L(a.n,a.e),kind:a.t,u:a.u,serve:serve.indexOf(a.k)>=0}));
+ return out;
+}
+function renderMulti(){
+ const btn=$('#multiScanBtn'), info=$('#multiInfo');
+ if(!btn) return;
+ const list=multiList();
+ const i=Math.min(state.msIdx,list.length-1);
+ const nx=list[i];
+ btn.innerHTML='▶ '+L('다음 사이트 열기','Open next site');
+ const mc=$('#multiCopyBtn'); if(mc) mc.textContent='🔗 '+L('링크 '+list.length+'개 복사',list.length+' links');
+ const nxA=$('#msNext');
+ if(nxA){
+  if(nx){ nxA.classList.remove('hide'); nxA.href=nx.u; const lb=$('#msNextLabel'); if(lb) lb.innerHTML=L('바로 열기','Open now')+': <b>'+esc(nx.n)+'</b> <span class="badge '+(nx.kind==='LCC'?'lccb':nx.kind==='FSC'?'fscb':'samp')+'">'+esc(nx.kind)+'</span>'+(nx.serve?'':' <span class="tiny muted">'+L('노선 미취항·비교용','not on this route')+'</span>')+'<span class="src">'+esc(nx.u.slice(0,64))+'</span>'; }
+  else { nxA.classList.add('hide'); }
+ }
+ if(info) info.textContent=L((i+1)+'/'+list.length+' · 다음: '+(nx?nx.n:'—')+' · 남은 '+(list.length-state.msIdx)+'곳',(i+1)+'/'+list.length+' · next: '+(nx?nx.n:'—')+' · '+(list.length-state.msIdx)+' left');
+}
+function openNextMulti(){
+ const list=multiList();
+ if(state.msIdx>=list.length) state.msIdx=0;
+ const it=list[state.msIdx];
+ if(!it) return;
+ let w=null;
+ try{ w=window.open(it.u,'_blank'); if(w){ try{ w.opener=null; }catch(e){} } }catch(e){}
+ try{ window.__fsDiag.lastOpen={url:it.u,ok:!!w,at:Date.now()}; }catch(e){}
+ if(!w) banner(L('팝업이 차단되어 새 탭을 열지 못했습니다. 아래 비교 링크를 직접 눌러 주세요.','Popup blocked — tap a comparison link below instead.'),'info',5200);
+ else state.msIdx++;
+ save(); renderMulti();
+}
+function copyAllMulti(){
+ const list=multiList();
+ copyText(list.map((x,i)=>(i+1)+'. '+x.n+' — '+x.u).join('\n'));
+}
+
+/* ---------- Groq free AI (openai/gpt-oss-20b) ---------- */
+function setGroqStatus(msg,kind){
+ const el=$('#groqStatus'); if(!el) return;
+ el.style.display=msg?'block':'none'; el.className='notice '+(kind||''); el.innerHTML=msg||'';
+}
+function renderGroqStatus(){
+ const ok=hasGroq();
+ const tag=$('#aiTag');
+ if(tag){ tag.textContent=ok?L('GROQ 연결됨','GROQ ON'):'FREE AI'; tag.className='tag'+(ok?'':' gold'); }
+ const st=$('#aiStatus');
+ if(st) st.innerHTML=ok?L('Groq 무료 AI 연결됨 — 아래 버튼을 누르면 목적지·날짜·인원·예산에 맞춘 일정·교통·예산표를 만듭니다.','Groq free AI connected — generate a tailored plan, transport and budget below.'):L('Groq 무료 AI를 연결하면 목적지·날짜·인원·예산에 맞춘 일정·교통·예산표를 만듭니다. 키가 없어도 아래 <b>규칙 기반 최적 동선 일정표</b>는 그대로 작동합니다.','Connect Groq free AI for a tailored plan. Without a key the rule-based itinerary below still works.');
+ const inp=$('#groqKey');
+ if(inp&&document.activeElement!==inp) inp.placeholder=ok?'•••••• 저장됨 (새 키를 넣으면 교체)':'gsk_...';
+}
+async function groqChat(messages,opts){
+ opts=opts||{};
+ if(!hasGroq()) throw new Error('NO_KEY');
+ const body={model:GROQ_MODEL,messages:messages,temperature:opts.temperature==null?0.35:opts.temperature,max_completion_tokens:opts.maxTokens||3200,reasoning_effort:'low'};
+ if(opts.json) body.response_format={type:'json_object'};
+ const call=async b=>{ const r=await fetch(GROQ_URL,{method:'POST',headers:{'Authorization':'Bearer '+state.groq,'Content-Type':'application/json'},body:JSON.stringify(b)}); const j=await r.json().catch(()=>({})); return {r:r,j:j}; };
+ let res=await call(body);
+ if(res.r.status===400&&body.response_format){ delete body.response_format; res=await call(body); }
+ if(window.__fsDiag) window.__fsDiag.groq={status:res.r.status,model:GROQ_MODEL,at:Date.now()};
+ if(!res.r.ok) throw new Error('HTTP '+res.r.status+(res.j&&res.j.error&&res.j.error.message?' · '+res.j.error.message:''));
+ const m=(res.j&&res.j.choices&&res.j.choices[0]&&res.j.choices[0].message)||{};
+ const txt=String(m.content||'');
+ if(window.__fsDiag) window.__fsDiag.groq.chars=txt.length;
+ return txt;
+}
+function aiJson(text){
+ let s=String(text||'').trim();
+ s=s.replace(/^```[a-zA-Z]*\s*/,'').replace(/```\s*$/,'').trim();
+ const a=s.indexOf('{'), b=s.lastIndexOf('}');
+ if(a>=0&&b>a) s=s.slice(a,b+1);
+ return JSON.parse(s);
+}
+function localBudget(){
+ const e=currentEstimate();
+ const n=Math.max(1,Math.round((new Date(state.ret)-new Date(state.dep))/864e5))||1;
+ const c=cityOf(state.to);
+ const hn=(c&&c.ht&&c.ht.length)?Math.round((c.ht[0].lo+c.ht[0].hi)/2):150000;
+ const stay=(state.trip==='RT'?n:1)*hn*Math.ceil(state.adults/2);
+ const food=Math.round(70000*n*state.adults);
+ const trans=Math.round(45000*state.adults);
+ return {flight:e.lo,hotel:stay,food:food,transport:trans,etc:Math.round(40000*state.adults)};
+}
+function aiPrompt(days){
+ const c=cityOf(state.to)||{ko:state.to,en:state.to};
+ const e=currentEstimate();
+ const spots=((c.sp||[]).slice(0,16)).map(s=>L(s[0],s[1])).join(', ');
+ const tp=((ap(state.to)||{}).tp||[]).map(t=>L(t.n,t.e)).join(', ');
+ const b=localBudget();
+ return '한국인 여행자를 위한 실행 가능한 일정을 JSON 하나로만 답하세요(설명 문장 금지).\n'
+ +'조건: '+state.from+'('+acName(state.from)+') → '+state.to+'('+c.ko+'), 출발 '+state.dep+(state.trip==='RT'?' / 귀국 '+state.ret:'')+', 성인 '+state.adults+'명, 좌석 '+state.cabin+', 스타일 '+t('st_'+state.style)+', '+days+'일.\n'
+ +'참고 관광지: '+(spots||'현지 대표 명소')+'.\n참고 공항교통: '+(tp||'공항철도·버스·택시')+'.\n'
+ +'예산 참고(추정): 항공 '+e.lo+'~'+e.hi+'원, 숙소 '+b.hotel+'원, 식비 '+b.food+'원, 교통 '+b.transport+'원.\n'
+ +'스키마: {"summary":"한 줄 요약","days":[{"day":1,"date":"YYYY-MM-DD","theme":"주제","items":[{"time":"09:00","title":"장소/활동","place":"권역","note":"이동·팁","cost_krw":0}]}],"transport":[{"route":"공항→시내","mode":"수단","minutes":0,"cost_krw":0,"tip":"..."}],"budget":{"flight":0,"hotel":0,"food":0,"transport":0,"etc":0,"total":0},"tips":["..."]}\n'
+ +'날짜는 '+(state.planStart||state.dep)+'부터 '+days+'일. 하루 4~6개 항목, 실제 이동수단·소요시간·예상비용을 현실적으로. 모든 텍스트 한국어.';
+}
+let aiData=null, aiText='';
+function aiRender(data){
+ const box=$('#aiOut'); if(!box) return;
+ const b=(data&&data.budget)||{};
+ const bud=(b.flight||b.hotel||b.food||b.transport||b.etc)?`
+  <div class="estbox" style="margin-top:10px">
+   <div class="esthead">💰 ${L('AI 예산표','AI budget')} <span class="badge samp">${L('추정','estimate')}</span></div>
+   <div class="bud">
+    <div>✈ ${L('항공','Flight')}</div><div>${money(b.flight||0,'KRW')}</div>
+    <div>🏨 ${L('숙소','Hotel')}</div><div>${money(b.hotel||0,'KRW')}</div>
+    <div>🍽 ${L('식비','Food')}</div><div>${money(b.food||0,'KRW')}</div>
+    <div>🚇 ${L('교통','Transport')}</div><div>${money(b.transport||0,'KRW')}</div>
+    <div>🎟 ${L('기타·입장료','Other')}</div><div>${money(b.etc||0,'KRW')}</div>
+    <div class="t">${L('합계(1인 기준 아님)','Total')}</div><div class="t">${money(b.total||((b.flight||0)+(b.hotel||0)+(b.food||0)+(b.transport||0)+(b.etc||0)),'KRW')}</div>
+   </div>
+   <div class="tiny muted" style="margin-top:8px">${L('앱 계산 참고(거리·시세 기반)','App cross-check (distance-based)')}: ${L('항공','flight')} ${money(localBudget().flight,'KRW')} · ${L('숙소','hotel')} ${money(localBudget().hotel,'KRW')} · ${L('식비','food')} ${money(localBudget().food,'KRW')} · ${L('교통','transport')} ${money(localBudget().transport,'KRW')}</div>
+  </div>`:'';
+ const days=(data&&Array.isArray(data.days))?data.days.map(d=>`
+  <div class="aiday"><h4>Day ${esc(d.day)} <span class="tiny muted">${esc(d.date||'')}</span></h4>
+   ${d.theme?'<div class="th">'+esc(d.theme)+'</div>':''}
+   ${(d.items||[]).map(it=>`<div class="it"><div class="tm">${esc(it.time||'')}</div><div><div>${esc(it.title||'')}${it.place?' <span class="tiny muted">· '+esc(it.place)+'</span>':''}</div><div class="nt">${esc(it.note||'')}${it.cost_krw?(' · '+money(it.cost_krw,'KRW')):''}</div></div></div>`).join('')}
+  </div>`).join(''):'';
+ const tr=(data&&Array.isArray(data.transport)&&data.transport.length)?`
+  <div class="estbox" style="margin-top:10px"><div class="esthead">🚇 ${L('공항·시내 교통','Airport transport')}</div>
+   ${data.transport.map(t=>`<div class="mssite"><span class="n">${esc(t.route||'')} · ${esc(t.mode||'')}</span><span class="v">${t.minutes?t.minutes+L('분',' min'):''}${t.cost_krw?' · '+money(t.cost_krw,'KRW'):''}</span></div>${t.tip?'<div class="tiny muted" style="margin:4px 0 6px">'+esc(t.tip)+'</div>':''}`).join('')}
+  </div>`:'';
+ const tips=(data&&Array.isArray(data.tips)&&data.tips.length)?`<ul class="esttips" style="margin-top:10px">${data.tips.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>`:'';
+ const src=window.__fsDiag&&window.__fsDiag.groq?`<div class="tiny muted" style="margin-top:8px">Groq ${GROQ_MODEL} · HTTP ${window.__fsDiag.groq.status} · ${window.__fsDiag.groq.chars||0}${L('자',' chars')}</div>`:'';
+ box.innerHTML=(data.summary?'<div class="notice ok" style="margin:0 0 6px">'+esc(data.summary)+'</div>':'')+days+tr+bud+tips+src;
+ aiText=(data.summary||'')+'\n'+(data.days||[]).map(d=>'Day '+d.day+' ('+(d.date||'')+')\n'+(d.items||[]).map(it=>'  '+(it.time||'')+' '+(it.title||'')+(it.note?' — '+it.note:'')).join('\n')).join('\n\n');
+}
+async function aiGenerate(){
+ const btn=$('#aiBtn'), out=$('#aiOut');
+ if(!hasGroq()){
+  banner(L('Groq 키가 없습니다. 설정에서 무료 키를 넣거나 <b>#groq_key=</b> 링크로 여세요.','No Groq key. Add one in Settings or open the <b>#groq_key=</b> link.'),'info',6500);
+  showView('settings'); setTimeout(()=>{const el=$('#groqKey'); if(el) el.focus();},200);
+  return;
+ }
+ if(!cityOf(state.to)){ banner(L('목적지를 먼저 선택하세요.','Pick a destination first.'),'info'); return; }
+ const days=planDayCount();
+ btn.disabled=true; btn.innerHTML='<span class="spin"></span> '+L('AI 생성 중…','Generating…');
+ out.innerHTML='<div class="emptypad">Groq AI가 '+esc(cityName(state.to))+' '+days+L('일 일정을 만드는 중입니다… (5~15초)','-day plan… (5-15s)')+'</div>';
+ try{
+  const text=await groqChat([{role:'system',content:'You are a meticulous Korean travel planner. Reply with one JSON object only, no prose, no markdown.'},{role:'user',content:aiPrompt(days)}],{json:true,maxTokens:4200});
+  let data=null, parseErr=null;
+  try{ data=aiJson(text); }catch(e){ parseErr=e; }
+  if(!data||!Array.isArray(data.days)||!data.days.length){
+   out.innerHTML='<div class="emptypad">'+L('AI 응답을 JSON으로 해석하지 못했습니다. 다시 시도해 주세요.','Could not parse the AI response. Try again.')+(parseErr?'<br><span class="tiny">'+esc(parseErr.message)+'</span>':'')+'</div>';
+  }else{ data.days=data.days.slice(0,days); aiData=data; aiRender(data); banner(L('AI 일정을 만들었습니다.','AI plan ready.'),'good',3200); }
+ }catch(err){
+  const msg=String(err&&err.message||err);
+  out.innerHTML='<div class="emptypad">'+L('AI 생성 실패','AI failed')+' — '+esc(msg)+'<br><span class="tiny">'+L('Groq 키·네트워크를 확인하거나, 아래 규칙 기반 일정표를 그대로 사용하세요.','Check the Groq key/network, or use the rule-based itinerary below.')+'</span></div>';
+ }finally{
+  btn.disabled=false; btn.innerHTML='✨ '+L('AI 일정 생성','Generate AI plan');
+ }
+}
+
+/* ---------- v2 boot ---------- */
+function v2Bind(){
+ const m=$('#multiScanBtn'); if(m) m.onclick=openNextMulti;
+ const mc=$('#multiCopyBtn'); if(mc) mc.onclick=copyAllMulti;
+ const ai=$('#aiBtn'); if(ai) ai.onclick=aiGenerate;
+ const aic=$('#aiCopyBtn'); if(aic) aic.onclick=()=>{ if(!aiText){ banner(L('먼저 AI 일정을 생성하세요.','Generate the AI plan first.'),'info'); return; } copyText(aiText); };
+ const gs=$('#groqSaveBtn'); if(gs) gs.onclick=()=>{
+  const v=($('#groqKey').value||'').trim();
+  if(!/^gsk_/.test(v)){ setGroqStatus(L('gsk_로 시작하는 Groq 키를 넣어 주세요.','Enter a Groq key starting with gsk_.'),'bad'); return; }
+  state.groq=v; lsSet('fs.groq',v); save(); $('#groqKey').value='';
+  setGroqStatus(L('저장했습니다. 이 기기에만 보관되고 서버로 보내지 않습니다.','Saved on this device only.'),'ok');
+  renderGroqStatus();
+ };
+ const gt=$('#groqTestBtn'); if(gt) gt.onclick=async()=>{
+  const v=($('#groqKey').value||'').trim();
+  if(/^gsk_/.test(v)){ state.groq=v; lsSet('fs.groq',v); save(); renderGroqStatus(); }
+  if(!hasGroq()){ setGroqStatus(L('먼저 Groq 키를 저장하세요.','Save a Groq key first.'),'bad'); return; }
+  setGroqStatus(L('연결 확인 중…','Checking…'),'');
+  try{ const s=Date.now(); const out=await groqChat([{role:'user',content:'reply with the single word OK'}],{maxTokens:80,temperature:0});
+   setGroqStatus(L('연결 성공','Connected')+' — HTTP '+(window.__fsDiag.groq?window.__fsDiag.groq.status:'200')+' · '+(Date.now()-s)+'ms','ok');
+  }catch(e){ setGroqStatus(L('연결 실패','Failed')+' — '+esc(String(e.message||e))+'<br><span class="tiny">'+L('console.groq.com에서 키를 다시 확인하세요.','Re-check the key at console.groq.com.')+'</span>','bad'); }
+ };
+ const gc=$('#groqClearBtn'); if(gc) gc.onclick=()=>{ state.groq=''; lsDel('fs.groq'); save(); renderGroqStatus(); setGroqStatus(L('키를 삭제했습니다.','Key deleted.'),'ok'); };
+}
+function v2Boot(){
+ try{
+  const m=/#.*groq_key=([A-Za-z0-9_\-]+)/.exec(String(location.hash||''));
+  if(m&&m[1]){
+   state.groq=m[1]; lsSet('fs.groq',m[1]); save();
+   try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+   banner(L('Groq 무료 AI가 연결되었습니다. <b>일정</b> 탭에서 <b>AI 일정 생성</b>을 눌러 보세요.','Groq AI connected. Open <b>Plan</b> and tap <b>Generate AI plan</b>.'),'good',7000);
+  }
+ }catch(e){}
+ v2Bind(); renderGroqStatus(); renderMulti();
+ if(!hasKey()&&!state.results.length&&!state.est){ state.estKey=estKeyNow(); state.est=fareEstimate(); }
+ renderResults();
+ if(/#plan/.test(String(location.hash||''))) showView('plan');
+}
+document.addEventListener('DOMContentLoaded',function(){ setTimeout(v2Boot,0); });
 
 /* ---------- init ---------- */
 function init(){
@@ -2417,7 +2918,7 @@ function init(){
  // 재방문 시 마지막 결과가 있으면 조용히 새로 스캔
  if(hasKey()&&state.results.length){ setTimeout(()=>{ if(!document.hidden) runScan(); },1500); }
 }
-try{ if('serviceWorker' in navigator && location.protocol==='https:'){ navigator.serviceWorker.register('sw.js').catch(()=>{}); } }catch(e){}
+try{ if('serviceWorker' in navigator && location.protocol==='https:'){ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){ try{ r.update(); }catch(e){} }).catch(function(){}); } }catch(e){}
 document.addEventListener('DOMContentLoaded',init);
 </script>
 </body>
