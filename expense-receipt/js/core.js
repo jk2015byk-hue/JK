@@ -132,7 +132,21 @@
       aiApplied: 'AI가 묶었습니다', aiUndone: 'AI 정리를 해제하고 규칙 기반으로 되돌렸습니다',
       sampleFill: '샘플 데이터 채우기', sampleDel: '샘플만 지우기',
       sampleHint: '같은 날짜·비슷한 시간대·같은 목적의 영수증 3~5건 그룹과 일반 영수증을 섞은 예시 16건을 넣습니다. 인쇄 미리보기·PDF 확인용이며 “샘플만 지우기”로 한 번에 삭제할 수 있습니다.',
-      save: '저장', del: '삭제', cancel: '취소', close: '닫기'
+      save: '저장', del: '삭제', cancel: '취소', close: '닫기',
+      entTtl: 'Entertainment 월별 누적',
+      entHint: '엔터테인먼트(점심·저녁·Drink) 3개 항목만 따로 모은 월별 누적입니다. 지금 작업 중인 영수증과 월마감 아카이브에 저장된 과거 달이 함께 합산됩니다.',
+      entYear: '올해 누적', entAll: '전체 누적', entThisMonth: '이번 달', entCount: '엔터 건수',
+      entLunch: '점심', entDinner: '저녁', entDrink: 'Drink', entShareTtl: '항목별 비중 (전체 누적)',
+      entNone: '아직 엔터테인먼트 영수증이 없습니다. [추가]에서 점심·저녁·Drink 영수증을 넣으면 여기에 월별로 쌓입니다.',
+      entArchBadge: '마감',
+      arTtl: '월마감 · 아카이브', arSave: '월마감 · 저장 및 리셋',
+      arHint: '마감한 달은 이 기기(IndexedDB)에 영구 보관되고, 언제든 열람·재출력(PDF)·JSON/CSV 백업할 수 있습니다. 영수증 사진도 함께 보관됩니다.',
+      arEmpty: '아직 마감한 달이 없습니다. 위에서 달을 골라 [월마감]을 누르면 17개 항목 요약과 Entertainment 합계가 아카이브에 저장됩니다.',
+      arView: '보기', arPrint: '재출력', arDel: '아카이브 삭제', arSaveN: '마감 저장',
+      draftClear: '대기 전체 삭제', draftDel: '대기 삭제', draftNone: '대기 중인 영수증이 없습니다.',
+      resetAll: '전체 Reset',
+      resetWarn: '되돌릴 수 없습니다. 필요한 자료는 먼저 백업(JSON)해 두세요.',
+      ovClear: '라이브 목록으로'
     },
     en: {
       tabHome: 'Dashboard', tabList: 'Receipts', tabAdd: 'Add', tabReport: 'Print', tabSet: 'Settings',
@@ -180,7 +194,21 @@
       aiApplied: 'Grouped by AI', aiUndone: 'AI groups removed — back to rules',
       sampleFill: 'Load sample data', sampleDel: 'Delete samples',
       sampleHint: 'Loads 16 example receipts: groups of 3–5 sharing date, close times and purpose, plus ordinary receipts. For print/PDF preview; remove them all with “Delete samples”.',
-      save: 'Save', del: 'Delete', cancel: 'Cancel', close: 'Close'
+      save: 'Save', del: 'Delete', cancel: 'Cancel', close: 'Close',
+      entTtl: 'Entertainment by month',
+      entHint: 'Monthly running totals for the three Entertainment categories (lunch, dinner, drink) only, combining receipts you are working on with past months stored in the month-close archive.',
+      entYear: 'This year', entAll: 'All time', entThisMonth: 'This month', entCount: 'Ent. items',
+      entLunch: 'Lunch', entDinner: 'Dinner', entDrink: 'Drink', entShareTtl: 'Share by category (all time)',
+      entNone: 'No Entertainment receipts yet. Add lunch, dinner or drink receipts and they accumulate here by month.',
+      entArchBadge: 'closed',
+      arTtl: 'Month close · archive', arSave: 'Close month · save & reset',
+      arHint: 'A closed month is kept permanently on this device (IndexedDB) and can be opened, re-printed (PDF) or backed up as JSON/CSV at any time, photos included.',
+      arEmpty: 'No closed months yet. Pick a month above and press [Close month] to store its 17-category summary and Entertainment total in the archive.',
+      arView: 'Open', arPrint: 'Re-print', arDel: 'Delete archive', arSaveN: 'Close month',
+      draftClear: 'Delete all drafts', draftDel: 'Delete draft', draftNone: 'No drafts.',
+      resetAll: 'Full reset',
+      resetWarn: 'This cannot be undone. Back up (JSON) first if you need the data.',
+      ovClear: 'Back to live list'
     }
   };
 
@@ -488,7 +516,7 @@
   };
 
   /* ───────── IndexedDB ───────── */
-  var DBNAME = 'bizexpense', DBVER = 1;
+  var DBNAME = 'bizexpense', DBVER = 2;   /* v2: 월마감 아카이브(archives) 저장소 추가 */
   BE.db = null;
 
   BE.openDB = function () {
@@ -502,6 +530,11 @@
           st.createIndex('date', 'date', { unique: false });
         }
         if (!db.objectStoreNames.contains('images')) db.createObjectStore('images', { keyPath: 'id' });
+        /* 월마감 아카이브 — 월(YYYY-MM) 하나가 한 레코드 */
+        if (!db.objectStoreNames.contains('archives')) {
+          var ar = db.createObjectStore('archives', { keyPath: 'month' });
+          ar.createIndex('savedAt', 'savedAt', { unique: false });
+        }
       };
       req.onsuccess = function () { BE.db = req.result; res(BE.db); };
       req.onerror = function () { rej(req.error || new Error('IndexedDB open failed')); };

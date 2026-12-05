@@ -151,6 +151,37 @@ tr.total td{border-top:2px solid var(--line2);font-weight:900;background:rgba(25
 .empty{text-align:center;padding:26px 10px;color:var(--muted)}
 .empty .e{font-size:26px;display:block;margin-bottom:6px}
 
+/* entertainment dashboard · 월마감 */
+.emrow{padding:8px 0;border-bottom:1px solid rgba(34,48,63,.55)}
+.emrow:last-child{border-bottom:0}
+.emh{display:flex;align-items:center;gap:7px;font-size:12.5px;flex-wrap:wrap}
+.emh b{font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+.emh .amt{margin-left:auto;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ebar{display:flex;height:7px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.06);margin:5px 0 4px}
+.ebar i{display:block;height:100%}
+.ebar .l{background:linear-gradient(90deg,#f5b545,#e9a13a)}
+.ebar .d{background:linear-gradient(90deg,#9b7bff,#7c5cff)}
+.ebar .k{background:linear-gradient(90deg,#4ea8ff,#2f7ef7)}
+.emc{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.emc b{color:var(--ink2);font-weight:800;font-variant-numeric:tabular-nums}
+.danger{border:1px solid rgba(240,66,77,.42);background:rgba(240,66,77,.08);border-radius:12px;padding:10px 11px;margin:0 0 10px;font-size:12px;color:#ffd6d9;line-height:1.55}
+.danger b{color:#fff}
+.mfrow{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(34,48,63,.5);font-size:12.5px}
+.mfrow:last-child{border-bottom:0}
+.mfrow .k{color:var(--muted);flex:1;min-width:0}
+.mfrow .v{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mfsum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:2px 0 10px}
+@media(min-width:620px){.mfsum{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.mfsum .b{background:#0f1720;border:1px solid var(--line);border-radius:11px;padding:8px 10px}
+.mfsum .b b{display:block;font-size:15px;font-variant-numeric:tabular-nums;letter-spacing:-.4px}
+.mfsum .b span{font-size:10.5px;color:var(--muted)}
+.arow{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(34,48,63,.55)}
+.arow:last-child{border-bottom:0}
+.arow .am{font-size:12.5px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.arow .ai{flex:1;min-width:0}
+.arow .ai b{display:block;font-size:12.5px;font-variant-numeric:tabular-nums}
+.arow .ai span{font-size:10.5px;color:var(--muted2)}
+
 /* capture */
 .capture{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media(min-width:620px){.capture{grid-template-columns:repeat(3,1fr)}}
@@ -354,6 +385,7 @@ tr.total td{border-top:2px solid var(--line2);font-weight:900;background:rgba(25
       <small id="brandSub">기업용 영수증·비용처리 정리</small>
     </div>
     <button class="pill" id="langBtn" type="button" aria-label="English / 한국어">EN</button>
+    <button class="pill icon" id="resetBtn" type="button" aria-label="전체 Reset" title="전체 Reset">⟲</button>
     <button class="pill icon" id="setBtn" type="button" aria-label="설정" title="설정">⚙️</button>
   </div>
 </header>
@@ -375,6 +407,23 @@ tr.total td{border-top:2px solid var(--line2);font-weight:900;background:rgba(25
       <div class="chips" id="homeBundles"></div>
     </div>
     <div class="kpis" id="kpis"></div>
+    <div class="card" id="entCard">
+      <h3>🍷 <span data-i18n="entTtl">Entertainment 월별 누적</span><span class="sub" id="entSub"></span></h3>
+      <div class="kpis" id="entKpis" style="margin-bottom:10px"></div>
+      <div id="entMonths"></div>
+      <div id="entShare" style="margin-top:10px"></div>
+      <p class="hint" data-i18n="entHint">엔터테인먼트(점심·저녁·Drink) 3개 항목만 따로 모은 월별 누적입니다. 지금 작업 중인 영수증과 월마감 아카이브에 저장된 과거 달이 함께 합산됩니다.</p>
+    </div>
+    <div class="card" id="closeCard">
+      <h3>📦 <span data-i18n="arTtl">월마감 · 아카이브</span><span class="sub" id="archiveSub"></span></h3>
+      <div class="row" style="margin-bottom:8px">
+        <select id="closeMonth" aria-label="마감할 월" style="border:1px solid var(--line);border-radius:10px;background:#0f1720;padding:9px 8px"></select>
+        <button class="btn pri sm" id="closeBtn" type="button">📦 <span data-i18n="arSave">월마감 · 저장 및 리셋</span></button>
+      </div>
+      <div class="tiny" id="closeSummary"></div>
+      <div id="archiveList" style="margin-top:10px"></div>
+      <p class="hint" data-i18n="arHint">마감한 달은 이 기기(IndexedDB)에 영구 보관되고, 언제든 열람·재출력(PDF)·JSON/CSV 백업할 수 있습니다. 영수증 사진도 함께 보관됩니다.</p>
+    </div>
     <div class="card">
       <h3><span data-i18n="catTtl">항목별 집계</span><span class="sub" id="homePeriod"></span></h3>
       <div id="catSummary"></div>
@@ -434,7 +483,9 @@ tr.total td{border-top:2px solid var(--line2);font-weight:900;background:rgba(25
       <p class="hint" id="autoHint"></p>
     </div>
     <div class="card">
-      <h3><span data-i18n="draftTtl">작성 대기</span><span class="badge" id="draftCount">0</span><span class="sub" id="draftSub"></span></h3>
+      <h3><span data-i18n="draftTtl">작성 대기</span><span class="badge" id="draftCount">0</span>
+        <button class="btn sm red hidden" id="clearDraftBtn" type="button" style="margin-left:auto">🗑️ <span data-i18n="draftClear">대기 전체 삭제</span></button>
+        <span class="sub" id="draftSub"></span></h3>
       <div id="draftList"></div>
     </div>
   </section>
@@ -460,6 +511,7 @@ tr.total td{border-top:2px solid var(--line2);font-weight:900;background:rgba(25
         <button class="btn" id="mailtoBtn" type="button">✉️ <span data-i18n="btnMailto">메일앱 열기</span></button>
         <button class="btn" id="csvBtn" type="button">📊 CSV</button>
         <button class="btn" id="htmlBtn" type="button">📄 <span data-i18n="btnHtml">HTML 리포트</span></button>
+        <button class="btn gold hidden" id="ovClearBtn" type="button">↩ <span data-i18n="ovClear">라이브 목록으로</span></button>
       </div>
       <p class="hint" id="repHint">출력은 A4 기준입니다. iPhone·Android는 인쇄 대화상자에서 'PDF로 저장'을 고르면 그대로 첨부할 수 있습니다.</p>
     </div>
@@ -524,6 +576,7 @@ tr.total td{border-top:2px solid var(--line2);font-weight:900;background:rgba(25
         <button class="btn sm" id="backupBtn" type="button">💾 <span data-i18n="backup">백업(JSON)</span></button>
         <button class="btn sm" id="restoreBtn" type="button">📥 <span data-i18n="restore">복원</span></button>
         <button class="btn sm red" id="wipeBtn" type="button">🗑️ <span data-i18n="wipe">전체 삭제</span></button>
+        <button class="btn sm red" id="resetBtn2" type="button">⟲ <span data-i18n="resetAll">전체 Reset</span></button>
       </div>
       <div class="row" style="margin-top:8px">
         <button class="btn sm gold" id="sampleBtn" type="button">🧪 <span data-i18n="sampleFill">샘플 데이터 채우기</span></button>
@@ -613,6 +666,19 @@ tr.total td{border-top:2px solid var(--line2);font-weight:900;background:rgba(25
     </div>
     <input type="file" id="edCamInput" accept="image/*" capture="environment" class="hidden">
     <input type="file" id="edFileInput" accept="image/*" class="hidden">
+  </div>
+</div>
+
+<!-- 공용 확인·아카이브 시트 -->
+<div class="modal" id="mf" hidden role="dialog" aria-modal="true" aria-labelledby="mfTitle">
+  <div class="bd" data-mfclose></div>
+  <div class="sheet">
+    <div class="sh">
+      <h2 id="mfTitle">확인</h2>
+      <button type="button" data-mfclose aria-label="닫기">✕</button>
+    </div>
+    <div id="mfBody"></div>
+    <div class="sheetfoot" id="mfFoot"></div>
   </div>
 </div>
 

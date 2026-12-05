@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var BE = window.BE;
-  var APP_VERSION = '3.2.0';
+  var APP_VERSION = '3.3.0';
   var S = {
     receipts: [],
     urls: {},          // imgId -> objectURL
@@ -15,8 +15,14 @@
     listBundle: '',
     edit: null,
     editIsNew: false,
-    newBlob: null
+    newBlob: null,
+    archives: [],       // 월마감 아카이브 (month → entry)
+    override: null,     // 아카이브 재출력용 미리보기 목록 { list, note }
+    mfMonth: '',        // 월마감 시트에서 고른 달
+    mfConfirm: false    // 전체 Reset 확인 체크
   };
+  var ENT_CATS = ['ent-lunch', 'ent-dinner', 'ent-drink'];
+  var AR_LSKEY = 'be_archives_index_v1';   /* 아카이브 목록의 localStorage 사본(IndexedDB 장애 대비) */
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return BE.esc(s); }
@@ -77,6 +83,8 @@
       await BE.openDB();
       S.receipts = await BE.dbAll('receipts');
       S.receipts.sort(cmpDesc);
+      try { S.archives = await BE.dbAll('archives'); } catch (e2) { S.archives = []; }
+      S.archives.sort(function (a, b) { return a.month < b.month ? 1 : a.month > b.month ? -1 : 0; });
     } catch (e) {
       toast('저장소를 열 수 없습니다: ' + (e && e.message ? e.message : e));
     }
@@ -87,6 +95,7 @@
     bindEvents();
     refreshGroups();
     renderAll();
+    initCloseMonth();
     if ('serviceWorker' in navigator) {
       var hadController = !!navigator.serviceWorker.controller;
       var reloaded = false;
@@ -169,6 +178,8 @@
     renderHome();
     renderList();
     renderAdd();
+    renderEnt();
+    renderArchive();
     if (S.tab === 'report') renderReport();
     var hasSample = S.receipts.some(function (r) { return r.sample; });
     if ($('sampleDelBtn')) $('sampleDelBtn').classList.toggle('hidden', !hasSample);
@@ -439,14 +450,51 @@
   function renderAdd() {
     var drafts = S.receipts.filter(function (r) { return r.draft; }).sort(cmpDesc);
     $('draftCount').textContent = String(drafts.length);
+    if ($('clearDraftBtn')) $('clearDraftBtn').classList.toggle('hidden', !drafts.length);
     $('draftList').innerHTML = drafts.length ? drafts.map(function (r) {
       var url = urlOf(r.img);
       return '<div class="draft" data-edit="' + esc(r.id) + '" role="button" tabindex="0">' +
         (url ? '<img src="' + esc(url) + '" alt="">' : '<div class="thumb" style="width:46px;height:46px;border-radius:8px;display:grid;place-items:center;background:#0e151e;border:1px solid var(--line)">📝</div>') +
         '<div class="tx"><b>' + esc(r.purpose || (ko() ? '내용 입력 필요' : 'Needs details')) + '</b>' +
         '<span>' + esc(r.date || '') + ' · ' + esc(BE.lab(BE.cat(r.cat))) + (r.amount ? ' · ' + BE.curMoney(r.amount, r.cur) : '') + '</span></div>' +
-        '<button class="btn sm gho" type="button" data-edit="' + esc(r.id) + '">' + (ko() ? '입력' : 'Edit') + '</button></div>';
-    }).join('') : '<div class="tiny">' + (ko() ? '대기 중인 영수증이 없습니다.' : 'No drafts.') + '</div>';
+        '<button class="btn sm gho" type="button" data-edit="' + esc(r.id) + '">' + (ko() ? '입력' : 'Edit') + '</button>' +
+        '<button class="btn sm red" type="button" data-deldraft="' + esc(r.id) + '" aria-label="' + t('draftDel') + '" title="' + t('draftDel') + '" style="padding:7px 9px">🗑</button></div>';
+    }).join('') : '<div class="tiny">' + t('draftNone') + '</div>';
+  }
+
+  /* ───────── 작성대기 삭제 (개별 · 전체) ───────── */
+  function dropDraft(rec) {
+    var p = BE.delImage(rec.img).catch(function () { });
+    if (rec.img && S.urls[rec.img]) { try { URL.revokeObjectURL(S.urls[rec.img]); } catch (e) { } delete S.urls[rec.img]; }
+    return p.then(function () { return BE.dbDel('receipts', rec.id); }).then(function () {
+      S.receipts = S.receipts.filter(function (x) { return x.id !== rec.id; });
+    }).catch(function () {
+      S.receipts = S.receipts.filter(function (x) { return x.id !== rec.id; });
+    });
+  }
+  function deleteDraft(id) {
+    var rec = S.receipts.filter(function (x) { return x.id === id && x.draft; })[0];
+    if (!rec) return;
+    var ok = window.confirm(ko() ? '이 작성대기 영수증을 삭제할까요? 사진도 함께 삭제됩니다.' : 'Delete this draft and its photo?');
+    if (!ok) return;
+    if (S.edit && S.edit.id === rec.id) closeEditor();
+    dropDraft(rec).then(function () {
+      renderAll();
+      toast(ko() ? '작성대기 1건을 삭제했습니다.' : 'Draft deleted.');
+    });
+  }
+  async function clearDrafts() {
+    var drafts = S.receipts.filter(function (r) { return r.draft; });
+    if (!drafts.length) { toast(t('draftNone')); return; }
+    var pics = drafts.filter(function (r) { return r.img; }).length;
+    var ok = window.confirm(ko()
+      ? '작성대기 ' + drafts.length + '건을 모두 삭제할까요?\n(사진 ' + pics + '장 포함 · 이미 저장한 영수증은 그대로 남습니다)'
+      : 'Delete all ' + drafts.length + ' drafts? (' + pics + ' photos included; saved receipts stay.)');
+    if (!ok) return;
+    if (S.edit && S.edit.draft) closeEditor();
+    for (var i = 0; i < drafts.length; i++) await dropDraft(drafts[i]);
+    renderAll();
+    toast(ko() ? '작성대기 ' + drafts.length + '건을 삭제했습니다.' : drafts.length + ' drafts deleted.');
   }
 
   /* ───────── 입력 처리(촬영·업로드) ───────── */
@@ -756,6 +804,412 @@
     toast(ko() ? '삭제했습니다.' : 'Deleted.');
   }
 
+  /* ───────── 공용 확인 시트 ───────── */
+  function openMf(title, body, foot) {
+    $('mfTitle').textContent = title;
+    $('mfBody').innerHTML = body;
+    $('mfFoot').innerHTML = foot || '';
+    $('mf').hidden = false;
+    document.body.style.overflow = 'hidden';
+    var sh = $('mf').querySelector('.sheet');
+    if (sh) sh.scrollTop = 0;
+  }
+  function closeMf() {
+    $('mf').hidden = true;
+    if ($('editor').hidden) document.body.style.overflow = '';
+  }
+
+  /* ───────── Entertainment 월별 누적 (현재 + 아카이브) ───────── */
+  function isEnt(cat) { return ENT_CATS.indexOf(cat) >= 0; }
+  function archivedIdSet() {
+    var s = {};
+    S.archives.forEach(function (a) { (a.receipts || []).forEach(function (r) { s[r.id] = 1; }); });
+    return s;
+  }
+  /* 아카이브에 이미 들어간 건은 현재 목록에서 빼고 한 번만 센다(리셋하지 않고 마감한 경우의 중복 방지) */
+  function entData() {
+    var ai = archivedIdSet(), byM = {};
+    function add(r, arcMonth) {
+      if (!r || !isEnt(r.cat)) return;
+      var mk = BE.monthKey(r.date);
+      if (!mk) return;
+      var krw = r.krw != null ? Number(r.krw) : BE.toKRW(r.amount, r.cur, r.rate);
+      if (!isFinite(krw)) krw = 0;
+      var m = byM[mk] || (byM[mk] = { month: mk, n: 0, krw: 0, cats: {}, arc: false });
+      m.n++; m.krw += krw;
+      if (arcMonth) m.arc = true;
+      var c = m.cats[r.cat] || (m.cats[r.cat] = { n: 0, krw: 0 });
+      c.n++; c.krw += krw;
+    }
+    S.receipts.forEach(function (r) { if (!r.draft && !ai[r.id]) add(r, null); });
+    S.archives.forEach(function (a) { (a.receipts || []).forEach(function (r) { add(r, a.month); }); });
+    var months = Object.keys(byM).sort().reverse();
+    var year = BE.today().slice(0, 4);
+    var out = { months: months, byM: byM, year: year, yearKrw: 0, total: 0, n: 0, cats: {} };
+    ENT_CATS.forEach(function (id) { out.cats[id] = { n: 0, krw: 0 }; });
+    months.forEach(function (mk) {
+      var m = byM[mk];
+      out.total += m.krw; out.n += m.n;
+      if (mk.slice(0, 4) === year) out.yearKrw += m.krw;
+      ENT_CATS.forEach(function (id) {
+        if (!m.cats[id]) return;
+        out.cats[id].n += m.cats[id].n;
+        out.cats[id].krw += m.cats[id].krw;
+      });
+    });
+    return out;
+  }
+  function entCatLabel(id) {
+    if (id === 'ent-lunch') return '🥂 ' + t('entLunch');
+    if (id === 'ent-dinner') return '🍷 ' + t('entDinner');
+    return '🥃 ' + t('entDrink');
+  }
+  function renderEnt() {
+    if (!$('entMonths')) return;
+    var d = entData();
+    var curM = BE.monthKey(BE.today());
+    var cm = d.byM[curM] || { n: 0, krw: 0 };
+    $('entSub').textContent = d.months.length
+      ? (d.months.length + (ko() ? '개월 · ' : ' months · ') + BE.money(d.total))
+      : '';
+    $('entKpis').innerHTML =
+      '<div class="kpi gold"><b class="num">' + BE.money(d.yearKrw) + '</b><span>' + t('entYear') + ' · ' + d.year + '</span></div>' +
+      '<div class="kpi teal"><b class="num">' + BE.money(d.total) + '</b><span>' + t('entAll') + '</span></div>' +
+      '<div class="kpi"><b class="num">' + BE.money(cm.krw) + '</b><span>' + t('entThisMonth') + ' · ' + curM + '</span></div>' +
+      '<div class="kpi"><b class="num">' + d.n + '</b><span>' + t('entCount') + '</span></div>';
+
+    $('entMonths').innerHTML = d.months.length ? d.months.map(function (mk) {
+      var m = d.byM[mk];
+      var p = function (id) { return m.cats[id] ? m.cats[id].krw : 0; };
+      var pc = function (id) { return m.krw ? (p(id) / m.krw * 100) : 0; };
+      var seg = ENT_CATS.map(function (id) {
+        return '<i class="' + (id === 'ent-lunch' ? 'l' : id === 'ent-dinner' ? 'd' : 'k') + '" style="width:' + pc(id).toFixed(2) + '%"></i>';
+      }).join('');
+      return '<div class="emrow">' +
+        '<div class="emh"><b>' + esc(mk) + '</b>' +
+        (m.arc ? '<span class="badge gold">' + t('entArchBadge') + '</span>' : '') +
+        '<span class="badge">' + m.n + (ko() ? '건' : '') + '</span>' +
+        '<span class="amt">' + BE.money(m.krw) + '</span></div>' +
+        '<div class="ebar">' + seg + '</div>' +
+        '<div class="emc">' + ENT_CATS.map(function (id) {
+          return '<span>' + entCatLabel(id) + ' <b>' + BE.money(p(id)) + '</b> <span style="color:var(--muted2)">' + Math.round(pc(id)) + '%</span></span>';
+        }).join('') + '</div></div>';
+    }).join('') : '<div class="tiny">' + t('entNone') + '</div>';
+
+    var tot = d.total || 1;
+    $('entShare').innerHTML = d.n ? (
+      '<div class="tiny" style="margin-bottom:5px">' + t('entShareTtl') + '</div>' +
+      '<div class="ebar" style="height:9px">' + ENT_CATS.map(function (id) {
+        return '<i class="' + (id === 'ent-lunch' ? 'l' : id === 'ent-dinner' ? 'd' : 'k') + '" style="width:' + (d.cats[id].krw / tot * 100).toFixed(2) + '%"></i>';
+      }).join('') + '</div>' +
+      '<div class="emc" style="margin-top:5px">' + ENT_CATS.map(function (id) {
+        var c = d.cats[id];
+        return '<span>' + entCatLabel(id) + ' <b>' + BE.money(c.krw) + '</b> · ' + c.n + (ko() ? '건' : '') + ' · ' + Math.round(c.krw / tot * 100) + '%</span>';
+      }).join('') + '</div>'
+    ) : '';
+  }
+
+  /* ───────── 월마감 · 아카이브 ───────── */
+  function mfAction(el) {
+    var kind = el.getAttribute('data-mfact');
+    var month = el.getAttribute('data-month') || S.mfMonth;
+    if (kind === 'do-close') doCloseMonth();
+    else if (kind === 'arch-view') openArchiveSheet(month);
+    else if (kind === 'arch-print') printArchive(month);
+    else if (kind === 'arch-json') archiveJSON(month);
+    else if (kind === 'arch-csv') archiveCSV(month);
+    else if (kind === 'arch-del') deleteArchive(month);
+    else if (kind === 'reset-do') doReset();
+  }
+  function monthsWithData() {
+    var set = {};
+    S.receipts.forEach(function (r) { if (!r.draft && r.date) set[BE.monthKey(r.date)] = 1; });
+    S.archives.forEach(function (a) { if (a.month) set[a.month] = 1; });
+    return Object.keys(set).sort().reverse();
+  }
+  function initCloseMonth() {
+    var sel = $('closeMonth');
+    if (!sel) return;
+    var ms = monthsWithData();
+    var cur = BE.monthKey(BE.today());
+    if (!ms.length) ms = [cur];
+    if (ms.indexOf(cur) < 0) ms.unshift(cur);
+    sel.innerHTML = ms.map(function (m) { return '<option value="' + esc(m) + '">' + esc(m) + '</option>'; }).join('');
+    sel.value = cur;
+    updateCloseSummary();
+  }
+  function monthStats(month) {
+    var list = S.receipts.filter(function (r) { return !r.draft && BE.monthKey(r.date) === month; }).sort(cmpAsc);
+    var agg = {}, total = 0, ent = 0, entN = 0;
+    list.forEach(function (r) {
+      var krw = BE.toKRW(r.amount, r.cur, r.rate);
+      if (!agg[r.cat]) agg[r.cat] = { n: 0, krw: 0 };
+      agg[r.cat].n++; agg[r.cat].krw += krw;
+      total += krw;
+      if (isEnt(r.cat)) { ent += krw; entN++; }
+    });
+    return { list: list, agg: agg, total: total, n: list.length, ent: ent, entN: entN, drafts: S.receipts.filter(function (r) { return r.draft; }).length };
+  }
+  function updateCloseSummary() {
+    var sel = $('closeMonth');
+    if (!sel) return;
+    var m = sel.value, st = monthStats(m), ar = S.archives.filter(function (a) { return a.month === m; })[0];
+    if (!st.n) {
+      $('closeSummary').innerHTML = (ko() ? '<b>' + esc(m) + '</b>에 저장된 영수증이 없습니다.' : 'No saved receipts in <b>' + esc(m) + '</b>.') +
+        (ar ? (ko() ? ' (아카이브에 마감본 ' + ar.count + '건 있음)' : ' (archive holds ' + ar.count + ')') : '');
+      return;
+    }
+    $('closeSummary').innerHTML = '<b>' + esc(m) + '</b> · ' + st.n + (ko() ? '건' : ' items') + ' · ' + BE.money(st.total) +
+      ' · Entertainment ' + BE.money(st.ent) + (st.drafts ? ' · ' + (ko() ? '작성대기 ' : 'drafts ') + st.drafts : '') +
+      (ar ? ' · <span style="color:#ffd994">' + (ko() ? '이미 마감됨(덮어씀)' : 'already closed (overwrite)') + '</span>' : '');
+  }
+  function catRowsHTML(agg) {
+    var rows = BE.CATS.map(function (c) { return { c: c, v: agg[c.id] }; }).filter(function (x) { return x.v; });
+    rows.sort(function (a, b) { return b.v.krw - a.v.krw; });
+    return rows.length ? '<div class="tw"><table><thead><tr><th>' + (ko() ? '항목' : 'Category') + '</th><th class="r">' + (ko() ? '건수' : 'Items') + '</th><th class="r">' + (ko() ? '금액' : 'Amount') + '</th></tr></thead><tbody>' +
+      rows.map(function (x) {
+        return '<tr><td>' + x.c.em + ' ' + esc(BE.lab(x.c)) + '</td><td class="r num">' + x.v.n + '</td><td class="r num">' + BE.money(x.v.krw) + '</td></tr>';
+      }).join('') + '</tbody></table></div>' : '<div class="tiny">—</div>';
+  }
+  function saveArchiveIndex() {
+    try {
+      localStorage.setItem(AR_LSKEY, JSON.stringify(S.archives.map(function (a) {
+        return { month: a.month, count: a.count, total: a.total, ent: a.ent ? a.ent.total : 0, savedAt: a.savedAt };
+      })));
+    } catch (e) { }
+  }
+  function renderArchive() {
+    if (!$('archiveList')) return;
+    var n = S.archives.length;
+    $('archiveSub').textContent = n ? (n + (ko() ? '개월 마감' : ' closed months')) : '';
+    $('archiveList').innerHTML = n ? S.archives.map(function (a) {
+      var ent = a.ent ? a.ent.total : 0;
+      return '<div class="arow"><div class="ai"><b>' + esc(a.month) + '</b>' +
+        '<span>' + (a.count || 0) + (ko() ? '건' : ' items') + ' · Ent ' + BE.money(ent) + ' · ' + esc(String(a.savedAt || '').slice(0, 10)) + '</span></div>' +
+        '<span class="am">' + BE.money(a.total || 0) + '</span>' +
+        '<button class="btn sm gho" type="button" data-mfact="arch-view" data-month="' + esc(a.month) + '">' + t('arView') + '</button>' +
+        '<button class="btn sm red" type="button" data-mfact="arch-del" data-month="' + esc(a.month) + '" aria-label="' + t('arDel') + '" title="' + t('arDel') + '">✕</button></div>';
+    }).join('') : '<div class="tiny">' + t('arEmpty') + '</div>';
+    updateCloseSummary();
+  }
+  function openCloseSheet(month) {
+    var st = monthStats(month);
+    if (!st.n) { toast(ko() ? '이 달에 저장된 영수증이 없습니다.' : 'No saved receipts in that month.'); return; }
+    S.mfMonth = month;
+    var ar = S.archives.filter(function (a) { return a.month === month; })[0];
+    var body = '<div class="danger">📦 <b>' + esc(month) + '</b> ' + (ko()
+      ? '마감본을 아카이브에 영구 저장합니다. 전체 영수증·17개 항목 요약·Entertainment 합계가 담기고, 저장 후 이 달 영수증과 작성대기를 비울 수 있습니다.'
+      : 'will be stored permanently in the archive (all receipts, 17-category summary, Entertainment total); afterwards this month\'s receipts and drafts can be cleared.') + '</div>' +
+      '<div class="mfsum">' +
+      '<div class="b"><b>' + st.n + '</b><span>' + (ko() ? '영수증' : 'Receipts') + '</span></div>' +
+      '<div class="b"><b>' + BE.money(st.total) + '</b><span>' + (ko() ? '합계' : 'Total') + '</span></div>' +
+      '<div class="b"><b>' + BE.money(st.ent) + '</b><span>Entertainment ' + st.entN + (ko() ? '건' : '') + '</span></div>' +
+      '<div class="b"><b>' + st.drafts + '</b><span>' + (ko() ? '작성대기' : 'Drafts') + '</span></div></div>' +
+      (ar ? '<div class="note">' + (ko() ? '이 달은 이미 마감되어 있습니다(' + ar.count + '건). 저장하면 새 내용으로 덮어씁니다.' : 'Already closed (' + ar.count + '). Saving overwrites it.') + '</div>' : '') +
+      catRowsHTML(st.agg) +
+      '<label class="switch" style="margin-top:10px"><input type="checkbox" id="mcReset" checked><span>' + (ko()
+        ? '저장 후 이 달 영수증과 작성대기를 비우고 다음 달 입력 시작' : 'After saving, clear this month\'s receipts and drafts') + '</span></label>' +
+      '<p class="hint">' + (ko()
+        ? '비우더라도 영수증 사진은 아카이브 재출력용으로 이 기기에 남습니다. 마감한 달은 [📦 아카이브]에서 언제든 열람·재출력·JSON/CSV로 내보낼 수 있습니다.'
+        : 'Photos stay on this device so the archive can be re-printed. Closed months can be opened, re-printed or exported as JSON/CSV from the archive list.') + '</p>';
+    var foot = '<button class="btn pri" type="button" data-mfact="do-close" style="flex:1">📦 ' + esc(month) + ' ' + t('arSaveN') + '</button>' +
+      '<button class="btn" type="button" data-mfclose>' + t('cancel') + '</button>';
+    openMf((ko() ? '월마감 · ' : 'Close month · ') + month, body, foot);
+  }
+  async function doCloseMonth() {
+    var month = S.mfMonth;
+    var st = monthStats(month);
+    if (!st.n) { closeMf(); toast(ko() ? '이 달에 저장된 영수증이 없습니다.' : 'Nothing to close.'); return; }
+    var alsoReset = $('mcReset') ? $('mcReset').checked : true;
+    var byCat = [], entBy = {};
+    ENT_CATS.forEach(function (id) { entBy[id] = { n: 0, krw: 0 }; });
+    BE.CATS.forEach(function (c) { if (st.agg[c.id]) byCat.push({ id: c.id, n: st.agg[c.id].n, krw: st.agg[c.id].krw }); });
+    var snapshot = st.list.map(function (r) {
+      var krw = BE.toKRW(r.amount, r.cur, r.rate);
+      if (isEnt(r.cat)) { entBy[r.cat].n++; entBy[r.cat].krw += krw; }
+      return {
+        id: r.id, date: r.date, time: r.time, cat: r.cat, cur: r.cur, amount: r.amount,
+        rate: r.rate, krw: krw, pay: r.pay, purpose: r.purpose, attendees: r.attendees,
+        note: r.note, bundle: r.bundle, img: r.img, created: r.created
+      };
+    });
+    var entry = {
+      month: month, savedAt: new Date().toISOString(), count: st.n, total: st.total,
+      byCat: byCat, ent: { total: st.ent, n: st.entN, byCat: entBy }, receipts: snapshot,
+      settings: { author: BE.settings.author, company: BE.settings.company, dept: BE.settings.dept, lang: BE.settings.lang },
+      app: 'BizExpense Pro', v: 3
+    };
+    try {
+      await BE.dbPut('archives', entry);
+    } catch (e) {
+      toast((ko() ? '아카이브 저장 실패: ' : 'Could not save the archive: ') + (e.message || e));
+      return;
+    }
+    S.archives = S.archives.filter(function (a) { return a.month !== month; });
+    S.archives.push(entry);
+    S.archives.sort(function (a, b) { return a.month < b.month ? 1 : a.month > b.month ? -1 : 0; });
+    saveArchiveIndex();
+    var removed = 0;
+    if (alsoReset) {
+      for (var i = 0; i < st.list.length; i++) {
+        try { await BE.dbDel('receipts', st.list[i].id); } catch (e) { }
+        removed++;
+      }
+      var ids = {};
+      st.list.forEach(function (r) { ids[r.id] = 1; });
+      S.receipts = S.receipts.filter(function (r) { return !ids[r.id]; });
+      var drafts = S.receipts.filter(function (r) { return r.draft; });
+      for (var j = 0; j < drafts.length; j++) await dropDraft(drafts[j]);
+      if (S.edit) closeEditor();
+    }
+    closeMf();
+    initReportRange();
+    initCloseMonth();
+    refreshGroups();
+    renderAll();
+    toast((ko() ? month + ' 마감을 저장했습니다 · ' + st.n + '건 ' + BE.money(st.total) : 'Closed ' + month + ' · ' + st.n + ' · ' + BE.money(st.total)) +
+      (alsoReset ? (ko() ? ' · 현재 목록을 비웠습니다' : ' · working list cleared') : ''));
+    if (alsoReset && S.tab === 'home') go('home');
+  }
+  async function archiveImages(entry) {
+    var rs = entry.receipts || [];
+    for (var i = 0; i < rs.length; i++) {
+      var id = rs[i].img;
+      if (!id || S.urls[id]) continue;
+      try {
+        var b = await BE.getImage(id);
+        if (b) S.urls[id] = URL.createObjectURL(b);
+      } catch (e) { }
+    }
+  }
+  function openArchiveSheet(month) {
+    var a = S.archives.filter(function (x) { return x.month === month; })[0];
+    if (!a) return;
+    S.mfMonth = month;
+    var agg = {};
+    (a.byCat || []).forEach(function (x) { agg[x.id] = { n: x.n, krw: x.krw }; });
+    var ent = a.ent || { total: 0, n: 0, byCat: {} };
+    var body = '<div class="mfsum">' +
+      '<div class="b"><b>' + (a.count || 0) + '</b><span>' + (ko() ? '영수증' : 'Receipts') + '</span></div>' +
+      '<div class="b"><b>' + BE.money(a.total || 0) + '</b><span>' + (ko() ? '합계' : 'Total') + '</span></div>' +
+      '<div class="b"><b>' + BE.money(ent.total || 0) + '</b><span>Entertainment ' + (ent.n || 0) + (ko() ? '건' : '') + '</span></div>' +
+      '<div class="b"><b>' + esc(String(a.savedAt || '').slice(0, 10)) + '</b><span>' + (ko() ? '마감일' : 'Closed on') + '</span></div></div>' +
+      '<div class="row" style="margin-bottom:8px">' + ENT_CATS.map(function (id) {
+        var c = (ent.byCat || {})[id] || { n: 0, krw: 0 };
+        return '<span class="badge gold">' + entCatLabel(id) + ' ' + BE.money(c.krw) + ' · ' + c.n + (ko() ? '건' : '') + '</span>';
+      }).join('') + '</div>' +
+      catRowsHTML(agg) +
+      '<div class="tiny" style="margin:9px 0 4px">' + (ko() ? '영수증 ' + (a.receipts || []).length + '건' : (a.receipts || []).length + ' receipts') + '</div>' +
+      '<div class="tw" style="max-height:220px;overflow:auto"><table><thead><tr><th>' + (ko() ? '일자' : 'Date') + '</th><th>' + (ko() ? '항목' : 'Category') + '</th><th>' + (ko() ? '사용목적' : 'Purpose') + '</th><th class="r">' + (ko() ? '금액' : 'Amount') + '</th></tr></thead><tbody>' +
+      (a.receipts || []).slice().sort(cmpAsc).map(function (r) {
+        return '<tr><td>' + esc(String(r.date || '').slice(5)) + (r.time ? ' ' + esc(r.time) : '') + '</td><td>' + esc(BE.lab(BE.cat(r.cat))) + '</td><td>' + esc(r.purpose || '') + '</td><td class="r num">' + BE.curMoney(r.amount, r.cur) + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+    var foot = '<button class="btn pri" type="button" data-mfact="arch-print" data-month="' + esc(month) + '" style="flex:1">🖨️ ' + t('arPrint') + '</button>' +
+      '<button class="btn" type="button" data-mfact="arch-json" data-month="' + esc(month) + '">JSON</button>' +
+      '<button class="btn" type="button" data-mfact="arch-csv" data-month="' + esc(month) + '">CSV</button>' +
+      '<button class="btn" type="button" data-mfclose>' + t('close') + '</button>';
+    openMf((ko() ? '아카이브 · ' : 'Archive · ') + month, body, foot);
+  }
+  async function printArchive(month) {
+    var a = S.archives.filter(function (x) { return x.month === month; })[0];
+    if (!a) return;
+    await archiveImages(a);
+    closeMf();
+    S.override = { list: (a.receipts || []).slice().sort(cmpAsc), note: (ko() ? '아카이브 ' : 'Archive ') + month };
+    go('report');
+    renderReport();
+    setTimeout(function () { doPrint(); }, 160);
+  }
+  function archiveJSON(month) {
+    var a = S.archives.filter(function (x) { return x.month === month; })[0];
+    if (!a) return;
+    download('bizexpense_month_' + month + '.json', JSON.stringify(a, null, 2), 'application/json');
+    toast(ko() ? month + ' 마감본을 JSON으로 내보냈습니다.' : 'Exported ' + month + ' as JSON.');
+  }
+  function archiveCSV(month) {
+    var a = S.archives.filter(function (x) { return x.month === month; })[0];
+    if (!a) return;
+    download('bizexpense_month_' + month + '.csv', buildCSV((a.receipts || []).slice().sort(cmpAsc)), 'text/csv;charset=utf-8');
+    toast(ko() ? month + ' 마감본을 CSV로 내보냈습니다.' : 'Exported ' + month + ' as CSV.');
+  }
+  async function deleteArchive(month) {
+    var a = S.archives.filter(function (x) { return x.month === month; })[0];
+    if (!a) return;
+    if (!window.confirm(ko()
+      ? month + ' 마감본(' + (a.count || 0) + '건 · ' + BE.money(a.total || 0) + ')을 아카이브에서 삭제할까요?\n영수증 사진도 함께 지워지며 되돌릴 수 없습니다. 필요한 자료는 먼저 JSON으로 내보내세요.'
+      : 'Delete the ' + month + ' archive (' + (a.count || 0) + ' receipts)? Photos are deleted too and this cannot be undone.')) return;
+    try { await BE.dbDel('archives', month); } catch (e) { }
+    for (var i = 0; i < (a.receipts || []).length; i++) {
+      var id = a.receipts[i].img;
+      if (!id || !a.receipts[i].img) continue;
+      var other = S.receipts.some(function (r) { return r.img === id; });
+      if (!other) { try { await BE.delImage(id); } catch (e) { } if (S.urls[id]) { try { URL.revokeObjectURL(S.urls[id]); } catch (e) { } delete S.urls[id]; } }
+    }
+    S.archives = S.archives.filter(function (x) { return x.month !== month; });
+    saveArchiveIndex();
+    closeMf();
+    renderAll();
+    initCloseMonth();
+    toast(ko() ? month + ' 아카이브를 삭제했습니다.' : 'Deleted the ' + month + ' archive.');
+  }
+
+  /* ───────── 전체 Reset ───────── */
+  function openResetSheet() {
+    var n = S.receipts.filter(function (r) { return !r.draft; }).length;
+    var d = S.receipts.filter(function (r) { return r.draft; }).length;
+    var pics = S.receipts.filter(function (r) { return r.img; }).length;
+    S.mfConfirm = false;
+    var body = '<div class="danger">⚠️ <b>' + (ko() ? '전체 Reset' : 'Full reset') + '</b> — ' + t('resetWarn') + '</div>' +
+      '<div class="mfrow"><span class="k">' + (ko() ? '현재 작업 영수증' : 'Saved receipts') + '</span><span class="v">' + n + (ko() ? '건' : '') + ' · ' + (ko() ? '사진 ' : 'photos ') + pics + (ko() ? '장' : '') + '</span></div>' +
+      '<div class="mfrow"><span class="k">' + (ko() ? '작성대기' : 'Drafts') + '</span><span class="v">' + d + (ko() ? '건' : '') + '</span></div>' +
+      '<div class="mfrow"><span class="k">' + (ko() ? '월마감 아카이브' : 'Month-close archive') + '</span><span class="v">' + S.archives.length + (ko() ? '개월' : ' months') + '</span></div>' +
+      '<div class="mfrow"><span class="k">' + (ko() ? '묶음 · 항목 한도 · 환율 · 작성자 정보' : 'Bundles · limits · rates · author') + '</span><span class="v">' + (ko() ? '설정' : 'Settings') + '</span></div>' +
+      '<label class="switch" style="margin-top:10px"><input type="checkbox" id="rsSettings"><span>' + (ko() ? '설정도 초기값으로 되돌리기(묶음·환율·한도·작성자)' : 'Also reset settings to defaults') + '</span></label>' +
+      '<label class="switch"><input type="checkbox" id="rsArch"><span>' + (ko() ? '월마감 아카이브도 함께 삭제' : 'Also delete the month-close archive') + '</span></label>' +
+      '<label class="switch" style="margin-top:6px;color:#ffb3b8"><input type="checkbox" id="rsOk"><span>' + (ko() ? '위 내용을 확인했고 되돌릴 수 없음을 압니다' : 'I have read the above and understand it cannot be undone') + '</span></label>';
+    var foot = '<button class="btn red" id="rsGo" type="button" data-mfact="reset-do" style="flex:1" disabled>⟲ ' + (ko() ? '전체 Reset 실행' : 'Run full reset') + '</button>' +
+      '<button class="btn" type="button" data-mfclose>' + t('cancel') + '</button>';
+    openMf(t('resetAll'), body, foot);
+  }
+  async function doReset() {
+    if (!$('rsOk') || !$('rsOk').checked) return;
+    var withSettings = $('rsSettings') && $('rsSettings').checked;
+    var withArch = $('rsArch') && $('rsArch').checked;
+    await BE.dbClear('receipts');
+    /* 아카이브를 남기는 경우 그 영수증 사진은 재출력용으로 보존한다 */
+    var keep = {};
+    if (!withArch) S.archives.forEach(function (a) { (a.receipts || []).forEach(function (r) { if (r.img) keep[r.img] = 1; }); });
+    var imgs = [];
+    try { imgs = await BE.dbAll('images'); } catch (e) { imgs = []; }
+    for (var i = 0; i < imgs.length; i++) {
+      if (keep[imgs[i].id]) continue;
+      try { await BE.dbDel('images', imgs[i].id); } catch (e2) { }
+    }
+    if (withArch) {
+      try { await BE.dbClear('archives'); } catch (e) { }
+      S.archives = [];
+      try { localStorage.removeItem(AR_LSKEY); } catch (e) { }
+    }
+    Object.keys(S.urls).forEach(function (k) { try { URL.revokeObjectURL(S.urls[k]); } catch (e) { } });
+    S.urls = {}; S.receipts = [];
+    S.bundle = ''; S.listGroup = 'all'; S.q = ''; S.listBundle = ''; S.override = null;
+    if (withSettings) {
+      BE.settings = BE.defaultSettings();
+      BE.saveSettings();
+      try { initSettingsForm(); } catch (e) { }
+      applyI18n();
+    }
+    if (S.edit) closeEditor();
+    closeMf();
+    initReportRange();
+    initCloseMonth();
+    refreshGroups();
+    renderAll();
+    if (S.tab === 'settings') renderSettings();
+    go('home');
+    toast(ko() ? '전체 Reset을 마쳤습니다.' : 'Full reset done.');
+  }
+
   /* ───────── 보고서 데이터 ───────── */
   function initReportRange() {
     var withData = S.receipts.filter(function (r) { return !r.draft && r.date; }).sort(cmpAsc);
@@ -781,6 +1235,7 @@
   }
 
   function reportSet() {
+    if (S.override) return S.override.list.slice();   /* 아카이브 재출력 모드 */
     var from = $('repFrom').value, to = $('repTo').value, b = $('repBundle').value;
     return S.receipts.filter(function (r) {
       if (r.draft) return false;
@@ -1308,11 +1763,14 @@
   }
 
   function renderReport() {
-    var list = reportSet();
+    var list = S.override ? S.override.list : reportSet();
     var lang = BE.settings.lang;
     var withImg = $('repImgs').checked;
     var st = reportStats(list);
-    $('prevNote').textContent = list.length ? list.length + (ko() ? '건 · ' : ' items · ') + BE.money(st.tot.krw) : '';
+    if ($('ovClearBtn')) $('ovClearBtn').classList.toggle('hidden', !S.override);
+    $('prevNote').textContent = list.length
+      ? ((S.override ? S.override.note + ' · ' : '') + list.length + (ko() ? '건 · ' : ' items · ') + BE.money(st.tot.krw))
+      : '';
 
     if (!list.length) {
       $('prevPage').innerHTML = '<div class="pg"><div class="doc"><div style="text-align:center;padding:40px 10px;color:#667">' +
@@ -2211,9 +2669,19 @@
         if (b) images.push({ id: r.img, data: await BE.blobToDataURL(b) });
       } catch (e) { }
     }
+    /* 아카이브 영수증 사진도 백업에 넣는다 */
+    var archImgIds = {};
+    S.archives.forEach(function (a) { (a.receipts || []).forEach(function (r) { if (r.img) archImgIds[r.img] = 1; }); });
+    var extra = Object.keys(archImgIds).filter(function (id) { return !images.some(function (x) { return x.id === id; }); });
+    for (var k = 0; k < extra.length; k++) {
+      try {
+        var ab = await BE.getImage(extra[k]);
+        if (ab) images.push({ id: extra[k], data: await BE.blobToDataURL(ab) });
+      } catch (e) { }
+    }
     var safeSettings = JSON.parse(JSON.stringify(BE.settings));
     if (safeSettings.api) { safeSettings.api.gemini = ''; safeSettings.api.groq = ''; safeSettings.api.openrouter = ''; safeSettings.api.openai = ''; }
-    var data = { app: 'BizExpense Pro', v: 2, exportedAt: new Date().toISOString(), settings: safeSettings, receipts: S.receipts, images: images };   /* API 키는 백업에 넣지 않는다 */
+    var data = { app: 'BizExpense Pro', v: 3, exportedAt: new Date().toISOString(), settings: safeSettings, receipts: S.receipts, archives: S.archives, images: images };   /* API 키는 백업에 넣지 않는다 */
     download('bizexpense_backup_' + BE.today() + '.json', JSON.stringify(data), 'application/json');
   }
 
@@ -2245,6 +2713,15 @@
         delete r.vat;
         await BE.dbPut('receipts', r);
       }
+      if (Array.isArray(o.archives)) {
+        for (var a = 0; a < o.archives.length; a++) {
+          try { await BE.dbPut('archives', o.archives[a]); } catch (e) { }
+        }
+        S.archives = await BE.dbAll('archives');
+        S.archives.sort(function (x, y) { return x.month < y.month ? 1 : x.month > y.month ? -1 : 0; });
+        saveArchiveIndex();
+        initCloseMonth();
+      }
       S.receipts = await BE.dbAll('receipts');
       S.receipts.sort(cmpDesc);
       await preloadImages();
@@ -2266,6 +2743,10 @@
       if (bch) { S.bundle = bch.getAttribute('data-bundle'); renderHome(); return; }
       var gc = ev.target.closest('[data-group]');
       if (gc) { S.listGroup = gc.getAttribute('data-group'); renderList(); return; }
+      var dp = ev.target.closest('[data-deldraft]');
+      if (dp) { ev.stopPropagation(); deleteDraft(dp.getAttribute('data-deldraft')); return; }
+      var mfa = ev.target.closest('[data-mfact]');
+      if (mfa && !$('mf').contains(mfa)) { mfAction(mfa); return; }
       var ed = ev.target.closest('[data-edit]');
       if (ed) {
         var rid = ed.getAttribute('data-edit');
@@ -2326,7 +2807,7 @@
     $('filterBundle').addEventListener('change', function (e) { S.listBundle = e.target.value; renderList(); });
 
     ['repFrom', 'repTo', 'repBundle'].forEach(function (id) {
-      $(id).addEventListener('change', function () { renderReport(); });
+      $(id).addEventListener('change', function () { S.override = null; renderReport(); });
     });
     if ($('repGroup')) $('repGroup').addEventListener('change', function () {
       BE.settings.reportMode = $('repGroup').value === 'date' ? 'date' : 'cat';
@@ -2334,6 +2815,35 @@
       renderReport();
     });
     $('repImgs').addEventListener('change', function () { BE.settings.includeImages = $('repImgs').checked; BE.saveSettings(); renderReport(); });
+    if ($('ovClearBtn')) $('ovClearBtn').addEventListener('click', function () {
+      S.override = null;
+      $('repFrom').value = ''; $('repTo').value = '';
+      initReportRange();
+      renderReport();
+    });
+
+    /* 작성대기 개별/전체 삭제 */
+    if ($('clearDraftBtn')) $('clearDraftBtn').addEventListener('click', clearDrafts);
+
+    /* 월마감 · 아카이브 */
+    if ($('closeBtn')) $('closeBtn').addEventListener('click', function () { openCloseSheet($('closeMonth').value); });
+    if ($('closeMonth')) $('closeMonth').addEventListener('change', updateCloseSummary);
+    if ($('resetBtn')) $('resetBtn').addEventListener('click', openResetSheet);
+    if ($('resetBtn2')) $('resetBtn2').addEventListener('click', openResetSheet);
+
+    /* 공용 확인 시트 */
+    $('mf').addEventListener('click', function (ev) {
+      var close = ev.target.closest('[data-mfclose]');
+      if (close) { closeMf(); return; }
+      var act = ev.target.closest('[data-mfact]');
+      if (act) mfAction(act);
+    });
+    $('mf').addEventListener('change', function (ev) {
+      if (ev.target && ev.target.id === 'rsOk') {
+        var b = $('rsGo');
+        if (b) b.disabled = !ev.target.checked;
+      }
+    });
     $('printBtn').addEventListener('click', doPrint);
     $('shareBtn').addEventListener('click', doShare);
     $('mailtoBtn').addEventListener('click', function () {
@@ -2430,7 +2940,9 @@
     });
 
     window.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !$('editor').hidden) closeEditor();
+      if (e.key !== 'Escape') return;
+      if (!$('editor').hidden) closeEditor();
+      else if (!$('mf').hidden) closeMf();
     });
     window.addEventListener('resize', function () { if (S.tab === 'report') fitPreview(); });
   }
