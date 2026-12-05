@@ -1033,22 +1033,26 @@ function parseJsonLoose(raw){
 }
 function aiPrompt(text){
   var t = todayISO();
+  var cal = [];
+  for(var i=0;i<21;i++){ var cd = parseDate(addDays(t, i)); cal.push((cd.getMonth()+1)+'-'+pad(cd.getDate())+'('+WEEK_KO[cd.getDay()]+')'); }
   var sys = 'You are a Korean personal schedule assistant. You convert free-form Korean notes into structured schedule items. Output JSON only, no prose.';
   var user =
     '오늘은 ' + t + ' (' + WEEK_KO[parseDate(t).getDay()] + '요일), 시간대 Asia/Shanghai 이다.\n' +
+    '요일 달력(오늘부터 21일): ' + cal.join(', ') + '\n\n' +
     '다음 메모를 일정/할일로 구조화해 JSON만 출력하라.\n\n' +
     '메모:\n' + text + '\n\n' +
     '출력 스키마:\n' +
     '{"items":[{"title":"간결한 한국어 제목","category":"work|personal|study","kind":"event|mustdo",' +
     '"date":"YYYY-MM-DD","time":"HH:MM" 또는 null,"deadline":"YYYY-MM-DD" 또는 null,' +
-    '"importance":"urgent|high|normal|low","priority":1|2|3|4,"duration":분단위숫자,"alarm":0|15|60|1440,"note":"짧은 메모 또는 빈 문자열"}]}\n\n' +
+    '"importance":"urgent|high|normal|low","duration":분단위숫자,"alarm":0|15|60|1440,"note":"짧은 메모 또는 빈 문자열"}]}\n\n' +
     '규칙:\n' +
     '- category: 회사·BYK·거래처·제안서·출장·영수증·보고서·미팅·샘플 → "work". 공부·강의·교안·영어·코딩·자격증·독서 → "study". 병원·가족·약속·여행·금융·생활 → "personal".\n' +
     '- kind: 마감·제출·결제·신청·작성 등 해야 끝나는 일 → "mustdo". 만남·방문·회의처럼 시간에 일어나는 일 → "event".\n' +
     '- date: 메모에 날짜가 없으면 오늘(' + t + '). "까지"가 붙은 날짜는 deadline에도 넣고 date도 같은 날로 둔다.\n' +
+    '- 요일은 위 달력만 보고 계산한다. "이번 주 X요일"은 이번 주(월~일)의 X요일이고 이미 지났으면 오늘로 두며, "다음주 X요일"은 다음 주의 X요일이다.\n' +
+    '- 오늘보다 과거 날짜는 만들지 않는다(메모에 "지난"·"어제"처럼 과거가 명시된 경우만 예외).\n' +
     '- time: 24시간제. "3시"처럼 오전/오후가 없으면 문맥상 오후(15:00). 없으면 null.\n' +
     '- importance: 긴급/엄청 중요 → "urgent", 중요 → "high", 보통 → "normal", 나중 → "low".\n' +
-    '- priority: 아이젠하워. 중요+긴급=1, 중요+비긴급=2, 비중요+긴급=3, 둘 다 아님=4.\n' +
     '- duration: 추천 소요시간(분). 회의 60, 서류작성 30~90, 결제 10 등.\n' +
     '- alarm: 사전 알림(분). 긴급 0, 중요 60, 보통 15, 여유 1440 중 선택.\n' +
     '- 메모의 각 줄/문장을 빠짐없이 항목으로 만든다. 인사말·잡담은 버린다.';
@@ -1116,7 +1120,7 @@ async function groqParse(text){
     try {
       var items = await groqOnce(model, key, p);
       state.lastModel = model;
-      return { items: items, model: model };
+      return { items: fixAiDates(items, text), model: model };
     } catch(e){
       tried.push({ model: model, code: (e && e.code), msg: String((e && e.message) || e) });
       last = e;
@@ -1128,6 +1132,32 @@ async function groqParse(text){
   err.code = last ? last.code : 0;
   err.tried = tried;
   throw err;
+}
+/* AI가 요일 계산을 틀리는 경우가 있어, 같은 메모 줄에서 규칙 파서가 찾은
+   날짜·시간을 정답으로 삼는다(명시적 연-월-일은 AI 값을 존중). */
+function fixAiDates(items, text){
+  var lines = String(text||'').split(/\n+/).map(function(s){ return s.trim(); }).filter(Boolean);
+  if(!lines.length) return items;
+  items.forEach(function(it){
+    var best = '', bs = 0;
+    lines.forEach(function(ln){
+      var s = 0;
+      String(it.title||'').split(/\s+/).forEach(function(w){
+        if(w.length >= 2 && ln.indexOf(w) >= 0) s += w.length;
+      });
+      if(s > bs){ bs = s; best = ln; }
+    });
+    if(!best || bs < 2) return;
+    if(/\d{4}\s*[-.\/]\s*\d{1,2}\s*[-.\/]\s*\d{1,2}|\d{4}\s*년/.test(best)) return;  /* 명시적 날짜는 그대로 */
+    var dl = extractDeadline(best);
+    var dt = extractDate(best);
+    var tm = extractTime(best);
+    if(dl){ it.deadline = dl.date; it.date = dl.date; }
+    else if(dt){ it.date = dt.date; }
+    if(tm && validTime(tm.time)) it.time = tm.time;
+    it.priority = computePriority(it.importance, it.deadline, it.date);
+  });
+  return items;
 }
 function aiErr(status, body){
   var msg = '';
