@@ -56,14 +56,14 @@ with sync_playwright() as p:
 
     # sample preview
     pg.tap('#sampleBtn'); time.sleep(1.2)
-    rows=pg.eval_on_selector_all('#resList .ofrow','e=>e.length')
+    rows=pg.eval_on_selector_all('#resList .toprow','e=>e.length')
     step('sample rows render', rows>0, rows)
     step('estimate hidden when sample shown', pg.eval_on_selector('#estWrap','e=>e.classList.contains("hide")'), '')
     step('sample badge shown', '샘플' in pg.inner_text('#resSource'), pg.inner_text('#resSource'))
 
     # LCC filter
     pg.tap('#lccSeg button[data-lcc="lcc"]'); time.sleep(0.6)
-    n1=pg.eval_on_selector_all('#resList .ofrow','e=>e.length'); n2=pg.eval_on_selector_all('#resList .airl.lcc','e=>e.length')
+    n1=pg.eval_on_selector_all('#resList .toprow','e=>e.length'); n2=pg.eval_on_selector_all('#resList .toprow .badge.lccb','e=>e.length')
     step('LCC-only filter', n1>0 and n1==n2, f'{n1}/{n2}')
     pg.tap('#lccSeg button[data-lcc="all"]'); time.sleep(0.3)
 

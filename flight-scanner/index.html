@@ -289,10 +289,93 @@ footer{color:var(--muted2);font-size:11px;text-align:center;padding:6px 14px 24p
 .cmp td b{color:var(--ink)}
 .cmp tr td:first-child{white-space:nowrap;font-weight:700}
 @media(max-width:380px){.estrow{grid-template-columns:1fr 1fr}.estrow>div:last-child{grid-column:1/-1}}
+
+/* ---------- v3: best-fare card · top 10 · detail sheet ---------- */
+.bestcard{margin-top:10px;border:1px solid rgba(31,209,165,.45);border-radius:14px;background:linear-gradient(180deg,rgba(31,209,165,.11),rgba(31,209,165,.03));padding:12px}
+.bchead{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px}
+.bchead b{font-size:13px}
+.rk{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:var(--card2);border:1px solid var(--line);font-size:11px;font-weight:800;color:var(--muted);flex:0 0 auto}
+.rk.one{background:var(--teal);border-color:var(--teal);color:#04121f}
+.bcname{margin-top:7px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.bcprice{font-size:23px;font-weight:800;letter-spacing:-.02em;margin:2px 0 5px}
+.bcprice small{font-size:11px;font-weight:600;color:var(--muted);margin-left:5px;letter-spacing:0}
+.bcline{font-size:12px;color:var(--ink);margin-top:3px;display:flex;gap:5px;flex-wrap:wrap;align-items:center;line-height:1.5}
+.bcline .k{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 5px;flex:0 0 auto}
+.bcacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.bcacts .btn{min-height:42px;padding:9px 10px;font-size:12.5px}
+.bcacts .btn.primary{grid-column:1/-1}
+.tophead{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin:14px 0 0;padding-top:11px;border-top:1px solid var(--line);font-size:13px}
+.toprow{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}
+.toprow .rk{margin-top:2px}
+.toprow .ofprice{padding-top:1px}
+.toprow .ofname{flex-wrap:nowrap}
+.toprow .ofname b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toprow .ofname .code,.toprow .ofname .badge{flex:0 0 auto}
+.toprow:first-of-type{border-top:0;padding-top:8px}
+.toprow:active{background:rgba(78,168,255,.05)}
+.ofname .code{font-size:9.5px;font-weight:800;color:var(--sky);border:1px solid rgba(78,168,255,.35);border-radius:4px;padding:0 4px;letter-spacing:.03em}
+.bagline{font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.45}
+.time.back{color:var(--muted)}
+.pricebtn{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:1px;border:1px solid rgba(78,168,255,.42);background:rgba(78,168,255,.08);color:var(--ink);border-radius:10px;padding:6px 9px;min-height:44px;font-family:inherit}
+.pricebtn .p{font-size:14px;font-weight:800;white-space:nowrap;letter-spacing:-.01em}
+.pricebtn small{font-size:9.5px;color:var(--sky);font-weight:700}
+.pricebtn:active{transform:scale(.97)}
+
+/* detail sheet */
+.modal{position:fixed;inset:0;z-index:120;display:none}
+.modal.show{display:block}
+.modal-bg{position:absolute;inset:0;background:rgba(0,0,0,.62)}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-width:660px;margin:0 auto;max-height:88vh;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;box-shadow:0 -18px 50px rgba(0,0,0,.6);animation:sheetUp .2s ease-out}
+@keyframes sheetUp{from{transform:translateY(26px);opacity:.55}to{transform:none;opacity:1}}
+.sheet-h{display:flex;align-items:flex-start;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.sheet-h>div{min-width:0;flex:1}
+.sheet-t{font-size:14.5px;font-weight:800;line-height:1.35;margin-top:2px;word-break:keep-all}
+.xbtn{flex:0 0 auto;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:22px;line-height:1;display:grid;place-items:center}
+.sheet-b{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px 16px calc(18px + env(safe-area-inset-bottom))}
+body.modal-open{overflow:hidden}
+.dm-price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.dm-price .p{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.dm-badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.dm-h{font-size:12px;color:var(--muted);letter-spacing:.02em;margin:16px 0 6px;padding-top:10px;border-top:1px solid var(--line)}
+.dm-leg{border:1px solid var(--line);border-radius:12px;background:var(--bg2);padding:10px 12px;margin-top:6px}
+.dm-leg-h{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted);font-weight:700}
+.dm-segs{list-style:none;margin:6px 0 0;padding:0}
+.dm-segs li{padding:5px 0;border-top:1px dashed rgba(255,255,255,.07)}
+.dm-segs li:first-child{border-top:0;padding-top:0}
+.dm-seg-t{font-size:13px;display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.dm-seg-t b{font-weight:800}
+.dm-seg-t .ar{color:var(--muted2);font-size:11px}
+.dm-seg-t .al{font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 5px}
+.dm-seg-m{font-size:11px;color:var(--muted);margin-top:2px}
+.dm-lay{font-size:10.5px;color:var(--gold);margin:2px 0 2px 2px}
+.dm-fare{display:grid;grid-template-columns:1fr auto;gap:3px 12px;font-size:12.5px;align-items:baseline}
+.dm-fare>div:nth-child(odd){color:var(--muted)}
+.dm-fare>div:nth-child(even){text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.dm-fare .tot{color:var(--ink);font-size:14px;font-weight:800}
+.dm-kv{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:5px 0;border-top:1px dashed rgba(255,255,255,.07)}
+.dm-kv:first-of-type{border-top:0}
+.dm-kv span{color:var(--muted);flex:0 0 auto}
+.dm-kv b{text-align:right;font-weight:700;line-height:1.45}
+.dm-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.dm-acts .linkbtn{min-height:46px}
 </style>
 </head>
 <body>
 <div class="banner" id="banner"></div>
+
+<div class="modal" id="detailModal" aria-hidden="true">
+  <div class="modal-bg" id="dmBg"></div>
+  <div class="sheet" id="dmSheet" role="dialog" aria-modal="true" aria-labelledby="dmTitle">
+    <div class="sheet-h">
+      <div>
+        <div class="tiny muted" id="dmKicker">—</div>
+        <div class="sheet-t" id="dmTitle">—</div>
+      </div>
+      <button class="xbtn" type="button" id="dmClose" aria-label="닫기">×</button>
+    </div>
+    <div class="sheet-b" id="dmBody"></div>
+  </div>
+</div>
 
 <header>
   <div class="wrap">
@@ -451,6 +534,7 @@ footer{color:var(--muted2);font-size:11px;text-align:center;padding:6px 14px 24p
       </div>
       <div class="optbadges" id="optBadges"></div>
       <div id="estWrap" class="hide"></div>
+      <div id="bestCard"></div>
       <div id="resList"></div>
       <div class="spark hide" id="sparkWrap">
         <div class="tiny muted" data-i18n="spark_title">스캔한 최저가 추이 (이 기기 기록)</div>
@@ -1758,9 +1842,22 @@ function parseOffers(j){
   const it=o.itineraries||[], out=(it[0]&&it[0].segments)||[], back=(it[1]&&it[1].segments)||[];
   const seg=out[0]||{}, last=out[out.length-1]||{}, bseg=back[0]||{}, blast=back[back.length-1]||{};
   const carriers=[...new Set(it.reduce((a,x)=>a.concat((x.segments||[]).map(s=>s.carrierCode)),[]))];
+  const tp=(o.travelerPricings&&o.travelerPricings[0])||{};
+  const fd=(tp.fareDetailsBySegment&&tp.fareDetailsBySegment[0])||{};
+  const cbag=fd.includedCheckedBags||null;
+  const segOf=list=>list.map(s=>({cc:s.carrierCode,fn:s.carrierCode+(s.flightNumber||''),
+   from:s.departure&&s.departure.iataCode,to:s.arrival&&s.arrival.iataCode,
+   dep:s.departure&&s.departure.at,arr:s.arrival&&s.arrival.at,
+   termFrom:s.departure&&s.departure.terminal,termTo:s.arrival&&s.arrival.terminal,
+   dur:isoDur(s.duration),ac:(s.aircraft&&s.aircraft.code)||''}));
+  const base=Number(o.price&&o.price.base)||0;
   return {id:o.id,carrier:(o.validatingAirlineCodes&&o.validatingAirlineCodes[0])||seg.carrierCode||'',carriers,
    price:Number(o.price&&(o.price.grandTotal||o.price.total))||0,cur:(o.price&&o.price.currency)||state.am.cur,
+   base:base,taxes:base&&o.price&&o.price.total?Math.max(0,Number(o.price.total)-base):0,
+   bags:cbag?{checked:(cbag.quantity!=null?cbag.quantity:null),weight:cbag.weight||null}:null,
+   cabin:(fd.cabin||''),
    seats:o.numberOfBookableSeats,
+   segs:segOf(out),backSegs:back.length?segOf(back):null,
    out:{dep:seg.departure&&seg.departure.at,arr:last.arrival&&last.arrival.at,stops:Math.max(0,out.length-1),
     fn:out.map(s=>s.carrierCode+s.flightNumber).join(' '),from:seg.departure&&seg.departure.iataCode,to:last.arrival&&last.arrival.iataCode,dur:isoDur(it[0]&&it[0].duration)},
    back:back.length?{dep:bseg.departure&&bseg.departure.at,arr:blast.arrival&&blast.arrival.at,stops:Math.max(0,back.length-1),dur:isoDur(it[1]&&it[1].duration),fn:back.map(s=>s.carrierCode+s.flightNumber).join(' ')}:null};
@@ -1916,7 +2013,7 @@ function makeSample(){
  const dur=Math.round(km/760*60+45);
  const rows=[];
  const pick=(arr,n)=>{const out=[];for(let i=0;i<n&&arr.length;i++){const idx=Math.floor((seed*(i+3.7)*61)%arr.length);out.push(arr.splice(idx,1)[0])}return out};
- const list=[...pick(lcc.slice(),4),...pick(fsc.slice(),3)];
+ const list=[...pick(lcc.slice(),5),...pick(fsc.slice(),5)];
  list.forEach((a,i)=>{
   const r=(Math.sin((seed+i*7.13)*90)+1)/2;
   const factor=(a.t==='LCC'?0.62:1)*(0.82+r*0.5)*(state.cabin==='BUSINESS'?3.2:state.cabin==='PREMIUM_ECONOMY'?1.6:1);
@@ -1965,6 +2062,208 @@ function renderDeepLinks(){
  const box=$('#deepLinks'); if(!box)return;
  box.innerHTML=PLATFORMS.map(p=>linkCard(p.k,p.n,p.d)).join('');
 }
+
+/* ---------- v3: best-fare card · top 10 · detail sheet ---------- */
+let TOP=[];                 // filtered, price-sorted list behind the Top 10 rows
+let dmOpen=false, dmLastFocus=null;
+
+function carrierMeta(o){
+ const al=AIRLINES[o.carrier]||null;
+ return {al:al,isL:al?al.t==='LCC':false,name:al?L(al.n,al.e):(o.carrier||'—')};
+}
+function isEst(o){ return !!(state.sample||state.source==='estimate'||o.est); }
+function bagSummary(o){
+ if(o.bags&&o.bags.weight) return L('위탁 '+o.bags.weight+' 포함 · 기내 1개',''+o.bags.weight+' checked · 1 cabin');
+ if(o.bags&&o.bags.checked!=null) return o.bags.checked>0?L('위탁 '+o.bags.checked+'개 포함 · 기내 1개',''+o.bags.checked+' checked · 1 cabin'):L('위탁 수하물 미포함','No checked bag');
+ const al=AIRLINES[o.carrier];
+ if(al&&al.t==='FSC') return L('위탁 23kg 포함 · 기내 10kg','23kg checked · 10kg cabin');
+ if(al&&al.hy) return L('위탁 23kg 포함(하이브리드)','23kg checked (hybrid)');
+ return L('위탁 수하물 별도(기내 7~10kg)','Checked bag extra (cabin 7–10kg)');
+}
+function bagDetail(o){
+ const al=AIRLINES[o.carrier];
+ let checked;
+ if(o.bags&&o.bags.weight) checked=L('위탁 '+o.bags.weight+' 1개 포함','1 × '+o.bags.weight+' checked included');
+ else if(o.bags&&o.bags.checked!=null) checked=o.bags.checked>0?L('위탁 '+o.bags.checked+'개 포함',''+o.bags.checked+' checked bag(s) included'):L('위탁 수하물 미포함(별도 구매)','No checked bag (buy separately)');
+ else if(al&&al.t==='FSC') checked=L('위탁 23kg 1개 포함(운임 등급별 상이)','23kg checked included (fare-dependent)');
+ else if(al&&al.hy) checked=L('위탁 23kg 포함(하이브리드 LCC)','23kg checked (hybrid LCC)');
+ else checked=L('별도 구매(보통 7~15kg)','Extra purchase (usually 7–15kg)');
+ const cab=al&&al.t==='FSC'?L('10kg 내외 1개','~10kg, 1 bag'):L('7~10kg 1개(항공사별 상이)','7–10kg, 1 bag (varies)');
+ return {checked:checked,cab:cab};
+}
+function fareParts(o){
+ const total=Number(o.price)||0;
+ if(o.base&&o.base>0&&o.base<total) return {base:o.base,tax:total-o.base,real:true};
+ const b=Math.round(total*0.82);
+ return {base:b,tax:total-b,real:false};
+}
+function qBadge(o){
+ if(state.sample) return `<span class="badge samp">${L('샘플(실제 요금 아님)','SAMPLE (not real)')}</span>`;
+ if(state.source==='estimate'||o.est) return `<span class="badge samp">${L('추정 · 실시간 아님','ESTIMATE')}</span>`;
+ return `<span class="badge fscb">${L('실시간 조회','LIVE')}</span>`;
+}
+function qBadgeShort(o){
+ const lab=state.sample?L('샘플','SMPL'):(state.source==='estimate'||o.est)?L('추정','EST'):L('실시간','LIVE');
+ const tip=state.sample?L('샘플 데이터 — 실제 판매가 아님','Sample data — not a real fare'):(state.source==='estimate'||o.est)?L('추정 요금 — 실제 판매가 아님','Estimated — not a real fare'):L('스캔 시점 실시간 조회 요금','Live fare at scan time');
+ return `<span class="badge ${state.sample||state.source==='estimate'||o.est?'samp':'fscb'}" title="${esc(tip)}">${lab}</span>`;
+}
+function bookingUrl(o){
+ const al=AIRLINES[o.carrier];
+ return (al&&al.u)||dlUrl('google');
+}
+function dayKo(s){
+ if(!s) return '';
+ const d=new Date(String(s).slice(0,10)+'T00:00:00');
+ if(isNaN(d)) return String(s).slice(0,10);
+ const wd=L('일월화수목금토','SMTWTFS');
+ return String(s).slice(0,10)+' ('+wd.charAt(d.getDay())+')';
+}
+
+function rowHtml(o,i,cur){
+ const m=carrierMeta(o), d=o.delta||0, dcls=d<0?'down':d>0?'up':'flat';
+ const dtxt=d?`${d<0?'▼':'▲'} ${money(Math.abs(d),cur)}`:'';
+ return `<div class="toprow" data-ti="${i}">
+  <div class="rk ${i===0?'one':''}">${i+1}</div>
+  <div class="ofmain">
+   <div class="ofname"><b>${esc(m.name)}</b><span class="code">${esc(o.carrier||'??')}</span>${m.isL?'<span class="badge lccb">LCC</span>':'<span class="badge fscb">FSC</span>'}${qBadgeShort(o)}</div>
+   <div class="time">${hhmm(o.out.dep)} → ${hhmm(o.out.arr)}${dayShift(o.out.dep,o.out.arr)}<span class="dur">${hm(o.out.dur||durMin(o.out.dep,o.out.arr))}</span><span class="stop ${o.out.stops?'':'direct'}">${o.out.stops?L(o.out.stops+'회 경유',o.out.stops+' stop'):L('직항','direct')}</span></div>
+   ${o.back?`<div class="time back"><span class="dur">↩</span>${hhmm(o.back.dep)} → ${hhmm(o.back.arr)}<span class="dur">${hm(o.back.dur)}</span><span class="stop ${o.back.stops?'':'direct'}">${o.back.stops?L(o.back.stops+'회 경유',o.back.stops+' stop'):L('직항','direct')}</span></div>`:''}
+   <div class="bagline">🧳 ${esc(bagSummary(o))}</div>
+  </div>
+  <div class="ofprice">
+   <button class="pricebtn" type="button" data-ti="${i}" aria-label="${esc(L('금액을 눌러 상세 보기','Tap the price for details'))}">
+    <span class="p num">${money(o.price,cur)}</span><small>${L('상세 보기','details')} ›</small>
+   </button>
+   ${state.adults>1?`<div class="tiny muted" style="margin-top:3px">${L('1인','each')} ${money(o.price/state.adults,cur)}</div>`:''}
+   ${dtxt?`<div class="d num ${dcls}" style="font-size:11px;margin-top:2px">${dtxt}</div>`:''}
+  </div>
+ </div>`;
+}
+
+function bestCardHtml(o){
+ const m=carrierMeta(o), cur=state.am.cur, st=o.out.stops;
+ return `<div class="bestcard" id="bcCard">
+  <div class="bchead"><span class="rk one">1</span><b>${L('최저가 1위','Cheapest fare · #1')}</b>${qBadge(o)}${m.isL?'<span class="badge lccb">LCC</span>':'<span class="badge fscb">FSC</span>'}</div>
+  <div class="bcname">${esc(m.name)}${o.out.fn?` <span class="tiny muted">${esc(o.out.fn)}</span>`:''}</div>
+  <div class="bcprice num">${money(o.price,cur)}<small>${L('총액','total')} · ${L('성인','adults')} ${state.adults}${state.adults>1?' ('+L('1인','each')+' '+money(o.price/state.adults,cur)+')':''}</small></div>
+  <div class="bcline"><span class="k">${L('가는 편','Out')}</span>${esc(o.out.from||state.from)} ${hhmm(o.out.dep)} → ${esc(o.out.to||state.to)} ${hhmm(o.out.arr)} · ${hm(o.out.dur||durMin(o.out.dep,o.out.arr))} · <span class="stop ${st?'':'direct'}">${st?L(st+'회 경유',st+' stop'):L('직항','direct')}</span></div>
+  ${o.back?`<div class="bcline"><span class="k">${L('오는 편','Ret')}</span>${esc(state.to)} ${hhmm(o.back.dep)} → ${esc(state.from)} ${hhmm(o.back.arr)} · ${hm(o.back.dur)} · <span class="stop ${o.back.stops?'':'direct'}">${o.back.stops?L(o.back.stops+'회 경유',o.back.stops+' stop'):L('직항','direct')}</span></div>`:''}
+  <div class="bcline tiny muted">🧳 ${esc(bagSummary(o))}</div>
+  <div class="bcacts">
+   <a class="btn primary" href="${esc(dlUrl('google'))}" target="_blank" rel="noopener noreferrer">${L('이 조건 최저가 바로 확인','Check this fare now')} ↗</a>
+   <button class="btn" type="button" data-ti="0">${L('상세 정보','Details')}</button>
+   <a class="btn ghost" href="${esc(bookingUrl(o))}" target="_blank" rel="noopener noreferrer">${L('항공사 공식','Airline site')} ↗</a>
+  </div>
+ </div>`;
+}
+
+function legSegs(o,which){
+ const arr=which==='back'?o.backSegs:o.segs;
+ if(arr&&arr.length) return arr;
+ const s=which==='back'?o.back:o.out;
+ if(!s) return [];
+ const from=which==='back'?state.to:(o.out.from||state.from);
+ const to=which==='back'?state.from:(o.out.to||state.to);
+ return [{fn:s.fn||'',from:from,to:to,dep:s.dep,arr:s.arr,dur:s.dur||durMin(s.dep,s.arr)}];
+}
+function legHtml(o,which,title){
+ const segs=legSegs(o,which);
+ if(!segs.length) return '';
+ const date=(segs[0].dep||'').slice(0,10);
+ const stops=Math.max(0,segs.length-1);
+ const rows=segs.map((s,idx)=>{
+  let lay='';
+  if(idx>0){
+   const prev=segs[idx-1];
+   const wait=durMin(prev.arr,s.dep);
+   lay=`<div class="dm-lay">⏱ ${esc(s.from||'')} ${L('경유','layover')}${wait>0?' · '+L('대기','wait')+' '+hm(wait):''}</div>`;
+  }
+  return `${lay}<li>
+   <div class="dm-seg-t"><b>${hhmm(s.dep)}</b> ${esc(s.from||'')}${s.termFrom?'·T'+esc(s.termFrom):''} <span class="ar">→</span> <b>${hhmm(s.arr)}</b> ${esc(s.to||'')}${s.termTo?'·T'+esc(s.termTo):''}${dayShift(s.dep,s.arr)}${s.fn?`<span class="al">${esc(s.fn)}</span>`:''}</div>
+   <div class="dm-seg-m">${esc(acName(s.from||''))} → ${esc(acName(s.to||''))}${s.dur?' · '+hm(s.dur):''}${s.ac?' · '+esc(s.ac):''}</div>
+  </li>`;
+ }).join('');
+ return `<div class="dm-leg">
+  <div class="dm-leg-h"><span>${esc(title)}</span><span>${esc(dayKo(date))}</span></div>
+  <ol class="dm-segs">${rows}</ol>
+  <div class="dm-seg-m">${L('총 소요','Total')} ${hm((which==='back'?o.back:o.out).dur||0)} · ${stops?L(stops+'회 경유',stops+' stop'):L('직항','direct')}</div>
+ </div>`;
+}
+
+function detailHtml(o){
+ const m=carrierMeta(o), cur=state.am.cur, fp=fareParts(o), bd=bagDetail(o), al=AIRLINES[o.carrier];
+ const rt=!!o.back;
+ const estNote=fp.real?L('Amadeus 응답의 기본 운임·세금 구분입니다.','Base fare and taxes split from the Amadeus response.'):L('기본 운임·세금 구분은 추정치(약 82:18)입니다.','The base/tax split is an estimate (about 82:18).');
+ const links=[
+  al&&al.u?`<a class="linkbtn" href="${esc(al.u)}" target="_blank" rel="noopener noreferrer"><span>${esc(L('항공사 공식 사이트','Airline site'))}<span class="src">${esc(m.name)}</span></span><span class="arr">↗</span></a>`:'',
+  `<a class="linkbtn" href="${esc(dlUrl('google'))}" target="_blank" rel="noopener noreferrer"><span>Google Flights<span class="src">${esc(state.from)}→${esc(state.to)} ${esc(state.dep)}</span></span><span class="arr">↗</span></a>`,
+  `<a class="linkbtn" href="${esc(dlUrl('skyscanner'))}" target="_blank" rel="noopener noreferrer"><span>${L('스카이스캐너','Skyscanner')}<span class="src">${L('월별 최저가 비교','whole-month fares')}</span></span><span class="arr">↗</span></a>`,
+  `<a class="linkbtn" href="${esc(dlUrl('naver'))}" target="_blank" rel="noopener noreferrer"><span>${L('네이버 항공권','Naver Flights')}<span class="src">${L('국내 OTA 통합','Korean OTAs')}</span></span><span class="arr">↗</span></a>`,
+  `<a class="linkbtn" href="${esc(dlUrl('trip'))}" target="_blank" rel="noopener noreferrer"><span>${L('트립닷컴','Trip.com')}<span class="src">${L('아시아 노선 재고','Asia inventory')}</span></span><span class="arr">↗</span></a>`
+ ].filter(Boolean).join('');
+ return `<div class="dm-price"><span class="p num">${money(o.price,cur)}</span><span class="tiny muted">${L('총액 · 성인','total · adults')} ${state.adults}${state.adults>1?' ('+L('1인','each')+' '+money(o.price/state.adults,cur)+')':''} · ${rt?L('왕복','round trip'):L('편도','one way')}</span></div>
+ <div class="dm-badges">${qBadge(o)}${m.isL?'<span class="badge lccb">LCC</span>':'<span class="badge fscb">FSC</span>'}${o.seats?'<span class="badge">'+L('잔여 '+o.seats+'석',''+o.seats+' seats left')+'</span>':''}</div>
+
+ <h4 class="dm-h">${L('구간 상세','Flight details')}</h4>
+ ${legHtml(o,'out',L('가는 편','Outbound'))}
+ ${rt?legHtml(o,'back',L('오는 편','Return')):''}
+
+ <h4 class="dm-h">${L('요금 상세','Fare breakdown')}</h4>
+ <div class="dm-fare">
+  <div>${L('총액','Total')} (${L('성인','adults')} ${state.adults}${L('명','')})</div><div class="tot">${money(o.price,cur)}</div>
+  <div>${L('1인','Per person')}</div><div>${money(Math.round(o.price/state.adults),cur)}</div>
+  <div>${L('기본 운임','Base fare')}</div><div>${money(fp.base,cur)}</div>
+  <div>${L('세금·유류할증료','Taxes & surcharges')}</div><div>${money(fp.tax,cur)}</div>
+ </div>
+ <div class="tiny muted" style="margin-top:6px">${estNote} ${L('표시 통화','Currency')} ${esc(cur)}.</div>
+
+ <h4 class="dm-h">${L('수하물·규정','Baggage & rules')}</h4>
+ <div class="dm-kv"><span>${L('위탁 수하물','Checked')}</span><b>${esc(bd.checked)}</b></div>
+ <div class="dm-kv"><span>${L('기내 수하물','Cabin')}</span><b>${esc(bd.cab)}</b></div>
+ <div class="dm-kv"><span>${L('변경·환불','Changes / refunds')}</span><b>${L('운임 등급에 따라 다름 · 결제 전 약관 확인','Varies by fare class · check before paying')}</b></div>
+
+ <h4 class="dm-h">${L('예약·실시간 확인','Book & verify live')}</h4>
+ <div class="dm-acts">${links}</div>
+ <p class="tiny muted" style="margin:8px 0 0;line-height:1.55">${L('요금·좌석은 조회 시점 기준이며, OTA 수수료·재고에 따라 달라집니다. 결제 직전 최종 금액을 확인하세요.','Fares and seats change; OTAs add fees and hold their own inventory. Confirm the final total at checkout.')}</p>`;
+}
+
+function openDetail(i){
+ const o=TOP[i]; if(!o) return;
+ const body=$('#dmBody'), modal=$('#detailModal');
+ if(!body||!modal) return;
+ const m=carrierMeta(o);
+ $('#dmKicker').textContent=L((i+1)+'위 · ','#'+(i+1)+' · ')+(state.sample?L('샘플','sample'):state.source==='estimate'?L('추정','estimate'):L('실시간 조회','live'))+' · '+state.from+'→'+state.to;
+ $('#dmTitle').textContent=(m.name||'')+' '+(o.out.from||state.from)+'→'+(o.out.to||state.to)+' '+hhmm(o.out.dep);
+ body.innerHTML=detailHtml(o);
+ body.scrollTop=0;
+ modal.classList.add('show');
+ modal.setAttribute('aria-hidden','false');
+ document.body.classList.add('modal-open');
+ dmOpen=true; dmLastFocus=document.activeElement;
+ const x=$('#dmClose'); if(x) try{x.focus({preventScroll:true});}catch(e){}
+}
+function closeDetail(){
+ const modal=$('#detailModal');
+ if(!modal||!dmOpen) return;
+ modal.classList.remove('show');
+ modal.setAttribute('aria-hidden','true');
+ document.body.classList.remove('modal-open');
+ dmOpen=false;
+ if(dmLastFocus&&dmLastFocus.focus) try{dmLastFocus.focus({preventScroll:true});}catch(e){}
+}
+function detailFromEvent(e){
+ const b=e.target.closest('[data-ti]'); if(!b) return false;
+ const i=+b.getAttribute('data-ti');
+ if(isNaN(i)) return false;
+ openDetail(i); return true;
+}
+$('#resList').addEventListener('click',e=>{ if(e.target.closest('a'))return; if(!detailFromEvent(e)) return; });
+$('#bestCard').addEventListener('click',e=>{ if(e.target.closest('a'))return; detailFromEvent(e); });
+$('#dmClose').addEventListener('click',closeDetail);
+$('#dmBg').addEventListener('click',closeDetail);
+document.addEventListener('keydown',e=>{ if((e.key==='Escape'||e.key==='Esc')&&dmOpen){ e.preventDefault(); closeDetail(); } });
+window.addEventListener('popstate',()=>{ if(dmOpen) closeDetail(); });
+
 /* ---------- airlines / deals / meta / hubs ---------- */
 function routeCC(){ const a=ap(state.from),b=ap(state.to); return [a?a.cc:'KR',b?b.cc:'HK'] }
 function servingAirlines(){
@@ -2227,7 +2526,7 @@ function renderOptBadges() {
   const tr = trendInfo();
   let html = '';
   if (state.updated) {
-    const srcLabel = state.sample ? ('📄 ' + L('샘플', 'sample')) : (state.source === 'cache' ? ('⚡ ' + L('로컬 캐시', 'cached') + ' · ' + cachedAge + L('분 전', 'm ago')) : ('🔄 ' + L('실시간', 'live')));
+    const srcLabel = state.sample ? ('📄 ' + L('샘플', 'sample')) : (state.source === 'estimate' ? ('📊 ' + L('추정', 'estimate')) : (state.source === 'cache' ? ('⚡ ' + L('로컬 캐시', 'cached') + ' · ' + cachedAge + L('분 전', 'm ago')) : ('🔄 ' + L('실시간', 'live'))));
     html += '<span class="optbadge">' + srcLabel + '</span>';
   }
   html += '<span class="optbadge' + (q.calls >= 80 ? ' warn' : '') + '">' + L('오늘 호출 ', 'calls today ') + '<b>' + (q.calls || 0) + '</b>' + L('회 · 캐시 재사용 ', ' · cache reuse ') + '<b>' + (q.hits || 0) + '</b>' + L('회', '') + '</span>';
@@ -2624,10 +2923,47 @@ function estHtml(e){
   <div class="tiny muted" style="margin-top:8px">${L('근거','Basis')}: ${e.km.toLocaleString()}km · ${L('시즌 계수','season')} ${e.season} · D-${e.dday} · ${e.hasLcc?('LCC '+e.lccCount+'\uBA85'):L('LCC 미취항','no LCC')} · ${L('성인','adults')} ${e.adults}${e.rt?L(' 왕복',' round trip'):L(' 편도',' one way')} · ${L('실제 요금은 항공사·OTA 재고에 따라 달라집니다.','Real fares vary by airline and OTA inventory.')}</div>
  </div>`;
 }
+/* Key-less mode: Top 10 candidate carriers built from the estimate band (clearly marked 추정) */
+function makeCandidates(e){
+ const o=state.from,d=state.to,km=distKm(o,d);
+ const [occ,dcc]=routeCC();
+ const all=Object.keys(AIRLINES).map(k=>Object.assign({k:k},AIRLINES[k]));
+ let pool=all.filter(a=>a.rg.indexOf(occ)>=0&&a.rg.indexOf(dcc)>=0);
+ if(!pool.length) pool=all.filter(a=>a.rg.indexOf(occ)>=0||a.rg.indexOf(dcc)>=0);
+ if(!pool.length) pool=all.slice();
+ const seed=hashStr(routeKey()+'|cand');
+ const rr=a=>Math.abs(Math.sin((seed+(a.k.charCodeAt(0)*7+(a.k.charCodeAt(1)||3)*3))*13.7));
+ const grp=a=>a.hy?1:a.t==='LCC'?0:2;
+ pool.sort((x,y)=>grp(x)-grp(y)||rr(x)-rr(y));
+ pool=pool.slice(0,10);
+ const lo=Math.max(30000,Math.round(Number(e&&e.lo)||(52000+km*72)));
+ const mid=Math.max(lo+10000,Math.round(Number(e&&e.mid)||lo*1.35));
+ const n=pool.length, dur=Math.round(km/760*60+45);
+ const pad=x=>String(x).padStart(2,'0');
+ const stamp=(base,min)=>{const x=new Date(base.getTime()+min*60000);return `${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}T${pad(x.getHours())}:${pad(x.getMinutes())}:00`};
+ const dep0=new Date(state.dep+'T00:00:00');
+ const ret0=state.trip==='RT'?new Date(state.ret+'T00:00:00'):null;
+ const rows=pool.map((a,i)=>{
+  const t=n>1?i/(n-1):0, r=rr(a);
+  const price=Math.max(19000,Math.round((lo+(mid-lo)*t*0.95)/1000)*1000);
+  const stops=(km>5200&&a.t==='LCC')?1:0;
+  const depMin=6*60+((i*4+Math.round(r*7))%26)*30;
+  const dur1=dur+(stops?95:0);
+  const fn1=a.k+(100+Math.round(r*80));
+  const out={dep:stamp(dep0,depMin),arr:stamp(dep0,depMin+dur1),stops:stops,dur:dur1,fn:fn1,from:o,to:d};
+  let back=null;
+  if(ret0){ back={dep:stamp(ret0,depMin+120),arr:stamp(ret0,depMin+120+dur1),stops:stops,dur:dur1,fn:a.k+(200+Math.round(r*80))}; }
+  return {id:'C'+(i+1),carrier:a.k,carriers:[a.k],price:price,cur:'KRW',seats:null,est:true,
+   out:out,back:back,
+   segs:[{cc:a.k,fn:fn1,from:o,to:d,dep:out.dep,arr:out.arr,dur:dur1}],
+   backSegs:back?[{cc:a.k,fn:back.fn,from:d,to:o,dep:back.dep,arr:back.arr,dur:dur1}]:null};
+ });
+ return rows.sort((x,y)=>x.price-y.price);
+}
 function estimateScan(opts){
  opts=opts||{};
- state.results=[]; state.sample=false; state.source='estimate'; state.updated=Date.now();
- state.estKey=estKeyNow(); state.est=fareEstimate(); state.msIdx=0;
+ state.estKey=estKeyNow(); state.est=fareEstimate();
+ state.results=makeCandidates(state.est); state.sample=false; state.source='estimate'; state.updated=Date.now(); state.msIdx=0;
  const e=state.est, tgt=Number(state.target)||0;
  save(); renderResults(); setModeNotice(); renderMulti(); scheduleNext();
  if(!opts.quiet){
@@ -2646,16 +2982,18 @@ function renderResults(){
  $('#resRoute').textContent=`${state.from} → ${state.to} · ${span} · ${L('성인','adults')} ${state.adults}`;
  const list=filtered(state.results);
  const best=list.length?Math.min.apply(null,list.map(o=>o.price)):0;
- const showEst=!list.length&&!state.sample;
+ const showEst=state.source==='estimate'||(!list.length&&!state.sample);
  const e=showEst?currentEstimate():null;
- $('#bestPrice').innerHTML=list.length?`${money(best,state.am.cur)}<small>${L('최저가','lowest')}</small>`:(e?`≈ ${money(e.lo,'KRW')}<small>${L('추정 최저','est. low')}</small>`:'—');
- const src=state.sample?`<span class="badge samp">${L('샘플(실제 요금 아님)','SAMPLE (not real)')}</span>`:list.length?(state.source==='amadeus'?`<span class="badge fscb">AMADEUS ${L('실시간','LIVE')}</span>`:`<span class="badge">${L('실시간','LIVE')}</span>`):`<span class="badge samp">${L('추정 요금대','ESTIMATE')}</span>`;
+ $('#bestPrice').innerHTML=list.length?`${money(best,state.am.cur)}<small>${state.source==='estimate'?L('추정 최저','est. low'):L('최저가','lowest')}</small>`:(e?`≈ ${money(e.lo,'KRW')}<small>${L('추정 최저','est. low')}</small>`:'—');
+ const src=state.sample?`<span class="badge samp">${L('샘플(실제 요금 아님)','SAMPLE (not real)')}</span>`:state.source==='estimate'?`<span class="badge samp">${L('추정 요금대','ESTIMATE')}</span>`:list.length?(state.source==='amadeus'?`<span class="badge fscb">AMADEUS ${L('실시간','LIVE')}</span>`:`<span class="badge">${L('실시간','LIVE')}</span>`):`<span class="badge samp">${L('추정 요금대','ESTIMATE')}</span>`;
  $('#resSource').innerHTML=src;
  $('#resUpdated').textContent=state.updated?new Date(state.updated).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+L(' 갱신',' updated'):'—';
  const wrap=$('#estWrap');
  if(wrap){ if(e){ wrap.classList.remove('hide'); wrap.innerHTML=estHtml(e); } else wrap.classList.add('hide'); }
  const box=$('#resList');
+ const bcBox=$('#bestCard');
  if(!list.length){
+  if(bcBox) bcBox.innerHTML='';
   if(e){
    box.innerHTML=`<div class="emptypad">${L('위 예상 요금대는 거리·시즌·D-day 기준 <b>참고값</b>입니다. 실제 판매 최저가는 <b>다음 사이트 열기</b>와 아래 비교 링크에서 바로 확인하세요.','The band above is an estimate from distance, season and D-day. Check real fares with <b>Next site</b> and the links below.')}</div>`;
   }else{
@@ -2666,24 +3004,13 @@ function renderResults(){
   return;
  }
  const cur=state.am.cur;
- box.innerHTML=list.slice(0,14).map(o=>{
-  const al=AIRLINES[o.carrier];
-  const isL=al?al.t==='LCC':false;
-  const nm=al?L(al.n,al.e):o.carrier;
-  const d=o.delta||0;
-  const dcls=d<0?'down':d>0?'up':'flat';
-  const dtxt=d?`${d<0?'▼':'▲'} ${money(Math.abs(d),cur)}`:'';
-  const per=state.adults>1?`<div class="tiny muted">${L('1인','each')} ${money(o.price/state.adults,cur)}</div>`:'';
-  return `<div class="ofrow">
-   <div class="airl ${isL?'lcc':''}">${esc(o.carrier||'??')}</div>
-   <div class="ofmain">
-    <div class="ofname"><b>${esc(nm)}</b> ${isL?'<span class="badge lccb">LCC</span>':'<span class="badge fscb">FSC</span>'} ${state.sample?'<span class="badge samp">'+L('샘플','sample')+'</span>':''} ${o.seats&&o.seats<5?'<span class="badge">'+L('잔여 '+o.seats+'석',''+o.seats+' seats')+'</span>':''}</div>
-    <div class="time">${hhmm(o.out.dep)} → ${hhmm(o.out.arr)}${dayShift(o.out.dep,o.out.arr)} <span class="dur">${hm(o.out.dur||durMin(o.out.dep,o.out.arr))}</span> <span class="stop ${o.out.stops?'':'direct'}">${o.out.stops?L(o.out.stops+'회 경유',o.out.stops+' stop'):L('직항','direct')}</span></div>
-    ${o.back?`<div class="time">${hhmm(o.back.dep)} → ${hhmm(o.back.arr)} <span class="dur">${hm(o.back.dur)}</span> <span class="stop ${o.back.stops?'':'direct'}">${o.back.stops?L(o.back.stops+'회 경유',o.back.stops+' stop'):L('직항','direct')}</span></div>`:''}
-   </div>
-   <div class="ofprice"><div class="p num">${money(o.price,cur)}</div><div class="d num ${dcls}">${dtxt}</div>${per}</div>
-  </div>`;
- }).join('');
+ TOP=list.slice().sort((a,b)=>a.price-b.price).slice(0,10);
+ if(bcBox) bcBox.innerHTML=TOP.length?bestCardHtml(TOP[0]):'';
+ const listNote=state.source==='estimate'?L('추정 요금순 후보 · 실제 판매가 아님','estimated order · not real fares')
+  :state.sample?L('샘플 요금순 · 실제 판매가 아님','sample order · not real fares')
+  :L('가격 낮은 순 · 금액을 누르면 상세','lowest first · tap a price for details');
+ box.innerHTML=`<div class="tophead"><b>${L('최저가 Top 10','Cheapest Top 10')}</b><span class="badge">${TOP.length}${L('개','')}</span><span class="tiny muted">${esc(listNote)}</span></div>`
+  +TOP.map((o,i)=>rowHtml(o,i,cur)).join('');
  const h=(state.history[routeKey()]||[]).slice(-30);
  if(h.length>2){
   const vals=h.map(x=>x.p), mn=Math.min.apply(null,vals), mx=Math.max.apply(null,vals), rg=Math.max(1,mx-mn);
