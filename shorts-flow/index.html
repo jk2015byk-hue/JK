@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Iiw9oIvOAM8Cuh5GiAjqENSVcUjfMYnvgIRS/YVcP6c=' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https:; font-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lc2BrbsS+4HKrUrRn3qsGDazp/5bq79e43rzL0tPkqM=' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https:; font-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <title>ShortFlow v0.3 — 유튜브 롱폼 → 다국어 쇼츠·영상·업로드 패키지 (단일 HTML)</title>
 <style>
@@ -2085,7 +2085,7 @@ function seoTagsFor(r, lang){
     const stop = new Set(["그리고","하지만","그래서","입니다","합니다","있습니다","이거","저거","것은","하는","있는","대한","위해","때문","다시","정말","너무"]);
     const freq = Object.create(null);
     for(const w of String(state.script).split(/[^0-9A-Za-z가-힣]+/)){
-      if(w.length < 2 || stop.has(w)) continue;
+      if(w.length < 2 || stop.has(w) || /^\d/.test(w)) continue;
       freq[w] = (freq[w]||0) + 1;
     }
     const top = Object.keys(freq).sort((a,b)=>freq[b]-freq[a]).slice(0,6);
