@@ -91,14 +91,17 @@
       setRates: '환율 (원화 환산)', ratesRefresh: '환율 새로고침', setAI: 'AI 자동 인식·정리 (무료 API)', aiProv: '제공자',
       setLimits: '항목별 1건 한도 (규정 점검)', setBundles: '묶음 관리', setData: '데이터', setAbout: '정보',
       add: '추가', backup: '백업(JSON)', restore: '복원', wipe: '전체 삭제',
-      fDate: '일자', fTime: '시간', fCat: '항목 (17종)', fMerchant: '가맹점 · 사용처', fCur: '통화', fAmount: '금액',
+      fDate: '일자', fTime: '시간', fCat: '항목 (17종)', fCur: '통화', fAmount: '금액',
       fPurpose: '사용목적 (방문처·참석자·사유) *', fAttendees: '참석자 (외부 인원)',
       fPay: '결제수단', fBundle: '묶음', fNote: '비고', checkTtl: '자동 점검',
       groupTtl: '통합 그룹 (같은 날짜·시간대·목적)', groupSumTtl: '통합 그룹 합산', groupBadge: '통합',
       groupNone: '같은 날짜·비슷한 시간대(±2시간)·같은 목적의 영수증이 2건 이상이면 자동으로 묶여 합산됩니다.',
       groupPts: '건 · 합산', gCats: '항목', gItems: '건',
       aiTtl: 'AI 자동 정리 (무료 API)', aiGetKey: '무료 키 발급', aiSaved: '저장됨', aiNoKey: '키 없음 — 규칙 기반으로 동작',
-      aiAuto: '사진을 추가하면 AI가 자동으로 읽기', aiFill: 'AI 영수증 자동 입력',
+      aiAuto: '사진을 추가하면 AI가 자동으로 읽기 (기본 켜짐)', aiFill: 'AI 영수증 자동 입력',
+      aiReading: '🔍 영수증 읽는 중...', aiReadDone: '영수증을 읽었습니다 — 내용을 확인하세요.',
+      aiNoKeyHint: '⚙ 설정 또는 원클릭 링크로 무료 AI 키를 연결하면 영수증을 올리자마자 자동 입력됩니다.',
+      aiRetry: '🔄 영수증 다시 읽기', noPurpose: '사용목적 미입력',
       aiGroupBtn: 'AI 자동 정리·묶음', aiGroupUndo: 'AI 정리 해제',
       aiNeedKey: '무료 AI 키가 없어 규칙 기반(같은 날짜·±2시간·같은 목적)으로 묶었습니다. 설정에서 Gemini·Groq·OpenRouter 키를 넣으면 목적 표현까지 비교합니다.',
       aiWorking: 'AI가 정리하는 중…', aiFail: 'AI 정리 실패 — 규칙 기반 묶음을 유지합니다',
@@ -124,14 +127,17 @@
       setRates: 'Exchange rates (to KRW)', ratesRefresh: 'Refresh rates', setAI: 'AI reading & organizing (free API)', aiProv: 'Provider',
       setLimits: 'Per-receipt limit (policy check)', setBundles: 'Bundles', setData: 'Data', setAbout: 'About',
       add: 'Add', backup: 'Backup (JSON)', restore: 'Restore', wipe: 'Delete all',
-      fDate: 'Date', fTime: 'Time', fCat: 'Category (17)', fMerchant: 'Merchant', fCur: 'Currency', fAmount: 'Amount',
+      fDate: 'Date', fTime: 'Time', fCat: 'Category (17)', fCur: 'Currency', fAmount: 'Amount',
       fPurpose: 'Purpose (client · attendees · reason) *', fAttendees: 'Attendees (external)',
       fPay: 'Payment', fBundle: 'Bundle', fNote: 'Note', checkTtl: 'Automatic checks',
       groupTtl: 'Grouped receipts (same day · time · purpose)', groupSumTtl: 'Group totals', groupBadge: 'Group',
       groupNone: 'Receipts on the same date, within 2 hours, with the same purpose are grouped and summed automatically (2 or more).',
       groupPts: 'items · total', gCats: 'Category', gItems: 'items',
       aiTtl: 'AI organizing (free API)', aiGetKey: 'Get a free key', aiSaved: 'Saved', aiNoKey: 'No key — rule-based only',
-      aiAuto: 'Read photos with AI automatically', aiFill: 'AI auto-fill',
+      aiAuto: 'Read photos with AI automatically (on by default)', aiFill: 'AI auto-fill',
+      aiReading: '🔍 Reading receipt...', aiReadDone: 'Receipt read — please check the fields.',
+      aiNoKeyHint: '⚙ Add a free AI key in Settings or with the one-click link and every photo you add is filled in automatically.',
+      aiRetry: '🔄 Read receipt again', noPurpose: 'No purpose yet',
       aiGroupBtn: 'AI organize & group', aiGroupUndo: 'Undo AI groups',
       aiNeedKey: 'No free AI key, so receipts were grouped by rule (same date, ±2h, same purpose). Add a Gemini/Groq/OpenRouter key in Settings to compare meaning.',
       aiWorking: 'AI is organizing…', aiFail: 'AI organizing failed — keeping rule-based groups',
@@ -163,7 +169,8 @@
       limits: JSON.parse(JSON.stringify(BE.DEFAULT_LIMITS)),
       bundles: ['2026-12 주하이 출장'],
       api: { provider: 'gemini', gemini: '', openai: '', groq: '', openrouter: '' },
-      autoAI: false,
+      autoAI: true,
+      autoAIV: 1,
       includeImages: true
     };
   };
@@ -182,6 +189,8 @@
       if (!Array.isArray(s.bundles)) s.bundles = [];
       if (!s.api) s.api = { provider: 'gemini', gemini: '', openai: '', groq: '', openrouter: '' };
       if (s.api.openrouter === undefined) s.api.openrouter = '';
+      /* 자동 읽기는 기본 켜짐 — 예전에 저장된 '꺼짐'도 한 번만 켜고, 이후 사용자가 끄면 그대로 둔다 */
+      if (!o.autoAIV) { s.autoAI = true; s.autoAIV = 1; }
       BE.settings = s;
     } catch (e) { /* ignore */ }
   };
@@ -388,7 +397,6 @@
     var list = [];
     var amount = BE.n(r.amount);
     if (!r.date) list.push({ lv: 'warn', ko: '일자가 없습니다.', en: 'Date is missing.' });
-    if (!r.merchant) list.push({ lv: 'warn', ko: '가맹점이 비어 있습니다.', en: 'Merchant is empty.' });
     if (!amount) list.push({ lv: 'warn', ko: '금액이 0원입니다.', en: 'Amount is 0.' });
     if (!r.purpose || !r.purpose.trim()) list.push({ lv: 'warn', ko: '사용목적(방문처·참석자·사유)이 비어 있습니다.', en: 'Purpose is empty.' });
 
@@ -419,29 +427,25 @@
       if (dup) {
         list.push({
           lv: 'warn',
-          ko: '중복 의심: 같은 날짜·금액·가맹점의 영수증이 이미 있습니다 (' + (dup.date || '') + ' ' + BE.curMoney(dup.amount, dup.cur) + ').',
-          en: 'Possible duplicate: same date, amount and merchant already recorded (' + (dup.date || '') + ' ' + BE.curMoney(dup.amount, dup.cur) + ').'
+          ko: '중복 의심: 같은 날짜·금액의 영수증이 이미 있습니다 (' + (dup.date || '') + ' ' + BE.curMoney(dup.amount, dup.cur) + ').',
+          en: 'Possible duplicate: same date and amount already recorded (' + (dup.date || '') + ' ' + BE.curMoney(dup.amount, dup.cur) + ').'
         });
       }
     }
     if (!list.length) list.push({ lv: 'ok', ko: '규정 점검 통과 — 바로 제출할 수 있습니다.', en: 'All checks passed.' });
     return list;
   };
-  BE.normMerchant = function (s) {
-    return String(s || '').toLowerCase().replace(/[\s.,()\-_/]/g, '');
-  };
+  /* 중복 검사는 같은 날짜 + 같은 금액(+통화)만 본다 */
   BE.findDup = function (r, all) {
     var amt = BE.n(r.amount);
     if (!amt) return null;
-    var m = BE.normMerchant(r.merchant);
     for (var i = 0; i < all.length; i++) {
       var o = all[i];
       if (o.id === r.id || o.draft) continue;
       if (o.date !== r.date) continue;
       if (BE.n(o.amount) !== amt) continue;
       if (o.cur !== r.cur) continue;
-      var om = BE.normMerchant(o.merchant);
-      if (!m || !om || om === m || om.indexOf(m) >= 0 || m.indexOf(om) >= 0) return o;
+      return o;
     }
     return null;
   };

@@ -113,10 +113,14 @@
     });
     $('brandSub').textContent = t('brandSub');
     $('langBtn').textContent = ko() ? 'EN' : '한';
-    $('search').placeholder = ko() ? '가맹점·사용목적 검색' : 'Search merchant or purpose';
+    $('search').placeholder = ko() ? '사용목적·항목 검색' : 'Search purpose or category';
     $('fPurpose').placeholder = ko() ? '예: 주하이 OO사 미팅 후 점심 — 구매팀 3명' : 'e.g. Lunch after meeting at ACME, 3 buyers';
-    $('fMerchant').placeholder = ko() ? '예: 광저우 뉴파워 호텔' : 'e.g. Guangzhou New Power Hotel';
     $('fAttendees').placeholder = ko() ? '예: 김철수 부장(OO사), 이영희 과장' : 'e.g. Mr. Kim (ACME), Ms. Lee';
+    $('autoHint').textContent = providerKey()
+      ? (ko() ? '✨ 사진을 올리면 AI가 영수증을 바로 읽어 일자·시간·통화·금액·항목·사용목적을 자동으로 채웁니다.'
+        : '✨ Add a photo and AI reads the receipt, filling date, time, currency, amount, category and purpose.')
+      : t('aiNoKeyHint');
+    $('aiNoKey').textContent = t('aiNoKeyHint');
     $('repHint').textContent = ko()
       ? "출력은 A4 기준입니다. 요약 1페이지 + 영수증 첨부(한 페이지 4개)로 인쇄되고, 같은 날짜·비슷한 시간대·같은 목적의 영수증 3건 이상은 전용 페이지에 모여 합산됩니다. iPhone·Android는 인쇄 대화상자에서 'PDF로 저장'을 고르세요."
       : 'A4 print: 1 summary page + receipt pages (4 per page). Receipts on the same date, within 2 hours and with the same purpose are grouped (3+) onto a dedicated page. On iPhone/Android choose "Save as PDF".';
@@ -139,6 +143,7 @@
     var hasSample = S.receipts.some(function (r) { return r.sample; });
     if ($('sampleDelBtn')) $('sampleDelBtn').classList.toggle('hidden', !hasSample);
     renderAIState();
+    updateAIHint();
   }
 
   /* #groq_key=... 로 전달된 무료 키를 이 브라우저에만 저장하고 주소창에서 지운다. */
@@ -157,6 +162,7 @@
       if ($('aiProvider')) $('aiProvider').value = 'groq';
       renderAIKeys();
       renderAIState();
+      updateAIHint();
       toast(ko() ? 'Groq 무료 AI 키가 자동 연결되었습니다.' : 'Groq free AI key connected.');
     }
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; }
@@ -292,7 +298,7 @@
     $('warnList').innerHTML = warnRows.length ? warnRows.slice(0, 8).map(function (x) {
       return '<button type="button" class="item" data-edit="' + x.r.id + '" style="margin-bottom:6px">' +
         '<span class="thumb">' + (urlOf(x.r.img) ? '<img src="' + esc(urlOf(x.r.img)) + '" alt="">' : (BE.cat(x.r.cat).em)) + '</span>' +
-        '<span class="mid"><span class="l1"><b class="mname">' + esc(x.r.merchant || '(가맹점 없음)') + '</b></span>' +
+        '<span class="mid"><span class="l1"><b class="mname">' + esc(x.r.purpose || t('noPurpose')) + '</b></span>' +
         '<span class="l2">' + esc(x.ws[0][BE.settings.lang] || x.ws[0].ko) + (x.ws.length > 1 ? ' 외 ' + (x.ws.length - 1) + '건' : '') + '</span></span>' +
         '<span class="amt">' + BE.curMoney(x.r.amount, x.r.cur) + '<small>' + esc(x.r.date || '') + '</small></span></button>';
     }).join('') : '<div class="chk ok"><span class="i">✅</span><span class="t">' + (ko() ? '점검이 필요한 영수증이 없습니다.' : 'Nothing needs attention.') + '</span></div>';
@@ -321,8 +327,8 @@
       gTag +
       (r.bundle ? '<span class="badge">' + esc(r.bundle) + '</span>' : '') +
       '</span>' +
-      '<span class="mname" style="display:block">' + esc(r.merchant || '(가맹점 없음)') + '</span>' +
-      '<span class="l2">' + esc(r.purpose || (ko() ? '사용목적 미입력' : 'No purpose yet')) + '</span></span>' +
+      '<span class="mname" style="display:block">' + esc(r.purpose || t('noPurpose')) + '</span>' +
+      '<span class="l2">' + esc([r.attendees, r.note].filter(function (v) { return v; }).join(' · ') || (r.purpose ? '' : (ko() ? '사용목적을 적으면 요약서에 그대로 들어갑니다' : 'Add a purpose for the report'))) + '</span></span>' +
       '<span class="amt">' + (isF ? BE.curMoney(r.amount, r.cur) + '<small>' + BE.money(krw) + '</small>' : BE.money(krw)) +
       '<small>' + esc((r.date || '').slice(5)) + (r.time ? ' ' + esc(r.time) : '') + '</small></span>' +
       '</button>';
@@ -339,7 +345,7 @@
         else if (r.bundle !== S.listBundle) return false;
       }
       if (S.q) {
-        var hay = [r.merchant, r.purpose, r.attendees, r.note, r.bundle, BE.lab(BE.cat(r.cat))].join(' ').toLowerCase();
+        var hay = [r.purpose, r.attendees, r.note, r.bundle, BE.lab(BE.cat(r.cat))].join(' ').toLowerCase();
         if (hay.indexOf(S.q.toLowerCase()) < 0) return false;
       }
       return true;
@@ -398,7 +404,7 @@
       var url = urlOf(r.img);
       return '<div class="draft" data-edit="' + esc(r.id) + '" role="button" tabindex="0">' +
         (url ? '<img src="' + esc(url) + '" alt="">' : '<div class="thumb" style="width:46px;height:46px;border-radius:8px;display:grid;place-items:center;background:#0e151e;border:1px solid var(--line)">📝</div>') +
-        '<div class="tx"><b>' + esc(r.merchant || (ko() ? '내용 입력 필요' : 'Needs details')) + '</b>' +
+        '<div class="tx"><b>' + esc(r.purpose || (ko() ? '내용 입력 필요' : 'Needs details')) + '</b>' +
         '<span>' + esc(r.date || '') + ' · ' + esc(BE.lab(BE.cat(r.cat))) + (r.amount ? ' · ' + BE.curMoney(r.amount, r.cur) : '') + '</span></div>' +
         '<button class="btn sm gho" type="button" data-edit="' + esc(r.id) + '">' + (ko() ? '입력' : 'Edit') + '</button></div>';
     }).join('') : '<div class="tiny">' + (ko() ? '대기 중인 영수증이 없습니다.' : 'No drafts.') + '</div>';
@@ -418,7 +424,7 @@
         try { S.urls[id + '-img'] = URL.createObjectURL(blob); } catch (e) { }
         var rec = {
           id: id, draft: true, date: BE.today(), time: BE.nowHM(), cat: 'trip-lunch',
-          merchant: '', amount: '', cur: BE.settings.currency, rate: BE.rateOf(BE.settings.currency),
+          amount: '', cur: BE.settings.currency, rate: BE.rateOf(BE.settings.currency),
           pay: BE.settings.pay, purpose: '', attendees: '', note: '', bundle: '',
           img: id + '-img', created: Date.now(), updated: Date.now()
         };
@@ -433,14 +439,13 @@
     if (made.length) {
       openEditor(made[0]);
       if (made.length > 1) toast(ko() ? made.length + '장을 추가했습니다. 저장 후 다음 장으로 이어집니다.' : made.length + ' photos added. Save to continue.');
-      if (BE.settings.autoAI && providerKey()) runAI();
     }
   }
 
   function newManual() {
     var rec = {
       id: BE.uid(), draft: true, date: BE.today(), time: BE.nowHM(), cat: 'trip-lunch',
-      merchant: '', amount: '', cur: BE.settings.currency, rate: BE.rateOf(BE.settings.currency),
+      amount: '', cur: BE.settings.currency, rate: BE.rateOf(BE.settings.currency),
       pay: BE.settings.pay, purpose: '', attendees: '', note: '', bundle: '',
       img: '', created: Date.now(), updated: Date.now()
     };
@@ -470,7 +475,6 @@
       BE.settings.bundles.map(function (b) { return '<option value="' + esc(b) + '"' + (rec.bundle === b ? ' selected' : '') + '>' + esc(b) + '</option>'; }).join('') +
       '<option value="__new">➕ ' + (ko() ? '새 묶음…' : 'New bundle…') + '</option>';
     $('fBundle').innerHTML = bopts;
-    $('fMerchant').value = rec.merchant || '';
     $('fAmount').value = rec.amount === 0 || rec.amount === '' ? '' : rec.amount;
     $('fPurpose').value = rec.purpose || '';
     $('fAttendees').value = rec.attendees || '';
@@ -481,12 +485,47 @@
     updateKRW();
     updateChecks();
     $('aiState').textContent = '';
-    setTimeout(function () { if (ko()) $('fMerchant').focus(); }, 120);
+    aiBusy(false);
+    setAIBtn(rec.aiRead ? 'retry' : 'idle');
+    updateAIHint();
+    setTimeout(function () { if (rec.draft) $('fAmount').focus(); }, 120);
+    /* 사진을 올렸으면 버튼 없이 바로 AI 자동 읽기 — 키가 있고 자동 읽기가 꺼져 있지 않을 때 */
+    if (rec.draft && rec.img && !rec.aiRead && rec.reading !== true) {
+      if (providerKey() && BE.settings.autoAI !== false) setTimeout(function () { runAI(); }, 120);
+      else setTimeout(showNoKeyHint, 160);
+    }
+  }
+
+  function setAIBtn(mode) {
+    var b = $('aiBtn');
+    if (!b) return;
+    if (mode === 'reading') b.innerHTML = '⏳ ' + (ko() ? '읽는 중…' : 'Reading…');
+    else if (mode === 'retry') b.innerHTML = '🔄 ' + (ko() ? '영수증 다시 읽기' : 'Read receipt again');
+    else b.innerHTML = '✨ ' + (ko() ? 'AI 영수증 자동 입력' : 'AI auto-fill');
+  }
+  function aiBusy(on, msg) {
+    var st = $('aiStatus');
+    if (!st) return;
+    st.classList.toggle('hidden', !on);
+    if (msg) $('aiStatusText').textContent = msg;
+  }
+  function updateAIHint() {
+    var has = !!providerKey();
+    if ($('aiNoKey')) $('aiNoKey').classList.toggle('hidden', has);
+    if ($('autoHint')) $('autoHint').textContent = has
+      ? (ko() ? '✨ 사진을 올리면 AI가 영수증을 바로 읽어 일자·시간·통화·금액·항목·사용목적을 자동으로 채웁니다.'
+        : '✨ Add a photo and AI reads the receipt, filling date, time, currency, amount, category and purpose.')
+      : t('aiNoKeyHint');
+  }
+  function showNoKeyHint() {
+    updateAIHint();
+    $('aiNoKey').classList.remove('hidden');
+    toast(t('aiNoKeyHint'));
   }
 
   function closeEditor(saved) {
     var r = S.edit;
-    if (!saved && r && r.draft && !r.merchant && !BE.n(r.amount) && !r.purpose && !S.newBlob) {
+    if (!saved && r && r.draft && !BE.n(r.amount) && !r.purpose && !S.newBlob) {
       (async function () {
         try {
           if (r.img) { await BE.delImage(r.img); if (S.urls[r.img]) { URL.revokeObjectURL(S.urls[r.img]); delete S.urls[r.img]; } }
@@ -498,6 +537,7 @@
     }
     $('editor').hidden = true;
     document.body.style.overflow = '';
+    aiBusy(false);
     S.edit = null;
     S.newBlob = null;
   }
@@ -536,7 +576,6 @@
       date: $('fDate').value || '',
       time: $('fTime').value || '',
       cat: sel ? sel.getAttribute('data-cat') : rec.cat,
-      merchant: $('fMerchant').value.trim(),
       amount: amount,
       cur: cur,
       rate: cur === 'KRW' ? 1 : BE.rateOf(cur),
@@ -546,6 +585,7 @@
       note: $('fNote').value.trim(),
       bundle: $('fBundle').value === '__new' ? '' : $('fBundle').value,
       img: rec.img || '',
+      aiRead: rec.aiRead || false,
       sample: rec.sample || false,
       created: rec.created || Date.now(),
       updated: Date.now()
@@ -725,8 +765,8 @@
 
     /* 1) 일자별 내역 (부가세 없음) */
     h += '<h2>' + (k ? '1. 일자별 내역' : '1. Details by date') + '</h2>';
-    h += '<table><colgroup><col style="width:5%"><col style="width:11%"><col style="width:8%"><col style="width:15%"><col style="width:17%"><col style="width:25%"><col style="width:7%"><col style="width:12%"></colgroup>' +
-      '<thead><tr><th>#</th><th>' + (k ? '일자' : 'Date') + '</th><th>' + (k ? '시간' : 'Time') + '</th><th>' + (k ? '항목' : 'Category') + '</th><th>' + (k ? '가맹점' : 'Merchant') + '</th><th>' + (k ? '사용목적' : 'Purpose') + '</th><th>' + (k ? '결제' : 'Paid') + '</th><th class="r">' + (k ? '금액' : 'Amount') + '</th></tr></thead><tbody>';
+    h += '<table><colgroup><col style="width:5%"><col style="width:11%"><col style="width:8%"><col style="width:17%"><col style="width:35%"><col style="width:7%"><col style="width:17%"></colgroup>' +
+      '<thead><tr><th>#</th><th>' + (k ? '일자' : 'Date') + '</th><th>' + (k ? '시간' : 'Time') + '</th><th>' + (k ? '항목' : 'Category') + '</th><th>' + (k ? '사용목적' : 'Purpose') + '</th><th>' + (k ? '결제' : 'Paid') + '</th><th class="r">' + (k ? '금액' : 'Amount') + '</th></tr></thead><tbody>';
     var byDay = {};
     list.forEach(function (r) { (byDay[r.date] = byDay[r.date] || []).push(r); });
     Object.keys(byDay).sort().forEach(function (d) {
@@ -738,13 +778,12 @@
           '<td>' + esc((r.date || '').slice(5)) + '</td>' +
           '<td>' + esc(r.time || '') + '</td>' +
           '<td>' + esc(BE.lab(BE.cat(r.cat))) + '</td>' +
-          '<td>' + esc(r.merchant || '') + '</td>' +
           '<td>' + esc(r.purpose || '') + (r.attendees ? '<br><span style="color:#555">↳ ' + esc(r.attendees) + '</span>' : '') + '</td>' +
           '<td>' + esc(BE.payShort(r.pay)) + '</td>' +
           '<td class="r">' + amtCell + '</td></tr>';
       });
       if (rr.length > 1) {
-        h += '<tr><td></td><td colspan="6" style="text-align:right;color:#555;font-size:9.6px">' +
+        h += '<tr><td></td><td colspan="5" style="text-align:right;color:#555;font-size:9.6px">' +
           esc(BE.dayLabel(d)) + ' ' + (k ? '소계' : 'subtotal') + '</td><td class="r" style="font-weight:800">' + BE.fmtNum(totalKRW(rr), 0) + '</td></tr>';
       }
     });
@@ -804,7 +843,7 @@
       return '<div class="shot"><div class="im">' +
         (u ? '<img src="' + esc(u) + '" alt="">' : '<span class="no">' + (k ? '사진 없음' : 'No photo') + '</span>') +
         '</div><div class="lb"><div class="l1"><span>#' + pad2(r._no) + ' · ' + esc((r.date || '').slice(5)) + (r.time ? ' ' + esc(r.time) : '') + '</span><span>' + amt + '</span></div>' +
-        '<div class="meta2">' + c.em + ' ' + esc(BE.lab(c)) + ' · ' + esc(r.merchant || '') + '</div>' +
+        '<div class="meta2">' + c.em + ' ' + esc(BE.lab(c)) + '</div>' +
         '<div class="meta2">' + esc((r.purpose || '').slice(0, 64)) + '</div></div></div>';
     }).join('') + '</div>';
   }
@@ -911,7 +950,7 @@
     return s;
   }
   function buildCSV(list) {
-    var head = ['No', 'Date', 'Time', 'Category', 'Merchant', 'Currency', 'Amount', 'KRW', 'Payment', 'Purpose', 'Attendees', 'Group', 'Bundle', 'Note'];
+    var head = ['No', 'Date', 'Time', 'Category', 'Currency', 'Amount', 'KRW', 'Payment', 'Purpose', 'Attendees', 'Group', 'Bundle', 'Note'];
     var rows = [head.join(',')];
     var groups = BE.groupReceipts(list);
     var gmap = {};
@@ -925,12 +964,12 @@
         ? gm.id + ' ' + BE.groupTimeLabel(gm.g) + ' (' + gm.g.n + '건 ' + BE.money(gm.g.total) + ')'
         : '';
       rows.push([
-        i + 1, r.date || '', r.time || '', BE.lab(BE.cat(r.cat)), r.merchant || '', r.cur, r.amount,
+        i + 1, r.date || '', r.time || '', BE.lab(BE.cat(r.cat)), r.cur, r.amount,
         krw, BE.lab(BE.pay(r.pay)), r.purpose || '', r.attendees || '', gcell, r.bundle || '', r.note || ''
       ].map(csvCell).join(','));
     });
     var tot = totalKRW(list);
-    rows.push(['', '', '', '', '', '', '', tot, '', '', '', '', '', ''].map(csvCell).join(','));
+    rows.push(['', '', '', '', '', '', tot, '', '', '', '', '', ''].map(csvCell).join(','));
     return '\uFEFF' + rows.join('\r\n');
   }
 
@@ -1100,22 +1139,22 @@
     var P3 = '주하이 출장 숙박·주차 정산';
     var A2 = '김철수 부장(OO사), 이영희 과장, 박민수 대리';
     return [
-      { date: '2026-11-28', time: '08:20', cat: 'fuel', merchant: '판교 셀프주유소', amount: 72000, cur: 'KRW', purpose: '판교 사무소 출근 주유 — 법인차량', attendees: '', pay: 'corp', bundle: '', note: '샘플' },
-      { date: '2026-12-01', time: '12:30', cat: 'company-lunch', merchant: '김밥천국 판교점', amount: 12000, cur: 'KRW', purpose: '사내 점심 — 영업팀 2명', attendees: '', pay: 'corp', bundle: '', note: '샘플' },
-      { date: '2026-12-02', time: '11:55', cat: 'trip-lunch', merchant: '딤섬하우스 주하이점', amount: 28000, cur: 'KRW', purpose: P1, attendees: '구매팀 3명', pay: 'corp', bundle: B, note: '샘플 · 팀 3명 각자 결제' },
-      { date: '2026-12-02', time: '12:35', cat: 'trip-lunch', merchant: '우육면관 화창점', amount: 26500, cur: 'KRW', purpose: P1, attendees: '구매팀 3명', pay: 'personal', bundle: B, note: '샘플 · 팀 3명 각자 결제' },
-      { date: '2026-12-02', time: '13:15', cat: 'trip-lunch', merchant: '홍콩식당 차이완', amount: 29000, cur: 'KRW', purpose: P1, attendees: '구매팀 3명', pay: 'corp', bundle: B, note: '샘플 · 팀 3명 각자 결제' },
-      { date: '2026-12-03', time: '07:40', cat: 'trip-transport', merchant: '공항리무진 6000번', amount: 17000, cur: 'KRW', purpose: '인천공항 → 김포 출장 이동', attendees: '', pay: 'corp', bundle: B, note: '샘플' },
-      { date: '2026-12-03', time: '15:20', cat: 'bf', merchant: '투썸플레이스 김포공항점', amount: 8500, cur: 'KRW', purpose: '출장 대기 중 커피 — 고객사 미팅 전', attendees: '', pay: 'personal', bundle: B, note: '샘플' },
-      { date: '2026-12-04', time: '18:10', cat: 'ent-dinner', merchant: '진짜사천요리', amount: 168000, cur: 'KRW', purpose: P2, attendees: A2, pay: 'corp', bundle: B, note: '샘플' },
-      { date: '2026-12-04', time: '18:40', cat: 'ent-drink', merchant: '청도맥주하우스', amount: 62000, cur: 'KRW', purpose: P2, attendees: A2, pay: 'corp', bundle: B, note: '샘플' },
-      { date: '2026-12-04', time: '19:05', cat: 'ent-dinner', merchant: '사천요리 2차', amount: 84000, cur: 'KRW', purpose: P2, attendees: A2, pay: 'corp', bundle: B, note: '샘플' },
-      { date: '2026-12-04', time: '19:35', cat: 'ent-drink', merchant: '골든노래방', amount: 120000, cur: 'KRW', purpose: P2, attendees: A2, pay: 'corp', bundle: B, note: '샘플' },
-      { date: '2026-12-04', time: '20:00', cat: 'daeri', merchant: '대리운전 기사', amount: 35000, cur: 'KRW', purpose: P2, attendees: A2, pay: 'cash', bundle: B, note: '샘플' },
-      { date: '2026-12-04', time: '22:40', cat: 'carwash', merchant: '스피드세차 분당점', amount: 15000, cur: 'KRW', purpose: '출장 복귀 후 세차 — 법인차량', attendees: '', pay: 'corp', bundle: '', note: '샘플' },
-      { date: '2026-12-05', time: '09:05', cat: 'trip-stay', merchant: '광저우 뉴파워 호텔', amount: 780, cur: 'CNY', purpose: P3, attendees: '', pay: 'corp', bundle: B, note: '샘플 · 2박' },
-      { date: '2026-12-05', time: '09:30', cat: 'parking', merchant: '뉴파워 호텔 주차장', amount: 60, cur: 'CNY', purpose: P3, attendees: '', pay: 'corp', bundle: B, note: '샘플' },
-      { date: '2026-12-05', time: '10:05', cat: 'trip-breakfast', merchant: '호텔 조식(2인)', amount: 88, cur: 'CNY', purpose: P3, attendees: '', pay: 'corp', bundle: B, note: '샘플' }
+      { date: '2026-11-28', time: '08:20', cat: 'fuel', amount: 72000, cur: 'KRW', purpose: '판교 사무소 출근 주유 — 법인차량', attendees: '', pay: 'corp', bundle: '', note: '샘플' },
+      { date: '2026-12-01', time: '12:30', cat: 'company-lunch', amount: 12000, cur: 'KRW', purpose: '사내 점심 — 영업팀 2명', attendees: '', pay: 'corp', bundle: '', note: '샘플' },
+      { date: '2026-12-02', time: '11:55', cat: 'trip-lunch', amount: 28000, cur: 'KRW', purpose: P1, attendees: '구매팀 3명', pay: 'corp', bundle: B, note: '샘플 · 팀 3명 각자 결제' },
+      { date: '2026-12-02', time: '12:35', cat: 'trip-lunch', amount: 26500, cur: 'KRW', purpose: P1, attendees: '구매팀 3명', pay: 'personal', bundle: B, note: '샘플 · 팀 3명 각자 결제' },
+      { date: '2026-12-02', time: '13:15', cat: 'trip-lunch', amount: 29000, cur: 'KRW', purpose: P1, attendees: '구매팀 3명', pay: 'corp', bundle: B, note: '샘플 · 팀 3명 각자 결제' },
+      { date: '2026-12-03', time: '07:40', cat: 'trip-transport', amount: 17000, cur: 'KRW', purpose: '인천공항 → 김포 출장 이동', attendees: '', pay: 'corp', bundle: B, note: '샘플' },
+      { date: '2026-12-03', time: '15:20', cat: 'bf', amount: 8500, cur: 'KRW', purpose: '출장 대기 중 커피 — 고객사 미팅 전', attendees: '', pay: 'personal', bundle: B, note: '샘플' },
+      { date: '2026-12-04', time: '18:10', cat: 'ent-dinner', amount: 168000, cur: 'KRW', purpose: P2, attendees: A2, pay: 'corp', bundle: B, note: '샘플' },
+      { date: '2026-12-04', time: '18:40', cat: 'ent-drink', amount: 62000, cur: 'KRW', purpose: P2, attendees: A2, pay: 'corp', bundle: B, note: '샘플' },
+      { date: '2026-12-04', time: '19:05', cat: 'ent-dinner', amount: 84000, cur: 'KRW', purpose: P2, attendees: A2, pay: 'corp', bundle: B, note: '샘플' },
+      { date: '2026-12-04', time: '19:35', cat: 'ent-drink', amount: 120000, cur: 'KRW', purpose: P2, attendees: A2, pay: 'corp', bundle: B, note: '샘플' },
+      { date: '2026-12-04', time: '20:00', cat: 'daeri', amount: 35000, cur: 'KRW', purpose: P2, attendees: A2, pay: 'cash', bundle: B, note: '샘플' },
+      { date: '2026-12-04', time: '22:40', cat: 'carwash', amount: 15000, cur: 'KRW', purpose: '출장 복귀 후 세차 — 법인차량', attendees: '', pay: 'corp', bundle: '', note: '샘플' },
+      { date: '2026-12-05', time: '09:05', cat: 'trip-stay', amount: 780, cur: 'CNY', purpose: P3, attendees: '', pay: 'corp', bundle: B, note: '샘플 · 2박' },
+      { date: '2026-12-05', time: '09:30', cat: 'parking', amount: 60, cur: 'CNY', purpose: P3, attendees: '', pay: 'corp', bundle: B, note: '샘플' },
+      { date: '2026-12-05', time: '10:05', cat: 'trip-breakfast', amount: 88, cur: 'CNY', purpose: P3, attendees: '', pay: 'corp', bundle: B, note: '샘플' }
     ];
   }
 
@@ -1129,7 +1168,7 @@
         c.strokeStyle = '#111'; c.lineWidth = 2; c.strokeRect(14, 14, 592, 812);
         c.fillStyle = '#111'; c.textAlign = 'center';
         c.font = 'bold 30px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
-        c.fillText(String(rec.merchant || '').slice(0, 18), 310, 82);
+        c.fillText(String(BE.lab(BE.cat(rec.cat)) || '').slice(0, 18), 310, 82);
         c.font = '16px sans-serif'; c.fillStyle = '#666';
         c.fillText('SAMPLE RECEIPT · 샘플 영수증', 310, 112);
         function dash(y) {
@@ -1160,7 +1199,7 @@
         c.font = '17px "Apple SD Gothic Neo","Malgun Gothic",sans-serif'; c.fillStyle = '#444';
         c.fillText(BE.lab(BE.cat(rec.cat)), 40, 532);
         c.font = '15px "Apple SD Gothic Neo","Malgun Gothic",sans-serif'; c.fillStyle = '#666';
-        c.fillText('사용처  ' + String(rec.merchant || '').slice(0, 22), 40, 566);
+        c.fillText('사용목적  ' + String(rec.purpose || '').slice(0, 26), 40, 566);
         c.fillStyle = '#111';
         for (var b = 0; b < 38; b++) {
           var w = 2 + (b * 7 % 5);
@@ -1202,7 +1241,7 @@
         var id = BE.uid();
         var rec = {
           id: id, draft: false, date: d.date, time: d.time, cat: d.cat,
-          merchant: d.merchant, amount: d.amount, cur: d.cur,
+          amount: d.amount, cur: d.cur,
           rate: d.cur === 'KRW' ? 1 : BE.rateOf(d.cur),
           pay: d.pay, purpose: d.purpose, attendees: d.attendees, note: d.note,
           bundle: d.bundle, img: '', created: Date.now() + i, updated: Date.now(), sample: true
@@ -1303,27 +1342,33 @@
     var dataUrl = await BE.blobToDataURL(blob);
     var b64 = dataUrl.split(',')[1];
     var prompt = 'Read this company expense receipt. Reply with JSON only: ' +
-      '{"date":"YYYY-MM-DD","time":"HH:MM","merchant":"store name","total":12345.67,"currency":"KRW|USD|CNY|EUR|JPY","category":"one of trip-breakfast,trip-lunch,trip-dinner,trip-drink,trip-stay,trip-transport,ent-lunch,ent-dinner,ent-drink,company-lunch,bf,fuel,daeri,carwash,parking,golf,etc","purpose":"short Korean purpose: client/venue + reason + attendees"}. ' +
-      'total is the final amount paid (tax included). time is 24h HH:MM, use "" if not printed. Use KRW if the currency is unclear or the receipt is Korean. If a field is unreadable use "" or 0.';
+      '{"date":"YYYY-MM-DD","time":"HH:MM","total":12345.67,"currency":"KRW|USD|CNY|EUR|JPY","category":"one of trip-breakfast,trip-lunch,trip-dinner,trip-drink,trip-stay,trip-transport,ent-lunch,ent-dinner,ent-drink,company-lunch,bf,fuel,daeri,carwash,parking,golf,etc","purpose":"short Korean purpose: client/venue + reason + attendees"}. ' +
+      'total is the final amount paid (tax included). time is 24h HH:MM, use "" if not printed. Use KRW if the currency is unclear or the receipt is Korean. ' +
+      'Pick category from what was bought and the time of day. Write purpose as a short Korean phrase a manager can read in an expense report (where, why, with whom). If a field is unreadable use "" or 0.';
     var txt = await aiGenerate([{ text: prompt }, { image: b64 }]);
     return parseJSONLoose(txt);
   }
 
   async function runAI() {
     if (!S.edit) return;
+    if (!providerKey()) { showNoKeyHint(); return; }
     var blob = S.newBlob;
     if (!blob && S.edit.img) blob = await BE.getImage(S.edit.img);
     if (!blob) { toast(ko() ? '먼저 사진을 촬영하거나 업로드하세요.' : 'Add a photo first.'); return; }
-    $('aiState').textContent = ko() ? '인식 중…' : 'Reading…';
+    var rec = S.edit;
+    rec.reading = true;
+    aiBusy(true, t('aiReading'));
+    $('aiState').textContent = '';
+    setAIBtn('reading');
     $('aiBtn').disabled = true;
     try {
       var o = await aiRead(blob);
+      if (S.edit !== rec) return;   /* 읽는 동안 창을 닫았으면 폼을 건드리지 않는다 */
       if (o.date) $('fDate').value = o.date;
       if (o.time && /^\d{1,2}:\d{2}/.test(String(o.time))) {
         var hm = String(o.time).match(/^(\d{1,2}):(\d{2})/);
         $('fTime').value = pad2(+hm[1]) + ':' + hm[2];
       }
-      if (o.merchant) $('fMerchant').value = o.merchant;
       if (o.total) $('fAmount').value = o.total;
       if (o.currency && BE.CURS[o.currency]) { $('fCur').value = o.currency; }
       if (o.category) {
@@ -1333,15 +1378,22 @@
       }
       if (o.purpose && !$('fPurpose').value.trim()) $('fPurpose').value = o.purpose;
       updateKRW(); updateChecks();
+      rec.aiRead = true;
+      rec.reading = false;
       $('aiState').textContent = ko() ? 'AI 입력 완료 — 내용을 확인하세요' : 'Filled by AI — please check';
+      toast('✅ ' + t('aiReadDone'));
     } catch (e) {
+      rec.reading = false;
       $('aiState').textContent = '';
       var pv = BE.aiProvider((BE.settings.api || {}).provider || 'gemini');
       toast((ko()
-        ? 'AI 사진 인식을 건너뜁니다(' + pv.ko + '). 사진이 흐리면 일자·가맹점·금액을 직접 입력하세요. [' + (e.message || e) + ']'
-        : 'Skipped AI photo reading (' + pv.en + '). Enter date/merchant/amount manually. [' + (e.message || e) + ']'));
+        ? 'AI가 영수증을 읽지 못했습니다(' + pv.ko + '). 아래 「영수증 다시 읽기」를 누르거나 일자·금액을 직접 입력하세요. [' + (e.message || e) + ']'
+        : 'AI could not read the receipt (' + pv.en + '). Press “Read receipt again” or enter the date and amount manually. [' + (e.message || e) + ']'));
+    } finally {
+      $('aiBtn').disabled = false;
+      aiBusy(false);
+      setAIBtn('retry');
     }
-    $('aiBtn').disabled = false;
   }
 
   /* ───────── AI 자동 정리·묶음 (실패 시 규칙 기반 유지) ───────── */
@@ -1359,7 +1411,7 @@
     try {
       var digest = work.map(function (r) {
         return {
-          id: r.id, date: r.date, time: r.time || '', merchant: r.merchant || '',
+          id: r.id, date: r.date, time: r.time || '',
           amount: BE.toKRW(r.amount, r.cur, r.rate), category: BE.lab(BE.cat(r.cat)),
           purpose: r.purpose || '', attendees: r.attendees || ''
         };
@@ -1657,7 +1709,7 @@
     $('aiBtn').addEventListener('click', runAI);
     $('saveBtn').addEventListener('click', saveEditor);
     $('delBtn').addEventListener('click', deleteEditor);
-    ['fDate', 'fTime', 'fMerchant', 'fAmount', 'fPurpose', 'fAttendees', 'fNote'].forEach(function (id) {
+    ['fDate', 'fTime', 'fAmount', 'fPurpose', 'fAttendees', 'fNote'].forEach(function (id) {
       $(id).addEventListener('input', function () { updateKRW(); updateChecks(); });
       $(id).addEventListener('change', function () { updateChecks(); });
     });
@@ -1690,7 +1742,9 @@
     bindSet('aiProvider', function (n) { BE.settings.api.provider = n.value; renderAIKeys(); renderAIState(); });
     $('aiAuto').addEventListener('change', function () {
       BE.settings.autoAI = $('aiAuto').checked;
+      BE.settings.autoAIV = 1;
       BE.saveSettings();
+      updateAIHint();
     });
     $('aiKeyBox').addEventListener('change', function (e) {
       var inp = e.target.closest('input[data-aikey]');
@@ -1700,7 +1754,7 @@
       BE.settings.api[inp.getAttribute('data-aikey')] = v;
       BE.saveSettings();
       inp.value = '';
-      renderAIKeys(); renderAIState();
+      renderAIKeys(); renderAIState(); updateAIHint();
       toast(ko() ? '키를 저장했습니다 (이 브라우저에 마스킹 보관).' : 'Key saved in this browser.');
     });
     $('aiKeyBox').addEventListener('click', function (e) {
@@ -1708,7 +1762,7 @@
       if (!d) return;
       BE.settings.api[d.getAttribute('data-keydel')] = '';
       BE.saveSettings();
-      renderAIKeys(); renderAIState();
+      renderAIKeys(); renderAIState(); updateAIHint();
     });
     $('aiGroupBtn').addEventListener('click', aiOrganize);
     $('aiGroupUndoBtn').addEventListener('click', aiUndo);
@@ -1776,8 +1830,11 @@
       toast(ko() ? '사진 처리 중…' : 'Processing…');
       var blob = await BE.resizeImage(file, 1200, 0.78);
       S.newBlob = blob;
+      if (S.edit) S.edit.aiRead = false;
       renderEditorImage();
       toast(ko() ? '사진을 넣었습니다. 저장을 눌러 반영하세요.' : 'Photo added — press Save.');
+      if (providerKey() && BE.settings.autoAI !== false) setTimeout(runAI, 120);
+      else setTimeout(showNoKeyHint, 150);
     } catch (e) { toast('이미지를 읽지 못했습니다: ' + e.message); }
   }
 

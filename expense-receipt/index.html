@@ -177,6 +177,10 @@ tr.total td{border-top:2px solid var(--line2);font-weight:900;background:rgba(25
 .switch input{width:18px;height:18px;accent-color:#1fd1a5}
 .hint{font-size:11px;color:var(--muted2);margin:6px 0 0;line-height:1.5}
 .note{border-left:3px solid var(--gold);background:rgba(245,181,69,.08);padding:8px 10px;border-radius:8px;font-size:11.5px;color:#ffd994;margin:8px 0}
+.aistatus{display:flex;align-items:center;gap:7px;margin:0 0 9px;padding:8px 10px;border-radius:10px;font-size:12px;font-weight:800;
+  background:rgba(79,168,255,.12);border:1px solid rgba(79,168,255,.35);color:#cfe6ff}
+.aistatus .spin{width:13px;height:13px;border-radius:50%;border:2px solid rgba(207,230,255,.35);border-top-color:#4ea8ff;animation:aspin .8s linear infinite}
+@keyframes aspin{to{transform:rotate(360deg)}}
 
 /* category picker */
 .catgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:2px}
@@ -362,7 +366,7 @@ tr.total td{border-top:2px solid var(--line2);font-weight:900;background:rgba(25
   <section id="tab-list">
     <div class="card">
       <div class="row" style="margin-bottom:8px">
-        <input id="search" type="search" placeholder="가맹점·사용목적 검색" aria-label="검색" style="flex:1;min-width:120px;border:1px solid var(--line);border-radius:10px;background:#0f1720;padding:9px 11px">
+        <input id="search" type="search" placeholder="사용목적·항목 검색" aria-label="검색" style="flex:1;min-width:120px;border:1px solid var(--line);border-radius:10px;background:#0f1720;padding:9px 11px">
         <select id="filterBundle" aria-label="묶음" style="border:1px solid var(--line);border-radius:10px;background:#0f1720;padding:9px 8px"></select>
       </div>
       <div class="chips" id="groupChips"></div>
@@ -382,6 +386,7 @@ tr.total td{border-top:2px solid var(--line2);font-weight:900;background:rgba(25
       <input type="file" id="camInput" accept="image/*" capture="environment" class="hidden">
       <input type="file" id="fileInput" accept="image/*" multiple class="hidden">
       <p class="hint" id="capHint">사진은 이 기기(IndexedDB)에만 저장되고, 자동으로 최대 1200px·JPEG 78%로 줄여 보관합니다.</p>
+      <p class="hint" id="autoHint"></p>
     </div>
     <div class="card">
       <h3><span data-i18n="draftTtl">작성 대기</span><span class="badge" id="draftCount">0</span><span class="sub" id="draftSub"></span></h3>
@@ -443,7 +448,7 @@ tr.total td{border-top:2px solid var(--line2);font-weight:900;background:rgba(25
       <label class="field"><span data-i18n="aiProv">제공자</span><select id="aiProvider"></select></label>
       <div id="aiKeyBox"></div>
       <label class="switch"><input type="checkbox" id="aiAuto"><span data-i18n="aiAuto">사진을 추가하면 AI가 자동으로 읽기</span></label>
-      <p class="hint" id="aiHint">키를 넣지 않아도 수동 입력과 규칙 기반 자동 묶음(같은 날짜·±2시간·같은 목적)은 그대로 동작합니다. 키는 이 브라우저(localStorage)에 마스킹해 보관하고, 사진·영수증 목록은 선택한 제공자에게만 전송합니다. Gemini·Groq·OpenRouter 모두 무료 티어로 시작할 수 있습니다.</p>
+      <p class="hint" id="aiHint">키를 넣지 않아도 수동 입력과 규칙 기반 자동 묶음(같은 날짜 ±2시간·같은 목적)은 그대로 동작합니다. 키를 넣으면 사진을 올리거나 고르는 순간 AI가 영수증을 읽어 일자·시간·통화·금액·항목·사용목적을 자동으로 채웁니다(기본 켜짐). 키는 이 브라우저(localStorage)에 마스킹해 보관하고, 사진·영수증 목록은 선택한 제공자에게만 전송합니다. Gemini·Groq·OpenRouter 모두 무료 티어로 시작할 수 있습니다.</p>
       <div class="tiny" id="aiKeysState"></div>
     </div>
 
@@ -480,7 +485,7 @@ tr.total td{border-top:2px solid var(--line2);font-weight:900;background:rgba(25
     </div>
     <div class="card">
       <h3><span data-i18n="setAbout">정보</span></h3>
-      <p class="hint" id="aboutTxt">BizExpense Pro v1.0 · 기업용 영수증·비용처리 정리기 · 설치형 웹앱(PWA)</p>
+      <p class="hint" id="aboutTxt">BizExpense Pro v3.0 · 기업용 영수증·비용처리 정리기 · 설치형 웹앱(PWA)</p>
     </div>
   </section>
 </main>
@@ -501,6 +506,8 @@ tr.total td{border-top:2px solid var(--line2);font-weight:900;background:rgba(25
       <button class="btn sm gho" id="camBtn" type="button">📷 촬영/교체</button>
       <span class="tiny" id="aiState"></span>
     </div>
+    <div class="aistatus hidden" id="aiStatus"><span class="spin" aria-hidden="true"></span><span id="aiStatusText">🔍 영수증 읽는 중...</span></div>
+    <div class="note hidden" id="aiNoKey">⚙ 설정 또는 원클릭 링크로 무료 AI 키를 연결하면 영수증을 올리자마자 자동 입력됩니다.</div>
 
     <div class="grid2">
       <label class="field"><span data-i18n="fDate">일자</span><input type="date" id="fDate" required></label>
@@ -508,8 +515,6 @@ tr.total td{border-top:2px solid var(--line2);font-weight:900;background:rgba(25
     </div>
 
     <div class="field"><span data-i18n="fCat">항목 (17종)</span><div class="catgrid" id="catPick"></div></div>
-
-    <label class="field"><span data-i18n="fMerchant">가맹점 · 사용처</span><input id="fMerchant" placeholder="예: 광저우 뉴파워 호텔" autocomplete="off"></label>
 
     <div class="grid2">
       <label class="field"><span data-i18n="fCur">통화</span><select id="fCur"></select></label>
