@@ -10,12 +10,12 @@
 <meta name="apple-mobile-web-app-title" content="CommerceFlow">
 <meta name="application-name" content="CommerceFlow">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="국내 Top 5 쇼핑몰 소싱 · 30% 가격차 선별 · 저작권 안전 상세페이지 · 오더/발주/배송 · AI CS까지 한 화면에서. 실제 결제·자동 크롤링 없는 반자동 워크플로우.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lnH5gAyeV46lMQfQFIoT676b9ZyBQuG2V+Fd4wHpNV4=' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'none'; connect-src https://api.groq.com; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'; manifest-src 'self'">
+<meta name="description" content="국내 Top 5 쇼핑몰 + T월드(티딜·T다이렉트샵) 소싱 · 30% 가격차 선별 · 저작권 안전 상세페이지 · 오더/발주/배송 · AI CS까지 한 화면에서. 실제 결제·자동 크롤링 없는 반자동 워크플로우.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DYlgar8dmz8A8v/i6tbryDAYZuMn7zvOXJ4kWNr49WA=' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'none'; connect-src https://api.groq.com; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'; manifest-src 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>CommerceFlow — 국내 Top 5 소싱 · 30% 차익 · 상세페이지 · CS 자동화</title>
+<title>CommerceFlow — Top 5 + T월드 소싱 · 30% 차익 · 상세페이지 · CS 자동화</title>
 <style>
 :root{
   --bg:#f5f2ea; --bg2:#efeae0; --card:#fffdf8; --card2:#fbf8f1;
@@ -370,7 +370,26 @@ img.imgfail{opacity:0}
 .lichk{display:flex;gap:8px;align-items:flex-start;border:1px dashed var(--line);background:var(--card2);border-radius:11px;padding:8px 10px;font-size:10.5px;color:var(--ink2);line-height:1.45}
 .lichk input{margin-top:2px;flex:none;width:15px;height:15px;accent-color:var(--teal)}
 
+/* T월드 비교군 */
+.g6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.tag.tw{color:#b00024;background:#ffe9ec;border:1px solid #ffc9d2}
+.tag.twbest{color:#fff;background:linear-gradient(135deg,#e6002d,#ff5b3d);border:1px solid transparent}
+.twtbl{min-width:720px}
+.twtbl th{font-size:10px;color:var(--muted);font-weight:800;text-align:left;border-bottom:1px solid var(--line);padding:7px 6px;white-space:nowrap}
+.twtbl td{padding:8px 6px;border-bottom:1px dashed var(--line2);white-space:nowrap;font-size:11px}
+.twtbl tr:last-child td{border-bottom:0}
+.twtbl .nm2{white-space:normal;min-width:170px;max-width:230px}
+.twtbl .nm2 b{display:block;font-size:11.5px;font-weight:800;line-height:1.35}
+.twtbl .nm2 span{font-size:9.5px;color:var(--muted)}
+.twtbl .num{text-align:right;font-variant-numeric:tabular-nums}
+.twpos{display:inline-flex;align-items:center;gap:3px;border-radius:6px;padding:1px 6px;font-size:9.5px;font-weight:900;white-space:nowrap}
+.twpos.best{color:var(--ok);background:var(--okbg);border:1px solid #c6ead8}
+.twpos.mid{color:var(--warn);background:var(--warnbg);border:1px solid #f2dfb4}
+.twpos.worst{color:var(--bad);background:var(--badbg);border:1px solid #f0c7c1}
+.twbar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:8px}
+
 @media (max-width:900px){
+  .g6{grid-template-columns:repeat(3,minmax(0,1fr))}
   .g5{grid-template-columns:repeat(2,minmax(0,1fr))}
   .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
   .g3{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -382,7 +401,7 @@ img.imgfail{opacity:0}
 @media (max-width:620px){
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
   .g2{grid-template-columns:1fr}
-  .g3,.g4,.g5{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g3,.g4,.g5,.g6{grid-template-columns:repeat(2,minmax(0,1fr))}
   .prow{grid-template-columns:32px minmax(0,1fr) 76px 24px;gap:6px}
   .prow .px{display:none}
   .prow .mg{display:none}
@@ -411,8 +430,8 @@ img.imgfail{opacity:0}
   <div class="topin">
     <div class="logo">CF</div>
     <div class="brand">
-      <h1>CommerceFlow <span class="dim" style="font-weight:600;font-size:11px">v1.0</span></h1>
-      <p>Top 5 소싱 · 30% 차익 · 상세페이지 · 오더/발주 · AI CS</p>
+      <h1>CommerceFlow <span class="dim" style="font-weight:600;font-size:11px">v1.1</span></h1>
+      <p>Top 5 + T월드 소싱 · 30% 차익 · 상세페이지 · 오더/발주 · AI CS</p>
     </div>
     <div class="topact">
       <span class="chip live" id="keyChip">키 없음 · 규칙 모드</span>
@@ -435,9 +454,9 @@ img.imgfail{opacity:0}
   <!-- ================= 01 시장조사 ================= -->
   <section class="view on" id="v-dash">
     <div class="hero">
-      <span class="kick">Sourcing Intelligence · 2026.12.05 기준</span>
-      <h2>국내 Top 5에서 찾고, <em>30% 차익</em>만 골라 파는 반자동 커머스.</h2>
-      <p>쿠팡 · 네이버쇼핑 · 11번가 · G마켓 · SSG의 공개 판매 순위와 가격비교 데이터를 한 표로 모았습니다. 상세페이지 문구는 원본을 복제하지 않고 새로 쓰고, 이미지는 제조사 공식 페이지의 실물 컷을 출처와 함께 불러옵니다. 발주·결제는 사람이 확인합니다.</p>
+      <span class="kick">Sourcing Intelligence · 2026.12.06 기준</span>
+      <h2>Top 5와 <em>T월드</em>에서 찾고, 30% 차익만 골라 파는 반자동 커머스.</h2>
+      <p>쿠팡 · 네이버쇼핑 · 11번가 · G마켓 · SSG에 SK텔레콤 <b>T월드(티딜 T deal · T다이렉트샵)</b>을 더했습니다. T 혜택가와 무료배송, T멤버십·특가쿠폰 조건을 Top 5 최저가와 같은 상품 기준으로 비교합니다. 상세페이지 문구는 원본을 복제하지 않고 새로 쓰고, 발주·결제는 사람이 확인합니다.</p>
       <div class="herobtns">
         <button class="btn primary" data-goto="gap">30% 후보 보기 →</button>
         <button class="btn ghost" style="background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.2)" data-goto="flow">오더 파이프라인</button>
@@ -457,16 +476,35 @@ img.imgfail{opacity:0}
     <div class="sec">
       <div class="notice">
         <span>ℹ️</span>
-        <div><b>데이터 구분</b> — <span class="tag real">실측</span>은 2026-12-05 공개 가격비교·판매순위 페이지에서 확인한 값이고, <span class="tag sample">표본</span>은 워크플로우 검증용 시뮬레이션 값입니다. 실측 값도 쿠폰·카드·배송비에 따라 달라지며, 앱은 배송비 포함 실결제액으로 격차를 계산합니다. 구매 전 판매처에서 최종 가격을 확인하세요.</div>
+        <div><b>데이터 구분</b> — <span class="tag real">실측</span>은 2026-12-05~06 공개 가격비교·판매순위·판매처 페이지에서 확인한 값이고, <span class="tag sample">표본</span>은 워크플로우 검증용 시뮬레이션 값입니다. T월드(티딜·T다이렉트샵) 가격은 2026-12-06 확인 기준이며 기간특가·한정수량이라 수시로 바뀝니다. 실측 값도 쿠폰·카드·배송비에 따라 달라지며, 앱은 배송비 포함 실결제액으로 격차를 계산합니다. 구매 전 판매처에서 최종 가격을 확인하세요.</div>
       </div>
     </div>
 
     <div class="sec">
       <div class="sechd">
-        <div><h3>몰별 인기 품목 · 가격 · 불만 유형</h3><p>공개 베스트 페이지에서 확인된 대표 품목. 불만은 후기에서 반복되는 유형의 정성 요약(빈도 미집계)입니다.</p></div>
-        <span class="pill">출처 링크 포함</span>
+        <div><h3>몰별 인기 품목 · 가격 · 불만 유형</h3><p>공개 베스트 페이지에서 확인된 대표 품목. 불만은 후기에서 반복되는 유형의 정성 요약(빈도 미집계)입니다. T월드는 티딜(식품·생필품)과 T다이렉트샵(정품 액세서리)으로 나눠 표기합니다.</p></div>
+        <span class="pill">6개 몰 · 출처 링크 포함</span>
       </div>
-      <div class="grid g5" id="mallGrid"></div>
+      <div class="grid g6" id="mallGrid"></div>
+    </div>
+
+    <div class="sec">
+      <div class="sechd">
+        <div><h3>T월드 비교군 — 티딜 · T다이렉트샵 vs Top 5</h3><p>T 혜택가(무료배송)와 Top 5 최저가를 <b>같은 상품</b> 기준으로 나란히 놓았습니다. T멤버십·특가쿠폰·결제수단 할인은 표시가에 이미 반영된 값만 씁니다.</p></div>
+        <span class="pill">T월드 <b id="twCount">0</b>종 실측</span>
+      </div>
+      <div class="kpis" id="twKpis" style="margin-bottom:10px"></div>
+      <div class="card pad0">
+        <div class="scrollx"><table class="tbl twtbl">
+          <thead><tr><th>상품</th><th class="num">T월드 실결제</th><th class="num">Top 5 최저</th><th class="num">Top 5 최고</th><th>T월드 위치</th><th class="num">T월드 원가 순마진</th><th>출처</th></tr></thead>
+          <tbody id="twBody"></tbody>
+        </table></div>
+      </div>
+      <div class="twbar mt10">
+        <span class="tag tw">T월드</span>
+        <span class="mini">티딜은 SK텔레콤 고객 전용 T 혜택가·전 상품 무료배송, T다이렉트샵은 정상가 대비 5~10% 할인가입니다. T멤버십 포인트·등급 할인과 카드 청구할인은 판매가에 포함되지 않았습니다.</span>
+      </div>
+      <p class="mini mt6">※ T월드가 항상 싼 것은 아닙니다. 8종 중 에어팟 프로 3과 갤럭시 Z폴드8 케이스는 T월드가 최고가에 가깝고, 생수·TV는 다른 몰이 더 쌉니다. 순마진은 스마트스토어 6.03%·부가세·배송·광고 3%·반품 2% 기본값 기준입니다.</p>
     </div>
 
     <div class="sec">
@@ -475,7 +513,7 @@ img.imgfail{opacity:0}
         <span class="pill">13종 · <b id="imgLibCount">0</b>컷</span>
       </div>
       <div class="grid g5" id="imgLibGrid"></div>
-      <p class="mini mt6">※ 이미지 저작권은 각 제조사에 있습니다. 판매 페이지 게시 전 공급처·제조사 사용 허가를 확인하세요. 스파클·코디·올리브영 기프트카드·곰곰은 공식 홈페이지에 제품컷이 없어(또는 http 전용) 출처 링크만 표시합니다.</p>
+      <p class="mini mt6">※ 이미지 저작권은 각 제조사에 있습니다. 판매 페이지 게시 전 공급처·제조사 사용 허가를 확인하세요. 스파클·코디·올리브영 기프트카드·곰곰은 공식 홈페이지에 제품컷이 없어(또는 http 전용) 출처 링크만 표시합니다. T월드 비교군 8종은 제조사 공식컷을 확인하지 못해 판매처 상품 페이지 링크로 대신합니다.</p>
     </div>
 
     <div class="sec">
@@ -497,8 +535,8 @@ img.imgfail{opacity:0}
         <div>
           <h4 style="margin:0 0 5px;font-size:11px;color:var(--ok)">✓ 하는 일</h4>
           <ul style="margin:0;padding-left:17px;font-size:11.5px;color:var(--ink2);line-height:1.7">
-            <li>Top 5 공개 데이터를 30개 후보로 정리·비교(실측/표본 표기)</li>
-            <li>배송비 포함 최저·최고가와 30% 필터, 수수료·광고·반품 반영 순마진 계산</li>
+            <li>Top 5 + T월드(티딜·T다이렉트샵) 공개 데이터를 38개 후보로 정리·비교(실측/표본 표기)</li>
+            <li>배송비 포함 최저·최고가와 30% 필터, T월드 몰 필터·배지, 수수료·광고·반품 반영 순마진 계산</li>
             <li>브랜드명·원본 문구를 뺀 상품명/상세/FAQ 재작성(Groq 키 또는 규칙 폴백)</li>
             <li>제조사 공식 실물 이미지를 출처와 함께 불러와 여러 컷 갤러리·배너 조합으로 미리보기, HTML/CSV 내보내기</li>
             <li>오더 접수 → 최저가 발주서 → 송장 → 배송 → CS 초안까지 한 화면 추적</li>
@@ -508,6 +546,7 @@ img.imgfail{opacity:0}
           <h4 style="margin:0 0 5px;font-size:11px;color:var(--bad)">✗ 하지 않는 일</h4>
           <ul style="margin:0;padding-left:17px;font-size:11.5px;color:var(--ink2);line-height:1.7">
             <li>250개 몰 실시간 무제한 크롤링 — 공개 페이지 스냅샷과 수동 확인 기반</li>
+            <li>T멤버십 등급·카드 청구할인까지 반영한 최저가 자동 산정 — 티딜 T 혜택가·T다이렉트샵 할인가 표시값 기준</li>
             <li>무승인 자동 결제·자동 발주 — 결제는 사용자가 판매처에서 직접</li>
             <li>원본 상세페이지·이미지 복제 — 저작권 침해 위험이 있어 생성형으로 대체</li>
             <li>브랜드 공식 인증·정품 보증 — 병행수입/정품 여부는 별도 확인 필요</li>
@@ -530,6 +569,9 @@ img.imgfail{opacity:0}
       <b id="fThresholdLbl" style="font-size:12px;color:var(--coral2)">30%</b>
       <span class="sp"></span>
       <select id="fCat" aria-label="카테고리"><option value="">전체 카테고리</option></select>
+      <select id="fMall" aria-label="판매처">
+        <option value="">전체 몰</option><option value="tworld">T월드 상품만</option><option value="tdeal">티딜만</option><option value="tdirect">T다이렉트샵만</option><option value="notworld">T월드 제외</option>
+      </select>
       <select id="fStatus" aria-label="데이터 구분">
         <option value="">실측+표본</option><option value="real">실측만</option><option value="sample">표본만</option>
       </select>
@@ -542,6 +584,7 @@ img.imgfail{opacity:0}
       <div class="flex">
         <span class="pill">30% 이상 <b id="gapCount">0</b>개</span>
         <span class="pill">평균 격차 <b id="gapAvg">0%</b></span>
+        <span class="pill">T월드 <b id="twGapCount">0</b>개</span>
         <span class="pill">표시 <b id="gapShown">0</b>/<span id="gapTotal">30</span></span>
       </div>
       <div class="mini">행을 누르면 발주처·마진 계산이 열립니다</div>
@@ -556,7 +599,7 @@ img.imgfail{opacity:0}
         순마진 = 판매가 − (최저가 + 배송비) − 판매가×수수료율×1.1(부가세) − 판매자 배송비 − 판매가×광고율 − 판매가×반품충당율<br>
         마진율 = 순마진 ÷ 판매가 × 100
       </div>
-      <p class="mini mt6">수수료율은 설정 탭에서 채널별로 바꿀 수 있습니다. 쿠팡 7.8%·스마트스토어 6.03%는 공개 자료 기준 참고값이며, 실제 요율은 카테고리·계약에 따라 다릅니다.</p>
+      <p class="mini mt6">수수료율은 설정 탭에서 채널별로 바꿀 수 있습니다. 쿠팡 7.8%·스마트스토어 6.03%는 공개 자료 기준 참고값이며, 실제 요율은 카테고리·계약에 따라 다릅니다. T월드 구매분은 티딜의 T 혜택가(무료배송)·T다이렉트샵 할인가를 원가로 넣었습니다.</p>
     </div>
   </section>
 
@@ -767,7 +810,7 @@ img.imgfail{opacity:0}
     </div>
 
     <div class="footer">
-      <b>출처</b> — 쿠팡 베스트(에어프라이어·무선청소기), 11번가 베스트 500, G마켓 베스트, SSG 라이프스타일 베스트, 툴툴 일간 랭킹(네이버쇼핑), 에누리 가격비교(2026-12-05 갱신), 윈들리·셀러보드·헤이셀러·온채널·Selzy·온오버링크 공개 기능 페이지, 한국저작권위원회 판례, 국가법령정보센터, 공정거래위원회.<br>
+      <b>출처</b> — 쿠팡 베스트(에어프라이어·무선청소기), 11번가 베스트 500, G마켓 베스트, SSG 라이프스타일 베스트, 툴툴 일간 랭킹(네이버쇼핑), 에누리 가격비교(2026-12-05~06 갱신), 티딜(pc.tdeal.kr)·T다이렉트샵(shop.tworld.co.kr) 판매 페이지(2026-12-06), 윈들리·셀러보드·헤이셀러·온채널·Selzy·온오버링크 공개 기능 페이지, 한국저작권위원회 판례, 국가법령정보센터, 공정거래위원회.<br>
       <b>한계</b> — 실시간 크롤링·자동 결제·자동 발주는 제공하지 않습니다. 가격·순위·리뷰는 조회 시점 스냅샷이며, 실제 거래 전 판매처에서 확인해야 합니다. 이 앱의 마진 계산은 참고용이며 세무·법률 자문이 아닙니다.
     </div>
   </section>
@@ -812,7 +855,7 @@ img.imgfail{opacity:0}
     <div class="card mt10">
       <h3>정직한 한계</h3>
       <ul style="margin:6px 0 0;padding-left:18px;font-size:11.5px;color:var(--ink2);line-height:1.7">
-        <li>Top 5 몰의 실시간 전체 상품을 무제한 크롤링하지 않습니다. 공개 베스트/가격비교 페이지에서 확인한 표본 30개와 직접 추가한 후보로 동작합니다.</li>
+        <li>Top 5 몰 + T월드의 실시간 전체 상품을 무제한 크롤링하지 않습니다. 공개 베스트/가격비교·판매처 페이지에서 확인한 표본 38개와 직접 추가한 후보로 동작합니다.</li>
         <li>자동 결제·자동 발주 API를 호출하지 않습니다. 최저가 판매처 링크와 발주서를 만들어 주고, 결제·발주 확인은 사용자가 합니다.</li>
         <li>상세페이지·CS 문구는 AI/규칙 초안입니다. 성능·인증·효능 표현은 판매 전 근거를 확인해야 합니다.</li>
         <li>수수료·배송비·반품률은 가정값입니다. 실제 정산과 차이가 있을 수 있습니다.</li>
@@ -872,7 +915,14 @@ const MALLS = [
      {n:'롱샴 르 플리아쥬 M 쇼핑백', p:250000, note:'4.8점·리뷰 53'},
      {n:'더블에이 A4 80g 2,500매', p:27940, note:'이마트몰 최적가'}
    ],
-   pain:'정품/병행 논란, 교환·반품 처리 지연, 포장 불만'}
+   pain:'정품/병행 논란, 교환·반품 처리 지연, 포장 불만'},
+  {id:'tworld', name:'T월드', color:'#e6002d', tag:'티딜 · T다이렉트샵', url:'https://pc.tdeal.kr/',
+   items:[
+     {n:'잘풀리는집 명작 순수 3겹 30m 30롤×2팩', p:27900, note:'T 혜택가·무료배송'},
+     {n:'스파클 생수 2L×24병', p:11900, note:'T 혜택가·리뷰 13만'},
+     {n:'AirPods Pro 3 (T다이렉트샵)', p:350600, note:'정상가 369,000원'}
+   ],
+   pain:'티딜은 SKT 고객 전용·기간특가/한정수량 조기 종료, T다이렉트샵 정품 액세서리는 정가가 높고 교환·환불 제한'}
 ];
 
 /* 실측(에누리·판매처 페이지 확인) + 표본(시뮬레이션) 30개 */
@@ -1075,7 +1125,88 @@ const PRODUCTS = [
  {id:'p30', name:'스테인리스 냄비 3종 세트 (인덕션)', brand:'', cat:'생활', emoji:'🍲', status:'sample', asOf:'표본',
   spec:'스텐 3중 바닥 · 3종(18/20/24cm) · 인덕션 호환 · 뚜껑 포함', target:'신혼·이사, 인덕션 가구', rating:null, reviews:null,
   offers:[{mall:'gmarket',price:45900,ship:0},{mall:'ssg',price:62000,ship:0}],
-  complaints:['바닥 변형','뚜껑 유격','무게'], keywords:['스텐 냄비 3종','인덕션 냄비','냄비 세트'], src:[], note:'시뮬레이션 표본 — 실제 가격 아님'}
+  complaints:['바닥 변형','뚜껑 유격','무게'], keywords:['스텐 냄비 3종','인덕션 냄비','냄비 세트'], src:[], note:'시뮬레이션 표본 — 실제 가격 아님'},
+
+ /* ---- T월드(티딜·T다이렉트샵) 실측 — 2026-12-06 판매 페이지 확인 ---- */
+ {id:'p31', name:'스파클 생수 2L×24병 (무라벨)', brand:'스파클', cat:'식품', emoji:'💧', status:'real', asOf:'2026-12-06',
+  spec:'2L×24병 · 무라벨 페트 · 무료배송 · T 혜택가',
+  target:'사무실·매장 상비, 대용량 생수 정기 구매',
+  rating:4.9, reviews:133945,
+  offers:[{mall:'tdeal',label:'T월드 티딜',price:11900,ship:0},{mall:'eleven',price:11020,ship:0},{mall:'etc',label:'오늘의집',price:12960,ship:0}],
+  complaints:['배송 중 병 파손','박스 눌림','라벨 없어 구분 어려움','한정수량 조기 종료'],
+  keywords:['스파클 생수 2L','생수 24병','무라벨 생수','티딜 생수'],
+  src:[{t:'티딜 상품 페이지 (2026-12-06)',u:'https://pc.tdeal.kr/product/102244862'},{t:'11번가 가격 (딜바고)',u:'https://dealbago.com/deal/9867464'},{t:'오늘의집 가격 (오집가격)',u:'https://www.houseprice.co.kr/goods/bottled-water-2l-24pack-no-label'}],
+  note:'티딜 T 혜택가 11,900원(정가 16,000원, 리뷰 133,945) vs 11번가 11,020원·오늘의집 12,960원. 이 상품은 티딜이 최저가가 아닙니다.'},
+
+ {id:'p32', name:'제주삼다수 무라벨 생수 2L×18병', brand:'제주삼다수', cat:'식품', emoji:'🚰', status:'real', asOf:'2026-12-06',
+  spec:'2L×18병 · 무라벨 · 제주시 조천읍 수원 · 무료배송',
+  target:'가정 상비수, 사무실 생수',
+  rating:4.9, reviews:11162,
+  offers:[{mall:'tdeal',label:'T월드 티딜',price:17760,ship:0},{mall:'gmarket',price:19450,ship:0},{mall:'etc',label:'마켓컬리',price:19440,ship:0},{mall:'etc',label:'오늘의집',price:20000,ship:0}],
+  complaints:['한정수량 조기 종료','박스 파손','스티로폼 포장 부피','유라벨 혼입'],
+  keywords:['제주삼다수 2L','삼다수 18병','무라벨 생수','티딜 생수'],
+  src:[{t:'티딜 상품 페이지 (2026-12-06)',u:'https://pc.tdeal.kr/product/138235405'},{t:'G마켓 상품 (19,450원)',u:'https://item.gmarket.co.kr/Item?goodscode=2316891131'},{t:'마켓컬리 상품 (19,440원)',u:'https://www.kurly.com/goods/1000793118'}],
+  note:'티딜 T 혜택가 17,760원(정가 29,000원, 39%) vs G마켓 19,450원·컬리 19,440원·오늘의집 20,000원. 티딜이 최저.'},
+
+ {id:'p33', name:'잘풀리는집 명작 순수 3겹 화장지 30m 30롤×2팩', brand:'잘풀리는집', cat:'생활', emoji:'🧻', status:'real', asOf:'2026-12-06',
+  spec:'3겹·30m·30롤×2팩(60롤) · 무형광 · 무료배송',
+  target:'대가족·사무실, 생필품 대량 구매',
+  rating:4.9, reviews:16792,
+  offers:[{mall:'tdeal',label:'T월드 티딜',price:27900,ship:0},{mall:'eleven',price:28900,ship:0},{mall:'gmarket',price:29530,ship:0},{mall:'etc',label:'오늘의집',price:29900,ship:0}],
+  complaints:['기간특가 조기 종료','박스 눌림','두께 편차','롤 감김 헐거움'],
+  keywords:['잘풀리는집 화장지','3겹 30롤','화장지 2팩','티딜 화장지'],
+  src:[{t:'티딜 상품 페이지 (2026-12-06)',u:'https://pc.tdeal.kr/product/138234866'},{t:'G마켓 상품 (29,530원 쿠폰가)',u:'https://item.gmarket.co.kr/Item?goodsCode=3302420575'},{t:'오늘의집 상품 (29,900원)',u:'https://store.ohou.se/goods/3911235'}],
+  note:'티딜 27,900원(정가 49,900원, 44%) vs 11번가 28,900원·G마켓 쿠폰가 29,530원·오늘의집 29,900원. 티딜이 최저이나 격차는 7.2%로 작습니다.'},
+
+ {id:'p34', name:'바세린 데일리 모이스처 핸드크림 500ml×2개', brand:'바세린', cat:'뷰티', emoji:'🧴', status:'real', asOf:'2026-12-06',
+  spec:'500ml×2 · 펌프형 · 데일리 모이스처 · 무료배송',
+  target:'손 건조한 직장인, 대용량 상비',
+  rating:5.0, reviews:6,
+  offers:[{mall:'tdeal',label:'T월드 티딜',price:8800,ship:0},{mall:'etc',label:'에누리 최저가(까까조)',price:8500,ship:4000},{mall:'coupang',price:13350,ship:0},{mall:'etc',label:'기타 판매처',price:14310,ship:0}],
+  complaints:['한정수량·기간특가 조기 종료','향에 예민한 경우','펌프 불량','재고 소진'],
+  keywords:['바세린 핸드크림','500ml 2개','대용량 핸드크림','티딜 핸드크림'],
+  src:[{t:'티딜 상품 페이지 (2026-12-06)',u:'https://pc.tdeal.kr/product/138234572'},{t:'에누리 가격비교',u:'https://price.enuri.com/catalog/62362991'},{t:'쿠팡 가격 (타이밍)',u:'https://timing.im/product/wwyGtkGitISlxW3ac3qc1eosvO7t8Pf5bsQkt0SK5CU'}],
+  note:'티딜 T 혜택가 8,800원(정가 30,000원, 71%) vs 에누리 최저 8,500원+배송 4,000원=12,500원·쿠팡 13,350원. 배송비 포함 실결제 기준 티딜이 최저.'},
+
+ {id:'p35', name:'한우물 김치볶음밥 250g×10개', brand:'한우물', cat:'식품', emoji:'🍚', status:'real', asOf:'2026-12-06',
+  spec:'250g×10개 · 냉동 즉석밥 · 9종 중 택1 · 무료배송',
+  target:'1~2인 가구, 간편식 비상식량',
+  rating:4.8, reviews:11761,
+  offers:[{mall:'tdeal',label:'T월드 티딜',price:14900,ship:0},{mall:'gmarket',price:15750,ship:0},{mall:'etc',label:'기타 판매처',price:24390,ship:0}],
+  complaints:['양이 적다는 후기','간이 세다','기간특가 조기 종료','전자레인지 용기 냄새'],
+  keywords:['한우물 김치볶음밥','250g 10개','냉동 볶음밥','티딜 간편식'],
+  src:[{t:'티딜 상품 페이지 (2026-12-06)',u:'https://pc.tdeal.kr/product/138223766'},{t:'에누리 가격비교',u:'https://price.enuri.com/catalog/103214503'}],
+  note:'티딜 14,900원(정가 19,900원) vs G마켓 15,750원·기타 24,390원. 배송비 포함 최저는 티딜.'},
+
+ {id:'p36', name:'삼성 Crystal UHD 4K 65인치 KU65UH8000FXKR (스탠드)', brand:'삼성전자', cat:'가전', emoji:'📺', status:'real', asOf:'2026-12-06',
+  spec:'65인치(163cm) · 4K UHD · 60Hz · 에너지효율 1등급 · 2026년형',
+  target:'거실 TV 교체, 4K 입문',
+  rating:null, reviews:null,
+  offers:[{mall:'tdeal',label:'T월드 티딜',price:1034000,ship:0},{mall:'etc',label:'에누리 최저가(오늘출발)',price:1002750,ship:0},{mall:'etc',label:'기타 판매처',price:1119030,ship:0}],
+  complaints:['설치비·벽걸이 구성 별도','판매자 직접배송 일정 편차','개봉 후 교환 제한','가격 변동 큼'],
+  keywords:['삼성 65인치 TV','KU65UH8000','Crystal UHD','4K TV'],
+  src:[{t:'티딜 상품 페이지 (2026-12-06)',u:'https://pc.tdeal.kr/product/137516347'},{t:'에누리 가격비교',u:'https://price.enuri.com/catalog/147020120'},{t:'다나와 가격비교',u:'https://prod.danawa.com/info/?cate=10347256&pcode=122641150'}],
+  note:'티딜 1,034,000원(정가 1,690,000원, 39%) vs 에누리 최저 1,002,750원·최고 1,119,030원. 티딜이 최저가보다 3.1% 비쌉니다.'},
+
+ {id:'p37', name:'AirPods Pro 3 (USB-C, MFHP4KH/A)', brand:'Apple', cat:'디지털', emoji:'🎧', status:'real', asOf:'2026-12-06',
+  spec:'액티브 노이즈 캔슬링 · 심박수 측정 · IP57 · 최대 8시간 · USB-C',
+  target:'아이폰 사용자, 출퇴근·운동',
+  rating:null, reviews:null,
+  offers:[{mall:'tdirect',label:'T다이렉트샵',price:350600,ship:0},{mall:'eleven',price:266680,ship:0},{mall:'coupang',price:296000,ship:0},{mall:'etc',label:'Apple 공식스토어',price:369000,ship:0}],
+  complaints:['T다이렉트샵은 교환·환불 불가(불량 시 Apple 서비스센터)','11번가·쿠팡 대비 높은 가격','조기 품절','케이스 각인 불가'],
+  keywords:['에어팟 프로 3','AirPods Pro 3','USB-C 이어폰','T다이렉트샵 에어팟'],
+  src:[{t:'T다이렉트샵 상품 페이지 (2026-12-06)',u:'https://shop.tworld.co.kr/accessory/view?accessoryId=A14072&categoryId=10010002'},{t:'11번가·쿠팡·하이마트 가격 (TekCheck)',u:'https://tekcheck.net/products/apple-2025-3-usb-c-mfhp4kh-a-tc-02964'},{t:'쿠팡 가격 추적 (로우차트)',u:'https://www.lowchart.com/9024163013-26462308675'}],
+  note:'T다이렉트샵 350,600원(정상가 369,000원, 5%) vs 11번가 266,680원·쿠팡 296,000원·Apple 369,000원. 이 상품은 T월드가 최고가에 가깝습니다.'},
+
+ {id:'p38', name:'삼성 갤럭시 Z폴드8 실리콘 마그넷 케이스 (EF-EF971)', brand:'삼성전자', cat:'디지털', emoji:'📱', status:'real', asOf:'2026-12-06',
+  spec:'실리콘 · 마그네틱 · 무선충전 호환 · 4색 · 삼성 정품',
+  target:'갤럭시 Z폴드8 사용자, 정품 액세서리',
+  rating:null, reviews:null,
+  offers:[{mall:'tdirect',label:'T다이렉트샵',price:79200,ship:0},{mall:'etc',label:'에누리 최저가(오늘출발)',price:53810,ship:2500},{mall:'etc',label:'삼성 액세서리 공식몰',price:64100,ship:2500}],
+  complaints:['정품 정가가 높음','색상별 재고 차이','개봉 후 교환 제한','전면 보호필름 별도'],
+  keywords:['Z폴드8 케이스','실리콘 마그넷 케이스','EF-EF971','삼성 정품 케이스'],
+  src:[{t:'T다이렉트샵 상품 페이지 (2026-12-06)',u:'https://shop.tworld.co.kr/accessory/view?accessoryId=A13775&categoryId=10010001'},{t:'에누리 가격비교',u:'https://price.enuri.com/catalog/147987771'},{t:'삼성 액세서리 공식몰',u:'https://www.samsungaccessory.co.kr/shop/shopdetail.html?branduid=76498'}],
+  note:'T다이렉트샵 79,200원(정상가 88,000원, 10%) vs 에누리 최저 53,810원+배송 2,500원=56,310원·삼성 액세서리 공식몰 66,600원. T월드가 가장 비쌉니다.'}
 ];
 
 /* ---------------- 상태 · 저장 ---------------- */
@@ -1093,7 +1224,7 @@ const CHANNELS = [
   {id:'ssg', name:'SSG.COM', fee:'참고 12%'}
 ];
 const CATS = ['가전','디지털','식품','생활','뷰티','패션','유아','반려동물'];
-const MALLNAME = {coupang:'쿠팡',naver:'네이버쇼핑',eleven:'11번가',gmarket:'G마켓',ssg:'SSG',etc:'기타 판매처',lowest:'최저가 판매처',highest:'최고가 판매처'};
+const MALLNAME = {coupang:'쿠팡',naver:'네이버쇼핑',eleven:'11번가',gmarket:'G마켓',ssg:'SSG',tworld:'T월드',tdeal:'T월드 티딜',tdirect:'T다이렉트샵',etc:'기타 판매처',lowest:'최저가 판매처',highest:'최고가 판매처'};
 
 let settings = Object.assign({}, DEFAULTS, LS.get('cf.settings', {}));
 settings.fees = Object.assign({}, DEFAULTS.fees, settings.fees||{});
@@ -1105,7 +1236,7 @@ let studioImg = {thumb:null, banner:null};
 let selectedOrder = null;
 let activeTab = 'dash';
 
-const state = { threshold:30, cat:'', status:'', sort:'gap', productId:null };
+const state = { threshold:30, cat:'', status:'', sort:'gap', mall:'', productId:null };
 const allProducts = () => PRODUCTS.concat(customProducts);
 
 /* ---------------- 제조사 공식 실물 이미지 (2026-12-05 확인) ----------------
@@ -1347,7 +1478,7 @@ function toast(msg, ms=2200){
   clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove('on'), ms);
 }
 function mallName(id){ return MALLNAME[id] || id || '판매처'; }
-function mallColor(id){ const m=MALLS.find(x=>x.id===id); return m?m.color:'#6f7d8d'; }
+function mallColor(id){ if(isTW(id)) return '#e6002d'; const m=MALLS.find(x=>x.id===id); return m?m.color:'#6f7d8d'; }
 function searchUrl(mall, name){
   const q = encodeURIComponent(name);
   if(mall==='coupang') return 'https://www.coupang.com/np/search?q='+q;
@@ -1358,6 +1489,23 @@ function searchUrl(mall, name){
   return '';
 }
 function offers(p){ return (p.offers||[]).map(o => Object.assign({}, o, {eff: (Number(o.price)||0) + (Number(o.ship)||0)})); }
+/* T월드(티딜·T다이렉트샵) 판매처 식별 */
+const TW_MALLS = ['tworld','tdeal','tdirect'];
+const isTW = (mall) => TW_MALLS.indexOf(mall) >= 0;
+const hasTW = (p) => offers(p).some(o => isTW(o.mall));
+const twOffers = (p) => offers(p).filter(o => isTW(o.mall)).sort((a,b)=>a.eff-b.eff);
+function twMargin(p, tw){ const sale = saleDefault(p), fee = sale*feeRate('smartstore')*(1+(settings.vat||0)/100);
+  const ad = sale*(settings.ad||0)/100, ret = sale*(settings.returns||0)/100, ship = Number(settings.ship)||0;
+  const profit = sale - tw.eff - fee - ship - ad - ret; return {profit, rate: sale>0?profit/sale*100:0}; }
+/* T월드 상품 페이지 (판매처 검색으로 찾을 수 없는 직접 링크) */
+const TW_PRODUCT_URL = {
+  p31:'https://pc.tdeal.kr/product/102244862', p32:'https://pc.tdeal.kr/product/138235405',
+  p33:'https://pc.tdeal.kr/product/138234866', p34:'https://pc.tdeal.kr/product/138234572',
+  p35:'https://pc.tdeal.kr/product/138223766', p36:'https://pc.tdeal.kr/product/137516347',
+  p37:'https://shop.tworld.co.kr/accessory/view?accessoryId=A14072&categoryId=10010002',
+  p38:'https://shop.tworld.co.kr/accessory/view?accessoryId=A13775&categoryId=10010001'
+};
+function offerUrl(p, o){ if(o.url) return o.url; if(isTW(o.mall)) return TW_PRODUCT_URL[p.id] || ''; return searchUrl(o.mall, p.name); }
 function lowOffer(p){ const a=offers(p); return a.reduce((m,o)=> o.eff < m.eff ? o : m, a[0]); }
 function highOffer(p){ const a=offers(p); return a.reduce((m,o)=> o.eff > m.eff ? o : m, a[0]); }
 function gapPct(p){ const lo=lowOffer(p), hi=highOffer(p); if(!lo || !hi || lo.eff<=0) return 0; return (hi.eff-lo.eff)/lo.eff*100; }
@@ -1452,6 +1600,49 @@ function renderDash(){
     </div>`; }).join('');
   $$('#dashTop [data-open]').forEach(el=>el.addEventListener('click',()=>openProduct(el.dataset.open)));
   renderImgLib();
+  renderTWorld();
+}
+
+/* ---------------- T월드 비교군 (시장조사) ---------------- */
+function renderTWorld(){
+  const body = $('#twBody'); if(!body) return;
+  const rows = allProducts().filter(hasTW).map(p=>{
+    const tw = twOffers(p)[0];
+    const others = offers(p).filter(o=>!isTW(o.mall));
+    const oLo = others.reduce((m,o)=>o.eff<m.eff?o:m, others[0]||tw);
+    const oHi = others.reduce((m,o)=>o.eff>m.eff?o:m, others[0]||tw);
+    const diff = oLo && oLo.eff>0 ? (tw.eff-oLo.eff)/oLo.eff*100 : 0;
+    const pos = !others.length ? 'mid' : (tw.eff<=oLo.eff ? 'best' : (tw.eff>=oHi.eff ? 'worst' : 'mid'));
+    return {p,tw,oLo,oHi,diff,pos,m:twMargin(p,tw)};
+  }).sort((a,b)=>(a.pos==='best'?0:1)-(b.pos==='best'?0:1) || b.diff-a.diff);
+
+  const best = rows.filter(r=>r.pos==='best').length;
+  const pass = rows.filter(r=>gapPct(r.p)>=30).length;
+  const avg = rows.reduce((s,r)=>s+r.diff,0)/(rows.length||1);
+  if($('#twKpis')) $('#twKpis').innerHTML = [
+    {cls:'', b:rows.length, s:'T월드 비교군', d:'티딜 6종 · T다이렉트샵 2종'},
+    {cls:'k2', b:best, s:'T월드가 최저', d:'Top 5 최저가보다 낮은 상품'},
+    {cls:'k3', b:pass, s:'30% 차익 후보', d:'최고가−최저가 기준'},
+    {cls:'k4', b:(avg>0?'+':'')+avg.toFixed(1)+'%', s:'평균 T월드 차이', d:'Top 5 최저가 대비 T월드'}
+  ].map(k=>`<div class="kpi ${k.cls}"><b>${k.b}</b><span>${k.s}</span><small>${esc(k.d)}</small></div>`).join('');
+
+  body.innerHTML = rows.map(({p,tw,oLo,oHi,diff,pos,m})=>{
+    const badge = pos==='best' ? '<span class="twpos best">T월드 최저</span>' : (pos==='worst' ? '<span class="twpos worst">T월드 최고</span>' : '<span class="twpos mid">중간</span>');
+    return `<tr data-open="${p.id}" style="cursor:pointer">
+      <td class="nm2"><b>${esc(p.name)}</b><span>${esc(p.cat)} · ${esc(tw.label||mallName(tw.mall))}${p.rating?' · ★ '+p.rating:''}</span></td>
+      <td class="num"><b>${won(tw.eff)}</b></td>
+      <td class="num">${won(oLo.eff)}<br><span class="mini">${esc(oLo.label||mallName(oLo.mall))}</span></td>
+      <td class="num">${won(oHi.eff)}<br><span class="mini">${esc(oHi.label||mallName(oHi.mall))}</span></td>
+      <td>${badge} <span class="mini" style="color:${diff<=0?'var(--ok)':'var(--bad)'}">${diff>0?'+':''}${diff.toFixed(1)}%</span></td>
+      <td class="num"><b style="color:${m.profit>0?'var(--teal2)':'var(--bad)'}">${won(m.profit)}</b><br><span class="mini">${pct(m.rate,1)}</span></td>
+      <td>${(p.src&&p.src[0])?`<a href="${p.src[0].u}" target="_blank" rel="noopener noreferrer">상품 ↗</a>`:'-'}</td>
+    </tr>`;
+  }).join('');
+  $$('#twBody [data-open]').forEach(tr=>tr.addEventListener('click', e=>{
+    if(e.target.closest('a')) return;
+    openProduct(tr.dataset.open);
+  }));
+  if($('#twCount')) $('#twCount').textContent = rows.length;
 }
 
 /* ---------------- 02 30% 차익 ---------------- */
@@ -1459,6 +1650,10 @@ function filtered(){
   let list = allProducts().slice();
   if(state.cat) list = list.filter(p=>p.cat===state.cat);
   if(state.status) list = list.filter(p=>p.status===state.status);
+  if(state.mall==='tworld') list = list.filter(p=>hasTW(p));
+  else if(state.mall==='tdeal') list = list.filter(p=>offers(p).some(o=>o.mall==='tdeal'));
+  else if(state.mall==='tdirect') list = list.filter(p=>offers(p).some(o=>o.mall==='tdirect'));
+  else if(state.mall==='notworld') list = list.filter(p=>!hasTW(p));
   list = list.filter(p=>gapPct(p) >= state.threshold - 0.0001);
   const sorters = {
     gap:(a,b)=>gapPct(b)-gapPct(a),
@@ -1473,11 +1668,12 @@ function renderGap(){
   $('#fThresholdLbl').textContent = state.threshold+'%';
   const catSel = $('#fCat');
   if(catSel.options.length<=1){ catSel.innerHTML = '<option value="">전체 카테고리</option>' + CATS.map(c=>`<option value="${c}">${c}</option>`).join(''); }
-  catSel.value = state.cat; $('#fStatus').value = state.status; $('#fSort').value = state.sort;
+  catSel.value = state.cat; $('#fStatus').value = state.status; $('#fSort').value = state.sort; $('#fMall').value = state.mall;
 
   const passed = allProducts().filter(p=>gapPct(p)>=30);
   $('#gapCount').textContent = passed.length;
   $('#gapAvg').textContent = pct(passed.reduce((s,p)=>s+gapPct(p),0)/(passed.length||1),1);
+  if($('#twGapCount')) $('#twGapCount').textContent = allProducts().filter(hasTW).length;
   const list = filtered();
   $('#gapShown').textContent = list.length;
   if($('#gapTotal')) $('#gapTotal').textContent = allProducts().length;
@@ -1488,7 +1684,7 @@ function renderGap(){
     const m=calcMargin(p, saleDefault(p), 'smartstore');
     return `<div class="prow ${pass?'pass':'fail'}" data-open="${p.id}" role="button" tabindex="0">
       <div class="ic" style="background:${(catColor[p.cat]||'#888')}18;border-color:${(catColor[p.cat]||'#888')}33">${firstImg(p.id)?`<img src="${firstImg(p.id)}" alt="${esc(p.name)} 실제 상품 이미지" loading="lazy" referrerpolicy="no-referrer">`:(p.emoji||'📦')}</div>
-      <div class="nm"><b>${esc(p.name)}</b><span>${esc(p.cat)} · ${statusTag(p)} ${p.rating?`★ ${p.rating} (${p.reviews||0})`:''}</span><span class="pxm">${won(lo.eff)} → ${won(hi.eff)}</span></div>
+      <div class="nm"><b>${esc(p.name)}</b><span>${esc(p.cat)} · ${statusTag(p)} ${hasTW(p)?'<span class="tag tw">T월드</span>':''}${isTW(lo.mall)?'<span class="tag twbest">T월드 최저</span>':''} ${p.rating?`★ ${p.rating} (${p.reviews||0})`:''}</span><span class="pxm">${won(lo.eff)} → ${won(hi.eff)}</span></div>
       <div class="px"><b>${won(lo.eff)}</b><span>${mallName(lo.mall)} → ${won(hi.eff)} ${mallName(hi.mall)}</span></div>
       <div class="gap"><b>${pct(g,1)}</b><span>${pass?'기준 통과':'기준 미달'}</span></div>
       <div class="mg"><b>${won(m.profit)}</b>${pct(m.rate,1)}</div>
@@ -1506,6 +1702,7 @@ $('#fThreshold').addEventListener('input', e=>{ $('#fThresholdLbl').textContent 
 $('#fCat').addEventListener('change', e=>{ state.cat=e.target.value; renderGap(); });
 $('#fStatus').addEventListener('change', e=>{ state.status=e.target.value; renderGap(); });
 $('#fSort').addEventListener('change', e=>{ state.sort=e.target.value; renderGap(); });
+$('#fMall').addEventListener('change', e=>{ state.mall=e.target.value; renderGap(); });
 
 /* ---------------- 상품 상세 모달 ---------------- */
 function openModal(title, html){
@@ -1535,7 +1732,7 @@ function openProduct(id){
     </div>
     <h4 style="margin:10px 0 4px;font-size:11px;color:var(--muted)">판매처별 가격 (배송비 포함)</h4>
     <div class="scrollx"><table class="tbl"><thead><tr><th>판매처</th><th class="right">판매가</th><th class="right">배송비</th><th class="right">실결제</th><th></th></tr></thead><tbody>
-    ${offers(p).map(o=>`<tr><td>${esc(o.label||mallName(o.mall))}</td><td class="num">${won(o.price)}</td><td class="num">${o.ship?'+'+won(o.ship):'무료'}</td><td class="num"><b>${won(o.eff)}</b></td><td class="num">${searchUrl(o.mall,p.name)?`<a href="${searchUrl(o.mall,p.name)}" target="_blank" rel="noopener noreferrer">검색 ↗</a>`:''}</td></tr>`).join('')}
+    ${offers(p).map(o=>`<tr><td>${esc(o.label||mallName(o.mall))}</td><td class="num">${won(o.price)}</td><td class="num">${o.ship?'+'+won(o.ship):'무료'}</td><td class="num"><b>${won(o.eff)}</b></td><td class="num">${offerUrl(p,o)?`<a href="${offerUrl(p,o)}" target="_blank" rel="noopener noreferrer">${isTW(o.mall)?'상품':'검색'} ↗</a>`:''}</td></tr>`).join('')}
     </tbody></table></div>
     <div class="warnline mt10">최저가 판매처: <b>${esc(lo.label||mallName(lo.mall))}</b> · 실제 구매 전 재고·옵션·배송비를 확인하세요. 표본 상품은 실제 가격이 아닙니다.</div>
 
