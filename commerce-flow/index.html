@@ -11,7 +11,7 @@
 <meta name="application-name" content="CommerceFlow">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="국내 Top 5 쇼핑몰 소싱 · 30% 가격차 선별 · 저작권 안전 상세페이지 · 오더/발주/배송 · AI CS까지 한 화면에서. 실제 결제·자동 크롤링 없는 반자동 워크플로우.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gdxXxUXuSX6Fm652HKKsfTVv1GvUFr5TqO22WyLh57Q=' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src https://api.groq.com; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Q+s9aqhaGYEfUqaN34wqBAtyi23fYTap63yE2y1Q6uA=' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'none'; connect-src https://api.groq.com; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'; manifest-src 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -164,7 +164,8 @@ main{max-width:1180px;margin:0 auto;padding:18px 16px 0}
 .plist{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .prow{display:grid;grid-template-columns:34px minmax(0,1.7fr) minmax(0,1fr) 92px 98px 26px;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:9px 10px;transition:.15s;cursor:pointer}
 .prow:hover{border-color:#d3c9b6;transform:translateY(-1px)}
-.prow .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:16px;background:#f2eee5;border:1px solid var(--line2)}
+.prow .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:16px;background:#f2eee5;border:1px solid var(--line2);overflow:hidden}
+.prow .ic img{width:100%;height:100%;object-fit:cover;display:block}
 .prow .nm{min-width:0}
 .prow .nm b{display:block;font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .prow .nm span{font-size:10.5px;color:var(--muted)}
@@ -310,10 +311,57 @@ main{max-width:1180px;margin:0 auto;padding:18px 16px 0}
 .nowrap{white-space:nowrap}
 .right{text-align:right}
 .center{text-align:center}
-.mt6{margin-top:6px}.mt10{margin-top:10px}.mt14{margin-top:14px}
+.mt6{margin-top:6px}.mt10{margin-top:10px}.mt14{margin-top:14px}.mb10{margin-bottom:10px}
 .flex{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .spread{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .warnline{font-size:10.5px;color:var(--warn);background:var(--warnbg);border:1px solid #f0ddb2;border-radius:8px;padding:6px 8px;line-height:1.5}
+
+/* ---- 제조사 실물 이미지 갤러리 ---- */
+.gal{display:flex;flex-direction:column;gap:6px}
+.gal-main{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:linear-gradient(180deg,#f7f4ec,#efeae0);aspect-ratio:1/1;touch-action:pan-y}
+.gal-main img{width:100%;height:100%;object-fit:cover;display:block;background:#f4f1e9}
+.gal-main img.fit-contain{object-fit:contain}
+.gal-main .gnav{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:rgba(14,27,43,.62);color:#fff;font-size:17px;font-weight:900;display:grid;place-items:center;backdrop-filter:blur(4px)}
+.gal-main .gnav.prev{left:8px}.gal-main .gnav.next{right:8px}
+.gal-main .gcount{position:absolute;right:8px;bottom:8px;background:rgba(14,27,43,.66);color:#fff;font-size:10px;font-weight:800;border-radius:999px;padding:2px 8px;letter-spacing:.3px}
+.gal-main .gtag{position:absolute;left:8px;top:8px;background:rgba(255,255,255,.92);color:#0b7f70;border:1px solid #c6ead8;border-radius:999px;padding:2px 8px;font-size:9.5px;font-weight:900}
+.gal-cap{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;font-size:10.5px;color:var(--muted);line-height:1.45}
+.gal-cap .gsrc{font-size:10px;color:var(--blue);font-weight:700}
+.gal-thumbs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.gal-thumbs::-webkit-scrollbar{display:none}
+.gal-thumbs button{flex:none;width:54px;height:54px;border-radius:10px;overflow:hidden;border:2px solid transparent;background:#f2eee5;padding:0}
+.gal-thumbs button.on{border-color:var(--coral);box-shadow:0 0 0 3px rgba(255,91,61,.12)}
+.gal-thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.gal-empty{border:1px dashed var(--line);border-radius:12px;padding:12px;font-size:11px;color:var(--muted);background:var(--card2);text-align:center;line-height:1.5}
+.imgcard{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);cursor:pointer;transition:.15s;text-align:left;padding:0}
+.imgcard:hover{border-color:#d3c9b6;transform:translateY(-1px);box-shadow:var(--shadow)}
+.imgcard .ph{aspect-ratio:1/1;background:#f2eee5;position:relative}
+.imgcard .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.imgcard .ph .n{position:absolute;right:6px;bottom:6px;background:rgba(14,27,43,.7);color:#fff;font-size:9.5px;font-weight:800;border-radius:999px;padding:1px 7px}
+.imgcard .tx{padding:7px 9px 9px}
+.imgcard .tx b{display:block;font-size:11px;font-weight:800;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.imgcard .tx span{display:block;font-size:9.5px;color:var(--faint);margin-top:2px}
+.mall .mi{display:flex;gap:7px;align-items:center}
+.mall .mi .mth{width:38px;height:38px;border-radius:9px;overflow:hidden;flex:none;background:#f2eee5;border:1px solid var(--line2)}
+.mall .mi .mth img{width:100%;height:100%;object-fit:cover;display:block}
+.dashrow{display:flex;gap:8px;align-items:center;min-width:0}
+.dashrow .dth{width:36px;height:36px;border-radius:9px;overflow:hidden;flex:none;border:1px solid var(--line2);background:#f2eee5}
+.dashrow .dth img{width:100%;height:100%;object-fit:cover;display:block}
+.dashrow .dtx{min-width:0;flex:1}
+.studio-gal .gal-main{aspect-ratio:4/3}
+.compose{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#101f31}
+.compose img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.compose .ov{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,17,28,.06) 30%,rgba(8,17,28,.86) 100%);display:flex;flex-direction:column;justify-content:flex-end;padding:14px;gap:6px}
+.compose .ov .bd{display:inline-flex;align-items:center;gap:4px;align-self:flex-start;background:rgba(255,255,255,.9);color:#0b7f70;border-radius:999px;padding:2px 8px;font-size:9.5px;font-weight:900}
+.compose .ov h4{margin:0;color:#fff;font-size:19px;line-height:1.28;font-weight:900;letter-spacing:-.4px;text-shadow:0 2px 12px rgba(0,0,0,.45)}
+.compose .ov p{margin:0;color:#e7eef6;font-size:11px;line-height:1.45;max-height:3em;overflow:hidden}
+.compose .ov .pr{display:flex;align-items:baseline;gap:6px;margin-top:2px}
+.compose .ov .pr b{color:#ffd27a;font-size:20px;font-weight:900;letter-spacing:-.4px}
+.compose .ov .pr span{color:#b9c8d8;font-size:10px}
+.compose .lic{position:absolute;left:10px;top:10px;background:rgba(255,86,61,.92);color:#fff;border-radius:8px;padding:3px 8px;font-size:9.5px;font-weight:900;line-height:1.35}
+.compose .lic.ok{background:rgba(13,138,95,.92)}
+.lichk{display:flex;gap:8px;align-items:flex-start;border:1px dashed var(--line);background:var(--card2);border-radius:11px;padding:8px 10px;font-size:10.5px;color:var(--ink2);line-height:1.45}
+.lichk input{margin-top:2px;flex:none;width:15px;height:15px;accent-color:var(--teal)}
 
 @media (max-width:900px){
   .g5{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -382,7 +430,7 @@ main{max-width:1180px;margin:0 auto;padding:18px 16px 0}
     <div class="hero">
       <span class="kick">Sourcing Intelligence · 2026.12.05 기준</span>
       <h2>국내 Top 5에서 찾고, <em>30% 차익</em>만 골라 파는 반자동 커머스.</h2>
-      <p>쿠팡 · 네이버쇼핑 · 11번가 · G마켓 · SSG의 공개 판매 순위와 가격비교 데이터를 한 표로 모았습니다. 상세페이지는 원본을 복제하지 않고 새로 쓰고, 이미지는 직접 그립니다. 발주·결제는 사람이 확인합니다.</p>
+      <p>쿠팡 · 네이버쇼핑 · 11번가 · G마켓 · SSG의 공개 판매 순위와 가격비교 데이터를 한 표로 모았습니다. 상세페이지 문구는 원본을 복제하지 않고 새로 쓰고, 이미지는 제조사 공식 페이지의 실물 컷을 출처와 함께 불러옵니다. 발주·결제는 사람이 확인합니다.</p>
       <div class="herobtns">
         <button class="btn primary" data-goto="gap">30% 후보 보기 →</button>
         <button class="btn ghost" style="background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.2)" data-goto="flow">오더 파이프라인</button>
@@ -415,6 +463,15 @@ main{max-width:1180px;margin:0 auto;padding:18px 16px 0}
     </div>
 
     <div class="sec">
+      <div class="sechd">
+        <div><h3>제조사 공식 실물 이미지 갤러리</h3><p>제조사·브랜드 공식 홈페이지에서 확인한 실제 상품 이미지입니다. 카드를 누르면 여러 컷을 넘겨 볼 수 있습니다.</p></div>
+        <span class="pill">13종 · <b id="imgLibCount">0</b>컷</span>
+      </div>
+      <div class="grid g5" id="imgLibGrid"></div>
+      <p class="mini mt6">※ 이미지 저작권은 각 제조사에 있습니다. 판매 페이지 게시 전 공급처·제조사 사용 허가를 확인하세요. 스파클·코디·올리브영 기프트카드·곰곰은 공식 홈페이지에 제품컷이 없어(또는 http 전용) 출처 링크만 표시합니다.</p>
+    </div>
+
+    <div class="sec">
       <div class="grid g2" style="align-items:start">
         <div class="card">
           <div class="sechd" style="margin-bottom:6px"><div><h3>가격차 분포</h3><p>배송비 포함 최저가 대비 최고가 격차</p></div></div>
@@ -436,7 +493,7 @@ main{max-width:1180px;margin:0 auto;padding:18px 16px 0}
             <li>Top 5 공개 데이터를 30개 후보로 정리·비교(실측/표본 표기)</li>
             <li>배송비 포함 최저·최고가와 30% 필터, 수수료·광고·반품 반영 순마진 계산</li>
             <li>브랜드명·원본 문구를 뺀 상품명/상세/FAQ 재작성(Groq 키 또는 규칙 폴백)</li>
-            <li>원본 이미지 없이 Canvas 썸네일·배너 생성, HTML/CSV 내보내기</li>
+            <li>제조사 공식 실물 이미지를 출처와 함께 불러와 여러 컷 갤러리·배너 조합으로 미리보기, HTML/CSV 내보내기</li>
             <li>오더 접수 → 최저가 발주서 → 송장 → 배송 → CS 초안까지 한 화면 추적</li>
           </ul>
         </div>
@@ -561,7 +618,22 @@ main{max-width:1180px;margin:0 auto;padding:18px 16px 0}
         </div>
 
         <div class="card mt10">
-          <div class="spread" style="margin-bottom:6px"><h3>썸네일 (1000×1000)</h3><span class="mini">원본 이미지 미사용</span></div>
+          <div class="spread" style="margin-bottom:6px"><h3>제조사 실물 이미지 · 배너 조합</h3><span class="mini" id="stGalCount">—</span></div>
+          <div class="studio-gal" id="stGal"></div>
+          <div class="compose mt10" id="stCompose"></div>
+          <div class="btnrow mt6">
+            <button class="btn sm" id="btnOpenCut">선택 컷 원본 열기</button>
+            <button class="btn sm ghost" id="btnSaveCompose">이미지 저장(PNG)</button>
+          </div>
+          <div class="lichk mt10">
+            <input type="checkbox" id="stLic">
+            <label for="stLic"><b>제조사·공급사 사용 허가 확인</b><br>체크하면 배너의 ‘미리보기’ 표시가 사라집니다. 실제 게시 전에 공급처의 이미지 사용 허가를 받았는지 확인하세요.</label>
+          </div>
+          <p class="mini mt6">제조사 상세페이지 이미지를 허가 없이 판매 페이지에 복제하면 저작권 침해가 될 수 있습니다. 이 카드는 조합 미리보기이며, 게시 전 허가 확인은 사람이 직접 해야 합니다.</p>
+        </div>
+
+        <div class="card mt10">
+          <div class="spread" style="margin-bottom:6px"><h3>텍스트 합성 썸네일 (1000×1000)</h3><span class="mini">도형·문자만 그린 대체 이미지</span></div>
           <div class="cvwrap"><canvas id="cvThumb" width="1000" height="1000" aria-label="생성 썸네일"></canvas></div>
           <div class="btnrow mt6"><button class="btn sm" id="btnDlThumb">PNG 다운로드</button><span class="mini">배경·도형·텍스트를 코드로 그림</span></div>
         </div>
@@ -1029,6 +1101,214 @@ let activeTab = 'dash';
 const state = { threshold:30, cat:'', status:'', sort:'gap', productId:null };
 const allProducts = () => PRODUCTS.concat(customProducts);
 
+/* ---------------- 제조사 공식 실물 이미지 (2026-12-05 확인) ----------------
+   - 제조사·브랜드 공식 홈페이지에서 확인한 이미지 URL만 넣었습니다.
+   - 각 이미지는 https:// 에서 referrer 없이 로드되는 것을 확인한 것만 반영했습니다.
+   - 이미지 저작권은 각 제조사에 있습니다. 판매 페이지 게시 전 사용 허가를 확인해야 합니다. */
+const IMGLIB = [
+ {id:'p01', name:'자일렉 오븐 에어프라이어 18L ZL-23AF', brand:'자일렉', srcT:'자일렉 공식몰 — 18L 오븐형 에어프라이어 제품 페이지', srcU:'https://zaeleckorea.com/product/%EC%9E%90%EC%9D%BC%EB%A0%89-%EB%8C%80%EC%9A%A9%EB%9F%89-%EC%98%A4%EB%B8%90%ED%98%95-%EC%97%90%EC%96%B4%ED%94%84%EB%9D%BC%EC%9D%B4%EC%96%B4-18l-zl-2514af/91/',
+  note:'자일렉 공식몰이 ZL-23AF 상세 이미지로 올린 컷과 18L 라인 제품 갤러리입니다.',
+  imgs:[
+   {u:'https://zaeleckorea.com/web/product/extra/small/202412/840ac45541dcaef6fc1c3181f6757dc8.jpg',cap:'18L 오븐형 에어프라이어 연출컷'},
+   {u:'https://zaeleckorea.com/web/product/extra/small/202412/c5ddb4d417482b4ead1bc4cd7860ddfe.jpg',cap:'공식 제품컷 1'},
+   {u:'https://zaeleckorea.com/web/product/extra/small/202412/4dd4072b7a66c927a3f7dca2c8ee8c88.jpg',cap:'공식 제품컷 2'},
+   {u:'https://zaeleckorea.com/web/product/extra/small/202412/59ecc2571a724aec8cd1ddf02e8195a3.jpg',cap:'공식 제품컷 3'},
+   {u:'https://zaeleckorea.com/web/product/extra/small/202412/29b03ed2722e04361e9c3d2fc8c0a2b2.jpg',cap:'공식 제품컷 4'},
+   {u:'https://insele.godohosting.com/ohou/ZL-23AF/04.jpg',cap:'ZL-23AF 상세 — 3단 트레이 연출',contain:true},
+   {u:'https://insele.godohosting.com/ohou/ZL-23AF/02.jpg',cap:'ZL-23AF 상세 — 제품 구성',contain:true},
+   {u:'https://insele.godohosting.com/ohou/ZL-23AF/00.jpg',cap:'ZL-23AF 상세 — 메인 비주얼',contain:true}
+  ]},
+ {id:'p02', name:'비비고 왕교자 1.05kg', brand:'비비고', srcT:'CJ더마켓(비비고 공식몰) — 비비고 왕교자 1.05kg', srcU:'https://www.cjthemarket.com/the/product/product-main?prdCd=40207361',
+  note:'CJ제일제당 공식 판매 페이지의 제품 갤러리 5컷입니다.',
+  imgs:[
+   {u:'https://img.cjthemarket.com/images/file/product/20260319/217_212217_1.jpg?SF=webp&RS=550',cap:'제품 정면(1.05kg)'},
+   {u:'https://img.cjthemarket.com/images/file/product/20260319/217_212217_2.jpg?SF=webp&RS=550',cap:'제품 컷 2'},
+   {u:'https://img.cjthemarket.com/images/file/product/20260319/217_212217_3.jpg?SF=webp&RS=550',cap:'제품 컷 3'},
+   {u:'https://img.cjthemarket.com/images/file/product/20260319/217_212217_4.jpg?SF=webp&RS=550',cap:'제품 컷 4'},
+   {u:'https://img.cjthemarket.com/images/file/product/20260319/217_212217_5.jpg?SF=webp&RS=550',cap:'제품 컷 5'}
+  ]},
+ {id:'p04', name:'비브르 스톰파워 무선청소기 V25000', brand:'비브르', srcT:'비브르 공식몰 — 스톰파워 V25000', srcU:'https://vivreshop.co.kr/product/%EB%B9%84%EB%B8%8C%EB%A5%B4-%EC%8A%A4%ED%86%B0%ED%8C%8C%EC%9B%8C-%EB%AC%B4%EC%84%A0%EC%B2%AD%EC%86%8C%EA%B8%B0-v25000/72/',
+  note:'비브르(주) 공식몰 제품 갤러리입니다.',
+  imgs:[
+   {u:'https://vivreshop.co.kr/web/product/big/202501/83b3881f3b09efc1a6b1464772752de1.png',cap:'제품 메인(거치대 포함)'},
+   {u:'https://vivreshop.co.kr/web/product/extra/small/202301/bf9a4ea3ca314d3ed97cbf7f26c2f28f.jpg',cap:'제품 컷 2'},
+   {u:'https://vivreshop.co.kr/web/product/extra/small/202301/18b2673975b047ed6c60e2d6fa8bc3db.jpg',cap:'제품 컷 3'},
+   {u:'https://vivreshop.co.kr/web/product/extra/small/202401/6167fb60f415313f54caf27571a8ea8a.png',cap:'제품 컷 4'}
+  ]},
+ {id:'p05', name:'매일두유 99.9 190ml', brand:'매일유업', srcT:'매일유업 공식 온라인몰 — 매일두유 99.9 190ml', srcU:'https://direct.maeil.com/m/product/productView.do?productCode=R00043',
+  note:'매일유업 공식몰 제품 이미지와 제조사 상세컷입니다.',
+  imgs:[
+   {u:'https://direct.maeil.com/UploadedFiles/direct/product/df836817-2428-491f-80ba-9b674b0bf60a.jpg',cap:'제품 정면(190ml)'},
+   {u:'https://freshmaeil.cafe24.com/freshmaeil/05beverage/a_maeilsoy/MaeilSoy99_detail_01.jpg',cap:'제조사 상세 — 제품 소개',contain:true},
+   {u:'https://freshmaeil.cafe24.com/freshmaeil/05beverage/a_maeilsoy/MaeilSoy99_detail_03_01.jpg',cap:'제조사 상세 — 원료와 영양',contain:true},
+   {u:'https://freshmaeil.cafe24.com/freshmaeil/05beverage/a_maeilsoy/MaeilSoy99_detail_07.jpg',cap:'제조사 상세 — 섭취 안내',contain:true}
+  ]},
+ {id:'p06', name:'햇반 윤기가득쌀밥 210g 36개', brand:'CJ제일제당', srcT:'CJ더마켓 — 햇반 윤기가득쌀밥 210g 36개', srcU:'https://www.cjthemarket.com/the/product/product-main?prdCd=40213293',
+  note:'CJ제일제당 공식몰 제품 갤러리 6컷입니다.',
+  imgs:[
+   {u:'https://img.cjthemarket.com/images/file/product/987/20260318155658787.jpg?SF=webp',cap:'제품 메인(210g×36)'},
+   {u:'https://img.cjthemarket.com/images/file/product/711/20260206180433124.jpg?SF=webp',cap:'제품 컷 2'},
+   {u:'https://img.cjthemarket.com/images/file/product/877/20260206180437968.jpg?SF=webp',cap:'제품 컷 3'},
+   {u:'https://img.cjthemarket.com/images/file/product/972/20260206180442837.jpg?SF=webp',cap:'제품 컷 4'},
+   {u:'https://img.cjthemarket.com/images/file/product/782/20260206180449155.jpg?SF=webp',cap:'제품 컷 5'},
+   {u:'https://img.cjthemarket.com/images/file/product/740/20250430085610094.jpg?SF=webp',cap:'제품 컷 6'}
+  ]},
+ {id:'p08', name:'일리윤 세라마이드 아토 로션', brand:'일리윤', srcT:'일리윤 공식 글로벌 사이트 — Ceramide Ato Lotion', srcU:'https://int.illiyoon.com/products/ceramide-ato-lotion',
+  note:'아모레퍼시픽 일리윤 공식 사이트 제품 이미지입니다. 국내 판매 구성(580ml+300ml 기획)과 용량 표기는 다를 수 있습니다.',
+  imgs:[
+   {u:'https://cdn.shopify.com/s/files/1/1012/1569/9316/files/ceramide-ato-lotion-350ml-thumbnail-01_f0c0e9ae-1ade-4c50-8e34-68d8446161b9.png',cap:'제품 정면(350ml)'},
+   {u:'https://cdn.shopify.com/s/files/1/1012/1569/9316/files/ceramide-ato-lotion-thumbnail-001.png',cap:'제품 컷 1'},
+   {u:'https://cdn.shopify.com/s/files/1/1012/1569/9316/files/ceramide-ato-lotion-thumbnail-002.png',cap:'제품 컷 2'},
+   {u:'https://cdn.shopify.com/s/files/1/1012/1569/9316/files/ceramide-ato-lotion-thumbnail-003.png',cap:'제품 컷 3'},
+   {u:'https://cdn.shopify.com/s/files/1/1012/1569/9316/files/ceramide-ato-lotion-thumbnail-004.png',cap:'제품 컷 4'}
+  ]},
+ {id:'p09', name:'닌자 크리스피 올인원 유리 에어프라이어 3.8L+1.4L', brand:'닌자', srcT:'샤크닌자 코리아 공식몰 — 닌자 크리스피 FN100KR', srcU:'https://sharkninja.co.kr/product/detail.html?product_no=98',
+  note:'샤크닌자코리아 공식몰 제품 갤러리입니다.',
+  imgs:[
+   {u:'https://ecimg.cafe24img.com/pg2706b84939084044/sharkninjakr/web/product/extra/big/20260714/691e781707a4de0a65e5495b7278476c.jpg',cap:'제품 정면(3.8L+1.4L)'},
+   {u:'https://ecimg.cafe24img.com/pg2706b84939084044/sharkninjakr/web/product/extra/big/20260714/be5a26e87a4d516c7cc71932a046470d.jpg',cap:'제품 컷 2'},
+   {u:'https://ecimg.cafe24img.com/pg2706b84939084044/sharkninjakr/web/product/extra/big/20260714/7b12aa0b1436f83e1414d8a96a737327.jpg',cap:'제품 컷 3'},
+   {u:'https://ecimg.cafe24img.com/pg2706b84939084044/sharkninjakr/web/product/extra/big/20260714/64057572ec50a8c028a6c108074b8291.jpg',cap:'제품 컷 4'}
+  ]},
+ {id:'p10', name:'삼성 갤럭시 북5 프로 NT960XHZ', brand:'삼성전자', srcT:'삼성전자 뉴스룸 — 갤럭시 북5 Pro 국내 출시 보도자료', srcU:'https://news.samsung.com/kr/%EC%82%BC%EC%84%B1%EC%A0%84%EC%9E%90-ai-pc-%EA%B0%A4%EB%9F%AD%EC%8B%9C-%EB%B6%815-pro-%EA%B5%AD%EB%82%B4-%EC%B6%9C%EC%8B%9C',
+  note:'삼성전자 뉴스룸이 배포한 제품 이미지입니다. 구성(16형/14형)에 따라 실제 모델 외형이 다를 수 있습니다.',
+  imgs:[
+   {u:'https://img.kr.news.samsung.com/kr/wp-content/uploads/2024/12/%EC%82%BC%EC%84%B1%EC%A0%84%EC%9E%90-%EB%AA%A8%EB%B0%94%EC%9D%BC-%EA%B0%A4%EB%9F%AD%EC%8B%9C-%EB%B6%815-Pro-%EC%A0%9C%ED%92%88-1.jpg',cap:'제품 이미지 1'},
+   {u:'https://img.kr.news.samsung.com/kr/wp-content/uploads/2024/12/%EC%82%BC%EC%84%B1%EC%A0%84%EC%9E%90-%EB%AA%A8%EB%B0%94%EC%9D%BC-%EA%B0%A4%EB%9F%AD%EC%8B%9C-%EB%B6%815-Pro-%EC%A0%9C%ED%92%88-2.jpg',cap:'제품 이미지 2'},
+   {u:'https://img.kr.news.samsung.com/kr/wp-content/uploads/2024/12/%EC%82%BC%EC%84%B1%EC%A0%84%EC%9E%90-%EB%AA%A8%EB%B0%94%EC%9D%BC-%EA%B0%A4%EB%9F%AD%EC%8B%9C-%EB%B6%815-Pro-%EC%A0%9C%ED%92%88-3.jpg',cap:'제품 이미지 3'},
+   {u:'https://img.kr.news.samsung.com/kr/wp-content/uploads/2024/12/%EC%82%BC%EC%84%B1%EC%A0%84%EC%9E%90-%EB%AA%A8%EB%B0%94%EC%9D%BC-%EA%B0%A4%EB%9F%AD%EC%8B%9C-%EB%B6%815-Pro-1.jpg',cap:'연출컷 1'}
+  ]},
+ {id:'p12', name:'프라다 리나일론 사피아노 삼각로고 크로스백', brand:'프라다', srcT:'PRADA 공식 온라인 스토어 — 2VH994 2DMG F0002', srcU:'https://www.prada.com/kr/ko/p/%EB%A6%AC%EB%82%98%EC%9D%BC%EB%A1%A0-%EB%B0%8F-%EC%82%AC%ED%94%BC%EC%95%84%EB%85%B8-%EA%B0%80%EC%A3%BD-%EC%88%84%EB%8D%94%EB%B0%B1/2VH994_2DMG_F0002_V_OOO',
+  note:'프라다 공식 사이트의 제품 코드별 이미지(MDL·SLB·SLD 등)입니다.',
+  imgs:[
+   {u:'https://www.prada.com/content/dam/pradabkg_products/2/2VH/2VH994/2DMGF0002/2VH994_2DMG_F0002_V_OOO_MDL.jpg/_jcr_content/renditions/cq5dam.web.hebebed.1000.1000.jpg',cap:'정면(MDL)'},
+   {u:'https://www.prada.com/content/dam/pradabkg_products/2/2VH/2VH994/2DMGF0002/2VH994_2DMG_F0002_V_OOO_MDLA.jpg/_jcr_content/renditions/cq5dam.web.hebebed.1000.1000.jpg',cap:'정면 2(MDLA)'},
+   {u:'https://www.prada.com/content/dam/pradabkg_products/2/2VH/2VH994/2DMGF0002/2VH994_2DMG_F0002_V_OOO_SLB.jpg/_jcr_content/renditions/cq5dam.web.hebebed.1000.1000.jpg',cap:'측면(SLB)'},
+   {u:'https://www.prada.com/content/dam/pradabkg_products/2/2VH/2VH994/2DMGF0002/2VH994_2DMG_F0002_V_OOO_SLD.jpg/_jcr_content/renditions/cq5dam.web.hebebed.1000.1000.jpg',cap:'디테일(SLD)'},
+   {u:'https://www.prada.com/content/dam/pradabkg_products/2/2VH/2VH994/2DMGF0002/2VH994_2DMG_F0002_V_OOO_SLF.jpg/_jcr_content/renditions/cq5dam.web.hebebed.1000.1000.jpg',cap:'디테일(SLF)'},
+   {u:'https://www.prada.com/content/dam/pradabkg_products/2/2VH/2VH994/2DMGF0002/2VH994_2DMG_F0002_V_OOO_SLR.jpg/_jcr_content/renditions/cq5dam.web.hebebed.1000.1000.jpg',cap:'디테일(SLR)'}
+  ]},
+ {id:'x-shin', name:'신라면 (120g×5)', brand:'농심', srcT:'농심몰 — 신라면(120g×5)', srcU:'https://www.nongshimmall.com/product/detail.html?product_no=2660',
+  note:'농심 공식몰 제품 이미지와 농심 브랜드관 제품컷입니다.',
+  imgs:[
+   {u:'https://www.nongshimmall.com/web/product/big/202602/6d46fc455d0e51dbf338488cdcd29d55.jpg',cap:'제품 정면(120g×5)'},
+   {u:'https://www.nongshimmall.com/web/product/extra/small/202512/a7ae0965bb4e666e96af0f64fa1610b4.jpg',cap:'제품 컷 2'},
+   {u:'https://image.nongshim.com/non/pro/1734997151278.jpg',cap:'브랜드관 제품컷'},
+   {u:'https://image.nongshim.com/brand-img/shinramyun/img-shinramyun-top-01-01.jpg',cap:'브랜드관 연출 이미지'}
+  ]},
+ {id:'x-neo', name:'얼큰한너구리 (120g×5)', brand:'농심', srcT:'농심몰 — 얼큰한너구리(120g×5)', srcU:'https://www.nongshimmall.com/product/detail.html?product_no=2639',
+  note:'농심 공식몰 제품 이미지와 농심 브랜드관 연출컷입니다.',
+  imgs:[
+   {u:'https://www.nongshimmall.com/web/product/big/202610/43eb72b14880d42c7ca47a86cad5f1f3.jpg',cap:'제품 정면(120g×5)'},
+   {u:'https://brand.nongshim.com/resources/images/nuguri/nuguriImg01.jpg',cap:'브랜드관 조리 연출컷'}
+  ]},
+ {id:'x-long', name:'롱샴 르 플리아쥬 오리지널 M 숄더백', brand:'롱샴', srcT:'Longchamp 공식 온라인 스토어 — L2605089001', srcU:'https://www.longchamp.com/kr/ko/products/%EC%88%84%EB%8D%94%EB%B0%B1-m-L2605089001.html',
+  note:'롱샴 공식 사이트의 제품 뷰 6컷입니다.',
+  imgs:[
+   {u:'https://www.longchamp.com/dw/image/v2/BCVX_PRD/on/demandware.static/-/Sites-LC-master-catalog/default/dw6535b88b/images/DIS/L2605089001_0.png?sw=1200&sh=1200&sm=fit',cap:'정면(_0)'},
+   {u:'https://www.longchamp.com/dw/image/v2/BCVX_PRD/on/demandware.static/-/Sites-LC-master-catalog/default/dwb5e53d68/images/DIS/L2605089001_1.png?sw=1200&sh=1200&sm=fit',cap:'뷰 1'},
+   {u:'https://www.longchamp.com/dw/image/v2/BCVX_PRD/on/demandware.static/-/Sites-LC-master-catalog/default/dwcad68fed/images/DIS/L2605089001_2.png?sw=1200&sh=1200&sm=fit',cap:'뷰 2'},
+   {u:'https://www.longchamp.com/dw/image/v2/BCVX_PRD/on/demandware.static/-/Sites-LC-master-catalog/default/dw2966e4a9/images/DIS/L2605089001_3.png?sw=1200&sh=1200&sm=fit',cap:'뷰 3'},
+   {u:'https://www.longchamp.com/dw/image/v2/BCVX_PRD/on/demandware.static/-/Sites-LC-master-catalog/default/dw221f08c4/images/DIS/L2605089001_5.png?sw=1200&sh=1200&sm=fit',cap:'뷰 5'},
+   {u:'https://www.longchamp.com/dw/image/v2/BCVX_PRD/on/demandware.static/-/Sites-LC-master-catalog/default/dwc0ef9330/images/DIS/L2605089001_7.png?sw=1200&sh=1200&sm=fit',cap:'뷰 7'}
+  ]},
+ {id:'x-double', name:'더블에이 A4 80g 복사용지', brand:'더블에이', srcT:'Double A Korea 공식 — A4 복사용지', srcU:'https://www2.doubleapaper.com/kr/kr/double-a-paper/a4',
+  note:'더블에이 공식 사이트의 A4 80gsm 제품 이미지입니다.',
+  imgs:[
+   {u:'https://www2.doubleapaper.com/kr/application/files/6515/8579/3149/A4-80-KR_paper_page-06.png',cap:'A4 80g 1박스(5권)'},
+   {u:'https://www2.doubleapaper.com/kr/application/files/2615/8579/3251/A4-80-group-KR_paper_page-06-06.png',cap:'A4 80g 박스 구성'},
+   {u:'https://www2.doubleapaper.com/kr/application/files/7715/8579/3332/A4-80-small_pack-KR_paper_page-06-06-06.png',cap:'A4 80g 소포장'}
+  ]}
+];
+const imgOf = (id) => IMGLIB.find(x => x.id === id) || null;
+const firstImg = (id) => { const it = imgOf(id); return it && it.imgs.length ? it.imgs[0].u : ''; };
+
+/* 몰별 인기 품목 → 대표 실물 이미지 매칭 (없으면 빈 문자열) */
+function mallThumb(name){
+  const n = String(name||'');
+  if(/프라다/.test(n)) return firstImg('p12');
+  if(/롱샴/.test(n)) return firstImg('x-long');
+  if(/더블에이/.test(n)) return firstImg('x-double');
+  if(/신라면/.test(n)) return firstImg('x-shin');
+  if(/너구리/.test(n)) return firstImg('x-neo');
+  if(/자일렉/.test(n)) return firstImg('p01');
+  if(/비비고/.test(n)) return firstImg('p02');
+  if(/햇반/.test(n)) return firstImg('p06');
+  if(/일리윤/.test(n)) return firstImg('p08');
+  return '';
+}
+
+/* 다중 이미지 갤러리 (클릭·스와이프) */
+function mountGallery(root, item, opts){
+  opts = opts || {};
+  const imgs = (item && item.imgs) || [];
+  if(!imgs.length){
+    root.innerHTML = `<div class="gal-empty"><b>제조사 공식 제품컷이 없습니다</b><br>${item&&item.srcU?`<a href="${item.srcU}" target="_blank" rel="noopener noreferrer">${esc(item.srcT||'제조사 페이지')} ↗</a>`:'제조사 페이지에서 직접 확인하세요.'}</div>`;
+    return null;
+  }
+  let i = Math.max(0, Math.min(imgs.length-1, Number(opts.start)||0));
+  root.innerHTML = `<div class="gal">
+    <div class="gal-main">
+      <img alt="" referrerpolicy="no-referrer" loading="lazy">
+      <span class="gtag">제조사 공식</span>
+      <button class="gnav prev" type="button" aria-label="이전 이미지">‹</button>
+      <button class="gnav next" type="button" aria-label="다음 이미지">›</button>
+      <span class="gcount"></span>
+    </div>
+    <div class="gal-cap"><span class="gcap"></span>${item.srcU?`<a class="gsrc" href="${item.srcU}" target="_blank" rel="noopener noreferrer">${esc(item.srcT||'출처')} ↗</a>`:''}</div>
+    <div class="gal-thumbs">${imgs.map((im,ix)=>`<button type="button" data-i="${ix}" aria-label="${ix+1}번째 이미지"><img src="${im.u}" alt="" loading="lazy" referrerpolicy="no-referrer"></button>`).join('')}</div>
+  </div>`;
+  const main = root.querySelector('.gal-main img');
+  const cnt = root.querySelector('.gcount'), cap = root.querySelector('.gcap');
+  const ths = Array.from(root.querySelectorAll('.gal-thumbs button'));
+  function show(n){
+    i = (n + imgs.length) % imgs.length;
+    const im = imgs[i];
+    main.src = im.u;
+    main.alt = (item.name||'') + ' — ' + (im.cap || '제조사 공식 이미지');
+    main.classList.toggle('fit-contain', !!im.contain);
+    main.style.objectPosition = im.pos || 'center';
+    cnt.textContent = (i+1) + ' / ' + imgs.length;
+    cap.textContent = im.cap || '제조사 공식 제품 이미지';
+    ths.forEach((t,ix)=>t.classList.toggle('on', ix===i));
+    if(opts.onPick) opts.onPick(i, im);
+  }
+  root.querySelector('.gnav.prev').addEventListener('click', ()=>show(i-1));
+  root.querySelector('.gnav.next').addEventListener('click', ()=>show(i+1));
+  ths.forEach(t=>t.addEventListener('click', ()=>show(Number(t.dataset.i))));
+  let sx = null;
+  const box = root.querySelector('.gal-main');
+  box.addEventListener('touchstart', e=>{ sx = e.touches[0].clientX; }, {passive:true});
+  box.addEventListener('touchend', e=>{
+    if(sx===null) return;
+    const dx = e.changedTouches[0].clientX - sx; sx = null;
+    if(Math.abs(dx) > 36) show(i + (dx < 0 ? 1 : -1));
+  }, {passive:true});
+  show(i);
+  return { show: show, count: imgs.length };
+}
+
+/* 제조사 실물 이미지 라이브러리 (시장조사 탭) */
+function openImageLib(id){
+  const it = imgOf(id); if(!it) return;
+  openModal(it.name, `
+    <div class="flex" style="margin-bottom:8px"><span class="tag real">제조사 공식 이미지</span><span class="pill">${it.imgs.length}컷</span>${it.brand?`<span class="pill">${esc(it.brand)}</span>`:''}</div>
+    <div id="libGal"></div>
+    <p class="mini mt10">${esc(it.note||'')}</p>
+    <div class="warnline mt10">이미지 저작권은 제조사·브랜드에 있습니다. 판매 페이지에 올리기 전에 공급처·제조사의 사용 허가를 확인하세요. 허가 없이 쓰면 저작권 침해가 될 수 있습니다.</div>`);
+  mountGallery($('#libGal'), it);
+}
+function renderImgLib(){
+  const el = $('#imgLibGrid'); if(!el) return;
+  el.innerHTML = IMGLIB.map(it=>`
+    <button class="imgcard" type="button" data-lib="${it.id}">
+      <div class="ph"><img src="${it.imgs[0].u}" alt="${esc(it.name)}" loading="lazy" referrerpolicy="no-referrer"><span class="n">${it.imgs.length}컷</span></div>
+      <div class="tx"><b>${esc(it.name)}</b><span>${esc(it.brand||'')} · ${esc(it.srcT.split('—')[0].trim())}</span></div>
+    </button>`).join('');
+  $$('#imgLibGrid [data-lib]').forEach(b=>b.addEventListener('click', ()=>openImageLib(b.dataset.lib)));
+  const c = $('#imgLibCount'); if(c) c.textContent = IMGLIB.reduce((s,x)=>s+x.imgs.length,0);
+}
+
 /* ---------------- 유틸 ---------------- */
 const $ = (s, r) => (r||document).querySelector(s);
 const $$ = (s, r) => Array.from((r||document).querySelectorAll(s));
@@ -1125,7 +1405,7 @@ function renderDash(){
         <span class="dot"></span><b>${esc(m.name)}</b><span>${esc(m.tag)}</span>
       </div>
       <div class="mb">
-        ${m.items.map(it=>`<div class="mi"><b>${esc(it.n)}</b><span><em>${won(it.p)}</em> · ${esc(it.note)}</span></div>`).join('')}
+        ${m.items.map(it=>{ const th = mallThumb(it.n); return `<div class="mi">${th?`<div class="mth"><img src="${th}" alt="${esc(it.n)} 실제 상품 이미지" loading="lazy" referrerpolicy="no-referrer"></div>`:''}<div style="min-width:0"><b>${esc(it.n)}</b><span><em>${won(it.p)}</em> · ${esc(it.note)}</span></div></div>`; }).join('')}
       </div>
       <div class="mf"><b>불만 유형</b> ${esc(m.pain)}<br><a href="${m.url}" target="_blank" rel="noopener noreferrer">공개 순위 페이지 ↗</a></div>
     </article>`).join('');
@@ -1141,12 +1421,16 @@ function renderDash(){
     + `<div class="mini" style="margin-top:4px">30% 이상 ${passed.length}개 / 전체 ${ps.length}개</div>`;
 
   const top = ps.slice().sort((a,b)=>gapPct(b)-gapPct(a)).slice(0,5);
-  $('#dashTop').innerHTML = top.map((p,i)=>`
-    <div class="order" data-open="${p.id}" style="cursor:pointer">
-      <div class="ol"><b>${i+1}. ${esc(p.name)}</b><span class="tag ${gapPct(p)>=30?'hot':'fail'}">${gapPct(p)>=30?'30%+':'미달'}</span></div>
-      <p>${won(lowOffer(p).eff)} → ${won(highOffer(p).eff)} · <b style="color:var(--coral2)">${pct(gapPct(p),1)}</b></p>
-    </div>`).join('');
+  $('#dashTop').innerHTML = top.map((p,i)=>{
+    const th = firstImg(p.id);
+    return `<div class="order" data-open="${p.id}" style="cursor:pointer">
+      <div class="dashrow">${th?`<div class="dth"><img src="${th}" alt="" loading="lazy" referrerpolicy="no-referrer"></div>`:''}
+        <div class="dtx"><div class="ol"><b>${i+1}. ${esc(p.name)}</b><span class="tag ${gapPct(p)>=30?'hot':'fail'}">${gapPct(p)>=30?'30%+':'미달'}</span></div>
+        <p>${won(lowOffer(p).eff)} → ${won(highOffer(p).eff)} · <b style="color:var(--coral2)">${pct(gapPct(p),1)}</b></p></div>
+      </div>
+    </div>`; }).join('');
   $$('#dashTop [data-open]').forEach(el=>el.addEventListener('click',()=>openProduct(el.dataset.open)));
+  renderImgLib();
 }
 
 /* ---------------- 02 30% 차익 ---------------- */
@@ -1182,7 +1466,7 @@ function renderGap(){
     const lo=lowOffer(p), hi=highOffer(p), g=gapPct(p), pass=g>=state.threshold;
     const m=calcMargin(p, saleDefault(p), 'smartstore');
     return `<div class="prow ${pass?'pass':'fail'}" data-open="${p.id}" role="button" tabindex="0">
-      <div class="ic" style="background:${(catColor[p.cat]||'#888')}18;border-color:${(catColor[p.cat]||'#888')}33">${p.emoji||'📦'}</div>
+      <div class="ic" style="background:${(catColor[p.cat]||'#888')}18;border-color:${(catColor[p.cat]||'#888')}33">${firstImg(p.id)?`<img src="${firstImg(p.id)}" alt="${esc(p.name)} 실제 상품 이미지" loading="lazy" referrerpolicy="no-referrer">`:(p.emoji||'📦')}</div>
       <div class="nm"><b>${esc(p.name)}</b><span>${esc(p.cat)} · ${statusTag(p)} ${p.rating?`★ ${p.rating} (${p.reviews||0})`:''}</span><span class="pxm">${won(lo.eff)} → ${won(hi.eff)}</span></div>
       <div class="px"><b>${won(lo.eff)}</b><span>${mallName(lo.mall)} → ${won(hi.eff)} ${mallName(hi.mall)}</span></div>
       <div class="gap"><b>${pct(g,1)}</b><span>${pass?'기준 통과':'기준 미달'}</span></div>
@@ -1218,8 +1502,10 @@ function openProduct(id){
   const p = byId(id); if(!p) return;
   const lo=lowOffer(p), hi=highOffer(p), g=gapPct(p);
   const mCh='smartstore', m=calcMargin(p, saleDefault(p), mCh);
+  const lib = imgOf(p.id);
   openModal(p.name, `
-    <div class="flex" style="margin-bottom:8px">${statusTag(p)}<span class="tag cat">${esc(p.cat)}</span>${p.rating?`<span class="pill">★ ${p.rating} · 리뷰 ${(p.reviews||0).toLocaleString()}</span>`:''}</div>
+    <div class="flex" style="margin-bottom:8px">${statusTag(p)}<span class="tag cat">${esc(p.cat)}</span>${p.rating?`<span class="pill">★ ${p.rating} · 리뷰 ${(p.reviews||0).toLocaleString()}</span>`:''}${lib?`<span class="pill">실물 이미지 <b>${lib.imgs.length}</b>컷</span>`:''}</div>
+    <div id="pdGal" class="mb10"></div>
     <p style="margin:0 0 8px;font-size:12px;color:var(--ink2)">${esc(p.spec)}</p>
     <div class="grid g3" style="gap:6px;margin-bottom:10px">
       <div class="kpi" style="padding:8px 10px"><b style="font-size:15px">${won(lo.eff)}</b><span>최저 실결제</span></div>
@@ -1248,6 +1534,8 @@ function openProduct(id){
       <button class="btn primary" data-act="studio" data-id="${p.id}">이 상품으로 상세페이지 →</button>
       <button class="btn" data-act="order" data-id="${p.id}">오더 만들기</button>
     </div>`);
+
+  mountGallery($('#pdGal'), lib || {name:p.name, imgs:[], srcU:(p.src&&p.src[0]?p.src[0].u:''), srcT:(p.src&&p.src[0]?p.src[0].t:'')});
 
   const saleEl = $('#calcSale'), chEl = $('#calcCh');
   const upd = ()=>{
@@ -1316,8 +1604,88 @@ function setStudioProduct(id){
   studioCopy = ruleCopy(p);
   renderCopy();
   drawImages();
+  renderStudioGallery();
   checkCompliance();
   updateStudioMini();
+}
+
+/* ---- 스튜디오: 제조사 실물 이미지 선택 + 배너 조합 ---- */
+let studioCut = 0;
+function renderStudioGallery(){
+  const el = $('#stGal'); if(!el) return;
+  const p = byId(state.studioId || ($('#stProduct') && $('#stProduct').value));
+  const it = p ? imgOf(p.id) : null;
+  if(!it || !it.imgs.length){
+    el.innerHTML = `<div class="gal-empty"><b>제조사 공식 제품컷이 없습니다</b><br>${p&&p.src&&p.src[0]?`<a href="${p.src[0].u}" target="_blank" rel="noopener noreferrer">${esc(p.src[0].t)} ↗</a>`:'제조사 페이지에서 직접 확인하세요.'}</div>`;
+    if($('#stGalCount')) $('#stGalCount').textContent = '이미지 없음';
+    studioCut = 0; renderCompose(); return;
+  }
+  if(studioCut >= it.imgs.length) studioCut = 0;
+  if($('#stGalCount')) $('#stGalCount').textContent = it.imgs.length + '컷 중 ' + (studioCut+1) + '번째';
+  mountGallery(el, it, {start:studioCut, onPick:(i)=>{
+    studioCut = i;
+    if($('#stGalCount')) $('#stGalCount').textContent = it.imgs.length + '컷 · ' + (i+1) + '번째 선택';
+    renderCompose();
+  }});
+}
+function studioCutImage(){
+  const p = byId(state.studioId); const it = p ? imgOf(p.id) : null;
+  return it && it.imgs[studioCut] ? it.imgs[studioCut] : null;
+}
+function renderCompose(){
+  const box = $('#stCompose'); if(!box) return;
+  const p = byId(state.studioId);
+  if(!p){ box.innerHTML = ''; return; }
+  const im = studioCutImage();
+  const title = (studioCopy && studioCopy.title) || ((p.spec||'').split('·').slice(0,2).join(' · ') || p.name);
+  const sale = Number($('#stSale') && $('#stSale').value) || saleDefault(p);
+  const lic = !!($('#stLic') && $('#stLic').checked);
+  const bullet = (studioCopy && studioCopy.bullets && studioCopy.bullets[0]) || (p.spec||'');
+  box.innerHTML = `
+    ${im?`<img src="${im.u}" alt="${esc(title)} 배너 미리보기" referrerpolicy="no-referrer">`:`<div style="aspect-ratio:4/3;display:grid;place-items:center;color:#8fa1b5;font-size:12px;background:#16283d">제조사 실물 이미지 없음 — 텍스트 배너만</div>`}
+    <div class="lic ${lic?'ok':''}">${lic?'사용 허가 확인':'미리보기 · 게시 전 허가 확인'}</div>
+    <div class="ov">
+      <span class="bd">제조사 실물 이미지</span>
+      <h4>${esc(title)}</h4>
+      <p>${esc(bullet)}</p>
+      <div class="pr"><b>${won(sale)}</b><span>무료배송 · 조건은 판매처 기준</span></div>
+    </div>`;
+}
+function saveCompose(){
+  const im = studioCutImage();
+  if(!im){ toast('선택된 실물 이미지가 없습니다'); return; }
+  const p = byId(state.studioId);
+  const img = new Image();
+  img.crossOrigin = 'anonymous'; img.referrerPolicy = 'no-referrer';
+  img.onload = () => {
+    try{
+      const W = 1200, H = 900, c = document.createElement('canvas'); c.width = W; c.height = H;
+      const x = c.getContext('2d');
+      const r = Math.max(W/img.naturalWidth, H/img.naturalHeight);
+      const dw = img.naturalWidth*r, dh = img.naturalHeight*r;
+      x.drawImage(img, (W-dw)/2, (H-dh)/2, dw, dh);
+      const g = x.createLinearGradient(0, H*0.35, 0, H);
+      g.addColorStop(0,'rgba(8,17,28,0)'); g.addColorStop(1,'rgba(8,17,28,.88)');
+      x.fillStyle = g; x.fillRect(0,0,W,H);
+      x.fillStyle = '#fff'; x.font = '900 46px "Noto Sans KR", sans-serif';
+      const t = ((studioCopy && studioCopy.title) || p.name).slice(0,34);
+      x.fillText(t, 56, H-150);
+      x.fillStyle = '#ffd27a'; x.font = '900 54px "Noto Sans KR", sans-serif';
+      x.fillText(won(Number($('#stSale') && $('#stSale').value) || saleDefault(p)), 56, H-84);
+      x.fillStyle = 'rgba(255,255,255,.7)'; x.font = '500 22px "Noto Sans KR", sans-serif';
+      x.fillText('제조사 공식 이미지 · 게시 전 사용 허가 확인 필요', 56, H-44);
+      c.toBlob(b=>{
+        if(!b){ toast('이미지 저장 실패'); return; }
+        const a = document.createElement('a'); a.href = URL.createObjectURL(b);
+        a.download = 'commerceflow-compose-' + Date.now() + '.png';
+        document.body.appendChild(a); a.click();
+        setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 800);
+        toast('배너 PNG를 저장했습니다');
+      }, 'image/png');
+    }catch(e){ toast('이미지 서버가 CORS를 허용하지 않아 저장할 수 없습니다. ‘선택 컷 원본 열기’로 저장하세요.'); }
+  };
+  img.onerror = () => toast('이미지 서버가 CORS를 허용하지 않아 저장할 수 없습니다. ‘선택 컷 원본 열기’로 저장하세요.');
+  img.src = im.u;
 }
 function updateStudioMini(){
   const p = byId(state.studioId || ($('#stProduct')&&$('#stProduct').value));
@@ -1348,8 +1716,15 @@ function renderStudioProduct(){
   setStudioProduct(want);
 }
 $('#stProduct').addEventListener('change', e=>setStudioProduct(e.target.value));
-$('#stSale').addEventListener('input', updateStudioMini);
+$('#stSale').addEventListener('input', ()=>{ updateStudioMini(); renderCompose(); });
 $('#stChannel').addEventListener('change', updateStudioMini);
+$('#stLic').addEventListener('change', ()=>{ renderCompose(); checkCompliance(); });
+$('#btnOpenCut').addEventListener('click', ()=>{
+  const im = studioCutImage();
+  if(!im){ toast('선택된 실물 이미지가 없습니다'); return; }
+  window.open(im.u, '_blank', 'noopener');
+});
+$('#btnSaveCompose').addEventListener('click', saveCompose);
 $('#btnStudioOrder').addEventListener('click', ()=>{ if(state.studioId) openOrderModal(state.studioId); });
 $('#btnStudioPo').addEventListener('click', ()=>{
   const p=byId(state.studioId); if(!p) return;
@@ -1519,6 +1894,8 @@ function checkCompliance(){
   if(claims.length) warnings.push({t:'warn', m:'검증 필요 표현: '+claims.join(', ')+' — 인증서·시험성적서 등 근거를 보관하세요.'});
   if(imgRisk) warnings.push({t:'bad', m:'원본 이미지/상세 복제 언급 — 저작권 침해 소지. 생성 이미지로 대체하세요.'});
   if(!studioCopy.faqs || studioCopy.faqs.length<3) warnings.push({t:'warn', m:'FAQ가 3개 미만 — 배송·교환·A/S 안내를 보강하세요.'});
+  const libIt = p ? imgOf(p.id) : null;
+  if(libIt && libIt.imgs.length && !($('#stLic') && $('#stLic').checked)) warnings.push({t:'warn', m:'제조사 실물 이미지 ' + libIt.imgs.length + '컷 사용 — 게시 전 공급처·제조사 사용 허가를 확인하세요(저작권).'});
 
   const score = clamp(100 - foundBrand.length*20 - sup.length*8 - claims.length*8 - (imgRisk?25:0) - ((!studioCopy.faqs||studioCopy.faqs.length<3)?10:0), 0, 100);
   const num = $('#compScore'); num.textContent = score;
