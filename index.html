@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- 보안 정책: 인라인 코드만 허용, 이미지·오디오는 로컬 데이터만, 네트워크는 HTTPS(AI 제공자 엔드포인트·사용자 Webhook)만 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rQLSkTr/SABOFMcn/V9MQDhdNTwfHKkk6viwmsna/6Q='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.openai.com https://api.anthropic.com https://api.groq.com https://openrouter.ai https://generativelanguage.googleapis.com https:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IKidoicgP/iw3Q4t3/iyCBGIM7Kw5JI+/M93tzJY8Yk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.openai.com https://api.anthropic.com https://api.groq.com https://openrouter.ai https://generativelanguage.googleapis.com https:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="color-scheme" content="light">
 <style>
 /* ============ 1. Design tokens ============ */
@@ -5019,12 +5019,13 @@ function bilingualPrompt(srcText){
     '"ko":{"purpose":"","summary":"","technicalIssues":[""],"samples":[{"product":"","grade":"","qty":"","note":""}],"actions":[{"task":"","owner":"","due":"YYYY-MM-DD","priority":"high|medium|low"}],"nextSteps":[""],"competitors":"","customerAttendees":["이름 / 소속·직함"],"ourAttendees":["이름 / 소속·직함"]},' +
     '"en":{"purpose":"","summary":"","technicalIssues":[""],"samples":[{"product":"","grade":"","qty":"","note":""}],"actions":[{"task":"","owner":"","due":"YYYY-MM-DD","priority":"high|medium|low"}],"nextSteps":[""],"competitors":"","customerAttendees":["Name / company & title"],"ourAttendees":["Name / title"]}}\n' +
     'Rules:\n' +
-    '- Use ONLY facts in the note. Never invent names, numbers, products, dates or promises. Unknown fields stay "" or [].\n' +
-    '- summary: 3-5 sentence executive summary of the meeting (핵심 요약).\n' +
+    '- Use ONLY facts in the note. Never invent names, numbers, products, dates, grades, concentrations, test results or promises. Unknown fields stay "" or [].\n' +
+    '- Samples: fill only product, grade, qty, note that the note actually states. If the note says only "2kg sample of DISPERBYK-190", then grade and note must be "".\n' +
+    '- summary: 3-5 sentence executive summary of the meeting (핵심 요약). Do not add plans or commitments that were not discussed.\n' +
     '- technicalIssues: technical issues, test results and sample/test requests discussed (기술 이슈·샘플 요청). One item per line of thought.\n' +
-    '- actions: concrete follow-ups with owner, due date and priority. If owner or due is not stated, use "". Relative weekday expressions ("next Tuesday", "다음 화요일") mean the nearest upcoming such weekday after today.\n' +
+    '- actions: concrete follow-ups with owner, due date and priority. If owner or due is not stated, use "". A bare weekday or "next <weekday>" means the nearest upcoming date with that weekday in the list above; "next week <weekday>" means the same weekday in the following week.\n' +
     '- Never translate or transliterate company names or brand names; keep them exactly as in the note in both languages.\n' +
-    '- nextSteps: 1-3 next steps or the next meeting.\n' +
+    '- nextSteps: 1-3 next steps or the next meeting. Only restate follow-ups already in the note; do not add new commitments.\n' +
     '- products: additive/product names mentioned (e.g. DISPERBYK-190). Write product codes in the standard joined form (DISPERBYK-190, BYK-024) when the note splits or spaces them.\n' +
     '- Korean uses formal business Korean (합니다체). English is concise B2B technical-sales English and a faithful counterpart of the Korean version, not a literal translation of the transcript.\n' +
     '- Company names, product codes, numbers and units must be identical across ko and en.\n' +
@@ -5216,6 +5217,19 @@ function renderDashboard(){
       return '<div class="mbar"><span class="lab">' + (parseInt(m.slice(5), 10)) + '월</span><span class="bar"><i style="width:' + Math.round(v / max * 100) + '%"></i></span><span class="v">' + v + '</span></div>';
     }).join('') + '</div>';
   }
+  renderRecent();
+}
+function renderRecent(){
+  const cnt = document.getElementById('recentCount'), body = document.getElementById('recentBody');
+  if (!cnt || !body) return;
+  const list = loadReports().slice(0, 6);
+  cnt.textContent = list.length;
+  body.innerHTML = list.length ? list.map(r =>
+    '<div class="recent-item"><div class="ri-main" data-recent="' + esc(r.id) + '">' +
+      '<div class="ri-t">' + esc(r.company || '고객사') + ' · ' + esc(shortDate(r.visitDate)) + '</div>' +
+      '<div class="ri-s">' + esc(truncate(r.purpose || r.docNo || '', 42)) + '</div></div>' +
+      '<button class="ri-del" type="button" data-recent-del="' + esc(r.id) + '" aria-label="삭제"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg></button></div>'
+  ).join('') : '<div class="recent-empty">저장된 보고서가 없습니다.</div>';
 }
 function toggleDashAction(recId, idx, done){
   const list = loadReports();
@@ -6732,6 +6746,17 @@ function bindAll(){
       closeModal('backupModal');
       closeDrawer();
     });
+  });
+
+  /* recent list (preview pane) */
+  const recentHead = $('#recentHead');
+  if (recentHead) recentHead.addEventListener('click', () => { const c = $('#recentCard'); if (c) c.classList.toggle('open'); });
+  const recentBody = $('#recentBody');
+  if (recentBody) recentBody.addEventListener('click', e => {
+    const del = e.target.closest('[data-recent-del]');
+    if (del) { e.stopPropagation(); deleteReport(del.dataset.recentDel); return; }
+    const it = e.target.closest('[data-recent]');
+    if (it) loadReport(it.dataset.recent);
   });
 
   /* archive */
