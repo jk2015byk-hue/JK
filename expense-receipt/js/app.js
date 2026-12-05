@@ -1010,8 +1010,8 @@
       '<label class="switch" style="margin-top:10px"><input type="checkbox" id="mcReset" checked><span>' + (ko()
         ? '저장 후 이 달 영수증과 작성대기를 비우고 다음 달 입력 시작' : 'After saving, clear this month\'s receipts and drafts') + '</span></label>' +
       '<p class="hint">' + (ko()
-        ? '비우더라도 영수증 사진은 아카이브 재출력용으로 이 기기에 남습니다. 마감한 달은 [📦 아카이브]에서 언제든 열람·재출력·JSON/CSV로 내보낼 수 있습니다.'
-        : 'Photos stay on this device so the archive can be re-printed. Closed months can be opened, re-printed or exported as JSON/CSV from the archive list.') + '</p>';
+        ? '비우면 그 달 영수증은 현재 목록과 총 지출 집계에서 빠지고 아카이브에만 남습니다(Entertainment 월별 누적은 아카이브까지 합산). 영수증 사진은 재출력용으로 이 기기에 보관되고, 마감한 달은 대시보드의 📦 아카이브 목록에서 언제든 열람·재출력·JSON/CSV로 내보낼 수 있습니다.'
+        : 'If cleared, the month leaves the live list and the running total and stays in the archive only (the Entertainment dashboard still adds archived months). Photos are kept on this device for re-printing; closed months can be opened, re-printed or exported as JSON/CSV from the 📦 archive list.') + '</p>';
     var foot = '<button class="btn pri" type="button" data-mfact="do-close" style="flex:1">📦 ' + esc(month) + ' ' + t('arSaveN') + '</button>' +
       '<button class="btn" type="button" data-mfclose>' + t('cancel') + '</button>';
     openMf((ko() ? '월마감 · ' : 'Close month · ') + month, body, foot);
