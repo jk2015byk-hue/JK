@@ -11,7 +11,7 @@
 <meta name="application-name" content="CommerceFlow">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="국내 Top 5 쇼핑몰 소싱 · 30% 가격차 선별 · 저작권 안전 상세페이지 · 오더/발주/배송 · AI CS까지 한 화면에서. 실제 결제·자동 크롤링 없는 반자동 워크플로우.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ADIzmAVrJ1qjtzB7yE1XMJRRUkWyq/pssDCmTpSW4V8=' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'none'; connect-src https://api.groq.com; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Vo9Cn/gapQvQSruj50iEiTKdokdszQnYMX/fpi8IVaQ=' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'none'; connect-src https://api.groq.com; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'; manifest-src 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -334,6 +334,9 @@ main{max-width:1180px;margin:0 auto;padding:18px 16px 0}
 .gal-thumbs img{width:100%;height:100%;object-fit:cover;display:block}
 .gal-empty{border:1px dashed var(--line);border-radius:12px;padding:12px;font-size:11px;color:var(--muted);background:var(--card2);text-align:center;line-height:1.5}
 img.imgfail{opacity:0}
+.imgcard .ph.noimg::after{content:'제조사 서버가 이미지를 차단했습니다';position:absolute;inset:0;display:grid;place-items:center;font-size:10px;color:var(--faint);text-align:center;padding:12px;line-height:1.5}
+.prow .ic.noimg::after{content:'📦';font-size:16px}
+.dashrow .dth.noimg::after,.mall .mi .mth.noimg::after{content:'📦';font-size:14px;display:grid;place-items:center;height:100%}
 .gal-main .gfail{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:14px;font-size:11px;color:var(--muted);background:#f2eee5;line-height:1.5}
 .gal-main.failed .gfail{display:grid}
 .gal-thumbs button.failthumb{background:repeating-linear-gradient(45deg,#efeae0,#efeae0 4px,#e6e0d4 4px,#e6e0d4 8px)}
@@ -1318,10 +1321,13 @@ function renderImgLib(){
   const c = $('#imgLibCount'); if(c) c.textContent = IMGLIB.reduce((s,x)=>s+x.imgs.length,0);
 }
 
-/* 이미지 로드 실패를 깨진 아이콘 대신 빈 타일로 처리 */
+/* 이미지 로드 실패를 깨진 아이콘 대신 안내 타일로 처리 */
 document.addEventListener('error', e=>{
   const t = e.target;
-  if(t && t.tagName === 'IMG') t.classList.add('imgfail');
+  if(!t || t.tagName !== 'IMG') return;
+  t.classList.add('imgfail');
+  ['.ph','.ic','.dth','.mth'].forEach(sel=>{ const el = t.closest(sel); if(el) el.classList.add('noimg'); });
+  if(t.closest('.gal-thumbs')) t.closest('button').classList.add('failthumb');
 }, true);
 
 /* ---------------- 유틸 ---------------- */
