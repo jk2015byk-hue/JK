@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- 보안 정책: 인라인 코드만 허용, 이미지·오디오는 로컬 데이터만, 네트워크는 HTTPS(AI 제공자 엔드포인트·사용자 Webhook)만 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MxvWfkUvROuD3V3G+GMG+Zgc5PibUQh+AFxgJbJ/G4w='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.openai.com https://api.anthropic.com https://api.groq.com https://openrouter.ai https://generativelanguage.googleapis.com https:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YJpMVr6QODygKC4chsa9wKyltMMth5S63YFw28cvidI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.openai.com https://api.anthropic.com https://api.groq.com https://openrouter.ai https://generativelanguage.googleapis.com https:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="color-scheme" content="light">
 <style>
 /* ============ 1. Design tokens ============ */
@@ -5065,27 +5065,31 @@ function koReportPurity(ko){
     || (ko.nextSteps || []).some(koreanFieldBad);
   return !bad;
 }
+async function koreanize(s){
+  const raw = await callAI(
+    'Translate the following into natural formal business Korean (합니다체). Keep product codes, brand names, company names, numbers and units unchanged. Return ONLY the translated text, with no quotes, JSON or explanation.\n\n' + String(s),
+    { maxTokens:260, temperature:0.1 }
+  );
+  return fixProductCodes(String(raw || '').replace(/^[\s"'“”]+|[\s"'“”]+$/g, ''));
+}
 async function ensureKorean(ko){
-  const payload = {
-    summary: ko.summary, purpose: ko.purpose, competitors: ko.competitors,
-    technicalIssues: ko.technicalIssues || [],
-    actionTasks: (ko.actions || []).map(a => a.task),
-    nextSteps: ko.nextSteps || []
+  const fix = async (get, set) => {
+    const cur = get();
+    if (!koreanFieldBad(cur)) return;
+    try { const t = await koreanize(cur); if (t && !koreanFieldBad(t)) set(t); } catch (e) {}
   };
-  try {
-    const raw = await callAI(
-      'Translate every string value below into natural formal business Korean (합니다체). Keep product codes, brand names, company names, numbers and units unchanged. Do not add or drop content. Return ONLY minified JSON with exactly the same keys and the same array lengths.\n\n' + JSON.stringify(payload),
-      { json:true, maxTokens:1800, temperature:0.1 }
-    );
-    const j = parseAIJson(raw);
-    const S = v => fixProductCodes(String(v == null ? '' : v).trim());
-    if (typeof j.summary === 'string' && j.summary.trim()) ko.summary = S(j.summary);
-    if (typeof j.purpose === 'string' && j.purpose.trim()) ko.purpose = S(j.purpose);
-    if (typeof j.competitors === 'string' && j.competitors.trim()) ko.competitors = S(j.competitors);
-    if (Array.isArray(j.technicalIssues) && j.technicalIssues.length === (ko.technicalIssues || []).length) ko.technicalIssues = j.technicalIssues.map(S);
-    if (Array.isArray(j.actionTasks) && j.actionTasks.length === (ko.actions || []).length) (ko.actions || []).forEach((a, i) => { a.task = S(j.actionTasks[i]); });
-    if (Array.isArray(j.nextSteps) && j.nextSteps.length === (ko.nextSteps || []).length) ko.nextSteps = j.nextSteps.map(S);
-  } catch (e) { /* 번역 보정 실패는 원문을 그대로 둔다 */ }
+  await fix(() => ko.summary, v => { ko.summary = v; });
+  await fix(() => ko.purpose, v => { ko.purpose = v; });
+  await fix(() => ko.competitors, v => { ko.competitors = v; });
+  for (let i = 0; i < (ko.technicalIssues || []).length; i++) {
+    await fix(() => ko.technicalIssues[i], v => { ko.technicalIssues[i] = v; });
+  }
+  for (let i = 0; i < (ko.actions || []).length; i++) {
+    await fix(() => ko.actions[i].task, v => { ko.actions[i].task = v; });
+  }
+  for (let i = 0; i < (ko.nextSteps || []).length; i++) {
+    await fix(() => ko.nextSteps[i], v => { ko.nextSteps[i] = v; });
+  }
   return ko;
 }
 function weekdayIndexFromText(src){
@@ -5150,6 +5154,13 @@ async function aiGenerateBilingual(srcText){
 function applyBilingualReport(ai){
   if (!ai) return;
   const ko = ai.ko || {}, en = ai.en || {};
+  /* 우선순위가 비어 있으면 기한으로 보정 */
+  (ko.actions || []).forEach(a => {
+    if (!a.priority && a.due) {
+      const di = dashDueInfo(a.due);
+      a.priority = (di.days != null && di.days <= 7) ? 'high' : 'medium';
+    }
+  });
   state.aiReport = ai;
   if (ai.company && !state.meta.company.trim()) state.meta.company = ai.company;
   if (!state.meta.customerKey && state.meta.company.trim()) state.meta.customerKey = resolveCustomerKey(state.meta.company);
