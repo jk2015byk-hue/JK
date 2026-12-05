@@ -1193,37 +1193,13 @@
     });
   }
 
-  /* 영수증 사진 시트도 항목(17개) 단위로 묶고, 항목 안은 일자순 4장/페이지 */
-  function sheetCatPage(cat, pageItems, allItems, part, parts, catSum, imgOf, lang) {
-    return function (pn, total) {
-      var k = lang === 'ko';
-      var pSum = totalKRW(pageItems);
-      var sub = [];
-      if (parts > 1) sub.push((k ? '항목 ' : 'cat. ') + allItems.length + (k ? '건 ' : ' items ') + BE.money(catSum) + ' · ' + part + '/' + parts);
-      sub.push('p.' + pn + ' / ' + total);
-      return '<div class="ph2"><span>' + esc(cat.em + ' ' + BE.lab(cat)) + '</span>' +
-        '<span class="cnt">' + esc('· ' + pageItems.length + (k ? '건' : ' items') + ' · ' + BE.money(pSum)) + '</span>' +
-        '<span class="sub">' + esc(sub.join(' · ')) + '</span></div>' +
-        shotsGridHTML(pageItems, imgOf, lang);
-    };
-  }
+  /* 영수증 사진 시트 — 항목(17개) 단위 섹션으로 묶고, 항목 안은 일자순.
+     한 장에는 사진 4장까지(섹션은 항목 머리말로 구분) 채우고, 넘치면 다음 장으로 보낸다. */
+  var SHEET_SEC_MM = 10, SHEET_ROW_MM = 95, SHEET_PAGE_MM = 254;
 
-  function sheetCatGroupPage(cat, g, part, parts, imgOf, lang) {
-    return function (pn, total) {
-      var k = lang === 'ko';
-      var items = g.items.slice(part * 4, part * 4 + 4);
-      return '<div class="gph"><div class="gt">' + esc(cat.em + ' ' + BE.lab(cat)) + ' · ' + (k ? '통합 그룹 (같은 날짜·시간대·목적)' : 'GROUP · same day, time window, purpose') + '</div>' +
-        '<h3>' + esc(BE.dayLabel(g.date)) + ' ' + esc(BE.groupTimeLabel(g)) + ' · ' + esc(g.purpose || (k ? '목적 미입력' : 'No purpose')) + '</h3>' +
-        '<div class="gm"><span>' + (k ? '이 항목 ' : 'Category ') + '<b>' + esc(cat.em + ' ' + BE.lab(cat)) + '</b></span>' +
-        '<span><b>' + g.n + (k ? '건' : ' items') + '</b></span>' +
-        '<span>' + (k ? '그룹 합산 ' : 'Group total ') + '<b>' + BE.money(g.total) + '</b></span>' +
-        '<span>p.' + pn + ' / ' + total + (parts > 1 ? ' · ' + (part + 1) + '/' + parts : '') + '</span>' +
-        '</div></div>' +
-        shotsGridHTML(items, imgOf, lang);
-    };
-  }
+  function shotsRowsMM(n) { return Math.ceil(Math.min(n, 4) / 2) * SHEET_ROW_MM; }
 
-  function catSheetPages(list, groups, imgOf, lang) {
+  function catSheetSections(list, groups, lang) {
     var byCat = {};
     list.forEach(function (r) { (byCat[r.cat] = byCat[r.cat] || []).push(r); });
     var out = [];
@@ -1240,14 +1216,63 @@
       var rest = items.filter(function (r) { return !inBig[r.id]; });
       big.forEach(function (g) {
         var parts = Math.ceil(g.n / 4);
-        for (var part = 0; part < parts; part++) out.push(sheetCatGroupPage(c, g, part, parts, imgOf, lang));
+        for (var part = 0; part < parts; part++) {
+          var gi = g.items.slice(part * 4, part * 4 + 4);
+          out.push({ kind: 'group', cat: c, g: g, items: gi, part: part + 1, parts: parts, catN: items.length, catSum: catSum,
+            h: 26 + shotsRowsMM(gi.length) });
+        }
       });
       var restParts = Math.ceil(rest.length / 4);
       for (var i = 0; i < rest.length; i += 4) {
-        out.push(sheetCatPage(c, rest.slice(i, i + 4), items, i / 4 + 1, restParts, catSum, imgOf, lang));
+        var chunk = rest.slice(i, i + 4);
+        out.push({ kind: 'cat', cat: c, items: chunk, part: i / 4 + 1, parts: restParts, catN: items.length, catSum: catSum,
+          h: SHEET_SEC_MM + shotsRowsMM(chunk.length) });
       }
     });
     return out;
+  }
+
+  function packSheetSections(secs, cap) {
+    var pages = [], cur = [], h = 0;
+    secs.forEach(function (s) {
+      if (cur.length && h + s.h > cap) { pages.push(cur); cur = []; h = 0; }
+      cur.push(s); h += s.h;
+    });
+    if (cur.length) pages.push(cur);
+    return pages.length ? pages : [[]];
+  }
+
+  function sheetCatPageBuilder(secs, imgOf, lang) {
+    return function (pn, total) {
+      var k = lang === 'ko';
+      var n = 0;
+      secs.forEach(function (s) { n += s.items.length; });
+      var head = '<div class="ph2"><span>' + (k ? '영수증 첨부' : 'Receipt photos') + '</span>' +
+        '<span class="sub">' + (k ? '17개 항목별 묶음 · 일자순' : 'By category · date order') + ' · ' +
+        (k ? '이 페이지 ' + n + '건' : n + ' items') + ' · p.' + pn + ' / ' + total + '</span></div>';
+      var body = secs.map(function (s) {
+        var secHead;
+        if (s.kind === 'group') {
+          secHead = '<div class="gph"><div class="gt">' + esc(s.cat.em + ' ' + BE.lab(s.cat)) + ' · ' + (k ? '통합 그룹 (같은 날짜·시간대·목적)' : 'GROUP · same day, time window, purpose') + '</div>' +
+            '<h3>' + esc(BE.dayLabel(s.g.date)) + ' ' + esc(BE.groupTimeLabel(s.g)) + ' · ' + esc(s.g.purpose || (k ? '목적 미입력' : 'No purpose')) + '</h3>' +
+            '<div class="gm"><span>' + (k ? '이 항목 ' : 'Category ') + '<b>' + esc(s.cat.em + ' ' + BE.lab(s.cat)) + '</b></span>' +
+            '<span><b>' + s.g.n + (k ? '건' : ' items') + '</b></span>' +
+            '<span>' + (k ? '그룹 합산 ' : 'Group total ') + '<b>' + BE.money(s.g.total) + '</b></span>' +
+            '<span>' + (k ? '항목 합계 ' : 'Category total ') + BE.money(s.catSum) + '</span>' +
+            (s.parts > 1 ? '<span>' + s.part + '/' + s.parts + '</span>' : '') +
+            '</div></div>';
+        } else {
+          var pSum = totalKRW(s.items);
+          secHead = '<div class="cath"><span class="em">' + s.cat.em + '</span><b>' + esc(BE.lab(s.cat)) + '</b>' +
+            '<span class="cn">' + s.items.length + (k ? '건' : ' items') + '</span>' +
+            '<span class="cs">' + BE.money(pSum) + '</span>' +
+            (s.parts > 1 ? '<span class="cc">' + s.part + '/' + s.parts + ' · ' + (k ? '항목 ' : 'cat. ') + s.catN + (k ? '건 ' : ' items ') + BE.money(s.catSum) + '</span>' : '') +
+            '</div>';
+        }
+        return '<div class="catsec">' + secHead + shotsGridHTML(s.items, imgOf, lang) + '</div>';
+      }).join('');
+      return head + body;
+    };
   }
 
   function buildReportPages(list, opts) {
@@ -1260,10 +1285,15 @@
     var groups = BE.groupReceipts(list);
     list.forEach(function (r, i) { r._no = i + 1; });
     var builders = summaryCatPages(list, st, groups, lang);
-    if (withImg) builders = builders.concat(catSheetPages(list, groups, imgOf, lang));
+    if (withImg) {
+      var secs = catSheetSections(list, groups, lang);
+      packSheetSections(secs, SHEET_PAGE_MM).forEach(function (pageSecs) {
+        builders.push(sheetCatPageBuilder(pageSecs, imgOf, lang));
+      });
+    }
     var total = builders.length;
     return builders.map(function (b, i) {
-      return '<div class="pg"><div class="doc">' + b(i + 1, total) + pageFoot(i + 1, total) + '</div></div>';
+      return '<div class="pg mode-cat"><div class="doc">' + b(i + 1, total) + pageFoot(i + 1, total) + '</div></div>';
     });
   }
 
@@ -1376,13 +1406,20 @@
       'tr.dsub td{background:#f6f9fb;color:#333;font-size:10px;font-weight:800}tr.dsub td.r{font-weight:900}' +
       '.catnote{font-size:9.4px;color:#555;margin:2px 0 4px}' +
       '.conth{font-size:9px;color:#0b6b52;font-weight:900;letter-spacing:.4px;border-bottom:1px dashed #b9cdd8;padding-bottom:3px;margin-bottom:2px}' +
+      '.catsec{margin:0 0 10px}.catsec:last-child{margin-bottom:0}.catsec .cath{margin-top:0}.catsec .shots{margin-top:2px}' +
       '.pgfoot{margin-top:auto;padding-top:6px;border-top:1px solid #dde3ea;font-size:8.6px;color:#777;display:flex;justify-content:space-between}' +
       '.sign{display:flex;justify-content:flex-end;gap:26px;font-size:11px;margin-top:14px}.sign span{border-top:1px solid #111;padding-top:3px;min-width:110px;text-align:center}' +
       '.foot{font-size:9.5px;color:#777;margin-top:10px;border-top:1px solid #dde3ea;padding-top:5px}' +
       '@page{size:A4;margin:10mm 9mm}@media print{body{background:#fff;padding:0}.pg{width:auto;min-height:0;margin:0;padding:0;box-shadow:none;border-radius:0;break-after:page;page-break-after:always}.pg:last-child{break-after:auto;page-break-after:auto}.shot{break-inside:avoid}' +
       '.drop{display:none}.doc{font-size:8.8px;line-height:1.28}.doc h1{font-size:16px}.doc h2{font-size:10.5px;margin:7px 0 3px}.doc th,.doc td{font-size:8.4px;padding:2px 3px}' +
       '.doc th,.doc thead{display:table-header-group}.cath{margin:4px 0 2px;padding:2px 5px;font-size:9.4px;border-left-width:3px}.cath b{font-size:9.6px}.cath .cn,.cath .cs{font-size:8.2px}' +
-      'tr.dsub td{font-size:8px}.conth{font-size:7.6px}.pgfoot{margin-top:6mm}}';
+      'tr.dsub td{font-size:8px}.conth{font-size:7.6px}.pgfoot{margin-top:6mm}' +
+      '.pg.mode-cat .doc{font-size:11.2px;line-height:1.35}.pg.mode-cat .doc h1{font-size:18px}.pg.mode-cat .doc h2{font-size:12.4px;margin:9px 0 4px}' +
+      '.pg.mode-cat .doc .meta{font-size:10.6px}.pg.mode-cat .doc th,.pg.mode-cat .doc td{font-size:10.2px;padding:3px 4px}' +
+      '.pg.mode-cat .cath{font-size:11px;margin:6px 0 2px;padding:3px 6px}.pg.mode-cat .cath b{font-size:11.2px}' +
+      '.pg.mode-cat .cath .cn,.pg.mode-cat .cath .cs{font-size:9.4px}.pg.mode-cat tr.dsub td{font-size:9.4px}' +
+      '.pg.mode-cat .catnote{font-size:8.8px}.pg.mode-cat .conth{font-size:8.4px}.pg.mode-cat .catsec{margin:0 0 4mm}' +
+      '.pg.mode-cat .ph2{font-size:11.4px}.pg.mode-cat .ph2 .sub{font-size:9px}.pg.mode-cat .shot .lb{font-size:9px}}';
     return '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
       '<title>' + esc('비용처리 요약서 ' + (list.length ? list[0].date + ' ~ ' + list[list.length - 1].date : '')) + '</title>' +
       '<style>' + css + '</style></head><body>' + pages.join('') + '</body></html>';
