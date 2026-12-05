@@ -546,6 +546,12 @@ body:not([data-tab="today"]) .fab{display:none}
 (function(){
 'use strict';
 
+/* 진단용: 화면에는 영향 없이 JS·CSP 오류만 모아 둔다 */
+window.__schedErrors = [];
+window.addEventListener('error', function(e){ try{ window.__schedErrors.push(String((e && e.message) || 'error')); }catch(_e){} });
+window.addEventListener('unhandledrejection', function(e){ try{ window.__schedErrors.push('rejection:' + String((e && e.reason) || '')); }catch(_e){} });
+window.addEventListener('securitypolicyviolation', function(e){ try{ window.__schedErrors.push('csp:' + e.violatedDirective + ':' + (e.blockedURI || '')); }catch(_e){} });
+
 /* ═════════════ 상수 ═════════════ */
 var LS = 'schedai_v1';
 var LS_FIRED = 'schedai_fired_v1';
