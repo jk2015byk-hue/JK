@@ -1,5 +1,8 @@
-/* BizExpense Pro service worker — app shell cache */
-const CACHE = 'bizexpense-v3';
+/* BizExpense Pro service worker — app shell cache (v4)
+   v4: 코드·HTML은 네트워크 우선으로 받아 아이폰 Safari가 옛 JS를 계속 쓰지 않게 함.
+   캐시는 오프라인 폴백용으로만 쓰고, 새 워커는 skipWaiting + clients.claim으로 바로 교체된다. */
+const VERSION = 'bizexpense-v4';
+const CACHE = VERSION;
 const SHELL = [
   './',
   './index.html',
@@ -9,6 +12,7 @@ const SHELL = [
   './icon-192.png',
   './icon-512.png'
 ];
+const NET_FIRST = /(^|\/)(index\.html)?$|\/js\/|\/manifest\.json$/;
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
@@ -27,8 +31,16 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('message', (e) => {
-  if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
+  const d = e.data || {};
+  if (d.type === 'SKIP_WAITING') self.skipWaiting();
+  if (d.type === 'VERSION' && e.source) e.source.postMessage({ type: 'VERSION', version: VERSION });
 });
+
+/* 캐시에 넣을 때는 요청 URL이 아니라 경로 키로 넣어 해시(#groq_key=)·쿼리와 무관하게 맞춘다 */
+function cachePut(req, res) {
+  const cp = res.clone();
+  caches.open(CACHE).then((c) => c.put(req, cp)).catch(() => {});
+}
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;
@@ -38,25 +50,35 @@ self.addEventListener('fetch', (e) => {
 
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req)
+      fetch(new Request(req.url, { cache: 'reload' }))
         .then((res) => {
-          const cp = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, cp)).catch(() => {});
+          if (res && res.status === 200) cachePut(req, res);
           return res;
         })
-        .catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html')))
+        .catch(() => caches.match(req, { ignoreSearch: true })
+          .then((hit) => hit || caches.match('./index.html') || caches.match('./')))
+    );
+    return;
+  }
+
+  /* 앱 코드(HTML·JS·manifest)는 네트워크 우선 — 배포하면 아이폰에서도 바로 새 코드가 뜬다 */
+  if (NET_FIRST.test(url.pathname)) {
+    e.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.status === 200 && res.type === 'basic') cachePut(req, res);
+          return res;
+        })
+        .catch(() => caches.match(req, { ignoreSearch: true }))
     );
     return;
   }
 
   e.respondWith(
-    caches.match(req).then((hit) => {
+    caches.match(req, { ignoreSearch: true }).then((hit) => {
       const net = fetch(req)
         .then((res) => {
-          if (res && res.status === 200 && res.type === 'basic') {
-            const cp = res.clone();
-            caches.open(CACHE).then((c) => c.put(req, cp)).catch(() => {});
-          }
+          if (res && res.status === 200 && res.type === 'basic') cachePut(req, res);
           return res;
         })
         .catch(() => hit);

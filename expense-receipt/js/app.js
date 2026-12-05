@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   var BE = window.BE;
+  var APP_VERSION = '3.1.0';
   var S = {
     receipts: [],
     urls: {},          // imgId -> objectURL
@@ -69,6 +70,9 @@
 
   /* ───────── 부팅 ───────── */
   async function boot() {
+    /* 키 해시는 가장 먼저 처리한다 — IndexedDB·이미지 로딩이 늦거나 실패해도 키는 저장되어야 한다 */
+    hashKey();
+    window.addEventListener('hashchange', hashKey);
     try {
       await BE.openDB();
       S.receipts = await BE.dbAll('receipts');
@@ -81,11 +85,33 @@
     initSettingsForm();
     initReportRange();
     bindEvents();
-    hashKey();
     refreshGroups();
     renderAll();
     if ('serviceWorker' in navigator) {
-      var regSW = function () { navigator.serviceWorker.register('sw.js').catch(function () { }); };
+      var hadController = !!navigator.serviceWorker.controller;
+      var reloaded = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        /* 새 버전 워커가 제어를 잡으면 한 번만 새로 고쳐 최신 코드로 바꾼다 (첫 설치는 새로고침 없음) */
+        if (!hadController) { hadController = true; return; }
+        if (reloaded) return;
+        reloaded = true;
+        try { location.reload(); } catch (e) { }
+      });
+      var regSW = function () {
+        navigator.serviceWorker.register('sw.js').then(function (reg) {
+          try { reg.update(); } catch (e) { }
+          if (reg.waiting) { try { reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (e) { } }
+          reg.addEventListener('updatefound', function () {
+            var nw = reg.installing;
+            if (!nw) return;
+            nw.addEventListener('statechange', function () {
+              if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                try { nw.postMessage({ type: 'SKIP_WAITING' }); } catch (e) { }
+              }
+            });
+          });
+        }).catch(function () { });
+      };
       if (document.readyState === 'complete') regSW();
       else window.addEventListener('load', regSW);
     }
@@ -120,13 +146,17 @@
       ? (ko() ? '✨ 사진을 올리면 AI가 영수증을 바로 읽어 일자·시간·통화·금액·항목·사용목적을 자동으로 채웁니다.'
         : '✨ Add a photo and AI reads the receipt, filling date, time, currency, amount, category and purpose.')
       : t('aiNoKeyHint');
-    $('aiNoKey').textContent = t('aiNoKeyHint');
+    if ($('aboutTxt')) $('aboutTxt').textContent = 'BizExpense Pro v' + APP_VERSION + ' · ' + (ko()
+      ? '기업용 영수증·비용처리 정리기 · 설치형 웹앱(PWA)'
+      : 'Corporate receipt & expense organizer · PWA');
+    $('aiNoKeyMsg').textContent = t('aiNoKeyHint');
+    if ($('aiNoKeyInput')) $('aiNoKeyInput').placeholder = ko() ? 'Groq 키(gsk_...) 붙여넣기' : 'Paste a Groq key (gsk_...)';
     $('repHint').textContent = ko()
       ? "출력은 A4 기준입니다. 요약 1페이지 + 영수증 첨부(한 페이지 4개)로 인쇄되고, 같은 날짜·비슷한 시간대·같은 목적의 영수증 3건 이상은 전용 페이지에 모여 합산됩니다. iPhone·Android는 인쇄 대화상자에서 'PDF로 저장'을 고르세요."
       : 'A4 print: 1 summary page + receipt pages (4 per page). Receipts on the same date, within 2 hours and with the same purpose are grouped (3+) onto a dedicated page. On iPhone/Android choose "Save as PDF".';
     $('capHint').textContent = ko()
-      ? '사진은 이 기기(IndexedDB)에만 저장되고, 자동으로 최대 1200px·JPEG 78%로 줄여 보관합니다.'
-      : 'Photos stay on this device (IndexedDB), auto-resized to max 1200px at JPEG 78%.';
+      ? '사진은 이 기기(IndexedDB)에만 저장되고, 자동으로 최대 1400px·JPEG 78%로 줄여 보관합니다.'
+      : 'Photos stay on this device (IndexedDB), auto-resized to max 1400px at JPEG 78%.';
     $('aiHint').textContent = ko()
       ? '키를 넣지 않아도 수동 입력은 그대로 동작합니다. 키는 이 브라우저(localStorage)에만 저장되고, 사진은 선택한 제공자에게만 전송됩니다.'
       : 'Manual entry works without a key. Keys are stored only in this browser (localStorage) and photos go only to the chosen provider.';
@@ -146,11 +176,14 @@
     updateAIHint();
   }
 
-  /* #groq_key=... 로 전달된 무료 키를 이 브라우저에만 저장하고 주소창에서 지운다. */
+  /* #groq_key=... 로 전달된 무료 키를 이 브라우저에만 저장하고 주소창에서 지운다.
+     #, #/, ?, ?& 어느 형태로 와도 읽고, 저장이 끝나면 해시를 지워 남지 않게 한다. */
   function hashKey() {
     var h = String(location.hash || '');
-    if (!h || h.indexOf('groq_key=') < 0) return;
-    var m = h.match(/[#&?]groq_key=([^&]+)/i);
+    var q = String(location.search || '');
+    var src = h.indexOf('groq_key=') >= 0 ? h : (q.indexOf('groq_key=') >= 0 ? q : '');
+    if (!src) return;
+    var m = src.match(/groq_key=([^&]+)/i);
     if (!m) return;
     var key = '';
     try { key = decodeURIComponent(m[1]).trim(); } catch (e) { key = m[1].trim(); }
@@ -158,14 +191,20 @@
       BE.settings.api = BE.settings.api || {};
       BE.settings.api.groq = key;
       BE.settings.api.provider = 'groq';
+      /* 모델 기억을 지워 새 기본 모델부터 다시 시도하게 한다 */
+      if (BE.settings.api.models) { delete BE.settings.api.models['groq:vision']; }
       BE.saveSettings();
       if ($('aiProvider')) $('aiProvider').value = 'groq';
-      renderAIKeys();
-      renderAIState();
-      updateAIHint();
+      try { renderAIKeys(); } catch (e) { }
+      try { renderAIState(); } catch (e) { }
+      try { updateAIHint(); } catch (e) { }
+      if (S.edit) { try { $('aiNoKey').classList.add('hidden'); } catch (e) { } }
       toast(ko() ? 'Groq 무료 AI 키가 자동 연결되었습니다.' : 'Groq free AI key connected.');
     }
-    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; }
+    try {
+      var clean = location.pathname + (q.indexOf('groq_key=') >= 0 ? '' : location.search);
+      history.replaceState(null, '', clean || location.pathname);
+    } catch (e) { try { location.hash = ''; } catch (e2) { } }
   }
 
   function renderAIState() {
@@ -418,7 +457,7 @@
     for (var i = 0; i < arr.length; i++) {
       toast((ko() ? '사진 처리 중… ' : 'Processing… ') + (i + 1) + '/' + arr.length);
       try {
-        var blob = await BE.resizeImage(arr[i], 1200, 0.78);
+        var blob = await BE.resizeImage(arr[i], 1400, 0.78);
         var id = BE.uid();
         await BE.putImage(id + '-img', blob);
         try { S.urls[id + '-img'] = URL.createObjectURL(blob); } catch (e) { }
@@ -486,6 +525,7 @@
     updateChecks();
     $('aiState').textContent = '';
     aiBusy(false);
+    hideAIError();
     setAIBtn(rec.aiRead ? 'retry' : 'idle');
     updateAIHint();
     var sh = $('editor').querySelector('.sheet');
@@ -526,6 +566,25 @@
     $('aiNoKey').classList.remove('hidden');
     toast(t('aiNoKeyHint'));
   }
+  /* 편집 화면에서 바로 키를 붙여넣어 저장 — 설정 화면까지 가지 않아도 되게 */
+  function saveQuickKey() {
+    var inp = $('aiNoKeyInput');
+    var v = inp ? String(inp.value || '').trim() : '';
+    if (!v) { toast(ko() ? '키를 붙여넣어 주세요.' : 'Paste a key first.'); return; }
+    if (v.length < 20 || /\s/.test(v)) { toast(ko() ? '키 형식이 아닙니다. gsk_로 시작하는 Groq 키를 붙여넣어 주세요.' : 'That does not look like a key.'); return; }
+    BE.settings.api = BE.settings.api || {};
+    BE.settings.api.groq = v;
+    BE.settings.api.provider = 'groq';
+    if (BE.settings.api.models) { delete BE.settings.api.models['groq:vision']; }
+    BE.saveSettings();
+    if (inp) inp.value = '';
+    if ($('aiProvider')) $('aiProvider').value = 'groq';
+    hideAIError();
+    try { renderAIKeys(); renderAIState(); updateAIHint(); } catch (e) { }
+    $('aiNoKey').classList.add('hidden');
+    toast(ko() ? 'Groq 키를 저장했습니다. 영수증을 다시 읽습니다…' : 'Groq key saved — reading the receipt again…');
+    if (S.edit) setTimeout(runAI, 150);
+  }
 
   function closeEditor(saved) {
     var r = S.edit;
@@ -542,6 +601,8 @@
     $('editor').hidden = true;
     document.body.style.overflow = '';
     aiBusy(false);
+    hideAIError();
+    if ($('aiNoKeyInput')) $('aiNoKeyInput').value = '';
     S.edit = null;
     S.newBlob = null;
   }
@@ -1286,53 +1347,174 @@
     return k.slice(0, 4) + '…' + k.slice(-4);
   }
 
+  /* 오류를 화면에 보여줄 수 있게 종류·HTTP 상태·제공자 메시지·재시도 대기를 담는다 */
+  function aiErr(kind, status, code, message, extra) {
+    var e = new Error(message || kind || 'ai error');
+    e.kind = kind || 'unknown';
+    e.status = status || 0;
+    e.code = code || '';
+    if (extra) for (var k in extra) if (Object.prototype.hasOwnProperty.call(extra, k)) e[k] = extra[k];
+    return e;
+  }
+  /* 제공자 오류 응답 → {종류, 상태, 코드, 메시지, 재시도 대기} */
+  function providerError(status, txt) {
+    var code = '', msg = '';
+    try {
+      var j = JSON.parse(txt);
+      if (j && j.error) {
+        code = j.error.code || j.error.type || '';
+        msg = j.error.message || j.error.error || '';
+        if (typeof msg === 'object') msg = JSON.stringify(msg);
+      } else if (j && j.message) msg = j.message;
+    } catch (e) { }
+    if (!msg) msg = String(txt || '').replace(/\s+/g, ' ').slice(0, 240);
+    var all = String(code) + ' ' + msg;
+    var kind = (status === 401 || status === 403) ? 'key'
+      : (status === 404 || /model_not_found|does not exist|decommission|not supported/i.test(all)) ? 'model'
+        : status === 429 ? 'quota'
+          : status === 413 ? 'image'
+            : status >= 500 ? 'server' : 'http';
+    var wait = 0;
+    var m = msg.match(/try again in ([\d.]+)\s*s/i);
+    if (m) wait = Math.min(30, Math.ceil(parseFloat(m[1])));
+    return aiErr(kind, status, code, msg, { retryAfter: wait });
+  }
+
   async function fetchJSON(url, opts, ms) {
     var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctl) ctl.abort(); }, ms || 45000);
+    var res = null, txt = '';
     try {
-      var res = await fetch(url, Object.assign({}, opts, ctl ? { signal: ctl.signal } : {}));
-      var txt = await res.text();
-      if (!res.ok) throw new Error((res.status || '') + ' ' + txt.slice(0, 160));
-      try { return JSON.parse(txt); } catch (e) { throw new Error('JSON parse: ' + txt.slice(0, 120)); }
+      try {
+        res = await fetch(url, Object.assign({}, opts, ctl ? { signal: ctl.signal } : {}));
+      } catch (e) {
+        if (e && e.name === 'AbortError') throw aiErr('timeout', 0, '', 'request timed out');
+        /* 사파리는 CORS·네트워크 실패를 "Load failed"로만 알려 준다 */
+        throw aiErr('network', 0, '', (e && e.message) || 'network error');
+      }
+      txt = await res.text();
     } finally { clearTimeout(timer); }
+    if (!res.ok) throw providerError(res.status, txt);
+    try { return JSON.parse(txt); } catch (e) { throw aiErr('parse', res.status, '', 'JSON parse: ' + txt.slice(0, 160)); }
   }
 
-  /* parts: [{text:'...'}, {image:'<base64 jpeg>'}] — 제공자별 요청 형식으로 변환 */
+  /* 모델 후보 목록 — 마지막으로 성공한 모델을 앞에 둔다 */
+  function modelCandidates(p, text) {
+    var list = ((text ? p.textList : p.visionList) || []).slice();
+    var def = text ? p.text : p.vision;
+    if (def && list.indexOf(def) < 0) list.unshift(def);
+    var mem = ((BE.settings.api || {}).models || {})[p.id + (text ? ':text' : ':vision')];
+    if (mem) list = [mem].concat(list.filter(function (x) { return x !== mem; }));
+    return list.filter(function (x, i) { return !!x && list.indexOf(x) === i; });
+  }
+  function rememberModel(p, text, model) {
+    var a = BE.settings.api = BE.settings.api || {};
+    a.models = a.models || {};
+    var slot = p.id + (text ? ':text' : ':vision');
+    if (a.models[slot] === model) return;
+    a.models[slot] = model;
+    BE.saveSettings();
+  }
+  function currentModel(id) {
+    var p = BE.aiProvider(id || (BE.settings.api || {}).provider || 'gemini');
+    var list = modelCandidates(p, false);
+    return list[0] || p.vision;
+  }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  /* parts: [{text:'...'}, {image:'<base64 jpeg>'}] — 제공자별 요청 형식으로 변환.
+     응답이 JSON이면 response_format을 붙이고, 제공자가 거부하면 그것만 빼고 재시도한다.
+     모델이 없어졌으면(404·model_not_found) 목록의 다음 모델로 자동 폴백한다. */
   async function aiGenerate(parts, opts) {
     opts = opts || {};
     var a = BE.settings.api || {};
     var id = a.provider || 'gemini';
     var key = providerKey(id);
-    if (!key) throw new Error(ko() ? '설정에서 무료 AI 키를 먼저 넣어 주세요.' : 'Add a free AI key in Settings first.');
+    if (!key) throw aiErr('nokey', 0, '', ko() ? 'no key' : 'no key');
     var p = BE.aiProvider(id);
-    var model = opts.text ? p.text : p.vision;
+    var text = !!opts.text;
+    var models = modelCandidates(p, text);
+    var lastErr = null;
+    for (var mi = 0; mi < models.length; mi++) {
+      var model = models[mi];
+      try {
+        var out = await aiCallOnce(id, key, model, parts, { text: text, json: opts.json !== false, maxTokens: opts.maxTokens });
+        rememberModel(p, text, model);
+        return out;
+      } catch (e) {
+        lastErr = e;
+        if (e && !e.model) e.model = model;
+        if (e && e.kind === 'model' && mi < models.length - 1) continue;   /* 모델이 없어짐 → 다음 후보 */
+        if (e && e.kind === 'quota' && e.retryAfter && e.retryAfter <= 25) {
+          await sleep((e.retryAfter + 1) * 1000);                 /* 분당 한도 → 안내된 시간만큼 기다렸다 한 번 더 */
+          try {
+            var out2 = await aiCallOnce(id, key, model, parts, { text: text, json: opts.json !== false, maxTokens: opts.maxTokens });
+            rememberModel(p, text, model);
+            return out2;
+          } catch (e2) { lastErr = e2; }
+        }
+        throw lastErr;
+      }
+    }
+    throw lastErr || aiErr('unknown', 0, '', 'all models failed');
+  }
+
+  async function aiCallOnce(id, key, model, parts, o) {
     if (id === 'gemini') {
       var gparts = parts.map(function (x) {
-        if (x.image) return { inline_data: { mime_type: 'image/jpeg', data: x.image } };
+        if (x.image) return { inline_data: { mime_type: x.mime || 'image/jpeg', data: x.image } };
         return { text: x.text || '' };
       });
-      var j = await fetchJSON('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(key), {
+      var gen = { temperature: 0 };
+      if (o.json) gen.responseMimeType = 'application/json';
+      var gj = await fetchJSON('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(key), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ role: 'user', parts: gparts }], generationConfig: { temperature: 0, responseMimeType: 'application/json' } })
-      });
-      var cand = (j.candidates || [])[0] || {};
+        body: JSON.stringify({ contents: [{ role: 'user', parts: gparts }], generationConfig: gen })
+      }, o.text ? 45000 : 60000);
+      var cand = (gj.candidates || [])[0] || {};
       return (((cand.content || {}).parts) || []).map(function (x) { return x.text || ''; }).join('');
     }
     var url = id === 'openai' ? 'https://api.openai.com/v1/chat/completions'
       : id === 'groq' ? 'https://api.groq.com/openai/v1/chat/completions'
         : 'https://openrouter.ai/api/v1/chat/completions';
     var content = parts.map(function (x) {
-      if (x.image) return { type: 'image_url', image_url: { url: 'data:image/jpeg;base64,' + x.image } };
+      if (x.image) return { type: 'image_url', image_url: { url: 'data:' + (x.mime || 'image/jpeg') + ';base64,' + x.image } };
       return { type: 'text', text: x.text || '' };
     });
     var headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key };
     if (id === 'openrouter') { headers['HTTP-Referer'] = location.origin; headers['X-Title'] = 'BizExpense Pro'; }
-    var j2 = await fetchJSON(url, {
-      method: 'POST', headers: headers,
-      body: JSON.stringify({ model: model, temperature: 0, max_tokens: 1600, messages: [{ role: 'user', content: content }] })
-    });
-    return ((((j2.choices || [])[0] || {}).message || {}).content) || '';
+    var body = {
+      model: model, temperature: 0,
+      max_tokens: o.maxTokens || (o.text ? 4000 : 1600),
+      messages: [{ role: 'user', content: content }]
+    };
+    if (o.json) body.response_format = { type: 'json_object' };
+    if (id === 'groq' && /gpt-oss/i.test(model)) body.reasoning_effort = 'low';
+    var send = function (b) {
+      return fetchJSON(url, { method: 'POST', headers: headers, body: JSON.stringify(b) }, o.text ? 50000 : 65000);
+    };
+    var j2;
+    try {
+      j2 = await send(body);
+    } catch (e) {
+      var msg = String((e && e.message) || '');
+      var retry = null;
+      if (e && e.status === 400 && body.response_format && /response_format|json/i.test(msg)) {
+        retry = Object.assign({}, body); delete retry.response_format;
+      } else if (e && e.status === 400 && body.reasoning_effort && /reasoning_effort|reasoning/i.test(msg)) {
+        retry = Object.assign({}, body); delete retry.reasoning_effort;
+      } else if (e && e.status === 400 && /max_tokens|max_completion_tokens/i.test(msg)) {
+        retry = Object.assign({}, body); delete retry.max_tokens;
+      }
+      if (!retry) throw e;
+      j2 = await send(retry);
+    }
+    var choice = (j2.choices || [])[0] || {};
+    var msgObj = choice.message || {};
+    var txt = msgObj.content || '';
+    if (!txt && choice.finish_reason === 'length') throw aiErr('parse', 0, '', 'reply truncated');
+    return txt;
   }
 
   function parseJSONLoose(txt) {
@@ -1343,14 +1525,74 @@
   }
 
   async function aiRead(blob) {
-    var dataUrl = await BE.blobToDataURL(blob);
-    var b64 = dataUrl.split(',')[1];
+    /* 보낼 사진 정규화: JPEG가 아니거나 2.5MB가 넘으면 한 번 더 줄인다(아이폰 HEIC·고화질 원본 대응) */
+    var send = blob;
+    if (!/^image\/jpe?g$/i.test(blob.type || '') || blob.size > 2.5 * 1024 * 1024) {
+      try { send = await BE.resizeImage(blob, 1400, 0.8); } catch (e) { send = blob; }
+    }
+    var dataUrl = await BE.blobToDataURL(send);
+    var b64 = dataUrl.split(',')[1] || '';
+    var mm = /^data:([^;]+);base64,/i.exec(dataUrl) || [];
+    var mime = String(mm[1] || 'image/jpeg').toLowerCase();
+    if (!b64) throw aiErr('image', 413, 'empty_image', 'empty image data');
+    if (/heic|heif/.test(mime)) throw aiErr('image', 415, 'heic', 'HEIC/HEIF image could not be converted to JPEG');
+    if (b64.length > 6.5 * 1024 * 1024) {
+      throw aiErr('image', 413, 'too_large', 'image ' + (b64.length / 1048576).toFixed(1) + 'MB too large');
+    }
     var prompt = 'Read this company expense receipt. Reply with JSON only: ' +
       '{"date":"YYYY-MM-DD","time":"HH:MM","total":12345.67,"currency":"KRW|USD|CNY|EUR|JPY","category":"one of trip-breakfast,trip-lunch,trip-dinner,trip-drink,trip-stay,trip-transport,ent-lunch,ent-dinner,ent-drink,company-lunch,bf,fuel,daeri,carwash,parking,golf,etc","purpose":"short Korean purpose: client/venue + reason + attendees"}. ' +
       'total is the final amount paid (tax included). time is 24h HH:MM, use "" if not printed. Use KRW if the currency is unclear or the receipt is Korean. ' +
       'Pick category from what was bought and the time of day. Write purpose as a short Korean phrase a manager can read in an expense report (where, why, with whom). If a field is unreadable use "" or 0.';
-    var txt = await aiGenerate([{ text: prompt }, { image: b64 }]);
+    var txt = await aiGenerate([{ text: prompt }, { image: b64, mime: mime }]);
     return parseJSONLoose(txt);
+  }
+
+  function hideAIError() {
+    if ($('aiError')) $('aiError').classList.add('hidden');
+  }
+  function errTitle(e) {
+    var k = e && e.kind;
+    var st = e && e.status ? ' (HTTP ' + e.status + ')' : '';
+    if (k === 'nokey') return ko() ? 'AI 키가 없습니다' : 'No AI key';
+    if (k === 'key') return ko() ? 'AI 키가 거부되었습니다' + st : 'AI key rejected' + st;
+    if (k === 'model') return ko() ? 'AI 모델을 찾을 수 없습니다' + st : 'AI model not available' + st;
+    if (k === 'quota') return ko() ? 'AI 무료 사용량 초과' + st : 'AI free-tier limit reached' + st;
+    if (k === 'image') return ko() ? '사진을 처리하지 못했습니다' + st : 'Photo could not be processed' + st;
+    if (k === 'network') return ko() ? '네트워크 오류' + st : 'Network error' + st;
+    if (k === 'timeout') return ko() ? 'AI 응답 시간 초과' + st : 'AI timed out' + st;
+    if (k === 'parse') return ko() ? 'AI 응답을 읽지 못했습니다' + st : 'Could not read the AI reply' + st;
+    if (k === 'server') return ko() ? 'AI 서버 오류' + st : 'AI server error' + st;
+    return ko() ? 'AI 영수증 읽기 실패' + st : 'AI receipt reading failed' + st;
+  }
+  function errHint(e) {
+    var k = e && e.kind;
+    if (k === 'key') return t('aiErrHintKey');
+    if (k === 'model') return t('aiErrHintModel');
+    if (k === 'quota') return t('aiErrHintQuota');
+    if (k === 'image') return t('aiErrHintImg');
+    if (k === 'network' || k === 'timeout' || k === 'server') return t('aiErrHintNet');
+    return ko() ? '아래 「다시 읽기」를 누르거나 일자·금액을 직접 입력하세요.' : 'Press “Retry” below or enter the date and amount manually.';
+  }
+  function showAIError(e) {
+    var box = $('aiError');
+    if (!box) return;
+    var id = (BE.settings.api || {}).provider || 'gemini';
+    var p = BE.aiProvider(id);
+    var model = (e && e.model) || currentModel(id);
+    var detail = [
+      (ko() ? '제공자: ' : 'Provider: ') + (ko() ? p.ko : p.en),
+      (ko() ? '모델: ' : 'Model: ') + model,
+      'HTTP: ' + ((e && e.status) || '-') + (e && e.code ? ' / ' + e.code : ''),
+      (ko() ? '메시지: ' : 'Message: ') + ((e && e.message) || e)
+    ].join('\n');
+    $('aiErrTitle').textContent = errTitle(e);
+    $('aiErrHint').textContent = errHint(e);
+    $('aiErrMsg').textContent = (e && e.kind === 'quota')
+      ? t('aiRateInfo')
+      : ((e && e.message) ? String(e.message).slice(0, 180) : '');
+    $('aiErrDetail').textContent = detail;
+    box.classList.remove('hidden');
+    $('aiState').textContent = errTitle(e);
   }
 
   async function runAI() {
@@ -1361,6 +1603,7 @@
     if (!blob) { toast(ko() ? '먼저 사진을 촬영하거나 업로드하세요.' : 'Add a photo first.'); return; }
     var rec = S.edit;
     rec.reading = true;
+    hideAIError();
     aiBusy(true, t('aiReading'));
     $('aiState').textContent = '';
     setAIBtn('reading');
@@ -1388,11 +1631,11 @@
       toast('✅ ' + t('aiReadDone'));
     } catch (e) {
       rec.reading = false;
-      $('aiState').textContent = '';
-      var pv = BE.aiProvider((BE.settings.api || {}).provider || 'gemini');
-      toast((ko()
-        ? 'AI가 영수증을 읽지 못했습니다(' + pv.ko + '). 아래 「영수증 다시 읽기」를 누르거나 일자·금액을 직접 입력하세요. [' + (e.message || e) + ']'
-        : 'AI could not read the receipt (' + pv.en + '). Press “Read receipt again” or enter the date and amount manually. [' + (e.message || e) + ']'));
+      showAIError(e);
+      var shortMsg = (e && e.kind === 'quota')
+        ? (ko() ? 'AI 무료 사용량 초과 — 1분 뒤 다시 읽어 주세요.' : 'AI free limit reached — retry in a minute.')
+        : (ko() ? 'AI가 영수증을 읽지 못했습니다 — ' + errTitle(e) : 'AI could not read the receipt — ' + errTitle(e));
+      toast(shortMsg);
     } finally {
       $('aiBtn').disabled = false;
       aiBusy(false);
@@ -1490,7 +1733,7 @@
       toast(ko() ? 'AI가 ' + planned.length + '개 그룹(' + nItems + '건)으로 묶었습니다.' : 'AI grouped ' + nItems + ' items into ' + planned.length + ' groups.');
     } catch (e) {
       refreshGroups(); renderAll();
-      toast(t('aiFail') + ': ' + (e.message || e));
+      toast(t('aiFail') + ': ' + ((e && e.kind === 'quota') ? (ko() ? '무료 사용량 초과' : 'free limit') : (e.message || e)));
     }
     $('aiGroupBtn').disabled = false;
     renderAIState();
@@ -1544,6 +1787,14 @@
           : '<span>· ' + t('aiNoKey') + '</span>') +
         '</span></label>';
     }).join('');
+    var pid = (BE.settings.api || {}).provider || 'gemini';
+    var cur = BE.aiProvider(pid);
+    if ($('aiKeysState')) {
+      $('aiKeysState').textContent = (ko() ? '사용 중: ' : 'Using: ') + (ko() ? cur.ko : cur.en) +
+        ' · ' + t('aiModelLabel') + ' ' + (currentModel(pid) || '-') +
+        ' · ' + (providerKey(pid) ? ((ko() ? '키 ' : 'key ') + maskKey(providerKey(pid))) : t('aiNoKey')) +
+        ' · v' + APP_VERSION;
+    }
   }
 
   function renderRates() {
@@ -1711,6 +1962,11 @@
     $('edCamInput').addEventListener('change', function (e) { setEditorFile(e.target.files && e.target.files[0]); e.target.value = ''; });
     $('edFileInput').addEventListener('change', function (e) { setEditorFile(e.target.files && e.target.files[0]); e.target.value = ''; });
     $('aiBtn').addEventListener('click', runAI);
+    if ($('aiErrRetry')) $('aiErrRetry').addEventListener('click', function () { runAI(); });
+    if ($('aiErrSet')) $('aiErrSet').addEventListener('click', function () { hideAIError(); go('settings'); });
+    if ($('aiErrClose')) $('aiErrClose').addEventListener('click', hideAIError);
+    if ($('aiNoKeySave')) $('aiNoKeySave').addEventListener('click', saveQuickKey);
+    if ($('aiNoKeyInput')) $('aiNoKeyInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); saveQuickKey(); } });
     $('saveBtn').addEventListener('click', saveEditor);
     $('delBtn').addEventListener('click', deleteEditor);
     ['fDate', 'fTime', 'fAmount', 'fPurpose', 'fAttendees', 'fNote'].forEach(function (id) {
@@ -1832,7 +2088,7 @@
     if (!file) return;
     try {
       toast(ko() ? '사진 처리 중…' : 'Processing…');
-      var blob = await BE.resizeImage(file, 1200, 0.78);
+      var blob = await BE.resizeImage(file, 1400, 0.78);
       S.newBlob = blob;
       if (S.edit) S.edit.aiRead = false;
       renderEditorImage();

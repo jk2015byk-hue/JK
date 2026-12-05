@@ -182,6 +182,15 @@ tr.total td{border-top:2px solid var(--line2);font-weight:900;background:rgba(25
 .aistatus .spin{width:13px;height:13px;border-radius:50%;border:2px solid rgba(207,230,255,.35);border-top-color:#4ea8ff;animation:aspin .8s linear infinite}
 @keyframes aspin{to{transform:rotate(360deg)}}
 
+/* AI 오류 안내 */
+.aierror{border:1px solid rgba(240,66,77,.45);background:rgba(240,66,77,.10);border-radius:12px;padding:10px 11px;margin:0 0 10px}
+.aierror .aeh{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:#ffb3b8}
+.aierror .aeh b{flex:1;min-width:0}
+.aierror .aeh button{width:24px;height:24px;border-radius:50%;color:#ffb3b8;font-size:13px;flex:0 0 auto}
+.aierror .aem{font-size:11.5px;color:#ffd6d9;margin-top:4px;word-break:break-word;line-height:1.45}
+.aierror .aehint{font-size:11.5px;color:#ffe3a3;margin-top:5px;line-height:1.5}
+.aierror .aed{white-space:pre-wrap;font-size:10.5px;color:#ffd6d9;background:rgba(0,0,0,.28);border-radius:8px;padding:7px;margin:5px 0 0;overflow-x:auto;font-family:ui-monospace,Menlo,Consolas,monospace}
+
 /* category picker */
 .catgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:2px}
 @media(min-width:560px){.catgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -507,7 +516,24 @@ tr.total td{border-top:2px solid var(--line2);font-weight:900;background:rgba(25
       <span class="tiny" id="aiState"></span>
     </div>
     <div class="aistatus hidden" id="aiStatus"><span class="spin" aria-hidden="true"></span><span id="aiStatusText">🔍 영수증 읽는 중...</span></div>
-    <div class="note hidden" id="aiNoKey">⚙ 설정 또는 원클릭 링크로 무료 AI 키를 연결하면 영수증을 올리자마자 자동 입력됩니다.</div>
+    <div class="note hidden" id="aiNoKey">
+      <div id="aiNoKeyMsg">⚙ 설정 또는 원클릭 링크로 무료 AI 키를 연결하면 영수증을 올리자마자 자동 입력됩니다.</div>
+      <div class="row" style="margin-top:7px">
+        <input id="aiNoKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="Groq 키(gsk_...) 붙여넣기" style="flex:1;min-width:150px;border:1px solid var(--line2);border-radius:9px;background:#0f1720;padding:8px 10px;font-size:13px">
+        <button class="btn sm pri" id="aiNoKeySave" type="button">저장</button>
+      </div>
+      <div class="tiny" style="margin-top:5px">키는 이 브라우저에만 저장됩니다 · <a href="https://console.groq.com/keys" target="_blank" rel="noopener">Groq 키 발급 ↗</a></div>
+    </div>
+    <div class="aierror hidden" id="aiError" role="alert">
+      <div class="aeh"><span aria-hidden="true">⚠️</span><b id="aiErrTitle">AI 영수증 읽기 실패</b><button type="button" id="aiErrClose" aria-label="닫기">✕</button></div>
+      <div class="aem" id="aiErrMsg"></div>
+      <div class="aehint" id="aiErrHint"></div>
+      <div class="row" style="margin-top:7px">
+        <button class="btn sm pri" id="aiErrRetry" type="button">🔄 다시 읽기</button>
+        <button class="btn sm gho" id="aiErrSet" type="button">⚙ 설정</button>
+      </div>
+      <details style="margin-top:6px"><summary class="tiny">상세</summary><pre class="aed" id="aiErrDetail"></pre></details>
+    </div>
 
     <div class="grid2">
       <label class="field"><span data-i18n="fDate">일자</span><input type="date" id="fDate" required></label>

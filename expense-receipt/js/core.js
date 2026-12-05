@@ -36,12 +36,24 @@
     return BE.CATS[BE.CATS.length - 1];
   };
 
-  /* ───────── 무료 AI 제공자 ───────── */
+  /* ───────── 무료 AI 제공자 ─────────
+     모델은 제공자가 예고 없이 없앤다(예: Groq의 llama-4-scout·llama-3.3-70b 종료 → 404).
+     그래서 모델은 하나가 아니라 목록으로 두고, 404/400(모델 없음)이면 다음 모델로 자동 폴백한다.
+     visionList[0]·textList[0]이 기본값이고, 실제 성공한 모델은 설정에 기억된다. */
   BE.AI_PROVIDERS = [
-    { id: 'gemini', ko: 'Google Gemini (무료 티어)', en: 'Google Gemini (free tier)', keyLabel: 'Gemini API Key', keyUrl: 'https://aistudio.google.com/apikey', vision: 'gemini-2.0-flash', text: 'gemini-2.0-flash' },
-    { id: 'groq', ko: 'Groq (무료)', en: 'Groq (free)', keyLabel: 'Groq API Key', keyUrl: 'https://console.groq.com/keys', vision: 'meta-llama/llama-4-scout-17b-16e-instruct', text: 'llama-3.3-70b-versatile' },
-    { id: 'openrouter', ko: 'OpenRouter (무료 모델)', en: 'OpenRouter (free models)', keyLabel: 'OpenRouter API Key', keyUrl: 'https://openrouter.ai/keys', vision: 'meta-llama/llama-3.2-11b-vision-instruct:free', text: 'meta-llama/llama-3.3-70b-instruct:free' },
-    { id: 'openai', ko: 'OpenAI (유료)', en: 'OpenAI (paid)', keyLabel: 'OpenAI API Key', keyUrl: 'https://platform.openai.com/api-keys', vision: 'gpt-4o-mini', text: 'gpt-4o-mini' }
+    { id: 'gemini', ko: 'Google Gemini (무료 티어)', en: 'Google Gemini (free tier)', keyLabel: 'Gemini API Key', keyUrl: 'https://aistudio.google.com/apikey',
+      vision: 'gemini-2.0-flash', text: 'gemini-2.0-flash',
+      visionList: ['gemini-2.0-flash', 'gemini-2.5-flash'], textList: ['gemini-2.0-flash', 'gemini-2.5-flash'] },
+    { id: 'groq', ko: 'Groq (무료)', en: 'Groq (free)', keyLabel: 'Groq API Key', keyUrl: 'https://console.groq.com/keys',
+      vision: 'qwen/qwen3.8-27b', text: 'openai/gpt-oss-20b',
+      visionList: ['qwen/qwen3.8-27b'], textList: ['openai/gpt-oss-20b', 'openai/gpt-oss-120b'] },
+    { id: 'openrouter', ko: 'OpenRouter (무료 모델)', en: 'OpenRouter (free models)', keyLabel: 'OpenRouter API Key', keyUrl: 'https://openrouter.ai/keys',
+      vision: 'meta-llama/llama-4-scout:free', text: 'meta-llama/llama-3.3-70b-instruct:free',
+      visionList: ['meta-llama/llama-4-scout:free', 'qwen/qwen2.5-vl-72b-instruct:free', 'google/gemma-3-27b-it:free'],
+      textList: ['meta-llama/llama-3.3-70b-instruct:free', 'google/gemma-3-27b-it:free'] },
+    { id: 'openai', ko: 'OpenAI (유료)', en: 'OpenAI (paid)', keyLabel: 'OpenAI API Key', keyUrl: 'https://platform.openai.com/api-keys',
+      vision: 'gpt-4o-mini', text: 'gpt-4o-mini',
+      visionList: ['gpt-4o-mini', 'gpt-4.1-mini'], textList: ['gpt-4o-mini', 'gpt-4.1-mini'] }
   ];
   BE.aiProvider = function (id) {
     for (var i = 0; i < BE.AI_PROVIDERS.length; i++) if (BE.AI_PROVIDERS[i].id === id) return BE.AI_PROVIDERS[i];
@@ -102,6 +114,16 @@
       aiReading: '🔍 영수증 읽는 중...', aiReadDone: '영수증을 읽었습니다 — 내용을 확인하세요.',
       aiNoKeyHint: '⚙ 설정 또는 원클릭 링크로 무료 AI 키를 연결하면 영수증을 올리자마자 자동 입력됩니다.',
       aiRetry: '🔄 영수증 다시 읽기', noPurpose: '사용목적 미입력',
+      aiErrTtl: 'AI 영수증 읽기가 실패했습니다',
+      aiErrHintKey: '키가 틀렸거나 만료되었습니다. 설정에서 키를 다시 붙여넣어 주세요.',
+      aiErrHintModel: 'AI 제공자가 이 모델을 없앴습니다. 앱이 자동으로 다른 모델을 시도합니다.',
+      aiErrHintQuota: '무료 등급의 분당 사용량을 넘었습니다. 1분에 영수증 3장 정도까지 가능하니 잠시 뒤 다시 시도해 주세요.',
+      aiErrHintImg: '사진을 읽지 못했습니다. 다시 찍거나 JPG로 저장해 올려 주세요.',
+      aiErrHintNet: '네트워크가 불안정합니다. 연결을 확인하고 다시 시도해 주세요.',
+      aiErrDetail: '상세', aiErrRetry: '다시 읽기', aiErrPaste: 'Groq 키 바로 붙여넣기', aiErrSave: '저장',
+      aiRateInfo: 'Groq 무료 등급은 1분에 영수증 3장 정도까지 읽습니다. 여러 장은 나눠 올리면 안정적입니다.',
+      aiModelLabel: '모델', aiModelAuto: '자동 선택',
+      verLabel: '버전',
       aiGroupBtn: 'AI 자동 정리·묶음', aiGroupUndo: 'AI 정리 해제',
       aiNeedKey: '무료 AI 키가 없어 규칙 기반(같은 날짜·±2시간·같은 목적)으로 묶었습니다. 설정에서 Gemini·Groq·OpenRouter 키를 넣으면 목적 표현까지 비교합니다.',
       aiWorking: 'AI가 정리하는 중…', aiFail: 'AI 정리 실패 — 규칙 기반 묶음을 유지합니다',
@@ -138,6 +160,16 @@
       aiReading: '🔍 Reading receipt...', aiReadDone: 'Receipt read — please check the fields.',
       aiNoKeyHint: '⚙ Add a free AI key in Settings or with the one-click link and every photo you add is filled in automatically.',
       aiRetry: '🔄 Read receipt again', noPurpose: 'No purpose yet',
+      aiErrTtl: 'AI could not read the receipt',
+      aiErrHintKey: 'The key is wrong or expired. Paste it again in Settings.',
+      aiErrHintModel: 'The AI provider retired this model. The app tries the next model automatically.',
+      aiErrHintQuota: 'The free-tier per-minute limit was reached (about 3 receipts a minute). Try again in a moment.',
+      aiErrHintImg: 'The photo could not be read. Retake it or upload a JPG.',
+      aiErrHintNet: 'The network is unstable. Check the connection and retry.',
+      aiErrDetail: 'Details', aiErrRetry: 'Retry', aiErrPaste: 'Paste a Groq key', aiErrSave: 'Save',
+      aiRateInfo: 'Groq free tier reads about 3 receipts a minute — adding photos in smaller batches is more reliable.',
+      aiModelLabel: 'Model', aiModelAuto: 'auto',
+      verLabel: 'Version',
       aiGroupBtn: 'AI organize & group', aiGroupUndo: 'Undo AI groups',
       aiNeedKey: 'No free AI key, so receipts were grouped by rule (same date, ±2h, same purpose). Add a Gemini/Groq/OpenRouter key in Settings to compare meaning.',
       aiWorking: 'AI is organizing…', aiFail: 'AI organizing failed — keeping rule-based groups',
@@ -508,33 +540,109 @@
   };
   BE.delImage = function (id) { return BE.dbDel('images', id); };
 
-  /* ───────── 이미지 리사이즈 ───────── */
-  BE.resizeImage = function (file, maxPx, quality) {
-    maxPx = maxPx || 1200;
-    quality = quality || 0.78;
+  /* ───────── 이미지 리사이즈 (iPhone Safari 대응) ─────────
+     - HEIC/HEIF·확장자 없는 파일도 일단 디코드를 시도한다(사파리는 HEIC를 그릴 수 있다).
+     - createImageBitmap(imageOrientation:'from-image')로 EXIF 회전을 먼저 적용한다(아이폰 세로 사진이 눕는 문제).
+     - canvas.toBlob이 null/실패하면 toDataURL로 재시도하고, 그래도 안 되면 원본을 그대로 돌려준다. */
+  BE.dataURLtoBlob = function (du) {
+    var parts = String(du || '').split(',');
+    var mime = (parts[0].match(/data:([^;]+)/) || [])[1] || 'image/jpeg';
+    var bin = atob(parts[1] || '');
+    var len = bin.length, arr = new Uint8Array(len);
+    for (var i = 0; i < len; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: mime });
+  };
+  BE.encodeCanvas = function (cv, quality) {
+    return new Promise(function (res) {
+      var done = false;
+      var finish = function (b) { if (!done) { done = true; res(b || null); } };
+      try {
+        cv.toBlob(function (b) {
+          if (b) return finish(b);
+          try { finish(BE.dataURLtoBlob(cv.toDataURL('image/jpeg', quality))); } catch (e) { finish(null); }
+        }, 'image/jpeg', quality);
+      } catch (e) {
+        try { finish(BE.dataURLtoBlob(cv.toDataURL('image/jpeg', quality))); } catch (e2) { finish(null); }
+      }
+      /* 사파리에서 toBlob 콜백이 오지 않는 경우를 대비한 안전망 */
+      setTimeout(function () {
+        if (done) return;
+        try { finish(BE.dataURLtoBlob(cv.toDataURL('image/jpeg', quality))); } catch (e) { finish(null); }
+      }, 2500);
+    });
+  };
+  BE.loadImageForCanvas = function (file) {
+    /* {source, w, h, release} 를 돌려준다. 실패하면 reject. */
+    var canBitmap = typeof createImageBitmap === 'function';
+    if (canBitmap) {
+      return createImageBitmap(file, { imageOrientation: 'from-image' })
+        .then(function (bm) { return { source: bm, w: bm.width, h: bm.height, release: function () { try { bm.close(); } catch (e) { } } }; })
+        .catch(function () { return BE.loadImageElement(file); });
+    }
+    return BE.loadImageElement(file);
+  };
+  BE.loadImageElement = function (file) {
     return new Promise(function (res, rej) {
-      if (!file || !/^image\//.test(file.type || '')) return rej(new Error('not an image'));
       var url = URL.createObjectURL(file);
       var img = new Image();
+      var cleanup = function (ok, val) {
+        URL.revokeObjectURL(url);
+        if (ok) res(val); else rej(val);
+      };
       img.onload = function () {
+        var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+        if (!w || !h) return cleanup(false, new Error('empty image'));
+        res({ source: img, w: w, h: h, release: function () { } });
+        /* 이미지 엘리먼트는 revoke 후에도 그려진 상태로 남는다 */
+        setTimeout(function () { URL.revokeObjectURL(url); }, 0);
+      };
+      img.onerror = function () { cleanup(false, new Error('image decode failed')); };
+      img.decoding = 'async';
+      img.src = url;
+    });
+  };
+  BE.resizeImage = function (file, maxPx, quality) {
+    maxPx = maxPx || 1400;
+    quality = quality || 0.78;
+    return new Promise(function (res, rej) {
+      if (!file || typeof file.size !== 'number') return rej(new Error('not a file'));
+      var type = String(file.type || '').toLowerCase();
+      var looksImage = !type || /^image\//.test(type) || /heic|heif|octet-stream/.test(type);
+      if (!looksImage) return rej(new Error('not an image'));
+      var fallbackToOriginal = function (why) {
+        /* 원본 폴백: Groq 이미지 한도(약 20MB) 안이면 원본을 그대로 쓴다 */
+        if (file.size && file.size <= 18 * 1024 * 1024) {
+          res(new Blob([file], { type: type || 'image/jpeg' }));
+          return true;
+        }
+        rej(new Error(why || 'image too large'));
+        return false;
+      };
+      BE.loadImageForCanvas(file).then(function (im) {
         try {
-          var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+          var w = im.w, h = im.h;
           var sc = Math.min(1, maxPx / Math.max(w, h));
           var cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc));
           var cv = document.createElement('canvas');
           cv.width = cw; cv.height = ch;
           var ctx = cv.getContext('2d');
+          if (!ctx) throw new Error('canvas unavailable');
           ctx.fillStyle = '#ffffff';
           ctx.fillRect(0, 0, cw, ch);
-          ctx.drawImage(img, 0, 0, cw, ch);
-          cv.toBlob(function (b) {
-            URL.revokeObjectURL(url);
-            if (b) res(b); else rej(new Error('canvas encode failed'));
-          }, 'image/jpeg', quality);
-        } catch (e) { URL.revokeObjectURL(url); rej(e); }
-      };
-      img.onerror = function () { URL.revokeObjectURL(url); rej(new Error('image decode failed')); };
-      img.src = url;
+          ctx.drawImage(im.source, 0, 0, cw, ch);
+          im.release();
+          BE.encodeCanvas(cv, quality).then(function (b) {
+            if (b && b.size) res(b);
+            else fallbackToOriginal('canvas encode failed');
+          });
+        } catch (e) {
+          if (im.release) im.release();
+          fallbackToOriginal(e.message || 'image resize failed');
+        }
+      }).catch(function () {
+        /* HEIC 등 캔버스로 못 그리는 형식 → 원본 폴백(뷰어·API가 읽을 수 있는 경우가 있다) */
+        fallbackToOriginal('image decode failed');
+      });
     });
   };
   BE.blobToDataURL = function (blob) {
