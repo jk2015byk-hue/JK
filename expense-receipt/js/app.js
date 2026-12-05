@@ -872,6 +872,21 @@
     h += '<tr class="tot"><td>' + (k ? '합계' : 'Total') + '</td><td class="r">' + st.tot.n + '</td><td class="r">' + BE.fmtNum(st.tot.krw, 0) + '</td></tr>';
     h += '</tbody></table></div><div>';
 
+
+
+    frags.push({
+      html: '<h2>' + esc(k ? '2. 항목별 상세 (일자순)' : '2. Category detail (by date)') + '</h2><div class="catnote">' +
+        esc(k ? '17개 항목마다 개별 블록으로 묶고, 블록 안은 오래된 날짜 → 최신 날짜·시간순입니다. 같은 날짜가 2건 이상이면 일자 소계를 표시하며, 영수증이 없는 항목은 표시하지 않습니다.'
+          : 'Each of the 17 categories is its own block, oldest date first (time order within a day). Date subtotals appear when a day has 2+ receipts; empty categories are omitted.') +
+        '</div>'
+    });
+
+    var byCat = {};
+    list.forEach(function (r) { (byCat[r.cat] = byCat[r.cat] || []).push(r); });
+    used.forEach(function (c) {
+      catChunkFrags(c, (byCat[c.id] || []).slice().sort(cmpAsc), k).forEach(function (f) { frags.push(f); });
+    });
+
     var gs = groups.filter(function (g) { return g.n >= 2; });
     var singles = groups.filter(function (g) { return g.n === 1; });
     h += '<h2>' + (k ? '3. 통합 그룹 합산' : '3. Grouped totals') + '</h2>';
@@ -1151,7 +1166,7 @@
 
     var gs = groups.filter(function (g) { return g.n >= 2; });
     var singles = groups.filter(function (g) { return g.n === 1; });
-    var gt = '<h2>' + (k ? '2. 통합 그룹 합산' : '2. Grouped totals') + '</h2>' +
+    var gt = '<h2>' + (k ? '3. 통합 그룹 합산' : '3. Grouped totals') + '</h2>' +
       '<table><colgroup><col style="width:40%"><col style="width:24%"><col style="width:9%"><col style="width:27%"></colgroup>' +
       '<thead><tr><th>' + (k ? '그룹 (날짜·시간대)' : 'Group (day · time)') + '</th><th>' + (k ? '항목' : 'Category') + '</th>' +
       '<th class="r">' + (k ? '건' : 'No.') + '</th><th class="r">' + (k ? '합산 금액' : 'Total') + '</th></tr></thead><tbody>';
@@ -1169,19 +1184,6 @@
     }
     gt += '<tr class="tot"><td>' + esc(k ? '총 합계' : 'Grand total') + '</td><td></td><td class="r">' + st.tot.n + '</td><td class="r">' + BE.fmtNum(st.tot.krw, 0) + '</td></tr></tbody></table>';
     frags.push({ html: gt });
-
-    frags.push({
-      html: '<h2>' + esc(k ? '3. 항목별 상세 (일자순)' : '3. Category detail (by date)') + '</h2><div class="catnote">' +
-        esc(k ? '17개 항목마다 개별 블록으로 묶고, 블록 안은 오래된 날짜 → 최신 날짜·시간순입니다. 같은 날짜가 2건 이상이면 일자 소계를 표시하며, 영수증이 없는 항목은 표시하지 않습니다.'
-          : 'Each of the 17 categories is its own block, oldest date first (time order within a day). Date subtotals appear when a day has 2+ receipts; empty categories are omitted.') +
-        '</div>'
-    });
-
-    var byCat = {};
-    list.forEach(function (r) { (byCat[r.cat] = byCat[r.cat] || []).push(r); });
-    used.forEach(function (c) {
-      catChunkFrags(c, (byCat[c.id] || []).slice().sort(cmpAsc), k).forEach(function (f) { frags.push(f); });
-    });
 
     frags.push({
       tail: true,
