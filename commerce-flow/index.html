@@ -426,9 +426,10 @@ img.imgfail{opacity:0}
   .twtbl{min-width:0;display:block}
   .twtbl thead{display:none}
   .twtbl tbody{display:block}
-  .twtbl tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;padding:11px 12px;border-bottom:1px solid var(--line2)}
+  .twtbl tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 10px;padding:11px 12px;border-bottom:1px solid var(--line2)}
   .twtbl tr:last-child{border-bottom:0}
-  .twtbl td{display:flex;justify-content:space-between;align-items:baseline;gap:6px;border:0;padding:0;white-space:normal;font-size:11px;text-align:left}
+  .twtbl td{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 6px;min-width:0;border:0;padding:0;white-space:normal;font-size:11px;text-align:left}
+  .twtbl td .mini{flex-basis:100%;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .twtbl td.num{text-align:right}
   .twtbl td::before{content:attr(data-l);color:var(--muted);font-size:9.5px;font-weight:800}
   .twtbl td.nm2{grid-column:1/-1;display:block;padding-bottom:3px}
