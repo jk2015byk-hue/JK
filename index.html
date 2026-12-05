@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- 보안 정책: 인라인 코드만 허용, 이미지·오디오는 로컬 데이터만, 네트워크는 HTTPS(AI 제공자 엔드포인트·사용자 Webhook)만 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/tasuHXqKqf8WOEuksRLKo+OSxqLmURMfap9+eyFqy8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.openai.com https://api.anthropic.com https://api.groq.com https://openrouter.ai https://generativelanguage.googleapis.com https:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DnKUWUXkHUSR48+XnCuSsQQBGCBC9L8OK5SIbx05LLs='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.openai.com https://api.anthropic.com https://api.groq.com https://openrouter.ai https://generativelanguage.googleapis.com https:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="color-scheme" content="light">
 <style>
 /* ============ 1. Design tokens ============ */
@@ -447,7 +447,7 @@ ul.rep-list li::marker{color:var(--r-brand);font-weight:700}
 .toast svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;flex:none}
 .toast.ok svg{color:#6ee7b7}
 .toast.err svg{color:#fca5a5}
-.toast button{border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:7px;padding:3px 9px;font-size:11.5px;font-weight:700;margin-left:4px}
+.toast button{border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:7px;padding:3px 9px;font-size:11.5px;font-weight:700;margin-left:4px;white-space:nowrap;flex:none}
 .toast button:hover{background:rgba(255,255,255,.28)}
 
 .modal-back{position:fixed;inset:0;z-index:200;background:rgba(8,14,28,.5);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:20px}
@@ -1200,7 +1200,8 @@ ul.rep-list li::marker{color:var(--r-brand);font-weight:700}
           <div class="ai-status" id="aiStatus"></div>
           <div class="note" style="margin-top:12px">
             <b>보안 안내</b><br>
-            키는 기본적으로 <b>이 창의 메모리에만</b> 보관되어 창을 닫으면 사라집니다. ‘이 브라우저에 키 저장’을 직접 선택한 경우에만 <code>localStorage</code>에 남습니다. 요청은 브라우저에서 제공자 서버로 <b>직접</b> 전송되며 중계 서버가 없습니다. 공용 PC에서는 저장 옵션을 켜지 마세요. 회사 정책상 외부 AI 사용이 제한된 자료는 입력하지 마세요.<br><br>
+            키는 기본적으로 <b>이 창의 메모리에만</b> 보관되어 창을 닫으면 사라집니다. ‘이 브라우저에 키 저장’을 직접 선택한 경우에만 <code>localStorage</code>에 남습니다. 요청은 브라우저에서 제공자 서버로 <b>직접</b> 전송되며 중계 서버가 없습니다. 공용 PC에서는 저장 옵션을 켜지 마세요. 회사 정책상 외부 AI 사용이 제한된 자료는 입력하지 마세요.<br>
+            메일로 받은 <b>연결 링크</b>(주소 끝 <code>#groq_key=…</code>)를 열면 키가 자동 저장되고 주소창의 키는 즉시 지워집니다.<br><br>
             <b>무료로 시작하기</b> — <b>Groq</b>(키 발급: <a href="https://console.groq.com" target="_blank" rel="noopener noreferrer">console.groq.com</a>)는 번역과 Whisper 음성 전사까지 무료 한도 안에서 됩니다. <b>OpenRouter</b>(<a href="https://openrouter.ai" target="_blank" rel="noopener noreferrer">openrouter.ai</a>)는 이름에 <code>:free</code>가 붙은 모델을 무료로 쓸 수 있고, <b>Google Gemini</b>(<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a>)는 무료 티어를 제공합니다. 모델명은 제공자마다 자주 바뀌므로 위 추천 칩이나 제공자 콘솔의 최신 목록에서 확인하세요.<br><br>
             <b>지원 모델 예시</b> — Groq: <code>openai/gpt-oss-120b</code> / OpenRouter: <code>meta-llama/llama-3.3-70b-instruct:free</code> / Gemini: <code>gemini-2.0-flash</code> / OpenAI: <code>gpt-4o-mini</code>, <code>gpt-4.1-mini</code> / Anthropic: <code>claude-sonnet-4-5</code>. 브라우저 직접 호출이 차단된 제공자는 연결 테스트에서 오류가 표시됩니다.
           </div>
@@ -2682,6 +2683,56 @@ function saveAiCfg(){
   if (aiCfg.remember && aiCfg.key) payload.key = aiCfg.key;
   lsSet(STORE.ai, payload);
 }
+
+/* ---------- 원클릭 키 연동 (URL 해시 #groq_key=...) ----------
+   메일·안내 링크에서 Groq 무료 키를 한 번에 연결하기 위한 입구.
+   키 값은 코드에 넣지 않고 주소 해시에서만 읽는다. 해시는 서버로 전송되지 않지만
+   브라우저 기록·공유 화면에 남으므로 읽은 즉시 replaceState로 주소창에서 지운다. */
+function hashKeyValue(name){
+  const h = String(location.hash || '');
+  if (h.indexOf(name + '=') < 0) return '';
+  let v = '';
+  try { v = new URLSearchParams(h.slice(1)).get(name) || ''; } catch (e) { v = ''; }
+  /* URLSearchParams는 '+'를 공백으로 바꾼다. 키에 '+'가 있었다면 원문 조각으로 되돌린다. */
+  if (!v || /\s/.test(v)) {
+    const m = h.match(new RegExp('[#&]' + name + '=([^&]*)'));
+    if (m) { try { v = decodeURIComponent(m[1]); } catch (e) { v = m[1]; } }
+  }
+  return String(v || '').trim();
+}
+function clearKeyHash(){
+  try { history.replaceState(null, '', location.pathname + location.search); }
+  catch (e) { try { location.hash = ''; } catch (e2) {} }
+}
+/* 해시에 키가 있으면 기존 AI 설정(STORE.ai)에 groq 키로 저장하고 해시를 지운다.
+   반환값: 'ok' 연결됨 · 'bad' 키를 읽지 못함 · '' 해시에 키 없음 */
+function applyGroqKeyFromHash(){
+  const hasParam = String(location.hash || '').indexOf('groq_key=') >= 0;
+  if (!hasParam) return '';
+  const key = hashKeyValue('groq_key');
+  clearKeyHash();
+  if (!key) return 'bad';
+  /* 줄바꿈·공백이 섞인 붙여넣기나 비정상 길이는 저장하지 않는다(키 오타 방지) */
+  if (key.length < 8 || key.length > 300 || /\s/.test(key)) return 'bad';
+  if (aiCfg.provider !== 'groq') aiCfg.model = defaultModel('groq');
+  aiCfg.provider = 'groq';
+  aiCfg.key = key;
+  aiCfg.remember = true;   /* 링크로 연결한 키는 다음 방문에도 남도록 localStorage에 저장 */
+  saveAiCfg();
+  return 'ok';
+}
+function announceHashKey(result){
+  if (!result) return;
+  fillAiPanel();
+  if (result === 'ok') {
+    aiStatus('Groq 무료 키가 자동 연결되었습니다 · ' + (aiCfg.model || defaultModel('groq')), 'ok');
+    toast('Groq 무료 AI 키가 자동 연결되었습니다', 'ok', { label: 'AI 설정 열기', onClick: () => openMode('ai') });
+  } else {
+    aiStatus('연결 링크의 키를 읽지 못했습니다. AI 설정에서 키를 직접 붙여넣어 주세요.', 'err');
+    toast('연결 링크의 키를 읽지 못했습니다 · 직접 붙여넣어 주세요', 'err', { label: 'AI 설정 열기', onClick: () => openMode('ai') });
+  }
+}
+
 /* ---------- AI 제공자 정의 (무료 제공자 우선) ----------
    키는 어디에도 하드코딩하지 않고 사용자가 입력한 값만 메모리/localStorage에 둔다.
    chat/stt 엔드포인트는 아래 한 곳에서만 정의해 CSP·요청 분기와 어긋나지 않게 한다. */
@@ -6200,6 +6251,7 @@ function init(){
   loadPrefs();
   loadAliases();
   loadAiCfg();
+  const hashKeyResult = applyGroqKeyFromHash();   /* #groq_key=... 원클릭 연결은 저장된 설정을 덮어쓴다 */
   loadWebhook();
   const draft = loadDraft();
   if (draft && draft.data) { state = draft.data; state.reportId = draft.reportId || ''; }
@@ -6228,8 +6280,11 @@ function init(){
   /* saved reports feed the webhook and archive count */
   document.addEventListener('vr:saved', e => { sendReportWebhook(e.detail); renderArchive(); });
 
+  announceHashKey(hashKeyResult);
+  window.addEventListener('hashchange', () => announceHashKey(applyGroqKeyFromHash()));
+
   /* first-run: if nothing entered, offer the coating sample */
-  if (!state.meta.company && !state.memo && !state.purpose) {
+  if (!hashKeyResult && !state.meta.company && !state.memo && !state.purpose) {
     setTimeout(() => {
       toast('처음이신가요? 상단 「샘플 프리셋」으로 작성 예시를 불러올 수 있습니다.', 'ok');
     }, 900);
