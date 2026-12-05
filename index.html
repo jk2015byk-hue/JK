@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- 보안 정책: 인라인 코드만 허용, 이미지·오디오는 로컬 데이터만, 네트워크는 HTTPS(AI 제공자 엔드포인트·사용자 Webhook)만 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DhM1drzYZXcUi021hT2xoxd8BO3Q0ZWWaLeyEnoSvoo='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.openai.com https://api.anthropic.com https://api.groq.com https://openrouter.ai https://generativelanguage.googleapis.com https:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yk0+y+D0MoZCK0E3KNb90HAZ4OU8rgxA/ldBWyq0Sw0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.openai.com https://api.anthropic.com https://api.groq.com https://openrouter.ai https://generativelanguage.googleapis.com https:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="color-scheme" content="light">
 <style>
 /* ============ 1. Design tokens ============ */
@@ -2322,6 +2322,7 @@ async function idbInitArchive(){
     if (recs.length) { try { localStorage.removeItem(STORE.recent); } catch (e) {} }
     updateDbBadge();
     renderArchive();
+    renderDashboard();
     if (IDB.migrated) toast('저장소를 IndexedDB로 옮겼습니다 · 보고서 ' + recs.length + '건 (5MB 한도 해제)', 'ok');
   } catch (e) {
     IDB.failed = true;
