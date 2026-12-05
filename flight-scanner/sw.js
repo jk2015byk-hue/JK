@@ -1,7 +1,8 @@
-/* Flight Fare Scanner service worker — v3 (2026-12-05)
+/* Flight Fare Scanner service worker — v4 (2026-12-05)
    Network-first for the app shell so an update on GitHub Pages is picked up immediately
-   (the previous cache-first shell could keep serving an old build on iPhone Safari). */
-const VERSION = 'flightscan-v3-2026-12-05';
+   (the previous cache-first shell could keep serving an old build on iPhone Safari).
+   v4: best-fare highlight card, Top 10 list with tap-to-detail sheet. */
+const VERSION = 'flightscan-v4-2026-12-05';
 const CACHE = VERSION;
 const ASSETS = ['./', './index.html', './manifest.json', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 

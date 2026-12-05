@@ -48,7 +48,7 @@ with sync_playwright() as p:
 
     # sample
     pg.click('#sampleBtn'); time.sleep(1.2)
-    rows=pg.eval_on_selector_all('#resList .ofrow','e=>e.length')
+    rows=pg.eval_on_selector_all('#resList .toprow','e=>e.length')
     step('sample results rendered', rows>0, rows)
     step('sample badge visible', '샘플' in pg.inner_text('#resSource'), pg.inner_text('#resSource'))
     step('best price shown', '₩' in pg.inner_text('#bestPrice'), pg.inner_text('#bestPrice'))
@@ -57,8 +57,8 @@ with sync_playwright() as p:
 
     # lcc filter
     pg.click('#lccSeg button[data-lcc="lcc"]'); time.sleep(0.6)
-    lcc_rows=pg.eval_on_selector_all('#resList .ofrow','e=>e.length')
-    lcc_badges=pg.eval_on_selector_all('#resList .airl.lcc','e=>e.length')
+    lcc_rows=pg.eval_on_selector_all('#resList .toprow','e=>e.length')
+    lcc_badges=pg.eval_on_selector_all('#resList .toprow .badge.lccb','e=>e.length')
     step('LCC-only filter applied', lcc_rows>0 and lcc_rows==lcc_badges, f'{lcc_rows} rows / {lcc_badges} lcc')
     pg.click('#lccSeg button[data-lcc="all"]'); time.sleep(0.3)
 
