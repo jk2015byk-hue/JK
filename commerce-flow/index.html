@@ -11,7 +11,7 @@
 <meta name="application-name" content="CommerceFlow">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="국내 Top 5 쇼핑몰 소싱 · 30% 가격차 선별 · 저작권 안전 상세페이지 · 오더/발주/배송 · AI CS까지 한 화면에서. 실제 결제·자동 크롤링 없는 반자동 워크플로우.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ahxmEwGU4yr+nmEM5jJfdOGbvkJPFylHIU922WG+/vk=' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src https:; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ahxmEwGU4yr+nmEM5jJfdOGbvkJPFylHIU922WG+/vk=' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src https://api.groq.com; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'; manifest-src 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -145,7 +145,7 @@ main{max-width:1180px;margin:0 auto;padding:18px 16px 0}
 .mall .mh{padding:11px 12px;color:#fff;display:flex;align-items:center;gap:8px}
 .mall .mh .dot{width:9px;height:9px;border-radius:50%;background:#fff;opacity:.85}
 .mall .mh b{font-size:13px;font-weight:900;letter-spacing:-.2px}
-.mall .mh span{margin-left:auto;font-size:9.5px;opacity:.8;font-weight:700}
+.mall .mh span{margin-left:auto;font-size:9.5px;opacity:.8;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46%}
 .mall .mb{padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px;flex:1}
 .mall .mi{border-top:1px dashed var(--line2);padding-top:7px}
 .mall .mi:first-child{border:0;padding-top:0}
@@ -226,9 +226,9 @@ main{max-width:1180px;margin:0 auto;padding:18px 16px 0}
 .order{border:1px solid var(--line);border-radius:12px;padding:9px 10px;background:var(--card);cursor:pointer}
 .order:hover{border-color:#d3c9b6}
 .order.on{border-color:var(--coral);box-shadow:0 0 0 3px rgba(255,91,61,.1)}
-.order .ol{display:flex;align-items:center;gap:6px}
-.order .ol b{font-size:12px;font-weight:850}
-.order .ol span{margin-left:auto;font-size:9.5px;color:var(--faint)}
+.order .ol{display:flex;align-items:center;gap:6px;min-width:0}
+.order .ol b{font-size:12px;font-weight:850;min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.order .ol span{margin-left:auto;font-size:9.5px;color:var(--faint);flex:none}
 .order p{margin:3px 0 0;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stage{display:inline-flex;align-items:center;border-radius:5px;padding:1px 5px;font-size:9px;font-weight:800;background:#eee9df;color:var(--ink2)}
 .stage.s2{background:#e8f0fe;color:#1e5fc0}.stage.s3{background:#fff1dd;color:#8a5600}.stage.s4{background:#e5f5f1;color:#08705f}.stage.s5{background:#e7f6ee;color:#0d8a5f}.stage.s6{background:#efedfb;color:#4b38b5}
