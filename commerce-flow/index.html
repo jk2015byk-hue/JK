@@ -11,7 +11,7 @@
 <meta name="application-name" content="CommerceFlow">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="국내 Top 5 쇼핑몰 소싱 · 30% 가격차 선별 · 저작권 안전 상세페이지 · 오더/발주/배송 · AI CS까지 한 화면에서. 실제 결제·자동 크롤링 없는 반자동 워크플로우.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Q+s9aqhaGYEfUqaN34wqBAtyi23fYTap63yE2y1Q6uA=' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'none'; connect-src https://api.groq.com; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ADIzmAVrJ1qjtzB7yE1XMJRRUkWyq/pssDCmTpSW4V8=' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'none'; connect-src https://api.groq.com; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'; manifest-src 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -333,6 +333,10 @@ main{max-width:1180px;margin:0 auto;padding:18px 16px 0}
 .gal-thumbs button.on{border-color:var(--coral);box-shadow:0 0 0 3px rgba(255,91,61,.12)}
 .gal-thumbs img{width:100%;height:100%;object-fit:cover;display:block}
 .gal-empty{border:1px dashed var(--line);border-radius:12px;padding:12px;font-size:11px;color:var(--muted);background:var(--card2);text-align:center;line-height:1.5}
+img.imgfail{opacity:0}
+.gal-main .gfail{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:14px;font-size:11px;color:var(--muted);background:#f2eee5;line-height:1.5}
+.gal-main.failed .gfail{display:grid}
+.gal-thumbs button.failthumb{background:repeating-linear-gradient(45deg,#efeae0,#efeae0 4px,#e6e0d4 4px,#e6e0d4 8px)}
 .imgcard{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);cursor:pointer;transition:.15s;text-align:left;padding:0}
 .imgcard:hover{border-color:#d3c9b6;transform:translateY(-1px);box-shadow:var(--shadow)}
 .imgcard .ph{aspect-ratio:1/1;background:#f2eee5;position:relative}
@@ -1179,7 +1183,7 @@ const IMGLIB = [
    {u:'https://img.kr.news.samsung.com/kr/wp-content/uploads/2024/12/%EC%82%BC%EC%84%B1%EC%A0%84%EC%9E%90-%EB%AA%A8%EB%B0%94%EC%9D%BC-%EA%B0%A4%EB%9F%AD%EC%8B%9C-%EB%B6%815-Pro-1.jpg',cap:'연출컷 1'}
   ]},
  {id:'p12', name:'프라다 리나일론 사피아노 삼각로고 크로스백', brand:'프라다', srcT:'PRADA 공식 온라인 스토어 — 2VH994 2DMG F0002', srcU:'https://www.prada.com/kr/ko/p/%EB%A6%AC%EB%82%98%EC%9D%BC%EB%A1%A0-%EB%B0%8F-%EC%82%AC%ED%94%BC%EC%95%84%EB%85%B8-%EA%B0%80%EC%A3%BD-%EC%88%84%EB%8D%94%EB%B0%B1/2VH994_2DMG_F0002_V_OOO',
-  note:'프라다 공식 사이트의 제품 코드별 이미지(MDL·SLB·SLD 등)입니다.',
+  note:'프라다 공식 사이트의 제품 코드별 이미지(MDL·SLB·SLD 등)입니다. 프라다 이미지 서버는 자동화 브라우저(헤드리스·봇) 요청을 차단하는 경우가 있어, 일반 브라우저에서만 보일 수 있습니다.',
   imgs:[
    {u:'https://www.prada.com/content/dam/pradabkg_products/2/2VH/2VH994/2DMGF0002/2VH994_2DMG_F0002_V_OOO_MDL.jpg/_jcr_content/renditions/cq5dam.web.hebebed.1000.1000.jpg',cap:'정면(MDL)'},
    {u:'https://www.prada.com/content/dam/pradabkg_products/2/2VH/2VH994/2DMGF0002/2VH994_2DMG_F0002_V_OOO_MDLA.jpg/_jcr_content/renditions/cq5dam.web.hebebed.1000.1000.jpg',cap:'정면 2(MDLA)'},
@@ -1261,6 +1265,11 @@ function mountGallery(root, item, opts){
   const main = root.querySelector('.gal-main img');
   const cnt = root.querySelector('.gcount'), cap = root.querySelector('.gcap');
   const ths = Array.from(root.querySelectorAll('.gal-thumbs button'));
+  const box0 = root.querySelector('.gal-main');
+  box0.insertAdjacentHTML('beforeend', '<div class="gfail">이미지 서버가 이 브라우저에서 차단했습니다.<br>아래 출처 링크로 원본을 확인하세요.</div>');
+  main.addEventListener('load', ()=>box0.classList.remove('failed'));
+  main.addEventListener('error', ()=>box0.classList.add('failed'));
+  ths.forEach(t=>{ const im=t.querySelector('img'); if(im) im.addEventListener('error', ()=>t.classList.add('failthumb')); });
   function show(n){
     i = (n + imgs.length) % imgs.length;
     const im = imgs[i];
@@ -1308,6 +1317,12 @@ function renderImgLib(){
   $$('#imgLibGrid [data-lib]').forEach(b=>b.addEventListener('click', ()=>openImageLib(b.dataset.lib)));
   const c = $('#imgLibCount'); if(c) c.textContent = IMGLIB.reduce((s,x)=>s+x.imgs.length,0);
 }
+
+/* 이미지 로드 실패를 깨진 아이콘 대신 빈 타일로 처리 */
+document.addEventListener('error', e=>{
+  const t = e.target;
+  if(t && t.tagName === 'IMG') t.classList.add('imgfail');
+}, true);
 
 /* ---------------- 유틸 ---------------- */
 const $ = (s, r) => (r||document).querySelector(s);
