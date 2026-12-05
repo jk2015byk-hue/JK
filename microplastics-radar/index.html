@@ -331,6 +331,24 @@
     .detail{position:static;max-height:none}
     .layout{grid-template-columns:1fr}
   }
+  /* ---------- v1.1: BOM scanner · diff ---------- */
+  .bom-ta{width:100%;min-height:120px;border:1px solid var(--line);border-radius:10px;padding:10px 11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;line-height:1.6;color:var(--ink);background:#FCFDFE;resize:vertical}
+  .bom-stat{display:flex;gap:8px;flex-wrap:wrap;margin:9px 0 2px}
+  .bom-stat .bs{border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-size:11px;background:#FBFCFE}
+  .bom-stat .bs b{font-size:14px;margin-right:3px}
+  .bom-stat .bs.d b{color:#B42318}.bom-stat .bs.c b{color:#B26A00}.bom-stat .bs.e b{color:#2F7D5B}
+  .bom-table{width:100%;border-collapse:collapse;font-size:11px;margin-top:9px}
+  .bom-table th,.bom-table td{border-bottom:1px solid var(--line);padding:6px 7px;text-align:left;vertical-align:top}
+  .bom-table th{background:#F6F9FC;color:#5A6B7B;font-size:10px;letter-spacing:.03em;text-transform:uppercase}
+  .bom-v{display:inline-block;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:700;white-space:nowrap}
+  .bom-v.d{background:#FDECEA;color:#B42318}.bom-v.c{background:#FFF4E0;color:#8A5300}.bom-v.e{background:#E9F7F0;color:#2F7D5B}.bom-v.b{background:#EEF3F8;color:#4A5B6A}
+  .diff-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+  .diff-grid .dg{border:1px solid var(--line);border-radius:10px;padding:8px 11px;background:#FBFCFE}
+  .diff-grid .dg .k{font-size:10px;color:#7C8B99;letter-spacing:.04em;text-transform:uppercase;font-weight:700}
+  .diff-grid .dg .v{font-size:17px;font-weight:800;margin-top:2px}
+  .diff-grid .dg.a .v{color:#2F7D5B}.diff-grid .dg.m .v{color:#B26A00}.diff-grid .dg.r .v{color:#B42318}
+  .diff-old{color:#B42318;text-decoration:line-through}.diff-new{color:#2F7D5B;font-weight:700}
+  @media (max-width:620px){.diff-grid{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -435,6 +453,20 @@
 
     <!-- ================= COMPARE ================= -->
     <section class="view" id="view-compare">
+      <div class="panel" style="margin-bottom:14px">
+        <div class="panel-h">
+          <h3><span data-en="DB change since baseline">DB 변경 비교 (기준선 diff)</span> <span class="sub" id="diffSub">기준선 대비 신규·변경·삭제</span></h3>
+          <div class="right">
+            <button class="btn sm" id="snapSave" data-en="Save current as baseline">현재 DB를 기준선으로 저장</button>
+            <button class="btn sm ghost" id="snapExport" data-en="Baseline JSON">기준선 JSON</button>
+          </div>
+        </div>
+        <div class="pad">
+          <div class="diff-grid" id="diffStat"></div>
+          <div class="scroll-x"><table class="ctable" id="diffTable"></table></div>
+          <p style="font-size:10.5px;color:#8A99A6;margin:9px 0 0" data-en="The baseline is kept in this browser. When the app's built-in DB is deployed as a new version, new items, changed dates and removals appear here automatically.">기준선은 이 브라우저에 저장됩니다. 앱의 내장 DB가 새 버전으로 배포되면 신규·시행일 변경·삭제가 이 표에 자동으로 나타납니다.</p>
+        </div>
+      </div>
       <div class="panel">
         <div class="panel-h">
           <h3><span data-en="Regulation comparison across 5 jurisdictions">5개 관할 규제 비교표</span> <span class="sub" data-en="Effective dates · products · particle size · exemptions · reporting · action points">시행일 · 대상 품목 · 입자 크기 기준 · 면제/유예 · 보고 의무 · 기업 대응 포인트</span></h3>
@@ -550,6 +582,28 @@
 
     <!-- ================= IMPACT ================= -->
     <section class="view" id="view-impact">
+      <div class="panel" style="margin-bottom:14px">
+        <div class="panel-h">
+          <h3><span data-en="BOM · ingredient scanner">BOM · 원료 자동 매칭 스캐너</span> <span class="sub" data-en="Paste or upload product / ingredient / CAS / content — SPM scope, 0.01% threshold and related rules are judged locally">제품·원료·CAS·함량을 붙여넣거나 CSV로 올리면 SPM 해당 여부·0.01% 기준·관련 규제를 즉시 판정</span></h3>
+        </div>
+        <div class="pad">
+          <textarea id="bomText" class="bom-ta" spellcheck="false" placeholder="한 줄에 한 제품/원료 · 열 순서 자유 (제품, 원료, CAS, 함량%, 비고)
+예)
+BYK-306 레벨링제,폴리디메틸실록산,63148-62-9,0.8,코팅용
+PB-3 폴리머 비드,PMMA,9011-14-7,4.0,화장품 립글로스
+AQUACER 513,폴리에틸렌 왁스,9002-88-4,3,수성 왁스"></textarea>
+          <div class="acts" style="margin-top:9px">
+            <button class="btn sm primary" id="bomRun">🔍 스캔 실행</button>
+            <button class="btn sm" id="bomPick">📄 CSV·TXT 파일</button>
+            <button class="btn sm ghost" id="bomPreset">예시 채우기</button>
+            <button class="btn sm ghost" id="bomCsv">결과 CSV</button>
+            <button class="btn sm ghost" id="bomClear">지우기</button>
+            <input type="file" id="bomFile" accept=".csv,.txt,text/csv,text/plain" style="display:none">
+          </div>
+          <p style="font-size:10.5px;color:#8A99A6;margin:8px 0 0" data-en="Judgement is a screening aid based on names, CAS and content — it does not replace TDS/SDS or the original text. Everything is computed in the browser.">판정은 원료명·CAS·함량을 이용한 1차 스크리닝입니다. TDS·SDS·원문을 대체하지 않으며, 모든 계산은 브라우저 안에서 이루어집니다.</p>
+          <div id="bomOut"></div>
+        </div>
+      </div>
       <div class="panel">
         <div class="panel-h">
           <h3><span data-en="Impact from a BYK business perspective">BYK 사업 관점 영향</span> <span class="sub" data-en="Regulations, deadlines and action points by industry tag">적용 산업 태그별 규제·마감·대응 포인트</span></h3>
@@ -577,6 +631,7 @@
             <button class="btn" id="expLive" data-en="Live feed CSV">실시간 피드 CSV</button>
             <button class="btn" id="expBrief" data-en="Briefing text">브리핑 텍스트</button>
             <button class="btn" id="copyBrief" data-en="Copy briefing">브리핑 복사</button>
+            <button class="btn" id="expWeekly" data-en="Weekly summary .md">주간 요약 .md</button>
           </div>
           <p style="font-size:10.5px;color:#8A99A6;margin:11px 0 0" data-en="Exports cover the whole DB, not the current filter. .ics files register directly in Outlook or Google Calendar.">내보내기는 현재 필터 기준이 아니라 전체 DB를 대상으로 합니다. .ics는 Outlook·Google 캘린더에 그대로 등록됩니다.</p>
         </div>
@@ -3511,6 +3566,221 @@ function renderImpact() {
     checks.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>';
 }
 
+/* ---------------- 11b. BOM scanner · DB diff · weekly summary ---------------- */
+const LS_SNAP = 'mp.snapshot.v1';
+const BOM_CAS = {
+  '9002-88-4': '폴리에틸렌(PE)', '9003-07-0': '폴리프로필렌(PP)', '9011-14-7': 'PMMA(폴리메틸메타크릴레이트)',
+  '9003-01-4': '아크릴 수지', '63148-62-9': '폴리디메틸실록산(PDMS)', '9003-53-6': '폴리스티렌(PS)',
+  '25038-59-9': 'PET', '9002-86-2': 'PVC', '9003-11-6': '폴리에테르(PPG/PEG)', '25087-26-7': '폴리비닐알코올'
+};
+const BOM_SPM_KEYS = ['폴리에틸렌', 'polyethylene', '폴리프로필렌', 'polypropylene', 'pmma', '폴리메틸메타크릴레이트', '폴리스티렌', 'polystyrene', '폴리우레탄', 'polyurethane', '아크릴', 'acrylic', '나일론', 'nylon', '실리콘', 'silicone', '폴리머', 'polymer', '비드', 'bead', '마이크로', 'micro', '파우더', 'powder', '왁스', 'wax', 'ptfe', '테프론'];
+const BOM_NAT_KEYS = ['천연', 'natural', '셀룰로스', 'cellulose', '전분', 'starch', 'pla', '생분해', 'biodegrad', '광물', 'mineral', '실리카', 'silica', '운모', 'mica', '점토', 'clay', '탈크', 'talc', '카나우바', 'carnauba', '비즈왁스', 'beeswax'];
+const BOM_PRESET = 'BYK-306 실리콘 레벨링제,폴리디메틸실록산,63148-62-9,0.8,코팅용\nPB-3 폴리머 비드,PMMA,9011-14-7,4.0,화장품 립글로스\nAQUACER 513 왁스 에멀전,폴리에틸렌 왁스,9002-88-4,3,수성 왁스\nFL-320 불소계 레벨링제,불소계 계면활성제,,0.4,잉크·포장\nSC-10 천연왁스,카나우바 왁스,,2,화장품';
+
+function bomRows(text) {
+  const out = [];
+  String(text || '').split(/\r?\n/).forEach(function (line, idx) {
+    line = line.trim();
+    if (!line) return;
+    const delim = line.indexOf('\t') >= 0 ? '\t' : (line.indexOf(';') >= 0 ? ';' : ',');
+    const cols = line.split(delim).map(function (s) { return s.trim().replace(/^"|"$/g, ''); }).filter(function (s) { return s !== ''; });
+    if (!cols.length) return;
+    if (idx === 0 && /제품|product|원료|ingredient|함량|content|cas|성분/i.test(line) && !/\d/.test(cols[0])) return;
+    const casIdx = cols.findIndex(function (c) { return /^\d{2,7}-\d{2}-\d$/.test(c); });
+    const cas = casIdx >= 0 ? cols[casIdx] : '';
+    let pct = null;
+    const pctCell = cols.find(function (c) { return /^\d+(?:[.,]\d+)?\s*%?$/.test(c) && c !== cas; });
+    if (pctCell !== undefined) pct = parseFloat(String(pctCell).replace('%', '').replace(',', '.'));
+    const names = cols.filter(function (c, i) { return i !== casIdx && c !== pctCell; });
+    out.push({ name: names[0] || '', ingredient: names[1] || '', cas: cas, pct: isNaN(pct) ? null : pct, note: names.slice(2).join(' ') });
+  });
+  return out;
+}
+function bomJudge(row) {
+  const hay = (row.name + ' ' + row.ingredient + ' ' + row.note).toLowerCase();
+  const casName = BOM_CAS[row.cas] || '';
+  const spm = !!casName || BOM_SPM_KEYS.some(function (k) { return hay.indexOf(k) >= 0; });
+  const natural = BOM_NAT_KEYS.some(function (k) { return hay.indexOf(k) >= 0; });
+  const cosmetic = /화장품|cosmetic|샴푸|shampoo|클렌저|cleanser|로션|lotion|크림|cream|립|lip/.test(hay);
+  const coating = /코팅|coating|도료|paint/.test(hay);
+  const ink = /잉크|ink|포장|packaging/.test(hay);
+  let verdict = 'check', why = '고분자명·용해도·분해도 확인 필요';
+  if (spm && natural) { verdict = 'exempt'; why = '천연·광물·생분해 원료 — SPM 정의 제외 검토(증빙 필요)'; }
+  else if (spm) {
+    if (row.pct !== null && row.pct >= 0.01) { verdict = 'direct'; why = 'SPM 의심 · 혼합물 0.01중량% 이상(의도적 첨가 기준 초과)'; }
+    else if (row.pct !== null) { verdict = 'below'; why = 'SPM 의심이나 ' + row.pct + '% — 0.01중량% 기준 미달'; }
+    else { verdict = 'check'; why = 'SPM 의심 · 함량(%) 미기재로 기준 판정 불가'; }
+  } else if (row.pct !== null && row.pct >= 0.01) { verdict = 'check'; why = '고분자 여부 확인 필요(0.01% 이상 첨가)'; }
+  const regs = [];
+  if (spm && !natural) {
+    regs.push('eu-entry78-base', 'eu-report-2027');
+    if (cosmetic) regs.push('eu-rinseoff-2027');
+  }
+  return { row: row, verdict: verdict, why: why, regs: regs, casName: casName, cosmetic: cosmetic, coating: coating, ink: ink };
+}
+function bomVerdictLabel(v) {
+  return v === 'direct' ? 'SPM 직접 의심' : v === 'below' ? '기준 미달' : v === 'exempt' ? '면제 검토' : '확인 필요';
+}
+function runBom() {
+  const text = ($('#bomText') || {}).value || '';
+  const rows = bomRows(text);
+  const box = $('#bomOut');
+  if (!box) return;
+  if (!rows.length) { box.innerHTML = '<div style="padding:12px 0;color:#8A99A6;font-size:11.5px">' + L('판정할 행이 없습니다. 한 줄에 제품·원료·CAS·함량 순으로 넣어 주세요.', 'No rows to judge. Put product / ingredient / CAS / content on one line.') + '</div>'; return; }
+  const judged = rows.map(bomJudge);
+  const counts = { direct: 0, check: 0, below: 0, exempt: 0 };
+  judged.forEach(function (j) { counts[j.verdict] = (counts[j.verdict] || 0) + 1; });
+  const stat = '<div class="bom-stat">' +
+    '<span class="bs"><b>' + judged.length + '</b>' + L('행', ' rows') + '</span>' +
+    '<span class="bs d"><b>' + counts.direct + '</b>SPM 직접 의심</span>' +
+    '<span class="bs c"><b>' + counts.check + '</b>확인 필요</span>' +
+    '<span class="bs"><b>' + counts.below + '</b>0.01% 미달</span>' +
+    '<span class="bs e"><b>' + counts.exempt + '</b>면제 검토</span></div>';
+  const table = '<div class="scroll-x"><table class="bom-table"><thead><tr><th>제품·원료</th><th>CAS / 함량</th><th>판정</th><th>근거</th><th>관련 규제</th></tr></thead><tbody>' +
+    judged.map(function (j) {
+      const r = j.row;
+      const regHtml = j.regs.map(function (id) {
+        const reg = REGS.find(function (x) { return x.id === id; });
+        return reg ? '<button class="btn sm ghost" type="button" data-open-reg="' + esc(id) + '" style="padding:1px 6px;font-size:10px;margin:1px">' + esc(CTRY[reg.ctry].short) + ' ' + esc(shortTitle(reg)) + '</button>' : '';
+      }).join('') || '<span style="color:#8A99A6;font-size:10px">—</span>';
+      return '<tr><td><b>' + esc(r.name || '(이름 없음)') + '</b>' + (j.casName ? '<div style="font-size:10px;color:#7C8B99">' + esc(j.casName) + '</div>' : '') + '</td>' +
+        '<td>' + esc(r.cas || '—') + '<div style="font-size:10px;color:#7C8B99">' + (r.pct === null ? '함량 미기재' : r.pct + '%') + '</div></td>' +
+        '<td><span class="bom-v ' + j.verdict[0] + '">' + esc(bomVerdictLabel(j.verdict)) + '</span></td>' +
+        '<td style="color:#4A5B6A">' + esc(j.why) + '</td><td>' + regHtml + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+  box.innerHTML = stat + table;
+  box.dataset.count = String(judged.length);
+  box.dataset.direct = String(counts.direct);
+  window.__bomResult = judged;
+}
+function shortTitle(reg) { return String(R(reg, 'short') || R(reg, 'title') || '').slice(0, 26); }
+function bomCsvText() {
+  const judged = window.__bomResult || [];
+  const head = ['product', 'ingredient', 'cas', 'content_pct', 'verdict', 'reason', 'regulations'];
+  return [head.join(',')].concat(judged.map(function (j) {
+    return [j.row.name, j.row.ingredient, j.row.cas, j.row.pct === null ? '' : j.row.pct, bomVerdictLabel(j.verdict), j.why, j.regs.join(' ')].map(function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(',');
+  })).join('\n');
+}
+
+/* ---- baseline diff ---- */
+function snapRecords() {
+  const o = {};
+  REGS.forEach(function (r) {
+    o[r.id] = { title: r.title, ctry: r.ctry, status: r.status, effective: r.effective, nextDate: r.nextDate, sev: sevOf(r), limit: r.limit };
+  });
+  return o;
+}
+function getSnapshot(autoSave) {
+  try {
+    const s = JSON.parse(localStorage.getItem(LS_SNAP) || 'null');
+    if (s && s.records) return s;
+  } catch (e) {}
+  if (!autoSave) return null;
+  const s = { version: 1, savedAt: new Date().toISOString(), auto: true, count: REGS.length, records: snapRecords() };
+  try { localStorage.setItem(LS_SNAP, JSON.stringify(s)); } catch (e) {}
+  return s;
+}
+function saveSnapshot(manual) {
+  const s = { version: 1, savedAt: new Date().toISOString(), auto: !manual, count: REGS.length, records: snapRecords() };
+  try { localStorage.setItem(LS_SNAP, JSON.stringify(s)); } catch (e) { toast(L('저장 공간을 쓸 수 없습니다', 'Storage unavailable')); return; }
+  renderDiff();
+  toast(manual ? L('현재 DB를 새 기준선으로 저장했습니다', 'Saved the current DB as the new baseline') : L('기준선을 만들었습니다', 'Baseline created'));
+}
+function computeDiff() {
+  const snap = getSnapshot(true);
+  const cur = snapRecords();
+  const added = [], removed = [], changed = [];
+  Object.keys(cur).forEach(function (id) {
+    if (!snap.records[id]) added.push(id);
+  });
+  Object.keys(snap.records).forEach(function (id) {
+    if (!cur[id]) removed.push(id);
+  });
+  const fields = ['status', 'effective', 'nextDate', 'sev', 'limit', 'title'];
+  Object.keys(cur).forEach(function (id) {
+    const a = snap.records[id], b = cur[id];
+    if (!a) return;
+    fields.forEach(function (f) {
+      if (String(a[f] == null ? '' : a[f]) !== String(b[f] == null ? '' : b[f])) changed.push({ id: id, field: f, from: a[f], to: b[f], title: b.title });
+    });
+  });
+  return { snap: snap, added: added, removed: removed, changed: changed };
+}
+const DIFF_FIELD = { status: '상태', effective: '시행일', nextDate: '마감일', sev: '중요도', limit: '기준·한도', title: '제목' };
+function renderDiff() {
+  const stat = $('#diffStat'), table = $('#diffTable'), sub = $('#diffSub');
+  if (!stat || !table) return;
+  const d = computeDiff();
+  if (sub) sub.textContent = L('기준선 ', 'Baseline ') + String(d.snap.savedAt || '').slice(0, 10) + ' · ' + (d.snap.count || 0) + L('건', ' items') + (d.snap.auto ? L(' (자동)', ' (auto)') : '');
+  stat.innerHTML =
+    '<div class="dg a"><div class="k">신규</div><div class="v">' + d.added.length + '</div></div>' +
+    '<div class="dg m"><div class="k">변경</div><div class="v">' + d.changed.length + '</div></div>' +
+    '<div class="dg r"><div class="k">삭제</div><div class="v">' + d.removed.length + '</div></div>';
+  const rows = [];
+  d.added.forEach(function (id) {
+    const r = REGS.find(function (x) { return x.id === id; });
+    rows.push('<tr><td><span class="badge ok">신규</span></td><td>' + esc(CTRY[r.ctry].flag + ' ' + r.title) + '</td><td>' + esc(r.effective || '') + '</td><td>' + esc(r.nextDate ? dlabel(r.nextDate) : '') + '</td></tr>');
+  });
+  d.changed.forEach(function (c) {
+    const reg = REGS.find(function (x) { return x.id === c.id; });
+    rows.push('<tr><td><span class="badge warn">변경</span></td><td>' + esc(reg ? (CTRY[reg.ctry].flag + ' ') : '') + esc(c.title) + '<div style="font-size:10px;color:#7C8B99">' + esc(DIFF_FIELD[c.field] || c.field) + '</div></td><td colspan="2"><span class="diff-old">' + esc(String(c.from == null ? '—' : c.from)) + '</span> → <span class="diff-new">' + esc(String(c.to == null ? '—' : c.to)) + '</span></td></tr>');
+  });
+  d.removed.forEach(function (id) {
+    const a = d.snap.records[id];
+    rows.push('<tr><td><span class="badge danger">삭제</span></td><td>' + esc(a.title) + '</td><td colspan="2">' + esc(a.effective || '') + '</td></tr>');
+  });
+  table.innerHTML = '<thead><tr><th>구분</th><th>항목</th><th>이전</th><th>이후</th></tr></thead><tbody>' +
+    (rows.length ? rows.join('') : '<tr><td colspan="4" style="color:#8A99A6;padding:14px;text-align:center">' + L('기준선 이후 변경 없음', 'No changes since the baseline') + '</td></tr>') + '</tbody>';
+}
+
+/* ---- weekly summary ---- */
+function weeklyMarkdown() {
+  const d = computeDiff();
+  const soon = REGS.filter(function (r) { const n = r.nextDate ? daysFrom(r.nextDate) : null; return n !== null && n >= 0 && n <= 30; }).sort(function (a, b) { return daysFrom(a.nextDate) - daysFrom(b.nextDate); });
+  const live = (state.live.items || []).slice(0, 6);
+  const out = [];
+  out.push('# Microplastics RegMonitor — 주간 요약');
+  out.push('');
+  out.push('- 생성일: ' + new Date().toISOString().slice(0, 10));
+  out.push('- 내장 DB 기준일: ' + AS_OF + ' · ' + REGS.length + '건 · 관할 ' + CTRY_ORDER.length + '개');
+  out.push('- 기준선: ' + String(d.snap.savedAt || '').slice(0, 10) + ' · 신규 ' + d.added.length + ' / 변경 ' + d.changed.length + ' / 삭제 ' + d.removed.length);
+  out.push('');
+  out.push('## 1. 마감 D-30 (' + soon.length + '건)');
+  if (!soon.length) out.push('- 없음');
+  soon.forEach(function (r) {
+    out.push('- **' + CTRY[r.ctry].short + ' · ' + dlabel(r.nextDate) + '** ' + r.title + ' — ' + (r.effective || ''));
+  });
+  out.push('');
+  out.push('## 2. DB 변경');
+  if (!d.added.length && !d.changed.length && !d.removed.length) out.push('- 기준선 이후 변경 없음');
+  d.added.forEach(function (id) { const r = REGS.find(function (x) { return x.id === id; }); out.push('- [신규] ' + r.title); });
+  d.changed.forEach(function (c) { out.push('- [변경] ' + c.title + ' — ' + (DIFF_FIELD[c.field] || c.field) + ': ' + c.from + ' → ' + c.to); });
+  d.removed.forEach(function (id) { out.push('- [삭제] ' + d.snap.records[id].title); });
+  out.push('');
+  out.push('## 3. 실시간 피드 (상위 ' + live.length + '건)');
+  if (!live.length) out.push('- 이번 주 실시간 피드를 동기화하지 않았습니다.');
+  live.forEach(function (x) { out.push('- ' + (x.title || '') + ' (' + (x.source || '') + ', ' + (x.date || '') + ') ' + (x.url || '')); });
+  out.push('');
+  out.push('## 4. BOM 스캔 결과');
+  const judged = window.__bomResult || [];
+  if (!judged.length) out.push('- 이번 주 BOM 스캔 기록 없음 (사업 영향 > BOM 스캔에서 실행)');
+  else {
+    judged.slice(0, 12).forEach(function (j) {
+      out.push('- [' + bomVerdictLabel(j.verdict) + '] ' + (j.row.name || '') + ' (' + (j.casName || j.row.cas || 'CAS 미기재') + ', ' + (j.row.pct === null ? '함량 미기재' : j.row.pct + '%') + ') — ' + j.why);
+    });
+  }
+  out.push('');
+  out.push('## 5. 다음 주 확인');
+  out.push('- [ ] 마감 D-30 항목별 담당·기한 지정');
+  out.push('- [ ] BOM 스캔 “SPM 직접 의심” 원료의 TDS·SDS로 0.01% 기준 재확인');
+  out.push('- [ ] 실시간 피드에서 새 법안·고시·가이드라인 확인');
+  out.push('- [ ] 기준선 갱신 후 변경 항목 검토');
+  out.push('');
+  out.push('---');
+  out.push('※ 이 요약은 1차 스크리닝 자료입니다. 판매·수입 전 관할 기관 원문과 공급사 성적서를 확인하세요.');
+  return out.join('\n');
+}
+
 /* ---------------- 12. exports ---------------- */
 function download(filename, text, mime) {
   const blob = new Blob([text], { type: (mime || 'text/plain') + ';charset=utf-8' });
@@ -4037,9 +4307,9 @@ function switchView(v) {
   $$('#nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.view === v); });
   $('#viewTitle').textContent = viewMeta(v)[0];
   $('#viewSub').innerHTML = viewMeta(v)[1] + (v === 'radar' ? ' · <b id="subCount">' + visibleRegs().length + '</b>' + L('건', ' items') : '');
-  if (v === 'compare') { renderCompare(); renderHeat(); }
+  if (v === 'compare') { renderCompare(); renderHeat(); renderDiff(); }
   if (v === 'timeline') renderTimeline();
-  if (v === 'impact') renderImpact();
+  if (v === 'impact') { renderImpact(); }
   if (v === 'settings') renderSecurity();
   if (v === 'live') {
     renderLiveSources(); renderLiveItems(); renderKeyStatus(); updateNextSync();
@@ -4191,6 +4461,45 @@ function wire() {
     showModal(L('브리핑 텍스트', 'Briefing text'), briefText(), L('파일 저장 또는 복사', 'Save the file or copy it'), 'brief');
   });
   $('#copyBrief').addEventListener('click', function () { copyText(briefText()); });
+
+  /* BOM scanner */
+  if ($('#bomRun')) $('#bomRun').addEventListener('click', runBom);
+  if ($('#bomPick')) $('#bomPick').addEventListener('click', function () { $('#bomFile').click(); });
+  if ($('#bomPreset')) $('#bomPreset').addEventListener('click', function () { $('#bomText').value = BOM_PRESET; runBom(); });
+  if ($('#bomClear')) $('#bomClear').addEventListener('click', function () { $('#bomText').value = ''; $('#bomOut').innerHTML = ''; window.__bomResult = []; });
+  if ($('#bomCsv')) $('#bomCsv').addEventListener('click', function () {
+    if (!(window.__bomResult || []).length) { toast(L('먼저 스캔을 실행하세요', 'Run a scan first')); return; }
+    download('bom_scan_' + todayISO() + '.csv', '\ufeff' + bomCsvText(), 'text/csv');
+    toast(L('BOM 스캔 결과 CSV를 저장했습니다', 'BOM scan CSV saved'));
+  });
+  if ($('#bomFile')) $('#bomFile').addEventListener('change', function (e) {
+    const f = (e.target.files || [])[0];
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onload = function () { $('#bomText').value = String(rd.result || ''); runBom(); toast(L('파일을 읽어 판정했습니다 · ' + f.name, 'File read and judged · ' + f.name)); e.target.value = ''; };
+    rd.readAsText(f, 'UTF-8');
+  });
+  if ($('#bomOut')) $('#bomOut').addEventListener('click', function (e) {
+    const b = e.target.closest('[data-open-reg]');
+    if (!b) return;
+    state.active = b.dataset.openReg;
+    state.q = ''; state.quick = 'all';
+    const qi = $('#q'); if (qi) qi.value = '';
+    renderFeed(); renderDetail(); switchView('radar');
+  });
+
+  /* baseline diff + weekly summary */
+  if ($('#snapSave')) $('#snapSave').addEventListener('click', function () { saveSnapshot(true); });
+  if ($('#snapExport')) $('#snapExport').addEventListener('click', function () {
+    const s = getSnapshot(false);
+    if (!s) { toast(L('저장된 기준선이 없습니다', 'No baseline yet')); return; }
+    download('microplastics_baseline_' + todayISO() + '.json', JSON.stringify(s, null, 2), 'application/json');
+    toast(L('기준선 JSON을 저장했습니다', 'Baseline JSON saved'));
+  });
+  if ($('#expWeekly')) $('#expWeekly').addEventListener('click', function () {
+    download('microplastics_weekly_' + todayISO() + '.md', weeklyMarkdown(), 'text/markdown');
+    toast(L('주간 요약 .md를 저장했습니다', 'Weekly summary .md saved'));
+  });
   $('#secRefresh').addEventListener('click', renderSecurity);
   $('#resetState').addEventListener('click', function () {
     try { sessionStorage.removeItem(SS_STATE); } catch (e) { }
@@ -4227,6 +4536,7 @@ function init() {
   loadPrefs();
   wire();
   renderAll();
+  getSnapshot(true);
   switchView(state.view || 'radar');
   renderSecurity();
   setInterval(tick, 15000);

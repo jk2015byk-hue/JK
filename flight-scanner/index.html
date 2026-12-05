@@ -235,6 +235,14 @@ footer{color:var(--muted2);font-size:11px;text-align:center;padding:6px 14px 24p
   .links{grid-template-columns:repeat(3,1fr)}
   .fx{grid-template-columns:repeat(4,1fr)}
 }
+/* ---------- cache · quota · trend badges ---------- */
+.optbadges{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0 2px}
+.optbadge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;border:1px solid var(--line);background:#F7FAFC;color:#4A5B6A;padding:3px 9px;font-size:10.5px;font-weight:600}
+.optbadge b{font-weight:800;color:var(--ink)}
+.optbadge.good{border-color:#BFE3D2;background:#F6FCF9;color:#1F6B52}
+.optbadge.warn{border-color:#F3D9A8;background:#FFF8EC;color:#8A5300}
+.optbadge.bad{border-color:#F0CFC9;background:#FEFAF9;color:#A83A2A}
+.optbadge button{border:0;background:transparent;color:inherit;font:inherit;font-weight:800;cursor:pointer;padding:0 0 0 2px;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -385,6 +393,7 @@ footer{color:var(--muted2);font-size:11px;text-align:center;padding:6px 14px 24p
           <div class="tiny muted" id="resUpdated">—</div>
         </div>
       </div>
+      <div class="optbadges" id="optBadges"></div>
       <div id="resList"></div>
       <div class="spark hide" id="sparkWrap">
         <div class="tiny muted" data-i18n="spark_title">스캔한 최저가 추이 (이 기기 기록)</div>
@@ -539,6 +548,7 @@ footer{color:var(--muted2);font-size:11px;text-align:center;padding:6px 14px 24p
       <div class="row2">
         <button class="btn" id="planCopyBtn" data-i18n="plan_copy">일정 복사</button>
         <button class="btn" id="planSaveBtn" data-i18n="plan_save">내 일정에 저장</button>
+        <button class="btn" id="planIcsBtn">📅 .ics 캘린더</button>
       </div>
       <p class="tiny muted" style="margin:9px 0 0" data-i18n="pl_disc">같은 권역(도보권)끼리 묶어 되돌아가는 이동을 줄인 순서입니다. 실제 운영시간·휴무일·예약은 방문 전에 지도/공식 사이트에서 확인하세요.</p>
     </div>
@@ -1675,9 +1685,19 @@ let scanTimer=null, tickTimer=null, nextAt=0, busy=false;
 async function runScan(opts={}){
  if(busy) return;
  if(!hasKey()){ banner(L('Amadeus 키가 없어 실시간 스캔을 할 수 없습니다. 설정에서 키를 넣거나 <b>샘플</b>·비교 사이트를 쓰세요.','No Amadeus key, so live scan is unavailable. Add one in Settings, or use <b>sample</b> / comparison links.'),'info'); setModeNotice(); renderResults(); return; }
+ const cached=cacheGet();
+ if(cached && !opts.force){
+  state.results=cached.list; state.sample=false; state.source='cache'; state.updated=cached.t;
+  quotaBump('hits');
+  renderResults(); setModeNotice(); renderOptBadges();
+  banner(L('같은 조건을 15분 안에 다시 조회했습니다 — 로컬 캐시 사용(호출 절약 '+Math.max(1,Math.round((Date.now()-cached.t)/60000))+'분 전)','Same search within 15 minutes — used the local cache'),'info',4200);
+  return;
+ }
  busy=true; setBusy(true);
  try{
+  quotaBump('calls');
   const list=await amSearch(state.from,state.to,state.dep,state.trip==='RT'?state.ret:'',state.adults,state.cabin,state.stops,state.am.cur);
+  cachePut(list);
   applyResult(list,false,'amadeus');
   if(!list.length) banner(L('이 조건의 요금이 없습니다. 날짜·직항 조건을 바꿔 보세요.','No fares for this search. Try other dates or allow stops.'),'info');
  }catch(e){
@@ -1692,6 +1712,7 @@ function applyResult(list,sample,source){
  list.forEach((o,i)=>{ o.key=o.carrier+'|'+(o.out.dep||'')+'|'+(o.out.fn||''); nextMap[o.key]=o.price; if(prevMap[o.key]) o.delta=o.price-prevMap[o.key]; });
  state.prev[key]=nextMap;
  state.results=list; state.sample=sample; state.source=source; state.updated=Date.now();
+ if(source==='amadeus') cachePut(list);
  if(list.length){
   const filteredList=filtered(list);
   const best=filteredList.length?Math.min(...filteredList.map(o=>o.price)):Math.min(...list.map(o=>o.price));
@@ -1761,6 +1782,7 @@ function renderResults(){
   $('#sparkSvg').innerHTML=`<polyline points="${pts}" fill="none" stroke="#4ea8ff" stroke-width="2"/><circle cx="${(vals.length-1)/(vals.length-1)*298+1}" cy="${52-((vals[vals.length-1]-mn)/rg)*44}" r="3" fill="#1fd1a5"/>`;
   $('#sparkWrap').classList.remove('hide');
  } else $('#sparkWrap').classList.add('hide');
+ renderOptBadges();
 }
 
 /* ---------- sample data (clearly fictional) ---------- */
@@ -2007,6 +2029,143 @@ function renderHotel(){
   `<a class="linkbtn" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/${encodeURIComponent(c.en+' hotels')}"><span>${L('지도에서 보기','Map view')}<span class="src">Google Maps</span></span><span class="arr">↗</span></a>`;
 }
 
+/* ---------- cache · quota · trend (optimisation) ---------- */
+const CACHE_KEY = 'fs.cache.v1';
+const QUOTA_KEY = 'fs.quota.v1';
+const CACHE_TTL = 15 * 60000;
+function cacheKey() {
+  return [state.from, state.to, state.dep, state.trip === 'RT' ? state.ret : '', state.adults, state.cabin, state.stops, state.am.cur, state.am.env].join('|');
+}
+function cacheAll() { try { return JSON.parse(localStorage.getItem(CACHE_KEY) || '{}') || {}; } catch (e) { return {}; } }
+function cacheGet() {
+  const e = cacheAll()[cacheKey()];
+  if (!e || !Array.isArray(e.list)) return null;
+  if (Date.now() - e.t > CACHE_TTL) return null;
+  return e;
+}
+function cachePut(list) {
+  const c = cacheAll();
+  c[cacheKey()] = { t: Date.now(), list: list };
+  Object.keys(c).forEach(function (k) { if (!c[k] || Date.now() - c[k].t > 3 * 864e5) delete c[k]; });
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify(c)); } catch (e) {}
+}
+function quotaLoad() {
+  const k = iso(new Date());
+  try {
+    const q = JSON.parse(localStorage.getItem(QUOTA_KEY) || '{}');
+    if (q.date === k) return q;
+  } catch (e) {}
+  return { date: k, calls: 0, hits: 0 };
+}
+function quotaBump(field) {
+  const q = quotaLoad();
+  q[field] = (q[field] || 0) + 1;
+  try { localStorage.setItem(QUOTA_KEY, JSON.stringify(q)); } catch (e) {}
+  return q;
+}
+function trendInfo() {
+  if (!state.results.length) return null;
+  const list = filtered(state.results);
+  const cur = list.length ? Math.min.apply(null, list.map(function (o) { return o.price; })) : Math.min.apply(null, state.results.map(function (o) { return o.price; }));
+  const h = (state.history[routeKey()] || []).slice(-30);
+  const dday = Math.max(0, Math.round((new Date(state.dep) - new Date()) / 864e5));
+  let pct = null, avg = null, min = null;
+  if (h.length >= 2) {
+    const vals = h.map(function (x) { return x.p; });
+    avg = vals.reduce(function (a, b) { return a + b; }, 0) / vals.length;
+    min = Math.min.apply(null, vals);
+    pct = avg ? Math.round((cur - avg) / avg * 100) : 0;
+  }
+  let advice, tone;
+  if (dday <= 14) { advice = L('출발 ' + dday + '일 전 · 보통 상승 구간, 비교 후 결정', 'in ' + dday + ' days · prices usually rise'); tone = 'warn'; }
+  else if (pct !== null && pct <= -10) { advice = L('평균보다 ' + Math.abs(pct) + '% 낮음 · 지금 예약 적기', Math.abs(pct) + '% below average · good time to book'); tone = 'good'; }
+  else if (pct !== null && pct >= 8) { advice = L('평균보다 ' + pct + '% 높음 · 2~3일 지켜보기', pct + '% above average · watch 2–3 days'); tone = 'bad'; }
+  else if (dday >= 60) { advice = L('출발까지 ' + dday + '일 · 2~3개월 전 예약 구간', dday + ' days out · 2–3 month booking window'); tone = ''; }
+  else { advice = L('평균 수준 · 추이 관찰', 'near average · keep watching'); tone = ''; }
+  return { cur: cur, avg: avg, min: min, pct: pct, dday: dday, advice: advice, tone: tone, n: h.length };
+}
+function renderOptBadges() {
+  const box = $('#optBadges');
+  if (!box) return;
+  const q = quotaLoad();
+  const c = cacheAll()[cacheKey()];
+  const cachedAge = c ? Math.max(0, Math.round((Date.now() - c.t) / 60000)) : null;
+  const tr = trendInfo();
+  let html = '';
+  if (state.updated) {
+    html += '<span class="optbadge' + (state.source === 'cache' ? '' : '') + '">' + (state.source === 'cache' ? '⚡ ' + L('로컬 캐시', 'cached') + ' · ' + cachedAge + L('분 전', 'm ago') : '🔄 ' + L('실시간', 'live')) + '</span>';
+  }
+  html += '<span class="optbadge' + (q.calls >= 80 ? ' warn' : '') + '">' + L('오늘 호출 ', 'calls today ') + '<b>' + (q.calls || 0) + '</b>' + L('회 · 캐시 재사용 ', ' · cache reuse ') + '<b>' + (q.hits || 0) + '</b>' + L('회', '') + '</span>';
+  if (tr) {
+    html += '<span class="optbadge ' + (tr.tone || '') + '">📈 ' + (tr.pct === null ? L('추이 기록 ', 'trend ') + tr.n + L('회', 'x') : L('평균 대비 ', 'vs avg ') + (tr.pct > 0 ? '+' : '') + tr.pct + '%') + ' · ' + esc(tr.advice) + '</span>';
+    if (tr.min && tr.dday >= 0) html += '<span class="optbadge">' + L('이 노선 최저 ', 'route low ') + money(tr.min, state.am.cur) + ' · D-' + tr.dday + '</span>';
+  }
+  html += '<span class="optbadge"><button type="button" id="forceScanBtn">↻ ' + L('캐시 무시하고 새로고침', 'refresh ignoring cache') + '</button></span>';
+  box.innerHTML = html;
+  const fb = $('#forceScanBtn');
+  if (fb) fb.addEventListener('click', function () { runScan({ force: true }); });
+}
+
+/* ---------- itinerary .ics ---------- */
+function icsPad2(n) { return ('0' + n).slice(-2); }
+function icsUtc(d) { return d.getUTCFullYear() + icsPad2(d.getUTCMonth() + 1) + icsPad2(d.getUTCDate()) + 'T' + icsPad2(d.getUTCHours()) + icsPad2(d.getUTCMinutes()) + '00Z'; }
+function icsEsc2(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+function planEvent(lines, uid, start, minutes, summary, desc) {
+  const end = new Date(start.getTime() + minutes * 60000);
+  lines.push('BEGIN:VEVENT');
+  lines.push('UID:' + uid + '@flight-scanner');
+  lines.push('DTSTAMP:' + icsUtc(new Date()));
+  lines.push('DTSTART:' + icsUtc(start));
+  lines.push('DTEND:' + icsUtc(end));
+  lines.push('SUMMARY:' + icsEsc2(summary));
+  if (desc) lines.push('DESCRIPTION:' + icsEsc2(desc));
+  lines.push('BEGIN:VALARM', 'TRIGGER:-PT60M', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc2('1시간 전 알림'), 'END:VALARM');
+  lines.push('END:VEVENT');
+}
+function exportPlanIcs() {
+  if (!currentPlan) { banner(L('먼저 일정표를 만드세요.', 'Build the itinerary first.'), 'info'); return; }
+  const c = cityOf(state.to);
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Flight Fare Scanner//Itinerary//KO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+  let made = 0;
+  const best = filtered(state.results).slice().sort(function (a, b) { return a.price - b.price; })[0];
+  if (best && best.out && best.out.dep) {
+    const dep = new Date(best.out.dep);
+    if (!isNaN(dep.getTime())) {
+      planEvent(lines, 'fs-out-' + state.dep, new Date(dep.getTime() - 2 * 3600000), 120,
+        '✈ ' + state.from + ' → ' + state.to + ' ' + (best.out.fn || ''),
+        L('항공사 ', 'carrier ') + best.carrier + ' · ' + money(best.price, best.cur));
+      made++;
+    }
+    if (best.back && best.back.dep) {
+      const back = new Date(best.back.dep);
+      if (!isNaN(back.getTime())) {
+        planEvent(lines, 'fs-back-' + state.ret, new Date(back.getTime() - 2 * 3600000), 120,
+          '✈ ' + state.to + ' → ' + state.from + ' ' + (best.back.fn || ''),
+          L('복편 · ', 'return · ') + money(best.price, best.cur));
+        made++;
+      }
+    }
+  }
+  currentPlan.forEach(function (d) {
+    if (!d.items.length) return;
+    const first = d.items[0];
+    const start = new Date(d.date + 'T' + (first.t || '09:00') + ':00');
+    if (isNaN(start.getTime())) return;
+    const desc = d.items.map(function (it) { return it.t + ' ' + it.title + (it.note ? ' — ' + it.note : ''); }).join('\n');
+    planEvent(lines, 'fs-day-' + d.date, start, 8 * 60, 'Day ' + d.day + ' · ' + (c ? L(c.ko, c.en) : state.to), desc);
+    made++;
+  });
+  if (!made) { banner(L('내보낼 일정 항목이 없습니다.', 'Nothing to export.'), 'info'); return; }
+  lines.push('END:VCALENDAR');
+  const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'itinerary_' + state.from + '_' + state.to + '_' + (state.planStart || state.dep) + '.ics';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  banner(L('일정 ' + made + '개를 .ics로 내보냈습니다 · Google 캘린더/Outlook에 등록하세요', 'Exported ' + made + ' events as .ics'), 'good', 4200);
+}
+
 /* ---------- itinerary ---------- */
 function planDayCount(){
  const n=Number(state.planDays)||0;
@@ -2117,6 +2276,7 @@ $('#planSaveBtn').onclick=()=>{
  state.savedPlans=state.savedPlans.slice(0,12);
  save(); renderSaved(); banner(L('내 일정에 저장했습니다.','Saved to my itineraries.'),'good',2600);
 };
+$('#planIcsBtn').onclick=exportPlanIcs;
 function renderSaved(){
  const box=$('#savedList'); if(!box)return;
  const w=$('#savedWrap');

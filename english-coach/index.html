@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Bt9oTRPcDHsTfugd2jFKcTgP+HPE9ry5M8j2sdH+e0A='; style-src 'sha256-buq4F5FgAOSqMLO/IBQGsm5KUZJRbTA8VJ+yKOziK54='; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.openai.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-M5wG94Xu9JERZ+1qf5HLfxjHo/y1sMdM5nUSnkKTxjM='; style-src 'sha256-JW5Zs3eW1n+LWNMlsUDoO6bC8fU4we/g9/Dqr7G/yqI='; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.openai.com https://r.jina.ai; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>코리아타임즈 회화 코치 — English · 中文</title>
 <meta name="description" content="코리아타임즈 Top 5 기사로 영어·중국어 회화를 연습하고, 문법·억양·발음을 교정받는 AI 말하기 코치. 녹음·음성인식·텍스트·파일 지원.">
 <meta name="referrer" content="no-referrer">
@@ -20,7 +20,10 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<style>/* ================= 코리아타임즈 회화 코치 ================= */
+<style>/* review ics */
+.review-ics{margin:8px 0 0}
+
+/* ================= 코리아타임즈 회화 코치 ================= */
 :root{
   --bg:#f3f5fb;
   --card:#ffffff;
@@ -594,7 +597,7 @@ select{min-height:44px}
           <label for="customTitle">제목 (선택)</label>
           <input id="customTitle" type="text" placeholder="예: Korea Times — Samsung unveils new chip" autocomplete="off">
           <label for="customText">기사 본문 또는 URL 붙여넣기</label>
-          <textarea id="customText" rows="5" placeholder="기사 본문을 붙여넣으세요. (URL만으로는 본문을 읽을 수 없어 본문이 함께 필요합니다)"></textarea>
+          <textarea id="customText" rows="5" placeholder="기사 본문을 붙여넣으세요. 기사 URL만 넣으면 r.jina.ai 리더로 본문을 불러옵니다."></textarea>
           <div class="row gap">
             <button type="button" class="btn btn-brand" id="btnCustomStart">이 내용으로 연습</button>
             <span class="muted small" id="customHint"></span>
@@ -689,6 +692,9 @@ select{min-height:44px}
       <div class="seg wide" id="reviewFilter">
         <button type="button" data-filter="due" class="is-on">오늘 복습</button>
         <button type="button" data-filter="all">전체</button>
+      </div>
+      <div class="row gap wrap review-ics">
+        <button type="button" class="btn btn-ghost btn-sm" id="btnReviewIcs">📅 복습 .ics 내보내기 <span class="muted">(2주 알림)</span></button>
       </div>
       <div id="reviewList" class="cardlist"></div>
       <div class="empty" id="reviewEmpty" hidden>
@@ -2235,17 +2241,52 @@ function renderStats() { renderHeroStats(); }
 function startCustom() {
   var raw = $("#customText").value.trim();
   var title = $("#customTitle").value.trim();
-  var text = raw.replace(/https?:\/\/\S+/g, " ").replace(/\s+/g, " ").trim();
   if (/^https?:\/\/\S+$/.test(raw)) {
-    toast("URL만으로는 본문을 읽을 수 없습니다(브라우저 보안). 기사 본문을 함께 붙여넣어 주세요.", 4600);
+    fetchArticleFromUrl(raw, title);
     return;
   }
-  if (text.length < 60) { toast("연습할 본문을 60자 이상 붙여넣어 주세요."); return; }
+  var text = raw.replace(/https?:\/\/\S+/g, " ").replace(/\s+/g, " ").trim();
+  if (text.length < 60) { toast("연습할 본문을 60자 이상 붙여넣거나 기사 URL을 넣어 주세요."); return; }
   var a = buildCustomArticle(title, text);
   S.article = a;
   S.isCustom = true;
   saveCustom(a);
   beginSession(a);
+}
+/* URL만 넣었을 때: r.jina.ai 리더로 본문 텍스트를 가져와 연습 기사로 만든다.
+   가져온 본문은 이 브라우저 안에서만 쓰고 저장한다. */
+function fetchArticleFromUrl(url, title) {
+  var btn = $("#btnCustomStart");
+  var label = btn ? btn.textContent : "";
+  if (btn) { btn.disabled = true; btn.textContent = "본문 불러오는 중…"; }
+  toast("링크 본문을 불러오는 중입니다… (r.jina.ai 경유)", 3600);
+  fetch("https://r.jina.ai/" + url, { headers: { "Accept": "text/plain" }, credentials: "omit", referrerPolicy: "no-referrer" })
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+    .then(function (txt) {
+      var clean = String(txt || "")
+        .replace(/^Title:.*$/m, "")
+        .replace(/^URL Source:.*$/m, "")
+        .replace(/^Published Time:.*$/m, "")
+        .replace(/^Markdown Content:/m, "")
+        .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+        .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+        .replace(/^[#>*_`\-]+\s*/gm, "")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+      if (clean.length < 120) throw new Error("본문이 너무 짧음");
+      var t = title || (clean.split(/\n/)[0] || "").slice(0, 80);
+      var a = buildCustomArticle(t, clean.slice(0, 12000));
+      a.url = url;
+      S.article = a;
+      S.isCustom = true;
+      saveCustom(a);
+      beginSession(a);
+      toast("링크에서 본문을 불러왔습니다 · 연습을 시작합니다");
+    })
+    .catch(function (e) {
+      toast("링크 본문을 불러오지 못했습니다 (" + ((e && e.message) || "network") + "). 기사 본문을 복사해 붙여넣어 주세요.", 5600);
+    })
+    .then(function () { if (btn) { btn.disabled = false; btn.textContent = label || "이 내용으로 연습"; } });
 }
 function saveCustom(a) {
   var arr = lsGet("ktc.custom.v1", []) || [];
@@ -4188,6 +4229,50 @@ $("#reviewFilter").addEventListener("click", function (e) {
   $$("#reviewFilter button").forEach(function (x) { x.classList.toggle("is-on", x === b); });
   renderReview();
 });
+
+/* ---------- daily review .ics (2 weeks) ---------- */
+function icsPad(n) { return ("0" + n).slice(-2); }
+function icsUtc(d) {
+  return d.getUTCFullYear() + icsPad(d.getUTCMonth() + 1) + icsPad(d.getUTCDate()) + "T" +
+    icsPad(d.getUTCHours()) + icsPad(d.getUTCMinutes()) + "00Z";
+}
+function icsEsc(s) {
+  return String(s || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+}
+function exportReviewIcs() {
+  var items = lsGet(LS.review, []) || [];
+  if (!items.length) { toast(isZH() ? "复习本为空。先收藏表达。" : "복습함이 비어 있습니다. 표현을 먼저 담아 주세요.", 3200); return; }
+  var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//KT Coach//Daily Review//KO", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+  var now = new Date(), made = 0;
+  for (var d = 0; d < 14; d++) {
+    var day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, 7, 0, 0);
+    var key = todayKey(day);
+    var due = items.filter(function (x) { return !x.due || x.due <= key; });
+    if (!due.length) continue;
+    var end = new Date(day.getTime() + 25 * 60000);
+    var detail = due.slice(0, 8).map(function (x) { return "· " + String(x.text || "").slice(0, 90); }).join("\n");
+    lines.push("BEGIN:VEVENT");
+    lines.push("UID:ktc-review-" + key + "@jk2015byk-hue.github.io");
+    lines.push("DTSTAMP:" + icsUtc(new Date()));
+    lines.push("DTSTART:" + icsUtc(day));
+    lines.push("DTEND:" + icsUtc(end));
+    lines.push("SUMMARY:" + icsEsc((S.lang === "zh" ? "中文复习 " : "복습 ") + due.length + (S.lang === "zh" ? " 个 · KT Coach" : "개 · 회화 코치")));
+    lines.push("DESCRIPTION:" + icsEsc(detail + (due.length > 8 ? "\n… 외 " + (due.length - 8) + "개" : "")));
+    lines.push("BEGIN:VALARM", "TRIGGER:-PT10M", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc("10분 뒤 복습"), "END:VALARM");
+    lines.push("END:VEVENT");
+    made++;
+  }
+  if (!made) { toast(isZH() ? "14天内没有到期的复习。" : "앞으로 2주 안에 예정된 복습이 없습니다.", 3200); return; }
+  lines.push("END:VCALENDAR");
+  var blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = "review_" + todayKey() + ".ics";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  toast(isZH() ? "已导出 " + made + " 天的复习日程。" : made + "일치 복습 일정을 .ics로 내보냈습니다.", 3200);
+}
+if ($("#btnReviewIcs")) $("#btnReviewIcs").addEventListener("click", exportReviewIcs);
 $("#btnExport").addEventListener("click", exportAll);
 $("#btnExport2").addEventListener("click", exportAll);
 $("#btnImport").addEventListener("click", function () { $("#importFile").click(); });
@@ -4233,6 +4318,13 @@ document.addEventListener("visibilitychange", function () {
   });
   fillVoiceSelect();
 })();
+
+/* ---------- offline app shell (service worker) ---------- */
+try {
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+    navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () {});
+  }
+} catch (e) {}
 </script>
 </body>
 </html>
