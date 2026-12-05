@@ -198,6 +198,14 @@ footer b{color:var(--muted)}
   .kpi .val{font-size:15px}
   .card{padding:13px}
 }
+/* walk-forward table → stacked cards on phones */
+@media (max-width:640px){
+  #wfTbl thead{display:none}
+  #wfTbl, #wfTbl tbody, #wfTbl tr{display:block;width:100%;min-width:0}
+  #wfTbl tr{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:0 0 8px;background:var(--card2)}
+  #wfTbl td{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border:0;padding:3px 0;min-width:0!important;white-space:normal}
+  #wfTbl td::before{content:attr(data-l);color:var(--muted);font-size:11px;flex:0 0 auto}
+}
 </style>
 </head>
 <body>
@@ -1951,25 +1959,25 @@ async function runWalkForward(){
       const over = row.is.sharpe>0.8 && row.oos.sharpe<0;
       const keep = row.oos.sharpe>=0 && row.oos.ret>=0;
       const tr = el("tr");
-      tr.innerHTML = `<td><b>${row.w}</b></td>
-        <td class="small num">${wfDate(row.t0)}–${wfDate(row.t1)}</td>
-        <td class="num ${cls(row.is.ret)}">${pct(row.is.ret)} <span class="muted">S ${isFinite(row.is.sharpe)?row.is.sharpe.toFixed(2):"—"}</span></td>
-        <td class="num ${cls(row.oos.ret)}"><b>${pct(row.oos.ret)}</b> <span class="muted">S ${isFinite(row.oos.sharpe)?row.oos.sharpe.toFixed(2):"—"}</span></td>
-        <td class="small" style="white-space:normal;min-width:130px">${wfParamLabel(row.params, def)}</td>
-        <td class="num ${cls(row.oos.bh)}">${pct(row.oos.bh)}</td>
-        <td><span class="badge ${over?"sell":keep?"buy":"hold"}">${over?t("wf_overfit"):keep?t("wf_keep"):"—"}</span></td>`;
+      tr.innerHTML = `<td data-l="${t("wf_win")}"><b>${row.w}</b></td>
+        <td data-l="${t("wf_period")}" class="small num">${wfDate(row.t0)}–${wfDate(row.t1)}</td>
+        <td data-l="${t("wf_is")}" class="num ${cls(row.is.ret)}">${pct(row.is.ret)} <span class="muted">S ${isFinite(row.is.sharpe)?row.is.sharpe.toFixed(2):"—"}</span></td>
+        <td data-l="${t("wf_oos")}" class="num ${cls(row.oos.ret)}"><b>${pct(row.oos.ret)}</b> <span class="muted">S ${isFinite(row.oos.sharpe)?row.oos.sharpe.toFixed(2):"—"}</span></td>
+        <td data-l="${t("wf_params")}" class="small" style="white-space:normal;min-width:130px">${wfParamLabel(row.params, def)}</td>
+        <td data-l="${t("wf_bh")}" class="num ${cls(row.oos.bh)}">${pct(row.oos.bh)}</td>
+        <td data-l="${t("wf_verdict")}"><span class="badge ${over?"sell":keep?"buy":"hold"}">${over?t("wf_overfit"):keep?t("wf_keep"):"—"}</span></td>`;
       tb.appendChild(tr);
     });
     const avg = a => a.length? a.reduce((x,y)=>x+y,0)/a.length : 0;
     const isS = avg(rows.map(r=>r.is.sharpe));
     const ooS = avg(rows.map(r=>r.oos.sharpe));
     const ooR = avg(rows.map(r=>r.oos.ret));
-    const hold = Math.abs(isS)>0.01 ? ooS/isS*100 : 0;
+    const hold = Math.abs(isS) > 0.15 ? Math.max(-999, Math.min(999, ooS/isS*100)) : null;
     const box = $("#wfKpis"); box.innerHTML="";
     box.innerHTML = kpiCard(t("wf_mean_is"), isS.toFixed(2), rows.length+(LANG==="ko"?"개 창":" windows"), cls(isS))
       + kpiCard(t("wf_mean_oos"), ooS.toFixed(2), pct(ooR), cls(ooS))
       + kpiCard(t("wf_mean_ret"), pct(ooR), `${M[state.market].sym} · ${state.days}D`, cls(ooR))
-      + kpiCard(t("wf_hold"), hold.toFixed(0)+"%", LANG==="ko"?"OOS/IS 샤프 비율":"OOS ÷ IS Sharpe", hold>=60?"up":"down");
+      + kpiCard(t("wf_hold"), hold==null? "—" : (isS>0 && ooS<0) ? (LANG==="ko"?"역전":"Inverted") : hold.toFixed(0)+"%", LANG==="ko"?"OOS/IS 샤프 비율":"OOS ÷ IS Sharpe", hold==null?"":(isS>0&&ooS<0)?"down":hold>=60?"up":"down");
     if($("#wfScope")) $("#wfScope").textContent = `${rows.length} WINDOWS · 65/35`;
     if($("#wfFoot")) $("#wfFoot").textContent = (LANG==="ko"
       ? `${M[state.market].sym} 1시간봉 ${bars.length}봉 · ${def.name.ko} · 창마다 후보 ${cands.length}개 중 학습 샤프 1위를 선택해 검증 구간에 적용`
