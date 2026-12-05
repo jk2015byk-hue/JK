@@ -2093,7 +2093,8 @@ function renderOptBadges() {
   const tr = trendInfo();
   let html = '';
   if (state.updated) {
-    html += '<span class="optbadge' + (state.source === 'cache' ? '' : '') + '">' + (state.source === 'cache' ? '⚡ ' + L('로컬 캐시', 'cached') + ' · ' + cachedAge + L('분 전', 'm ago') : '🔄 ' + L('실시간', 'live')) + '</span>';
+    const srcLabel = state.sample ? ('📄 ' + L('샘플', 'sample')) : (state.source === 'cache' ? ('⚡ ' + L('로컬 캐시', 'cached') + ' · ' + cachedAge + L('분 전', 'm ago')) : ('🔄 ' + L('실시간', 'live')));
+    html += '<span class="optbadge">' + srcLabel + '</span>';
   }
   html += '<span class="optbadge' + (q.calls >= 80 ? ' warn' : '') + '">' + L('오늘 호출 ', 'calls today ') + '<b>' + (q.calls || 0) + '</b>' + L('회 · 캐시 재사용 ', ' · cache reuse ') + '<b>' + (q.hits || 0) + '</b>' + L('회', '') + '</span>';
   if (tr) {

@@ -3575,7 +3575,7 @@ const BOM_CAS = {
 };
 const BOM_SPM_KEYS = ['폴리에틸렌', 'polyethylene', '폴리프로필렌', 'polypropylene', 'pmma', '폴리메틸메타크릴레이트', '폴리스티렌', 'polystyrene', '폴리우레탄', 'polyurethane', '아크릴', 'acrylic', '나일론', 'nylon', '실리콘', 'silicone', '폴리머', 'polymer', '비드', 'bead', '마이크로', 'micro', '파우더', 'powder', '왁스', 'wax', 'ptfe', '테프론'];
 const BOM_NAT_KEYS = ['천연', 'natural', '셀룰로스', 'cellulose', '전분', 'starch', 'pla', '생분해', 'biodegrad', '광물', 'mineral', '실리카', 'silica', '운모', 'mica', '점토', 'clay', '탈크', 'talc', '카나우바', 'carnauba', '비즈왁스', 'beeswax'];
-const BOM_PRESET = 'BYK-306 실리콘 레벨링제,폴리디메틸실록산,63148-62-9,0.8,코팅용\nPB-3 폴리머 비드,PMMA,9011-14-7,4.0,화장품 립글로스\nAQUACER 513 왁스 에멀전,폴리에틸렌 왁스,9002-88-4,3,수성 왁스\nFL-320 불소계 레벨링제,불소계 계면활성제,,0.4,잉크·포장\nSC-10 천연왁스,카나우바 왁스,,2,화장품';
+const BOM_PRESET = 'BYK-306 실리콘 레벨링제,폴리디메틸실록산,63148-62-9,0.8,코팅용\nPB-3 폴리머 비드,PMMA,9011-14-7,4.0,화장품 립글로스\nAQUACER 513 왁스 에멀전,폴리에틸렌 왁스,9002-88-4,3,수성 왁스\nFL-320 불소계 레벨링제,불소계 계면활성제,,0.4,잉크·포장\nSC-10 천연왁스,카나우바 왁스,,2,화장품\nSI-51 실리콘 첨가제,디메티콘,541-02-6,0.005,화장품';
 
 function bomRows(text) {
   const out = [];
@@ -3741,7 +3741,7 @@ function weeklyMarkdown() {
   const out = [];
   out.push('# Microplastics RegMonitor — 주간 요약');
   out.push('');
-  out.push('- 생성일: ' + new Date().toISOString().slice(0, 10));
+  out.push('- 생성일: ' + todayISO());
   out.push('- 내장 DB 기준일: ' + AS_OF + ' · ' + REGS.length + '건 · 관할 ' + CTRY_ORDER.length + '개');
   out.push('- 기준선: ' + String(d.snap.savedAt || '').slice(0, 10) + ' · 신규 ' + d.added.length + ' / 변경 ' + d.changed.length + ' / 삭제 ' + d.removed.length);
   out.push('');
