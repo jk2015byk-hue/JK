@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- 보안 정책: 인라인 코드만 허용, 이미지·오디오는 로컬 데이터만, 네트워크는 HTTPS(AI 제공자 엔드포인트·사용자 Webhook)만 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yk0+y+D0MoZCK0E3KNb90HAZ4OU8rgxA/ldBWyq0Sw0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.openai.com https://api.anthropic.com https://api.groq.com https://openrouter.ai https://generativelanguage.googleapis.com https:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-G0+RdJQ4LxruQZDanw6hYNvyE0eNj4/Pafyjv5gRplo='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.openai.com https://api.anthropic.com https://api.groq.com https://openrouter.ai https://generativelanguage.googleapis.com https:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="color-scheme" content="light">
 <style>
 /* ============ 1. Design tokens ============ */
@@ -2077,23 +2077,29 @@ function autoDocNo(iso){
   const p = n => String(n).padStart(2,'0');
   return 'VR-' + d.getFullYear() + p(d.getMonth()+1) + p(d.getDate()) + '-01';
 }
+function fixProductCodes(s){
+  return String(s == null ? '' : s)
+    .replace(/\bDISPER\s*-?\s*BYK\s*-?\s*(\d{2,4})\b/gi, 'DISPERBYK-$1')
+    .replace(/\b(DISPER|BYK|ADDITOL|AQUACER|CERAFLOUR|CERAMAT|SILCLEAN|NANOBYK)\s*-?\s*(\d{2,4})\b/gi, function(m, a, b){ return a.toUpperCase() + '-' + b; });
+}
 function normalizeAiLangReport(o){
   o = (o && typeof o === 'object') ? o : {};
-  const arr = v => Array.isArray(v) ? v.map(x => String(x == null ? '' : x).trim()).filter(Boolean).slice(0, 30) : [];
+  const S = v => fixProductCodes(String(v == null ? '' : v).trim());
+  const arr = v => Array.isArray(v) ? v.map(x => S(x)).filter(Boolean).slice(0, 30) : [];
   const pr = v => ['high','medium','low'].includes(v) ? v : '';
   return {
-    purpose: String(o.purpose || ''),
-    summary: String(o.summary || ''),
+    purpose: S(o.purpose),
+    summary: S(o.summary),
     technicalIssues: arr(o.technicalIssues),
     samples: Array.isArray(o.samples) ? o.samples.slice(0, 40).map(s => ({
-      product: String((s||{}).product || ''), grade: String((s||{}).grade || ''), qty: String((s||{}).qty || ''), note: String((s||{}).note || '')
+      product: fixProductCodes(String((s||{}).product || '')), grade: S((s||{}).grade), qty: S((s||{}).qty), note: S((s||{}).note)
     })) : [],
     actions: Array.isArray(o.actions) ? o.actions.slice(0, 40).map(a => ({
-      task: String((a||{}).task || ''), owner: String((a||{}).owner || ''), due: String((a||{}).due || ''),
+      task: S((a||{}).task), owner: S((a||{}).owner), due: String((a||{}).due || ''),
       priority: pr((a||{}).priority), status: ['planned','progress','done'].includes((a||{}).status) ? a.status : 'planned'
     })) : [],
     nextSteps: arr(o.nextSteps),
-    competitors: String(o.competitors || ''),
+    competitors: S(o.competitors),
     customerAttendees: arr(o.customerAttendees),
     ourAttendees: arr(o.ourAttendees)
   };
@@ -5045,6 +5051,43 @@ function bilingualPrompt(srcText){
     'KNOWN FORM VALUES (prefer these when non-empty):\n' + JSON.stringify(known) + '\n' +
     'NOTE / TRANSCRIPT:\n' + srcText.slice(0, 12000);
 }
+function koReportPurity(ko){
+  if (!ko) return false;
+  const fields = [ko.summary, ko.purpose].concat(ko.technicalIssues || [], (ko.actions || []).map(a => a.task), ko.nextSteps || [], [ko.competitors]).filter(Boolean).join(' ');
+  if (!fields.trim()) return false;
+  const hang = (fields.match(/[가-힣]/g) || []).length;
+  const lat = (fields.match(/[A-Za-z]/g) || []).length;
+  return hang >= 10 && hang * 2 >= lat;
+}
+function weekdayIndexFromText(src){
+  const t = String(src || '');
+  if (/next\s+week|다음\s*주/i.test(t)) return null;   /* 'next week'는 해석이 갈려 모델 판단을 존중한다 */
+  const en = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+  const ko = { '일':0, '월':1, '화':2, '수':3, '목':4, '금':5, '토':6 };
+  const found = new Set();
+  let m;
+  const re = /\b(sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b/gi;
+  while ((m = re.exec(t))) found.add(en.indexOf(m[1].toLowerCase()));
+  const reKo = /(일|월|화|수|목|금|토)요일/g;
+  while ((m = reKo.exec(t))) found.add(ko[m[1]]);
+  return found.size === 1 ? [...found][0] : null;
+}
+function fixRelativeDueDate(ai, src){
+  const dow = weekdayIndexFromText(src);
+  if (dow == null || !ai) return;
+  ['ko', 'en'].forEach(lang => {
+    const acts = (ai[lang] && ai[lang].actions) || [];
+    const withDue = acts.filter(a => a && /^\d{4}-\d{2}-\d{2}$/.test(a.due || ''));
+    if (withDue.length !== 1) return;
+    const today = parseISO(todayISO());
+    if (!today) return;
+    let delta = (dow - today.getDay() + 7) % 7;
+    if (delta === 0) delta = 7;
+    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + delta);
+    const p = n => String(n).padStart(2, '0');
+    withDue[0].due = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  });
+}
 async function aiGenerateBilingual(srcText){
   const src = String(srcText || '').trim();
   if (!src) throw new Error('전사 텍스트가 비어 있습니다.');
@@ -5060,8 +5103,16 @@ async function aiGenerateBilingual(srcText){
         aiCfg.model = model;
         const raw = await callAI(prompt, { json:true, maxTokens:4096, temperature:0.15 });
         const j = parseAIJson(raw);
-        const norm = normalizeAiReport(Object.assign({}, j, { generatedAt:new Date().toISOString(), model:model }));
+        let norm = normalizeAiReport(Object.assign({}, j, { generatedAt:new Date().toISOString(), model:model }));
         if (!norm) throw new Error('AI 응답에서 보고서 내용을 찾지 못했습니다. 다시 시도해 주세요.');
+        if (!koReportPurity(norm.ko)) {
+          /* 한국어 필드에 영어 문장이 섞이면 한 번만 다시 쓴다 */
+          const raw2 = await callAI(prompt + '\n\nIMPORTANT: The previous attempt put English sentences inside the "ko" fields. Rewrite the WHOLE JSON so that every ko value is Korean (Hangul), translating any English. Keep only product codes, brand names, company names and numbers in Latin. Return the full JSON again.', { json:true, maxTokens:4096, temperature:0.1 });
+          const j2 = parseAIJson(raw2);
+          const norm2 = normalizeAiReport(Object.assign({}, j2, { generatedAt:new Date().toISOString(), model:model }));
+          if (norm2 && koReportPurity(norm2.ko)) norm = norm2;
+        }
+        fixRelativeDueDate(norm, src);
         return norm;
       } catch (e) {
         lastErr = e;
