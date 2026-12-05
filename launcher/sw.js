@@ -1,5 +1,5 @@
-/* JK 스마트 앱 허브 — 오프라인 캐시 서비스 워커 (v5: GlobalFlow 플랫폼 허브 추가) */
-const CACHE = 'jk-hub-v5';
+/* JK 스마트 앱 허브 — 오프라인 캐시 서비스 워커 (v6: 효도톡 SeniorMate 추가) */
+const CACHE = 'jk-hub-v6';
 const SHELL = [
   './',
   './index.html',
