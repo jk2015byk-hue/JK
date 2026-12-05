@@ -1427,7 +1427,7 @@ function renderReport(){
     var must = d.rows.filter(function(r){ return r.it.kind === 'mustdo'; });
     if(must.length){
       html += '<section class="repsec" style="--c:#ffb86b">' +
-        '<div class="rsh"><b>✅ 반드시 해야 할 일 (Must-Do)</b><span>'+must.filter(function(r){return !r.it.done;}).length+'/'+must.length+' 완료</span></div>' +
+        '<div class="rsh"><b>✅ 반드시 해야 할 일 (Must-Do)</b><span>'+must.filter(function(r){return r.it.done;}).length+'/'+must.length+' 완료</span></div>' +
         '<div class="repday">';
       must.forEach(function(r){
         html += '<div class="rline'+(r.it.done?' done':'')+'">' +
