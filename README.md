@@ -23,6 +23,7 @@
 - 무료 키 발급: Groq https://console.groq.com / OpenRouter https://openrouter.ai / Gemini https://aistudio.google.com/apikey
 - Gemini 무료 티어는 입력 내용이 Google 제품 개선에 활용될 수 있으므로 고객사 대외비·개인정보에는 쓰지 마세요. 녹음 전사(Whisper)는 OpenAI 또는 Groq 키가 필요합니다.
 - 모델은 제공자별 추천 칩을 누르거나 직접 입력합니다. 제공자를 바꾸면 이전 회사의 키는 자동으로 지워집니다.
+- **원클릭 키 연결(2026-12-05 추가)**: 주소 끝에 `#groq_key=<키>`를 붙여 열면 Groq 키가 AI 설정에 자동 저장되고(제공자 Groq·모델 기본값·‘이 브라우저에 키 저장’ 켜짐) 주소창의 키는 즉시 지워집니다. 키는 코드에 넣지 않으며, 링크를 여는 순간에만 해시에서 읽습니다. 예: `https://jk2015byk-hue.github.io/JK/#groq_key=gsk_...`
 
 ## 배포 (GitHub Pages)
 
