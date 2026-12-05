@@ -1,7 +1,7 @@
 {
   "name": "VisitReport — 고객방문 보고서",
   "short_name": "VisitReport",
-  "description": "B2B 기술영업·해외영업용 고객방문 보고서를 한국어·English·中文·日本語·Deutsch 5개 언어로 작성하는 오프라인 웹 앱.",
+  "description": "B2B 기술영업용 고객방문 보고서 앱. 녹음·음성 메모를 Groq Whisper로 전사해 한국어·English 보고서를 자동 작성하고, 고객 미팅 대시보드로 후속 조치를 관리합니다.",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
