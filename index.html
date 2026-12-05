@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- 보안 정책: 인라인 코드만 허용, 이미지·오디오는 로컬 데이터만, 네트워크는 HTTPS(AI 제공자 엔드포인트·사용자 Webhook)만 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DnKUWUXkHUSR48+XnCuSsQQBGCBC9L8OK5SIbx05LLs='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.openai.com https://api.anthropic.com https://api.groq.com https://openrouter.ai https://generativelanguage.googleapis.com https:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rQLSkTr/SABOFMcn/V9MQDhdNTwfHKkk6viwmsna/6Q='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.openai.com https://api.anthropic.com https://api.groq.com https://openrouter.ai https://generativelanguage.googleapis.com https:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="color-scheme" content="light">
 <style>
 /* ============ 1. Design tokens ============ */
@@ -789,6 +789,74 @@ ul.rep-list li::marker{color:var(--r-brand);font-weight:700}
 .diff-line.gap{background:#eef1f7;color:#8a99b1;font-style:italic;padding:3px 9px}
 @media (max-width:760px){.hist-wrap{grid-template-columns:1fr}.hist-list{max-height:150px;border-right:0;border-bottom:1px solid var(--line);padding:0 0 8px}}
 
+/* ============ 8b. Top band : meeting dashboard + auto capture ============ */
+.top-band{max-width:1560px;margin:0 auto;padding:16px 22px 0;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,.95fr);gap:14px;align-items:start}
+.dash-card,.auto-card{padding:13px 15px 14px}
+.dash-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.dash-head h2{margin:0;font-size:13.5px;font-weight:800;letter-spacing:-.2px;display:flex;align-items:center;gap:7px}
+.dash-head h2 svg{width:15px;height:15px;stroke:var(--brand);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dash-live{display:inline-flex;align-items:center;gap:5px;font-size:9.5px;font-weight:800;color:var(--ok);background:var(--ok-soft);border-radius:999px;padding:2px 7px;letter-spacing:.4px}
+.dash-live i{width:5px;height:5px;border-radius:50%;background:var(--ok)}
+.dash-head .spacer{flex:1}
+.dash-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.kpi{background:var(--panel-2);border:1px solid var(--line-2);border-radius:11px;padding:8px 10px;min-width:0}
+.kpi b{display:block;font-size:20px;font-weight:800;letter-spacing:-.5px;line-height:1.15;color:var(--ink)}
+.kpi span{display:block;font-size:10px;color:var(--muted);font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.warn b{color:var(--warn)}
+.kpi.danger b{color:var(--danger)}
+.dash-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:12px;margin-top:11px}
+.dash-sec{min-width:0}
+.dash-sec h4{margin:0 0 5px;font-size:10px;font-weight:800;letter-spacing:.5px;color:var(--muted);text-transform:uppercase;display:flex;align-items:center;gap:5px}
+.dash-sec h4 .n{color:var(--ink);font-size:10.5px;letter-spacing:0}
+.dash-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:128px;overflow:auto}
+.dash-item{display:flex;align-items:flex-start;gap:6px;font-size:10.8px;line-height:1.4;color:var(--ink-2)}
+.dash-item input{appearance:none;-webkit-appearance:none;width:14px;height:14px;margin:1px 0 0;border:1.5px solid color-mix(in srgb,var(--muted) 45%,var(--line));border-radius:4px;background:var(--panel);flex:none;cursor:pointer;position:relative}
+.dash-item input:checked{background:var(--ok);border-color:var(--ok)}
+.dash-item input:checked::after{content:"";position:absolute;left:3px;top:0.5px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.dash-item .t{min-width:0;flex:1;word-break:break-word}
+.dash-item .m{font-size:9.5px;color:var(--muted);margin-left:3px;white-space:nowrap}
+.dash-item.overdue .m{color:var(--danger);font-weight:700}
+.dash-item.today .m{color:var(--warn);font-weight:700}
+.dash-empty{font-size:10.8px;color:var(--muted);padding:3px 0;line-height:1.45}
+.dash-co{display:flex;align-items:center;gap:6px;font-size:10.8px;padding:3px 0;border-bottom:1px dashed var(--line-2)}
+.dash-co b{font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:56%}
+.dash-co .spacer{flex:1}
+.dash-co .m{font-size:9.5px;color:var(--muted);white-space:nowrap}
+.month-bars{display:flex;flex-direction:column;gap:3px}
+.mbar{display:flex;align-items:center;gap:6px;font-size:9.8px;color:var(--muted)}
+.mbar .lab{width:32px;flex:none;font-weight:700;color:var(--ink-2)}
+.mbar .bar{flex:1;height:7px;border-radius:4px;background:var(--line-2);overflow:hidden}
+.mbar .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand-2),var(--brand));border-radius:4px}
+.mbar .v{width:16px;text-align:right;font-weight:700;color:var(--ink-2)}
+.auto-head{display:flex;gap:8px;align-items:flex-start;margin-bottom:9px}
+.auto-head h2{margin:0;font-size:13.5px;font-weight:800;letter-spacing:-.2px}
+.auto-head p{margin:3px 0 0;font-size:10.5px;color:var(--muted);line-height:1.45}
+.ac-badge{margin-left:auto;flex:none;font-size:9px;font-weight:800;letter-spacing:.4px;color:var(--brand);background:var(--brand-soft);border-radius:999px;padding:2px 7px;white-space:nowrap}
+.ac-actions{display:flex;gap:6px;flex-wrap:wrap}
+.ac-steps{display:flex;gap:4px;margin:9px 0 0}
+.ac-step{flex:1;font-size:9.5px;font-weight:700;color:var(--muted);background:var(--panel-2);border:1px solid var(--line-2);border-radius:7px;padding:4px 5px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ac-step.run{color:var(--warn);background:var(--warn-soft);border-color:color-mix(in srgb,var(--warn) 25%,transparent)}
+.ac-step.ok{color:var(--ok);background:var(--ok-soft);border-color:color-mix(in srgb,var(--ok) 22%,transparent)}
+.ac-step.err{color:var(--danger);background:var(--danger-soft);border-color:color-mix(in srgb,var(--danger) 22%,transparent)}
+.ac-transcript{margin-top:8px;display:flex;flex-direction:column;gap:5px}
+.ac-transcript textarea{font-size:11.5px;min-height:70px}
+.ac-note{font-size:9.8px;color:var(--muted);margin:7px 0 0;line-height:1.45}
+select.prio{font-size:9.5px;font-weight:700;padding:2px 4px;border-radius:6px;border:1px solid var(--line);background:var(--panel-2);color:var(--ink-2);width:auto;max-width:74px}
+select.prio.high{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 30%,var(--line));background:var(--danger-soft)}
+select.prio.medium{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 30%,var(--line));background:var(--warn-soft)}
+.btn.soft.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+.prod-chips{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 4px}
+.prod-chips span{font-size:10.5px;font-weight:700;color:var(--brand);background:var(--brand-soft);border:1px solid color-mix(in srgb,var(--brand) 18%,transparent);border-radius:999px;padding:3px 9px}
+.report .prio{display:inline-block;font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:999px;background:var(--panel-2);color:var(--muted)}
+.report .prio.high{background:var(--danger-soft);color:var(--danger)}
+.report .prio.medium{background:var(--warn-soft);color:var(--warn)}
+.report .prio.low{background:var(--ok-soft);color:var(--ok)}
+@media (max-width:1080px){
+  .top-band{grid-template-columns:1fr;padding:12px 12px 0}
+  .dash-grid{grid-template-columns:1fr}
+}
+@media (max-width:520px){.dash-kpis{grid-template-columns:repeat(2,1fr)}}
+
 /* ============ 9. Print ============ */
 @media print{
   @page{size:A4;margin:14mm 13mm}
@@ -796,7 +864,7 @@ ul.rep-list li::marker{color:var(--r-brand);font-weight:700}
   .report .tw table{min-width:0}
   html,body{background:#fff !important}
   body{font-size:10.5pt}
-  .topbar,.mobile-switch,.pane-input,.ptoolbar,.recent,.toast-wrap,.modal-back,.rep-add{display:none !important}
+  .topbar,.mobile-switch,.top-band,.pane-input,.ptoolbar,.recent,.toast-wrap,.modal-back,.rep-add{display:none !important}
   .app{display:block;padding:0;max-width:none;margin:0}
   .pane-preview{display:block !important;gap:0}
   .report-shell{display:block}
@@ -876,6 +944,62 @@ ul.rep-list li::marker{color:var(--r-brand);font-weight:700}
 <div class="mobile-switch" id="mobileSwitch" role="tablist" aria-label="입력/보고서 보기 전환">
   <button data-view="input" class="active" role="tab" aria-selected="true">입력</button>
   <button data-view="preview" role="tab" aria-selected="false">보고서 미리보기 <span id="mobLang">KO</span></button>
+</div>
+
+<!-- ===== 고객 미팅 대시보드 + 녹음/전사 자동 작성 ===== -->
+<div class="top-band no-print" id="topBand">
+  <div class="card dash-card" id="dashCard">
+    <div class="dash-head">
+      <h2>
+        <svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19V3"/><path d="M2 21h20"/></svg>
+        고객 미팅 대시보드 <span class="dash-live"><i></i>자동 집계</span>
+      </h2>
+      <span class="spacer"></span>
+      <button class="btn ghost tiny" id="dashExpandBtn" type="button" aria-expanded="true">접기</button>
+    </div>
+    <div class="dash-kpis" id="dashKpis"></div>
+    <div class="dash-grid" id="dashGrid">
+      <div class="dash-sec">
+        <h4>기한 임박 · 긴급 후속 조치 <span class="n" id="dashUrgentN"></span></h4>
+        <div id="dashUrgent"></div>
+      </div>
+      <div class="dash-sec">
+        <h4>고객사별 방문 <span class="n" id="dashCoN"></span></h4>
+        <div id="dashCompanies"></div>
+        <h4 style="margin-top:10px">월별 방문</h4>
+        <div id="dashMonths"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card auto-card" id="autoCard">
+    <div class="auto-head">
+      <div>
+        <h2>🎙️ 녹음 → 한·영 보고서 자동 작성</h2>
+        <p>음성 메모를 올리거나 그 자리에서 녹음하면 Groq Whisper가 전사하고, 이어서 AI가 한국어·English 보고서를 함께 만듭니다.</p>
+      </div>
+      <span class="ac-badge">Groq 무료</span>
+    </div>
+    <div class="ac-actions">
+      <button class="btn primary tiny" id="autoRecBtn" type="button">
+        <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg>
+        녹음 시작
+      </button>
+      <button class="btn ghost tiny" id="autoAudioBtn" type="button">📎 음성 파일 올리기</button>
+      <input type="file" id="autoAudioFile" class="hidden" accept="audio/*,.m4a,.mp3,.wav,.webm,.ogg,.aac,.amr,.caf,.mp4">
+    </div>
+    <div class="ac-steps" id="autoSteps">
+      <span class="ac-step" data-step="1">① 전사</span>
+      <span class="ac-step" data-step="2">② 한·영 보고서</span>
+      <span class="ac-step" data-step="3">③ 저장·대시보드</span>
+    </div>
+    <div class="ai-status" id="autoStatus"></div>
+    <div class="ac-transcript hidden" id="autoTranscriptWrap">
+      <textarea id="autoTranscript" rows="3" placeholder="전사된 텍스트가 여기에 표시됩니다. 고친 뒤 다시 생성할 수 있습니다."></textarea>
+      <button class="btn ghost tiny" id="autoRegenBtn" type="button" style="align-self:flex-start">한·영 보고서 다시 생성</button>
+    </div>
+    <p class="ac-note">오디오는 Groq Whisper로만 전송됩니다(25MB 이하). API 키는 AI 설정에 저장되어 있습니다.</p>
+  </div>
 </div>
 
 <main class="app" id="app" data-view="input">
@@ -1059,6 +1183,7 @@ ul.rep-list li::marker{color:var(--r-brand);font-weight:700}
             </div>
             <div class="memo-tools">
               <button class="btn ghost tiny" id="memoExampleBtn">예시 메모 넣기</button>
+              <button class="btn primary tiny" id="memoAutoReportBtn">🇰🇷🇺🇸 한·영 보고서 자동 작성</button>
               <button class="btn ghost tiny" id="memoVoiceBtn">
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg>
                 음성으로 메모
@@ -1138,7 +1263,7 @@ ul.rep-list li::marker{color:var(--r-brand);font-weight:700}
               <button class="btn soft tiny" id="recAudioBtn">녹음 시작</button>
               <button class="btn ghost tiny" id="recAudioStop" disabled>중지</button>
               <button class="btn ghost tiny" id="audioDownload" disabled>오디오 저장</button>
-              <button class="btn ghost tiny" id="whisperBtn" disabled>Whisper로 전사</button>
+              <button class="btn ghost tiny" id="whisperBtn" disabled>Whisper 전사 → 보고서</button>
             </div>
             <div class="audio-file-row">
               <input type="file" id="audioFilePick" accept="audio/*,.m4a,.mp3,.wav,.webm,.ogg,.aac,.amr,.caf" class="hidden">
@@ -1176,7 +1301,7 @@ ul.rep-list li::marker{color:var(--r-brand);font-weight:700}
             </div>
             <div class="field">
               <label for="aiModel">모델 <span class="sub">목록에서 고르거나 직접 입력</span></label>
-              <input type="text" id="aiModel" list="aiModelList" placeholder="openai/gpt-oss-120b" autocomplete="off" spellcheck="false" autocapitalize="off">
+              <input type="text" id="aiModel" list="aiModelList" placeholder="openai/gpt-oss-20b" autocomplete="off" spellcheck="false" autocapitalize="off">
               <datalist id="aiModelList"></datalist>
             </div>
           </div>
@@ -1203,7 +1328,7 @@ ul.rep-list li::marker{color:var(--r-brand);font-weight:700}
             키는 기본적으로 <b>이 창의 메모리에만</b> 보관되어 창을 닫으면 사라집니다. ‘이 브라우저에 키 저장’을 직접 선택한 경우에만 <code>localStorage</code>에 남습니다. 요청은 브라우저에서 제공자 서버로 <b>직접</b> 전송되며 중계 서버가 없습니다. 공용 PC에서는 저장 옵션을 켜지 마세요. 회사 정책상 외부 AI 사용이 제한된 자료는 입력하지 마세요.<br>
             메일로 받은 <b>연결 링크</b>(주소 끝 <code>#groq_key=…</code>)를 열면 키가 자동 저장되고 주소창의 키는 즉시 지워집니다.<br><br>
             <b>무료로 시작하기</b> — <b>Groq</b>(키 발급: <a href="https://console.groq.com" target="_blank" rel="noopener noreferrer">console.groq.com</a>)는 번역과 Whisper 음성 전사까지 무료 한도 안에서 됩니다. <b>OpenRouter</b>(<a href="https://openrouter.ai" target="_blank" rel="noopener noreferrer">openrouter.ai</a>)는 이름에 <code>:free</code>가 붙은 모델을 무료로 쓸 수 있고, <b>Google Gemini</b>(<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a>)는 무료 티어를 제공합니다. 모델명은 제공자마다 자주 바뀌므로 위 추천 칩이나 제공자 콘솔의 최신 목록에서 확인하세요.<br><br>
-            <b>지원 모델 예시</b> — Groq: <code>openai/gpt-oss-120b</code> / OpenRouter: <code>meta-llama/llama-3.3-70b-instruct:free</code> / Gemini: <code>gemini-2.0-flash</code> / OpenAI: <code>gpt-4o-mini</code>, <code>gpt-4.1-mini</code> / Anthropic: <code>claude-sonnet-4-5</code>. 브라우저 직접 호출이 차단된 제공자는 연결 테스트에서 오류가 표시됩니다.
+            <b>지원 모델 예시</b> — Groq: <code>openai/gpt-oss-20b</code>, <code>openai/gpt-oss-120b</code>, <code>qwen/qwen3.8-27b</code>, 음성 전사 <code>whisper-large-v3-turbo</code> / OpenRouter: <code>meta-llama/llama-3.3-70b-instruct:free</code> / Gemini: <code>gemini-2.0-flash</code> / OpenAI: <code>gpt-4o-mini</code>, <code>gpt-4.1-mini</code> / Anthropic: <code>claude-sonnet-4-5</code>. 브라우저 직접 호출이 차단된 제공자는 연결 테스트에서 오류가 표시됩니다.
           </div>
         </div>
       </div>
@@ -1215,6 +1340,7 @@ ul.rep-list li::marker{color:var(--r-brand);font-weight:700}
     <div class="card ptoolbar no-print">
       <div class="ptoolbar-row">
         <div class="lang-tabs" id="langTabs" role="tablist" aria-label="보고서 언어"></div>
+        <button class="btn soft tiny" id="biBtn" type="button" title="한국어 · English 나란히 보기">🔀 한·영</button>
         <div class="spacer"></div>
         <label class="toggle" title="두 언어를 나란히 출력">
           <input type="checkbox" id="bilingualToggle"> 병기
@@ -1231,6 +1357,7 @@ ul.rep-list li::marker{color:var(--r-brand);font-weight:700}
             <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
           </button>
           <div class="menu" id="copyMenu">
+            <button data-copy="bi">한·영 함께 복사 <small>KO+EN</small></button>
             <button data-copy="md">Markdown으로 복사 <small>노션·이메일</small></button>
             <button data-copy="text">일반 텍스트로 복사</button>
             <button data-copy="html">서식 있는 텍스트 <small>Word·Gmail</small></button>
@@ -1499,6 +1626,14 @@ ul.rep-list li::marker{color:var(--r-brand);font-weight:700}
       <button class="x" data-close="helpModal" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="modal-body">
+      <h3>0. 녹음·음성 파일 → 한·영 보고서 자동 작성</h3>
+      <ul>
+        <li>상단 <b>🎙️ 녹음 → 한·영 보고서 자동 작성</b>에서 [녹음 시작] → [녹음 종료]를 누르면 Groq Whisper가 전사하고, 이어서 AI가 🇰🇷 한국어 + 🇺🇸 English 보고서를 만들어 저장합니다.</li>
+        <li>iPhone 음성 메모(.m4a)·mp3·wav·webm 파일을 [음성 파일 올리기]로 올려도 전사 → 보고서 작성이 자동으로 이어집니다(25MB 이하).</li>
+        <li>전사 텍스트를 고친 뒤 [한·영 보고서 다시 생성]으로 다시 만들 수 있습니다. 완료되면 [🔀 한·영]으로 두 보고서를 나란히 확인하세요.</li>
+        <li>보고서가 저장되면 상단 <b>고객 미팅 대시보드</b>에 방문 수·고객사·미완료 액션·기한 임박/긴급 후속 조치가 자동 집계됩니다. 체크박스로 완료 처리하면 즉시 반영됩니다.</li>
+      </ul>
+
       <h3>1. 두 가지 작성 방식</h3>
       <ul>
         <li><b>간편 입력</b> — 방문 정보·목적·참석자·논의·샘플·경쟁사·액션을 항목별로 입력합니다. 입력 즉시 오른쪽 보고서가 갱신됩니다.</li>
@@ -1594,11 +1729,11 @@ ul.rep-list li::marker{color:var(--r-brand);font-weight:700}
 'use strict';
 
 const LANGS = [
-  { c:'ko', n:'한국어',   s:'KO' },
-  { c:'en', n:'English',  s:'EN' },
-  { c:'zh', n:'中文',     s:'ZH' },
-  { c:'ja', n:'日本語',   s:'JA' },
-  { c:'de', n:'Deutsch',  s:'DE' }
+  { c:'ko', n:'한국어',   s:'KO', flag:'🇰🇷' },
+  { c:'en', n:'English',  s:'EN', flag:'🇺🇸' },
+  { c:'zh', n:'中文',     s:'ZH', flag:'🇨🇳' },
+  { c:'ja', n:'日本語',   s:'JA', flag:'🇯🇵' },
+  { c:'de', n:'Deutsch',  s:'DE', flag:'🇩🇪' }
 ];
 const LANG_MAP = Object.fromEntries(LANGS.map(l => [l.c, l]));
 
@@ -1613,6 +1748,8 @@ const T = {
     product:'제품명', grade:'규격 / 등급', qty:'수량', note:'비고', no:'No.',
     competitors:'경쟁사 동향', actions:'향후 액션 아이템',
     task:'할 일', owner:'담당', due:'기한', status:'상태',
+    products:'관련 제품 · 첨가제', nextSteps:'다음 단계', priority:'우선순위',
+    high:'높음', medium:'보통', low:'낮음',
     keyTerms:'핵심 용어', termLang:'용어',
     noDiscussions:'기록된 논의 사항이 없습니다.',
     noSamples:'요청된 샘플·테스트가 없습니다.',
@@ -1636,6 +1773,8 @@ const T = {
     product:'Product', grade:'Grade / spec', qty:'Quantity', note:'Remarks', no:'No.',
     competitors:'Competitive landscape', actions:'Action items',
     task:'Action', owner:'Owner', due:'Due', status:'Status',
+    products:'Related products & additives', nextSteps:'Next steps', priority:'Priority',
+    high:'High', medium:'Medium', low:'Low',
     keyTerms:'Key terms', termLang:'Term',
     noDiscussions:'No discussion points were recorded.',
     noSamples:'No samples or test requests were recorded.',
@@ -1659,6 +1798,8 @@ const T = {
     product:'产品名称', grade:'规格 / 等级', qty:'数量', note:'备注', no:'No.',
     competitors:'竞争对手动态', actions:'后续行动项',
     task:'事项', owner:'负责人', due:'期限', status:'状态',
+    products:'相关产品 / 助剂', nextSteps:'下一步', priority:'优先级',
+    high:'高', medium:'中', low:'低',
     keyTerms:'关键术语', termLang:'术语',
     noDiscussions:'未记录讨论内容。',
     noSamples:'未记录样品或测试需求。',
@@ -1682,6 +1823,8 @@ const T = {
     product:'製品名', grade:'規格 / グレード', qty:'数量', note:'備考', no:'No.',
     competitors:'競合動向', actions:'今後のアクション',
     task:'項目', owner:'担当', due:'期限', status:'ステータス',
+    products:'関連製品・添加剤', nextSteps:'次のステップ', priority:'優先度',
+    high:'高', medium:'中', low:'低',
     keyTerms:'主要用語', termLang:'用語',
     noDiscussions:'協議事項の記録はありません。',
     noSamples:'サンプル・試験の依頼はありません。',
@@ -1705,6 +1848,8 @@ const T = {
     product:'Produkt', grade:'Spezifikation', qty:'Menge', note:'Bemerkung', no:'Nr.',
     competitors:'Wettbewerbslage', actions:'Maßnahmen',
     task:'Maßnahme', owner:'Verantwortlich', due:'Frist', status:'Status',
+    products:'Relevante Produkte & Additive', nextSteps:'Nächste Schritte', priority:'Priorität',
+    high:'Hoch', medium:'Mittel', low:'Niedrig',
     keyTerms:'Fachbegriffe', termLang:'Begriff',
     noDiscussions:'Es wurden keine Gesprächspunkte festgehalten.',
     noSamples:'Es wurden keine Muster oder Testanfragen festgehalten.',
@@ -1908,6 +2053,7 @@ function defaultState(){
     actions: [],
     memo: '',
     aiOut: {},
+    aiReport: null,
     reportId: '',
     checkIn: { at:'', lat:null, lng:null, acc:null, place:'', source:'' },
     nextMeeting: { date:'', time:'', place:'' },
@@ -1918,6 +2064,40 @@ function autoDocNo(iso){
   const d = parseISO(iso) || new Date();
   const p = n => String(n).padStart(2,'0');
   return 'VR-' + d.getFullYear() + p(d.getMonth()+1) + p(d.getDate()) + '-01';
+}
+function normalizeAiLangReport(o){
+  o = (o && typeof o === 'object') ? o : {};
+  const arr = v => Array.isArray(v) ? v.map(x => String(x == null ? '' : x).trim()).filter(Boolean).slice(0, 30) : [];
+  const pr = v => ['high','medium','low'].includes(v) ? v : '';
+  return {
+    purpose: String(o.purpose || ''),
+    summary: String(o.summary || ''),
+    technicalIssues: arr(o.technicalIssues),
+    samples: Array.isArray(o.samples) ? o.samples.slice(0, 40).map(s => ({
+      product: String((s||{}).product || ''), grade: String((s||{}).grade || ''), qty: String((s||{}).qty || ''), note: String((s||{}).note || '')
+    })) : [],
+    actions: Array.isArray(o.actions) ? o.actions.slice(0, 40).map(a => ({
+      task: String((a||{}).task || ''), owner: String((a||{}).owner || ''), due: String((a||{}).due || ''),
+      priority: pr((a||{}).priority), status: ['planned','progress','done'].includes((a||{}).status) ? a.status : 'planned'
+    })) : [],
+    nextSteps: arr(o.nextSteps),
+    competitors: String(o.competitors || ''),
+    customerAttendees: arr(o.customerAttendees),
+    ourAttendees: arr(o.ourAttendees)
+  };
+}
+function normalizeAiReport(raw){
+  if (!raw || typeof raw !== 'object') return null;
+  const ko = normalizeAiLangReport(raw.ko), en = normalizeAiLangReport(raw.en);
+  if (!ko.summary && !en.summary && !ko.technicalIssues.length && !en.technicalIssues.length) return null;
+  return {
+    generatedAt: String(raw.generatedAt || ''),
+    model: String(raw.model || ''),
+    company: String(raw.company || ''),
+    visitDate: String(raw.visitDate || ''),
+    products: Array.isArray(raw.products) ? raw.products.map(x => String(x || '').trim()).filter(Boolean).slice(0, 20) : [],
+    ko: ko, en: en
+  };
 }
 function normalizeState(raw){
   const s = defaultState();
@@ -1951,9 +2131,11 @@ function normalizeState(raw){
     task: String((x||{}).task || ''),
     owner: String((x||{}).owner || ''),
     due: String((x||{}).due || ''),
+    priority: ['high','medium','low'].includes((x||{}).priority) ? x.priority : '',
     status: ['planned','progress','done'].includes((x||{}).status) ? x.status : 'planned'
   })) : [];
   s.aiOut = (raw.aiOut && typeof raw.aiOut === 'object') ? raw.aiOut : {};
+  s.aiReport = normalizeAiReport(raw.aiReport);
   s.reportId = String(raw.reportId || '');
   s.meta.customerKey = String(m.customerKey || '');
   const ci = raw.checkIn || {};
@@ -1975,7 +2157,7 @@ let prefs = {
   lang:'ko', bilingual:false, lang2:'en', theme:'light',
   mode:'form', view:'input', voiceLang:'ko-KR', voiceTarget:'memo', aiMask:true
 };
-let aiCfg = { provider:'openai', model:'gpt-4o-mini', key:'', remember:false };
+let aiCfg = { provider:'groq', model:'openai/gpt-oss-20b', key:'', remember:false };
 
 /* =====================================================================
    VisitReport — storage, customer identity, archive
@@ -2669,7 +2851,7 @@ function savePrefs(){ lsSet(STORE.prefs, prefs); }
 function loadAiCfg(){
   const a = lsGet(STORE.ai, null);
   if (!a || typeof a !== 'object') return;
-  const provider = Object.prototype.hasOwnProperty.call(AI_PROVIDERS, a.provider) ? a.provider : 'openai';
+  const provider = Object.prototype.hasOwnProperty.call(AI_PROVIDERS, a.provider) ? a.provider : 'groq';
   const remember = !!a.remember;
   aiCfg = {
     provider: provider,
@@ -2741,9 +2923,10 @@ const AI_PROVIDERS = {
     name:'Groq', free:true, images:false, keyHint:'gsk_...',
     chat:'https://api.groq.com/openai/v1/chat/completions',
     stt:'https://api.groq.com/openai/v1/audio/transcriptions',
-    sttModel:'whisper-large-v3',
-    models:['openai/gpt-oss-120b','openai/gpt-oss-20b','qwen/qwen3-32b','llama-3.3-70b-versatile','moonshotai/kimi-k2-instruct'],
-    guide:'<b>Groq · 무료 추천</b> — 번역(텍스트)과 Whisper 음성 전사(<code>whisper-large-v3</code>)를 무료 한도 안에서 함께 쓸 수 있습니다. 키 발급: <a href="https://console.groq.com" target="_blank" rel="noopener noreferrer">console.groq.com</a> → API Keys → Create API Key. 무료 한도(분당 요청·토큰)가 있어 긴 보고서를 연달아 번역하면 429가 날 수 있습니다. 명함 사진 인식은 지원하지 않습니다.'
+    sttModel:'whisper-large-v3-turbo',
+    sttModels:['whisper-large-v3-turbo','whisper-large-v3','whisper-1'],
+    models:['openai/gpt-oss-20b','openai/gpt-oss-120b','qwen/qwen3.8-27b'],
+    guide:'<b>Groq · 무료 추천</b> — 텍스트 보고서 작성은 <code>openai/gpt-oss-20b</code>(폴백 <code>gpt-oss-120b</code>, <code>qwen/qwen3.8-27b</code>), 음성 전사는 <code>whisper-large-v3-turbo</code>를 씩니다. 키 발급: <a href="https://console.groq.com" target="_blank" rel="noopener noreferrer">console.groq.com</a> → API Keys → Create API Key. 무료 한도(분당 요청·토큰)가 있어 긴 보고서를 연달아 만들면 429가 날 수 있습니다. 명함 사진 인식은 지원하지 않습니다.'
   },
   openrouter: {
     name:'OpenRouter', free:true, images:true, keyHint:'sk-or-v1-...',
@@ -2867,7 +3050,32 @@ function aiOutFor(lang){
   const o = state.aiOut && state.aiOut[lang];
   return (o && typeof o === 'object') ? o : null;
 }
+function aiLangReport(lang){
+  const r = state.aiReport;
+  const o = r && r[lang];
+  return (o && typeof o === 'object') ? o : null;
+}
 function contentFor(lang){
+  const aiR = aiLangReport(lang);
+  if (aiR) {
+    const baseActs = state.actions || [];
+    return {
+      purpose: aiR.purpose || state.purpose,
+      summary: aiR.summary || '',
+      discussions: (aiR.technicalIssues || []).slice(),
+      competitors: aiR.competitors || '',
+      samples: (aiR.samples || []).map(s => ({ product: s.product, grade: s.grade, qty: s.qty, note: s.note })),
+      actions: (aiR.actions || []).map((a, i) => ({
+        task: a.task,
+        owner: a.owner || ((baseActs[i] || {}).owner || ''),
+        due: a.due || ((baseActs[i] || {}).due || ''),
+        status: ((baseActs[i] || {}).status || a.status || 'planned'),
+        priority: a.priority || ((baseActs[i] || {}).priority || '')
+      })),
+      nextSteps: (aiR.nextSteps || []).slice(),
+      products: ((state.aiReport && state.aiReport.products) || []).slice()
+    };
+  }
   const o = aiOutFor(lang);
   const pick = (key, fallback) => (o && typeof o[key] === 'string' && o[key].trim()) ? o[key] : fallback;
   const arr = (key, fallback) => (o && Array.isArray(o[key]) && o[key].length) ? o[key].map(x => String(x || '')) : fallback;
@@ -2875,6 +3083,7 @@ function contentFor(lang){
   const disc = arr('discussions', baseDisc);
   return {
     purpose: pick('purpose', state.purpose),
+    summary: '',
     discussions: disc.map((d, i) => (o && Array.isArray(o.discussions) && o.discussions[i]) ? d : (baseDisc[i] || d)),
     competitors: pick('competitors', state.competitors),
     samples: state.samples.map((s, i) => ({
@@ -2883,8 +3092,10 @@ function contentFor(lang){
     })),
     actions: state.actions.map((a, i) => ({
       task: (o && Array.isArray(o.actionTasks) && typeof o.actionTasks[i] === 'string' && o.actionTasks[i].trim()) ? o.actionTasks[i] : a.task,
-      owner: a.owner, due: a.due, status: a.status
-    }))
+      owner: a.owner, due: a.due, status: a.status, priority: a.priority || ''
+    })),
+    nextSteps: [],
+    products: []
   };
 }
 function currentContentLang(){
@@ -2924,6 +3135,8 @@ function detectTerms(){
 /* ---------- summary ---------- */
 function buildSummary(lang){
   const t = T[lang];
+  const aiR = aiLangReport(lang);
+  if (aiR && aiR.summary.trim()) return aiR.summary.trim();
   const vt = VISIT_TYPES.find(v => v.id === state.meta.type);
   const pc = PURPOSES.find(p => p.id === state.purposeCat);
   const typeName = vt ? vt[lang] : '';
@@ -2998,7 +3211,7 @@ function buildTldr(lang){
   const vt = VISIT_TYPES.find(v => v.id === state.meta.type);
   const pc = PURPOSES.find(p => p.id === state.purposeCat);
   const c = contentFor(lang);
-  const same = currentContentLang() === lang;
+  const same = !!aiLangReport(lang) || currentContentLang() === lang;
   const d = fmtDate(state.meta.date, lang);
   const typeName = vt ? vt[lang] : '';
   const nDisc = c.discussions.length, nSamp = c.samples.length, nAct = c.actions.length;
@@ -3050,6 +3263,7 @@ function buildTldr(lang){
 function buildDoc(lang){
   const t = T[lang];
   const c = contentFor(lang);
+  const aiR = aiLangReport(lang);
   const vt = VISIT_TYPES.find(v => v.id === state.meta.type);
   const typeName = vt ? vt[lang] : '';
   const company = state.meta.company.trim();
@@ -3058,10 +3272,13 @@ function buildDoc(lang){
 
   sections.push({ type: 'summary', title: t.summary, text: buildSummary(lang) });
 
-  const attC = parsePeople(state.attendees.customer);
-  const attO = parsePeople(state.attendees.ours);
+  const attC = parsePeople(aiR && aiR.customerAttendees.length ? aiR.customerAttendees.join('\n') : state.attendees.customer);
+  const attO = parsePeople(aiR && aiR.ourAttendees.length ? aiR.ourAttendees.join('\n') : state.attendees.ours);
   if (attC.length || attO.length) {
     sections.push({ type: 'attendees', title: t.attendees, customer: attC, ours: attO });
+  }
+  if (c.products && c.products.length) {
+    sections.push({ type: 'products', title: t.products, items: c.products });
   }
   if (c.discussions.length) {
     sections.push({ type: 'discussions', title: t.discussions, items: c.discussions });
@@ -3074,6 +3291,7 @@ function buildDoc(lang){
   }
   const actions = c.actions.filter(a => (a.task || '').trim());
   if (actions.length) sections.push({ type: 'actions', title: t.actions, rows: actions });
+  if (c.nextSteps && c.nextSteps.length) sections.push({ type: 'nextSteps', title: t.nextSteps, items: c.nextSteps });
 
   const terms = detectTerms();
   if (terms.length) sections.push({ type: 'glossary', title: t.keyTerms, rows: terms });
@@ -3106,7 +3324,7 @@ function buildDoc(lang){
     sections: sections,
     author: state.meta.author.trim(),
     generatedStr: fmtDate(todayISO(), lang),
-    aiUsed: !!aiOutFor(lang)
+    aiUsed: !!aiOutFor(lang) || !!aiR
   };
 }
 
@@ -3154,6 +3372,10 @@ function docInnerHTML(lang){
       out += '</div>';
     } else if (sec.type === 'discussions') {
       out += '<ul class="rep-list">' + sec.items.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>';
+    } else if (sec.type === 'products') {
+      out += '<div class="prod-chips">' + sec.items.map(x => '<span>' + esc(x) + '</span>').join('') + '</div>';
+    } else if (sec.type === 'nextSteps') {
+      out += '<ul class="rep-list">' + sec.items.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>';
     } else if (sec.type === 'samples') {
       out += '<div class="tw"><table class="tb"><thead><tr><th style="width:26px">' + esc(t.no) + '</th><th>' + esc(t.product) + '</th><th>' + esc(t.grade) + '</th><th style="width:70px">' + esc(t.qty) + '</th><th>' + esc(t.note) + '</th></tr></thead><tbody>';
       sec.rows.forEach((r, i) => {
@@ -3163,11 +3385,12 @@ function docInnerHTML(lang){
     } else if (sec.type === 'competitors') {
       out += '<p>' + esc(sec.text).replace(/\n/g, '<br>') + '</p>';
     } else if (sec.type === 'actions') {
-      out += '<div class="tw"><table class="tb"><thead><tr><th style="width:26px">' + esc(t.no) + '</th><th>' + esc(t.task) + '</th><th style="width:88px">' + esc(t.owner) + '</th><th style="width:96px">' + esc(t.due) + '</th><th style="width:64px">' + esc(t.status) + '</th></tr></thead><tbody>';
+      out += '<div class="tw"><table class="tb"><thead><tr><th style="width:26px">' + esc(t.no) + '</th><th>' + esc(t.task) + '</th><th style="width:80px">' + esc(t.owner) + '</th><th style="width:92px">' + esc(t.due) + '</th><th style="width:64px">' + esc(t.priority) + '</th><th style="width:62px">' + esc(t.status) + '</th></tr></thead><tbody>';
       sec.rows.forEach((a, i) => {
         const st = a.status || 'planned';
         const stLabel = st === 'done' ? t.done : (st === 'progress' ? t.progress : t.planned);
-        out += '<tr><td class="num">' + (i + 1) + '</td><td>' + esc(a.task) + '</td><td>' + esc(a.owner || '—') + '</td><td>' + esc(a.due ? fmtDate(a.due, lang) : '—') + '</td><td><span class="status ' + st + '">' + esc(stLabel) + '</span></td></tr>';
+        const pr = a.priority ? '<span class="prio ' + esc(a.priority) + '">' + esc(t[a.priority] || a.priority) + '</span>' : '—';
+        out += '<tr><td class="num">' + (i + 1) + '</td><td>' + esc(a.task) + '</td><td>' + esc(a.owner || '—') + '</td><td>' + esc(a.due ? fmtDate(a.due, lang) : '—') + '</td><td>' + pr + '</td><td><span class="status ' + st + '">' + esc(stLabel) + '</span></td></tr>';
       });
       out += '</tbody></table></div>';
     } else if (sec.type === 'photos') {
@@ -3246,6 +3469,10 @@ function docInlineHTML(lang){
       out += '</tr></table>';
     } else if (sec.type === 'discussions') {
       out += '<ul style="margin:0 0 6px;padding-left:16px">' + sec.items.map(x => '<li style="margin:2px 0">' + esc(x) + '</li>').join('') + '</ul>';
+    } else if (sec.type === 'products') {
+      out += '<p style="margin:0 0 6px"><b>' + sec.items.map(x => esc(x)).join('</b> · <b>') + '</b></p>';
+    } else if (sec.type === 'nextSteps') {
+      out += '<ul style="margin:0 0 6px;padding-left:16px">' + sec.items.map(x => '<li style="margin:2px 0">' + esc(x) + '</li>').join('') + '</ul>';
     } else if (sec.type === 'samples') {
       out += '<table cellspacing="0" cellpadding="0" style="border-collapse:collapse;width:100%"><tr><th style="' + TH + '">' + esc(t.no) + '</th><th style="' + TH + '">' + esc(t.product) + '</th><th style="' + TH + '">' + esc(t.grade) + '</th><th style="' + TH + '">' + esc(t.qty) + '</th><th style="' + TH + '">' + esc(t.note) + '</th></tr>';
       sec.rows.forEach((r, i) => {
@@ -3255,11 +3482,11 @@ function docInlineHTML(lang){
     } else if (sec.type === 'competitors') {
       out += '<p style="margin:0 0 6px">' + esc(sec.text).replace(/\n/g, '<br>') + '</p>';
     } else if (sec.type === 'actions') {
-      out += '<table cellspacing="0" cellpadding="0" style="border-collapse:collapse;width:100%"><tr><th style="' + TH + '">' + esc(t.no) + '</th><th style="' + TH + '">' + esc(t.task) + '</th><th style="' + TH + '">' + esc(t.owner) + '</th><th style="' + TH + '">' + esc(t.due) + '</th><th style="' + TH + '">' + esc(t.status) + '</th></tr>';
+      out += '<table cellspacing="0" cellpadding="0" style="border-collapse:collapse;width:100%"><tr><th style="' + TH + '">' + esc(t.no) + '</th><th style="' + TH + '">' + esc(t.task) + '</th><th style="' + TH + '">' + esc(t.owner) + '</th><th style="' + TH + '">' + esc(t.due) + '</th><th style="' + TH + '">' + esc(t.priority) + '</th><th style="' + TH + '">' + esc(t.status) + '</th></tr>';
       sec.rows.forEach((a, i) => {
         const st = a.status || 'planned';
         const stLabel = st === 'done' ? t.done : (st === 'progress' ? t.progress : t.planned);
-        out += '<tr><td style="' + B + 'text-align:center">' + (i + 1) + '</td><td style="' + B + '">' + esc(a.task) + '</td><td style="' + B + '">' + esc(a.owner || '—') + '</td><td style="' + B + '">' + esc(a.due ? fmtDate(a.due, lang) : '—') + '</td><td style="' + B + '">' + esc(stLabel) + '</td></tr>';
+        out += '<tr><td style="' + B + 'text-align:center">' + (i + 1) + '</td><td style="' + B + '">' + esc(a.task) + '</td><td style="' + B + '">' + esc(a.owner || '—') + '</td><td style="' + B + '">' + esc(a.due ? fmtDate(a.due, lang) : '—') + '</td><td style="' + B + '">' + esc(a.priority ? (t[a.priority] || a.priority) : '—') + '</td><td style="' + B + '">' + esc(stLabel) + '</td></tr>';
       });
       out += '</table>';
     } else if (sec.type === 'photos') {
@@ -3319,16 +3546,20 @@ function docMarkdown(lang){
       if (sec.ours.length) L.push('- ' + t.ourSide + ': ' + sec.ours.map(p => p.name + (p.role ? ' (' + p.role + ')' : '')).join(', '));
     } else if (sec.type === 'discussions') {
       sec.items.forEach(x => L.push('- ' + x));
+    } else if (sec.type === 'products') {
+      L.push('- ' + sec.items.join(' / '));
+    } else if (sec.type === 'nextSteps') {
+      sec.items.forEach((x, i) => L.push((i + 1) + '. ' + x));
     } else if (sec.type === 'samples') {
       L.push('| ' + [t.no, t.product, t.grade, t.qty, t.note].join(' | ') + ' |');
       L.push('|' + ' --- |'.repeat(5));
       sec.rows.forEach((r, i) => L.push('| ' + [i + 1, mdCell(r.product), mdCell(r.grade), mdCell(r.qty), mdCell(r.note)].join(' | ') + ' |'));
     } else if (sec.type === 'actions') {
-      L.push('| ' + [t.no, t.task, t.owner, t.due, t.status].join(' | ') + ' |');
-      L.push('|' + ' --- |'.repeat(5));
+      L.push('| ' + [t.no, t.task, t.owner, t.due, t.priority, t.status].join(' | ') + ' |');
+      L.push('|' + ' --- |'.repeat(6));
       sec.rows.forEach((a, i) => {
         const st = a.status === 'done' ? t.done : (a.status === 'progress' ? t.progress : t.planned);
-        L.push('| ' + [i + 1, mdCell(a.task), mdCell(a.owner), mdCell(a.due ? fmtDate(a.due, lang) : ''), st].join(' | ') + ' |');
+        L.push('| ' + [i + 1, mdCell(a.task), mdCell(a.owner), mdCell(a.due ? fmtDate(a.due, lang) : ''), mdCell(a.priority ? (t[a.priority] || a.priority) : ''), st].join(' | ') + ' |');
       });
     } else if (sec.type === 'photos') {
       L.push('(' + t.photos + ': ' + sec.rows.length + ')');
@@ -3370,8 +3601,10 @@ function docPlain(lang){
       if (sec.customer.length) L.push(t.customerSide + ': ' + sec.customer.map(p => p.name + (p.role ? ' / ' + p.role : '')).join(', '));
       if (sec.ours.length) L.push(t.ourSide + ': ' + sec.ours.map(p => p.name + (p.role ? ' / ' + p.role : '')).join(', '));
     } else if (sec.type === 'discussions') sec.items.forEach(x => L.push('  • ' + x));
+    else if (sec.type === 'products') L.push('  ' + sec.items.join(' / '));
+    else if (sec.type === 'nextSteps') sec.items.forEach((x, i) => L.push('  ' + (i + 1) + ') ' + x));
     else if (sec.type === 'samples') sec.rows.forEach((r, i) => L.push('  ' + (i + 1) + ') ' + [r.product, r.grade, r.qty, r.note].filter(Boolean).join(' / ')));
-    else if (sec.type === 'actions') sec.rows.forEach((a, i) => L.push('  ' + (i + 1) + ') ' + a.task + (a.owner ? ' (담당: ' + a.owner + ')' : '') + (a.due ? ' ~' + a.due : '')));
+    else if (sec.type === 'actions') sec.rows.forEach((a, i) => L.push('  ' + (i + 1) + ') ' + a.task + (a.owner ? ' (담당: ' + a.owner + ')' : '') + (a.due ? ' ~' + a.due : '') + (a.priority ? ' [' + (t[a.priority] || a.priority) + ']' : '')));
     else if (sec.type === 'photos') L.push('  (' + t.photos + ': ' + sec.rows.length + ') ' + sec.rows.map(p => p.caption || t.photoFallback).join(', '));
     else if (sec.type === 'glossary') sec.rows.forEach(g => L.push('  ' + g.ko + ' = ' + g.en + ' / ' + g.zh + ' / ' + g.ja + ' / ' + g.de));
   });
@@ -3432,7 +3665,8 @@ async function copyRich(html, text){
 }
 
 async function copyReport(kind){
-  const langs = multilingualNote();
+  let langs = multilingualNote();
+  if (kind === 'bi') langs = ['ko', 'en'];
   try {
     if (kind === 'html') {
       const html = langs.map(l => docInlineHTML(l)).join('<hr style="border:0;border-top:1px solid #ccc;margin:18px 0">');
@@ -3445,7 +3679,7 @@ async function copyReport(kind){
       ? langs.map(l => docPlain(l)).join('\n\n' + '='.repeat(48) + '\n\n')
       : langs.map(l => docMarkdown(l)).join('\n\n---\n\n');
     const ok = await copyText(text);
-    toast(ok ? (kind === 'text' ? '일반 텍스트로 복사했습니다.' : 'Markdown으로 복사했습니다.') : '복사에 실패했습니다.', ok ? 'ok' : 'err');
+    toast(ok ? (kind === 'text' ? '일반 텍스트로 복사했습니다.' : (kind === 'bi' ? '한·영 보고서를 복사했습니다.' : 'Markdown으로 복사했습니다.')) : '복사에 실패했습니다.', ok ? 'ok' : 'err');
   } catch (e) {
     toast('복사 중 오류: ' + e.message, 'err');
   }
@@ -3717,7 +3951,7 @@ function resetAllData(){
   Object.keys(STORE).forEach(k => { try { localStorage.removeItem(STORE[k]); } catch (e) {} });
   ['visitreport.aliases.v1','visitreport.customers.v1','visitreport.webhook.v1']
     .forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
-  aiCfg = { provider:'openai', model:'gpt-4o-mini', key:'', remember:false };
+  aiCfg = { provider:'groq', model:'openai/gpt-oss-20b', key:'', remember:false };
   webhookCfg = { url:'', enabled:false };
   aliases = {};
   state = defaultState();
@@ -4545,6 +4779,45 @@ async function downloadAudio(){
 }
 
 /* ---------- whisper transcription ---------- */
+/* 전사 요청을 한 곳에 모은다. 모델이 단종·오류(404/400)이면 폴백 모델로 한 번 더 시도한다. */
+async function sttFetch(blob, langHint){
+  const cfg = providerCfg(aiCfg.provider);
+  if (!cfg.stt) throw new Error('음성 전사(STT)는 Groq 또는 OpenAI 키가 필요합니다. AI 설정에서 제공자를 Groq(무료)로 바꾸면 무료로 전사할 수 있습니다.');
+  if (!aiReady()) throw new Error('AI 설정에 ' + cfg.name + ' API 키가 없습니다.');
+  if (!blob || !blob.size) throw new Error('전사할 오디오가 없습니다.');
+  if (blob.size > 25 * 1024 * 1024) throw new Error('오디오 파일이 25MB를 넘습니다. 25MB 이하로 나누거나 더 짧게 녹음해 주세요.');
+  const models = [cfg.sttModel].concat(cfg.sttModels || []).filter((m, i, a) => m && a.indexOf(m) === i);
+  const lang = (langHint === 'auto') ? '' : String(langHint || (voiceEl('sttLang') || {}).value || prefs.voiceLang || 'ko-KR').split('-')[0];
+  let lastErr = null;
+  for (const model of models) {
+    try {
+      const fd = new FormData();
+      fd.append('file', blob, 'visit_audio.' + audioExt(blob.type, blob.name));
+      fd.append('model', model);
+      if (lang) fd.append('language', lang);
+      fd.append('response_format', 'json');
+      const res = await fetch(cfg.stt, {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + aiCfg.key.trim() },
+        body: fd
+      });
+      if (!res.ok) {
+        const body = await res.text().catch(() => '');
+        const msg = apiErrorText(res.status, body);
+        if ((res.status === 404 || res.status === 400) && /model/i.test(body)) { lastErr = new Error(msg); continue; }
+        throw new Error(msg);
+      }
+      const j = await res.json();
+      const text = String(j.text || '').trim();
+      if (!text) throw new Error('전사된 텍스트가 없습니다. 소리가 너무 작거나 지원하지 않는 형식일 수 있습니다.');
+      return text;
+    } catch (e) {
+      lastErr = e;
+      if (!/모델|model|404|찾을 수 없/i.test(String(e.message || ''))) break;
+    }
+  }
+  throw lastErr || new Error('음성 전사에 실패했습니다.');
+}
 async function whisperTranscribe(){
   if (!VS.blob) { toast('먼저 녹음하세요.', 'err'); return; }
   const cfg = providerCfg(aiCfg.provider);
@@ -4560,29 +4833,16 @@ async function whisperTranscribe(){
   if (wb) { wb.disabled = true; wb.textContent = '전사 중…'; }
   setWhisperStatus('오디오를 ' + cfg.name + ' Whisper(' + (cfg.sttModel || 'whisper-1') + ')로 전송하는 중…', 'run');
   try {
-    const ext = audioExt(VS.blob.type, VS.blob.name);
-    const fd = new FormData();
-    fd.append('file', VS.blob, 'visit_audio.' + ext);
-    fd.append('model', cfg.sttModel || 'whisper-1');
-    fd.append('language', ((voiceEl('sttLang') || {}).value || 'ko-KR').split('-')[0]);
-    fd.append('response_format', 'json');
-    const res = await fetch(cfg.stt, {
-      method: 'POST',
-      headers: { 'Authorization': 'Bearer ' + aiCfg.key.trim() },
-      body: fd
-    });
-    if (!res.ok) throw new Error(apiErrorText(res.status, await res.text().catch(() => '')));
-    const j = await res.json();
-    const text = String(j.text || '').trim();
-    if (!text) { setWhisperStatus('전사된 텍스트가 없습니다.', 'err'); return; }
+    const text = await sttFetch(VS.blob, 'auto');
     const ta = voiceEl('liveTranscript');
     if (ta) { ta.value = (ta.value ? ta.value.replace(/\s+$/, '') + '\n' : '') + text; updateVoiceMeta(); }
-    setWhisperStatus('전사 완료 · ' + text.length + '자. 아래 [입력 위치에 반영]을 누르세요.', 'ok');
-    toast('Whisper 전사가 완료되었습니다.', 'ok');
+    setWhisperStatus('전사 완료 · ' + text.length + '자. 이어서 한국어·English 보고서를 작성합니다…', 'run');
+    toast('Whisper 전사가 완료되었습니다. 한·영 보고서를 이어서 만듭니다.', 'ok');
+    await autoGenerateFromText(text, 'voice');
   } catch (e) {
     setWhisperStatus(friendlyAIError(e), 'err');
   } finally {
-    if (wb) { wb.disabled = !VS.blob; wb.textContent = 'Whisper로 전사'; }
+    if (wb) { wb.disabled = !VS.blob; wb.textContent = 'Whisper 전사 → 보고서'; }
   }
 }
 function setWhisperStatus(msg, kind){
@@ -4590,6 +4850,386 @@ function setWhisperStatus(msg, kind){
   if (!el) return;
   el.textContent = msg;
   el.className = 'ai-status show ' + (kind || '');
+}
+
+/* =====================================================================
+   VisitReport — 원스톱 자동 작성 (녹음/파일 → Whisper 전사 → 한·영 보고서)
+   ===================================================================== */
+const AUTO = { rec:null, chunks:[], blob:null, startedAt:0, tick:null, busy:false };
+let AUTO_GEN_BUSY = false;
+
+function autoStatusSet(msg, kind){
+  const el = document.getElementById('autoStatus');
+  if (!el) return;
+  el.textContent = msg;
+  el.className = 'ai-status show ' + (kind || '');
+}
+function autoStep(n, state){
+  const el = document.querySelector('#autoSteps [data-step="' + n + '"]');
+  if (!el) return;
+  el.classList.remove('run', 'ok', 'err');
+  if (state) el.classList.add(state);
+}
+function autoResetSteps(){ [1, 2, 3].forEach(n => autoStep(n, '')); }
+function setAutoBusy(on){
+  ['autoAudioBtn', 'autoRegenBtn'].forEach(id => { const b = document.getElementById(id); if (b) b.disabled = !!on; });
+  const rec = document.getElementById('autoRecBtn');
+  if (rec && !(AUTO.rec && AUTO.rec.state === 'recording')) rec.disabled = !!on;
+}
+function autoShowTranscript(text){
+  const wrap = document.getElementById('autoTranscriptWrap');
+  const ta = document.getElementById('autoTranscript');
+  if (ta) ta.value = text || '';
+  if (wrap) wrap.classList.remove('hidden');
+}
+
+/* ---------- 브라우저 녹음 (iOS audio/mp4 · Chrome audio/webm 자동 판별) ---------- */
+function stopAutoRecUI(){
+  clearInterval(AUTO.tick); AUTO.tick = null;
+  const btn = document.getElementById('autoRecBtn');
+  if (btn) {
+    btn.classList.add('primary'); btn.classList.remove('danger'); btn.disabled = false;
+    btn.innerHTML = '🎙️ 녹음 시작';
+  }
+}
+async function autoToggleRec(){
+  if (AUTO.rec && AUTO.rec.state === 'recording') { try { AUTO.rec.stop(); } catch (e) {} return; }
+  if (!recSupported()) {
+    autoStatusSet('이 브라우저는 앱 내 녹음을 지원하지 않습니다. [음성 파일 올리기]로 휴대폰 음성 메모를 올려 주세요.', 'err');
+    return;
+  }
+  if (!aiReady()) {
+    autoStatusSet('AI 설정에 API 키가 없습니다. 연결 링크(#groq_key=…)로 열거나 [AI 설정]에서 Groq 키를 넣어 주세요.', 'err');
+    openMode('ai');
+    return;
+  }
+  let stream;
+  try { stream = await ensureMicStream(); }
+  catch (e) { autoStatusSet(micErrorText(e), 'err'); return; }
+
+  let rec = null;
+  for (const t of recMimeCandidates()) {
+    try {
+      if (window.MediaRecorder.isTypeSupported && !MediaRecorder.isTypeSupported(t)) continue;
+      rec = new MediaRecorder(stream, { mimeType: t });
+      break;
+    } catch (e) {}
+  }
+  if (!rec) { try { rec = new MediaRecorder(stream); } catch (e) { autoStatusSet('이 브라우저에서 녹음 형식을 지원하지 않습니다. [음성 파일 올리기]를 이용하세요.', 'err'); return; } }
+
+  AUTO.chunks = []; AUTO.blob = null;
+  rec.ondataavailable = e => { if (e.data && e.data.size) AUTO.chunks.push(e.data); };
+  rec.onerror = ev => {
+    const n = ev && ev.error && ev.error.name;
+    stopAutoRecUI();
+    autoStep(1, 'err');
+    autoStatusSet('녹음 오류' + (n ? ' (' + n + ')' : '') + ' · 다시 시도하거나 [음성 파일 올리기]를 쓰세요.', 'err');
+  };
+  rec.onstop = () => {
+    clearInterval(AUTO.tick); AUTO.tick = null;
+    const type = rec.mimeType || (AUTO.chunks[0] && AUTO.chunks[0].type) || 'audio/mp4';
+    const blob = new Blob(AUTO.chunks, { type: type });
+    AUTO.blob = blob; AUTO.rec = null;
+    stopAutoRecUI();
+    if (blob.size < 1200) {
+      autoStep(1, 'err');
+      autoStatusSet('녹음된 소리가 거의 없습니다. 마이크 권한을 확인하고 다시 시도하세요.', 'err');
+      return;
+    }
+    autoTranscribeAndReport(blob);
+  };
+  AUTO.rec = rec; AUTO.startedAt = Date.now();
+  try { rec.start(1000); } catch (e) { AUTO.rec = null; autoStatusSet('녹음을 시작하지 못했습니다: ' + (e.message || e.name || ''), 'err'); return; }
+  autoResetSteps(); autoStep(1, 'run');
+  const btn = document.getElementById('autoRecBtn');
+  if (btn) { btn.classList.remove('primary'); btn.classList.add('danger'); btn.textContent = '⏹ 녹음 종료 (00:00)'; }
+  autoStatusSet('녹음 중… 말씀이 끝나면 [녹음 종료]를 누르면 전사·보고서까지 자동으로 진행됩니다.', 'run');
+  AUTO.tick = setInterval(() => {
+    if (btn) btn.textContent = '⏹ 녹음 종료 (' + fmtClock(Date.now() - AUTO.startedAt) + ')';
+  }, 500);
+}
+
+/* ---------- 업로드/녹음 → 전사 → 보고서 ---------- */
+async function autoTranscribeAndReport(blob){
+  if (AUTO.busy) return;
+  if (!blob || !blob.size) { autoStatusSet('오디오가 비어 있습니다.', 'err'); return; }
+  if (!aiReady()) {
+    autoStatusSet('AI 설정에 API 키가 없습니다. 연결 링크(#groq_key=…)로 열거나 [AI 설정]에서 Groq 키를 넣어 주세요.', 'err');
+    openMode('ai');
+    return;
+  }
+  const cfg = providerCfg(aiCfg.provider);
+  if (!cfg.stt) {
+    autoStatusSet('음성 전사는 Groq 또는 OpenAI 키로만 됩니다. AI 설정에서 제공자를 Groq(무료)로 바꿔 주세요.', 'err');
+    return;
+  }
+  const known = hasDocContent();
+  if (known) {
+    const res = await choiceDialog({
+      title: '기존 입력 내용이 있습니다',
+      message: '지금 입력된 내용을 이 오디오에서 만든 한국어·English 보고서로 바꿉니다. 계속할까요?',
+      primary: 'AI 보고서로 채우기', secondary: '취소'
+    });
+    if (res !== 'primary') return;
+  }
+  AUTO.busy = true; setAutoBusy(true);
+  autoResetSteps(); autoStep(1, 'run');
+  autoStatusSet('① ' + cfg.name + ' Whisper(' + (cfg.sttModel || 'whisper-1') + ')로 전사하는 중…', 'run');
+  let text = '';
+  try {
+    text = await sttFetch(blob, 'auto');
+  } catch (e) {
+    autoStep(1, 'err');
+    autoStatusSet('전사 실패 · ' + friendlyAIError(e), 'err');
+    AUTO.busy = false; setAutoBusy(false);
+    return;
+  }
+  autoStep(1, 'ok');
+  autoShowTranscript(text);
+  autoStatusSet('① 전사 완료 · ' + text.length + '자. ② 한국어·English 보고서를 작성하는 중…', 'run');
+  await autoGenerateFromText(text, 'auto');
+  AUTO.busy = false; setAutoBusy(false);
+}
+
+/* ---------- AI: 한·영 두 벌 보고서 생성 ---------- */
+function dateRefHint(){
+  const base = parseISO(todayISO()) || new Date();
+  const wd = ['일', '월', '화', '수', '목', '금', '토'];
+  const pad = n => String(n).padStart(2, '0');
+  const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  let out = 'Today is ' + iso(base) + ' (' + wd[base.getDay()] + '요일, Asia/Seoul). Upcoming dates: ';
+  const list = [];
+  for (let i = 0; i < 14; i++) {
+    const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
+    list.push((i === 0 ? 'today ' : (i === 1 ? 'tomorrow ' : '')) + iso(d) + '(' + wd[d.getDay()] + ')');
+  }
+  return out + list.join(', ') + '.';
+}
+function bilingualPrompt(srcText){
+  const known = {
+    company: state.meta.company || '', visitDate: state.meta.date || '',
+    purpose: state.purpose || '', attendeesCustomer: linesOf(state.attendees.customer),
+    attendeesOurs: linesOf(state.attendees.ours)
+  };
+  return 'You are a B2B technical sales assistant for BYK Additives (ALTANA Korea). Write an internal customer visit report from the note/transcript below.\n' +
+    dateRefHint() + ' Resolve relative dates such as "next Tuesday" against today.\n' +
+    'Terminology: 수성 코팅 = waterborne coating, 용제형 코팅 = solventborne coating, 분산 안정성 = dispersion stability, 습윤분산제 = wetting and dispersing additive, 소포제 = defoamer, 레벨링제 = leveling agent, 점도 = viscosity, 잔류 기포 = residual foam, 샘플 = sample, TDS = technical data sheet.\n' +
+    'Return ONLY minified JSON, no code fence, with exactly this shape:\n' +
+    '{"company":"","visitDate":"YYYY-MM-DD","products":[""],' +
+    '"ko":{"purpose":"","summary":"","technicalIssues":[""],"samples":[{"product":"","grade":"","qty":"","note":""}],"actions":[{"task":"","owner":"","due":"YYYY-MM-DD","priority":"high|medium|low"}],"nextSteps":[""],"competitors":"","customerAttendees":["이름 / 소속·직함"],"ourAttendees":["이름 / 소속·직함"]},' +
+    '"en":{"purpose":"","summary":"","technicalIssues":[""],"samples":[{"product":"","grade":"","qty":"","note":""}],"actions":[{"task":"","owner":"","due":"YYYY-MM-DD","priority":"high|medium|low"}],"nextSteps":[""],"competitors":"","customerAttendees":["Name / company & title"],"ourAttendees":["Name / title"]}}\n' +
+    'Rules:\n' +
+    '- Use ONLY facts in the note. Never invent names, numbers, products, dates or promises. Unknown fields stay "" or [].\n' +
+    '- summary: 3-5 sentence executive summary of the meeting (핵심 요약).\n' +
+    '- technicalIssues: technical issues, test results and sample/test requests discussed (기술 이슈·샘플 요청). One item per line of thought.\n' +
+    '- actions: concrete follow-ups with owner, due date and priority. If owner or due is not stated, use "". Relative weekday expressions ("next Tuesday", "다음 화요일") mean the nearest upcoming such weekday after today.\n' +
+    '- Never translate or transliterate company names or brand names; keep them exactly as in the note in both languages.\n' +
+    '- nextSteps: 1-3 next steps or the next meeting.\n' +
+    '- products: additive/product names mentioned (e.g. DISPERBYK-190). Write product codes in the standard joined form (DISPERBYK-190, BYK-024) when the note splits or spaces them.\n' +
+    '- Korean uses formal business Korean (합니다체). English is concise B2B technical-sales English and a faithful counterpart of the Korean version, not a literal translation of the transcript.\n' +
+    '- Company names, product codes, numbers and units must be identical across ko and en.\n' +
+    'KNOWN FORM VALUES (prefer these when non-empty):\n' + JSON.stringify(known) + '\n' +
+    'NOTE / TRANSCRIPT:\n' + srcText.slice(0, 12000);
+}
+async function aiGenerateBilingual(srcText){
+  const src = String(srcText || '').trim();
+  if (!src) throw new Error('전사 텍스트가 비어 있습니다.');
+  const forAI = prefs.aiMask ? maskSensitive(src) : src;
+  const prompt = bilingualPrompt(forAI);
+  const original = aiCfg.model;
+  const models = [original || defaultModel(aiCfg.provider)].concat(providerCfg(aiCfg.provider).models || [])
+    .filter((m, i, a) => m && a.indexOf(m) === i).slice(0, 3);
+  let lastErr = null;
+  try {
+    for (const model of models) {
+      try {
+        aiCfg.model = model;
+        const raw = await callAI(prompt, { json:true, maxTokens:4096, temperature:0.15 });
+        const j = parseAIJson(raw);
+        const norm = normalizeAiReport(Object.assign({}, j, { generatedAt:new Date().toISOString(), model:model }));
+        if (!norm) throw new Error('AI 응답에서 보고서 내용을 찾지 못했습니다. 다시 시도해 주세요.');
+        return norm;
+      } catch (e) {
+        lastErr = e;
+        if (!/모델|model|404|찾을 수 없|JSON/i.test(String(e.message || ''))) throw e;
+      }
+    }
+    throw lastErr || new Error('보고서 생성에 실패했습니다.');
+  } finally {
+    aiCfg.model = original;
+  }
+}
+function applyBilingualReport(ai){
+  if (!ai) return;
+  const ko = ai.ko || {}, en = ai.en || {};
+  state.aiReport = ai;
+  if (ai.company && !state.meta.company.trim()) state.meta.company = ai.company;
+  if (!state.meta.customerKey && state.meta.company.trim()) state.meta.customerKey = resolveCustomerKey(state.meta.company);
+  const vd = String(ai.visitDate || '');
+  if (/^\d{4}-\d{2}-\d{2}$/.test(vd)) {
+    state.meta.date = vd;
+    if (!state.meta.docNo || /^VR-\d{8}-\d{2}$/.test(state.meta.docNo)) state.meta.docNo = autoDocNo(vd);
+  }
+  if (!state.attendees.customer.trim() && ko.customerAttendees && ko.customerAttendees.length) state.attendees.customer = ko.customerAttendees.join('\n');
+  if (!state.attendees.ours.trim() && ko.ourAttendees && ko.ourAttendees.length) state.attendees.ours = ko.ourAttendees.join('\n');
+  if (ko.purpose) state.purpose = ko.purpose;
+  state.discussions = (ko.technicalIssues || []).join('\n');
+  state.samples = (ko.samples || []).slice(0, 40).map(s => ({ product:s.product, grade:s.grade, qty:s.qty, note:s.note }));
+  state.actions = (ko.actions || []).slice(0, 40).map(a => ({ task:a.task, owner:a.owner, due:a.due, priority:a.priority || '', status:'planned' }));
+  if (ko.competitors) state.competitors = ko.competitors;
+  state.aiOut = {};
+  prefs.lang = 'ko'; prefs.lang2 = 'en'; prefs.bilingual = true;
+  savePrefs();
+  syncFormFromState(); renderSampleRows(); renderActionRows(); renderCheckin(); updateMatchHint();
+  renderLangTabs(); renderReport(); saveDraftDebounced();
+}
+function autoSaveToArchive(){
+  const company = state.meta.company.trim();
+  if (!company) return false;
+  const key = state.meta.customerKey || resolveCustomerKey(company);
+  const ok = archiveCurrent(key);
+  if (ok) renderDashboard();
+  return !!ok;
+}
+async function autoGenerateFromText(text, source){
+  if (!text || !String(text).trim()) { autoStatusSet('전사 텍스트가 비어 있습니다.', 'err'); return; }
+  if (AUTO_GEN_BUSY) return;
+  if (!aiReady()) { autoStatusSet('AI 설정에 API 키가 없습니다.', 'err'); openMode('ai'); return; }
+  AUTO_GEN_BUSY = true; setAutoBusy(true);
+  autoShowTranscript(String(text));
+  autoResetSteps(); autoStep(1, 'ok'); autoStep(2, 'run');
+  if (source !== 'auto') autoStatusSet('② 한국어·English 보고서를 작성하는 중…', 'run');
+  try {
+    const ai = await aiGenerateBilingual(text);
+    applyBilingualReport(ai);
+    autoStep(2, 'ok');
+    let saved = false;
+    if (state.meta.company.trim()) {
+      saved = autoSaveToArchive();
+      autoStep(3, saved ? 'ok' : 'err');
+    } else {
+      heurCompanyHint(ai);
+      autoStep(3, '');
+    }
+    autoStatusSet(saved
+      ? '완료 · ' + (ai.model || '') + ' 로 한국어+English 보고서를 만들고 대시보드에 반영했습니다.'
+      : '보고서를 만들었습니다. 고객사명을 확인하고 [저장]을 누르면 대시보드에 반영됩니다.', saved ? 'ok' : 'run');
+    toast(saved ? '한·영 보고서 자동 작성·저장 완료' : '한·영 보고서를 만들었습니다 · 고객사명을 확인하세요', saved ? 'ok' : 'run');
+    if (window.innerWidth <= 1080) setView('preview');
+  } catch (e) {
+    autoStep(2, 'err');
+    autoStatusSet('② 보고서 생성 실패 · ' + friendlyAIError(e), 'err');
+  } finally {
+    AUTO_GEN_BUSY = false; setAutoBusy(false);
+  }
+}
+function heurCompanyHint(ai){
+  const c = (ai && (ai.company || (ai.ko || {}).company)) || '';
+  if (c) state.meta.company = c;
+  syncFormFromState();
+  focusField('meta.company');
+  toast('고객사명을 확인해 주세요.', 'err');
+}
+
+/* =====================================================================
+   VisitReport — 고객 미팅 대시보드 (저장된 보고서에서 자동 집계)
+   ===================================================================== */
+function dashDueInfo(due){
+  if (!due) return { days:null, cls:'', label:'' };
+  const d = parseISO(due), t = parseISO(todayISO());
+  if (!d || !t) return { days:null, cls:'', label:'' };
+  const days = Math.round((d.getTime() - t.getTime()) / 86400000);
+  return {
+    days: days,
+    cls: days < 0 ? 'overdue' : (days === 0 ? 'today' : ''),
+    label: days < 0 ? (Math.abs(days) + '일 지남') : (days === 0 ? '오늘' : (days + '일 뒤'))
+  };
+}
+function renderDashboard(){
+  const kpis = document.getElementById('dashKpis');
+  if (!kpis) return;
+  const recs = loadReports();
+  let open = 0, urgent = 0;
+  const openItems = [], byCompany = {}, byMonth = {};
+  recs.forEach(r => {
+    const d = r.data || {};
+    const acts = (d.actions || []).filter(a => a && String(a.task || '').trim());
+    acts.forEach((a, i) => {
+      if ((a.status || 'planned') === 'done') return;
+      open++;
+      const di = dashDueInfo(a.due);
+      const isUrgent = a.priority === 'high' || (di.days != null && di.days <= 7);
+      if (isUrgent) urgent++;
+      openItems.push({ recId:r.id, idx:i, task:String(a.task), owner:a.owner || '', due:a.due || '', priority:a.priority || '', days:di.days, cls:di.cls, label:di.label, company:r.company || '' });
+    });
+    const key = r.customerKey || normCompany(r.company || '') || '?';
+    if (!byCompany[key]) byCompany[key] = { name:r.company || key, key:key, count:0, open:0, last:'' };
+    byCompany[key].count++;
+    byCompany[key].open += acts.filter(a => (a.status || 'planned') !== 'done').length;
+    if ((r.visitDate || '') > byCompany[key].last) byCompany[key].last = r.visitDate || '';
+    const m = String(r.visitDate || '').slice(0, 7);
+    if (m) byMonth[m] = (byMonth[m] || 0) + 1;
+  });
+  const companies = Object.values(byCompany).sort((a, b) => b.count - a.count || String(b.last).localeCompare(String(a.last)));
+
+  kpis.innerHTML =
+    '<div class="kpi"><b>' + recs.length + '</b><span>방문 보고서</span></div>' +
+    '<div class="kpi"><b>' + companies.length + '</b><span>방문 고객사</span></div>' +
+    '<div class="kpi' + (open ? ' warn' : '') + '"><b>' + open + '</b><span>미완료 액션</span></div>' +
+    '<div class="kpi' + (urgent ? ' danger' : '') + '"><b>' + urgent + '</b><span>기한 임박·긴급</span></div>';
+
+  const uN = document.getElementById('dashUrgentN'); if (uN) uN.textContent = urgent ? '(' + urgent + ')' : '';
+  const urgentItems = openItems
+    .filter(it => it.priority === 'high' || (it.days != null && it.days <= 7))
+    .sort((a, b) => ((a.days == null ? 999 : a.days) - (b.days == null ? 999 : b.days)) || (a.priority === 'high' ? -1 : 1));
+  const uBox = document.getElementById('dashUrgent');
+  if (uBox) {
+    uBox.innerHTML = urgentItems.length ? '<ul class="dash-list">' + urgentItems.slice(0, 9).map(it =>
+      '<li><label class="dash-item ' + it.cls + '"><input type="checkbox" data-dash-check="' + esc(it.recId) + ':' + it.idx + '">' +
+      '<span class="t">' + esc(truncate(it.task, 62)) + (it.priority === 'high' ? ' <span class="prio high">긴급</span>' : '') +
+      '<span class="m">' + esc([it.company, it.owner, it.due ? shortDate(it.due) + (it.label ? ' · ' + it.label : '') : it.label].filter(Boolean).join(' · ')) + '</span></span></label></li>'
+    ).join('') + (urgentItems.length > 9 ? '<li class="dash-empty">외 ' + (urgentItems.length - 9) + '건</li>' : '') + '</ul>'
+    : '<div class="dash-empty">' + (recs.length ? '기한 임박(7일 이내)·긴급(우선순위 높음) 후속 조치가 없습니다.' : '보고서를 저장하면 후속 조치가 여기에 표시됩니다.') + '</div>';
+  }
+
+  const cN = document.getElementById('dashCoN'); if (cN) cN.textContent = companies.length ? '(' + companies.length + ')' : '';
+  const cBox = document.getElementById('dashCompanies');
+  if (cBox) {
+    cBox.innerHTML = companies.length ? companies.slice(0, 5).map(c =>
+      '<div class="dash-co"><b title="' + esc(c.name) + '">' + esc(c.name) + '</b><span class="spacer"></span>' +
+      '<span class="m">' + c.count + '건' + (c.last ? ' · 최근 ' + esc(shortDate(c.last)) : '') + (c.open ? ' · 미완료 ' + c.open : '') + '</span></div>'
+    ).join('') + (companies.length > 5 ? '<div class="dash-empty">외 ' + (companies.length - 5) + '개 고객사</div>' : '')
+    : '<div class="dash-empty">아직 방문 기록이 없습니다.</div>';
+  }
+
+  const mBox = document.getElementById('dashMonths');
+  if (mBox) {
+    const months = [];
+    const now = parseISO(todayISO());
+    for (let k = 5; k >= 0; k--) {
+      const dd = new Date(now.getFullYear(), now.getMonth() - k, 1);
+      months.push(dd.getFullYear() + '-' + String(dd.getMonth() + 1).padStart(2, '0'));
+    }
+    const max = Math.max(1, ...months.map(m => byMonth[m] || 0));
+    mBox.innerHTML = '<div class="month-bars">' + months.map(m => {
+      const v = byMonth[m] || 0;
+      return '<div class="mbar"><span class="lab">' + (parseInt(m.slice(5), 10)) + '월</span><span class="bar"><i style="width:' + Math.round(v / max * 100) + '%"></i></span><span class="v">' + v + '</span></div>';
+    }).join('') + '</div>';
+  }
+}
+function toggleDashAction(recId, idx, done){
+  const list = loadReports();
+  const rec = list.find(r => r.id === recId);
+  if (!rec || !rec.data || !Array.isArray(rec.data.actions) || !rec.data.actions[idx]) return;
+  rec.data.actions[idx].status = done ? 'done' : 'planned';
+  const ok = saveReports(list);
+  if (!ok) { toast('저장하지 못했습니다. 잠시 뒤 다시 시도하세요.', 'err'); return; }
+  if (state.reportId === recId && state.actions[idx]) {
+    state.actions[idx].status = done ? 'done' : 'planned';
+    renderActionRows(); renderReport(); saveDraftDebounced();
+  }
+  renderDashboard(); renderArchive(); renderFollowup();
+  toast(done ? '후속 조치를 완료로 표시했습니다 · 대시보드에 반영' : '완료 표시를 해제했습니다.', 'ok');
 }
 
 /* ---------- apply transcript to a field ---------- */
@@ -4789,6 +5429,9 @@ function renderActionRows(){
   box.innerHTML = state.actions.map((a, i) => (
     '<div class="rep-row">' +
       '<div class="rep-top"><span class="rep-idx">A' + (i + 1) + '</span>' +
+        '<select class="prio ' + esc(a.priority || '') + '" data-rep="actions" data-i="' + i + '" data-f="priority" title="우선순위" aria-label="우선순위">' +
+          [['','우선순위'],['high','높음'],['medium','보통'],['low','낮음']].map(([v, l]) => '<option value="' + v + '"' + (a.priority === v ? ' selected' : '') + '>' + l + '</option>').join('') +
+        '</select>' +
         '<button class="del" type="button" data-del-action="' + i + '" title="삭제" aria-label="액션 삭제">' +
         '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button></div>' +
       '<div class="cell"><span>할 일</span><input type="text" data-rep="actions" data-i="' + i + '" data-f="task" value="' + esc(a.task) + '" placeholder="샘플 3종 발송 및 TDS 전달"></div>' +
@@ -4807,10 +5450,11 @@ function renderActionRows(){
 function renderLangTabs(){
   const box = $('#langTabs');
   if (box) {
-    box.innerHTML = LANGS.map(l =>
-      '<button type="button" class="lang-tab ' + (prefs.lang === l.c ? 'active' : '') + ' ' + (state.aiOut[l.c] ? 'has-ai' : '') + '" data-lang="' + l.c + '" role="tab" aria-selected="' + (prefs.lang === l.c) + '">' +
-        esc(l.n) + '<span class="code">' + l.s + '</span><span class="ai-dot"></span></button>'
-    ).join('');
+    box.innerHTML = LANGS.map(l => {
+      const hasAi = !!(state.aiOut[l.c] || (state.aiReport && state.aiReport[l.c]));
+      return '<button type="button" class="lang-tab ' + (prefs.lang === l.c ? 'active' : '') + ' ' + (hasAi ? 'has-ai' : '') + '" data-lang="' + l.c + '" role="tab" aria-selected="' + (prefs.lang === l.c) + '">' +
+        esc(l.flag + ' ' + l.n) + '<span class="code">' + l.s + '</span><span class="ai-dot"></span></button>';
+    }).join('');
   }
   const sel = $('#lang2Sel');
   if (sel) {
@@ -4820,6 +5464,8 @@ function renderLangTabs(){
   }
   const bt = $('#bilingualToggle');
   if (bt) bt.checked = !!prefs.bilingual;
+  const biBtn = $('#biBtn');
+  if (biBtn) biBtn.classList.toggle('active', !!(prefs.bilingual && prefs.lang === 'ko' && prefs.lang2 === 'en'));
   const selWrap = $('#lang2Sel');
   if (selWrap) selWrap.style.display = prefs.bilingual ? '' : 'none';
 }
@@ -5334,6 +5980,7 @@ function deleteReport(id){
     saveReports(list);
     if (state.reportId === id) state.reportId = '';
     renderArchive();
+    renderDashboard();
     toast('보고서를 삭제했습니다.', 'ok');
   });
 }
@@ -5784,6 +6431,17 @@ function bindAll(){
   });
 
   document.addEventListener('change', e => {
+    const repSel = e.target.closest('[data-rep]');
+    if (repSel && repSel.tagName === 'SELECT') {
+      const arr = state[repSel.dataset.rep];
+      const i = Number(repSel.dataset.i);
+      if (arr && arr[i]) {
+        arr[i][repSel.dataset.f] = repSel.value;
+        if (repSel.dataset.f === 'priority') repSel.className = 'prio ' + repSel.value;
+        renderReport(); saveDraftDebounced(); setSaveState('saving');
+      }
+      return;
+    }
     const el = e.target.closest('[data-key]');
     if (el && (el.tagName === 'SELECT' || el.type === 'date')) {
       setPath(state, el.dataset.key, el.value);
@@ -5856,7 +6514,7 @@ function bindAll(){
   });
   const addA = $('#addActionBtn');
   if (addA) addA.addEventListener('click', () => {
-    state.actions.push({ task:'', owner:'', due:'', status:'planned' });
+    state.actions.push({ task:'', owner:'', due:'', priority:'', status:'planned' });
     renderActionRows(); saveDraftDebounced();
     const rows = $$('#actionRows input'); if (rows.length) rows[rows.length - 3].focus();
   });
@@ -5886,6 +6544,58 @@ function bindAll(){
   });
   const l2 = $('#lang2Sel');
   if (l2) l2.addEventListener('change', () => { prefs.lang2 = l2.value; savePrefs(); renderReport(); });
+  const biBtn = $('#biBtn');
+  if (biBtn) biBtn.addEventListener('click', () => {
+    const on = prefs.bilingual && prefs.lang === 'ko' && prefs.lang2 === 'en';
+    prefs.lang = 'ko'; prefs.lang2 = 'en'; prefs.bilingual = !on;
+    savePrefs(); renderLangTabs(); renderReport();
+    toast(on ? '한국어 보고서만 표시합니다.' : '한국어와 English 보고서를 나란히 표시합니다.', 'ok');
+  });
+
+  /* 자동 작성 · 대시보드 */
+  const bindA = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
+  bindA('autoRecBtn', autoToggleRec);
+  bindA('autoAudioBtn', () => { const f = $('#autoAudioFile'); if (f) f.click(); });
+  const aaf = $('#autoAudioFile');
+  if (aaf) aaf.addEventListener('change', () => {
+    const f = aaf.files && aaf.files[0];
+    aaf.value = '';
+    if (!f) return;
+    const okType = /^audio\//.test(f.type || '') || /\.(m4a|mp3|wav|webm|ogg|aac|amr|caf|mp4)$/i.test(f.name || '');
+    if (!okType) { autoStatusSet('오디오 파일이 아닙니다: ' + (f.name || ''), 'err'); return; }
+    if (f.size > 25 * 1024 * 1024) { autoStatusSet('파일이 25MB를 넘습니다. 25MB 이하로 나누거나 짧게 녹음하세요.', 'err'); return; }
+    autoTranscribeAndReport(f);
+  });
+  bindA('autoRegenBtn', () => {
+    const t = ($('#autoTranscript') || {}).value || '';
+    if (!t.trim()) { autoStatusSet('먼저 전사 텍스트를 입력하세요.', 'err'); return; }
+    autoGenerateFromText(t, 'regen');
+  });
+  bindA('memoAutoReportBtn', () => {
+    const t = (($('#f-memo') || {}).value || state.memo || '').trim();
+    if (!t) { toast('먼저 메모(녹취 텍스트)를 입력하세요.', 'err'); return; }
+    if (!aiReady()) { toast('AI 설정에서 Groq 키를 먼저 연결하세요.', 'err'); openMode('ai'); return; }
+    const btn = $('#memoAutoReportBtn');
+    const old = btn ? btn.innerHTML : '';
+    if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> 한·영 보고서 작성 중…'; }
+    autoGenerateFromText(t, 'memo').finally(() => { if (btn) { btn.disabled = false; btn.innerHTML = old; } });
+  });
+  const dashBtn = $('#dashExpandBtn');
+  if (dashBtn) dashBtn.addEventListener('click', () => {
+    const body = $('#dashGrid');
+    const kp = $('#dashKpis');
+    const hide = body && !body.classList.contains('hidden');
+    [body, kp].forEach(el => { if (el) el.classList.toggle('hidden', hide); });
+    dashBtn.textContent = hide ? '펼치기' : '접기';
+    dashBtn.setAttribute('aria-expanded', hide ? 'false' : 'true');
+  });
+  const dashCard = $('#dashCard');
+  if (dashCard) dashCard.addEventListener('change', e => {
+    const cb = e.target.closest('[data-dash-check]');
+    if (!cb) return;
+    const parts = String(cb.getAttribute('data-dash-check') || '').split(':');
+    if (parts.length === 2) toggleDashAction(parts[0], Number(parts[1]), cb.checked);
+  });
 
   /* toolbar */
   const bind = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
@@ -6203,7 +6913,7 @@ function bindAll(){
   bind('whisperBtn', whisperTranscribe);
   bind('audioUploadBtn', () => { const f = $('#audioFilePick'); if (f) f.click(); });
   const afp = $('#audioFilePick');
-  if (afp) afp.addEventListener('change', () => { loadAudioFile(afp.files && afp.files[0]); afp.value = ''; });
+  if (afp) afp.addEventListener('change', () => { const f = afp.files && afp.files[0]; afp.value = ''; if (f) autoTranscribeAndReport(f); });
 
   /* 저장 상태 표시 / 저장소 경고 */
   const ss = $('#saveState');
@@ -6269,6 +6979,7 @@ function init(){
   renderLangTabs();
   renderReport();
   renderArchive();
+  renderDashboard();
   initVoice();
   fillWebhookUI();
   updateTodayHint();
@@ -6278,7 +6989,10 @@ function init(){
   if (state.memo) renderParsePreview(parseMemoText(state.memo));
 
   /* saved reports feed the webhook and archive count */
-  document.addEventListener('vr:saved', e => { sendReportWebhook(e.detail); renderArchive(); });
+  document.addEventListener('vr:saved', e => { sendReportWebhook(e.detail); renderArchive(); renderDashboard(); });
+  window.addEventListener('storage', e => {
+    if (!e.key || e.key.indexOf('visitreport.') === 0) { renderDashboard(); renderArchive(); }
+  });
 
   announceHashKey(hashKeyResult);
   window.addEventListener('hashchange', () => announceHashKey(applyGroqKeyFromHash()));
@@ -6426,6 +7140,7 @@ function updateFollowupAction(recId, idx, done){
   saveReports(list);
   renderFollowup();
   renderArchive();
+  renderDashboard();
   toast(done ? '지난 방문 액션을 완료로 표시했습니다.' : '완료 표시를 해제했습니다.', 'ok');
 }
 function carryOverFollowups(){

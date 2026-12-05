@@ -1,7 +1,8 @@
 /* VisitReport — offline app shell.
    Cache only the VisitReport shell; every other path under /JK/ is left to the browser
-   so this worker cannot affect the other apps in the same repository. */
-const CACHE = 'visitreport-shell-v1';
+   so this worker cannot affect the other apps in the same repository.
+   Shell = network-first (a deployed update shows immediately, cache is the offline fallback). */
+const CACHE = 'visitreport-shell-v2';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -20,6 +21,10 @@ self.addEventListener('activate', function (e) {
   );
 });
 
+self.addEventListener('message', function (e) {
+  if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
+});
+
 self.addEventListener('fetch', function (e) {
   const req = e.request;
   if (req.method !== 'GET') return;
@@ -30,18 +35,23 @@ self.addEventListener('fetch', function (e) {
   const asset = /\/JK\/(manifest\.webmanifest|icon-192\.png|icon-512\.png|icon-1024\.png)$/.test(url.pathname);
   if (!shell && !asset) return;                              // other apps: no interference
 
-  if (req.mode === 'navigate' && shell) {
+  if (shell) {
     e.respondWith(
       fetch(req).then(function (res) {
-        const cp = res.clone();
-        caches.open(CACHE).then(function (c) { c.put('./index.html', cp.clone()); c.put('./', cp); });
+        if (res && res.ok) {
+          const cp = res.clone();
+          caches.open(CACHE).then(function (c) { c.put(req, cp); });
+        }
         return res;
       }).catch(function () {
-        return caches.match('./index.html').then(function (r) { return r || caches.match('./'); });
+        return caches.match(req).then(function (r) {
+          return r || caches.match('./index.html').then(function (x) { return x || caches.match('./'); });
+        });
       })
     );
     return;
   }
+  /* icons / manifest: cache-first, refresh in background */
   e.respondWith(
     caches.match(req).then(function (hit) {
       return hit || fetch(req).then(function (res) {
