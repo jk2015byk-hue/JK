@@ -1183,11 +1183,20 @@
       catChunkFrags(c, (byCat[c.id] || []).slice().sort(cmpAsc), k).forEach(function (f) { frags.push(f); });
     });
 
+    frags.push({
+      tail: true,
+      html: '<div class="sign"><span>' + (k ? '작성자' : 'Prepared by') + ' ' + esc(s.author || '') + '</span>' +
+        '<span>' + (k ? '확인' : 'Checked') + '</span><span>' + (k ? '승인' : 'Approved') + '</span></div>' +
+        '<div class="foot">' + (k ? 'BizExpense Pro로 작성 · ' : 'Generated with BizExpense Pro · ') + esc(BE.today()) + ' · ' +
+        st.tot.n + (k ? '건 · ' : ' items · ') + BE.money(st.tot.krw) + '</div>'
+    });
+
     measureFrags(frags);
     var pages = packFrags(frags, PAGE_CAP - 22);
     return pages.map(function (fp, i) {
+      var cont = i > 0 && fp.some(function (f) { return !f.tail; });
       return function (pn, total) {
-        return (i > 0 ? '<div class="conth">' + esc(k ? '비용처리 요약서 계속 · 항목별 상세' : 'Expense report continued') + '</div>' : '') +
+        return (cont ? '<div class="conth">' + esc(k ? '비용처리 요약서 계속 · 항목별 상세' : 'Expense report continued') + '</div>' : '') +
           fp.map(function (f) { return f.html; }).join('');
       };
     });
