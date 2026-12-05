@@ -1,0 +1,19 @@
+{
+  "name": "ScheduleAI — 개인 일정관리 에이전트",
+  "short_name": "ScheduleAI",
+  "description": "메모를 AI가 일정·Must-Do로 평가해 회사일·개인일·학습으로 나누고 우선순위·D-Day·알람을 자동 관리하는 개인 일정 에이전트",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070b12",
+  "theme_color": "#070b12",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

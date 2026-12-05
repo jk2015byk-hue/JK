@@ -244,14 +244,14 @@ footer .dot{opacity:.5;margin:0 5px}
     <p id="heroSub">검색하고, 즐겨찾기를 고정하고, 최근 쓴 앱부터 바로 열어 보세요.</p>
     <p class="hint" id="heroHint">↗ 카드를 누르면 새 탭에서 열립니다 — 여러 앱을 동시에 띄워 두고 오가세요.</p>
     <div class="stats">
-      <span class="stat"><b id="stApps">11</b><span id="stAppsTxt">개 앱</span></span>
+      <span class="stat"><b id="stApps">12</b><span id="stAppsTxt">개 앱</span></span>
       <span class="stat">★ <b id="stFav">0</b><span id="stFavTxt">즐겨찾기</span></span>
       <span class="stat">⟳ <b id="stRecent">0</b><span id="stRecentTxt">최근 실행</span></span>
     </div>
   </section>
 
   <section class="dash" id="dashBar" aria-label="통합 상태">
-    <div class="ditem" id="dashAppsBox"><span class="dl" id="dashAppsL">등록 앱</span><b id="dashApps">10</b></div>
+    <div class="ditem" id="dashAppsBox"><span class="dl" id="dashAppsL">등록 앱</span><b id="dashApps">12</b></div>
     <div class="ditem" id="dashTodayBox"><span class="dl" id="dashTodayL">오늘 실행한 앱</span><b id="dashToday">0</b></div>
     <div class="ditem" id="dashCacheBox"><span class="dl" id="dashCacheL">오프라인 캐시</span><b id="dashCache">확인 중</b></div>
   </section>
@@ -282,7 +282,7 @@ footer .dot{opacity:.5;margin:0 5px}
   </div>
 
   <div class="listhead">
-    <h3 id="countLbl">전체 <b>11</b></h3>
+    <h3 id="countLbl">전체 <b>12</b></h3>
     <div class="sortwrap">
       <select id="sort" aria-label="정렬"></select>
     </div>
@@ -324,6 +324,9 @@ footer .dot{opacity:.5;margin:0 5px}
     { id:'dollar', url:BASE+'dollar-hub/', emoji:'💵', c1:'#5ee0a0', c2:'#0f8f6b', cat:'invest', neu:true,
       ko:{n:'DollarHub 24H', d:'31개 달러 수익 플랫폼 비교·수익 대시보드·출금 지갑 정산'},
       en:{n:'DollarHub 24H', d:'31 dollar-earning platforms, earnings dashboard, payout wallets'} },
+    { id:'schedule', url:BASE+'schedule-agent/', emoji:'📅', c1:'#2ee6c0', c2:'#4f8cff', cat:'life', neu:true,
+      ko:{n:'ScheduleAI 일정 에이전트', d:'메모를 AI가 일정·Must-Do로 평가 — 회사일·개인일·학습 분류, P1~P4 우선순위, D-Day·알람, 구글 캘린더 연동, 3일 리포트'},
+      en:{n:'ScheduleAI Planner', d:'AI turns notes into events and must-dos — work/personal/study, P1–P4 priority, D-Day alarms, Google Calendar, 3-day report'} },
     { id:'flight', url:BASE+'flight-scanner/', emoji:'✈️', c1:'#7cc8ff', c2:'#2f6ef7', cat:'life',
       ko:{n:'최저가 항공권 플래너', d:'LCC 선택·항공사 직접 예약 + 교통/숙소/일정까지 최저가 항공권 플래너'},
       en:{n:'Flight Fare Scanner', d:'Low-cost carrier picks and direct airline booking, with transport, stays and itinerary planning'} },
@@ -379,7 +382,7 @@ footer .dot{opacity:.5;margin:0 5px}
       s3b:'PC Chrome · Edge', s3s:'주소창 오른쪽의 설치 아이콘(⊕ 모양) 클릭 → 설치',
       close:'닫기', confirm:'설치',
       dashApps:'등록 앱', dashToday:'오늘 실행한 앱', dashCache:'오프라인 캐시',
-      cacheReady:'v3 준비됨', cacheNone:'미설치', cacheNo:'지원 안 함', cacheOn:'오프라인에서도 허브가 열립니다', cacheOff:'한 번 열어 두면 오프라인에서도 열립니다',
+      cacheReady:'v4 준비됨', cacheNone:'미설치', cacheNo:'지원 안 함', cacheOn:'오프라인에서도 허브가 열립니다', cacheOff:'한 번 열어 두면 오프라인에서도 열립니다',
       bWork:'🏢 출근/영업', bInvest:'📈 투자/모니터링', bLearn:'🎓 학습/여행', bAll:'묶음 해제'
     },
     en:{
@@ -402,13 +405,13 @@ footer .dot{opacity:.5;margin:0 5px}
       s3b:'PC Chrome · Edge', s3s:'Click the install icon in the address bar → Install',
       close:'Close', confirm:'Install',
       dashApps:'Apps', dashToday:'Opened today', dashCache:'Offline cache',
-      cacheReady:'v3 ready', cacheNone:'Not installed', cacheNo:'Unsupported', cacheOn:'The hub opens offline too', cacheOff:'Open once to cache it for offline use',
+      cacheReady:'v4 ready', cacheNone:'Not installed', cacheNo:'Unsupported', cacheOn:'The hub opens offline too', cacheOff:'Open once to cache it for offline use',
       bWork:'🏢 Work/Sales', bInvest:'📈 Invest/Monitor', bLearn:'🎓 Learn/Travel', bAll:'Clear bundle'
     }
   };
 
   var BUNDLES = [
-    { id:'work',   ids:['visit','buyer','chem','micro','expense'],  key:'bWork' },
+    { id:'work',   ids:['visit','buyer','chem','micro','expense','schedule'],  key:'bWork' },
     { id:'invest', ids:['upbit','stock','dollar'],         key:'bInvest' },
     { id:'learn',  ids:['english','flight','shorts'],      key:'bLearn' }
   ];
@@ -557,7 +560,7 @@ footer .dot{opacity:.5;margin:0 5px}
     c.textContent = t('cacheNone');
     if('caches' in window){
       caches.keys().then(function(keys){
-        var has = keys.some(function(k){ return k.indexOf('jk-hub-v3') === 0; });
+        var has = keys.some(function(k){ return k.indexOf('jk-hub-v4') === 0; });
         c.textContent = has ? t('cacheReady') : t('cacheNone');
         $('dashCacheBox').className = 'ditem ' + (has ? 'ok' : 'warn');
         $('dashCacheBox').title = has ? t('cacheOn') : t('cacheOff');
