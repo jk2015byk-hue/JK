@@ -1191,9 +1191,21 @@ async function groqParse(text){
   throw err;
 }
 /* AI가 요일 계산을 틀리는 경우가 있어, 같은 메모 줄에서 규칙 파서가 찾은
-   날짜·시간을 정답으로 삼는다(명시적 연-월-일은 AI 값을 존중). */
+   날짜·시간을 정답으로 삼는다(명시적 연-월-일은 AI 값을 존중).
+   음성 입력처럼 한 줄에 여러 일정이 이어지는 경우가 많아 문장 단위로 나눠 맞춘다. */
+function memoSegments(text){
+  var out = [];
+  String(text||'').split(/\n+/).forEach(function(line){
+    var s = String(line).replace(/([.!?。])(\s|$)/g, '$1\u0001');
+    s.split('\u0001').forEach(function(p){
+      p = String(p).replace(/^[\s,·•]+/, '').replace(/^(그리고|그리고서|또한|그다음|및)\s+/, '').replace(/[\s,]+$/, '').trim();
+      if(p) out.push(p);
+    });
+  });
+  return out;
+}
 function fixAiDates(items, text){
-  var lines = String(text||'').split(/\n+/).map(function(s){ return s.trim(); }).filter(Boolean);
+  var lines = memoSegments(text);
   if(!lines.length) return items;
   items.forEach(function(it){
     var best = '', bs = 0;
