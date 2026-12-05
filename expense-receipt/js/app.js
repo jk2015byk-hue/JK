@@ -776,7 +776,7 @@
       h += '<tr><td colspan="4" style="color:#666">' + (k ? '통합된 그룹이 없습니다.' : 'No groups.') + '</td></tr>';
     }
     gs.forEach(function (g, i) {
-      h += '<tr><td><b>' + esc('G' + (i + 1) + ' ' + BE.groupTimeLabel(g)) + '</b><br>' +
+      h += '<tr><td><b>' + esc('G' + (i + 1) + ' ' + (g.date || '').slice(5) + ' ' + BE.groupTimeLabel(g)) + '</b><br>' +
         '<span style="color:#444">' + esc((g.purpose || (k ? '목적 미입력' : 'No purpose')).slice(0, 70)) + '</span></td>' +
         '<td>' + esc(groupCatLabel(g)) + '</td><td class="r">' + g.n + '</td><td class="r">' + BE.fmtNum(g.total, 0) + '</td></tr>';
     });
