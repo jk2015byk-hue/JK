@@ -1,7 +1,7 @@
 {
   "name": "CommerceFlow — 소싱·30% 차익·상세페이지·CS",
   "short_name": "CommerceFlow",
-  "description": "국내 Top 5 쇼핑몰 소싱 후보 30개, 배송비 포함 가격차 30% 선별, 저작권 안전 상세페이지·이미지 생성, 오더→최저가 발주→배송→AI CS까지 한 화면에서.",
+  "description": "국내 Top 5 쇼핑몰 + T월드(티딜·T다이렉트샵) 소싱 후보 38개, 배송비 포함 가격차 30% 선별, 저작권 안전 상세페이지·이미지 생성, 오더→최저가 발주→배송→AI CS까지 한 화면에서.",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",

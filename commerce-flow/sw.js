@@ -1,9 +1,9 @@
-/* CommerceFlow 서비스 워커 v2
+/* CommerceFlow 서비스 워커 v3 — T월드(티딜·T다이렉트샵) 비교군 추가
    - 화면(index.html): 네트워크 우선, 실패 시 캐시
    - 정적 자산: 캐시 우선 + 백그라운드 갱신
    - 외부 API(Groq)·개인 데이터는 캐시하지 않음
 */
-const CACHE = 'commerceflow-v2';
+const CACHE = 'commerceflow-v3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
