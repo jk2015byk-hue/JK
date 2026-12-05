@@ -13,9 +13,9 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sN02xZyz2BI252WVb61tCAJJMkHAn04KbCFIcdo/ncI=' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; media-src blob: data:; connect-src https:; font-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DrcMxxFcuLqNciHSPy6YaY9hDYOZJlfY9/18OwZcrgQ=' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src https:; font-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
-<title>ShortFlow v0.2 — 유튜브 롱폼 → 다국어 쇼츠·더빙 자동화 (단일 HTML)</title>
+<title>ShortFlow v0.3 — 유튜브 롱폼 → 다국어 쇼츠·영상·업로드 패키지 (단일 HTML)</title>
 <style>
   :root{
     --bg:#f4f5fb; --card:#ffffff; --ink:#0e1220; --ink2:#3b4256; --muted:#6b7280;
@@ -411,6 +411,32 @@
   }
   .toast.on{opacity:1; transform:translate(-50%,0)}
 
+  /* ---------- video render ---------- */
+  .vidwrap{display:grid; gap:16px; grid-template-columns:minmax(0,286px) minmax(0,1fr); align-items:start}
+  .canvasBox{position:relative; width:100%; max-width:286px; aspect-ratio:9/16; border-radius:18px; overflow:hidden; background:#0b1020; border:5px solid #111827; box-shadow:0 16px 36px rgba(16,24,40,.26)}
+  .canvasBox canvas{display:block; width:100%; height:100%}
+  .vform{display:grid; gap:10px; min-width:0}
+  .vrow{display:grid; grid-template-columns:104px minmax(0,1fr); gap:9px; align-items:center; font-size:11.8px; font-weight:700; color:var(--ink2)}
+  .vrow .input{padding:7px 9px}
+  .vprog{height:8px; border-radius:99px; background:#eceef6; overflow:hidden}
+  .vprog i{display:block; height:100%; width:0; border-radius:99px; background:linear-gradient(90deg,var(--brand),var(--pink)); transition:width .12s linear}
+  .vstatline{display:flex; align-items:center; gap:8px; font-size:11px; color:var(--muted); font-weight:700}
+  .vbtns{display:flex; gap:7px; flex-wrap:wrap}
+  .vbtns .copy:disabled{opacity:.5; cursor:not-allowed}
+  .vpreview{width:100%; max-width:250px; border-radius:12px; border:1px solid var(--line); background:#000; display:block}
+  .pack{display:grid; gap:12px; grid-template-columns:repeat(2,minmax(0,1fr))}
+  .packBox{border:1px solid var(--line2); background:#fcfcfe; border-radius:13px; padding:11px 13px; min-width:0}
+  .packBox.seoWide{grid-column:1 / -1}
+  .packBox h5{margin:0 0 7px; font-size:10.8px; color:var(--muted); text-transform:uppercase; letter-spacing:.4px}
+  .filelist{list-style:none; margin:0 0 9px; padding:0; display:grid; gap:4px}
+  .filelist li{font-size:11.4px; color:var(--ink2); display:flex; gap:7px; align-items:baseline; min-width:0}
+  .filelist li b{flex:0 0 34px; font-size:10.3px; color:var(--muted); font-weight:800}
+  .filelist li span{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .checklist{list-style:none; margin:0; padding:0; display:grid; gap:6px; grid-template-columns:1fr 1fr}
+  .checkrow{display:flex; gap:9px; align-items:flex-start; font-size:11.6px; color:var(--ink2); border:1px solid var(--line2); background:#fff; border-radius:10px; padding:8px 10px; line-height:1.45}
+  .checkrow input{width:17px; height:17px; margin:0; flex:none; accent-color:var(--brand)}
+  .checkrow.done{background:#f7fdf9; border-color:#cfeedd; color:#0b7a45}
+
   @media (max-width:1180px){
     .shell{grid-template-columns:330px minmax(0,1fr)}
     .duo{grid-template-columns:1fr}
@@ -424,6 +450,12 @@
     .seoGrid{grid-template-columns:1fr}
     .brand p{display:none}
     .grid2{grid-template-columns:1fr}
+    .vidwrap{grid-template-columns:1fr}
+    .canvasBox{max-width:260px; margin:0 auto}
+    .pack, .checklist{grid-template-columns:1fr}
+    /* iOS Safari는 입력 글자가 16px 미만이면 화면을 자동 확대한다 */
+    .input, textarea.input, select.input{font-size:16px}
+    .vrow{grid-template-columns:96px minmax(0,1fr); font-size:12px}
   }
   @media (max-width:560px){
     .kpis{grid-template-columns:1fr 1fr; gap:9px}
@@ -440,6 +472,8 @@
     .top-actions{gap:5px}
     .iconbtn{padding:6px 9px; font-size:11.3px}
     .marginBig .v{font-size:21px}
+    .vrow{grid-template-columns:88px minmax(0,1fr)}
+    .canvasBox{max-width:240px}
   }
 </style>
 </head>
@@ -448,8 +482,8 @@
   <div class="brand">
     <div class="logo" aria-hidden="true">🎬</div>
     <div>
-      <h1>ShortFlow <span style="font-weight:600;color:#8b91a7">v0.2</span></h1>
-      <p>롱폼 하나로 쇼츠 컷·다국어 더빙·9:16 자막·SEO·견적까지 — 설치 없는 단일 파일</p>
+      <h1>ShortFlow <span style="font-weight:600;color:#8b91a7">v0.3</span></h1>
+      <p>롱폼 하나로 쇼츠 컷·다국어 더빙·9:16 자막·영상 파일·업로드 패키지까지 — 설치 없는 단일 파일</p>
     </div>
   </div>
   <div class="top-actions">
@@ -507,7 +541,7 @@
 
     <div class="field" style="margin-top:12px">
       <label class="lbl" for="audioFile">원본 오디오 미리듣기 (선택)</label>
-      <input class="input" id="audioFile" type="file" accept="audio/*" style="padding:7px 9px;font-size:11.5px">
+      <input class="input" id="audioFile" type="file" accept="audio/*" style="padding:7px 9px">
       <p class="hint" id="audioInfo">오디오 파일을 넣으면 실제 길이와 대본 추정 길이를 비교합니다. 파일은 브라우저 안에서만 재생됩니다.</p>
       <div id="audioSlot"></div>
     </div>
@@ -1354,6 +1388,9 @@ const state = {
   ai:{ provider:"none", base:"https://api.openai.com/v1", model:"gpt-4o-mini", key:"", remember:false },
   mask:true,
   audio:{ url:"", name:"", dur:0 },
+  video:{ blob:null, url:"", mime:"", ext:"", w:0, h:0, dur:0, size:0 },
+  vrec:{ quality:"720", bg:"g1", style:"key", audio:"silent" },
+  checks:{},
   busy:false,
   timers:[]
 };
@@ -1609,15 +1646,18 @@ function renderAll(){
       ${scriptBlock(r)}
       ${previewBlock(r)}
     </div>
+    ${videoBlock(r)}
     ${exportBlock(r)}
     ${seoBlock(r)}
+    ${packageBlock(r)}
     ${simBlock(r)}
     ${securityBlock()}
-    <p class="fine">© ShortFlow v0.2 · 단일 HTML · ${esc(r.kind === "sample" ? r.channel + " 데모 데이터" : "붙여넣은 원고")} · 실제 영상 처리·업로드는 하지 않습니다. 훅 루브릭과 원가 모델은 기획서 6장 기준입니다.</p>
+    <p class="fine">© ShortFlow v0.3 · 단일 HTML · ${esc(r.kind === "sample" ? r.channel + " 데모 데이터" : "붙여넣은 원고")} · 영상 렌더는 브라우저 안에서만, 유튜브 업로드는 스튜디오에서 직접 합니다. 훅 루브릭과 원가 모델은 기획서 6장 기준입니다.</p>
   `;
   window.scrollTo(0, y);
   refreshChrome();
   playerSyncBtn();
+  refreshVideoCanvas();
 }
 
 function kpiBlock(r){
@@ -1894,7 +1934,7 @@ function previewBlock(r){
         <div class="phctrl"><span>재생 위치</span><input type="range" id="capPos" min="0" max="100" step="1" value="${state.capPos}" aria-label="클립 내 재생 위치"></div>
         <div class="phctrl"><span>안전영역</span><input type="checkbox" id="safeToggle" aria-label="안전영역 표시"><span>표시</span></div>
         <div class="phctrl"><span>스타일</span>
-          <select class="input" id="capStyle" aria-label="자막 스타일" style="padding:5px 8px;font-size:11px">
+          <select class="input" id="capStyle" aria-label="자막 스타일" style="padding:6px 8px">
             <option value="style-key">키워드 강조</option>
             <option value="">기본</option>
             <option value="style-word">큰 글씨·단어 단위</option>
@@ -1966,7 +2006,7 @@ function exportBlock(r){
   const count = wrapCuesForClip(r.clips[state.activeClip] || r.clips[0], lang).length;
   return `
   <div class="card">
-    <div class="sec-head"><h3>④ 자막 파일 내보내기</h3><span class="sec-meta">${esc(LANGS[lang].label)} · ${count}개 큐</span></div>
+    <div class="sec-head"><h3>⑤ 자막 파일 내보내기</h3><span class="sec-meta">${esc(LANGS[lang].label)} · ${count}개 큐</span></div>
     <p class="sub">${draft ? "번역 전이라 원어로 내보냅니다. 그래도 유튜브 자막 업로드에 바로 쓸 수 있습니다." : "선택한 언어의 타임코드가 그대로 들어갑니다. 파일은 브라우저에서 바로 만들어집니다."}</p>
     <div class="exrow">
       <button class="copy" type="button" data-act="dl-srt">⬇ .srt</button>
@@ -1992,7 +2032,7 @@ function seoBlock(r){
   const bytes = utf8Bytes(desc);
   return `
   <div class="card">
-    <div class="sec-head"><h3>⑤ 유튜브 SEO 세트</h3><span class="sec-meta">${esc(LANGS[lang].label)} · ${esc(LANGS[lang].market)}</span></div>
+    <div class="sec-head"><h3>⑥ 유튜브 SEO 세트</h3><span class="sec-meta">${esc(LANGS[lang].label)} · ${esc(LANGS[lang].market)}</span></div>
     <p class="sub">검색 의도형 A안 + 호기심형 B안. 글자·바이트 한도를 실시간으로 셉니다.</p>
     <div class="seoGrid">
       <div class="seoBox">
@@ -2038,15 +2078,29 @@ function seoBlock(r){
 }
 
 function seoTagsFor(r, lang){
-  if(r.seoTags && r.seoTags[lang]) return r.seoTags[lang].slice(0,15);
-  const stop = new Set(["그리고","하지만","그래서","입니다","합니다","있습니다","이거","저거","것은","하는","있는","대한","위해","때문","다시","정말","너무"]);
-  const freq = Object.create(null);
-  for(const w of String(state.script).split(/[^0-9A-Za-z가-힣]+/)){
-    if(w.length < 2 || stop.has(w)) continue;
-    freq[w] = (freq[w]||0) + 1;
+  const BRAND = ["#Shorts", "#트렌드한입"];
+  let tags = [];
+  if(r.seoTags && r.seoTags[lang]) tags = r.seoTags[lang].slice(0, 15);
+  else {
+    const stop = new Set(["그리고","하지만","그래서","입니다","합니다","있습니다","이거","저거","것은","하는","있는","대한","위해","때문","다시","정말","너무"]);
+    const freq = Object.create(null);
+    for(const w of String(state.script).split(/[^0-9A-Za-z가-힣]+/)){
+      if(w.length < 2 || stop.has(w)) continue;
+      freq[w] = (freq[w]||0) + 1;
+    }
+    const top = Object.keys(freq).sort((a,b)=>freq[b]-freq[a]).slice(0,6);
+    tags = top.map(w=>"#"+w);
   }
-  const top = Object.keys(freq).sort((a,b)=>freq[b]-freq[a]).slice(0,6);
-  return ["#shorts", ...top.map(w=>"#"+w)].slice(0,10);
+  // 브랜드 태그를 항상 앞에 두고 중복(#shorts/#트렌드한입)은 한 번만
+  const seen = new Set(BRAND.map(t=>t.toLowerCase()));
+  const rest = tags.filter(t => {
+    const k = String(t).toLowerCase();
+    if(!t || seen.has(k)) return false;
+    if(k === "#shorts" || k === "#shortsvideo" || t === "#트렌드한입") return false;
+    seen.add(k);
+    return true;
+  });
+  return [...BRAND, ...rest].slice(0, 15);
 }
 function thumbText(lang, base){
   const clean = String(base).replace(/["“”']/g,"");
@@ -2076,7 +2130,7 @@ function simBlock(r){
   const plan = PLANS[state.plan];
   return `
   <div class="card">
-    <div class="sec-head"><h3>⑥ 월 대행 견적 · 마진</h3><span class="sec-meta">VAT 별도</span></div>
+    <div class="sec-head"><h3>⑧ 월 대행 견적 · 마진</h3><span class="sec-meta">VAT 별도</span></div>
     <p class="sub">플랜·편수·언어를 바꾸면 즉시 다시 계산됩니다.</p>
     <div class="sim">
       <div class="ctrl">
@@ -2128,7 +2182,7 @@ function securityBlock(){
   const checks = securityChecks();
   return `
   <div class="card">
-    <div class="sec-head"><h3>⑦ 보안 상태</h3><span class="sec-meta">실시간 확인값</span></div>
+    <div class="sec-head"><h3>⑨ 보안 상태</h3><span class="sec-meta">실시간 확인값</span></div>
     <p class="sub">페이지가 스스로 검사한 결과입니다. 값은 이 화면의 실제 상태와 같습니다.</p>
     <div class="sec">
       ${checks.map(c=>`<div class="secc ${c.ok?"ok":"warn"}"><span class="ic" aria-hidden="true">${c.ok?"✅":"⚠️"}</span><span class="tx"><b>${esc(c.title)}</b><span>${esc(c.desc)}</span></span></div>`).join("")}
@@ -2146,8 +2200,556 @@ function securityChecks(){
     { ok:NET.count === 0, title:`외부 전송 ${NET.count}건`, desc: NET.count === 0 ? "로컬 엔진만 사용 · fetch 호출 없음" : "AI 모드에서 호출됨(" + NET.log.join(", ").slice(0,60) + ")" },
     { ok:!state.ai.key || !!store.get(KEY_STORE.key), title:"API 키 저장 위치", desc:`${keyLoc} · 기본 sessionStorage` },
     { ok:state.mask, title:`민감정보 마스킹 ${state.mask?"ON":"OFF"}`, desc: state.mask ? "이메일·연락처·카드·내부표기 자동 치환" : "원문 그대로 전송" },
-    { ok:true, title:"전체 초기화 버튼", desc:"입력·결과·키·localStorage를 즉시 삭제" }
+    { ok:!!pickVideoMime(), title:"영상 렌더 엔진", desc: pickVideoMime() ? `MediaRecorder · ${mimeExt(pickVideoMime()).toUpperCase()} 출력 가능` : "MediaRecorder 미지원 — ④ 영상 렌더 불가" },
+    { ok:true, title:"업로드 자동화 없음", desc:"유튜브 API 권한 없이 스튜디오 링크만 제공" },
+    { ok:true, title:"전체 초기화 버튼", desc:"입력·결과·키·영상·localStorage를 즉시 삭제" }
   ];
+}
+
+/* ---------- 9c. 9:16 숏폼 영상 렌더 (Canvas + MediaRecorder) ---------- */
+const VPRESETS = {
+  g1:{ a:"#2c1670", b:"#6d3bf5", c:"#ec4899", name:"인디고 → 핑크" },
+  g2:{ a:"#2b0b2e", b:"#ec4899", c:"#f59e0b", name:"핑크 노을" },
+  g3:{ a:"#052a3d", b:"#0ea5e9", c:"#22c55e", name:"딥 오션" },
+  g4:{ a:"#0b1020", b:"#1e293b", c:"#64748b", name:"잉크 블랙" },
+  g5:{ a:"#052e2b", b:"#0d9488", c:"#84cc16", name:"민트 라임" }
+};
+const VMIME = [
+  "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+  "video/mp4;codecs=avc1.4D401E,mp4a.40.2",
+  "video/mp4;codecs=avc1",
+  "video/mp4",
+  "video/webm;codecs=vp9,opus",
+  "video/webm;codecs=vp8,opus",
+  "video/webm"
+];
+/* 오디오 트랙을 붙일 때는 오디오 코덱이 명실된 포맷만 고른다.
+   (크롬은 'video/mp4'에 오디오를 넣으면 VP9+Opus MP4를 만들지만 편집기 호환성상 WebM이 낫다) */
+const VMIME_AV = [
+  "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+  "video/mp4;codecs=avc1.4D401E,mp4a.40.2",
+  "video/mp4;codecs=avc1.640028,mp4a.40.2",
+  "video/mp4;codecs=avc1,mp4a.40.2",
+  "video/webm;codecs=vp9,opus",
+  "video/webm;codecs=vp8,opus",
+  "video/webm",
+  "video/mp4"
+];
+let VIMG = null, VIMG_URL = "";
+const VREC = { rec:null, chunks:[], active:false, raf:0, timer:0, ac:null, audioEl:null, mime:"", total:0 };
+
+function pickVideoMime(withAudio){
+  if(!window.MediaRecorder || !MediaRecorder.isTypeSupported) return "";
+  const list = withAudio ? VMIME_AV : VMIME;
+  for(const m of list){ try{ if(MediaRecorder.isTypeSupported(m)) return m; }catch(e){} }
+  return "";
+}
+function mimeExt(m){ return /mp4/i.test(String(m)) ? "mp4" : "webm"; }
+/* 실제 파일 앞자리를 보고 확장자를 확정한다 (브라우저가 선언과 다른 컨테이너를 만들 때가 있다) */
+async function sniffContainer(blob, fallback){
+  try{
+    const head = new Uint8Array(await blob.slice(0, 24).arrayBuffer());
+    const brand = String.fromCharCode(head[4], head[5], head[6], head[7]);
+    if(brand === "ftyp") return "mp4";
+    if(head[0] === 0x1a && head[1] === 0x45 && head[2] === 0xdf && head[3] === 0xa3) return "webm";
+  }catch(e){}
+  return fallback;
+}
+function vDims(){
+  const q = state.vrec.quality;
+  if(q === "540") return { W:540, H:960 };
+  if(q === "1080") return { W:1080, H:1920 };
+  return { W:720, H:1280 };
+}
+function vFont(H, ratio, weight){
+  return `${weight || 800} ${Math.max(10, Math.round(H * ratio))}px -apple-system,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Segoe UI",Roboto,sans-serif`;
+}
+function vRound(ctx, x, y, w, h, r){
+  const rr = Math.max(0, Math.min(r, w/2, h/2));
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.lineTo(x + w - rr, y); ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+  ctx.lineTo(x + w, y + h - rr); ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+  ctx.lineTo(x + rr, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+  ctx.lineTo(x, y + rr); ctx.quadraticCurveTo(x, y, x + rr, y);
+  ctx.closePath();
+}
+function drawVideoBg(ctx, W, H, t, total){
+  const p = VPRESETS[state.vrec.bg] || VPRESETS.g1;
+  const spin = Math.sin((t / Math.max(0.1, total)) * Math.PI);
+  if(state.vrec.bg === "img" && VIMG && VIMG.complete && VIMG.naturalWidth){
+    const zoom = 1.04 + 0.05 * spin;
+    const iw = VIMG.naturalWidth, ih = VIMG.naturalHeight;
+    const sc = Math.max(W / iw, H / ih) * zoom;
+    const dw = iw * sc, dh = ih * sc;
+    ctx.drawImage(VIMG, (W - dw) / 2, (H - dh) / 2 - spin * H * 0.012, dw, dh);
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "rgba(6,8,20,.55)");
+    g.addColorStop(.45, "rgba(6,8,20,.10)");
+    g.addColorStop(1, "rgba(6,8,20,.78)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  } else {
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, p.a); g.addColorStop(.55, p.b); g.addColorStop(1, p.c);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    const r1 = ctx.createRadialGradient(W*.28, H*(.22 + .02*spin), 0, W*.28, H*.22, W*.8);
+    r1.addColorStop(0, "rgba(255,255,255,.22)"); r1.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = r1; ctx.fillRect(0, 0, W, H);
+    const r2 = ctx.createRadialGradient(W*.8, H*(.66 - .03*spin), 0, W*.8, H*.66, W*.7);
+    r2.addColorStop(0, "rgba(255,255,255,.14)"); r2.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = r2; ctx.fillRect(0, 0, W, H);
+  }
+  const v = ctx.createLinearGradient(0, H*.62, 0, H);
+  v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.55)");
+  ctx.fillStyle = v; ctx.fillRect(0, H*.62, W, H*.38);
+}
+function vWrap(ctx, text, maxW){
+  const words = String(text || "").split(/\s+/).filter(Boolean);
+  const out = []; let cur = "";
+  for(const w of words){
+    const next = cur ? cur + " " + w : w;
+    if(cur && ctx.measureText(next).width > maxW){
+      if(ctx.measureText(w).width > maxW){
+        out.push(cur);
+        let chunk = "";
+        for(const ch of Array.from(w)){
+          if(chunk && ctx.measureText(chunk + ch).width > maxW){ out.push(chunk); chunk = ch; }
+          else chunk += ch;
+        }
+        cur = chunk;
+      } else { out.push(cur); cur = w; }
+    } else cur = next;
+  }
+  if(cur) out.push(cur);
+  return out.length ? out : [""];
+}
+function vRichLine(ctx, line, cx, y, ems, baseColor, emColor, shadow){
+  const segs = [];
+  let last = 0;
+  const list = (ems || []).map(e => String(e)).filter(Boolean).sort((a,b)=>b.length-a.length);
+  if(list.length){
+    let re = null;
+    try{ re = new RegExp("(" + list.map(e => e.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")", "gi"); }catch(e){ re = null; }
+    if(re){
+      let m;
+      while((m = re.exec(line))){
+        if(m.index > last) segs.push({ t: line.slice(last, m.index), em:false });
+        segs.push({ t: m[0], em:true });
+        last = m.index + m[0].length;
+        if(re.lastIndex === m.index) re.lastIndex++;
+      }
+    }
+  }
+  if(last < line.length) segs.push({ t: line.slice(last), em:false });
+  if(!segs.length) segs.push({ t: line, em:false });
+  const widths = segs.map(s => ctx.measureText(s.t).width);
+  let x = cx - widths.reduce((a,b)=>a+b,0) / 2;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  segs.forEach((s, i) => {
+    ctx.fillStyle = s.em ? emColor : baseColor;
+    if(shadow){ ctx.shadowColor = shadow; ctx.shadowBlur = 22; ctx.shadowOffsetY = 2; }
+    ctx.fillText(s.t, x, y);
+    ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    x += widths[i];
+  });
+}
+function drawVideoFrame(clip, lang, tSec){
+  const cv = $("#vcanvas");
+  if(!cv || !clip) return;
+  const { W, H } = vDims();
+  if(cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
+  const ctx = cv.getContext("2d");
+  if(!ctx) return;
+  const total = Math.max(0.1, clipTotal(clip));
+  const t = clamp(tSec, 0, total);
+  const pad = Math.round(W * 0.06);
+  drawVideoBg(ctx, W, H, t, total);
+  ctx.save();
+  // 상단 브랜드 pill
+  const pillH = Math.round(H * 0.05);
+  const pillY = Math.round(H * 0.04);
+  ctx.font = vFont(H, 0.023, 800);
+  const brandTxt = "🥐 트렌드 한입";
+  const pillW = ctx.measureText(brandTxt).width + Math.round(W * 0.07);
+  ctx.fillStyle = "rgba(8,10,22,.46)";
+  vRound(ctx, pad, pillY, pillW, pillH, pillH/2); ctx.fill();
+  ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = "#d9f99d";
+  ctx.fillText(brandTxt, pad + Math.round(W * 0.035), pillY + pillH/2);
+  ctx.textAlign = "right";
+  ctx.font = vFont(H, 0.02, 700);
+  ctx.fillStyle = "rgba(255,255,255,.82)";
+  ctx.fillText("Shorts · " + Math.round(total) + "초", W - pad, pillY + pillH/2);
+
+  // 자막
+  const cap = captionAt(clip, lang, t);
+  const cl = clip.langs ? clip.langs[lang] : null;
+  const ems = (cl && !cl.draft && cl.em) ? cl.em : [];
+  const style = state.vrec.style;
+  const fs = style === "mega" ? H * .082 : style === "box" ? H * .052 : H * .062;
+  ctx.font = vFont(H, fs / H, 800);
+  const maxW = W * .86;
+  const lines = vWrap(ctx, cap.chunk, maxW).slice(0, style === "mega" ? 2 : 3);
+  const lineH = Math.round(fs * 1.3);
+  const startY = H * .55 - (lines.length - 1) * lineH / 2;
+  lines.forEach((ln, i) => {
+    const y = startY + i * lineH;
+    ctx.font = vFont(H, fs / H, 800);
+    if(style === "box"){
+      const w = Math.min(maxW, ctx.measureText(ln).width) + fs * .62;
+      const h = fs * 1.46;
+      ctx.fillStyle = "rgba(10,12,24,.74)";
+      vRound(ctx, W/2 - w/2, y - h/2, w, h, h * .22); ctx.fill();
+    }
+    vRichLine(ctx, ln, W/2, y, ems, "#ffffff", style === "mega" ? "#a3e635" : "#ffe066", style === "box" ? null : "rgba(0,0,0,.6)");
+  });
+
+  // 진행 바 · 워터마크
+  const barW = W - pad * 2, barY = Math.round(H * .925), barH = Math.max(4, Math.round(H * .006));
+  ctx.fillStyle = "rgba(255,255,255,.24)";
+  vRound(ctx, pad, barY, barW, barH, barH/2); ctx.fill();
+  ctx.fillStyle = "#a3e635";
+  vRound(ctx, pad, barY, Math.max(barH, barW * clamp(t / total, 0, 1)), barH, barH/2); ctx.fill();
+  ctx.font = vFont(H, 0.021, 800);
+  ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = "rgba(255,255,255,.88)";
+  ctx.fillText("@trendhanip", pad, H * .9);
+  ctx.textAlign = "right";
+  ctx.font = vFont(H, 0.017, 700);
+  ctx.fillStyle = "rgba(255,255,255,.62)";
+  ctx.fillText(`${LANGS[lang] ? LANGS[lang].tag : "KO"} · ${state.activeClip+1}/${state.result ? state.result.clips.length : 1}`, W - pad, H * .9);
+  ctx.restore();
+}
+function refreshVideoCanvas(){
+  if(VREC.active) return;
+  const r = state.result;
+  if(!r || !$("#vcanvas")) return;
+  drawVideoFrame(curClip(r), state.activeLang, 0);
+}
+function curClip(r){ return r.clips[state.activeClip] || r.clips[0]; }
+
+function videoBlock(r){
+  const c = curClip(r);
+  const total = clipTotal(c);
+  const mime = pickVideoMime();
+  const ext = mime ? mimeExt(mime) : "webm";
+  const { W, H } = vDims();
+  const sel = (v) => state.vrec.style === v ? "selected" : "";
+  return `
+  <div class="card" id="videoCard">
+    <div class="sec-head"><h3>④ 숏폼 영상 렌더 · 9:16</h3><span class="sec-meta">${W}×${H} · ${Math.round(total)}초 · ${ext.toUpperCase()}</span></div>
+    <p class="sub">지금 화면의 대본·자막·배경을 브라우저가 캔버스에 그려 ${ext.toUpperCase()} 파일로 인코딩합니다. 영상은 서버로 전송되지 않습니다.</p>
+    <div class="vidwrap">
+      <div class="canvasBox"><canvas id="vcanvas" width="${W}" height="${H}" aria-label="9:16 쇼츠 영상 미리보기"></canvas></div>
+      <div class="vform">
+        <div class="vrow"><span>배경</span>
+          <select class="input" id="vBg" aria-label="배경">
+            ${Object.entries(VPRESETS).map(([k,v])=>`<option value="${k}" ${state.vrec.bg===k?"selected":""}>${esc(v.name)}</option>`).join("")}
+            ${VIMG ? `<option value="img" ${state.vrec.bg==="img"?"selected":""}>내 이미지</option>` : ""}
+          </select>
+        </div>
+        <div class="vrow"><span>배경 이미지</span><input class="input" id="vImg" type="file" accept="image/*" style="padding:6px 8px"></div>
+        <div class="vrow"><span>자막 스타일</span>
+          <select class="input" id="vStyle" aria-label="자막 스타일">
+            <option value="key" ${sel("key")}>키워드 강조</option>
+            <option value="box" ${sel("box")}>박스형</option>
+            <option value="mega" ${sel("mega")}>큰 글씨(2줄)</option>
+          </select>
+        </div>
+        <div class="vrow"><span>화질</span>
+          <select class="input" id="vQuality" aria-label="화질">
+            <option value="540" ${state.vrec.quality==="540"?"selected":""}>540p · 빠름</option>
+            <option value="720" ${state.vrec.quality==="720"?"selected":""}>720p · 권장</option>
+            <option value="1080" ${state.vrec.quality==="1080"?"selected":""}>1080p · 느림</option>
+          </select>
+        </div>
+        <div class="vrow"><span>오디오</span>
+          <select class="input" id="vAudio" aria-label="오디오" ${state.audio.url?"":"disabled"}>
+            <option value="silent" ${state.vrec.audio==="silent"?"selected":""}>무음</option>
+            <option value="file" ${state.vrec.audio==="file"?"selected":""}>원본 오디오 파일 깔기</option>
+          </select>
+        </div>
+        <p class="hint" style="margin:0">${state.audio.url ? "왼쪽에서 넣은 오디오 파일을 배경음으로 녹화에 담습니다." : "음성까지 넣으려면 왼쪽 <b>원본 오디오 미리듣기</b>에 mp3/m4a를 넣으세요. 브라우저 TTS 음성은 시스템 출력이라 영상에 담기지 않습니다(무음 렌더 → 스튜디오·CapCut에서 음성)."}</p>
+        <div class="vprog"><i id="vprogFill"></i></div>
+        <div class="vstatline"><span class="chip" id="vstat">${VREC.active ? "렌더링 중" : (state.video.blob ? "영상 준비됨" : "대기")}</span><span id="vprogTxt">0.0 / ${Math.round(total)}초</span></div>
+        <div class="vbtns">
+          <button class="copy" type="button" id="vStart" data-act="v-start">🎬 영상 렌더 시작</button>
+          <button class="copy" type="button" id="vStop" data-act="v-stop" ${VREC.active?"":"disabled"}>■ 중지</button>
+          <button class="copy" type="button" id="vDl" data-act="v-dl" ${state.video.blob?"":"disabled"}>⬇ 영상 저장</button>
+          <button class="copy" type="button" data-act="v-poster">🖼 현재 프레임 PNG</button>
+        </div>
+        ${state.video.url ? `<video class="vpreview" controls playsinline preload="metadata" src="${esc(state.video.url)}"></video>` : ""}
+        <p class="fine" style="margin:0">${mime ? `${ext.toUpperCase()} · 30fps · 실시간 녹화라 영상 길이만큼 걸립니다. 중간에 탭을 닫으면 사라집니다.` : "이 브라우저는 MediaRecorder 영상 녹화를 지원하지 않습니다 — 아이폰은 iOS 14.3 이상 Safari에서 동작합니다."}</p>
+      </div>
+    </div>
+  </div>`;
+}
+
+function videoFileName(){
+  const r = state.result;
+  const ext = state.video.ext || mimeExt(state.video.mime || pickVideoMime());
+  return `shortflow_${r ? r.sampleId : "short"}_clip${state.activeClip+1}_${state.activeLang}_${state.vrec.quality}p.${ext}`;
+}
+function srtName(clip, lang){
+  const r = state.result;
+  return `shortflow_${r ? r.sampleId : "short"}_clip${state.activeClip+1}_${lang}_yt.srt`;
+}
+/* 업로드용 .srt — 영상이 클립만 담고 있으므로 타임코드를 0초부터 시작 */
+function buildClipSrt(r, lang){
+  const c = curClip(r);
+  const cues = wrapCuesForClip(c, lang).map(q => ({ idx:q.idx, text:q.text, start:Math.max(0, q.start - c.start), end:Math.max(0.2, q.end - c.start) }));
+  return cues.map(q => `${q.idx}\n${fmtSrt(q.start)} --> ${fmtSrt(q.end)}\n${q.text}\n`).join("\n");
+}
+function clearRenderedVideo(){
+  if(state.video.url){ try{ URL.revokeObjectURL(state.video.url); }catch(e){} }
+  state.video = { blob:null, url:"", mime:"", ext:"", w:0, h:0, dur:0, size:0 };
+}
+function updateVideoProgress(t, total){
+  const fill = $("#vprogFill"), tx = $("#vprogTxt");
+  const pct = clamp(total ? t / total : 0, 0, 1) * 100;
+  if(fill) fill.style.width = pct.toFixed(1) + "%";
+  if(tx) tx.textContent = `${t.toFixed(1)} / ${Math.round(total)}초 · ${Math.round(pct)}%`;
+}
+function syncVideoUI(){
+  const start = $("#vStart"), stop = $("#vStop"), dl = $("#vDl"), st = $("#vstat");
+  if(start){ start.disabled = VREC.active || !state.result; start.textContent = VREC.active ? "⏺ 렌더링 중…" : "🎬 영상 렌더 시작"; }
+  if(stop) stop.disabled = !VREC.active;
+  if(dl) dl.disabled = !state.video.blob;
+  if(st) st.textContent = VREC.active ? "렌더링 중" : (state.video.blob ? "영상 준비됨" : "대기");
+}
+
+function startVideoRender(){
+  const r = state.result;
+  if(!r){ toast("먼저 쇼츠 패키지를 생성하세요"); return; }
+  if(VREC.active) return;
+  if(!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream){
+    toast("이 브라우저는 영상 녹화(MediaRecorder)를 지원하지 않습니다"); return;
+  }
+  const useAudio = state.vrec.audio === "file" && !!state.audio.url;
+  const mime = pickVideoMime(useAudio);
+  if(!mime){ toast("이 브라우저에서 쓸 수 있는 영상 포맷이 없습니다"); return; }
+  const clip = curClip(r), lang = state.activeLang;
+  const total = Math.max(1, clipTotal(clip));
+  const { W, H } = vDims();
+  const cv = $("#vcanvas");
+  if(!cv){ toast("미리보기 캔버스를 찾지 못했습니다 — 화면을 열었다 닫았다가 다시 시도하세요"); return; }
+  cv.width = W; cv.height = H;
+  drawVideoFrame(clip, lang, 0);
+  const stream = cv.captureStream(30);
+  let ac = null, audioEl = null;
+  if(useAudio){
+    try{
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      if(ac.state === "suspended") ac.resume();
+      const dest = ac.createMediaStreamDestination();
+      audioEl = new Audio(state.audio.url);
+      audioEl.preload = "auto";
+      const node = ac.createMediaElementSource(audioEl);
+      node.connect(dest);
+      dest.stream.getAudioTracks().forEach(tr => stream.addTrack(tr));
+      audioEl.currentTime = 0;
+      audioEl.play().catch(()=>{});
+    }catch(e){ audioEl = null; }
+  }
+  let rec;
+  try{
+    rec = new MediaRecorder(stream, {
+      mimeType: mime,
+      videoBitsPerSecond: W >= 1080 ? 8000000 : W >= 720 ? 4500000 : 3000000,
+      audioBitsPerSecond: 128000
+    });
+  }catch(e){
+    try{ rec = new MediaRecorder(stream); }catch(e2){ toast("녹화를 시작하지 못했습니다: " + (e2.message || e2)); return; }
+  }
+  VREC.rec = rec; VREC.chunks = []; VREC.active = true; VREC.discard = false;
+  VREC.mime = rec.mimeType || mime; VREC.total = total;
+  VREC.audioEl = audioEl; VREC.ac = ac;
+  rec.ondataavailable = ev => { if(ev.data && ev.data.size) VREC.chunks.push(ev.data); };
+  rec.onstop = () => finalizeVideo(W, H, total);
+  rec.start(300);
+  const t0 = performance.now();
+  const loop = () => {
+    if(!VREC.active) return;
+    const t = (performance.now() - t0) / 1000;
+    drawVideoFrame(clip, lang, Math.min(t, total));
+    updateVideoProgress(Math.min(t, total), total);
+    if(t >= total + 0.2){ finishVideoRecord(); return; }
+    VREC.raf = requestAnimationFrame(loop);
+  };
+  VREC.raf = requestAnimationFrame(loop);
+  VREC.timer = setTimeout(finishVideoRecord, (total + 8) * 1000);
+  syncVideoUI();
+  toast(`렌더링 시작 · ${Math.round(total)}초 · ${mimeExt(VREC.mime).toUpperCase()}`);
+}
+function finishVideoRecord(){
+  if(!VREC.active) return;
+  VREC.active = false;
+  if(VREC.raf){ cancelAnimationFrame(VREC.raf); VREC.raf = 0; }
+  clearTimeout(VREC.timer);
+  try{ if(VREC.audioEl) VREC.audioEl.pause(); }catch(e){}
+  try{ if(VREC.rec && VREC.rec.state !== "inactive") VREC.rec.stop(); }catch(e){}
+  syncVideoUI();
+}
+function finalizeVideo(W, H, total){
+  try{ if(VREC.ac) VREC.ac.close(); }catch(e){}
+  VREC.ac = null; VREC.audioEl = null;
+  if(VREC.discard){
+    VREC.discard = false; VREC.chunks = [];
+    syncVideoUI(); updateVideoProgress(0, total);
+    return;
+  }
+  const type = String(VREC.mime || "video/webm").split(";")[0];
+  const blob = new Blob(VREC.chunks, { type });
+  VREC.chunks = [];
+  if(!blob.size){ toast("영상 데이터가 비었습니다 — 다시 시도해 주세요"); syncVideoUI(); return; }
+  clearRenderedVideo();
+  state.video = { blob, url: URL.createObjectURL(blob), mime: VREC.mime, ext:"", w: W, h: H, dur: total, size: blob.size };
+  renderAll();
+  syncVideoUI();
+  updateVideoProgress(total, total);
+  const card = $("#videoCard");
+  if(card) card.scrollIntoView({ block: "nearest" });
+  toast(`영상 준비 완료 · 렌더 ${Math.round(total)}초 · ${(blob.size/1048576).toFixed(1)}MB`);
+  sniffContainer(blob, mimeExt(VREC.mime)).then(ext => {
+    if(state.video.blob !== blob) return;
+    state.video.ext = ext;
+    const f = $("#fileName");
+    if(f) f.textContent = `${videoFileName()} · ${state.video.w}×${state.video.h} · ${(state.video.size/1048576).toFixed(1)}MB`;
+  });
+}
+function downloadVideo(){
+  const v = state.video;
+  if(!v.blob){ toast("먼저 영상 렌더를 실행하세요"); return; }
+  const a = document.createElement("a");
+  a.href = v.url; a.download = videoFileName(); a.style.display = "none";
+  document.body.appendChild(a); a.click(); a.remove();
+  toast(a.download + " 다운로드");
+}
+function downloadPoster(){
+  const cv = $("#vcanvas");
+  if(!cv){ toast("미리보기 캔버스가 없습니다"); return; }
+  const name = `shortflow_poster_${state.activeClip+1}_${state.activeLang}.png`;
+  const save = (blob) => {
+    if(!blob){ toast("PNG를 만들지 못했습니다"); return; }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = name; a.style.display = "none";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 2000);
+    toast(name + " 저장");
+  };
+  if(cv.toBlob) cv.toBlob(save, "image/png");
+  else {
+    try{
+      const url = cv.toDataURL("image/png");
+      const a = document.createElement("a"); a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove(); toast(name + " 저장");
+    }catch(e){ toast("PNG 저장에 실패했습니다"); }
+  }
+}
+function loadBgImage(file){
+  if(!file) return;
+  if(!/^image\//.test(file.type)){ toast("이미지 파일을 골라 주세요"); return; }
+  const img = new Image();
+  const url = URL.createObjectURL(file);
+  img.onload = () => {
+    if(VIMG_URL){ try{ URL.revokeObjectURL(VIMG_URL); }catch(e){} }
+    VIMG_URL = url; VIMG = img;
+    state.vrec.bg = "img";
+    if(state.result) renderAll(); else refreshVideoCanvas();
+    toast(`배경 이미지 적용 · ${img.naturalWidth}×${img.naturalHeight}`);
+  };
+  img.onerror = () => { try{ URL.revokeObjectURL(url); }catch(e){} toast("이미지를 읽을 수 없습니다"); };
+  img.src = url;
+}
+
+/* ---------- 9d. 유튜브 업로드 패키지 ---------- */
+function uploadPackageText(){
+  const r = state.result;
+  if(!r) return "";
+  const c = curClip(r), lang = state.activeLang, L = c.langs[lang];
+  const draft = !L || L.draft;
+  const tags = seoTagsFor(r, lang);
+  const base = (draft ? c.lines[0].t : (L.h || c.lines[0].t)).replace(/[.!?。！？]$/, "");
+  const suffix = (SUFFIX[lang] || SUFFIX.en)[r.sampleId] || "";
+  return [
+    "=== 트렌드 한입 · 유튜브 업로드 패키지 ===",
+    `클립 ${state.activeClip+1}/${r.clips.length} · ${fmtClock(c.start)}–${fmtClock(c.start+clipTotal(c))} · ${LANGS[lang].label}`,
+    "",
+    "=== 제목 A (검색 의도형) ===",
+    base,
+    "=== 제목 B (호기심형) ===",
+    suffix ? `${base} — ${suffix}` : base,
+    "",
+    "=== 설명란 ===",
+    buildDesc(r, c, lang, tags, base),
+    "",
+    `=== 해시태그 (${tags.length}개) ===`,
+    tags.join(" "),
+    "",
+    "=== 고정댓글 (첫 댓글 → 고정) ===",
+    pinnedComment(r, c, lang, tags),
+    "",
+    "=== 파일 ===",
+    `영상: ${state.video.blob ? videoFileName() : "(아직 없음 — ④에서 렌더)"}`,
+    `자막: ${srtName(c, lang)}`,
+    "",
+    "=== 업로드 순서 ===",
+    "1) studio.youtube.com → 만들기 → 동영상 업로드",
+    "2) 위 제목/설명/해시태그 붙여넣기",
+    "3) 공개 범위 선택 + '아동용 콘텐츠가 아닙니다' 선택",
+    "4) 자막 → 파일 업로드(.srt) → 언어 선택",
+    "5) 게시 후 첫 댓글 고정"
+  ].join("\n");
+}
+function packageBlock(r){
+  const c = curClip(r), lang = state.activeLang;
+  const total = Math.round(clipTotal(c));
+  const tags = seoTagsFor(r, lang);
+  const cues = wrapCuesForClip(c, lang).length;  const vid = state.video.blob ? state.video : null;
+  const items = [
+    { k:"meta", t:"제목·설명·해시태그 붙여넣기", d:"복사 버튼 한 번으로" },
+    { k:"file", t:"영상 업로드", d:`9:16 · ${total}초 · ${vid ? (vid.size/1048576).toFixed(1)+"MB" : "미생성"}` },
+    { k:"vis", t:"공개 범위 선택", d:"공개 또는 예약" },
+    { k:"kids", t:"'아동용 콘텐츠가 아닙니다'", d:"잘못 고르면 댓글·알림 제한" },
+    { k:"srt", t:"자막 .srt 업로드", d:`${cues}개 큐 · 언어 선택` },
+    { k:"pin", t:"고정댓글 달기", d:"첫 댓글 → 고정" },
+    { k:"shorts", t:"Shorts 노출 확인", d:"#Shorts + 9:16 + 60초 이하" }
+  ];
+  return `
+  <div class="card" id="uploadCard">
+    <div class="sec-head"><h3>⑦ 유튜브 업로드 패키지</h3><span class="sec-meta">${vid ? "영상 준비 완료" : "영상 미생성"}</span></div>
+    <p class="sub">제목·설명·해시태그·고정댓글 복사 → 영상·자막 내려받기 → 스튜디오에서 업로드. 자동 업로드는 채널 API 권한이 없어 하지 않습니다.</p>
+    <div class="pack">
+      <div class="packBox">
+        <h5>1 · 메타데이터</h5>
+        <p class="fine" style="margin:0 0 9px">제목 A/B · 설명 · 해시태그 ${tags.length}개(${esc(tags.slice(0,2).join(" "))}) · 파일명 · 업로드 순서까지 한 번에 복사합니다.</p>
+        <div class="vbtns">
+          <button class="copy" type="button" data-act="copy-package">📋 업로드 패키지 복사</button>
+          <button class="copy" type="button" data-act="dl-package">⬇ 패키지 .txt</button>
+        </div>
+      </div>
+      <div class="packBox">
+        <h5>2 · 파일</h5>
+        <ul class="filelist">
+          <li><b>영상</b><span id="fileName">${vid ? `${esc(videoFileName())} · ${vid.w}×${vid.h} · ${(vid.size/1048576).toFixed(1)}MB` : "아직 없음 — ④에서 렌더"}</span></li>
+          <li><b>자막</b><span>${esc(srtName(c, lang))} · ${cues}개 큐 · 0초 기준</span></li>
+        </ul>
+        <div class="vbtns">
+          <button class="copy" type="button" data-act="v-dl" ${vid?"":"disabled"}>⬇ 영상</button>
+          <button class="copy" type="button" data-act="dl-clip-srt">⬇ 자막(.srt)</button>
+          <a class="copy" href="https://studio.youtube.com" target="_blank" rel="noopener noreferrer">🔗 YouTube Studio 열기</a>
+        </div>
+      </div>
+      <div class="packBox seoWide">
+        <h5>3 · 업로드 체크리스트</h5>
+        <ul class="checklist">
+          ${items.map(it => `<li><label class="checkrow ${state.checks[it.k]?"done":""}"><input type="checkbox" data-check="${it.k}" ${state.checks[it.k]?"checked":""}><span><b>${esc(it.t)}</b><br>${esc(it.d)}</span></label></li>`).join("")}
+        </ul>
+      </div>
+    </div>
+  </div>`;
 }
 
 /* ---------- 10. 이벤트 ---------- */
@@ -2166,7 +2768,9 @@ function onClick(e){
       break;
     case "lang": {
       const k = t.dataset.lang;
+      if(VREC.active){ toast("렌더링 중에는 언어를 바꿀 수 없습니다 — 먼저 중지하세요"); return; }
       playerStop("정지");
+      clearRenderedVideo();
       if(state.langs.includes(k)){
         if(state.langs.length === 1){ toast("언어는 최소 1개가 필요합니다"); return; }
         state.langs = state.langs.filter(x => x !== k);
@@ -2181,13 +2785,17 @@ function onClick(e){
       break;
     }
     case "lang2":
+      if(VREC.active){ toast("렌더링 중에는 언어를 바꿀 수 없습니다 — 먼저 중지하세요"); return; }
       playerStop("정지");
+      clearRenderedVideo();
       state.activeLang = t.dataset.lang;
       state.capPos = 0;
       renderAll();
       break;
     case "clip":
+      if(VREC.active){ toast("렌더링 중에는 컷을 바꿀 수 없습니다 — 먼저 중지하세요"); return; }
       playerStop("정지");
+      clearRenderedVideo();
       state.activeClip = Number(t.dataset.i);
       state.capPos = 0;
       renderAll();
@@ -2233,9 +2841,16 @@ function onClick(e){
       break;
     case "ai-tts": aiTts(); break;
     case "copy-script": copyValue(scriptText(), t); break;
+    case "v-start": startVideoRender(); break;
+    case "v-stop": VREC.discard = true; finishVideoRecord(); toast("렌더를 중지했습니다 · 영상은 저장되지 않습니다"); break;
+    case "v-dl": downloadVideo(); break;
+    case "v-poster": downloadPoster(); break;
+    case "copy-package": copyValue(uploadPackageText(), t); break;
+    case "dl-package": downloadFile(`shortflow_${state.result.sampleId}_clip${state.activeClip+1}_${state.activeLang}_upload.txt`, uploadPackageText(), "text/plain"); break;
     case "copy-seo": copyValue(seoText(), t); break;
     case "copy-upload": copyValue(uploadMetaText(), t); break;
     case "copy-pin": copyValue(pinnedComment(state.result, state.result.clips[state.activeClip]||state.result.clips[0], state.activeLang, seoTagsFor(state.result, state.activeLang)), t); break;
+    case "dl-clip-srt": downloadFile(srtName(curClip(state.result), state.activeLang), buildClipSrt(state.result, state.activeLang), "application/x-subrip"); break;
     case "copy-srt": copyValue(buildSrt(state.result, state.activeLang), t); break;
     case "dl-srt": downloadFile(`shortflow_${state.result.sampleId}_clip${state.activeClip+1}_${state.activeLang}.srt`, buildSrt(state.result, state.activeLang), "application/x-subrip"); break;
     case "dl-vtt": downloadFile(`shortflow_${state.result.sampleId}_clip${state.activeClip+1}_${state.activeLang}.vtt`, buildVtt(state.result, state.activeLang), "text/vtt"); break;
@@ -2263,6 +2878,18 @@ function onInput(e){
 }
 function onChange(e){
   const id = e.target.id;
+  const chk = e.target.closest("[data-check]");
+  if(chk){
+    state.checks[chk.dataset.check] = chk.checked;
+    const row = chk.closest(".checkrow");
+    if(row) row.classList.toggle("done", chk.checked);
+    return;
+  }
+  if(id === "vQuality"){ state.vrec.quality = e.target.value; if(state.result) renderAll(); }
+  else if(id === "vBg"){ state.vrec.bg = e.target.value; refreshVideoCanvas(); }
+  else if(id === "vStyle"){ state.vrec.style = e.target.value; refreshVideoCanvas(); }
+  else if(id === "vAudio"){ state.vrec.audio = e.target.value; }
+  else if(id === "vImg"){ loadBgImage(e.target.files && e.target.files[0]); }
   if(id === "optLip"){ state.opts.lip = e.target.checked; if(state.result) renderAll(); }
   else if(id === "optSub"){ state.opts.sub = e.target.checked; if(state.result) renderAll(); }
   else if(id === "optThumb"){ state.opts.thumb = e.target.checked; if(state.result) renderAll(); }
@@ -2716,6 +3343,7 @@ function loadAudio(file){
         slot.appendChild(el);
       }
       toast("오디오 길이 " + fmtClock(a.duration) + " 확인");
+      if(state.result && !VREC.active) renderAll();
     });
     a.addEventListener("error", () => { if(info) info.textContent = "이 파일의 길이를 읽을 수 없습니다. mp3/wav/m4a를 써 보세요."; });
   }catch(e){
@@ -2757,6 +3385,9 @@ function resetAll(btn){
   state.mask = true;
   state.audio = { url:"", name:"", dur:0 };
   state.result = null;
+  clearRenderedVideo();
+  VIMG = null; state.checks = {};
+  state.vrec = { quality:"720", bg:"g1", style:"key", audio:"silent" };
 
   $("#scriptInput").value = ""; state.script = "";
   $("#urlInput").value = ""; state.url = "";
@@ -2791,6 +3422,13 @@ $("#genBtn").addEventListener("click", startGenerate);
 $("#aiProvider").addEventListener("change", refreshChrome);
 refreshChrome();
 
+/* 서비스 워커: 항상 네트워크 우선, 오프라인일 때만 캐시 (PWA 홈화면) */
+if("serviceWorker" in navigator){
+  window.addEventListener("load", () => {
+    try{ navigator.serviceWorker.register("./sw.js").catch(()=>{}); }catch(e){}
+  });
+}
+
 /* 키를 입력하면 자동으로 전송하지 않는다 — 사용자가 버튼을 눌러야만 호출된다. */
 window.__shortflow = {
   state, LANGS, SAMPLES, PLANS, NET,
@@ -2800,7 +3438,9 @@ window.__shortflow = {
   fit:(clip, lang)=>fitFor(clip, lang),
   build:(id, langs)=>sampleResult(SAMPLES.find(s=>s.id===id)||SAMPLES[0], langs||["en","ja"]),
   srt:(r,l)=>buildSrt(r,l),
-  aiTranslateClip, securityChecks, resetAll
+  aiTranslateClip, securityChecks, resetAll,
+  video:{ start:startVideoRender, stop:finishVideoRecord, mime:pickVideoMime, dims:vDims, draw:refreshVideoCanvas, drawAt:(t)=>drawVideoFrame(curClip(state.result), state.activeLang, t) },
+  package:()=>uploadPackageText()
 };
 </script>
 </body>
