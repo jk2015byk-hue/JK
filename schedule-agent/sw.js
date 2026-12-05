@@ -1,5 +1,7 @@
-/* ScheduleAI — 오프라인 캐시 서비스 워커 */
-const CACHE = 'scheduleai-v1';
+/* ScheduleAI — 서비스 워커 v2
+    네트워크 우선(항상 최신 index.html) + skipWaiting/clients.claim
+    → 아이폰 Safari·홈화면 앱에서도 배포 직후 새 버전이 바로 반영된다. */
+const CACHE = 'scheduleai-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -28,31 +30,39 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;   /* Groq API 등 외부 요청은 그대로 통과 */
 
+  /* 문서: 네트워크 우선, 실패하면 캐시 → 없으면 오프라인 껍데기 */
   if (req.mode === 'navigate') {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
+    event.respondWith((async () => {
+      try {
+        const res = await fetch(req, { cache: 'no-store' });
+        if (res && res.ok) {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
-          return res;
-        })
-        .catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html')))
-    );
+        }
+        return res;
+      } catch (e) {
+        const hit = await caches.match(req);
+        if (hit) return hit;
+        const shell = await caches.match('./index.html');
+        return shell || Response.error();
+      }
+    })());
     return;
   }
 
-  event.respondWith(
-    caches.match(req).then((hit) => {
-      const network = fetch(req)
-        .then((res) => {
-          if (res && res.status === 200 && res.type === 'basic') {
-            const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
-          }
-          return res;
-        })
-        .catch(() => hit);
-      return hit || network;
-    })
-  );
+  /* 정적 자원: 네트워크 우선(최신), 실패 시 캐시 */
+  event.respondWith((async () => {
+    try {
+      const res = await fetch(req);
+      if (res && res.status === 200 && res.type === 'basic') {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+      }
+      return res;
+    } catch (e) {
+      const hit = await caches.match(req);
+      if (hit) return hit;
+      throw e;
+    }
+  })());
 });
