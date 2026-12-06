@@ -2132,7 +2132,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
       assessment: {
         score: res.score, level: res.level, label: res.label || 'none',
         signals: (res.signals || []).map(function (s) { return { id: s.id, name: s.name, weight: s.w }; }),
-        not_asserted: 'This pack lists signals only. It does not conclude that the review is fake.'
+        not_asserted: 'This pack lists signals only. It makes no finding about whether the review was fabricated.'
       },
       context: {
         reviews_in_batch: res.reviews ? res.reviews.length : 1,
