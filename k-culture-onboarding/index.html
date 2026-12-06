@@ -1427,8 +1427,7 @@ footer .legal a{color:var(--celadon-d);text-decoration:none;border-bottom:1px so
       state.summary = null;
       $('noteCount').textContent = '0';
       $('fDateUnknown').checked = false;
-      syncDateUnknown();
-      updateFormHint();
+      setTimeout(function () { syncDateUnknown(); updateFormHint(); }, 0);
       ['eOrg', 'eName', 'eEmail', 'eHeads', 'eCourse', 'eDate', 'eConsent'].forEach(function (id) { setErr(id, ''); });
       ['fOrg', 'fName', 'fEmail', 'fHeads', 'fCourse', 'fDate', 'fNote', 'fConsent'].forEach(function (id) {
         if ($(id)) $(id).removeAttribute('aria-invalid');
