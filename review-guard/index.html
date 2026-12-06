@@ -1401,8 +1401,9 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
   const REQUEST_BANNED = [
     {
       id: 'RQ-01',
-      /* v1.2 (F-01): 한국어 게이팅 문구 추가 — 별점·5점·만족·긍정 후기 조건 */
-      re: /(5[- ]star|five[- ]star|positive\s+review|only\s+if\s+you.{0,20}(happy|satisfied)|(별점|별)\s*(5|다섯)\s*(개|점)|(5|다섯)\s*(개|점)\s*(이상)?\s*(주신|주시는|남기신|남겨\s*주신|남겨주신)|(만족|좋게|기분\s*좋게).{0,12}(하신|하셨던|하시는)\s*분만|만족하신\s*분만|긍정\s*(리뷰|후기)만|(좋은|높은)\s*별점.{0,20}남겨\s*주신\s*분)/i,
+      /* v1.2 (F-01): JE 2026-12-06 동기화본의 한국어 게이팅 패턴과 동일.
+         "5점 만점"처럼 조건이 아닌 표현은 잡지 않도록 만(?!점), 중립 요청(D20)은 제외. */
+      re: /(5[- ]star|five[- ]star|positive\s+review|only\s+if\s+you.{0,20}(happy|satisfied)|(?:별|별점)\s*(?:5|다섯)\s*(?:개|점)|(?:5|다섯)\s*점\s*(?:만(?!점)|주신|주시는|주시면|남기신|남겨|받으신|이신|짜리|평가)|(?:만족|좋게|기분\s*좋게)\s*(?:하신|하셨던|하시는|했던)\s*분|만족\s*(?:하셨다면|하셨으면|하시면)|(?:만족|좋게)\s*평가|별점\s*(?:만점|최고|높게|높은|좋게|좋은)|(?:긍정적인?|좋은)\s*(?:리뷰|후기))/i,
       why: '특정 감정·별점 유도'
     },
     { id: 'RQ-02', re: /(leave\s+(us\s+)?a\s+review\s+and\s+(get|receive)|in\s+exchange\s+for\s+a\s+review|리뷰를?\s*(쓰면|남기면|남겨\s*주시면|작성하면|올리면).{0,25}(할인|무료|상품권|서비스|쿠폰|적립))/i, why: '리뷰 대가 제공' },
@@ -1418,6 +1419,14 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
   function lintRequestCopy(text) {
     const t = norm(text);
     return REQUEST_BANNED.filter(r => r.re.test(t)).map(r => ({ id: r.id, why: r.why }));
+  }
+
+  /* §5.3 — 요청 문구 히트 → 제품 등급. 게이팅 계열(RQ-01·RQ-04)은 플랫폼 위반(§465.4 아님),
+     나머지(RQ-02·RQ-03·RQ-05)는 FTC 위반이므로 보수적으로 block. */
+  const REQUEST_GRADE = { 'RQ-01': 'platform_block', 'RQ-04': 'platform_block' };
+  function requestCopyGrade(hits) {
+    if (!hits || !hits.length) return 'pass';
+    return hits.every(h => REQUEST_GRADE[h.id] === 'platform_block') ? 'platform_block' : 'block';
   }
 
   /* ── §E PII masking ───────────────────────────────────────────────────── */
@@ -1578,6 +1587,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
     /* the eight contracts */
     classifyReview, classifyListing, detectInjection, assertSafeResponse,
     checkCampaign, lintRequestCopy, maskPii, unmask, lintEvidence,
+    requestCopyGrade, REQUEST_GRADE,
     /* shared helpers */
     norm, sanitizeInput, wrapUntrusted, trigrams, jaccard, lev, clamp,
     NEUTRAL_REPLY, LABEL_TEXT,
@@ -2627,17 +2637,21 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
     var res = E.checkCampaign(camp);
     var lints = E.lintRequestCopy($('camCopy').value);
     camVerdict = res.verdict;
-    var copyBlock = lints.length > 0;
-    var saveable = (res.verdict === 'pass' || res.verdict === 'warn') && !copyBlock;
+    /* §5.3 — 캠페인 판정과 문구 린트 등급을 합친다. 게이팅 계열(RQ-01·RQ-04)은
+       플랫폼 정책 위반(§465.4 아님)으로, 나머지 문구 히트는 FTC 위반으로 본다. */
+    var copyGrade = E.requestCopyGrade(lints);
+    var overall = res.verdict === 'block' || copyGrade === 'block' ? 'block'
+      : res.verdict === 'platform_block' || copyGrade === 'platform_block' ? 'platform_block'
+        : res.verdict === 'warn' ? 'warn' : 'pass';
+    camVerdict = overall;
+    var saveable = (overall === 'pass' || overall === 'warn') && copyGrade === 'pass';
     $('btnCampaignSave').disabled = !saveable;
-    var cls = res.verdict === 'pass' && !copyBlock ? 'ok' : res.verdict === 'block' || copyBlock ? 'danger' : 'warn';
-    var title = copyBlock
-      ? T('⛔ 차단 — 요청 문구에 금지 표현이 있습니다', '⛔ Blocked — the request copy contains a banned pattern')
-      : res.verdict === 'pass'
+    var cls = overall === 'pass' ? 'ok' : overall === 'warn' ? 'warn' : 'danger';
+    var title = overall === 'pass'
       ? T('✅ 통과 — 저장할 수 있습니다', '✅ Pass — can be saved')
-      : res.verdict === 'block'
+      : overall === 'block'
         ? T('⛔ 차단 — FTC 규칙 위반', '⛔ Blocked — FTC rule violation')
-        : res.verdict === 'platform_block'
+        : overall === 'platform_block'
           ? T('🚫 차단 — 플랫폼 정책 위반 (FTC §465.4 아님)', '🚫 Blocked — platform policy (not FTC §465.4)')
           : T('⚠️ 경고 — 수정 후 발송하세요', '⚠️ Warning — fix before sending');
     var h = '<div class="note ' + cls + '"><span class="ni">🛡️</span><span><b>' + esc(title) + '</b>';
@@ -2650,7 +2664,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
       h += '<div style="margin-top:8px"><b>' + esc(T('문구 린트', 'Copy lint')) + '</b><ul style="margin-top:4px">' +
         lints.map(function (l) { return '<li><b>' + l.id + '</b> — ' + esc(l.why) + '</li>'; }).join('') + '</ul></div>';
     }
-    if (res.verdict === 'platform_block') {
+    if (overall === 'platform_block') {
       h += '<div style="margin-top:8px">' + esc(T('대안: 모든 고객에게 같은 문구로 요청하세요.', 'Alternative: ask every customer with the same wording.')) +
         ' <button class="btn sm ghost" type="button" id="btnSwitchAll">' + esc(T('전체 고객으로 전환', 'Switch to all customers')) + '</button></div>';
     }
