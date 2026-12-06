@@ -1657,7 +1657,14 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
     for (const n of (names || [])) {
       if (!n || String(n).length < 2) continue;
       const safe = String(n).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      out = out.replace(new RegExp(safe, 'g'), m => put('NAME', m));
+      /* v1.4.1 (R-07/R-01 parity, 2026-12-07): the same rule as the Worker's
+         src/engine.js — case-insensitive, and for ASCII names not inside a
+         longer word ("Ann" in "anniversary"). This file is bundled into
+         review-guard/index.html, so the browser and the server must mask the
+         same text. */
+      const asciiName = /^[A-Za-z][A-Za-z .'’-]*$/.test(String(n));
+      const pattern = asciiName ? '(?<![A-Za-z])' + safe + '(?![A-Za-z])' : safe;
+      out = out.replace(new RegExp(pattern, 'gi'), m => put('NAME', m));
     }
     for (const r of PII_RULES) out = out.replace(r.re, m => put(r.k, m));
     return { text: out, kept };
