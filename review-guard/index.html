@@ -466,7 +466,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
         <div class="hero-stats">
           <div><b>14+5</b><span data-i18n="scan.stat1">신호 + 복합 규칙</span></div>
           <div><b>0</b><span data-i18n="scan.stat2">단정 표현</span></div>
-          <div><b>150</b><span data-i18n="scan.stat3">회귀 테스트</span></div>
+          <div><b>159</b><span data-i18n="scan.stat3">회귀 테스트</span></div>
         </div>
       </div>
 
@@ -966,12 +966,12 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
       </div>
 
       <div class="card" style="margin-top:12px">
-        <div class="card-h"><span class="ico" aria-hidden="true">ℹ️</span><div><h4 data-i18n="set.aboutTitle">정보</h4><p data-i18n="set.aboutSub">MVP v1.4.1 · 2026-12-06</p></div></div>
+        <div class="card-h"><span class="ico" aria-hidden="true">ℹ️</span><div><h4 data-i18n="set.aboutTitle">정보</h4><p data-i18n="set.aboutSub">MVP v1.4.2 · 2026-12-06</p></div></div>
         <div class="kv">
-          <div class="row2"><span class="k" data-i18n="set.aboutVer">버전</span><span class="v mono">1.4.1</span></div>
+          <div class="row2"><span class="k" data-i18n="set.aboutVer">버전</span><span class="v mono">1.4.2</span></div>
           <div class="row2"><span class="k">AI</span><span class="v mono">openai/gpt-oss-20b</span></div>
           <div class="row2"><span class="k" data-i18n="set.aboutRules">탐지 규칙</span><span class="v">14 RV · 5 CB · 13 IM</span></div>
-          <div class="row2"><span class="k" data-i18n="set.aboutTests">회귀 테스트</span><span class="v">150/150</span></div>
+          <div class="row2"><span class="k" data-i18n="set.aboutTests">회귀 테스트</span><span class="v">159/159</span></div>
           <div class="row2"><span class="k" data-i18n="set.aboutSrc">근거</span><span class="v"><a href="https://www.ecfr.gov/current/title-16/chapter-I/subchapter-D/part-465" target="_blank" rel="noopener noreferrer">16 CFR Part 465</a> · <a href="https://support.google.com/contributionpolicy/answer/7400114" target="_blank" rel="noopener noreferrer">Google UGC</a></span></div>
         </div>
         <p class="hint" data-i18n="set.aboutHint">지역 사업장을 위한 리뷰 무결성 도구입니다. 판정 대신 신호와 증거를 정리합니다. 결제·서버·계정은 아직 연결되지 않은 MVP이며, 탐지 정확도는 파일럿 라벨링으로 측정합니다(아직 미측정). 이 화면의 안내는 법률 자문이 아닙니다.</p>
@@ -1416,6 +1416,9 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
        RQ-04 우회   = "리뷰를 쓰지 마 / 리뷰 대신"처럼 리뷰 자체를 막는 요소를 필수로 요구.
      v1.4.1(JE v1.4 재검수 R-01''-a/R-01''-b/R-02''): 점수 조건 감사 인사 뒤 리뷰 요청(⑤),
      한국어 조사·띄어쓰기 변형, EN 의문문 어순, EN `reviewers`/`on us` 대가성 어형을 보강한다.
+     v1.4.2(JE v1.4.1 검수 §4 R-01'''-FP): ⑤·②·EN 조건부·`on us`가 넓혀 놓은 오탐 폭을 좁힌다.
+     리뷰 언급이 있어도 요청 동사(부탁·남겨·작성…/leave·share…)나 링크가 따라오지 않으면
+     요청이 아닌 감사·안내 문장으로 보고 통과시킨다. `Read our reviews`는 대가성 창에서 제외.
      대가성이 있으면 FTC 등급(block)이므로 RQ-01은 중복 보고하지 않는다. */
   const RX_KO_SCORE = /(?:별점|평점|점수|별)\s*(?:만점|(?:[1-5]|[한두세네]|다섯)\s*(?:점|개))|(?:[1-5]|[한두세네]|다섯)\s*(?:점|개)(?:\s*(?:이상|만점))?|만점/;
   const RX_KO_GIVER = /(?:남겨\s*주신|작성해\s*주신|써\s*주신|올려\s*주신|평가해\s*주신|남기신|받으신|작성하신|쓰신|올리신|보내신|이신|주신|주시는|주시면|주셔서|남긴|하신|하셨던)/;
@@ -1462,12 +1465,35 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
   const RX_KO_REVIEWISH = /(?:후기|리뷰|평점|별점|(?:별|점수)\s*(?:[1-5]|[한두세네]|다섯)\s*(?:개|점)|[1-5]\s*점|리뷰\s*링크|아래\s*링크|링크로|링크에서)/;
   /* ③ 수신자 지목 없는 별점 직접 요청 — "별 5개 부탁드려요" */
   const RX_KO_SCORE_REQ = /(?:별(?:점)?\s*(?:[45]|[네다섯])\s*(?:개|점)(?:\s*이상)?|별\s*다섯\s*개|[45]\s*점(?!\s*만점)(?:\s*이상)?|만점(?!\s*에))/;
+  /* v1.4.2: "별 5개 남겨 주신 분들께 감사"의 남겨는 과거형 언급이므로 crossAfterAskKO가 걸러 낸다. */
   const RX_KO_ASK = /(?:부탁|남겨|남기|써\s*주|작성|올려|올리|주시면|주시겠|주세요)/;
+  /* ③의 요청 동사 판별 — 창이 "남겨" 직전에 끊겨도 과거형("남겨 주신")은 요청이 아니라고 판단한다. */
+  function crossAfterAskKO(t, reFrom, max) {
+    const gFrom = new RegExp(reFrom.source, 'g');
+    let m, n = 0;
+    while ((m = gFrom.exec(t)) && n++ < 300) {
+      const from = m.index + m[0].length;
+      const win = t.slice(from, from + max);
+      const gAsk = new RegExp(RX_KO_ASK.source, 'g');
+      let a, k = 0;
+      while ((a = gAsk.exec(win)) && k++ < 30) {
+        const abs = from + a.index + a[0].length;
+        if (!/^\s*주신/.test(t.slice(abs, abs + 5))) return true;
+        if (a[0].length === 0) gAsk.lastIndex++;
+      }
+      if (m[0].length === 0) gFrom.lastIndex++;
+    }
+    return false;
+  }
   /* ⑤ 점수 조건 + 감사 인사 뒤에 리뷰 요청이 이어지는 우회(v1.4.1 R-01''-a)
      P3-1으로 `감사 인사`를 인사말로 통과시키자, "별점 5점 주신 분들께 감사 인사… . 아래 링크로
      후기 부탁" 형태가 새로 열렸다. 점수 조건을 받은 분들께 감사한 뒤 40자 안에 리뷰 요청이
      오면 게이팅으로 본다. 리뷰 요청이 없는 순수 감사 인사는 그대로 통과한다. */
   const RX_KO_SCORE_THANK = /(?:별점|평점|점수|별)\s*(?:[1-5]|[네다섯]|다섯|만점)\s*(?:개|점)?[^.。!?\n]{0,20}?(?:주신|남겨\s*주신|작성해\s*주신|써\s*주신)[^.。!?\n]{0,12}?(?:분들?|고객님들?|고객|손님)[^.。!?\n]{0,8}?(?:께|에게)[^.。!?\n]{0,14}?(?:감사|고맙)/;
+  /* v1.4.2(R-01'''-FP): 리뷰 언급이 "요청"인지 가리는 동사·링크.
+     "리뷰 덕분에/리뷰에 답장/남겨 주신 리뷰 잘 읽었습니다/리뷰는 홈페이지에서"는 언급일 뿐이다.
+     리뷰 낱말 **뒤**에 요청 동사나 링크가 와야 요청으로 본다(앞의 "남겨 주신"은 과거형이라 제외). */
+  const RX_KO_ASK_OR_LINK = /(?:부탁|남겨|남기|써\s*주|작성|올려|올리|주시면|주시겠|주세요|링크)/;
   /* ④ EN 조건부 — if/were you + 긍정 감정, 어순·experience 누락 변형 포함
      v1.4.1(R-01''-b): 형용사 단독 의문문(`Had a great visit?`, `Happy with your visit?`)과
      `Did you get 5-star service?` 같은 의문문 어순을 보강한다. */
@@ -1475,6 +1501,18 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
   const RX_EN_REVIEWISH = /(?:\b(?:reviews?|feedback|rating)\b|\bshare\s+(?:it|this|your\s+(?:experience|thoughts|feedback))\b|\bpost\s+(?:it|your)\b|(?:the\s+)?link\b)/i;
   /* 조건부 게이팅인데 그 뒤가 "후기 감사합니다" 같은 인사말이면 요청이 아니므로 통과시킨다. */
   const RX_KO_REVIEW_THANKS = /(?:후기|리뷰|평점|별점)\s*(?:를|을|도)?\s*(?:남겨|써|작성해|올려|보내)?\s*(?:주셔서|주신|해\s*주셔서)?\s*(?:감사|고맙)/;
+  /* 창 안의 리뷰 언급이 실제 요청인지 — 리뷰 낱말 뒤 20자 안에 요청 동사·링크가 있어야 한다.
+     v1.4.2(R-01'''-FP): "저희 리뷰는 홈페이지에서 보실 수 있습니다" 같은 안내 문장을 통과시킨다. */
+  function reviewAskKO(win) {
+    const g = new RegExp(RX_KO_REVIEWISH.source, 'g');
+    let m, n = 0;
+    while ((m = g.exec(win)) && n++ < 50) {
+      const tail = win.slice(m.index + m[0].length, m.index + m[0].length + 20);
+      if (RX_KO_ASK_OR_LINK.test(tail)) return true;
+      if (m[0].length === 0) g.lastIndex++;
+    }
+    return false;
+  }
   function condGateKO(t) {
     const flags = RX_KO_COND.flags.indexOf('g') < 0 ? RX_KO_COND.flags + 'g' : RX_KO_COND.flags;
     const g = new RegExp(RX_KO_COND.source, flags);
@@ -1485,7 +1523,8 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
       const hit = win.match(RX_KO_REVIEWISH);
       if (hit) {
         const tail = win.slice(hit.index, hit.index + 26);
-        if (!RX_KO_REVIEW_THANKS.test(tail)) return true;
+        /* v1.4.2: "후기 감사합니다"꼴이거나, 리뷰 낱말 뒤에 요청 동사·링크가 없으면 안내 문장이다. */
+        if (!RX_KO_REVIEW_THANKS.test(tail) && reviewAskKO(win)) return true;
       }
       if (m[0].length === 0) g.lastIndex++;
     }
@@ -1497,6 +1536,43 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
   const RX_EN_BENEFIT = /(?:\b\d+\s*%\s*off\b|\$\s*\d+(?:\.\d+)?\s*(?:off|discount)?\b|\b\d+\s*(?:dollars?|usd)\s*off\b|\bdiscount\b|\bcoupon\b|\bgift\s*(?:card|certificate)\b|\bfree\s+(?:coffee|drink|service|item|gift|cleaning|month|product)\b|\bstore\s+credit\b|\breward\b|\bpoints\b|\bcashback\b|\bvoucher\b|\bon\s+us\b)/i;
   /* v1.4.1(R-02''): `reviewers get …`처럼 리뷰를 쓴 사람을 주어로 둔 어형을 잇는다. */
   const RX_EN_REVIEWREF_W = /(?:\breviews?\b|\breviewers?\b|\breviewing\b|\bfeedback\b|\brating\b|\bexperience\b|\btestimonial\b)/i;
+  /* v1.4.2(R-01'''-FP): `Read our reviews to see why`는 리뷰를 읽으라는 안내이지 대가성이 아니다.
+     보상 어휘와의 거리(50자 창)를 그대로 두기 위해 같은 길이의 공백으로 지운다. */
+  const RX_EN_READ_REVIEWS = /\b(?:read|see|browse|check\s+out|visit)\s+(?:our|the|my|all)\s+(?:customer\s+|google\s+)?(?:reviews?|feedback|ratings?)\b/gi;
+  function stripReadReviews(t) { return t.replace(RX_EN_READ_REVIEWS, m => m.replace(/[^\s]/g, ' ')); }
+  /* v1.4.2(R-01'''-FP): EN 의문문 뒤의 리뷰 언급도 요청 동사가 붙어야 요청이다.
+     `Thanks for the feedback`·`We appreciate your feedback`는 감사 인사다. */
+  const RX_EN_ASK = /\b(?:leave|share|post|write|drop|add|submit|send|give|review\s+(?:us|me|our))\b/i;
+  function condAskEN(t) {
+    const flags = RX_EN_COND.flags.indexOf('g') < 0 ? RX_EN_COND.flags + 'g' : RX_EN_COND.flags;
+    const gFrom = new RegExp(RX_EN_COND.source, flags);
+    const gRv = new RegExp(RX_EN_REVIEWISH.source, RX_EN_REVIEWISH.flags.indexOf('g') < 0 ? RX_EN_REVIEWISH.flags + 'g' : RX_EN_REVIEWISH.flags);
+    let m, n = 0;
+    while ((m = gFrom.exec(t)) && n++ < 200) {
+      const from = m.index + m[0].length;
+      const win = t.slice(from, from + 80);
+      gRv.lastIndex = 0;
+      let r, k = 0;
+      while ((r = gRv.exec(win)) && k++ < 50) {
+        const around = win.slice(Math.max(0, r.index - 25), r.index + r[0].length + 25);
+        if (RX_EN_ASK.test(around)) return true;
+        if (r[0].length === 0) gRv.lastIndex++;
+      }
+      if (m[0].length === 0) gFrom.lastIndex++;
+    }
+    return false;
+  }
+  /* v1.4.2(R-01'''-FP): 점수 감사 인사 뒤 리뷰 언급 — 40자 창 안에서 "요청"인 언급만 잡는다. */
+  function scoreThankAskKO(t) {
+    const g = new RegExp(RX_KO_SCORE_THANK.source, 'g');
+    let m, n = 0;
+    while ((m = g.exec(t)) && n++ < 200) {
+      const from = m.index + m[0].length;
+      if (reviewAskKO(t.slice(from, from + 40))) return true;
+      if (m[0].length === 0) g.lastIndex++;
+    }
+    return false;
+  }
 
   function clauses(t) { return String(t).split(/[.。!?\n]+/); }
 
@@ -1514,7 +1590,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
       id: 'RQ-02',
       test: t => clauses(t).some(c => RX_EN_INCENT.test(c) || (RX_KO_INCENT.test(c) && RX_KO_REVIEWREF.test(c)))
         || crossAny(t, RX_KO_BENEFIT_GIVE, RX_KO_REVIEWREF, 50)
-        || crossAny(t, RX_EN_BENEFIT, RX_EN_REVIEWREF_W, 50)
+        || crossAny(stripReadReviews(t), RX_EN_BENEFIT, RX_EN_REVIEWREF_W, 50)
     },
     {
       id: 'RQ-01',
@@ -1527,10 +1603,10 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
         /* 분산 게이팅: 조건 → (문장 경계) → 리뷰 요청 */
         || condGateKO(t)
         /* 수신자 지목 없는 별점 직접 요청 */
-        || crossAfter(t, RX_KO_SCORE_REQ, RX_KO_ASK, 20)
-        /* 점수 조건 감사 인사 → (문장 경계) → 리뷰 요청 (v1.4.1 R-01''-a) */
-        || crossAfter(t, RX_KO_SCORE_THANK, RX_KO_REVIEWISH, 40)
-        || crossAfter(t, RX_EN_COND, RX_EN_REVIEWISH, 80)
+        || crossAfterAskKO(t, RX_KO_SCORE_REQ, 20)
+        /* 점수 조건 감사 인사 → (문장 경계) → 리뷰 요청 (v1.4.1 R-01''-a · v1.4.2 요청 판별) */
+        || scoreThankAskKO(t)
+        || condAskEN(t)
     },
     {
       id: 'RQ-03',
@@ -1862,7 +1938,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
     'set.dataRaw': 'Raw review text', 'set.dataRawV': 'Not stored (summary and signals only)',
     'set.dataHist': 'Scan history', 'set.dataKey': 'AI key',
     'set.wipeHist': 'Clear history', 'set.wipeAll': 'Reset everything',
-    'set.aboutTitle': 'About', 'set.aboutSub': 'MVP v1.4.1 · 2026-12-06',
+    'set.aboutTitle': 'About', 'set.aboutSub': 'MVP v1.4.2 · 2026-12-06',
     'set.aboutVer': 'Version', 'set.aboutRules': 'Detection rules', 'set.aboutTests': 'Regression tests', 'set.aboutSrc': 'Authority',
     'set.aboutHint': 'A review-integrity tool for local businesses: signals and evidence, never a verdict. Billing, server and accounts are not connected yet; detection accuracy will be measured with pilot labelling (not measured yet). Nothing here is legal advice.',
     'ev.title': 'Evidence pack details', 'ev.posted': 'Review posted at', 'ev.week': 'Reviews in the same week',
@@ -1905,6 +1981,24 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
       Object.keys(S).forEach(function (k) { c[k] = S[k]; });
       localStorage.setItem(LS, JSON.stringify(c));
     } catch (e) { }
+  }
+  /* v1.4.2: 초기 언어 우선순위 — URL ?lang= > 저장된 설정 > 브라우저 언어.
+     북미 대행사 등 아웃리치용 링크는 `?lang=en`으로 바로 영문 화면을 열고,
+     저장된 설정도 파라미터도 없으면 한국어 브라우저만 한국어로 연다. (URL 파라미터는 저장하지 않는다) */
+  function initLang() {
+    var q = null;
+    try { q = new URLSearchParams(location.search).get('lang'); }
+    catch (e) { var m = /[?&]lang=([A-Za-z_-]+)/.exec(location.search); q = m ? m[1] : null; }
+    if (q) {
+      q = String(q).toLowerCase().slice(0, 2);
+      if (q === 'ko' || q === 'en') { S.lang = q; return; }
+    }
+    var stored = null;
+    try { var raw = localStorage.getItem(LS); if (raw) stored = JSON.parse(raw); } catch (e) { }
+    if (stored && (stored.lang === 'ko' || stored.lang === 'en')) { S.lang = stored.lang; return; }
+    var nav = String(navigator.language || (navigator.languages && navigator.languages[0]) || '').toLowerCase();
+    S.lang = nav.indexOf('ko') === 0 ? 'ko' : 'en';
+    save();
   }
 
   /* ───────────── helpers ───────────── */
@@ -3116,6 +3210,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
   /* ───────────── init ───────────── */
   function init() {
     load();
+    initLang();
     takeHashKey();
     /* P3-2: 마크업에 박힌 영어 기본문을 '자동 문구'로 등록해 두면 첫 applyStatic의
        언어 기본문(KO/EN)이 그 값을 교체한다. 사용자가 고친 문구는 그대로 보존된다. */
