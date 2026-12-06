@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KjoF8YTInfVPxJ80utit93EfayimWtywyCO+VHYV5qo='; style-src 'sha256-fi1bcf3tnN9PQ9OZ0jyrrMiu9b7zF7r7UfynO56al7I='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.groq.com https://api.open-meteo.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-A2tCLY5Ci9vh+QMIrXpNopA2sI0ni8VWMMWn3ZfBbnQ='; style-src 'sha256-fi1bcf3tnN9PQ9OZ0jyrrMiu9b7zF7r7UfynO56al7I='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.groq.com https://api.open-meteo.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>효도톡 — 어르신 일상 도우미</title>
 <meta name="description" content="어르신을 위한 큰 글씨 음성 비서 — 말로 묻고, 약과 병원을 챙기고, 의심 문자를 바로 확인합니다. 효도톡 SeniorMate.">
 <meta name="referrer" content="no-referrer">
@@ -2713,7 +2713,7 @@ ul.tight li{margin:.15rem 0}
 
   if (!S.chat.length) {
     var d = new Date();
-    pushMsg({ r: 'sys', t: fmtToday() + ' · 효도톡을 열었어요' });
+    pushMsg({ r: 'sys', t: fmtToday() + ' · ' + T('효도톡을 열었어요', 'SeniorMate opened') });
     save();
   }
 })();
