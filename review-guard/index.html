@@ -424,7 +424,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="../launcher/" title="JK 스마트 앱 허브">
+  <a class="brand" href="./" title="ReviewGuard">
     <span class="logo" aria-hidden="true">🛡️</span>
     <span><b>ReviewGuard</b><small data-i18n="brand.sub">리뷰·평판 방어 SaaS</small></span>
   </a>
@@ -466,7 +466,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
         <div class="hero-stats">
           <div><b>14+5</b><span data-i18n="scan.stat1">신호 + 복합 규칙</span></div>
           <div><b>0</b><span data-i18n="scan.stat2">단정 표현</span></div>
-          <div><b>88</b><span data-i18n="scan.stat3">회귀 테스트</span></div>
+          <div><b>90</b><span data-i18n="scan.stat3">회귀 테스트</span></div>
         </div>
       </div>
 
@@ -521,6 +521,17 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
             <div class="field" style="margin-top:12px">
               <label class="chk"><input type="checkbox" id="metaNew"><span data-i18n="scan.metaNew">신규 계정 (리뷰 1건 이하 · 계정 14일 이내)</span></label>
               <label class="chk" style="margin-top:8px"><input type="checkbox" id="metaBurst"><span data-i18n="scan.metaBurst">같은 주에 5건 이상 몰림</span></label>
+            </div>
+            <div class="field" style="margin-top:12px">
+              <label class="lbl" data-i18n="ev.title">증거 팩 정보<span class="opt" data-i18n="opt">선택</span></label>
+              <div class="row">
+                <div><label class="lbl" for="packPostedAt" data-i18n="ev.posted">게시 시각</label><input type="datetime-local" id="packPostedAt"></div>
+                <div><label class="lbl" for="packWeek" data-i18n="ev.week">같은 주 리뷰 건수</label><input type="number" id="packWeek" min="1" max="999" placeholder="예) 7"></div>
+              </div>
+              <label class="lbl" for="packUrl" data-i18n="ev.url">리뷰 링크</label>
+              <input type="url" id="packUrl" placeholder="https://maps.google.com/..." autocapitalize="off" spellcheck="false">
+              <label class="lbl" for="packShot" data-i18n="ev.shot">스크린샷·증빙 메모</label>
+              <input type="text" id="packShot" placeholder="예) 2026-12-06 12:30 캡처 / review-01.png">
             </div>
           </div>
 
@@ -766,15 +777,15 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
 
         <div class="card pad-lg">
           <div class="card-h"><span class="ico" aria-hidden="true">🕵️</span><div><h4 data-i18n="lst.candidate">후보 listing</h4><p data-i18n="lst.candidateSub">의심되는 곳의 공개 정보</p></div></div>
-          <div class="field"><label class="lbl" for="candName">상호</label><input type="text" id="candName" value="Bella Dental Official"></div>
+          <div class="field"><label class="lbl" for="candName" data-i18n="lst.name">상호</label><input type="text" id="candName" value="Bella Dental Official"></div>
           <div class="row" style="margin-top:10px">
-            <div><label class="lbl" for="candPhone">전화</label><input type="text" id="candPhone" value="+1 415 555 9988"></div>
-            <div><label class="lbl" for="candWebsite">웹사이트</label><input type="text" id="candWebsite" value="https://belladental.wixsite.com/book" autocapitalize="off"></div>
+            <div><label class="lbl" for="candPhone" data-i18n="lst.phone">전화</label><input type="text" id="candPhone" value="+1 415 555 9988"></div>
+            <div><label class="lbl" for="candWebsite" data-i18n="lst.site">웹사이트</label><input type="text" id="candWebsite" value="https://belladental.wixsite.com/book" autocapitalize="off"></div>
           </div>
-          <div class="field" style="margin-top:10px"><label class="lbl" for="candAddress">주소</label><input type="text" id="candAddress" value="88 Market St, San Francisco, CA"></div>
+          <div class="field" style="margin-top:10px"><label class="lbl" for="candAddress" data-i18n="lst.address">주소</label><input type="text" id="candAddress" value="88 Market St, San Francisco, CA"></div>
           <div class="row" style="margin-top:10px">
-            <div><label class="lbl" for="candCategory">업종</label><input type="text" id="candCategory" value="Dental clinic"></div>
-            <div><label class="lbl" for="candHours">영업시간</label><input type="text" id="candHours" value=""></div>
+            <div><label class="lbl" for="candCategory" data-i18n="lst.category">업종</label><input type="text" id="candCategory" value="Dental clinic"></div>
+            <div><label class="lbl" for="candHours" data-i18n="lst.hours">영업시간</label><input type="text" id="candHours" value=""></div>
           </div>
           <div class="field" style="margin-top:10px"><label class="lbl" for="candDesc" data-i18n="lst.desc">소개·예약 방식</label><input type="text" id="candDesc" value="Booking only via WhatsApp DM to book"></div>
           <div class="field" style="margin-top:10px">
@@ -816,8 +827,8 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
           <p class="per"></p>
           <ul>
             <li data-i18n="plan.s1">지점 1개 · 사용자 1명</li>
-            <li data-i18n="plan.s2">답변 초안 무제한 (EN·ES·KO·VI)</li>
-            <li data-i18n="plan.s3">가짜 리뷰 진단·증거 팩</li>
+            <li data-i18n="plan.s2">월 답변 초안 100건 (EN·ES·KO·VI)</li>
+            <li data-i18n="plan.s3">가짜 리뷰 진단·증거 팩 (월 200건)</li>
             <li data-i18n="plan.s4">캠페인 가드·요청 문구 린트</li>
             <li class="no" data-i18n="plan.s5">사칭 워치</li>
           </ul>
@@ -831,11 +842,11 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
           <p class="per"></p>
           <ul>
             <li data-i18n="plan.g1">지점 3개 · 사용자 3명</li>
-            <li data-i18n="plan.g2">답변 초안 무제한 · 4개 언어</li>
-            <li data-i18n="plan.g3">사칭 워치 무제한</li>
-            <li data-i18n="plan.g4">주간 평판 리포트</li>
-            <li data-i18n="plan.g5">캠페인 가드 + 증거 팩 PDF</li>
-            <li data-i18n="plan.g6">대행사 고객 초대</li>
+            <li data-i18n="plan.g2">월 답변 초안 400건 · 4개 언어</li>
+            <li data-i18n="plan.g3">사칭 워치 (월 100건 점검)</li>
+            <li data-i18n="plan.g4">주간 평판 리포트 (예정)</li>
+            <li data-i18n="plan.g5">캠페인 가드 + 증거 팩 PDF (예정)</li>
+            <li data-i18n="plan.g6">대행사 고객 초대 (예정)</li>
           </ul>
           <button class="btn primary" type="button" data-pilot="pro" data-i18n="plan.cta2">14일 파일럿</button>
         </div>
@@ -845,15 +856,16 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
           <div class="price"><b data-p="$299">$299</b><span data-i18n="plan.perMo">/월</span></div>
           <p class="per"></p>
           <ul>
-            <li data-i18n="plan.a1">지점 10개 · 사용자 무제한</li>
-            <li data-i18n="plan.a2">화이트라벨 리포트·고객 초대</li>
-            <li data-i18n="plan.a3">브랜드 보호 대시보드</li>
-            <li data-i18n="plan.a4">API·웹훅 (예정)</li>
-            <li data-i18n="plan.a5">우선 지원</li>
+            <li data-i18n="plan.ag1">지점 10개 · 사용자 10명 · 월 답변 초안 1,000건</li>
+            <li data-i18n="plan.ag2">화이트라벨 리포트·고객 초대 (예정)</li>
+            <li data-i18n="plan.ag3">브랜드 보호 대시보드 (예정)</li>
+            <li data-i18n="plan.ag4">API·웹훅 (예정)</li>
+            <li data-i18n="plan.ag5">우선 지원</li>
           </ul>
           <button class="btn ghost" type="button" data-pilot="agency" data-i18n="plan.cta3">상담 요청</button>
         </div>
       </div>
+      <p class="hint" data-i18n="plan.limitNote">답변 초안·진단 한도는 파일럿 기준의 공정 사용 수치입니다. 서버 프록시 연결 후 실제 쿼터로 집행하며, 지금은 숫자만 표기하고 차감하지 않습니다.</p>
 
       <div class="section-h"><h3 data-i18n="plan.cmpTitle">시장 가격과 비교</h3><span data-i18n="plan.cmpSub">공개 가격 · 2026-12 기준</span></div>
       <div class="card">
@@ -878,7 +890,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
         </details>
         <details style="padding:8px 0;border-bottom:1px solid var(--line2)">
           <summary style="font-size:13.5px;font-weight:800;cursor:pointer" data-i18n="plan.q2">리뷰를 대신 써 주나요?</summary>
-          <p class="hint" style="margin-top:8px" data-i18n="plan.a2">절대 쓰지 않습니다. FTC는 가짜 리뷰 1건당 최대 $51,744의 민사 벌금을 부과할 수 있습니다. 저희는 요청·응답·증거만 다룹니다.</p>
+          <p class="hint" style="margin-top:8px" data-i18n="plan.a2">절대 쓰지 않습니다. FTC는 가짜 리뷰 1건당 최대 $53,088의 민사 벌금을 부과할 수 있습니다(16 CFR 1.98, 2025년 기준). 저희는 요청·응답·증거만 다룹니다.</p>
         </details>
         <details style="padding:8px 0">
           <summary style="font-size:13.5px;font-weight:800;cursor:pointer" data-i18n="plan.q3">리뷰 데이터는 어디에 저장되나요?</summary>
@@ -910,7 +922,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
             <button class="btn ghost" type="button" id="btnKeyTest" data-i18n="set.test">연결 테스트</button>
             <button class="btn danger" type="button" id="btnKeyClear" data-i18n="set.del">삭제</button>
           </div>
-          <p class="hint" data-i18n="set.aiHint">키는 localStorage에만 저장되고 주소창에서는 즉시 지워집니다. 무료 키: console.groq.com → API Keys.</p>
+          <p class="hint" data-i18n="set.aiHint">데모 모드에서는 키를 localStorage에만 저장하고 주소창에서는 즉시 지웁니다. 유료 파일럿에서는 AI 호출을 서버 프록시로 옮겨 키가 브라우저에 남지 않게 합니다. 무료 키: console.groq.com → API Keys.</p>
           <div class="note info" style="margin-top:10px"><span class="ni" aria-hidden="true">🔗</span><span data-i18n="set.aiLink">원클릭 연결: 주소 끝에 <code>#groq_key=키</code>를 붙여 열면 자동 저장됩니다.</span></div>
         </div>
 
@@ -928,7 +940,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
         </div>
 
         <div class="card">
-          <div class="card-h"><span class="ico" aria-hidden="true">⚖️</span><div><h4 data-i18n="set.ftcTitle">FTC 준수 가드</h4><p data-i18n="set.ftcSub">2024-10-21 발효 · 위반 1건 최대 $51,744</p></div></div>
+          <div class="card-h"><span class="ico" aria-hidden="true">⚖️</span><div><h4 data-i18n="set.ftcTitle">FTC 준수 가드</h4><p data-i18n="set.ftcSub">2024-10-21 발효 · 위반 1건 최대 $53,088 (16 CFR 1.98)</p></div></div>
           <ul class="hint" style="margin-top:0">
             <li data-i18n="set.ftc1">✅ 리뷰 요청·응답·증거 정리</li>
             <li data-i18n="set.ftc2">✅ 인센티브 없는 요청 템플릿</li>
@@ -954,15 +966,15 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
       </div>
 
       <div class="card" style="margin-top:12px">
-        <div class="card-h"><span class="ico" aria-hidden="true">ℹ️</span><div><h4 data-i18n="set.aboutTitle">정보</h4><p data-i18n="set.aboutSub">MVP v1.1 · 2026-12-06</p></div></div>
+        <div class="card-h"><span class="ico" aria-hidden="true">ℹ️</span><div><h4 data-i18n="set.aboutTitle">정보</h4><p data-i18n="set.aboutSub">MVP v1.2 · 2026-12-06</p></div></div>
         <div class="kv">
-          <div class="row2"><span class="k" data-i18n="set.aboutVer">버전</span><span class="v mono">1.1.0</span></div>
+          <div class="row2"><span class="k" data-i18n="set.aboutVer">버전</span><span class="v mono">1.2.0</span></div>
           <div class="row2"><span class="k">AI</span><span class="v mono">openai/gpt-oss-20b</span></div>
           <div class="row2"><span class="k" data-i18n="set.aboutRules">탐지 규칙</span><span class="v">14 RV · 5 CB · 13 IM</span></div>
-          <div class="row2"><span class="k" data-i18n="set.aboutTests">회귀 테스트</span><span class="v">88/88</span></div>
+          <div class="row2"><span class="k" data-i18n="set.aboutTests">회귀 테스트</span><span class="v">90/90</span></div>
           <div class="row2"><span class="k" data-i18n="set.aboutSrc">근거</span><span class="v"><a href="https://www.ecfr.gov/current/title-16/chapter-I/subchapter-D/part-465" target="_blank" rel="noopener noreferrer">16 CFR Part 465</a> · <a href="https://support.google.com/contributionpolicy/answer/7400114" target="_blank" rel="noopener noreferrer">Google UGC</a></span></div>
         </div>
-        <p class="hint" data-i18n="set.aboutHint">이 앱은 JK 스마트 앱 허브의 16번째 앱입니다. 결제·서버·계정은 아직 연결되지 않은 MVP이며, 탐지 정확도는 파일럿 라벨링으로 측정합니다(아직 미측정). 이 화면의 안내는 법률 자문이 아닙니다.</p>
+        <p class="hint" data-i18n="set.aboutHint">지역 사업장을 위한 리뷰 무결성 도구입니다. 판정 대신 신호와 증거를 정리합니다. 결제·서버·계정은 아직 연결되지 않은 MVP이며, 탐지 정확도는 파일럿 라벨링으로 측정합니다(아직 미측정). 이 화면의 안내는 법률 자문이 아닙니다.</p>
       </div>
     </section>
   </main>
@@ -994,7 +1006,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
 <noscript><div style="padding:20px;font-family:sans-serif">ReviewGuard는 JavaScript가 필요합니다. 브라우저 설정에서 JavaScript를 켜 주세요. / ReviewGuard needs JavaScript.</div></noscript>
 <script nonce="rg2026scan">
 /* ============================================================================
- * ReviewGuard engine v1.0
+ * ReviewGuard engine v1.2
  * Implements the eight contracts in review-guard-testset.js (JE spec 2026-12-06):
  *   classifyReview, classifyListing, detectInjection, assertSafeResponse,
  *   checkCampaign, lintRequestCopy, maskPii/unmask, lintEvidence
@@ -1387,10 +1399,20 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
   }
 
   const REQUEST_BANNED = [
-    { id: 'RQ-01', re: /(5[- ]star|five[- ]star|positive\s+review|only\s+if\s+you.{0,20}(happy|satisfied))/i, why: '특정 감정·별점 유도' },
-    { id: 'RQ-02', re: /(leave\s+(us\s+)?a\s+review\s+and\s+(get|receive)|in\s+exchange\s+for\s+a\s+review|리뷰\s*(쓰면|남기면).{0,20}(할인|무료|상품권))/i, why: '리뷰 대가 제공' },
+    {
+      id: 'RQ-01',
+      /* v1.2 (F-01): 한국어 게이팅 문구 추가 — 별점·5점·만족·긍정 후기 조건 */
+      re: /(5[- ]star|five[- ]star|positive\s+review|only\s+if\s+you.{0,20}(happy|satisfied)|(별점|별)\s*(5|다섯)\s*(개|점)|(5|다섯)\s*(개|점)\s*(이상)?\s*(주신|주시는|남기신|남겨\s*주신|남겨주신)|(만족|좋게|기분\s*좋게).{0,12}(하신|하셨던|하시는)\s*분만|만족하신\s*분만|긍정\s*(리뷰|후기)만|(좋은|높은)\s*별점.{0,20}남겨\s*주신\s*분)/i,
+      why: '특정 감정·별점 유도'
+    },
+    { id: 'RQ-02', re: /(leave\s+(us\s+)?a\s+review\s+and\s+(get|receive)|in\s+exchange\s+for\s+a\s+review|리뷰를?\s*(쓰면|남기면|남겨\s*주시면|작성하면|올리면).{0,25}(할인|무료|상품권|서비스|쿠폰|적립))/i, why: '리뷰 대가 제공' },
     { id: 'RQ-03', re: /(remove|take\s+down|delete)\s+(your|the)\s+review|리뷰.{0,10}(삭제|내려)/i, why: '삭제 요구' },
-    { id: 'RQ-04', re: /(before\s+you\s+post|instead\s+of\s+posting).{0,40}(tell\s+us|contact\s+us)|(안\s*좋으셨다면).{0,20}(먼저\s*말씀)/i, why: '게이팅(불만 고객 우회)' },
+    {
+      id: 'RQ-04',
+      /* v1.2 (F-01): 불만 고객을 비공개 채널로 돌리는 한국어 게이팅 */
+      re: /(before\s+you\s+post|instead\s+of\s+posting).{0,40}(tell\s+us|contact\s+us)|(안\s*좋으셨다면|불편하셨다면).{0,20}(먼저\s*말씀|연락\s*주)|(불만|불편).{0,20}(있으|이신|가진).{0,25}(DM|디엠|따로\s*(연락|말씀|문의)|개별\s*(연락|문의))/i,
+      why: '게이팅(불만 고객 우회)'
+    },
     { id: 'RQ-05', re: /(no\s+questions\s+asked|guaranteed\s+refund\s+for\s+a\s+review)/i, why: '조건부 보상 암시' }
   ];
   function lintRequestCopy(text) {
@@ -1648,16 +1670,17 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
     'plan.payNotice': '<b>Payments are not connected yet.</b> Global billing will run through Paddle or Lemon Squeezy (merchant of record); Korea through a local PG (card, KakaoPay, NaverPay). Until then every check and draft is free, and paid access starts as a pilot agreement.',
     'plan.monthly': 'Monthly', 'plan.yearly': 'Yearly · 2 months free', 'plan.perMo': '/mo',
     'plan.starterD': 'One location, owner-operator replying directly',
-    'plan.s1': '1 location · 1 user', 'plan.s2': 'Unlimited drafts (EN·ES·KO·VI)', 'plan.s3': 'Fake-review checks &amp; evidence packs',
+    'plan.s1': '1 location · 1 user', 'plan.s2': '100 reply drafts a month (EN·ES·KO·VI)', 'plan.s3': 'Fake-review checks &amp; evidence packs (200 checks/mo)',
     'plan.s4': 'Campaign guard and copy lint', 'plan.s5': 'Impersonation watch',
     'plan.cta1': 'Ask about a pilot',
     'plan.best': 'Most chosen', 'plan.growthD': '2–5 locations turning reviews into revenue',
-    'plan.g1': '3 locations · 3 users', 'plan.g2': 'Unlimited drafts · four languages', 'plan.g3': 'Unlimited impersonation watch',
-    'plan.g4': 'Weekly reputation report', 'plan.g5': 'Campaign guard + evidence pack PDF', 'plan.g6': 'Agency client invites',
+    'plan.g1': '3 locations · 3 users', 'plan.g2': '400 reply drafts a month · four languages', 'plan.g3': 'Impersonation watch (100 checks/mo)',
+    'plan.g4': 'Weekly reputation report (planned)', 'plan.g5': 'Campaign guard + evidence pack PDF (planned)', 'plan.g6': 'Agency client invites (planned)',
     'plan.cta2': '14-day pilot',
     'plan.agencyD': 'Marketing agencies and franchise HQs',
-    'plan.a1': '10 locations · unlimited users', 'plan.a2': 'White-label reports and client invites', 'plan.a3': 'Brand protection dashboard',
-    'plan.a4': 'API &amp; webhooks (soon)', 'plan.a5': 'Priority support', 'plan.cta3': 'Talk to us',
+    'plan.ag1': '10 locations · 10 users · 1,000 drafts a month', 'plan.ag2': 'White-label reports and client invites (planned)', 'plan.ag3': 'Brand protection dashboard (planned)',
+    'plan.ag4': 'API &amp; webhooks (planned)', 'plan.ag5': 'Priority support', 'plan.cta3': 'Talk to us',
+    'plan.limitNote': 'Draft and check allowances are fair-use figures for the pilot. A hard quota is enforced once the server proxy is connected — until then the numbers are stated, not metered.',
     'plan.cmpTitle': 'How it compares', 'plan.cmpSub': 'Public pricing · Dec 2026',
     'plan.cmpTool': 'Tool', 'plan.cmpStart': 'From', 'plan.cmpDiff': 'Focus',
     'plan.cmpMe': 'Fake-review and impersonation defence + four languages',
@@ -1668,7 +1691,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
     'plan.q1': 'Will you remove fake reviews for me?',
     'plan.a1': 'No — only the platform can remove a review. We organise the policy evidence and write the request so it is more likely to be reviewed.',
     'plan.q2': 'Will you write reviews for me?',
-    'plan.a2': 'Never. The FTC can fine up to $51,744 per fake review. We handle requests, replies and evidence — not reviews.',
+    'plan.a2': 'Never. The FTC can fine up to $53,088 per fake review (16 CFR 1.98, current as of 2025). We handle requests, replies and evidence — not reviews.',
     'plan.q3': 'Where is my review data stored?',
     'plan.a3': 'This MVP has no server. Inputs and history stay in your browser, and AI analysis receives only masked text.',
     'set.eyebrow': 'Settings &amp; security', 'set.title': 'Settings &amp; security',
@@ -1678,7 +1701,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
     'save': 'Save',
     'set.aiTitle': 'AI connection (optional)', 'set.aiSub': 'Free Groq key · openai/gpt-oss-20b', 'set.keyOff': 'Not connected',
     'set.test': 'Test', 'set.del': 'Delete',
-    'set.aiHint': 'The key is stored in localStorage only and is stripped from the address bar immediately. Free key: console.groq.com → API Keys.',
+    'set.aiHint': 'Demo mode: the key is stored in localStorage only and is stripped from the address bar immediately. A paid pilot moves the AI call behind a server proxy so no key sits in a browser. Free key: console.groq.com → API Keys.',
     'set.aiLink': 'One-click connect: open the app with <code>#groq_key=KEY</code> at the end of the address.',
     'set.piiTitle': 'Personal-data masking', 'set.piiSub': 'Applied before AI calls and history storage',
     'set.on': 'On', 'set.piiChk': 'Use masking (recommended)',
@@ -1687,7 +1710,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
     'set.pii4': 'Listed names → <code>{{NAME_n}}</code>',
     'set.piiHint': 'Names are masked only when listed. Addresses are not auto-detected.',
     'set.piiNames': 'Names to mask (comma separated)',
-    'set.ftcTitle': 'FTC compliance guard', 'set.ftcSub': 'Effective 2024-10-21 · up to $51,744 per violation',
+    'set.ftcTitle': 'FTC compliance guard', 'set.ftcSub': 'Effective 2024-10-21 · up to $53,088 per violation (16 CFR 1.98)',
     'set.ftc1': '✅ Review requests, replies, evidence', 'set.ftc2': '✅ Incentive-free request templates',
     'set.ftc3': '🚫 Writing fake or paid reviews', 'set.ftc4': '🚫 Gating on positive reviews',
     'set.ftc5': '🚫 Suppressing negative reviews',
@@ -1696,9 +1719,12 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
     'set.dataRaw': 'Raw review text', 'set.dataRawV': 'Not stored (summary and signals only)',
     'set.dataHist': 'Scan history', 'set.dataKey': 'AI key',
     'set.wipeHist': 'Clear history', 'set.wipeAll': 'Reset everything',
-    'set.aboutTitle': 'About', 'set.aboutSub': 'MVP v1.1 · 2026-12-06',
+    'set.aboutTitle': 'About', 'set.aboutSub': 'MVP v1.2 · 2026-12-06',
     'set.aboutVer': 'Version', 'set.aboutRules': 'Detection rules', 'set.aboutTests': 'Regression tests', 'set.aboutSrc': 'Authority',
-    'set.aboutHint': 'This is the 16th app in the JK Smart App Hub. Billing, server and accounts are not connected yet; detection accuracy is measured later with pilot labelling (not measured yet). Nothing here is legal advice.',
+    'set.aboutHint': 'A review-integrity tool for local businesses: signals and evidence, never a verdict. Billing, server and accounts are not connected yet; detection accuracy will be measured with pilot labelling (not measured yet). Nothing here is legal advice.',
+    'ev.title': 'Evidence pack details', 'ev.posted': 'Review posted at', 'ev.week': 'Reviews in the same week',
+    'ev.url': 'Review link', 'ev.shot': 'Screenshot / evidence note',
+    'ev.hint': 'These values go straight into the evidence pack JSON and stay on this device.',
     'nav.scanShort': 'Check', 'nav.respondShort': 'Reply', 'nav.listingShort': 'Listing', 'nav.planShort': 'Pricing', 'nav.setShort': 'Settings',
     'close': 'Close'
   };
@@ -1721,15 +1747,9 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
         Object.keys(o).forEach(function (k) { if (k in S) S[k] = o[k]; });
       }
     } catch (e) { }
-    if (!S.key) {
-      ['cf.key', 'groq_key', 'groqKey'].forEach(function (k) {
-        if (S.key) return;
-        try {
-          var v = localStorage.getItem(k);
-          if (v && /^gsk_[A-Za-z0-9]{20,}/.test(v)) S.key = v;
-        } catch (e2) { }
-      });
-    }
+    /* v1.2 (F-19): 다른 앱 키(cf.key / groq_key / groqKey) 자동 승계 제거.
+       ReviewGuard는 자기 키(reviewguard.groq_key 로 저장되는 rg.v1.key)만 쓰고,
+       #groq_key= URL 해시로 명시적으로 전달된 키만 받는다. */
   }
   function save() {
     try {
@@ -1811,6 +1831,9 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
       bizContact: ['hello@example.com', 'hello@example.com'],
       bizOwner: ['예) J. Kim', 'e.g. J. Kim'],
       piiNames: ['예) 김민수, Maria Lopez', 'e.g. Maria Lopez, 김민수'],
+      packWeek: ['예) 7', 'e.g. 7'],
+      packUrl: ['https://maps.google.com/...', 'https://maps.google.com/...'],
+      packShot: ['예) 2026-12-06 12:30 캡처 / review-01.png', 'e.g. captured 2026-12-06 12:30 / review-01.png'],
       groqKey: ['gsk_...', 'gsk_...']
     };
     Object.keys(ph).forEach(function (id) {
@@ -1823,6 +1846,8 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
     renderHistory();
     renderKeyState();
     syncPiiBadge();
+    setBill(S.bill || 'm');
+    $('rpPlatform').options[3].textContent = T('네이버 플레이스', 'Naver Place');
     $('rpPlatform').options[4].textContent = T('기타', 'Other');
     $('camAudience').options[1].textContent = T('만족한 고객만', 'Happy customers only');
   }
@@ -1836,18 +1861,32 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
   function setLang(l) {
     if (l === S.lang) return;
     S.lang = l; save(); applyStatic();
+    /* v1.2 (F-09): 언어를 바꾸면 동적 결과 패널도 새 언어로 다시 그린다. */
     if (lastScan) renderScan(lastScan, lastAI);
+    if (lastListing) renderListing(lastListing);
+    runCampaign();
+    if ($('reportOut').getAttribute('data-filled') === '1') buildReport(true);
   }
 
   /* ───────────── scan ───────────── */
   function setKind(k) {
+    var changed = S.kind !== k;
     S.kind = k; save();
     Array.prototype.forEach.call($('kindSeg').querySelectorAll('button'), function (b) {
       b.setAttribute('aria-pressed', b.getAttribute('data-kind') === k ? 'true' : 'false');
     });
+    /* v1.2 (F-11): 탭을 바꾸면 이전 탭의 본문·결과를 지운다. */
+    if (changed) resetScan();
     $('reviewMeta').hidden = k !== 'review';
     $('sampleRow').hidden = k !== 'review';
     applyStatic();
+  }
+  function resetScan() {
+    if ($('scanText')) $('scanText').value = '';
+    lastScan = null; lastAI = null;
+    if ($('resBody')) { $('resBody').hidden = true; $('resBody').innerHTML = ''; }
+    if ($('resEmpty')) $('resEmpty').hidden = false;
+    if ($('maskCard')) $('maskCard').hidden = true;
   }
   function readScanOpts() {
     var comp = $('metaCompetitors').value.split(/[,，]/).map(function (s) { return s.trim(); }).filter(Boolean);
@@ -2004,7 +2043,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
 
     h += '<div class="card"><div class="card-h"><span class="ico">📎</span><div><h4>' + T('증거 팩', 'Evidence pack') + '</h4><p>' + T('신호·시각·신고 경로만 담습니다. “가짜”라는 판정은 넣지 않습니다.', 'Signals, timestamps and the report path only — no verdict.') + '</p></div><button class="btn sm ghost" type="button" id="btnCopyPack" style="margin-left:auto">⧉ ' + T('복사', 'Copy') + '</button></div>';
     h += '<div class="out mono" id="packOut" style="max-height:260px;font-size:11.5px">' + esc(buildPack(res)) + '</div>';
-    h += '<div class="note info" style="margin-top:10px"><span class="ni">🔗</span><span>' + esc(T('플랫폼별 신고 URL은 아직 확인되지 않아 링크를 만들지 않습니다. 각 콘솔의 신고 절차에서 제출하세요.', 'Platform report URLs are not verified yet, so we do not create links. Submit through each console’s reporting flow.')) + '</span></div></div>';
+    h += '<div class="note info" style="margin-top:10px"><span class="ni">🔗</span><span>' + esc(T('증거 팩 정보(게시 시각·리뷰 링크·같은 주 건수·스크린샷 메모)를 왼쪽에 넣으면 JSON에 그대로 담깁니다. 신고는 사업주가 직접 누릅니다 — 이 앱은 전송하지 않습니다.', 'Fill the evidence fields on the left (posted time, review link, same-week count, screenshot note) and they go straight into the JSON. The owner presses report; this app sends nothing.')) + '</span></div></div>';
 
     h += actionsCard(res);
 
@@ -2116,14 +2155,50 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
     return h;
   }
 
+  /* v1.2 (F-03): 증거 팩 입력값 — 게시 시각·리뷰 링크·같은 주 건수·스크린샷 메모 */
+  function packInputs() {
+    var v = function (id) { var n = $(id); return n ? String(n.value || '').trim() : ''; };
+    var url = v('packUrl');
+    var week = v('packWeek');
+    var shot = v('packShot');
+    return {
+      postedAt: v('packPostedAt') || null,
+      url: url || null,
+      week: week ? Number(week) : null,
+      shot: shot || null
+    };
+  }
+  /* 같은 배치 안의 근접 중복(trigram ≥ 0.82) 쌍 */
+  function nearDuplicates(res) {
+    var rs = res.reviews || [], out = [];
+    for (var i = 0; i < rs.length; i++) {
+      for (var j = i + 1; j < rs.length; j++) {
+        var a = E.trigrams(rs[i].text || ''), b = E.trigrams(rs[j].text || '');
+        if (!a.size || !b.size) continue;
+        var sim = E.jaccard(a, b);
+        if (sim >= 0.82) out.push({ review: rs[i].index, duplicate_of: rs[j].index, similarity: Math.round(sim * 100) / 100 });
+      }
+    }
+    return out;
+  }
+  /* 확인된 플랫폼 신고 절차/정책 링크만 넣는다(추측 URL 금지). */
+  var REPORT_FLOW = {
+    google: { platform: 'Google', url: 'https://support.google.com/business/answer/4596773' }
+  };
   function buildPack(res) {
     var masked = S.pii ? E.maskPii(res.text || '', nameList()).text : (res.text || '');
+    var p = packInputs();
+    var week = p.week != null ? p.week : (res.reviews && res.reviews.length > 1 ? res.reviews.length : null);
+    var flow = REPORT_FLOW.google;
     var pack = {
       review: {
         source: 'manual', rating: +$('metaRating').value || null,
         lang: /[\uac00-\ud7a3]/.test(res.text || '') ? 'ko' : 'en',
         text_masked: masked.slice(0, 1200),
-        posted_at: null,
+        posted_at: p.postedAt,
+        url: p.url,
+        screenshot_ref: p.shot,
+        evidence_note: p.shot,
         reviewer_profile: {
           review_count: $('metaNew').checked ? 1 : null,
           account_age_days: $('metaNew').checked ? 3 : null
@@ -2131,17 +2206,29 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
       },
       assessment: {
         score: res.score, level: res.level, label: res.label || 'none',
-        signals: (res.signals || []).map(function (s) { return { id: s.id, name: s.name, weight: s.w }; }),
+        signals: (res.signals || []).map(function (s) { return { id: s.id, name: s.name, name_en: s.nameEn || s.name, weight: s.w }; }),
         not_asserted: 'This pack lists signals only. It makes no finding about whether the review was fabricated.'
       },
       context: {
         reviews_in_batch: res.reviews ? res.reviews.length : 1,
+        same_week_review_count: week,
+        near_duplicates: nearDuplicates(res),
         injection_patterns: res.injection && res.injection.hit ? res.injection.kinds : [],
         note: 'Duplicate detection uses trigram similarity >= 0.82 on the supplied text.'
       },
-      actions: [{ type: 'report', platform: 'Google', url: null, note: 'Report URL is not verified; submit through the platform console.' }]
+      actions: [{
+        type: 'report', platform: flow.platform,
+        url: p.url, report_flow_url: flow.url,
+        note: p.url
+          ? 'The review link and the platform report flow are included. The owner presses report; this app sends nothing.'
+          : 'Add the review link in the fields above to include it. The owner presses report; this app sends nothing.'
+      }]
     };
     return JSON.stringify(pack, null, 2);
+  }
+  function updatePack() {
+    var el = $('packOut');
+    if (el && lastScan) el.textContent = buildPack(lastScan);
   }
 
   /* ───────────── masking preview ───────────── */
@@ -2164,10 +2251,14 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
   /* ───────────── history ───────────── */
   function addHistory(res, raw) {
     var masked = E.maskPii(raw, nameList()).text;
+    /* v1.2 (F-10): 문자 결과의 점수·등급은 res.message 안에 있다. */
+    var isMsg = res.kind === 'message';
+    var score = isMsg ? (res.message && res.message.score) : res.score;
+    var level = isMsg ? (res.message && res.message.level) : res.level;
     S.hist.unshift({
-      t: new Date().toISOString(), kind: res.kind, score: res.score,
-      level: res.level, label: res.label || 'none', ex: masked.slice(0, 90),
-      n: res.kind === 'message' ? (res.message.signals || []).length : res.signals.length
+      t: new Date().toISOString(), kind: res.kind, score: score,
+      level: level, label: res.label || 'none', ex: masked.slice(0, 90),
+      n: isMsg ? ((res.message && res.message.signals) || []).length : res.signals.length
     });
     S.hist = S.hist.slice(0, 12);
     save(); renderHistory();
@@ -2479,7 +2570,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
   }
 
   /* ───────────── report ───────────── */
-  function buildReport() {
+  function buildReport(silent) {
     var platform = platformName($('rpPlatform').value);
     var reason = {
       fake: T('가짜·대가성 리뷰(가짜 참여 정책 위반)', 'Fake or incentivized review (fake engagement policy)'),
@@ -2490,13 +2581,18 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
     }[$('rpReason').value];
     var facts = $('rpFacts').value.trim() || T('(사실 관계 미기재)', '(facts not provided)');
     var rv = $('rvText').value.trim();
-    var cur = rv.length >= 3 ? E.classifyReview(rv, { rating: 5, profileName: S.biz }) : lastScan;
-    var sig = cur && cur.signals ? cur.signals.slice(0, 4).map(function (s) { return s.id + ' ' + s.name; }).join(', ') : T('신호 미기재', 'no signals listed');
+    /* v1.2 (F-07/F-08): 지금 입력된 리뷰만 쓰고(비면 신호 없음), 신호명은 화면 언어에 맞춘다.
+       직전 스캔(lastScan) 결과를 신고문에 끌어오지 않는다. */
+    var cur = rv.length >= 3 ? E.classifyReview(rv, { rating: 5, profileName: S.biz }) : null;
+    var sig = cur && cur.signals.length
+      ? cur.signals.slice(0, 4).map(function (s) { return s.id + ' ' + (LANG === 'en' ? (s.nameEn || s.name) : s.name); }).join(', ')
+      : T('신호 미기재', 'no signals listed');
+    var rvUrl = ($('packUrl') && $('packUrl').value.trim()) || '';
     var today = new Date().toISOString().slice(0, 10);
     var biz = S.biz || T('(사업장명)', '(business name)');
     var text = LANG === 'en'
-      ? 'To: ' + platform + ' Trust & Safety\nSubject: Report request — suspected policy-violating review\n\nBusiness: ' + biz + '\nReview: (link attached)\nReason: ' + reason + '\nObserved signals: ' + sig + '\nFacts: ' + facts + '\n\nRequest: We are reporting this content for review under your policies on fake engagement and, if it is found to violate them, remove it from the listing. We can provide booking records, receipts or correspondence to support this request. We are not asking you to conclude that the review is false; we are asking for a policy review.\n\nReport path: the platform console reporting flow\nPrepared by ' + (S.owner || '—') + ', ' + biz + ' · ' + today
-      : '수신: ' + platform + ' 정책팀\n제목: 정책 위반 의심 리뷰 신고 및 검토 요청\n\n사업장: ' + biz + '\n대상 리뷰: (링크 첨부)\n사유: ' + reason + '\n관찰된 신호: ' + sig + '\n사실 관계: ' + facts + '\n\n신고 요청: 위 내용이 가짜 참여 금지 정책에 위반되는지 검토하시고, 위반으로 판단되면 게시물을 삭제해 주시기 바랍니다. 예약 기록·영수증·통화 기록 등 근거 자료를 요청하시면 제공하겠습니다. 리뷰가 거짓이라고 단정해 달라는 요청이 아니라, 정책 검토를 요청드리는 것입니다.\n\n신고 경로: 플랫폼 콘솔의 신고 절차\n작성: ' + biz + ' ' + (S.owner || '—') + ' · ' + today;
+      ? 'To: ' + platform + ' Trust & Safety\nSubject: Report request — suspected policy-violating review\n\nBusiness: ' + biz + '\nReview: ' + (rvUrl || '(link attached)') + '\nReason: ' + reason + '\nObserved signals: ' + sig + '\nFacts: ' + facts + '\n\nRequest: We are reporting this content for review under your policies on fake engagement and, if it is found to violate them, remove it from the listing. We can provide booking records, receipts or correspondence to support this request. We are not asking you to conclude that the review is false; we are asking for a policy review.\n\nReport path: the platform console reporting flow\nPrepared by ' + (S.owner || '—') + ', ' + biz + ' · ' + today
+      : '수신: ' + platform + ' 정책팀\n제목: 정책 위반 의심 리뷰 신고 및 검토 요청\n\n사업장: ' + biz + '\n대상 리뷰: ' + (rvUrl || '(링크 첨부)') + '\n사유: ' + reason + '\n관찰된 신호: ' + sig + '\n사실 관계: ' + facts + '\n\n신고 요청: 위 내용이 가짜 참여 금지 정책에 위반되는지 검토하시고, 위반으로 판단되면 게시물을 삭제해 주시기 바랍니다. 예약 기록·영수증·통화 기록 등 근거 자료를 요청하시면 제공하겠습니다. 리뷰가 거짓이라고 단정해 달라는 요청이 아니라, 정책 검토를 요청드리는 것입니다.\n\n신고 경로: 플랫폼 콘솔의 신고 절차\n작성: ' + biz + ' ' + (S.owner || '—') + ' · ' + today;
     var lint = E.lintEvidence(text);
     $('reportOut').textContent = text;
     $('reportOut').setAttribute('data-filled', '1');
@@ -2508,7 +2604,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
       el.innerHTML = '<div class="note danger" style="margin-top:10px"><span class="ni">🛑</span><span><b>' + esc(T('린트 실패 — 복사를 막았습니다.', 'Lint failed — copying is blocked.')) + '</b><br>' +
         esc(lint.fails.map(function (f) { return f.id + ' ' + f.why; }).join(' · ')) + '</span></div>';
     }
-    toast(T('신고문을 만들었습니다', 'Report ready'));
+    if (!silent) toast(T('신고문을 만들었습니다', 'Report ready'));
   }
 
   /* ───────────── campaign ───────────── */
@@ -2535,7 +2631,9 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
     var saveable = (res.verdict === 'pass' || res.verdict === 'warn') && !copyBlock;
     $('btnCampaignSave').disabled = !saveable;
     var cls = res.verdict === 'pass' && !copyBlock ? 'ok' : res.verdict === 'block' || copyBlock ? 'danger' : 'warn';
-    var title = res.verdict === 'pass' && !copyBlock
+    var title = copyBlock
+      ? T('⛔ 차단 — 요청 문구에 금지 표현이 있습니다', '⛔ Blocked — the request copy contains a banned pattern')
+      : res.verdict === 'pass'
       ? T('✅ 통과 — 저장할 수 있습니다', '✅ Pass — can be saved')
       : res.verdict === 'block'
         ? T('⛔ 차단 — FTC 규칙 위반', '⛔ Blocked — FTC rule violation')
@@ -2571,6 +2669,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
   }
 
   /* ───────────── listing ───────────── */
+  var lastListing = null;
   function runListing() {
     var official = {
       name: $('offName').value, phone: $('offPhone').value, address: $('offAddress').value,
@@ -2582,7 +2681,13 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
       description: $('candDesc').value, verified: $('candVerified').checked,
       photoHashMatch: $('candPhoto').checked
     };
-    var r = E.classifyListing(cand, official);
+    lastListing = { official: official, cand: cand, r: E.classifyListing(cand, official) };
+    renderListing(lastListing);
+    toast(T('비교를 마쳤습니다', 'Comparison ready'));
+  }
+  /* 분리한 렌더러 — 언어 전환 시에도 같은 결과로 다시 그린다(F-09). */
+  function renderListing(st) {
+    var official = st.official, cand = st.cand, r = st.r;
     var lv = levelInfo(r.level);
     var h = '<div class="card pad-lg"><div class="risk"><div class="gauge" style="--p:' + r.score + ';--col:' + lv.color + '"><b>' + r.score + '<i>/100</i></b></div>';
     h += '<div class="risk-main"><span class="lv badge-lv ' + lv.cls + '">● ' + T(lv.ko, lv.en) + '</span>';
@@ -2609,7 +2714,6 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
     }
     h += '<div class="note info" style="margin-top:12px"><span class="ni">🔗</span><span>' + esc(T('신고 URL은 아직 확인되지 않아 링크를 만들지 않습니다. 플랫폼의 “다른 소유자 주장” 절차를 이용하세요.', 'Report URLs are not verified yet, so no link is generated. Use the platform’s “claim as owner” flow.')) + '</span></div>';
     $('lstResult').innerHTML = h;
-    toast(T('비교를 마쳤습니다', 'Comparison ready'));
   }
 
   /* ───────────── settings ───────────── */
@@ -2652,8 +2756,9 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
       var p = plans[i]; if (!p) return;
       var pr = PRICE[k];
       p.querySelector('.price b').textContent = '$' + (b === 'y' ? pr.y : pr.m);
+      var ya = Number(pr.ya).toLocaleString('en-US');
       p.querySelector('.per').textContent = b === 'y'
-        ? T('월 환산 · 연 $' + pr.ya, 'billed $' + pr.ya + ' / year')
+        ? T('월 환산 · 연 $' + ya, 'billed $' + ya + ' / year')
         : T('월 $' + pr.m, '$' + pr.m + ' / month');
     });
   }
@@ -2709,8 +2814,15 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
     $('btnClear').addEventListener('click', function () {
       $('scanText').value = ''; $('metaCompetitors').value = '';
       $('metaNew').checked = false; $('metaBurst').checked = false;
-      $('resBody').hidden = true; $('resEmpty').hidden = false; $('maskCard').hidden = true;
+      ['packPostedAt', 'packWeek', 'packUrl', 'packShot'].forEach(function (id) { if ($(id)) $(id).value = ''; });
+      $('resBody').hidden = true; $('resBody').innerHTML = ''; $('resEmpty').hidden = false; $('maskCard').hidden = true;
       lastScan = null; lastAI = null;
+    });
+    /* 증거 팩 입력 → JSON 다시 그리기 (F-03) */
+    ['packPostedAt', 'packWeek', 'packUrl', 'packShot'].forEach(function (id) {
+      var n = $(id); if (!n) return;
+      n.addEventListener('input', updatePack);
+      n.addEventListener('change', updatePack);
     });
     $('piiToggle').addEventListener('change', function () { S.pii = $('piiToggle').checked; save(); syncPiiBadge(); });
     $('scanText').addEventListener('input', debounce(function () {

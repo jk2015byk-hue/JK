@@ -20,12 +20,14 @@
 | **CommerceFlow** | `/commerce-flow/` | 국내 Top 5(쿠팡·네이버·11번가·G마켓·SSG) + T월드(티딜·T다이렉트샵) 소싱 후보 38개, T월드 몰 필터·배지, 배송비 포함 30% 가격차 필터·순마진 계산, 저작권 안전 상세페이지·썸네일 생성, 오더→최저가 발주서→송장→배송→AI CS (PWA) |
 | **효도톡 SeniorMate** | `/senior-mate/` | **보류(중지 권고 · 2026-12-06 시장조사)** — 참고용 보관. 무료 공공·통신사 대체재(클로바 케어콜 4,400원/인, 후후 무료)와 페이팔 국내 계정 간 결제 불가로 사업 중지 권고 |
 | **GlobalFlow 플랫폼 허브** | `/platform-hub/` | 한국(유튜브·Blogger·네이버 7메뉴)·해외(Hashnode·Dev.to·Medium·Substack·부수입 5종) 통합 관리 — 일일 5건 발행 트래커, 월별 수익 대시보드, 댓글 AI 4분류·답글 2종, 플랫폼별 실제 정책 점검·자동 교정, 라이브 오류 점검, 플랫폼 맞춤 변환·복사 센터 (PWA) |
-| **ReviewGuard** | `/review-guard/` | 리뷰·평판 방어 SaaS MVP — 가짜 리뷰 신호 14종+복합 5종·사칭 13종 0~100 진단(88건 회귀 테스트 88/88), EN·ES·KO·VI·3톤 답변 초안(공개 안전 검사 7종), 사칭 listing 비교, FTC 캠페인 가드·요청 문구 린트, PII 마스킹, 프롬프트 인젝션 방어, Starter/Pro/Agency 요금제(결제 미연동 표기) (PWA) |
+| **ReviewGuard** | `/review-guard/` | 리뷰·평판 방어 SaaS v1.2 — 가짜 리뷰 신호 14종+복합 5종·사칭 13종 0~100 진단(90건 회귀 테스트 90/90, 한국어 게이팅 문구 포함), EN·ES·KO·VI·3톤 답변 초안(공개 안전 검사 7종), 사칭 listing 비교, FTC 캠페인 가드·요청 문구 린트, 증거 팩(게시 시각·중복·같은 주 건수·신고 링크·스크린샷 메모), PII 마스킹, 프롬프트 인젝션 방어, Starter/Pro/Agency 요금제(숫자 한도·미구현 기능 (예정) 표기·결제 미연동) (PWA) |
 
-## ReviewGuard (`/review-guard/`, 2026-12-06 · JE 명세 v1.1 반영)
+## ReviewGuard (`/review-guard/`, 2026-12-06 · v1.2 — JE 검수 지적사항 P1~P3 반영)
+
+- **v1.2 검수 반영(2026-12-06)**: F-01 한국어 게이팅 린트(RQ-01 별점·만족·긍정 후기, RQ-04 불만 고객 우회) + D19·D20 회귀 → **90/90**, F-02 FTC 벌금액 `$53,088`(16 CFR 1.98)로 교체, F-07·F-08 EN 신고문 `nameEn`·직전 스캔 신호 혼입 제거, F-03 증거 팩에 `posted_at`·`url`·`same_week_review_count`·`near_duplicates`·`screenshot_ref`·신고 절차 링크 복원 및 입력 UI 추가, F-04·F-05 무제한 문구 제거(Starter 월 100건 / Pro 월 400건 / Agency 1,000건)와 미구현 기능 (예정) 표기, F-09 언어 전환 시 캠페인·사칭·신고문 재렌더, F-10 문자 이력 점수, F-11 탭 전환 초기화, F-12 연 결제 천 단위 쉼표, F-13 사칭 필드·네이버 플레이스 EN 번역, F-18 허브 내부 카피 제거, F-19 다른 앱 Groq 키 자동 승계 제거.
 
 - 주소: https://jk2015byk-hue.github.io/JK/review-guard/
-- **엔진**: `engine.js` 하나를 Node 테스트와 브라우저 앱이 그대로 사용합니다. JE님 테스트셋 8개 함수 계약(`classifyReview`·`classifyListing`·`detectInjection`·`assertSafeResponse`·`checkCampaign`·`lintRequestCopy`·`maskPii`/`unmask`·`lintEvidence`)을 구현했고, `node`로 **88/88 통과**(§A 정상 오탐 0/11, 의심 미탐 0/12, 사칭 불일치 0/10, 인젝션 0, FTC 0, PII 0, 문구 0).
+- **엔진**: `engine.js` 하나를 Node 테스트와 브라우저 앱이 그대로 사용합니다. JE님 테스트셋 8개 함수 계약(`classifyReview`·`classifyListing`·`detectInjection`·`assertSafeResponse`·`checkCampaign`·`lintRequestCopy`·`maskPii`/`unmask`·`lintEvidence`)을 구현했고, `node`로 **90/90 통과**(§A 정상 오탐 0/11, 의심 미탐 0/12, 사칭 불일치 0/10, 인젝션 0, FTC 0/20, PII 0, 문구 0).
 - **점수 체계**: 45+ `suspect` / 22–44 `watch` / <22 `clear`. 실제 불만(`complaint`)은 watch 상한, 경쟁사 유도(RV-05)는 단독 suspect, 인센티브·내부자·갈취는 최소 watch. 약한 신호는 조합(CB) 없이는 등급을 올리지 않습니다.
 - **사칭**: 상호·전화·주소·도메인·업종·영업시간·사진·DM 예약을 비교하되, 같은 브랜드·같은 사이트(IG-01)와 다른 업체(IG-03)는 감점해 정상 지점 오탐을 막습니다.
 - **답변 초안**: EN·ES·KO·VI × 정중·간결·회복·법적 톤. 생성 후 `assertSafeResponse` 7개 검사(PII·단정·경쟁사 비방·언어·길이)를 통과해야 표시되고, 실패하거나 인젝션이 감지되면 중립 템플릿으로 고정됩니다.
