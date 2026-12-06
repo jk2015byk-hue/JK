@@ -1,7 +1,7 @@
-/* K-Culture Onboarding Studio — 오프라인 앱 셸 (k-culture-onboarding 폴더 전용, v1)
+/* K-Culture Onboarding Studio — 오프라인 앱 셸 (k-culture-onboarding 폴더 전용, v2)
    이 폴더 안의 화면만 캐시합니다. 같은 저장소의 다른 앱에는 관여하지 않습니다.
    화면은 네트워크 우선(배포 즉시 반영), 실패하면 캐시로 엽니다. */
-const CACHE = 'kculture-onboarding-v1';
+const CACHE = 'kculture-onboarding-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {

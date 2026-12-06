@@ -346,6 +346,8 @@ footer .flinks{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-siz
 footer .flinks a{text-decoration:none;color:var(--celadon-d);border-bottom:1px solid rgba(46,125,107,.3)}
 footer .flinks a:hover{border-bottom-color:var(--celadon)}
 footer .legal{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);font-size:10.5px;color:var(--faint);line-height:1.7}
+footer .legal + .legal{margin-top:6px;padding-top:0;border-top:0}
+footer .legal a{color:var(--celadon-d);text-decoration:none;border-bottom:1px solid rgba(46,125,107,.35)}
 
 /* ── 모바일 하단 CTA ── */
 .stickycta{position:fixed;left:0;right:0;bottom:0;z-index:35;display:none;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
@@ -421,9 +423,9 @@ footer .legal{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);
           <span class="pc-no">KC-01</span>
         </div>
         <h3 data-i18n="card.title">파일럿 한눈에</h3>
-        <p class="pc-sub" data-i18n="card.sub">16~30인 팀을 위한 반나절 프로그램</p>
+        <p class="pc-sub" data-i18n="card.sub">16~40인 팀을 위한 반나절 프로그램</p>
         <dl class="pc-rows">
-          <div class="pc-row"><dt data-i18n="card.k1">최소 인원</dt><dd data-i18n-html="card.v1">16명<small>최대 30명(2트랙 시 40명)</small></dd></div>
+          <div class="pc-row"><dt data-i18n="card.k1">최소 인원</dt><dd data-i18n-html="card.v1">16명<small>최대 40명 · 31인 이상은 2트랙</small></dd></div>
           <div class="pc-row"><dt data-i18n="card.k2">진행 언어</dt><dd data-i18n-html="card.v2">English<small>한국어·통역 옵션</small></dd></div>
           <div class="pc-row"><dt data-i18n="card.k3">소요 시간</dt><dd data-i18n-html="card.v3">2~3시간<small>반나절 기준</small></dd></div>
           <div class="pc-row"><dt data-i18n="card.k4">장소</dt><dd data-i18n-html="card.v4">서울<small>종로 · 강남 · 서초</small></dd></div>
@@ -511,7 +513,7 @@ footer .legal{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);
           <li data-i18n="c2.i2">박물관 관람 포함</li>
           <li data-i18n="c2.i3">비체험 인솔자 1인 동반</li>
         </ul>
-        <p class="cnote" data-i18n="c2.note">시식은 별도입니다. 떡박물관 기준 취소는 3일 전까지이며, 당일~2일 전에는 위약금이 발생합니다.</p>
+        <p class="cnote" data-i18n="c2.note">시식은 별도입니다. 파트너(떡박물관) 자체 취소 기준이 위 표준보다 엄격할 수 있어, 계약 전에 서면으로 안내하고 동의를 받습니다.</p>
         <p class="cmeta"><b data-i18n="ref">레퍼런스</b><span data-i18n="c2.ref">떡박물관 · 종로 — 파트너십 협의 중</span></p>
         <div class="cfoot">
           <span class="price">₩69,000<small data-i18n="cfoot.basis">파일럿 기준가 / 인</small></span>
@@ -554,7 +556,7 @@ footer .legal{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);
     <div class="shead">
       <span class="sno">02</span>
       <h2 data-i18n="pkg.title">파일럿 패키지 — 인원 기준</h2>
-      <p data-i18n="pkg.lead">최소 16인, 1인 기준가 ₩69,000. 아래 금액은 예상치이며 부가세·이동·통역은 별도입니다. 확정 견적은 상담 후 서면으로 드립니다.</p>
+      <p data-i18n="pkg.lead">최소 16인, 최대 40인(31인 이상은 2트랙 별도 견적). 1인 기준가 ₩69,000이며, 아래 금액은 예상치로 부가세·이동·통역은 별도입니다. 확정 견적은 상담 후 서면으로 드립니다.</p>
     </div>
 
     <div class="tiers">
@@ -658,7 +660,7 @@ footer .legal{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);
     <div class="steps">
       <div class="step"><b data-i18n="p1.t">문의</b><p data-i18n="p1.d">폼 또는 메일. 영업일 24시간 안에 회신합니다.</p></div>
       <div class="step"><b data-i18n="p2.t">30분 상담</b><p data-i18n="p2.d">인원·예산·목적·일정을 듣고 코스 1~2개를 추천합니다.</p></div>
-      <div class="step"><b data-i18n="p3.t">확정 · 계약</b><p data-i18n="p3.d">파트너 일정 확인 후 서면 견적. 계약금 30%.</p></div>
+      <div class="step"><b data-i18n="p3.t">확정 · 계약</b><p data-i18n="p3.d">서면 견적 확정 후 계약금 30%, 행사 후 7일 이내 잔금 70%.</p></div>
       <div class="step"><b data-i18n="p4.t">사전 체크</b><p data-i18n="p4.d">D-3 익명 안전·알레르기 설문, 동선·집결 안내.</p></div>
       <div class="step"><b data-i18n="p5.t">현장 · 리포트</b><p data-i18n="p5.d">호스트 동행, 48시간 내 사진과 요약 리포트.</p></div>
     </div>
@@ -673,10 +675,10 @@ footer .legal{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);
     </div>
     <div class="trust">
       <div class="tcard"><div class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></div><h3 data-i18n="tr1.t">영어 진행 호스트</h3><p data-i18n="tr1.d">팀의 업종과 목적을 사전에 브리핑받은 호스트가 진행합니다. 통역이 필요하면 인원·시간에 따라 별도 견적으로 붙입니다.</p></div>
-      <div class="tcard"><div class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><h3 data-i18n="tr2.t">안전 · 알레르기 사전 확인</h3><p data-i18n="tr2.d">D-3에 익명 설문 링크를 보냅니다. 새우젓·견과·글루텐 등 재료 알레르기와 종교·비건 조건을 파트너에 전달하고 응급 연락 체계를 확인합니다.</p></div>
-      <div class="tcard"><div class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14l-4-4 4-4"/><path d="M5 10h9a5 5 0 010 10h-3"/></svg></div><h3 data-i18n="tr3.t">일정 변경 · 환불</h3><p data-i18n="tr3.d">표준 기준은 D-7 이전 무료 변경 1회, D-3 50%, D-1 이후 환불 불가입니다. 파트너 자체 위약금이 더 엄격하면 그 기준을 따르며, 계약서에 먼저 적습니다.</p></div>
+      <div class="tcard"><div class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><h3 data-i18n="tr2.t">안전 · 알레르기 사전 확인</h3><p data-i18n="tr2.d">D-3에 익명 설문 링크를 보냅니다. 새우젓·견과·글루텐 등 재료 알레르기와 채식·할랄 등 식이 조건을 익명으로 확인해 파트너에 전달하고, 응급 연락 체계를 확인합니다.</p></div>
+      <div class="tcard"><div class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14l-4-4 4-4"/><path d="M5 10h9a5 5 0 010 10h-3"/></svg></div><h3 data-i18n="tr3.t">일정 변경 · 환불</h3><p data-i18n="tr3.d">표준 기준은 D-14까지 100% 환불, D-7까지 50% 환불, 72시간 이내에는 환불 0%와 대체 일정 1회입니다. 업체 귀책이나 천재지변으로 진행이 어려운 경우에도 대체 일정 1회를 제공합니다. 파트너 자체 위약금이 더 엄격하면 그 기준을 따르며, 계약서에 먼저 적습니다.</p></div>
       <div class="tcard"><div class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></div><h3 data-i18n="tr4.t">개인정보 최소 수집</h3><p data-i18n="tr4.d">계정을 만들지 않습니다. 참가자 명단·연락처를 받지 않고, 이 페이지의 입력값은 브라우저에만 남습니다. 메일로 보낼 때만 전달됩니다.</p></div>
-      <div class="tcard"><div class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></div><h3 data-i18n="tr5.t">가격 투명성</h3><p data-i18n="tr5.d">확정 전에는 비용이 없습니다. 견적서에 파트너 비용·운영비·부가세를 항목별로 나눠 적고, 숨은 수수료를 두지 않습니다.</p></div>
+      <div class="tcard"><div class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></div><h3 data-i18n="tr5.t">가격 투명성</h3><p data-i18n="tr5.d">확정 전에는 비용이 없습니다. 견적서에 파트너 비용·운영비·부가세를 항목별로 나눠 적고, 숨은 수수료를 두지 않습니다. 정산은 계약금 30%·잔금 70%로 나눠 서면 견적에 명시합니다.</p></div>
       <div class="tcard"><div class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7"/><path d="M2 20h20"/></svg></div><h3 data-i18n="tr6.t">검증 가능한 기록</h3><p data-i18n="tr6.d">파일럿 전에는 후기를 쓰지 않습니다. 파일럿 후에는 실제 만족도와 변경 사항만 숫자로 공개합니다.</p></div>
     </div>
   </section>
@@ -690,9 +692,9 @@ footer .legal{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);
     <div class="faq">
       <details><summary><span class="q">Q1</span><span data-i18n="f1.q">16인 미만도 가능한가요?</span><span class="plus" aria-hidden="true">+</span></summary><div class="ans" data-i18n="f1.a">파일럿 기준은 16인 이상입니다. 10~15인은 국립국악원(클래스당 25인) 같은 소규모 옵션으로 별도 견적이 가능하지만, 1인 단가가 올라갑니다.</div></details>
       <details><summary><span class="q">Q2</span><span data-i18n="f2.q">영어만 가능한가요?</span><span class="plus" aria-hidden="true">+</span></summary><div class="ans" data-i18n="f2.a">기본은 영어 진행입니다. 한국어·중국어·일본어 통역은 인원과 시간에 따라 별도 견적입니다.</div></details>
-      <details><summary><span class="q">Q3</span><span data-i18n="f3.q">결제와 증빙은 어떻게 되나요?</span><span class="plus" aria-hidden="true">+</span></summary><div class="ans" data-i18n="f3.a">확정 계약 후 계약금 30%, 행사 후 잔금을 청구합니다. 세금계산서 또는 인보이스를 발행하며, 사업 형태 확정 후 발행 주체를 서면으로 안내합니다.</div></details>
+      <details><summary><span class="q">Q3</span><span data-i18n="f3.q">결제와 증빙은 어떻게 되나요?</span><span class="plus" aria-hidden="true">+</span></summary><div class="ans" data-i18n="f3.a">확정 후 서면 견적에 동의하면 계약금 30%를 계좌이체로 받고(세금계산서 발행 가능), 행사 후 7일 이내에 잔금 70%를 정산합니다. 발행 주체와 사업자 정보는 계약 시 서면으로 안내하며, 확정 전에는 비용이 없습니다.</div></details>
       <details><summary><span class="q">Q4</span><span data-i18n="f4.q">사진 촬영과 초상권은요?</span><span class="plus" aria-hidden="true">+</span></summary><div class="ans" data-i18n="f4.a">촬영은 선택입니다. 촬영할 때는 참가자 동의서를 받고, 동의하지 않은 사람은 결과물에서 제외합니다.</div></details>
-      <details><summary><span class="q">Q5</span><span data-i18n="f5.q">날짜를 바꾸거나 취소하면요?</span><span class="plus" aria-hidden="true">+</span></summary><div class="ans" data-i18n="f5.a">위 환불 기준을 적용합니다. 파트너 위약금이 발생하는 경우 그 금액을 먼저 안내하고 동의를 받은 뒤 진행합니다.</div></details>
+      <details><summary><span class="q">Q5</span><span data-i18n="f5.q">날짜를 바꾸거나 취소하면요?</span><span class="plus" aria-hidden="true">+</span></summary><div class="ans" data-i18n="f5.a">표준 기준(D-14까지 100% 환불, D-7까지 50% 환불, 72시간 이내 0% 환불·대체 일정 1회)을 적용합니다. 업체 귀책·천재지변으로 진행이 어려운 경우에도 대체 일정 1회를 제공하며, 파트너 위약금이 발생하면 그 금액을 먼저 안내하고 동의를 받은 뒤 진행합니다.</div></details>
       <details><summary><span class="q">Q6</span><span data-i18n="f6.q">파트너가 아직 확정되지 않았는데 계약할 수 있나요?</span><span class="plus" aria-hidden="true">+</span></summary><div class="ans" data-i18n="f6.a">아니요. 파트너 일정이 확정되고 서면 견적에 동의하신 뒤에만 계약금을 받습니다. 그 전에는 어떤 비용도 청구하지 않습니다.</div></details>
       <details><summary><span class="q">Q7</span><span data-i18n="f7.q">왜 가격이 '기준가'인가요?</span><span class="plus" aria-hidden="true">+</span></summary><div class="ans" data-i18n="f7.a">파트너 단가·성수기·인원에 따라 달라지기 때문입니다. 낮은 확정가를 먼저 보여주고 나중에 올리는 방식은 쓰지 않습니다.</div></details>
     </div>
@@ -714,6 +716,7 @@ footer .legal{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);
           <li data-i18n="an.2">'메일 앱으로 보내기'를 누를 때만 내용이 메일로 전달됩니다.</li>
           <li data-i18n="an.3">참가자 개인정보·명단은 받지 않습니다. 인원 수만 알려 주세요.</li>
           <li data-i18n="an.4">확정 전에는 계약금을 받지 않습니다.</li>
+          <li data-i18n="an.5">수집한 문의 정보는 처리 후 30일 뒤 파기합니다.</li>
         </ul>
         <p class="mail"><span data-i18n="an.mail">메일 앱이 없다면</span> <a href="mailto:coater18@gmail.com">coater18@gmail.com</a><span data-i18n="an.mail2"> 으로 같은 내용을 보내 주세요.</span></p>
       </aside>
@@ -738,9 +741,10 @@ footer .legal{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);
             <span class="err" id="eEmail" aria-live="polite"></span>
           </div>
           <div class="field">
-            <label for="fHeads"><span data-i18n="fm.heads">인원 (16~60명)</span><span class="req">*</span></label>
-            <input id="fHeads" name="heads" type="number" min="16" max="60" step="1" value="20" inputmode="numeric" required>
+            <label for="fHeads"><span data-i18n="fm.heads">인원 (16~40명)</span><span class="req">*</span></label>
+            <input id="fHeads" name="heads" type="number" min="16" max="40" step="1" value="20" inputmode="numeric" required>
             <span class="err" id="eHeads" aria-live="polite"></span>
+            <p class="hint" id="headsHint" aria-live="polite"></p>
           </div>
         </div>
         <div class="frow">
@@ -774,11 +778,11 @@ footer .legal{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);
           </div>
           <div class="field">
             <label for="fNote" data-i18n="fm.note">요청사항</label>
-            <textarea id="fNote" name="note" maxlength="500" rows="3" data-i18n-ph="fm.notePh" placeholder="예산, 목적, 알레르기·종교 조건, 원하는 시간대"></textarea>
+            <textarea id="fNote" name="note" maxlength="500" rows="3" data-i18n-ph="fm.notePh" placeholder="예: 선호 체험, 일정 조건, 영수증·세금계산서 여부 등"></textarea>
             <div class="counter"><span id="noteCount">0</span>/500</div>
           </div>
         </div>
-        <label class="check" for="fConsent"><input type="checkbox" id="fConsent"><span><span data-i18n="fm.consent">개인정보 최소 수집 안내를 확인했으며, 이 요청이 확정 예약이 아님을 이해합니다.</span> <span class="req">*</span></span></label>
+        <label class="check" for="fConsent"><input type="checkbox" id="fConsent"><span><span data-i18n="fm.consent">개인정보 수집·이용에 동의합니다 — 수집 항목: 회사명·담당자명·이메일·문의내용 / 목적: 파일럿 견적 및 일정 협의 / 보유기간: 문의 처리 후 30일 보관 후 파기. 이 요청이 확정 예약이 아님을 이해합니다.</span> <span class="req">*</span></span></label>
         <span class="err" id="eConsent" aria-live="polite"></span>
         <div class="formactions">
           <button class="btn pri" type="submit" data-i18n="fm.submit">요약 만들기</button>
@@ -820,9 +824,11 @@ footer .legal{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);
         <p style="margin-top:0" data-i18n="ft.honest">표시된 레퍼런스 업체는 프로그램 벤치마크이며 제휴 체결을 의미하지 않습니다. 가격·일정·파트너는 협의 중이고, 확정 전에는 비용이 발생하지 않습니다.</p>
         <p data-i18n="ft.privacy">개인정보: 계정 없음 · 참가자 명단 미수집 · 입력값은 브라우저에만 · 메일 발송 시에만 전달</p>
         <p data-i18n="ft.offline">오프라인에서도 열립니다 (PWA). 설치·로그인 불필요.</p>
+        <p data-i18n="ft.operator">운영: JK(개인 운영) · 파일럿 기간에는 일정·가격·파트너 조건을 상담으로 협의하고, 확정 조건은 서면 견적에 명시합니다.</p>
       </div>
     </div>
-    <p class="legal">© 2026 K-Culture Onboarding Studio · JK · <span data-i18n="ft.legal">파일럿 단계의 B2B 서비스로, 사업자 정보·계약 주체는 계약 시 서면으로 안내합니다.</span></p>
+    <p class="legal">© 2026 K-Culture Onboarding Studio · <span data-i18n="ft.opLabel">운영 주체</span>: JK · <span data-i18n="ft.legal">파일럿 단계의 B2B 서비스로, 계약 주체·사업자 정보·정산 방식은 상담 후 서면으로 안내합니다.</span></p>
+    <p class="legal"><span data-i18n="ft.contactL">문의·회신</span>: <a href="mailto:coater18@gmail.com">coater18@gmail.com</a> · <span data-i18n="ft.contactD">영업일 24시간 내 회신</span></p>
   </div>
 </footer>
 
@@ -851,8 +857,8 @@ footer .legal{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);
       'hero.lead': '김치, 떡, 도자기, 국악. 서울에서 <b>반나절</b>, 영어 진행으로. 주재원·외국인 신입·인바운드 단체를 위한 문화 온보딩을 기획부터 정산까지 대행합니다.',
       'hero.cta1': '파일럿 견적 요청', 'hero.cta2': '3개 코스 보기',
       'hero.f1': '16인 이상 단체', 'hero.f2': '영어 진행', 'hero.f3': '서울 3개 권역', 'hero.f4': '확정 전 비용 0원',
-      'card.title': '파일럿 한눈에', 'card.sub': '16~30인 팀을 위한 반나절 프로그램',
-      'card.k1': '최소 인원', 'card.v1': '16명<small>최대 30명(2트랙 시 40명)</small>',
+      'card.title': '파일럿 한눈에', 'card.sub': '16~40인 팀을 위한 반나절 프로그램',
+      'card.k1': '최소 인원', 'card.v1': '16명<small>최대 40명 · 31인 이상은 2트랙</small>',
       'card.k2': '진행 언어', 'card.v2': 'English<small>한국어·통역 옵션</small>',
       'card.k3': '소요 시간', 'card.v3': '2~3시간<small>반나절 기준</small>',
       'card.k4': '장소', 'card.v4': '서울<small>종로 · 강남 · 서초</small>',
@@ -876,7 +882,7 @@ footer .legal{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);
       'c2.desc': '쌀가루를 빚어 절편 두 가지와 다식을 만듭니다. 손끝으로 익히는 한국의 의례 음식 — 완성품은 포장해 돌아갑니다. 종로 떡박물관의 외국인 단체 프로그램을 레퍼런스로 삼았습니다.',
       'c2.time': '90분 (관람 포함)', 'c2.size': '20인 이상', 'c2.lang': '영어 지원 협의', 'c2.place': '종로 돈화문로',
       'c2.i1': '재료 · 도구 · 포장', 'c2.i2': '박물관 관람 포함', 'c2.i3': '비체험 인솔자 1인 동반',
-      'c2.note': '시식은 별도입니다. 떡박물관 기준 취소는 3일 전까지이며, 당일~2일 전에는 위약금이 발생합니다.',
+      'c2.note': '시식은 별도입니다. 파트너(떡박물관) 자체 취소 기준이 위 표준보다 엄격할 수 있어, 계약 전에 서면으로 안내하고 동의를 받습니다.',
       'c2.ref': '떡박물관 · 종로 — 파트너십 협의 중',
       'c3.tag': '커스텀', 'c3.name': '도자 · 국악 팀빌딩', 'c3.sub': 'Ceramics & Gugak Team-building',
       'c3.desc': '세라믹 원데이, 슬립캐스팅, 장구·사물놀이 중 팀에 맞는 조합을 고릅니다. 손에 남는 그릇과 몸에 남는 리듬으로 팀이 하나가 되는 2~3시간.',
@@ -887,7 +893,7 @@ footer .legal{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);
       'spec.time': '시간', 'spec.size': '인원', 'spec.lang': '언어', 'spec.place': '장소',
       'ref': '레퍼런스', 'cfoot.basis': '파일럿 기준가 / 인', 'cfoot.pick': '이 코스로 견적',
       'pkg.title': '파일럿 패키지 — 인원 기준',
-      'pkg.lead': '최소 16인, 1인 기준가 ₩69,000. 아래 금액은 예상치이며 부가세·이동·통역은 별도입니다. 확정 견적은 상담 후 서면으로 드립니다.',
+      'pkg.lead': '최소 16인, 최대 40인(31인 이상은 2트랙 별도 견적). 1인 기준가 ₩69,000이며, 아래 금액은 예상치로 부가세·이동·통역은 별도입니다. 확정 견적은 상담 후 서면으로 드립니다.',
       't1.name': 'Team', 't1.head': '16~19인 · 반나절', 't1.price': '₩1,104,000~1,311,000', 't1.priceSub': '예상 · 1인 ₩69,000 기준',
       't1.i1': '코스 1개 (2~3시간)', 't1.i2': '영어 진행 호스트 1인', 't1.i3': '사전 브리핑 15분', 't1.i4': '48시간 내 요약 리포트 1장',
       't2.badge': '추천', 't2.name': 'Group', 't2.head': '20~24인 · 반나절', 't2.price': '₩1,380,000~1,656,000', 't2.priceSub': '예상 · 1인 ₩69,000 기준',
@@ -901,26 +907,26 @@ footer .legal{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);
       'calc.fine': '부가세·이동·통역 별도. 파트너 일정과 성수기에 따라 달라집니다. 이 금액은 청구서가 아닙니다.',
       'opt.kimchi': 'K-김치 · 발효 체험', 'opt.tteok': '전통 떡 · 다식 만들기', 'opt.craft': '도자 · 국악 팀빌딩', 'opt.undecided': '아직 미정',
       'ex.photo': '사진·영상 기록', 'ex.bus': '서울 시내 왕복 버스', 'ex.report': '다국어 온보딩 리포트', 'ex.brief': '사내 사전 브리핑 30분',
-      'calc.perLine': '{n}명 × ₩69,000', 'calc.extra': '추가 항목', 'calc.warnKimchi': '김치 코스는 24인 정원입니다. 25인 이상은 2개 세션으로 진행하며, 견적은 상담에서 확정합니다.', 'calc.warnTteok': '떡 코스는 20인 이상부터입니다. 20인 미만은 다른 코스로 안내드립니다.', 'calc.warnCraft': '국악은 회당 25인, 도자기는 최대 40인까지 가능합니다. 초과 시 2트랙으로 나눕니다.',
+      'calc.perLine': '{n}명 × ₩69,000', 'calc.extra': '추가 항목', 'calc.warnKimchi': '김치 코스는 24인 정원입니다. 25인 이상은 2개 세션으로 진행하며, 견적은 상담에서 확정합니다.', 'calc.warnTteok': '떡 코스는 20인 이상부터입니다. 20인 미만은 다른 코스로 안내드립니다.', 'calc.warnCraft': '국악은 회당 25인, 도자기는 최대 40인까지 가능합니다. 초과 시 2트랙으로 나눕니다.', 'calc.warnCraftMin': '도자·국악 코스는 최소 20인부터 진행합니다. 16~19인은 다른 코스로 안내드립니다.',
       'proc.title': '문의부터 리포트까지', 'proc.lead': '확정 전에는 비용이 없습니다. 파트너 일정이 잡히고 서면 견적에 동의하신 뒤에만 계약금을 받습니다.',
       'p1.t': '문의', 'p1.d': '폼 또는 메일. 영업일 24시간 안에 회신합니다.',
       'p2.t': '30분 상담', 'p2.d': '인원·예산·목적·일정을 듣고 코스 1~2개를 추천합니다.',
-      'p3.t': '확정 · 계약', 'p3.d': '파트너 일정 확인 후 서면 견적. 계약금 30%.',
+      'p3.t': '확정 · 계약', 'p3.d': '서면 견적 확정 후 계약금 30%, 행사 후 7일 이내 잔금 70%.',
       'p4.t': '사전 체크', 'p4.d': 'D-3 익명 안전·알레르기 설문, 동선·집결 안내.',
       'p5.t': '현장 · 리포트', 'p5.d': '호스트 동행, 48시간 내 사진과 요약 리포트.',
       'trust.title': '운영 기준을 먼저 적습니다', 'trust.lead': '회사가 외국인 팀을 맡길 때 확인하는 것들 — 언어, 안전, 환불, 개인정보. 말이 아니라 계약서와 절차로 남깁니다.',
       'tr1.t': '영어 진행 호스트', 'tr1.d': '팀의 업종과 목적을 사전에 브리핑받은 호스트가 진행합니다. 통역이 필요하면 인원·시간에 따라 별도 견적으로 붙입니다.',
-      'tr2.t': '안전 · 알레르기 사전 확인', 'tr2.d': 'D-3에 익명 설문 링크를 보냅니다. 새우젓·견과·글루텐 등 재료 알레르기와 종교·비건 조건을 파트너에 전달하고 응급 연락 체계를 확인합니다.',
-      'tr3.t': '일정 변경 · 환불', 'tr3.d': '표준 기준은 D-7 이전 무료 변경 1회, D-3 50%, D-1 이후 환불 불가입니다. 파트너 자체 위약금이 더 엄격하면 그 기준을 따르며, 계약서에 먼저 적습니다.',
+      'tr2.t': '안전 · 알레르기 사전 확인', 'tr2.d': 'D-3에 익명 설문 링크를 보냅니다. 새우젓·견과·글루텐 등 재료 알레르기와 채식·할랄 등 식이 조건을 익명으로 확인해 파트너에 전달하고, 응급 연락 체계를 확인합니다.',
+      'tr3.t': '일정 변경 · 환불', 'tr3.d': '표준 기준은 D-14까지 100% 환불, D-7까지 50% 환불, 72시간 이내에는 환불 0%와 대체 일정 1회입니다. 업체 귀책이나 천재지변으로 진행이 어려운 경우에도 대체 일정 1회를 제공합니다. 파트너 자체 위약금이 더 엄격하면 그 기준을 따르며, 계약서에 먼저 적습니다.',
       'tr4.t': '개인정보 최소 수집', 'tr4.d': '계정을 만들지 않습니다. 참가자 명단·연락처를 받지 않고, 이 페이지의 입력값은 브라우저에만 남습니다. 메일로 보낼 때만 전달됩니다.',
-      'tr5.t': '가격 투명성', 'tr5.d': '확정 전에는 비용이 없습니다. 견적서에 파트너 비용·운영비·부가세를 항목별로 나눠 적고, 숨은 수수료를 두지 않습니다.',
+      'tr5.t': '가격 투명성', 'tr5.d': '확정 전에는 비용이 없습니다. 견적서에 파트너 비용·운영비·부가세를 항목별로 나눠 적고, 숨은 수수료를 두지 않습니다. 정산은 계약금 30%·잔금 70%로 나눠 서면 견적에 명시합니다.',
       'tr6.t': '검증 가능한 기록', 'tr6.d': '파일럿 전에는 후기를 쓰지 않습니다. 파일럿 후에는 실제 만족도와 변경 사항만 숫자로 공개합니다.',
       'faq.title': '자주 묻는 질문',
       'f1.q': '16인 미만도 가능한가요?', 'f1.a': '파일럿 기준은 16인 이상입니다. 10~15인은 국립국악원(클래스당 25인) 같은 소규모 옵션으로 별도 견적이 가능하지만, 1인 단가가 올라갑니다.',
       'f2.q': '영어만 가능한가요?', 'f2.a': '기본은 영어 진행입니다. 한국어·중국어·일본어 통역은 인원과 시간에 따라 별도 견적입니다.',
-      'f3.q': '결제와 증빙은 어떻게 되나요?', 'f3.a': '확정 계약 후 계약금 30%, 행사 후 잔금을 청구합니다. 세금계산서 또는 인보이스를 발행하며, 사업 형태 확정 후 발행 주체를 서면으로 안내합니다.',
+      'f3.q': '결제와 증빙은 어떻게 되나요?', 'f3.a': '확정 후 서면 견적에 동의하면 계약금 30%를 계좌이체로 받고(세금계산서 발행 가능), 행사 후 7일 이내에 잔금 70%를 정산합니다. 발행 주체와 사업자 정보는 계약 시 서면으로 안내하며, 확정 전에는 비용이 없습니다.',
       'f4.q': '사진 촬영과 초상권은요?', 'f4.a': '촬영은 선택입니다. 촬영할 때는 참가자 동의서를 받고, 동의하지 않은 사람은 결과물에서 제외합니다.',
-      'f5.q': '날짜를 바꾸거나 취소하면요?', 'f5.a': '위 환불 기준을 적용합니다. 파트너 위약금이 발생하는 경우 그 금액을 먼저 안내하고 동의를 받은 뒤 진행합니다.',
+      'f5.q': '날짜를 바꾸거나 취소하면요?', 'f5.a': '표준 기준(D-14까지 100% 환불, D-7까지 50% 환불, 72시간 이내 0% 환불·대체 일정 1회)을 적용합니다. 업체 귀책·천재지변으로 진행이 어려운 경우에도 대체 일정 1회를 제공하며, 파트너 위약금이 발생하면 그 금액을 먼저 안내하고 동의를 받은 뒤 진행합니다.',
       'f6.q': '파트너가 아직 확정되지 않았는데 계약할 수 있나요?', 'f6.a': '아니요. 파트너 일정이 확정되고 서면 견적에 동의하신 뒤에만 계약금을 받습니다. 그 전에는 어떤 비용도 청구하지 않습니다.',
       'f7.q': '왜 가격이 \'기준가\'인가요?', 'f7.a': '파트너 단가·성수기·인원에 따라 달라지기 때문입니다. 낮은 확정가를 먼저 보여주고 나중에 올리는 방식은 쓰지 않습니다.',
       'apply.title': '파일럿 견적 요청',
@@ -930,18 +936,19 @@ footer .legal{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);
       'an.2': '\'메일 앱으로 보내기\'를 누를 때만 내용이 메일로 전달됩니다.',
       'an.3': '참가자 개인정보·명단은 받지 않습니다. 인원 수만 알려 주세요.',
       'an.4': '확정 전에는 계약금을 받지 않습니다.',
+      'an.5': '수집한 문의 정보는 처리 후 30일 뒤 파기합니다.',
       'an.mail': '메일 앱이 없다면', 'an.mail2': ' 으로 같은 내용을 보내 주세요.',
-      'fm.org': '회사 · 단체명', 'fm.name': '담당자 이름', 'fm.orgPh': '예: ALTANA Korea', 'fm.namePh': '예: JK Jung', 'fm.email': '업무 이메일', 'fm.heads': '인원 (16~60명)',
+      'fm.org': '회사 · 단체명', 'fm.name': '담당자 이름', 'fm.orgPh': '예: ALTANA Korea', 'fm.namePh': '예: JK Jung', 'fm.email': '업무 이메일', 'fm.heads': '인원 (16~40명)', 'fm.over40': '40인 초과는 별도 견적으로 안내드립니다 — 견적 문의로 연락 주세요.', 'fm.min20': '도자·국악 코스는 최소 20인부터 진행합니다. 16~19인은 다른 코스로 안내드립니다.',
       'fm.course': '희망 코스', 'fm.date': '희망 날짜', 'fm.dateUnknown': '아직 미정 — 상담 후 정하고 싶어요',
-      'fm.lang': '선호 언어', 'fm.note': '요청사항', 'fm.notePh': '예산, 목적, 알레르기·종교 조건, 원하는 시간대',
-      'fm.consent': '개인정보 최소 수집 안내를 확인했으며, 이 요청이 확정 예약이 아님을 이해합니다.',
+      'fm.lang': '선호 언어', 'fm.note': '요청사항', 'fm.notePh': '예: 선호 체험, 일정 조건, 영수증·세금계산서 여부 등',
+      'fm.consent': '개인정보 수집·이용에 동의합니다 — 수집 항목: 회사명·담당자명·이메일·문의내용 / 목적: 파일럿 견적 및 일정 협의 / 보유기간: 문의 처리 후 30일 보관 후 파기. 이 요청이 확정 예약이 아님을 이해합니다.',
       'fm.submit': '요약 만들기', 'fm.reset': '입력 지우기',
       'fm.fine': '보내는 사람의 메일 앱이 열립니다. 자동 발송되지 않으며, 내용을 확인하고 직접 보내 주세요.',
       'lang.en': 'English', 'lang.both': '한국어 + English', 'lang.ko': '한국어', 'lang.etc': '기타 (요청사항에 기재)',
       'sum.title': '요약이 준비되었습니다', 'sum.desc': '아래 내용을 메일로 보내거나 복사해 주세요. 이 화면을 닫으면 입력값은 남지 않습니다.',
       'sum.mail': '메일 앱으로 보내기', 'sum.copy': '요약 복사', 'sum.close': '닫기',
       'err.org': '회사·단체명을 2자 이상 입력해 주세요.', 'err.email': '올바른 이메일 주소를 입력해 주세요.',
-      'err.heads': '16~60 사이의 인원을 입력해 주세요.', 'err.date': '날짜를 선택하거나 \'미정\'을 체크해 주세요.', 'err.datePast': '오늘 이후 날짜를 선택해 주세요.',
+      'err.heads': '16~40 사이의 인원을 입력해 주세요. 40인 초과는 별도 문의로 안내드립니다.', 'err.date': '날짜를 선택하거나 \'미정\'을 체크해 주세요.', 'err.datePast': '오늘 이후 날짜를 선택해 주세요.',
       'err.consent': '개인정보 안내 확인에 체크해 주세요.', 'err.course': '코스를 선택해 주세요.',
       'toast.copied': '요약을 복사했습니다', 'toast.copyFail': '복사가 막혔습니다 — 요약을 길게 눌러 복사해 주세요.',
       'toast.needOrg': '회사·단체명을 먼저 입력해 주세요.', 'toast.picked': '코스를 선택했습니다 — 인원과 추가 항목을 조정하세요',
@@ -957,7 +964,8 @@ footer .legal{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);
       'ft.honest': '표시된 레퍼런스 업체는 프로그램 벤치마크이며 제휴 체결을 의미하지 않습니다. 가격·일정·파트너는 협의 중이고, 확정 전에는 비용이 발생하지 않습니다.',
       'ft.privacy': '개인정보: 계정 없음 · 참가자 명단 미수집 · 입력값은 브라우저에만 · 메일 발송 시에만 전달',
       'ft.offline': '오프라인에서도 열립니다 (PWA). 설치·로그인 불필요.',
-      'ft.legal': '파일럿 단계의 B2B 서비스로, 사업자 정보·계약 주체는 계약 시 서면으로 안내합니다.',
+      'ft.legal': '파일럿 단계의 B2B 서비스로, 계약 주체·사업자 정보·정산 방식은 상담 후 서면으로 안내합니다.', 'ft.opLabel': '운영 주체',
+      'ft.operator': '운영: JK(개인 운영) · 파일럿 기간에는 일정·가격·파트너 조건을 상담으로 협의하고, 확정 조건은 서면 견적에 명시합니다.', 'ft.contactL': '문의·회신', 'ft.contactD': '영업일 24시간 내 회신',
       'sticky.programs': '코스 보기', 'sticky.apply': '견적 요청',
       'mail.subject': '[K-Culture Pilot] {org} · {n}명 · {course}'
     },
@@ -973,8 +981,8 @@ footer .legal{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);
       'hero.lead': 'Kimchi, rice cake, ceramics, gugak. Half a day in Seoul, led in English. We plan and run cultural onboarding for relocating staff, international hires and inbound groups — from the first brief to the final invoice.',
       'hero.cta1': 'Request a pilot quote', 'hero.cta2': 'See the three courses',
       'hero.f1': 'Groups of 16+', 'hero.f2': 'Led in English', 'hero.f3': 'Three Seoul districts', 'hero.f4': 'No cost before confirmation',
-      'card.title': 'The pilot at a glance', 'card.sub': 'A half-day programme for teams of 16–30',
-      'card.k1': 'Minimum group', 'card.v1': '16 people<small>up to 30 (40 with two tracks)</small>',
+      'card.title': 'The pilot at a glance', 'card.sub': 'A half-day programme for teams of 16–40',
+      'card.k1': 'Minimum group', 'card.v1': '16 people<small>up to 40 · 31+ as two tracks</small>',
       'card.k2': 'Language', 'card.v2': 'English<small>Korean or interpreting optional</small>',
       'card.k3': 'Duration', 'card.v3': '2–3 hours<small>half-day format</small>',
       'card.k4': 'Location', 'card.v4': 'Seoul<small>Jongno · Gangnam · Seocho</small>',
@@ -998,7 +1006,7 @@ footer .legal{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);
       'c2.desc': 'Shape rice-flour dough into two kinds of jeolpyeon and pressed dasik. A ritual food learned by hand — and you take your box home. Based on the foreign-group programme at the Tteok Museum in Jongno.',
       'c2.time': '90 minutes (incl. museum)', 'c2.size': '20+ people', 'c2.lang': 'English support on request', 'c2.place': 'Donhwamun-ro, Jongno',
       'c2.i1': 'Ingredients, tools and boxes', 'c2.i2': 'Museum entry included', 'c2.i3': 'One accompanying non-participant host',
-      'c2.note': 'Tasting is billed separately. Under the museum\'s terms, cancellation is free up to three days before; one to two days before incurs a penalty.',
+      'c2.note': 'Tasting is billed separately. The venue\'s own cancellation terms may be stricter than our standard, so they are confirmed in writing before you agree.',
       'c2.ref': 'Tteok Museum, Jongno — partnership under negotiation',
       'c3.tag': 'Custom', 'c3.name': 'Ceramics & Gugak Team-building', 'c3.sub': 'Ceramics · gugak',
       'c3.desc': 'Choose the mix that fits your team: a ceramics one-day, slip casting, or janggu and samulnori drumming. Two to three hours that leave a bowl in the hand and a rhythm in the body.',
@@ -1009,7 +1017,7 @@ footer .legal{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);
       'spec.time': 'Duration', 'spec.size': 'Group size', 'spec.lang': 'Language', 'spec.place': 'Location',
       'ref': 'Reference', 'cfoot.basis': 'Pilot price / person', 'cfoot.pick': 'Quote this course',
       'pkg.title': 'Pilot packages — by group size',
-      'pkg.lead': 'Minimum 16 people, indicative price ₩69,000 per person. The figures below are estimates; VAT, transport and interpreting are extra. A confirmed quote follows the call, in writing.',
+      'pkg.lead': 'Minimum 16, maximum 40 people (31+ is quoted as two tracks). Indicative price ₩69,000 per person; the figures below are estimates, with VAT, transport and interpreting extra. A confirmed quote follows the call, in writing.',
       't1.name': 'Team', 't1.head': '16–19 people · half day', 't1.price': '₩1,104,000–1,311,000', 't1.priceSub': 'Estimate · ₩69,000 per person',
       't1.i1': 'One course (2–3 hours)', 't1.i2': 'One English-speaking host', 't1.i3': '15-minute pre-brief', 't1.i4': 'One-page summary within 48 hours',
       't2.badge': 'Recommended', 't2.name': 'Group', 't2.head': '20–24 people · half day', 't2.price': '₩1,380,000–1,656,000', 't2.priceSub': 'Estimate · ₩69,000 per person',
@@ -1023,26 +1031,26 @@ footer .legal{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);
       'calc.fine': 'VAT, transport and interpreting extra. Final pricing depends on partner dates and season. This amount is not an invoice.',
       'opt.kimchi': 'K-Kimchi & Fermentation', 'opt.tteok': 'Tteok & Dasik Workshop', 'opt.craft': 'Ceramics & Gugak Team-building', 'opt.undecided': 'Not decided yet',
       'ex.photo': 'Photo & video record', 'ex.bus': 'Round-trip coach in Seoul', 'ex.report': 'Bilingual onboarding report', 'ex.brief': '30-minute internal pre-brief',
-      'calc.perLine': '{n} × ₩69,000', 'calc.extra': 'Add-ons', 'calc.warnKimchi': 'The kimchi course holds 24. Groups over 24 run as two sessions and the quote is confirmed in the call.', 'calc.warnTteok': 'The tteok course starts at 20 people. Under 20 we will suggest another course.', 'calc.warnCraft': 'Gugak takes 25 per class and ceramics up to 40. Larger groups are split into two tracks.',
+      'calc.perLine': '{n} × ₩69,000', 'calc.extra': 'Add-ons', 'calc.warnKimchi': 'The kimchi course holds 24. Groups over 24 run as two sessions and the quote is confirmed in the call.', 'calc.warnTteok': 'The tteok course starts at 20 people. Under 20 we will suggest another course.', 'calc.warnCraft': 'Gugak takes 25 per class and ceramics up to 40. Larger groups are split into two tracks.', 'calc.warnCraftMin': 'The ceramics & gugak course starts at 20 people. For 16–19 we will suggest another course.',
       'proc.title': 'From enquiry to report', 'proc.lead': 'Nothing is charged before confirmation. The deposit is due only after partner dates are fixed and you accept the written quote.',
       'p1.t': 'Enquiry', 'p1.d': 'Form or email. We reply within one business day.',
       'p2.t': '30-minute call', 'p2.d': 'We listen to size, budget, purpose and dates, then suggest one or two courses.',
-      'p3.t': 'Confirm & contract', 'p3.d': 'Partner dates checked, written quote issued. 30% deposit.',
+      'p3.t': 'Confirm & contract', 'p3.d': 'Written quote confirmed, then a 30% deposit; 70% balance within 7 days after the event.',
       'p4.t': 'Pre-checks', 'p4.d': 'Anonymous safety and allergy survey at D-3; route and meeting point shared.',
       'p5.t': 'On the day & report', 'p5.d': 'Host on site; photos and a written summary within 48 hours.',
       'trust.title': 'Our operating standards, in writing', 'trust.lead': 'The things a company checks before handing over a foreign team — language, safety, refunds, privacy. We put them in contracts and procedures, not just words.',
       'tr1.t': 'English-speaking host', 'tr1.d': 'The host is briefed on your industry and purpose beforehand. Interpreting is added by separate quote depending on group size and hours.',
-      'tr2.t': 'Safety & allergy pre-check', 'tr2.d': 'An anonymous survey link goes out at D-3. Ingredient allergies (shrimp paste, nuts, gluten) and religious or vegan needs are passed to the partner, and emergency contacts are confirmed.',
-      'tr3.t': 'Changes & refunds', 'tr3.d': 'Our standard: one free change up to D-7, 50% at D-3, no refund from D-1. Where a partner\'s penalty is stricter, that applies — and it is written in the contract first.',
+      'tr2.t': 'Safety & allergy pre-check', 'tr2.d': 'An anonymous survey link goes out at D-3. Ingredient allergies (shrimp paste, nuts, gluten) and dietary needs such as vegetarian or halal are collected anonymously and passed to the partner, and emergency contacts are confirmed.',
+      'tr3.t': 'Changes & refunds', 'tr3.d': 'Our standard: 100% refund for cancellations up to D-14, 50% up to D-7, and no refund within 72 hours but one alternative date. One alternative date is also offered where the event cannot go ahead because of the partner or force majeure. Where a partner\'s penalty is stricter, that applies — and it is written in the contract first.',
       'tr4.t': 'Minimal data collection', 'tr4.d': 'No accounts. We do not collect participant lists or contact details, and what you type here stays in your browser. It is shared only when you send it by email.',
-      'tr5.t': 'Transparent pricing', 'tr5.d': 'No cost before confirmation. Quotes break out partner fees, operating costs and VAT line by line. No hidden commissions.',
+      'tr5.t': 'Transparent pricing', 'tr5.d': 'No cost before confirmation. Quotes break out partner fees, operating costs and VAT line by line, with no hidden commissions. Payment is split into a 30% deposit and a 70% balance, stated in the written quote.',
       'tr6.t': 'Records you can check', 'tr6.d': 'No testimonials before the pilot. Afterwards we publish only real satisfaction figures and what we changed.',
       'faq.title': 'Frequently asked',
       'f1.q': 'Can we book with fewer than 16 people?', 'f1.a': 'The pilot minimum is 16. For 10–15 people we can quote a smaller option such as the National Gugak Center (25 per class), but the per-person price is higher.',
       'f2.q': 'Is English the only option?', 'f2.a': 'English is standard. Korean, Chinese and Japanese interpreting is quoted separately depending on group size and hours.',
-      'f3.q': 'How do payment and invoices work?', 'f3.a': 'After the contract is confirmed, a 30% deposit, with the balance after the event. We issue a tax invoice or an invoice; the issuing entity is confirmed in writing once the business form is settled.',
+      'f3.q': 'How do payment and invoices work?', 'f3.a': 'Once you accept the written quote, a 30% deposit is paid by bank transfer (a tax invoice can be issued), and the remaining 70% is settled within 7 days after the event. The issuing entity and business details are confirmed in writing at contract. Nothing is charged before confirmation.',
       'f4.q': 'What about photos and consent?', 'f4.a': 'Photography is optional. When we shoot, participants sign a consent form, and anyone who declines is left out of the material.',
-      'f5.q': 'What if we change or cancel the date?', 'f5.a': 'The refund terms above apply. If a partner penalty applies, we tell you the exact amount first and proceed only with your agreement.',
+      'f5.q': 'What if we change or cancel the date?', 'f5.a': 'The standard terms apply: 100% refund for cancellations up to D-14, 50% up to D-7, and no refund within 72 hours but one alternative date. We also offer one alternative date if the partner or force majeure prevents the session. If a partner penalty applies, we tell you the exact amount first and proceed only with your agreement.',
       'f6.q': 'Can we contract before the partner is confirmed?', 'f6.a': 'No. We take a deposit only after partner dates are fixed and you accept the written quote. Nothing is charged before that.',
       'f7.q': 'Why is the price called "indicative"?', 'f7.a': 'Because partner rates, season and group size change it. We do not show a low confirmed price and raise it later.',
       'apply.title': 'Request a pilot quote',
@@ -1052,18 +1060,19 @@ footer .legal{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);
       'an.2': 'Your details reach email only when you press "Send with mail app".',
       'an.3': 'We do not collect participant data or lists — just the group size.',
       'an.4': 'No deposit is taken before confirmation.',
+      'an.5': 'Enquiry details are deleted 30 days after they are handled.',
       'an.mail': 'No mail app?', 'an.mail2': ' — send the same details to the address instead.',
-      'fm.org': 'Company or organisation', 'fm.name': 'Contact name', 'fm.orgPh': 'e.g. ALTANA Korea', 'fm.namePh': 'e.g. JK Jung', 'fm.email': 'Work email', 'fm.heads': 'Group size (16–60)',
+      'fm.org': 'Company or organisation', 'fm.name': 'Contact name', 'fm.orgPh': 'e.g. ALTANA Korea', 'fm.namePh': 'e.g. JK Jung', 'fm.email': 'Work email', 'fm.heads': 'Group size (16–40)', 'fm.over40': 'More than 40 people is quoted separately — please contact us.', 'fm.min20': 'The ceramics & gugak course starts at 20 people. For 16–19 we will suggest another course.',
       'fm.course': 'Preferred course', 'fm.date': 'Preferred date', 'fm.dateUnknown': 'Not fixed yet — decide after the call',
-      'fm.lang': 'Preferred language', 'fm.note': 'Notes', 'fm.notePh': 'Budget, purpose, allergy or religious needs, preferred time of day',
-      'fm.consent': 'I have read the minimal-data notice and understand this request is not a confirmed booking.',
+      'fm.lang': 'Preferred language', 'fm.note': 'Notes', 'fm.notePh': 'e.g. preferred activity, scheduling constraints, receipt or tax invoice needs',
+      'fm.consent': 'I agree to the collection and use of my data — items: company, contact name, email and enquiry details / purpose: pilot quote and scheduling / retention: deleted 30 days after the enquiry is handled. I understand this is not a confirmed booking.',
       'fm.submit': 'Build the summary', 'fm.reset': 'Clear the form',
       'fm.fine': 'Your own mail app opens. Nothing is sent automatically — review it and press send.',
       'lang.en': 'English', 'lang.both': 'Korean + English', 'lang.ko': 'Korean', 'lang.etc': 'Other (note it below)',
       'sum.title': 'Your summary is ready', 'sum.desc': 'Send it by email or copy it. Closing this panel does not keep your input.',
       'sum.mail': 'Send with mail app', 'sum.copy': 'Copy summary', 'sum.close': 'Close',
       'err.org': 'Please enter your company or organisation (at least 2 characters).', 'err.email': 'Please enter a valid email address.',
-      'err.heads': 'Please enter a group size between 16 and 60.', 'err.date': 'Pick a date or tick "not fixed yet".', 'err.datePast': 'Please pick a date after today.',
+      'err.heads': 'Please enter a group size between 16 and 40. Over 40 is quoted separately.', 'err.date': 'Pick a date or tick "not fixed yet".', 'err.datePast': 'Please pick a date after today.',
       'err.consent': 'Please tick the data notice to continue.', 'err.course': 'Please choose a course.',
       'toast.copied': 'Summary copied', 'toast.copyFail': 'Copy was blocked — press and hold the summary to copy it.',
       'toast.needOrg': 'Please enter your company name first.', 'toast.picked': 'Course selected — adjust the group size and add-ons',
@@ -1079,7 +1088,8 @@ footer .legal{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);
       'ft.honest': 'The reference venues shown are programme benchmarks and do not imply a signed partnership. Prices, dates and partners are under negotiation; no cost arises before confirmation.',
       'ft.privacy': 'Privacy: no accounts · no participant lists · input stays in your browser · shared only when you send the email',
       'ft.offline': 'Works offline (PWA). No install or login needed.',
-      'ft.legal': 'A B2B service in its pilot phase; business registration and contracting entity are confirmed in writing at contract.',
+      'ft.legal': 'A B2B service in its pilot phase; the contracting entity, business registration and settlement method are confirmed in writing after the call.', 'ft.opLabel': 'Operated by',
+      'ft.operator': 'Operated by JK directly. During the pilot, dates, pricing and partner terms are agreed in consultation and set out in the written quote.', 'ft.contactL': 'Contact', 'ft.contactD': 'reply within one business day',
       'sticky.programs': 'Courses', 'sticky.apply': 'Get a quote',
       'mail.subject': '[K-Culture Pilot] {org} · {n} pax · {course}'
     }
@@ -1156,6 +1166,7 @@ footer .legal{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);
     }
 
     renderCalc();
+    updateFormHint();
     if (state.summary) { renderSummary(state.summary); }
   }
 
@@ -1166,6 +1177,7 @@ footer .legal{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);
     if ($('fCourse')) $('fCourse').value = course;
     if (heads) { $('cheads').value = clampHeads(heads); $('fHeads').value = clampHeads(heads); }
     renderCalc();
+    updateFormHint();
     var target = $('apply');
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (target) target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
@@ -1203,9 +1215,29 @@ footer .legal{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);
     var warn = '';
     if (course === 'kimchi' && heads > 24) warn = t('calc.warnKimchi');
     else if (course === 'tteok' && heads < 20) warn = t('calc.warnTteok');
+    else if (course === 'craft' && heads < 20) warn = t('calc.warnCraftMin');
     else if (course === 'craft' && heads > 40) warn = t('calc.warnCraft');
     $('calcWarn').textContent = warn;
     $('calcWarn').hidden = !warn;
+  }
+
+  /* 폼 인원 안내: 40인 초과·코스 최소 인원(20인) 경고 */
+  function updateFormHint() {
+    var el = $('headsHint');
+    if (!el) return;
+    var hv = parseInt($('fHeads').value, 10);
+    var course = $('fCourse').value;
+    var msg = '';
+    if (!isNaN(hv) && hv > 40) msg = t('fm.over40');
+    else if (!isNaN(hv) && hv < 20 && (course === 'tteok' || course === 'craft')) msg = t('fm.min20');
+    el.textContent = msg;
+  }
+
+  /* 날짜 '미정' 체크와 날짜 입력 활성/비활성 동기화 */
+  function syncDateUnknown() {
+    var unknown = $('fDateUnknown').checked;
+    $('fDate').disabled = unknown;
+    if (unknown) { $('fDate').value = ''; setErr('eDate', ''); }
   }
 
   /* ─────────── 요약 ─────────── */
@@ -1279,7 +1311,7 @@ footer .legal{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);
     else setErr('eEmail', '');
 
     var hv = parseInt($('fHeads').value, 10);
-    if (isNaN(hv) || hv < 16 || hv > 60) { setErr('eHeads', t('err.heads')); ok = false; firstBad = firstBad || $('fHeads'); }
+    if (isNaN(hv) || hv < 16 || hv > 40) { setErr('eHeads', t('err.heads')); ok = false; firstBad = firstBad || $('fHeads'); }
     else setErr('eHeads', '');
     d.heads = hv;
 
@@ -1356,6 +1388,8 @@ footer .legal{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);
       $('fHeads').value = state.heads;
       $('fCourse').value = state.course;
       $('fDateUnknown').checked = false;
+      syncDateUnknown();
+      updateFormHint();
       if ($('calcWarn') && !$('calcWarn').hidden) showToast($('calcWarn').textContent);
       $('apply').scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     });
@@ -1364,10 +1398,13 @@ footer .legal{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);
       b.addEventListener('click', function () { pickCourse(b.getAttribute('data-pick'), b.getAttribute('data-heads')); });
     });
 
-    $('fDateUnknown').addEventListener('change', function () {
-      $('fDate').disabled = this.checked;
-      if (this.checked) { $('fDate').value = ''; setErr('eDate', ''); }
+    $('fDateUnknown').addEventListener('change', syncDateUnknown);
+    ['fHeads', 'fCourse'].forEach(function (id) {
+      if ($(id)) $(id).addEventListener('input', updateFormHint);
+      if ($(id)) $(id).addEventListener('change', updateFormHint);
     });
+    syncDateUnknown();
+    updateFormHint();
     $('fNote').addEventListener('input', function () {
       $('noteCount').textContent = String($('fNote').value.length);
     });
@@ -1389,7 +1426,9 @@ footer .legal{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);
       $('sumPanel').hidden = true;
       state.summary = null;
       $('noteCount').textContent = '0';
-      $('fDate').disabled = false;
+      $('fDateUnknown').checked = false;
+      syncDateUnknown();
+      updateFormHint();
       ['eOrg', 'eName', 'eEmail', 'eHeads', 'eCourse', 'eDate', 'eConsent'].forEach(function (id) { setErr(id, ''); });
       ['fOrg', 'fName', 'fEmail', 'fHeads', 'fCourse', 'fDate', 'fNote', 'fConsent'].forEach(function (id) {
         if ($(id)) $(id).removeAttribute('aria-invalid');
