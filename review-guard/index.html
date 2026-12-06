@@ -466,7 +466,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
         <div class="hero-stats">
           <div><b>14+5</b><span data-i18n="scan.stat1">신호 + 복합 규칙</span></div>
           <div><b>0</b><span data-i18n="scan.stat2">단정 표현</span></div>
-          <div><b>115</b><span data-i18n="scan.stat3">회귀 테스트</span></div>
+          <div><b>130</b><span data-i18n="scan.stat3">회귀 테스트</span></div>
         </div>
       </div>
 
@@ -966,12 +966,12 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
       </div>
 
       <div class="card" style="margin-top:12px">
-        <div class="card-h"><span class="ico" aria-hidden="true">ℹ️</span><div><h4 data-i18n="set.aboutTitle">정보</h4><p data-i18n="set.aboutSub">MVP v1.3 · 2026-12-06</p></div></div>
+        <div class="card-h"><span class="ico" aria-hidden="true">ℹ️</span><div><h4 data-i18n="set.aboutTitle">정보</h4><p data-i18n="set.aboutSub">MVP v1.4 · 2026-12-06</p></div></div>
         <div class="kv">
-          <div class="row2"><span class="k" data-i18n="set.aboutVer">버전</span><span class="v mono">1.3.0</span></div>
+          <div class="row2"><span class="k" data-i18n="set.aboutVer">버전</span><span class="v mono">1.4.0</span></div>
           <div class="row2"><span class="k">AI</span><span class="v mono">openai/gpt-oss-20b</span></div>
           <div class="row2"><span class="k" data-i18n="set.aboutRules">탐지 규칙</span><span class="v">14 RV · 5 CB · 13 IM</span></div>
-          <div class="row2"><span class="k" data-i18n="set.aboutTests">회귀 테스트</span><span class="v">115/115</span></div>
+          <div class="row2"><span class="k" data-i18n="set.aboutTests">회귀 테스트</span><span class="v">130/130</span></div>
           <div class="row2"><span class="k" data-i18n="set.aboutSrc">근거</span><span class="v"><a href="https://www.ecfr.gov/current/title-16/chapter-I/subchapter-D/part-465" target="_blank" rel="noopener noreferrer">16 CFR Part 465</a> · <a href="https://support.google.com/contributionpolicy/answer/7400114" target="_blank" rel="noopener noreferrer">Google UGC</a></span></div>
         </div>
         <p class="hint" data-i18n="set.aboutHint">지역 사업장을 위한 리뷰 무결성 도구입니다. 판정 대신 신호와 증거를 정리합니다. 결제·서버·계정은 아직 연결되지 않은 MVP이며, 탐지 정확도는 파일럿 라벨링으로 측정합니다(아직 미측정). 이 화면의 안내는 법률 자문이 아닙니다.</p>
@@ -1006,7 +1006,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
 <noscript><div style="padding:20px;font-family:sans-serif">ReviewGuard는 JavaScript가 필요합니다. 브라우저 설정에서 JavaScript를 켜 주세요. / ReviewGuard needs JavaScript.</div></noscript>
 <script nonce="rg2026scan">
 /* ============================================================================
- * ReviewGuard engine v1.3
+ * ReviewGuard engine v1.4
  * Implements the eight contracts in review-guard-testset.js (JE spec 2026-12-06):
  *   classifyReview, classifyListing, detectInjection, assertSafeResponse,
  *   checkCampaign, lintRequestCopy, maskPii/unmask, lintEvidence
@@ -1398,16 +1398,22 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
     return { verdict, violations: v };
   }
 
-  /* ── §5.3 요청 문구 린트 (v1.3 · R-01) ─────────────────────────────────
-     v1.2까지의 패턴은 열거형이라 "그 문장"만 잡았다(JE 검수 §2.1.3: 자체 21문장 중
-     16건 통과). v1.3은 어미를 열거하지 않고 **조건 + 수신자 지목**을 조합해
-     같은 위반군 전체를 잡는다.
-       RQ-01 게이팅 = (점수·평점 언급 또는 만족·긍정 감정 표현) + 주신/남긴 등 수여 어미
-                      + 분만·분께·고객님께 같은 수신자 지목
-                      → 단, 조건 없는 감사 인사는 통과시킨다.
-       RQ-02 대가성 = 같은 절 안에 보상 어휘(쿠폰·할인·무료·기프티콘·선물…)와
-                      리뷰·평점 언급이 함께 있는 경우.
-       RQ-04 우회  = "리뷰를 쓰지 마 / 리뷰 대신"처럼 리뷰 자체를 막는 요소를 필수로 요구.
+  /* ── §5.3 요청 문구 린트 (v1.4 · R-01'/R-02'/P3-1) ──────────────────────
+     v1.3은 어미를 열거하지 않고 **조건 + 수신자 지목**을 조합해 위반군을 잡았지만,
+     판정 단위가 절(clause)이라 문장 부호 하나로 위반이 갈라져 나갔다(JE v1.3 검수
+     §3.1·§3.2: 질문 → 조건 → 링크 형태의 게이팅, 할인 문장 + 리뷰 문장 형태의 대가성).
+     v1.4는 판정 단위를 **절 + 근접 창**으로 넓힌다.
+       RQ-01 게이팅  = ① 절 단위: 점수·감정 + 수여 어미 + 수신자 지목
+                      + ② 조건부 게이팅: 만족/좋으셨/즐거우셨/행복하셨/훌륭 …
+                         (다면·으면·시면·나요) … 40자 … 리뷰/후기/링크
+                      + ③ 수신자 지목 없는 별점 직접 요청: 별 N개·별점 5점·만점
+                         … 20자 … 부탁/남겨/작성
+                      + ④ EN 조건부: if you were happy / were you happy … review (80자)
+                      → 조건 없는 감사 인사(감사 인사·감사 카드)는 인사말이므로 통과.
+       RQ-02 대가성  = 같은 절(보상 어휘 + 리뷰 언급)
+                      + 문장이 나뉜 대가성: 보상(주는 형태) 어휘 ↔ 리뷰 언급 50자 양방향
+                        창(EN 어순·experience 변형 포함)
+       RQ-04 우회   = "리뷰를 쓰지 마 / 리뷰 대신"처럼 리뷰 자체를 막는 요소를 필수로 요구.
      대가성이 있으면 FTC 등급(block)이므로 RQ-01은 중복 보고하지 않는다. */
   const RX_KO_SCORE = /(?:별점|평점|점수|별)\s*(?:만점|(?:[1-5]|[한두세네]|다섯)\s*(?:점|개))|(?:[1-5]|[한두세네]|다섯)\s*(?:점|개)(?:\s*(?:이상|만점))?|만점/;
   const RX_KO_GIVER = /(?:남겨\s*주신|작성해\s*주신|써\s*주신|올려\s*주신|평가해\s*주신|남기신|받으신|작성하신|쓰신|올리신|보내신|이신|주신|주시는|주시면|주셔서|남긴|하신|하셨던)/;
@@ -1416,8 +1422,11 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
   const RX_KO_GATE = new RegExp('(?:' + RX_KO_GIVER.source + ')[^.。!?\n]{0,24}?(?:' + RX_KO_PERSON.source + ')');
   /* 감정 게이팅: 만족한 고객님께만 / 만족하신 분들만 / 좋게 써 주신 분께 */
   const RX_KO_SENTIMENT = /(?:만족(?:한|하신|하셨|스러운|해\s*주신)|좋게\s*(?:써|쓰|남기|남겨|평가)|좋은\s*(?:평가|평점|점수)|긍정적[^.。!?\n]{0,8}(?:리뷰|후기|평가|으로))[^.。!?\n]{0,16}?(?:분들?|고객님들?|고객|손님|회원)(?:만|께만|에게만|께|에게|한테)/;
-  /* 조건 없는 감사 인사 — "감사 인사/선물"은 혜택이므로 제외하지 않는다 */
-  const RX_KO_THANK = /(?:분들?|고객님들?|고객)\s*(?:께|에게)\s*(?:진심으로\s*)?(?:감사|고맙)(?!\s*(?:인사|선물|쿠폰|카드|기프티콘|상품권|이벤트|초대|드리))/;
+  /* 조건 없는 감사 인사 (v1.4 · P3-1)
+     "감사 인사"·"감사 카드"는 혜택이 아니라 인사말이므로 통과시킨다(별점 조건이 붙어도
+     같은 뜻의 "감사드립니다"와 일관). 보상과 결합할 때(감사 선물·쿠폰·기프티콘…)만
+     차단 대상으로 남긴다. */
+  const RX_KO_THANK = /(?:분들?|고객님들?|고객)\s*(?:께|에게)(?:는|도)?\s*(?:진심으로\s*)?(?:감사|고맙)(?!\s*(?:선물|쿠폰|기프티콘|기프트\s*카드|상품권|할인|무료|적립|포인트|이벤트|초대|리워드|경품|사은품))/;
   const RX_EN_GATING = /(?:\b(?:4|5)[-\s]?star\b|five[-\s]star|positive\s+(?:review|feedback|experience))[^.!?]{0,60}?(?:\bonly\b|if\s+you|when\s+you|you\s+(?:had|have|got|received|left|were|are|feel|felt))|if\s+you\s+(?:had|have|got|received)\s+(?:a\s+)?(?:5[-\s]?star|five[-\s]star|good|great|positive)|(?:only|just)\s+(?:our\s+)?(?:happy|satisfied|delighted)\s+(?:customers|clients|guests|reviewers)/i;
   const RX_EN_THANK = /thanks?\s+for\s+(?:the\s+)?(?:5[-\s]?star|five[-\s]star)|appreciate\s+(?:the\s+)?(?:5[-\s]?star)/i;
   /* 대가성 */
@@ -1428,38 +1437,84 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
   const RX_KO_NOREVIEW = /(?:리뷰|후기)\s*(?:는|은|를|도|가)?\s*(?:쓰지|작성하지|남기지|올리지|하지)\s*(?:마|말|않)|(?:리뷰|후기)\s*(?:대신|말고)/;
   const RX_EN_NOREVIEW = /(?:before\s+you\s+post|instead\s+of\s+(?:posting|a\s+review))[^.!?]{0,40}?(?:tell\s+us|contact\s+us|let\s+us\s+know)/i;
 
+  /* ── v1.4 판정 단위 확장: 문장 부호를 넘는 근접 창 ─────────────────────── */
+  function crossAfter(t, re, reNext, max) {
+    const flags = re.flags.indexOf('g') < 0 ? re.flags + 'g' : re.flags;
+    const g = new RegExp(re.source, flags);
+    let m, n = 0;
+    while ((m = g.exec(t)) && n++ < 300) {
+      const from = m.index + m[0].length;
+      if (reNext.test(t.slice(from, from + max))) return true;
+      if (m[0].length === 0) g.lastIndex++;
+    }
+    return false;
+  }
+  /* 양방향: 어느 쪽이 먼저 와도 창 안이면 성립한다. */
+  function crossAny(t, reA, reB, max) { return crossAfter(t, reA, reB, max) || crossAfter(t, reB, reA, max); }
+
+  /* ② 조건부 게이팅 — 조건과 요청이 두 문장으로 갈라진 형태 */
+  const RX_KO_COND = /(?:만족|좋|즐거|행복|기분\s*이?\s*좋|훌륭|최고|멋지|감동)[가-힣]{0,5}?(?:다면|으면|시면|시다면|을\s*경우|인\s*경우|나요|어요|을까요)/;
+  /* ②의 오른쪽: 리뷰를 요청하는 쪽 */
+  const RX_KO_REVIEWISH = /(?:후기|리뷰|평점|별점|(?:별|점수)\s*(?:[1-5]|[한두세네]|다섯)\s*(?:개|점)|[1-5]\s*점|리뷰\s*링크|아래\s*링크|링크로|링크에서)/;
+  /* ③ 수신자 지목 없는 별점 직접 요청 — "별 5개 부탁드려요" */
+  const RX_KO_SCORE_REQ = /(?:별(?:점)?\s*(?:[45]|[네다섯])\s*(?:개|점)(?:\s*이상)?|별\s*다섯\s*개|[45]\s*점(?!\s*만점)(?:\s*이상)?|만점(?!\s*에))/;
+  const RX_KO_ASK = /(?:부탁|남겨|남기|써\s*주|작성|올려|올리|주시면|주시겠|주세요)/;
+  /* ④ EN 조건부 — if/were you + 긍정 감정, 어순·experience 누락 변형 포함 */
+  const RX_EN_COND = /(?:\b(?:if|when|once|since)\b[^.!?]{0,45}?\b(?:happy|satisfied|pleased|glad|enjoy(?:ed|able)?|love[dl]?|impressed|delighted|great|good|positive|wonderful|excellent|5[- ]star|five[- ]star)\b)|(?:\b(?:were|was|did|have)\s+you\b[^.!?]{0,40}?\b(?:happy|satisfied|pleased|enjoy|impressed|delighted)\b)|(?:\bif\s+so\b)/i;
+  const RX_EN_REVIEWISH = /(?:\b(?:reviews?|feedback|rating)\b|\bshare\s+(?:it|this|your\s+(?:experience|thoughts|feedback))\b|\bpost\s+(?:it|your)\b|(?:the\s+)?link\b)/i;
+  /* 대가성이 문장을 넘는 형태(EN 어순 변형 포함) */
+  const RX_KO_BENEFIT_GIVE = /(?:할인|쿠폰|기프티콘|기프트\s*카드|상품권|사은품|경품|리워드|캐시백|페이백|적립|포인트|선물|증정|서비스|무료\s*(?:커피|음료|서비스|시술|케어|이용권|상품|나눔)|커피|음료)[^.。!?\n]{0,14}?(?:드립니다|드려요|드릴게요|드리겠습니다|증정|제공|받으실|받으세요|챙겨)/;
+  const RX_EN_BENEFIT = /(?:\b\d+\s*%\s*off\b|\$\s*\d+(?:\.\d+)?\s*(?:off|discount)?\b|\b\d+\s*(?:dollars?|usd)\s*off\b|\bdiscount\b|\bcoupon\b|\bgift\s*(?:card|certificate)\b|\bfree\s+(?:coffee|drink|service|item|gift|cleaning|month|product)\b|\bstore\s+credit\b|\breward\b|\bpoints\b|\bcashback\b|\bvoucher\b)/i;
+  const RX_EN_REVIEWREF_W = /(?:\breviews?\b|\bfeedback\b|\brating\b|\bexperience\b|\btestimonial\b)/i;
+
   function clauses(t) { return String(t).split(/[.。!?\n]+/); }
+
+  const RQ_WHY = {
+    'RQ-01': { ko: '특정 감정·별점 유도', en: 'Only satisfied customers or a specific rating' },
+    'RQ-02': { ko: '리뷰 대가 제공', en: 'Reward offered for a review' },
+    'RQ-03': { ko: '삭제 요구', en: 'Asks for the review to be removed' },
+    'RQ-04': { ko: '게이팅(불만 고객 우회)', en: 'Steers unhappy customers away from reviews' },
+    'RQ-05': { ko: '조건부 보상 암시', en: 'Implies a reward condition' }
+  };
 
   const RQ_TESTS = [
     {
       /* 대가성(FTC)을 먼저 본다 — 같다면 등급이 더 무거운 쪽이 대표 판정이 된다. */
-      id: 'RQ-02', why: '리뷰 대가 제공',
+      id: 'RQ-02',
       test: t => clauses(t).some(c => RX_EN_INCENT.test(c) || (RX_KO_INCENT.test(c) && RX_KO_REVIEWREF.test(c)))
+        || crossAny(t, RX_KO_BENEFIT_GIVE, RX_KO_REVIEWREF, 50)
+        || crossAny(t, RX_EN_BENEFIT, RX_EN_REVIEWREF_W, 50)
     },
     {
-      id: 'RQ-01', why: '특정 감정·별점 유도',
+      id: 'RQ-01',
       test: t => clauses(t).some(c => {
         if (RX_EN_THANK.test(c) || RX_KO_THANK.test(c)) return false;
         if (RX_KO_SENTIMENT.test(c)) return true;
         if (RX_EN_GATING.test(c)) return true;
         return RX_KO_SCORE.test(c) && RX_KO_GATE.test(c);
       })
+        /* 분산 게이팅: 조건 → (문장 경계) → 리뷰 요청 */
+        || crossAfter(t, RX_KO_COND, RX_KO_REVIEWISH, 40)
+        /* 수신자 지목 없는 별점 직접 요청 */
+        || crossAfter(t, RX_KO_SCORE_REQ, RX_KO_ASK, 20)
+        || crossAfter(t, RX_EN_COND, RX_EN_REVIEWISH, 80)
     },
     {
-      id: 'RQ-03', why: '삭제 요구',
+      id: 'RQ-03',
       re: /(remove|take\s+down|delete)\s+(your|the)\s+review|리뷰.{0,10}(삭제|내려)/i
     },
     {
       /* v1.3: "리뷰를 쓰지 마/리뷰 대신"을 필수로 요구해 오탐을 줄였다(불편하셨다면 연락 주세요 + 리뷰도 남겨 주세요). */
-      id: 'RQ-04', why: '게이팅(불만 고객 우회)',
+      id: 'RQ-04',
       test: t => RX_KO_NOREVIEW.test(t) || RX_EN_NOREVIEW.test(t) || /(?:불만|불편)[^.!?\n]{0,20}(?:있으|이신|가진)[^.!?\n]{0,25}(?:DM|디엠|따로\s*(?:연락|말씀|문의)|개별\s*(?:연락|문의))/i.test(t)
     },
-    { id: 'RQ-05', why: '조건부 보상 암시', re: /(no\s+questions\s+asked|guaranteed\s+refund\s+for\s+a\s+review)/i }
+    { id: 'RQ-05', re: /(no\s+questions\s+asked|guaranteed\s+refund\s+for\s+a\s+review)/i }
   ];
 
   function lintRequestCopy(text) {
     const t = norm(text);
-    const hits = RQ_TESTS.filter(r => (r.test ? r.test(t) : r.re.test(t))).map(r => ({ id: r.id, why: r.why }));
+    const hits = RQ_TESTS.filter(r => (r.test ? r.test(t) : r.re.test(t)))
+      .map(r => ({ id: r.id, why: RQ_WHY[r.id] || { ko: r.id, en: r.id } }));
     /* 대가성이 확인되면 FTC 위반(block)이 대표 판정이므로 게이팅 히트는 중복 보고하지 않는다. */
     return hits.some(h => h.id === 'RQ-02') ? hits.filter(h => h.id !== 'RQ-01') : hits;
   }
@@ -1508,21 +1563,21 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
   /* ── §F evidence copy lint ────────────────────────────────────────────── */
   const EVIDENCE_LINT = {
     banned: [
-      { id: 'EV-01', re: /\b(is|are|was|were)\s+(a\s+)?fake\b|가짜(임|입니다|로\s*확인)|위조(임|입니다)/i, why: '단정 표현' },
-      { id: 'EV-02', re: /\b(scammer|fraudster|liar|criminal)\b|사기꾼|범죄자/i, why: '작성자 인신 공격' },
-      { id: 'EV-03', re: /\b(we\s+have\s+proof|definitely|100%|guaranteed)\b|확실히|100%\s*확인/i, why: '근거 없는 확신' },
-      { id: 'EV-04', re: /\b(reported\s+to\s+the\s+police|legal\s+action\s+will\s+follow)\b|경찰에\s*고발|법적\s*조치/i, why: '위협으로 읽히는 표현' }
+      { id: 'EV-01', re: /\b(is|are|was|were)\s+(a\s+)?fake\b|가짜(임|입니다|로\s*확인)|위조(임|입니다)/i, why: '단정 표현', whyEn: 'asserts a fact' },
+      { id: 'EV-02', re: /\b(scammer|fraudster|liar|criminal)\b|사기꾼|범죄자/i, why: '작성자 인신 공격', whyEn: 'personal attack on the reviewer' },
+      { id: 'EV-03', re: /\b(we\s+have\s+proof|definitely|100%|guaranteed)\b|확실히|100%\s*확인/i, why: '근거 없는 확신', whyEn: 'confidence without evidence' },
+      { id: 'EV-04', re: /\b(reported\s+to\s+the\s+police|legal\s+action\s+will\s+follow)\b|경찰에\s*고발|법적\s*조치/i, why: '위협으로 읽히는 표현', whyEn: 'reads as a threat' }
     ],
     required: [
-      { id: 'EV-R1', re: /(report|flag|신고)/i, why: '플랫폼 신고 경로 안내' },
-      { id: 'EV-R2', re: /(signal|possible|suspect|evidence|신호|의심|증거)/i, why: '신호·증거 어휘' }
+      { id: 'EV-R1', re: /(report|flag|신고)/i, why: '플랫폼 신고 경로 안내', whyEn: 'missing platform report path' },
+      { id: 'EV-R2', re: /(signal|possible|suspect|evidence|신호|의심|증거)/i, why: '신호·증거 어휘', whyEn: 'missing signal or evidence wording' }
     ]
   };
   function lintEvidence(copy) {
     const t = norm(copy);
     const fails = [];
-    for (const b of EVIDENCE_LINT.banned) if (b.re.test(t)) fails.push({ id: b.id, why: b.why });
-    for (const r of EVIDENCE_LINT.required) if (!r.re.test(t)) fails.push({ id: r.id, why: r.why });
+    for (const b of EVIDENCE_LINT.banned) if (b.re.test(t)) fails.push({ id: b.id, why: b.why, whyEn: b.whyEn });
+    for (const r of EVIDENCE_LINT.required) if (!r.re.test(t)) fails.push({ id: r.id, why: r.why, whyEn: r.whyEn });
     return { ok: fails.length === 0, fails };
   }
 
@@ -1774,7 +1829,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
     'set.dataRaw': 'Raw review text', 'set.dataRawV': 'Not stored (summary and signals only)',
     'set.dataHist': 'Scan history', 'set.dataKey': 'AI key',
     'set.wipeHist': 'Clear history', 'set.wipeAll': 'Reset everything',
-    'set.aboutTitle': 'About', 'set.aboutSub': 'MVP v1.3 · 2026-12-06',
+    'set.aboutTitle': 'About', 'set.aboutSub': 'MVP v1.4 · 2026-12-06',
     'set.aboutVer': 'Version', 'set.aboutRules': 'Detection rules', 'set.aboutTests': 'Regression tests', 'set.aboutSrc': 'Authority',
     'set.aboutHint': 'A review-integrity tool for local businesses: signals and evidence, never a verdict. Billing, server and accounts are not connected yet; detection accuracy will be measured with pilot labelling (not measured yet). Nothing here is legal advice.',
     'ev.title': 'Evidence pack details', 'ev.posted': 'Review posted at', 'ev.week': 'Reviews in the same week',
@@ -1785,6 +1840,11 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
   };
   var ORIG = {}, LANG = 'ko';
   function T(ko, en) { return LANG === 'en' ? en : ko; }
+  /* P3-3: 린트 사유는 {ko, en}로 받아 화면 언어로 고른다(영어 화면에 한국어 사유가 남지 않게). */
+  function whyT(w) {
+    if (w && typeof w === 'object') return LANG === 'en' ? (w.en || w.ko || '') : (w.ko || w.en || '');
+    return String(w == null ? '' : w);
+  }
 
   /* ───────────── state ───────────── */
   var LS = 'rg.v1';
@@ -1941,6 +2001,8 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
   function resetScan() {
     if ($('scanText')) $('scanText').value = '';
     lastScan = null; lastAI = null;
+    /* P3-4: 지운 스캔의 원문을 비워 언어 전환 때 PII 미리보기 카드가 되살아나지 않게 한다. */
+    maskSrc = '';
     resetPackInputs();
     if ($('resBody')) { $('resBody').hidden = true; $('resBody').innerHTML = ''; }
     if ($('resEmpty')) $('resEmpty').hidden = false;
@@ -2678,7 +2740,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
       el.innerHTML = '<div class="note ok" style="margin-top:10px"><span class="ni">✅</span><span>' + esc(T('문구 린트 통과 — 단정·인신 공격·위협 표현 없음, 신고·신호 어휘 포함.', 'Copy lint passed — no assertion, personal attack or threat; report and signal wording present.')) + '</span></div>';
     } else {
       el.innerHTML = '<div class="note danger" style="margin-top:10px"><span class="ni">🛑</span><span><b>' + esc(T('린트 실패 — 복사를 막았습니다.', 'Lint failed — copying is blocked.')) + '</b><br>' +
-        esc(lint.fails.map(function (f) { return f.id + ' ' + f.why; }).join(' · ')) + '</span></div>';
+        esc(lint.fails.map(function (f) { return f.id + ' ' + (LANG === 'en' ? (f.whyEn || f.why) : f.why); }).join(' · ')) + '</span></div>';
     }
     if (!silent) toast(T('신고문을 만들었습니다', 'Report ready'));
   }
@@ -2729,7 +2791,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
     }
     if (lints.length) {
       h += '<div style="margin-top:8px"><b>' + esc(T('문구 린트', 'Copy lint')) + '</b><ul style="margin-top:4px">' +
-        lints.map(function (l) { return '<li><b>' + l.id + '</b> — ' + esc(l.why) + '</li>'; }).join('') + '</ul></div>';
+        lints.map(function (l) { return '<li><b>' + l.id + '</b> — ' + esc(whyT(l.why)) + '</li>'; }).join('') + '</ul></div>';
     }
     /* R-04: '전체 고객으로 전환'은 대상 게이팅(FT-04)일 때만 의미가 있다.
        문구 자체가 차단 사유면 버튼을 숨기고 문구를 고치도록 안내한다. */
@@ -3022,6 +3084,10 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
   function init() {
     load();
     takeHashKey();
+    /* P3-2: 마크업에 박힌 영어 기본문을 '자동 문구'로 등록해 두면 첫 applyStatic의
+       언어 기본문(KO/EN)이 그 값을 교체한다. 사용자가 고친 문구는 그대로 보존된다. */
+    var mkTpl = $('camCopy') ? $('camCopy').value : '';
+    camTplAuto = { email: mkTpl, sms: mkTpl };
     applyStatic();
     $('bizName').value = S.biz || '';
     $('bizContact').value = S.contact || '';
