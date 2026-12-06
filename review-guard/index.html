@@ -1135,7 +1135,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
         var superlative = /(최고|완벽|강추|무조건|인생\s*(?:맛집|샵|병원)|또\s*갈|재방문\s*의사|best (?:ever|place|service)|amazing|perfect|highly recommend|10\/10|five stars|must visit)/i;
         var detail = /(메뉴|가격|직원|원장|선생님|예약|주차|시간|분위기|시술|진료|치료|커피|파스타|치킨|디저트|menu|price|staff|doctor|parking|wait|service|dish|coffee|treatment|booking|reservation|\d{1,2}\s*(?:시|분|월|일|am|pm)|\$|₩|원)/i;
         var ws = words(c.text);
-        if (superlative.test(c.text) && ws.length < 30 && !detail.test(c.text)) return [ws.slice(0, 6).join(' ')];
+        if (superlative.test(c.text) && ws.length < 30 && !detail.test(c.text)) return [c.text.trim().slice(0, 48)];
         return [];
       }
     },
@@ -1631,7 +1631,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
       illegal: '불법·혐오 표현 또는 개인정보 노출',
       impersonation: '사칭·브랜드 도용'
     }[opt.reason] || '정책 위반';
-    var sig = (opt.signals || []).slice(0, 4).join('; ') || 'pattern of fabricated engagement';
+    var sig = (opt.signals || []).slice(0, 4).join('; ') || (opt.lang === 'ko' ? '반복 문구·대가성 정황 등 조작 패턴' : 'pattern of fabricated engagement');
     var today = new Date().toISOString().slice(0, 10);
     var en =
       'To: ' + platformName + ' Trust & Safety\n' +
