@@ -162,6 +162,8 @@ body.standalone .modepill{display:inline-flex}
 .badge{font-size:9.5px;font-weight:900;letter-spacing:.4px;padding:3px 6px;border-radius:70px}
 .badge.new{color:#04121a;background:linear-gradient(140deg,#2ee6c0,#7fe3a8)}
 .badge.wait{color:#ffe6b0;background:rgba(255,200,87,.14);border:1px solid rgba(255,200,87,.35)}
+.badge.hold{color:#ffc9c9;background:rgba(255,120,120,.13);border:1px solid rgba(255,120,120,.32)}
+.card.held .tile{filter:saturate(.55) brightness(.9)}
 .star{position:absolute;top:9px;right:8px;z-index:3;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
   font-size:15px;line-height:1;color:var(--muted2);transition:.15s}
 .star:hover{background:rgba(255,255,255,.07);color:var(--gold)}
@@ -333,9 +335,9 @@ footer .dot{opacity:.5;margin:0 5px}
     { id:'english', url:BASE+'english-coach/', emoji:'🗣️', c1:'#ff9ec7', c2:'#c33ba2', cat:'life',
       ko:{n:'AI 영·중 회화 코치', d:'코리아타임즈 Top 5 전문·무한반복 + 발음·문법 교정'},
       en:{n:'AI Conversation Coach', d:'Full Korea Times Top 5 articles with endless repeat, plus pronunciation and grammar fixes'} },
-    { id:'senior', url:BASE+'senior-mate/', emoji:'🧓', c1:'#f0a05a', c2:'#c2410c', cat:'life', neu:true,
-      ko:{n:'효도톡 SeniorMate', d:'어르신 일상 도우미 — 큰 글씨·음성 비서, 복약·병원 챙김과 가족 안부 리포트, 보이스피싱 문자 판독 + 창업자용 3개월 $1,000 실행 대시보드'},
-      en:{n:'SeniorMate (HyodotalK)', d:'Everyday helper for older parents — voice assistant, medication and clinic reminders with family reports, smishing check, plus a founder dashboard for the $1,000 plan'} },
+    { id:'senior', url:BASE+'senior-mate/', emoji:'🧓', c1:'#f0a05a', c2:'#c2410c', cat:'life', held:true,
+      ko:{n:'효도톡 SeniorMate', d:'시장 검증 결과 보류(중지 권고) — 참고용 보관. 무료 공공·통신사 대체재와 페이팔 국내결제 불가로 사업 중지 권고'},
+      en:{n:'SeniorMate (HyodotalK)', d:'Paused after market validation — kept for reference. Free public/telecom alternatives and the PayPal limit made the model non-viable'} },
     { id:'expense', url:BASE+'expense-receipt/', emoji:'🧾', c1:'#2ee6c0', c2:'#2f7ef7', cat:'work', neu:true,
       ko:{n:'BizExpense Pro', d:'기업용 영수증·비용처리 — 17개 항목, 사용목적·참석자, 다중통화·부가세, 중복·한도 점검, A4 요약서+영수증 첨부시트 PDF'},
       en:{n:'BizExpense Pro', d:'Corporate receipts — 17 categories, purpose/attendees, multi-currency & VAT, duplicate/limit checks, A4 summary + receipt sheet PDF'} },
@@ -359,7 +361,10 @@ footer .dot{opacity:.5;margin:0 5px}
       en:{n:'ShortFlow', d:'Long-form YouTube to multilingual shorts and dubbing'} },
     { id:'globalflow', url:BASE+'platform-hub/', emoji:'🌐', c1:'#2ee6c0', c2:'#2f7ef7', cat:'content', neu:true,
       ko:{n:'GlobalFlow 플랫폼 허브', d:'한국·해외 플랫폼 통합 관리 — 일일 5건 발행 트래커, 월별 수익, 댓글 AI 답글, 플랫폼별 정책 점검·자동 변환'},
-      en:{n:'GlobalFlow Platform Hub', d:'One hub for Korean and global platforms — daily 5-post tracker, monthly revenue, AI comment replies, per-platform policy checks and conversion'} }
+      en:{n:'GlobalFlow Platform Hub', d:'One hub for Korean and global platforms — daily 5-post tracker, monthly revenue, AI comment replies, per-platform policy checks and conversion'} },
+    { id:'review', url:BASE+'review-guard/', emoji:'🛡️', c1:'#9aa8ff', c2:'#4338ca', cat:'work', neu:true,
+      ko:{n:'ReviewGuard 리뷰·평판 방어', d:'가짜 리뷰·브랜드 사칭·스미싱 0~100 무료 진단(25개 규칙+AI) · 영·국문 대응 초안과 플랫폼 신고 사유서 · 개인정보 마스킹 · FTC 준수 가드'},
+      en:{n:'ReviewGuard', d:'Free 0–100 fake-review, impersonation and smishing check (25 rules + AI), English/Korean reply drafts and platform reports, PII masking, FTC-compliant by design'} }
   ];
 
   var CATS = [
@@ -383,7 +388,7 @@ footer .dot{opacity:.5;margin:0 5px}
       instSubIos:'Safari 공유 버튼 → 홈 화면에 추가', instGo:'설치', instGoFull:'📲 앱으로 설치하기', instHow:'설치 방법',
       foot:'설치·로그인 없이 동작 · 입력값은 기기 안에만 저장', footHow:'설치 안내', mode:'앱 모드',
       empty1:'🔎', empty:'조건에 맞는 앱이 없어요', emptyBtn:'필터 초기화',
-      waitBadge:'준비 중', waitToast:'아직 배포 준비 중인 앱입니다. 곧 열립니다.',
+      waitBadge:'준비 중', waitToast:'아직 배포 준비 중인 앱입니다. 곧 열립니다.', heldBadge:'보류',
       waitOpen:'그래도 열기', modeOn:'앱으로 설치되었습니다',
       shTitle:'앱으로 설치하기', shSub:'한 번 설치하면 홈 화면 아이콘으로 전체화면 앱처럼 열립니다.',
       s1b:'Android Chrome', s1s:'오른쪽 위 ⋮ → "앱 설치" 또는 "홈 화면에 추가" (위 배너의 설치 버튼도 동작합니다)',
@@ -406,7 +411,7 @@ footer .dot{opacity:.5;margin:0 5px}
       instSubIos:'Safari Share button → Add to Home Screen', instGo:'Install', instGoFull:'📲 Install app', instHow:'How to',
       foot:'No install or login · everything stays on this device', footHow:'Install guide', mode:'App mode',
       empty1:'🔎', empty:'No app matches this filter', emptyBtn:'Reset filters',
-      waitBadge:'Soon', waitToast:'This app is still being deployed. It opens shortly.',
+      waitBadge:'Soon', waitToast:'This app is still being deployed. It opens shortly.', heldBadge:'Paused',
       waitOpen:'Open anyway', modeOn:'Installed as an app',
       shTitle:'Install as an app', shSub:'Install once and it opens full screen from your home screen icon.',
       s1b:'Android Chrome', s1s:'⋮ menu → "Install app" or "Add to Home screen" (the banner button works too)',
@@ -601,7 +606,8 @@ footer .dot{opacity:.5;margin:0 5px}
     var fav = isFav(a.id) ? 'true' : 'false';
     var isNew = a.neu ? '<span class="badge new">NEW</span>' : '';
     var wait = a.wait ? '<span class="badge wait" data-wait="'+a.id+'">'+esc(t('waitBadge'))+'</span>' : '';
-    return '<div class="card'+(a.wait?' pending':'')+'" data-id="'+a.id+'" style="--c1:'+a.c1+';--c2:'+a.c2+'">'+
+    var hold = a.held ? '<span class="badge hold">'+esc(t('heldBadge'))+'</span>' : '';
+    return '<div class="card'+(a.wait?' pending':'')+(a.held?' held':'')+'" data-id="'+a.id+'" style="--c1:'+a.c1+';--c2:'+a.c2+'">'+
       '<a class="hit" href="'+esc(a.url)+'" target="_blank" rel="noopener noreferrer" data-id="'+a.id+'" aria-label="'+esc(appLabel(a)+' — '+appDesc(a))+'"'+
         (a.wait?' data-pending="1"':'')+'></a>'+
       '<button class="star" type="button" data-fav="'+a.id+'" aria-pressed="'+fav+'" aria-label="'+
@@ -609,7 +615,7 @@ footer .dot{opacity:.5;margin:0 5px}
       '<div class="tile" aria-hidden="true">'+a.emoji+'</div>'+
       '<div class="cname">'+esc(appLabel(a))+'</div>'+
       '<div class="cdesc">'+esc(appDesc(a))+'</div>'+
-      '<div class="cfoot"><span class="tag">'+esc(catLabel(a.cat))+'</span>'+isNew+wait+'</div>'+
+      '<div class="cfoot"><span class="tag">'+esc(catLabel(a.cat))+'</span>'+isNew+hold+wait+'</div>'+
       '<span class="ext" aria-hidden="true">↗</span>'+
     '</div>';
   }

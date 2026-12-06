@@ -1,0 +1,2658 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-rg2026scan'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.groq.com; media-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<title>ReviewGuard — 리뷰·평판 방어 SaaS</title>
+<meta name="description" content="가짜 리뷰·브랜드 사칭·스미싱을 0~100 위험도로 진단하고, 영문·국문 대응 초안과 플랫폼 신고 사유서를 만드는 리뷰·평판 방어 SaaS. 무료 진단, 가입 없음.">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#4f46e5">
+<meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ReviewGuard">
+<meta name="application-name" content="ReviewGuard">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+/* ============================================================
+   ReviewGuard — review & reputation defense SaaS (MVP)
+   Mobile-first (iPhone Safari 390×844) + desktop rail layout
+   ============================================================ */
+:root{
+  --bg:#f4f6fb; --bg2:#eef1f9; --card:#ffffff;
+  --ink:#0d1526; --ink2:#2f3c56; --muted:#6b7891; --faint:#96a1b6;
+  --line:#e2e8f2; --line2:#eef2f8;
+  --brand:#4f46e5; --brand2:#7c3aed; --brand-ink:#3730a3; --brand-soft:#eef0ff;
+  --teal:#0d9488; --teal-soft:#e6f7f4;
+  --ok:#059669; --ok-soft:#e7f7ef;
+  --warn:#c2760a; --warn-soft:#fff5e3;
+  --danger:#d92d20; --danger-soft:#fdeceb;
+  --slate-soft:#f3f6fc;
+  --r:18px; --r-sm:12px; --r-lg:24px;
+  --shadow:0 1px 2px rgba(16,24,40,.04), 0 10px 24px -12px rgba(16,24,40,.16);
+  --shadow-lg:0 18px 50px -18px rgba(31,41,77,.28);
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans CJK KR","Noto Sans KR","Malgun Gothic","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  --maxw:1180px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(900px 420px at 8% -8%, #e8e9ff 0%, rgba(232,233,255,0) 62%),
+    radial-gradient(700px 420px at 100% 0%, #e2f7f3 0%, rgba(226,247,243,0) 58%),
+    var(--bg);
+  color:var(--ink); font-family:var(--font); font-size:15px; line-height:1.55;
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  word-break:keep-all; overflow-wrap:break-word;
+  padding-bottom:calc(74px + env(safe-area-inset-bottom));
+}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
+button:disabled{opacity:.5;cursor:not-allowed}
+a{color:var(--brand);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px;border-radius:8px}
+h1,h2,h3,h4{margin:0;line-height:1.28;letter-spacing:-.02em}
+p{margin:0}
+ul,ol{margin:0;padding-left:1.15em}
+code,.mono{font-family:var(--mono);font-size:.86em}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* ───────── header ───────── */
+.top{
+  position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:10px;
+  padding:calc(9px + env(safe-area-inset-top)) 14px 9px;
+  background:rgba(250,251,255,.86);
+  -webkit-backdrop-filter:saturate(1.6) blur(14px); backdrop-filter:saturate(1.6) blur(14px);
+  border-bottom:1px solid rgba(226,232,242,.9);
+}
+.brand{display:flex;align-items:center;gap:9px;min-width:0;color:var(--ink)}
+.brand:hover{text-decoration:none}
+.logo{
+  width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:18px;
+  background:linear-gradient(145deg,#5b52f0,#8b5cf6);box-shadow:0 6px 16px -6px rgba(79,70,229,.65);
+  flex:none;
+}
+.brand b{font-size:16px;letter-spacing:-.03em;white-space:nowrap}
+.brand small{display:block;font-size:10.5px;color:var(--muted);font-weight:600;letter-spacing:.01em;line-height:1.1;margin-top:1px}
+.tagline{display:none}
+.topR{margin-left:auto;display:flex;align-items:center;gap:8px}
+.pill{
+  display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px;border-radius:999px;
+  font-size:11.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;
+  background:var(--brand-soft);color:var(--brand-ink);border:1px solid #dfe1ff;
+}
+.pill.dot::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--brand)}
+.langtog{display:flex;background:#eaeef7;border-radius:999px;padding:2px;gap:2px}
+.langtog button{
+  height:26px;min-width:34px;padding:0 8px;border-radius:999px;font-size:11.5px;font-weight:800;color:var(--muted);
+  letter-spacing:.02em;
+}
+.langtog button[aria-pressed="true"]{background:#fff;color:var(--brand-ink);box-shadow:0 1px 4px rgba(16,24,40,.12)}
+
+/* ───────── shell ───────── */
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 14px}
+.rail{display:none}
+main{min-width:0;padding:16px 0 8px}
+.view{display:none;animation:fade .22s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ───────── typography blocks ───────── */
+.h1{font-size:23px;letter-spacing:-.035em;font-weight:800}
+.sub{color:var(--muted);font-size:13.5px;margin-top:6px;line-height:1.55}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--brand)}
+.section-h{display:flex;align-items:baseline;gap:8px;margin:22px 0 10px}
+.section-h h3{font-size:15.5px;font-weight:800;letter-spacing:-.02em}
+.section-h span{font-size:12px;color:var(--muted)}
+.section-h .end{margin-left:auto;font-size:12px;font-weight:700;color:var(--brand)}
+
+/* ───────── cards ───────── */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px}
+.card+.card{margin-top:12px}
+.card.flat{box-shadow:none}
+.card.pad-lg{padding:18px}
+.card-h{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
+.card-h h4{font-size:14.5px;font-weight:800;letter-spacing:-.02em}
+.card-h p{font-size:12.5px;color:var(--muted);margin-top:2px}
+.card-h .ico{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:15px;background:var(--brand-soft);flex:none}
+.grid2{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.grid3{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:720px){.grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* ───────── hero ───────── */
+.hero{
+  position:relative;overflow:hidden;border-radius:var(--r-lg);padding:20px 18px;
+  background:linear-gradient(135deg,#1e1b4b 0%,#312e81 42%,#4338ca 100%);
+  color:#fff;box-shadow:var(--shadow-lg);
+}
+.hero::after{
+  content:"";position:absolute;inset:auto -60px -110px auto;width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle at 30% 30%,rgba(94,234,212,.42),rgba(94,234,212,0) 70%);
+}
+.hero::before{
+  content:"";position:absolute;top:-70px;left:-40px;width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle at 60% 60%,rgba(165,180,252,.35),rgba(165,180,252,0) 70%);
+}
+.hero>*{position:relative;z-index:1}
+.hero .eyebrow{color:#c7d2fe}
+.hero h1{font-size:24px;margin-top:7px;letter-spacing:-.04em;line-height:1.24}
+.hero p{margin-top:8px;color:#d5d9f5;font-size:13.5px;max-width:46ch}
+.hero-stats{display:flex;gap:18px;margin-top:16px;flex-wrap:wrap}
+.hero-stats div{min-width:88px}
+.hero-stats b{display:block;font-size:19px;letter-spacing:-.03em}
+.hero-stats span{font-size:11px;color:#c3c9ef}
+.hero .mini-badge{
+  display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:5px 10px;border-radius:14px;max-width:100%;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);font-size:11.5px;font-weight:700;color:#e6e8ff;
+}
+
+/* ───────── form controls ───────── */
+.lbl{display:block;font-size:12.5px;font-weight:800;color:var(--ink2);margin:0 0 6px;letter-spacing:-.01em}
+.lbl .opt{font-weight:600;color:var(--faint);font-size:11.5px;margin-left:4px}
+.hint{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.5}
+textarea,input[type=text],input[type=email],input[type=number],input[type=password],select{
+  width:100%;border:1px solid var(--line);background:#fcfdff;border-radius:12px;padding:11px 12px;
+  color:var(--ink);font-size:14px;line-height:1.55;transition:border-color .15s,box-shadow .15s;
+}
+textarea:focus,input:focus,select:focus{outline:none;border-color:#a5b4fc;box-shadow:0 0 0 3px rgba(99,102,241,.16);background:#fff}
+textarea{resize:vertical;min-height:104px}
+textarea.tall{min-height:150px}
+select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#8b95ab 50%),linear-gradient(135deg,#8b95ab 50%,transparent 50%);background-position:calc(100% - 17px) 19px,calc(100% - 12px) 19px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:34px}
+.field+.field{margin-top:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 140px;min-width:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{
+  padding:8px 11px;border-radius:10px;border:1px solid var(--line);background:#fff;
+  font-size:12.5px;font-weight:700;color:var(--ink2);display:inline-flex;align-items:center;gap:5px;line-height:1.2;
+  transition:.15s;
+}
+.seg button:hover{border-color:#c7cdf7;background:#fafbff}
+.seg button[aria-pressed="true"]{background:var(--brand-soft);border-color:#c3c8fb;color:var(--brand-ink);box-shadow:inset 0 0 0 1px #d9dcfd}
+.seg.tight button{padding:6px 9px;font-size:12px}
+.chk{display:flex;align-items:flex-start;gap:9px;font-size:12.8px;color:var(--ink2);line-height:1.45;cursor:pointer}
+.chk input{width:17px;height:17px;margin-top:1px;accent-color:var(--brand);flex:none;cursor:pointer}
+
+/* ───────── buttons ───────── */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;max-width:100%;min-width:0;
+  min-height:42px;padding:0 16px;border-radius:12px;font-size:13.5px;font-weight:800;
+  letter-spacing:-.01em;white-space:nowrap;transition:transform .12s,box-shadow .15s,background .15s;
+}
+.btn:active{transform:scale(.985)}
+.btn.primary{background:linear-gradient(135deg,#5b52f0,#7c3aed);color:#fff;box-shadow:0 8px 20px -10px rgba(79,70,229,.85)}
+.btn.primary:hover{box-shadow:0 10px 24px -10px rgba(79,70,229,.95)}
+.btn.dark{background:#111a2e;color:#fff}
+.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink2)}
+.btn.ghost:hover{border-color:#c9d1e6;background:#fbfcff}
+.btn.soft{background:var(--brand-soft);color:var(--brand-ink);border:1px solid #dfe1ff}
+.btn.danger{background:var(--danger-soft);color:var(--danger);border:1px solid #f7d4d0}
+.btn.sm{min-height:34px;padding:0 11px;font-size:12.5px;border-radius:10px}
+.btn.block{width:100%}
+.btn svg{width:16px;height:16px;flex:none}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btnrow .btn{flex:1 1 auto;min-width:0}
+
+/* ───────── results / risk ───────── */
+.result{margin-top:14px}
+#resBody{scroll-margin-top:74px}
+.risk{
+  display:flex;gap:16px;min-width:0;align-items:center;padding:16px;border-radius:var(--r);
+  border:1px solid var(--line);background:#fff;
+}
+.gauge{
+  --p:0;--col:#059669;
+  width:92px;height:92px;border-radius:50%;flex:none;position:relative;
+  background:conic-gradient(var(--col) calc(var(--p) * 1%), #e9edf6 0);
+  display:grid;place-items:center;
+  transition:background .4s ease;
+}
+.gauge::after{content:"";position:absolute;inset:8px;border-radius:50%;background:#fff}
+.gauge b{position:relative;z-index:1;font-size:26px;letter-spacing:-.05em;line-height:1}
+.gauge b i{font-size:11px;font-style:normal;color:var(--faint);font-weight:700;margin-left:1px}
+.risk-main{min-width:0;flex:1}
+.risk-main .lv{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;letter-spacing:.02em}
+.risk-main h3{font-size:16px;margin-top:7px;letter-spacing:-.025em}
+.risk-main p{font-size:12.5px;color:var(--muted);margin-top:3px}
+.badge-lv.low{background:var(--ok-soft);color:var(--ok)}
+.badge-lv.watch{background:var(--warn-soft);color:var(--warn)}
+.badge-lv.high{background:#fdeee2;color:#b45309}
+.badge-lv.crit{background:var(--danger-soft);color:var(--danger)}
+
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.metric{background:var(--slate-soft);border-radius:12px;padding:10px}
+.metric b{display:block;font-size:16px;letter-spacing:-.03em}
+.metric span{font-size:10.5px;color:var(--muted);font-weight:700}
+
+.hits{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.hit{
+  display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:start;
+  padding:11px 12px;border:1px solid var(--line);border-radius:13px;background:#fff;
+}
+.hit .n{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--brand-soft);color:var(--brand-ink);flex:none}
+.hit.fake .n{background:#fff1e6;color:#b45309}
+.hit.imp .n{background:#eef0ff;color:#4338ca}
+.hit.phish .n{background:var(--danger-soft);color:var(--danger)}
+.hit h5{font-size:13px;font-weight:800;letter-spacing:-.01em;margin:0}
+.hit p{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.45}
+.hit .ev{
+  display:block;max-width:100%;margin-top:6px;font-family:var(--mono);font-size:10.8px;color:#475569;
+  background:#f6f8fc;border:1px solid var(--line2);border-left:3px solid #cbd5e1;border-radius:6px;
+  padding:4px 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.hit>div{min-width:0}
+.hit .w{font-size:10.5px;font-weight:800;color:var(--muted);background:var(--slate-soft);border-radius:999px;padding:2px 7px;white-space:nowrap}
+.muted-box{background:var(--slate-soft);border:1px dashed #d3dbeb;border-radius:12px;padding:12px;font-size:12.3px;color:var(--ink2)}
+
+.bars{display:grid;gap:9px;margin-top:4px}
+.bar-row{display:grid;grid-template-columns:minmax(0,1fr) 42px;gap:10px;align-items:center}
+.bar-row .t{font-size:12px;color:var(--ink2);font-weight:700;display:flex;justify-content:space-between;gap:8px}
+.bar{height:7px;border-radius:999px;background:#edf0f7;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#6366f1,#8b5cf6);transition:width .5s ease}
+.bar.hot i{background:linear-gradient(90deg,#f59e0b,#dc2626)}
+.bar-row .v{font-size:12px;font-weight:800;color:var(--ink2);text-align:right}
+
+.tbl{display:grid;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:10px}
+.tbl .tr{display:grid;grid-template-columns:34px minmax(0,1fr) 52px;gap:8px;padding:9px 10px;font-size:12px;align-items:center;border-top:1px solid var(--line2)}
+.tbl .tr:first-child{border-top:0}
+.tbl .th{background:var(--slate-soft);font-weight:800;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.tbl .tr .ex{color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbl .sc{font-weight:800;text-align:right}
+.tbl .sc.low{color:var(--ok)}.tbl .sc.watch{color:var(--warn)}.tbl .sc.high{color:#b45309}.tbl .sc.crit{color:var(--danger)}
+
+.masked{font-family:var(--mono);font-size:11.5px;line-height:1.65;background:#0f172a;color:#dbe4ff;border-radius:12px;padding:12px;white-space:pre-wrap;word-break:break-word;max-height:220px;overflow:auto}
+.masked .mk{background:rgba(94,234,212,.18);color:#5eead4;border-radius:4px;padding:0 3px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--slate-soft);color:var(--ink2);border:1px solid var(--line2)}
+.chip.hot{background:var(--danger-soft);color:var(--danger);border-color:#f7d4d0}
+
+/* ───────── output docs ───────── */
+.out{
+  white-space:pre-wrap;overflow-wrap:anywhere;font-size:13.2px;line-height:1.62;color:var(--ink);
+  background:#fcfdff;border:1px solid var(--line);border-radius:13px;padding:14px;max-height:420px;overflow:auto;
+}
+.out-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tone-tag{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:var(--brand-soft);color:var(--brand-ink)}
+.note{display:flex;gap:9px;padding:11px 12px;border-radius:12px;font-size:12.2px;line-height:1.5}
+.note.info{background:#eef4ff;color:#1e3a8a;border:1px solid #dbe6ff}
+.note.warn{background:var(--warn-soft);color:#8a5106;border:1px solid #ffe5b8}
+.note.ok{background:var(--ok-soft);color:#065f46;border:1px solid #c7f0dc}
+.note.danger{background:var(--danger-soft);color:#912018;border:1px solid #f7d4d0}
+.note .ni{flex:none;font-size:14px;line-height:1.3}
+
+/* ───────── pricing ───────── */
+.plans{display:grid;gap:12px;margin-top:6px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.plans{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}}
+.plan{position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+.plan.best{border:1.5px solid #8b5cf6;box-shadow:0 20px 46px -22px rgba(109,40,217,.55)}
+.plan .rec{position:absolute;top:-11px;left:18px;background:linear-gradient(135deg,#6d28d9,#8b5cf6);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.03em;padding:4px 10px;border-radius:999px}
+.plan h3{font-size:15px;font-weight:800}
+.plan .desc{font-size:12px;color:var(--muted);margin-top:3px;min-height:34px}
+.plan .price{display:flex;align-items:baseline;gap:5px;margin:12px 0 2px}
+.plan .price b{font-size:31px;letter-spacing:-.05em;line-height:1}
+.plan .price span{font-size:12px;color:var(--muted);font-weight:700}
+.plan .per{font-size:11px;color:var(--faint)}
+.plan ul{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:7px}
+.plan li{display:flex;gap:8px;font-size:12.3px;color:var(--ink2);line-height:1.45}
+.plan li::before{content:"✓";color:var(--teal);font-weight:900;flex:none}
+.plan li.no{color:var(--faint)}
+.plan li.no::before{content:"—";color:#c3cbd9}
+.plan .btn{margin-top:16px;width:100%}
+.billtoggle{display:inline-flex;background:#e9edf6;border-radius:999px;padding:3px;gap:3px}
+.billtoggle button{padding:7px 13px;border-radius:999px;font-size:12px;font-weight:800;color:var(--muted)}
+.billtoggle button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(16,24,40,.13)}
+.cmp{width:100%;border-collapse:collapse;font-size:12.2px;margin-top:6px}
+.cmp th,.cmp td{text-align:left;padding:8px 9px;border-top:1px solid var(--line2)}
+.cmp th{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);border-top:0}
+.cmp td.num{text-align:right;font-weight:700;white-space:nowrap}
+.cmp tr.me td{background:#f7f6ff;font-weight:700}
+
+/* ───────── settings ───────── */
+.kv{display:grid;gap:10px}
+.kv .row2{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.kv .row2:last-child{border-bottom:0}
+.kv .k{color:var(--muted);font-weight:700}
+.kv .v{text-align:right;color:var(--ink2)}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--slate-soft);color:var(--ink2)}
+.badge.ok{background:var(--ok-soft);color:var(--ok)}
+.badge.off{background:#f1f3f8;color:var(--muted)}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}
+
+/* ───────── bottom nav ───────── */
+.botnav{
+  position:fixed;left:0;right:0;bottom:0;z-index:45;display:grid;grid-template-columns:repeat(5,1fr);
+  background:rgba(252,253,255,.93);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+}
+.botnav button{
+  display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px;border-radius:12px;
+  color:var(--faint);font-size:10px;font-weight:800;letter-spacing:-.01em;line-height:1.15;
+}
+.botnav button .bi{font-size:18px;line-height:1.1;filter:grayscale(.35);opacity:.85}
+.botnav button[aria-current="page"]{color:var(--brand-ink);background:var(--brand-soft)}
+.botnav button[aria-current="page"] .bi{filter:none;opacity:1}
+
+/* ───────── toast / modal ───────── */
+.toast{
+  position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,14px);
+  background:#111a2e;color:#fff;font-size:12.5px;font-weight:700;padding:10px 15px;border-radius:999px;
+  box-shadow:0 12px 30px -10px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.22s;z-index:70;max-width:88vw;text-align:center;
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.sheet{position:fixed;inset:0;z-index:80;display:grid;align-items:end;justify-items:center}
+.sheet[hidden]{display:none}
+.sheet .bd{position:absolute;inset:0;background:rgba(12,18,32,.45);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.sheet .pn{
+  position:relative;width:100%;max-width:520px;background:#fff;border-radius:22px 22px 0 0;
+  padding:20px 18px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -20px 50px rgba(16,24,40,.25);
+  animation:up .24s ease;
+}
+@keyframes up{from{transform:translateY(18px);opacity:.6}to{transform:none;opacity:1}}
+@media(min-width:640px){
+  .sheet{align-items:center}
+  .sheet .pn{border-radius:22px}
+}
+.sheet h4{font-size:16px;font-weight:800}
+.sheet p{font-size:12.8px;color:var(--muted);margin-top:6px;line-height:1.55}
+.spin{width:15px;height:15px;border-radius:50%;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;animation:sp .7s linear infinite;flex:none}
+.spin.dark{border-color:#c7cdf7;border-top-color:var(--brand)}
+@keyframes sp{to{transform:rotate(360deg)}}
+.load{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);font-weight:700}
+
+/* ───────── misc ───────── */
+.divider{height:1px;background:var(--line);margin:16px 0}
+.kicker{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:var(--faint);letter-spacing:.06em;text-transform:uppercase}
+.flow{display:grid;gap:8px;counter-reset:s}
+.flow li{list-style:none;display:grid;grid-template-columns:22px 1fr;gap:9px;font-size:12.4px;color:var(--ink2)}
+.flow li::before{counter-increment:s;content:counter(s);width:20px;height:20px;border-radius:6px;background:var(--brand-soft);color:var(--brand-ink);font-size:11px;font-weight:800;display:grid;place-items:center}
+.two-col{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.two-col{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}}
+
+/* ───────── desktop rail ───────── */
+@media(max-width:899px){
+  textarea,input[type=text],input[type=email],input[type=number],input[type=password],select{font-size:16px}
+}
+@media(min-width:900px){
+  body{padding-bottom:28px;font-size:15.5px}
+  .shell{display:grid;grid-template-columns:232px minmax(0,1fr);gap:26px;padding:0 22px}
+  .top{padding:12px 22px}
+  .tagline{display:block;font-size:11.5px;color:var(--muted);margin-left:8px;padding-left:12px;border-left:1px solid var(--line)}
+  .rail{
+    display:flex;flex-direction:column;gap:4px;position:sticky;top:76px;align-self:start;
+    padding:18px 0 30px;
+  }
+  .rail .grp{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);padding:10px 12px 6px}
+  .rail button{
+    display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;
+    font-size:13.5px;font-weight:700;color:var(--ink2);text-align:left;width:100%;
+  }
+  .rail button:hover{background:#eef1f9;color:var(--ink)}
+  .rail button[aria-current="page"]{background:#fff;color:var(--brand-ink);box-shadow:0 1px 2px rgba(16,24,40,.05),0 6px 18px -12px rgba(49,46,129,.4);border:1px solid #e6e8fb}
+  .rail button .ri{width:26px;height:26px;border-radius:8px;background:var(--slate-soft);display:grid;place-items:center;font-size:14px;flex:none}
+  .rail button[aria-current="page"] .ri{background:var(--brand-soft)}
+  .rail .railFoot{margin-top:auto;padding:14px 12px 0;font-size:11px;color:var(--muted);line-height:1.5}
+  .botnav{display:none}
+  main{padding:26px 0 40px}
+  .h1{font-size:27px}
+  .hero{padding:26px 26px}
+  .hero h1{font-size:30px;max-width:24ch}
+  .hero p{font-size:14px}
+  .card{padding:19px}
+  .toast{bottom:26px}
+  .metrics{grid-template-columns:repeat(4,1fr)}
+}
+@media(min-width:1120px){
+  .hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center}
+  .hero-stats{flex-direction:column;gap:10px;margin-top:0;min-width:150px;padding-left:22px;border-left:1px solid rgba(255,255,255,.16)}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none !important;transition:none !important;scroll-behavior:auto !important}
+}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../launcher/" title="JK 스마트 앱 허브">
+    <span class="logo" aria-hidden="true">🛡️</span>
+    <span><b>ReviewGuard</b><small data-i18n="brand.sub">리뷰·평판 방어 SaaS</small></span>
+  </a>
+  <span class="tagline" data-i18n="brand.tag">가짜 리뷰·사칭 탐지 + 다국어 응대 자동화</span>
+  <div class="topR">
+    <span class="pill dot" id="planPill" data-i18n="top.free">무료 진단</span>
+    <div class="langtog" role="group" aria-label="Language">
+      <button type="button" data-l="ko" aria-pressed="true" aria-label="한국어">KO</button>
+      <button type="button" data-l="en" aria-pressed="false" aria-label="English">EN</button>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <div class="grp" data-i18n="rail.grp1">방어</div>
+    <button type="button" data-view="scan" aria-current="page"><span class="ri" aria-hidden="true">🔎</span><span data-i18n="nav.scan">무료 진단</span></button>
+    <button type="button" data-view="respond"><span class="ri" aria-hidden="true">✍️</span><span data-i18n="nav.respond">대응 초안</span></button>
+    <div class="grp" data-i18n="rail.grp2">성장</div>
+    <button type="button" data-view="rep"><span class="ri" aria-hidden="true">📊</span><span data-i18n="nav.rep">평판 관리</span></button>
+    <button type="button" data-view="plan"><span class="ri" aria-hidden="true">💳</span><span data-i18n="nav.plan">요금제</span></button>
+    <div class="grp" data-i18n="rail.grp3">설정</div>
+    <button type="button" data-view="set"><span class="ri" aria-hidden="true">⚙️</span><span data-i18n="nav.set">설정·보안</span></button>
+    <div class="railFoot">
+      <div class="badge ok" style="margin-bottom:6px">🛡️ <span data-i18n="rail.ftc">FTC 규정 준수 가드</span></div>
+      <span data-i18n="rail.foot">가짜 리뷰를 만들지 않습니다. 탐지·증거 정리·대응 초안만 제공합니다.</span>
+    </div>
+  </nav>
+
+  <main>
+    <!-- ══════════════════════ 1. 무료 진단 ══════════════════════ -->
+    <section class="view on" id="v-scan" aria-labelledby="scanH">
+      <div class="hero">
+        <div>
+          <div class="eyebrow" data-i18n="scan.eyebrow">Free review-integrity check</div>
+          <h1 id="scanH" data-i18n="scan.heroTitle">가짜 리뷰·사칭, 30초면 증거가 됩니다</h1>
+          <p data-i18n="scan.heroSub">리뷰, 의심 URL, 문자·메시지를 붙여 넣으세요. 규칙 엔진이 위험 신호를 찾아 0~100 점수와 근거 문장을 보여 드립니다. 가입도 결제도 없습니다.</p>
+          <span class="mini-badge">🔒 <span data-i18n="scan.heroBadge">원문은 이 기기에만 저장 · AI 전송 전 개인정보 자동 마스킹</span></span>
+        </div>
+        <div class="hero-stats">
+          <div><b>25</b><span data-i18n="scan.stat1">탐지 규칙</span></div>
+          <div><b>0–100</b><span data-i18n="scan.stat2">위험도 점수</span></div>
+          <div><b>KO·EN</b><span data-i18n="scan.stat3">대응 초안</span></div>
+        </div>
+      </div>
+
+      <div class="two-col" style="margin-top:14px">
+        <div class="card pad-lg">
+          <div class="card-h">
+            <span class="ico" aria-hidden="true">🧪</span>
+            <div>
+              <h4 data-i18n="scan.inTitle">무엇을 진단할까요?</h4>
+              <p data-i18n="scan.inSub">한 번에 리뷰 40건까지 붙여 넣을 수 있습니다.</p>
+            </div>
+          </div>
+
+          <div class="seg" id="kindSeg" role="group" aria-label="Scan type">
+            <button type="button" data-kind="review" aria-pressed="true">🧾 <span data-i18n="scan.kReview">리뷰</span></button>
+            <button type="button" data-kind="link" aria-pressed="false">🔗 <span data-i18n="scan.kLink">사칭·가짜 URL</span></button>
+            <button type="button" data-kind="message" aria-pressed="false">✉️ <span data-i18n="scan.kMsg">의심 문자·메일</span></button>
+          </div>
+
+          <div class="field" style="margin-top:14px">
+            <label class="lbl" for="scanText" id="scanTextLbl">리뷰 본문</label>
+            <textarea id="scanText" class="tall" spellcheck="false" placeholder="리뷰를 붙여 넣으세요. 여러 건은 빈 줄로 구분하면 건별로 분석합니다."></textarea>
+            <div class="chips" id="sampleRow">
+              <button class="chip" type="button" data-sample="fake">🧾 <span data-i18n="scan.s1">가짜 리뷰 예시</span></button>
+              <button class="chip" type="button" data-sample="imp">🔗 <span data-i18n="scan.s2">사칭 URL 예시</span></button>
+              <button class="chip" type="button" data-sample="phish">✉️ <span data-i18n="scan.s3">스미싱 예시</span></button>
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:14px">
+            <div>
+              <label class="lbl" for="ctxBrand">브랜드·상호<span class="opt" data-i18n="opt">선택</span></label>
+              <input type="text" id="ctxBrand" autocomplete="organization" placeholder="예) OO치과">
+            </div>
+            <div>
+              <label class="lbl" for="ctxDomain">공식 도메인<span class="opt" data-i18n="opt">선택</span></label>
+              <input type="text" id="ctxDomain" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="example.com">
+            </div>
+          </div>
+          <p class="hint" data-i18n="scan.ctxHint">브랜드와 공식 도메인을 넣으면 유사 도메인(typosquatting)·사칭 계정 신호까지 비교합니다.</p>
+
+          <label class="chk" style="margin-top:14px">
+            <input type="checkbox" id="piiToggle" checked>
+            <span data-i18n="scan.piiChk">개인정보 자동 마스킹 (이메일·전화·계좌·카드·주민번호)</span>
+          </label>
+
+          <div class="btnrow">
+            <button class="btn primary block" type="button" id="btnScan">🔎 <span data-i18n="scan.run">진단 실행</span></button>
+          </div>
+          <div class="btnrow" style="margin-top:8px">
+            <button class="btn soft" type="button" id="btnAI" title="Groq openai/gpt-oss-20b" style="flex:1 1 auto">✨ <span data-i18n="scan.aiRun">AI 심층 분석</span></button>
+            <button class="btn ghost" type="button" id="btnClear" aria-label="Clear" style="flex:0 0 46px;padding:0">↺</button>
+          </div>
+          <p class="hint" id="aiHint" data-i18n="scan.aiHint">AI 심층 분석은 설정에서 무료 Groq 키를 연결하면 켜집니다. 규칙 진단은 키 없이 항상 동작합니다.</p>
+        </div>
+
+        <div id="resWrap">
+          <div class="card pad-lg" id="resEmpty">
+            <div class="card-h">
+              <span class="ico" aria-hidden="true">📋</span>
+              <div>
+                <h4 data-i18n="scan.resTitle">진단 결과</h4>
+                <p data-i18n="scan.resSub">점수와 함께 “왜 그런지” 근거 문장을 보여 줍니다.</p>
+              </div>
+            </div>
+            <div class="muted-box" data-i18n="scan.resEmpty">아직 진단한 내용이 없습니다. 왼쪽에 리뷰를 붙여 넣고 <b>진단 실행</b>을 누르세요. 예시 칩으로 바로 체험할 수도 있습니다.</div>
+            <div class="section-h" style="margin-bottom:8px"><h3 data-i18n="scan.howTitle">이렇게 읽습니다</h3></div>
+            <ul class="flow">
+              <li><span data-i18n="scan.how1">0–19 낮음 · 20–44 주의 · 45–69 높음 · 70–100 매우 높음</span></li>
+              <li><span data-i18n="scan.how2">각 신호는 가중치가 있어, 겹치면 점수가 올라갑니다.</span></li>
+              <li><span data-i18n="scan.how3">탐지는 “단정”이 아니라 증거 정리입니다. 신고 전 사람이 확인하세요.</span></li>
+            </ul>
+          </div>
+          <div id="resBody" hidden></div>
+        </div>
+      </div>
+
+      <div class="card" id="maskCard" hidden>
+        <div class="card-h">
+          <span class="ico" aria-hidden="true">🕶️</span>
+          <div>
+            <h4 data-i18n="scan.maskTitle">PII 마스킹 미리보기</h4>
+            <p data-i18n="scan.maskSub">AI로 보내기 전에 이렇게 가립니다. 원문은 전송되지 않습니다.</p>
+          </div>
+          <span class="badge ok" id="maskCount" style="margin-left:auto">0</span>
+        </div>
+        <div class="masked" id="maskOut"></div>
+        <div class="chips" id="maskChips"></div>
+        <p class="hint" data-i18n="scan.maskHint">마스킹은 전화번호·이메일·계좌·카드·주민번호·IP를 토큰으로 바꿉니다. 이름·주소는 자동 판별이 어려워, 필요하면 직접 지워 주세요.</p>
+      </div>
+    </section>
+
+    <!-- ══════════════════════ 2. 대응 초안 ══════════════════════ -->
+    <section class="view" id="v-respond" aria-labelledby="rspH">
+      <div class="eyebrow" data-i18n="rsp.eyebrow">Reply studio</div>
+      <h1 class="h1" id="rspH" data-i18n="rsp.title">리뷰 대응 초안 · 신고 사유서</h1>
+      <p class="sub" data-i18n="rsp.sub">리뷰 유형과 톤을 고르면 영문·국문 답변 초안을 즉시 만듭니다. 가짜 리뷰는 “반박”이 아니라 “사실 확인 요청”으로 씁니다 — 그게 플랫폼 삭제 요청에 더 강합니다.</p>
+
+      <div class="two-col" style="margin-top:14px">
+        <div class="card pad-lg">
+          <div class="field">
+            <label class="lbl" for="rvText">리뷰 원문</label>
+            <textarea id="rvText" class="tall" placeholder="고객 리뷰를 그대로 붙여 넣으세요."></textarea>
+          </div>
+          <div class="row">
+            <div>
+              <label class="lbl" for="rvStars">별점</label>
+              <select id="rvStars">
+                <option value="5">★★★★★ 5</option>
+                <option value="4">★★★★☆ 4</option>
+                <option value="3">★★★☆☆ 3</option>
+                <option value="2">★★☆☆☆ 2</option>
+                <option value="1">★☆☆☆☆ 1</option>
+                <option value="0">별점 없음</option>
+              </select>
+            </div>
+          </div>
+          <div class="field" style="margin-top:12px">
+            <label class="lbl">리뷰 유형</label>
+            <div class="seg tight" id="typeSeg" role="group" aria-label="Review type">
+              <button type="button" data-type="positive" aria-pressed="false">😊 긍정</button>
+              <button type="button" data-type="negative" aria-pressed="true">😟 부정</button>
+              <button type="button" data-type="malicious" aria-pressed="false">🚩 허위·악성</button>
+            </div>
+          </div>
+          <div class="field" style="margin-top:12px">
+            <label class="lbl">톤</label>
+            <div class="seg tight" id="toneSeg" role="group" aria-label="Tone">
+              <button type="button" data-tone="official" aria-pressed="true">🏛 공식</button>
+              <button type="button" data-tone="warm" aria-pressed="false">🤝 정중</button>
+              <button type="button" data-tone="legal" aria-pressed="false">⚖️ 법적·신고용</button>
+            </div>
+          </div>
+          <div class="field" style="margin-top:12px">
+            <label class="lbl">출력 언어</label>
+            <div class="seg tight" id="langSeg" role="group" aria-label="Output language">
+              <button type="button" data-out="en" aria-pressed="true">🇺🇸 English</button>
+              <button type="button" data-out="ko" aria-pressed="false">🇰🇷 한국어</button>
+              <button type="button" data-out="both" aria-pressed="false">둘 다</button>
+            </div>
+          </div>
+          <div class="btnrow">
+            <button class="btn primary" type="button" id="btnDraft">✍️ <span data-i18n="rsp.gen">초안 생성</span></button>
+            <button class="btn soft" type="button" id="btnDraftAI">✨ <span data-i18n="rsp.ai">AI로 다듬기</span></button>
+          </div>
+          <p class="hint" data-i18n="rsp.genHint">초안은 규칙·템플릿으로 즉시 만들어집니다. AI 키가 있으면 리뷰 내용에 맞춰 문장을 다듬습니다(개인정보 마스킹 후 전송).</p>
+        </div>
+
+        <div class="card pad-lg">
+          <div class="card-h">
+            <span class="ico" aria-hidden="true">📄</span>
+            <div>
+              <h4 data-i18n="rsp.outTitle">답변 초안</h4>
+              <p id="draftMeta" data-i18n="rsp.outSub">유형·톤을 고르고 초안 생성을 누르세요.</p>
+            </div>
+            <button class="btn sm ghost" type="button" id="btnCopyDraft" style="margin-left:auto" disabled>⧉ <span data-i18n="copy">복사</span></button>
+          </div>
+          <div class="out" id="draftOut" data-i18n="rsp.outEmpty">여기에 초안이 나옵니다.</div>
+          <div class="note warn" style="margin-top:10px">
+            <span class="ni" aria-hidden="true">⚖️</span>
+            <span data-i18n="rsp.ftc">FTC 리뷰 규칙(2024-10-21 발효): 가짜 리뷰 구매·작성 유도, 긍정 리뷰 조건 할인(게이팅), 부정 리뷰 억제는 금지입니다. 이 도구는 <b>대응 초안만</b> 만들며 가짜 리뷰를 생성하지 않습니다.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <div class="card-h">
+          <span class="ico" aria-hidden="true">🚩</span>
+          <div>
+            <h4 data-i18n="rsp.repTitle">플랫폼 신고 사유서</h4>
+            <p data-i18n="rsp.repSub">정책 위반 사유·사실·요청을 정리한 영문/국문 신고문을 만듭니다.</p>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label class="lbl" for="rpPlatform">플랫폼</label>
+            <select id="rpPlatform">
+              <option value="google">Google Business Profile</option>
+              <option value="yelp">Yelp</option>
+              <option value="trustpilot">Trustpilot</option>
+              <option value="naver">네이버 플레이스</option>
+              <option value="other">기타</option>
+            </select>
+          </div>
+          <div>
+            <label class="lbl" for="rpReason">신고 사유</label>
+            <select id="rpReason">
+              <option value="fake">가짜·대가성 리뷰</option>
+              <option value="conflict">이해관계자(경쟁사·전 직원) 리뷰</option>
+              <option value="offtopic">무관한 내용·스팸</option>
+              <option value="illegal">불법·혐오·개인정보 노출</option>
+              <option value="impersonation">사칭·브랜드 도용</option>
+            </select>
+          </div>
+        </div>
+        <div class="field" style="margin-top:12px">
+          <label class="lbl" for="rpFacts">사실 관계<span class="opt">선택</span></label>
+          <input type="text" id="rpFacts" placeholder="예) 해당 일자 예약 기록 없음 · 2026-11-30 14:00 방문 주장">
+        </div>
+        <div class="btnrow">
+          <button class="btn dark" type="button" id="btnReport">🧾 <span data-i18n="rsp.repGen">신고문 생성</span></button>
+          <button class="btn ghost" type="button" id="btnCopyReport" disabled>⧉ <span data-i18n="copy">복사</span></button>
+        </div>
+        <div class="out" id="reportOut" style="margin-top:12px" data-i18n="rsp.repEmpty">사유와 사실 관계를 넣으면 신고문이 여기에 나옵니다.</div>
+        <p class="hint" data-i18n="rsp.repHint">신고는 플랫폼 정책에 따라 결과가 다릅니다. 허위 신고는 계정 제재 사유가 될 수 있으니, 근거(예약 기록·영수증·통화 기록)를 먼저 확보하세요.</p>
+      </div>
+    </section>
+
+    <!-- ══════════════════════ 3. 평판 관리 ══════════════════════ -->
+    <section class="view" id="v-rep" aria-labelledby="repH">
+      <div class="eyebrow" data-i18n="rep.eyebrow">Reputation health</div>
+      <h1 class="h1" id="repH" data-i18n="rep.title">평판 점수 · 리뷰 요청 · 진단 이력</h1>
+      <p class="sub" data-i18n="rep.sub">평점만 보지 말고 “응답률·신규 리뷰·위험 신호”를 함께 봅니다. 점수는 입력값으로만 계산하며 서버로 보내지 않습니다.</p>
+
+      <div class="two-col" style="margin-top:14px">
+        <div class="card pad-lg">
+          <div class="card-h">
+            <span class="ico" aria-hidden="true">📊</span>
+            <div>
+              <h4 data-i18n="rep.calcTitle">평판 점수 계산기</h4>
+              <p data-i18n="rep.calcSub">최근 90일 리뷰 분포를 넣어 보세요.</p>
+            </div>
+          </div>
+          <div class="row">
+            <div><label class="lbl" for="st5">★★★★★</label><input type="number" id="st5" min="0" step="1" value="0" inputmode="numeric"></div>
+            <div><label class="lbl" for="st4">★★★★☆</label><input type="number" id="st4" min="0" step="1" value="0" inputmode="numeric"></div>
+            <div><label class="lbl" for="st3">★★★☆☆</label><input type="number" id="st3" min="0" step="1" value="0" inputmode="numeric"></div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <div><label class="lbl" for="st2">★★☆☆☆</label><input type="number" id="st2" min="0" step="1" value="0" inputmode="numeric"></div>
+            <div><label class="lbl" for="st1">★☆☆☆☆</label><input type="number" id="st1" min="0" step="1" value="0" inputmode="numeric"></div>
+            <div><label class="lbl" for="respRate">응답률 %</label><input type="number" id="respRate" min="0" max="100" step="1" value="0" inputmode="numeric"></div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <div><label class="lbl" for="newPerMonth">월 신규 리뷰</label><input type="number" id="newPerMonth" min="0" step="1" value="0" inputmode="numeric"></div>
+            <div><label class="lbl" for="riskIn">최근 진단 위험도</label><input type="number" id="riskIn" min="0" max="100" step="1" value="0" inputmode="numeric"></div>
+          </div>
+          <div class="btnrow">
+            <button class="btn primary" type="button" id="btnRep">📈 <span data-i18n="rep.calc">점수 계산</span></button>
+          </div>
+        </div>
+
+        <div class="card pad-lg">
+          <div class="card-h">
+            <span class="ico" aria-hidden="true">🏁</span>
+            <div>
+              <h4 data-i18n="rep.scoreTitle">평판 점수</h4>
+              <p id="repVerdict" data-i18n="rep.scoreSub">계산하면 해석과 개선 우선순위가 나옵니다.</p>
+            </div>
+          </div>
+          <div class="risk" style="border:0;padding:0">
+            <div class="gauge" id="repGauge" style="--p:0;--col:#059669"><b id="repNum">–</b></div>
+            <div class="risk-main">
+              <span class="badge-lv low" id="repLv">—</span>
+              <h3 id="repAvg" style="font-size:15px">평균 —</h3>
+              <p id="repSum">—</p>
+            </div>
+          </div>
+          <div class="bars" id="repBars" style="margin-top:14px"></div>
+          <p class="hint" data-i18n="rep.formula">구성: 평점 45% · 응답률 20% · 리뷰 증가 20% · 위험도 15%. 업계 평균 비교가 아니라 내 데이터의 변화를 보기 위한 지표입니다.</p>
+        </div>
+      </div>
+
+      <div class="section-h"><h3 data-i18n="rep.reqTitle">리뷰 요청 문구</h3><span data-i18n="rep.reqSub">FTC 안전 · 인센티브 없음</span></div>
+      <div class="grid3">
+        <div class="card">
+          <div class="card-h"><span class="ico" aria-hidden="true">💬</span><div><h4>SMS · EN</h4><p data-i18n="rep.req1">결제 후 24시간</p></div></div>
+          <div class="out" id="tplSms" style="max-height:170px;font-size:12.4px"></div>
+          <div class="out-tools"><button class="btn sm ghost" type="button" data-copy="tplSms">⧉ <span data-i18n="copy">복사</span></button></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><span class="ico" aria-hidden="true">📧</span><div><h4>Email · EN</h4><p data-i18n="rep.req2">방문 후 3일</p></div></div>
+          <div class="out" id="tplEmail" style="max-height:170px;font-size:12.4px"></div>
+          <div class="out-tools"><button class="btn sm ghost" type="button" data-copy="tplEmail">⧉ <span data-i18n="copy">복사</span></button></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><span class="ico" aria-hidden="true">🟡</span><div><h4>카톡 · KO</h4><p data-i18n="rep.req3">예약 후 1일</p></div></div>
+          <div class="out" id="tplKakao" style="max-height:170px;font-size:12.4px"></div>
+          <div class="out-tools"><button class="btn sm ghost" type="button" data-copy="tplKakao">⧉ <span data-i18n="copy">복사</span></button></div>
+        </div>
+      </div>
+      <p class="hint" data-i18n="rep.reqHint">“좋은 리뷰를 남겨 주시면 할인” 같은 조건부 요청은 FTC 위반입니다. 모든 고객에게 같은 문구로, 부정 리뷰를 막지 않고 요청하세요.</p>
+
+      <div class="section-h"><h3 data-i18n="rep.histTitle">진단 이력</h3><span class="end"><button class="btn sm ghost" type="button" id="btnHistClear" data-i18n="rep.histClear">전체 삭제</button></span></div>
+      <div class="card" id="histCard">
+        <div id="histList" class="muted-box" data-i18n="rep.histEmpty">아직 진단 이력이 없습니다. 진단을 실행하면 여기에 요약(원문 제외)이 쌓입니다.</div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════ 4. 요금제 ══════════════════════ -->
+    <section class="view" id="v-plan" aria-labelledby="planH">
+      <div class="eyebrow" data-i18n="plan.eyebrow">Pricing</div>
+      <h1 class="h1" id="planH" data-i18n="plan.title">작게 시작하고, 지점이 늘면 올리세요</h1>
+      <p class="sub" data-i18n="plan.sub">1인 사업장부터 대행사 화이트라벨까지. 무료 진단은 계속 무료입니다.</p>
+
+      <div class="note warn" style="margin-top:14px">
+        <span class="ni" aria-hidden="true">🔌</span>
+        <span data-i18n="plan.payNotice"><b>결제는 아직 연결되지 않았습니다.</b> 해외는 Paddle·Lemon Squeezy(MoR), 국내는 카드·카카오페이·네이버페이 PG로 연결할 예정입니다. 지금은 모든 진단·초안을 무료로 쓰실 수 있고, 유료 전환은 파일럿 계약으로 진행합니다.</span>
+      </div>
+
+      <div style="display:flex;justify-content:center;margin:16px 0 4px">
+        <div class="billtoggle" role="group" aria-label="Billing period">
+          <button type="button" data-bill="m" aria-pressed="true" data-i18n="plan.monthly">월 결제</button>
+          <button type="button" data-bill="y" aria-pressed="false" data-i18n="plan.yearly">연 결제 · 2개월 무료</button>
+        </div>
+      </div>
+
+      <div class="plans" id="plans">
+        <div class="plan">
+          <h3>Starter</h3>
+          <p class="desc" data-i18n="plan.starterD">리뷰 1지점, 직접 응대하는 소상공인</p>
+          <div class="price"><b data-p="$79">$79</b><span data-i18n="plan.perMo">/월</span></div>
+          <p class="per" data-yearly="연 $790" data-monthly="월 $79"></p>
+          <ul>
+            <li data-i18n="plan.s1">지점 1개 · 사용자 1명</li>
+            <li data-i18n="plan.s2">리뷰 요청 100건/월 (SMS·이메일)</li>
+            <li data-i18n="plan.s3">AI 답변 초안 무제한 (EN·KO)</li>
+            <li data-i18n="plan.s4">가짜 리뷰 진단 30건/월</li>
+            <li data-i18n="plan.s5">신고 사유서 템플릿</li>
+            <li class="no" data-i18n="plan.s6">사칭 모니터링</li>
+          </ul>
+          <button class="btn ghost" type="button" data-pilot="starter" data-i18n="plan.cta1">파일럿 문의</button>
+        </div>
+        <div class="plan best">
+          <span class="rec" data-i18n="plan.best">가장 많이 선택</span>
+          <h3>Pro</h3>
+          <p class="desc" data-i18n="plan.growthD">2~5개 지점, 리뷰를 매출로 쓰는 매장</p>
+          <div class="price"><b data-p="$129">$129</b><span data-i18n="plan.perMo">/월</span></div>
+          <p class="per" data-yearly="연 $1,290" data-monthly="월 $129"></p>
+          <ul>
+            <li data-i18n="plan.g1">지점 3개 · 사용자 3명</li>
+            <li data-i18n="plan.g2">리뷰 요청 500건/월</li>
+            <li data-i18n="plan.g3">진단·사칭 모니터링 무제한</li>
+            <li data-i18n="plan.g4">주간 평판 리포트</li>
+            <li data-i18n="plan.g5">다국어 답변 (EN·KO·ES·VI)</li>
+            <li data-i18n="plan.g6">경쟁사 사칭 도메인 알림</li>
+          </ul>
+          <button class="btn primary" type="button" data-pilot="pro" data-i18n="plan.cta2">14일 파일럿</button>
+        </div>
+        <div class="plan">
+          <h3>Agency</h3>
+          <p class="desc" data-i18n="plan.agencyD">마케팅 대행사·프랜차이즈 본사</p>
+          <div class="price"><b data-p="$299">$299</b><span data-i18n="plan.perMo">/월</span></div>
+          <p class="per" data-yearly="연 $2,990" data-monthly="월 $299"></p>
+          <ul>
+            <li data-i18n="plan.a1">지점 10개 · 사용자 무제한</li>
+            <li data-i18n="plan.a2">화이트라벨 리포트·고객 초대</li>
+            <li data-i18n="plan.a3">리뷰 요청 2,000건/월</li>
+            <li data-i18n="plan.a4">브랜드 보호 대시보드</li>
+            <li data-i18n="plan.a5">API·웹훅 (예정)</li>
+            <li data-i18n="plan.a6">우선 지원</li>
+          </ul>
+          <button class="btn ghost" type="button" data-pilot="agency" data-i18n="plan.cta3">상담 요청</button>
+        </div>
+      </div>
+
+      <div class="section-h"><h3 data-i18n="plan.cmpTitle">시장 가격과 비교</h3><span data-i18n="plan.cmpSub">공개 가격 · 2026-12 기준</span></div>
+      <div class="card">
+        <table class="cmp">
+          <thead><tr><th data-i18n="plan.cmpTool">도구</th><th data-i18n="plan.cmpStart">시작 가격</th><th data-i18n="plan.cmpDiff">특징</th></tr></thead>
+          <tbody>
+            <tr class="me"><td>ReviewGuard Pro</td><td class="num">$129</td><td data-i18n="plan.cmpMe">가짜 리뷰·사칭 방어 + 다국어 답변</td></tr>
+            <tr><td>NiceJob</td><td class="num">$75–135</td><td data-i18n="plan.cmpNice">리뷰 수집·추천 중심</td></tr>
+            <tr><td>GatherUp</td><td class="num">$99</td><td data-i18n="plan.cmpGather">수집·모니터링 중심</td></tr>
+            <tr><td>Podium</td><td class="num">$399+</td><td data-i18n="plan.cmpPodium">메시징·결제 포함</td></tr>
+            <tr><td>Birdeye</td><td class="num">~$299/지점</td><td data-i18n="plan.cmpBird">엔터프라이즈 견적</td></tr>
+          </tbody>
+        </table>
+        <p class="hint" data-i18n="plan.cmpHint">경쟁사 가격은 공개 자료·3자 정리 기준이며 실제 견적과 다를 수 있습니다. 가짜 리뷰 방어를 전면에 내건 저가 도구가 드물다는 점이 저희 포지션입니다.</p>
+      </div>
+
+      <div class="section-h"><h3 data-i18n="plan.faqTitle">자주 묻는 질문</h3></div>
+      <div class="card">
+        <details style="padding:8px 0;border-bottom:1px solid var(--line2)">
+          <summary style="font-size:13.5px;font-weight:800;cursor:pointer" data-i18n="plan.q1">가짜 리뷰를 지워 주나요?</summary>
+          <p class="hint" style="margin-top:8px" data-i18n="plan.a1">아니요. 플랫폼만 삭제할 수 있습니다. 저희는 정책 위반 근거를 정리하고 신고문을 만들어 삭제 요청 성공률을 높입니다.</p>
+        </details>
+        <details style="padding:8px 0;border-bottom:1px solid var(--line2)">
+          <summary style="font-size:13.5px;font-weight:800;cursor:pointer" data-i18n="plan.q2">리뷰를 대신 써 주나요?</summary>
+          <p class="hint" style="margin-top:8px" data-i18n="plan.a2">절대 쓰지 않습니다. FTC는 가짜 리뷰 1건당 최대 $51,744의 민사 벌금을 부과할 수 있습니다. 저희는 요청·응답·신고만 자동화합니다.</p>
+        </details>
+        <details style="padding:8px 0">
+          <summary style="font-size:13.5px;font-weight:800;cursor:pointer" data-i18n="plan.q3">리뷰 데이터는 어디에 저장되나요?</summary>
+          <p class="hint" style="margin-top:8px" data-i18n="plan.a3">이 MVP는 서버가 없습니다. 입력·이력은 브라우저에만 남고, AI 분석 시에도 개인정보를 마스킹한 텍스트만 전송합니다.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ══════════════════════ 5. 설정 ══════════════════════ -->
+    <section class="view" id="v-set" aria-labelledby="setH">
+      <div class="eyebrow" data-i18n="set.eyebrow">Settings & security</div>
+      <h1 class="h1" id="setH" data-i18n="set.title">설정 · 보안</h1>
+      <p class="sub" data-i18n="set.sub">모든 값은 이 브라우저에만 저장됩니다. 서버·계정이 없습니다.</p>
+
+      <div class="grid2" style="margin-top:14px">
+        <div class="card">
+          <div class="card-h"><span class="ico" aria-hidden="true">🏪</span><div><h4 data-i18n="set.bizTitle">사업장 정보</h4><p data-i18n="set.bizSub">초안·신고문에 자동으로 들어갑니다.</p></div></div>
+          <div class="field"><label class="lbl" for="bizName" data-i18n="set.bizName">상호</label><input type="text" id="bizName" placeholder="예) Hwaseong Dental"></div>
+          <div class="field"><label class="lbl" for="bizContact" data-i18n="set.bizContact">연락 이메일·전화</label><input type="text" id="bizContact" placeholder="hello@example.com"></div>
+          <div class="field"><label class="lbl" for="bizOwner" data-i18n="set.bizOwner">서명 이름<span class="opt" data-i18n="opt">선택</span></label><input type="text" id="bizOwner" placeholder="예) J. Kim"></div>
+          <div class="btnrow"><button class="btn primary" type="button" id="btnBiz" data-i18n="save">저장</button></div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><span class="ico" aria-hidden="true">✨</span><div><h4 data-i18n="set.aiTitle">AI 연결 (선택)</h4><p data-i18n="set.aiSub">Groq 무료 키 · openai/gpt-oss-20b</p></div><span class="badge off" id="keyBadge" style="margin-left:auto" data-i18n="set.keyOff">미연결</span></div>
+          <div class="field"><label class="lbl" for="groqKey">Groq API key</label><input type="password" id="groqKey" autocomplete="off" spellcheck="false" placeholder="gsk_..."></div>
+          <div class="btnrow">
+            <button class="btn primary" type="button" id="btnKeySave" data-i18n="save">저장</button>
+            <button class="btn ghost" type="button" id="btnKeyTest" data-i18n="set.test">연결 테스트</button>
+            <button class="btn danger" type="button" id="btnKeyClear" data-i18n="set.del">삭제</button>
+          </div>
+          <p class="hint" data-i18n="set.aiHint">키는 localStorage에만 저장되고 주소창에서는 즉시 지워집니다. 무료 키: console.groq.com → API Keys.</p>
+          <div class="note info" style="margin-top:10px"><span class="ni" aria-hidden="true">🔗</span><span data-i18n="set.aiLink">원클릭 연결: 주소 끝에 <code>#groq_key=키</code>를 붙여 열면 자동 저장됩니다.</span></div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><span class="ico" aria-hidden="true">🕶️</span><div><h4 data-i18n="set.piiTitle">개인정보 마스킹</h4><p data-i18n="set.piiSub">AI 전송·이력 저장 전에 자동 적용</p></div><span class="badge ok" id="piiBadge" style="margin-left:auto" data-i18n="set.on">켜짐</span></div>
+          <label class="chk"><input type="checkbox" id="setPii" checked><span data-i18n="set.piiChk">마스킹 사용 (권장)</span></label>
+          <ul class="hint" style="margin-top:10px">
+            <li data-i18n="set.pii1">이메일 → <code>[EMAIL]</code></li>
+            <li data-i18n="set.pii2">전화번호(한국·해외) → <code>[PHONE]</code></li>
+            <li data-i18n="set.pii3">계좌·카드·주민번호 → <code>[ACCOUNT]</code> · <code>[CARD]</code> · <code>[RRN]</code></li>
+            <li data-i18n="set.pii4">IP 주소 → <code>[IP]</code></li>
+          </ul>
+          <p class="hint" data-i18n="set.piiHint">이름·주소는 문맥 판별이 어려워 자동 마스킹하지 않습니다. 민감한 내용은 직접 지워 주세요.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><span class="ico" aria-hidden="true">⚖️</span><div><h4 data-i18n="set.ftcTitle">FTC 준수 가드</h4><p data-i18n="set.ftcSub">2024-10-21 발효 · 위반 1건 최대 $51,744</p></div></div>
+          <ul class="hint" style="margin-top:0">
+            <li data-i18n="set.ftc1">✅ 리뷰 요청·응답·신고문 생성</li>
+            <li data-i18n="set.ftc2">✅ 인센티브 없는 요청 템플릿만 제공</li>
+            <li data-i18n="set.ftc3">🚫 가짜·대가성 리뷰 생성</li>
+            <li data-i18n="set.ftc4">🚫 긍정 리뷰 조건 할인(게이팅)</li>
+            <li data-i18n="set.ftc5">🚫 부정 리뷰 억제·은폐</li>
+          </ul>
+          <p class="hint" data-i18n="set.ftcHint">탐지 결과는 확정 판정이 아닙니다. 삭제·신고 전 사람이 근거를 확인해야 합니다.</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <div class="card-h"><span class="ico" aria-hidden="true">🗂️</span><div><h4 data-i18n="set.dataTitle">데이터·초기화</h4><p data-i18n="set.dataSub">이 기기에 저장된 값만 지웁니다.</p></div></div>
+        <div class="kv">
+          <div class="row2"><span class="k" data-i18n="set.dataRaw">리뷰 원문</span><span class="v" data-i18n="set.dataRawV">저장하지 않음 (요약·신호만)</span></div>
+          <div class="row2"><span class="k" data-i18n="set.dataHist">진단 이력</span><span class="v" id="histCount">0</span></div>
+          <div class="row2"><span class="k" data-i18n="set.dataKey">AI 키</span><span class="v" id="keyState">—</span></div>
+        </div>
+        <div class="btnrow">
+          <button class="btn ghost" type="button" id="btnWipeHist" data-i18n="set.wipeHist">이력 지우기</button>
+          <button class="btn danger" type="button" id="btnWipeAll" data-i18n="set.wipeAll">모두 초기화</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <div class="card-h"><span class="ico" aria-hidden="true">ℹ️</span><div><h4 data-i18n="set.aboutTitle">정보</h4><p data-i18n="set.aboutSub">MVP v1.0 · 2026-12-06</p></div></div>
+        <div class="kv">
+          <div class="row2"><span class="k" data-i18n="set.aboutVer">버전</span><span class="v mono">1.0.0</span></div>
+          <div class="row2"><span class="k">AI</span><span class="v mono">openai/gpt-oss-20b</span></div>
+          <div class="row2"><span class="k" data-i18n="set.aboutRules">규칙</span><span class="v">25</span></div>
+          <div class="row2"><span class="k" data-i18n="set.aboutSrc">근거</span><span class="v"><a href="https://www.federalregister.gov/documents/full_text/html/2024/08/22/2024-18519.html" target="_blank" rel="noopener noreferrer">FTC 16 CFR Part 465</a></span></div>
+        </div>
+        <p class="hint" data-i18n="set.aboutHint">이 앱은 JK 스마트 앱 허브의 16번째 앱입니다. 결제·서버·계정은 아직 연결되지 않은 MVP이며, 탐지 정확도는 실제 신고 사례로 계속 보정합니다.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="botnav" aria-label="Sections">
+  <button type="button" data-view="scan" aria-current="page"><span class="bi" aria-hidden="true">🔎</span><span data-i18n="nav.scanShort">진단</span></button>
+  <button type="button" data-view="respond"><span class="bi" aria-hidden="true">✍️</span><span data-i18n="nav.respondShort">대응</span></button>
+  <button type="button" data-view="rep"><span class="bi" aria-hidden="true">📊</span><span data-i18n="nav.repShort">평판</span></button>
+  <button type="button" data-view="plan"><span class="bi" aria-hidden="true">💳</span><span data-i18n="nav.planShort">요금제</span></button>
+  <button type="button" data-view="set"><span class="bi" aria-hidden="true">⚙️</span><span data-i18n="nav.setShort">설정</span></button>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="bd" data-close></div>
+  <div class="pn">
+    <h4 id="sheetTitle">—</h4>
+    <p id="sheetBody">—</p>
+    <div class="out" id="sheetOut" style="margin-top:12px" hidden></div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="sheetOk">확인</button>
+      <button class="btn ghost" type="button" data-close data-i18n="close">닫기</button>
+    </div>
+  </div>
+</div>
+
+<noscript><div style="padding:20px;font-family:sans-serif">ReviewGuard는 JavaScript가 필요합니다. 브라우저 설정에서 JavaScript를 켜 주세요. / ReviewGuard needs JavaScript.</div></noscript>
+<script nonce="rg2026scan">
+/* ============================================================
+   ReviewGuard — core engine (rules, masking, drafts, scoring)
+   No dependencies. Exposes window.RG.
+   ============================================================ */
+(function (w) {
+  'use strict';
+
+  /* ───────────── utils ───────────── */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
+  function words(s) { return (String(s).trim().match(/[\p{L}\p{N}]+/gu) || []); }
+  function uniq(a) { var o = [], i; for (i = 0; i < a.length; i++) if (o.indexOf(a[i]) < 0) o.push(a[i]); return o; }
+  function rxAll(rx, text, cap) {
+    var out = [], m, guard = 0;
+    rx.lastIndex = 0;
+    while ((m = rx.exec(text)) !== null) {
+      var v = (m[0] || '').trim();
+      if (v) out.push(v);
+      if (out.length >= (cap || 3)) break;
+      if (m.index === rx.lastIndex) rx.lastIndex++;
+      if (++guard > 400) break;
+    }
+    return uniq(out);
+  }
+  function has(rx, text) { rx.lastIndex = 0; return rx.test(text); }
+
+  /* ───────────── PII masking ───────────── */
+  var PHONE_KR = /(?:\+?82[-\s.]?)?0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4}\b/g;
+  var PHONE_INTL = /(?:\+\d{1,3}[-\s.]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b/g;
+  var RRN = /\b\d{6}[-\s]?[1-8]\d{6}\b/g;
+  var CARD = /\b(?:\d{4}[-\s]?){3}\d{4}\b|\b\d{4}[-\s]?\d{6}[-\s]?\d{5}\b/g;
+  var ACCOUNT = /\b\d{2,6}[-\s]\d{2,6}[-\s]\d{2,8}(?:[-\s]\d{1,6})?\b/g;
+  var EMAIL = /\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b/g;
+  var IP = /\b(?:25[0-5]|2[0-4]\d|1?\d?\d)(?:\.(?:25[0-5]|2[0-4]\d|1?\d?\d)){3}\b/g;
+
+  var PII_ORDER = [
+    ['RRN', RRN], ['CARD', CARD], ['PHONE', PHONE_KR], ['PHONE', PHONE_INTL],
+    ['ACCOUNT', ACCOUNT], ['EMAIL', EMAIL], ['IP', IP]
+  ];
+
+  function mask(text) {
+    var out = String(text || ''), counts = {}, total = 0;
+    PII_ORDER.forEach(function (r) {
+      var tag = r[0];
+      out = out.replace(r[1], function (m) {
+        var digits = m.replace(/\D/g, '');
+        if (tag === 'ACCOUNT') {
+          if (digits.length < 8) return m;
+          /* never mask calendar dates such as 2026-12-06 or 12-06-2026 */
+          if (/^\d{4}[-.\s]\d{1,2}[-.\s]\d{1,2}$/.test(m)) return m;
+          if (/^\d{1,2}[-.\s]\d{1,2}[-.\s]\d{2,4}$/.test(m)) return m;
+        }
+        if (tag === 'CARD' && digits.length !== 16 && digits.length !== 15 && digits.length !== 19) return m;
+        counts[tag] = (counts[tag] || 0) + 1; total++;
+        return '[' + tag + ']';
+      });
+    });
+    return { text: out, counts: counts, total: total };
+  }
+  function piiCounts(text) {
+    var c = {}, t = String(text || '');
+    PII_ORDER.forEach(function (r) {
+      var n = (t.match(r[1]) || []).length;
+      if (n) { c[r[0]] = (c[r[0]] || 0) + n; }
+    });
+    return c;
+  }
+
+  /* ───────────── host / domain helpers ───────────── */
+  var TLDS = 'com|net|org|co|io|ai|app|dev|shop|store|site|online|kr|us|uk|jp|cn|de|fr|au|ca|biz|info|xyz|top|tk|gq|cf|ml|zip|mov|click|cyou|buzz|icu|rest|link|live|pro|vip|club|today|life|world|email|support|help|sale|offer';
+  var HOST_RX = new RegExp('\\b((?:[a-z0-9](?:[a-z0-9\\-]{0,61}[a-z0-9])?\\.)+(?:' + TLDS + '))\\b', 'gi');
+
+  function hosts(text) {
+    var out = [], m;
+    HOST_RX.lastIndex = 0;
+    while ((m = HOST_RX.exec(String(text || ''))) !== null) {
+      var h = m[1].toLowerCase().replace(/^www\./, '');
+      if (out.indexOf(h) < 0) out.push(h);
+      if (out.length > 12) break;
+    }
+    return out;
+  }
+  function hostOf(u) {
+    var s = String(u || '').trim();
+    if (!s) return '';
+    try {
+      if (!/^[a-z]+:\/\//i.test(s)) s = 'http://' + s;
+      return new URL(s).hostname.toLowerCase().replace(/^www\./, '');
+    } catch (e) { return ''; }
+  }
+  function lev(a, b) {
+    a = String(a); b = String(b);
+    var m = a.length, n = b.length, i, j, prev = [], cur = [];
+    if (!m) return n; if (!n) return m;
+    for (j = 0; j <= n; j++) prev[j] = j;
+    for (i = 1; i <= m; i++) {
+      cur[0] = i;
+      for (j = 1; j <= n; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+      }
+      prev = cur.slice();
+    }
+    return prev[n];
+  }
+  function slug(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9가-힣]/g, ''); }
+
+  /* ───────────── review splitting ───────────── */
+  function splitReviews(text) {
+    var t = String(text || '').trim();
+    if (!t) return [];
+    var parts = t.split(/\n\s*\n+/).map(function (s) { return s.trim(); }).filter(Boolean);
+    if (parts.length <= 1) {
+      var lines = t.split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean);
+      var avg = lines.reduce(function (a, l) { return a + l.length; }, 0) / (lines.length || 1);
+      if (lines.length > 1 && avg > 24) parts = lines;
+    }
+    if (parts.length > 40) parts = parts.slice(0, 40);
+    return parts;
+  }
+
+  /* ───────────── rule set (25) ───────────── */
+  var RULES = [
+    /* ── A. 조작·가짜 리뷰 (12) ── */
+    {
+      id: 'promo', cat: 'fake', w: 18, kinds: ['review'],
+      t: { ko: '홍보·유도 문구', en: 'Promotional call-to-action' },
+      why: {
+        ko: '리뷰 본문에 “문의 주세요·링크 클릭” 같은 홍보 문구가 있습니다. 실제 이용 후기가 아니라 광고성 스팸일 가능성이 큽니다.',
+        en: 'The review contains promotional wording ("DM me", "check us out", "link in bio"). That is a hallmark of advertising spam rather than a genuine customer review.'
+      },
+      fn: function (c) {
+        return rxAll(/(check (?:us|them|it) out|dm (?:me|us)|link in bio|visit (?:our|my) (?:site|page|shop|store)|카톡\s*(?:문의|주세요|아이디)|디엠\s*(?:주세요|주세용)?|문의\s*(?:주세요|바랍니다|환영)|링크\s*(?:클릭|확인)|구매\s*문의|예약\s*문의|할인\s*코드|promo code)/gi, c.text);
+      }
+    },
+    {
+      id: 'incentive', cat: 'fake', w: 22, kinds: ['review'],
+      t: { ko: '대가성·인센티브 리뷰', en: 'Incentivized review' },
+      why: {
+        ko: '리뷰 대가로 할인·쿠폰·사은품을 주거나 받은 정황이 있습니다. FTC 리뷰 규칙이 금지하는 대표 유형입니다.',
+        en: 'There is a sign that a discount, coupon or gift was exchanged for a review. This is one of the practices banned by the FTC review rule.'
+      },
+      fn: function (c) {
+        return rxAll(/(리뷰\s*(?:쓰|씁|작성|남기|올리).{0,16}(?:할인|쿠폰|기프티콘|사은품|무료|서비스)|(?:할인|쿠폰|기프티콘|사은품|무료).{0,16}리뷰|리뷰\s*대가|(?:5|five)[\s-]?star.{0,24}(?:discount|coupon|free|gift|credit)|(?:discount|coupon|free|gift|credit).{0,24}(?:5|five)[\s-]?star|in exchange for (?:a |your )?review|review for (?:a )?(?:discount|refund))/gi, c.text);
+      }
+    },
+    {
+      id: 'contact', cat: 'fake', w: 14, kinds: ['review'],
+      t: { ko: '리뷰에 연락처·메신저 ID', en: 'Contact details inside the review' },
+      why: {
+        ko: '리뷰에 전화번호나 메신저 ID가 들어 있습니다. 정상 리뷰에서는 드물고, 스팸·유도 리뷰에서 자주 나옵니다.',
+        en: 'The review contains a phone number or messenger ID. Genuine reviews rarely do; spam and lead-generation reviews often do.'
+      },
+      fn: function (c) {
+        var out = [];
+        if (/(카카오톡?|kakao(?:talk)?)\s*(?:ID|아이디|id|:)/i.test(c.text)) out.push('kakaotalk id');
+        if (/(텔레그램|telegram|whatsapp|위챗|wechat|라인|line\s*id)/i.test(c.text)) out.push('messenger id');
+        var pc = piiCounts(c.text);
+        if (pc.PHONE) out.push('phone ×' + pc.PHONE);
+        if (pc.EMAIL) out.push('email ×' + pc.EMAIL);
+        return out;
+      }
+    },
+    {
+      id: 'generic', cat: 'fake', w: 12, kinds: ['review'],
+      t: { ko: '구체성 없는 극찬', en: 'Generic praise without specifics' },
+      why: {
+        ko: '칭찬은 강한데 무엇이 좋았는지(메뉴·직원·가격·시간)가 없습니다. 체험 없이 쓰인 리뷰의 전형적 패턴입니다.',
+        en: 'The praise is strong but there is no specific detail (dish, staff, price, timing). That is typical of a review written without a real visit.'
+      },
+      fn: function (c) {
+        var superlative = /(최고|완벽|강추|무조건|인생\s*(?:맛집|샵|병원)|또\s*갈|재방문\s*의사|best (?:ever|place|service)|amazing|perfect|highly recommend|10\/10|five stars|must visit)/i;
+        var detail = /(메뉴|가격|직원|원장|선생님|예약|주차|시간|분위기|시술|진료|치료|커피|파스타|치킨|디저트|menu|price|staff|doctor|parking|wait|service|dish|coffee|treatment|booking|reservation|\d{1,2}\s*(?:시|분|월|일|am|pm)|\$|₩|원)/i;
+        var ws = words(c.text);
+        if (superlative.test(c.text) && ws.length < 30 && !detail.test(c.text)) return [ws.slice(0, 6).join(' ')];
+        return [];
+      }
+    },
+    {
+      id: 'scripted', cat: 'fake', w: 10, kinds: ['review'],
+      t: { ko: '정형화된 “진짜 후기” 강조', en: 'Scripted authenticity claim' },
+      why: {
+        ko: '“실제로 방문했어요”, “솔직 후기”처럼 진위를 스스로 강조합니다. 조작 리뷰에서 자주 쓰이는 방어적 표현입니다.',
+        en: 'The text insists on its own authenticity ("real customer", "honest review"). Fabricated reviews often use this defensive framing.'
+      },
+      fn: function (c) {
+        return rxAll(/(실제\s*(?:로)?\s*(?:방문|이용|구매|수술|시술)\s*(?:했|한)|진짜\s*(?:후기|리뷰|내돈내산)|솔직\s*(?:후기|리뷰)|내돈내산|real (?:customer|review|visit)|genuine review|honest review|as (?:a )?(?:real|actual) customer|verified purchase)/gi, c.text);
+      }
+    },
+    {
+      id: 'hyper', cat: 'fake', w: 8, kinds: ['review'],
+      t: { ko: '과도한 느낌표·대문자', en: 'Excessive punctuation or capitals' },
+      why: {
+        ko: '느낌표가 6개 이상이거나 대문자 비율이 지나치게 높습니다. 감정 과장은 조작·광고 리뷰의 약한 신호입니다.',
+        en: 'Six or more exclamation marks, or an unusually high share of capitals. Exaggerated tone is a weak signal of a manufactured review.'
+      },
+      fn: function (c) {
+        var out = [], bangs = (c.text.match(/[!！]/g) || []).length;
+        if (bangs >= 6) out.push('! ×' + bangs);
+        var letters = c.text.replace(/[^A-Za-z]/g, '');
+        if (letters.length >= 40 && (c.text.match(/[A-Z]/g) || []).length / letters.length > 0.6) out.push('CAPS ' + Math.round((c.text.match(/[A-Z]/g) || []).length / letters.length * 100) + '%');
+        return out;
+      }
+    },
+    {
+      id: 'dupe', cat: 'fake', w: 24, kinds: ['review'],
+      t: { ko: '복제·유사 리뷰 묶음', en: 'Duplicated review cluster' },
+      why: {
+        ko: '여러 리뷰가 문장 구조와 단어가 거의 같습니다. 한 곳에서 대량 작성된 리뷰 묶음의 강한 신호입니다.',
+        en: 'Several reviews share nearly the same wording. That is a strong signal of a batch produced from one source.'
+      },
+      fn: function () { return []; } /* batch-level, filled in scan() */
+    },
+    {
+      id: 'burst', cat: 'fake', w: 10, kinds: ['review'],
+      t: { ko: '같은 날짜에 몰린 리뷰', en: 'Same-day review burst' },
+      why: {
+        ko: '같은 날짜가 3건 이상 반복됩니다. 캠페인성 대량 리뷰일 수 있어 날짜 분포를 확인해야 합니다.',
+        en: 'The same date appears three or more times. It may be a campaign burst; check the date distribution.'
+      },
+      fn: function () { return []; } /* batch-level */
+    },
+    {
+      id: 'short5', cat: 'fake', w: 8, kinds: ['review'],
+      t: { ko: '한 줄짜리 만점 리뷰', en: 'One-line five-star review' },
+      why: {
+        ko: '단어 6개 이하의 아주 짧은 만점 리뷰입니다. 단독으로는 약하지만, 여러 건이 겹치면 조작 신호가 됩니다.',
+        en: 'A five-star review of six words or fewer. Weak on its own, but a cluster of them is a manipulation signal.'
+      },
+      fn: function (c) {
+        var ws = words(c.text);
+        var five = /★{4,5}|5\s*(?:점|\/\s*5|stars?)/i.test(c.text);
+        if (five && ws.length <= 6) return [ws.join(' ')];
+        return [];
+      }
+    },
+    {
+      id: 'mismatch', cat: 'fake', w: 12, kinds: ['review'],
+      t: { ko: '별점과 내용 불일치', en: 'Rating and text disagree' },
+      why: {
+        ko: '높은 별점인데 본문은 불만입니다. 별점만 보고 남긴 리뷰이거나, 별점 조작·오입력일 수 있습니다.',
+        en: 'A high star rating with a complaining body. The rating may have been placed separately from the text, or manipulated.'
+      },
+      fn: function (c) {
+        var five = /★{4,5}|5\s*(?:점|\/\s*5|stars?)/i.test(c.text);
+        if (five && /(실망|최악|다시는|환불|불친절|위생|최저|disappoint|never again|refund|worst|rude|dirty|avoid)/i.test(c.text)) {
+          return rxAll(/(실망|최악|다시는|환불|불친절|disappoint|never again|refund|worst|rude)/gi, c.text, 2);
+        }
+        return [];
+      }
+    },
+    {
+      id: 'competitor', cat: 'fake', w: 9, kinds: ['review'],
+      t: { ko: '경쟁사 유도·비방', en: 'Competitor steering or bashing' },
+      why: {
+        ko: '“다른 곳으로 가세요” 같은 표현이 있습니다. 이해관계가 있는 리뷰(경쟁사·전 직원)일 수 있습니다.',
+        en: 'The text steers readers elsewhere ("go somewhere else"). The reviewer may have a conflicting interest.'
+      },
+      fn: function (c) {
+        return rxAll(/(다른\s*(?:곳|업체|병원|치과|샵)에?\s*(?:가|가세요|추천)|옆집|경쟁사|여기\s*말고|don'?t go here|go somewhere else|avoid this place|save your money)/gi, c.text);
+      }
+    },
+    {
+      id: 'template', cat: 'fake', w: 9, kinds: ['review'],
+      t: { ko: '템플릿형 구성', en: 'Template-like structure' },
+      why: {
+        ko: '“장점/단점/총평”처럼 정해진 틀을 그대로 쓴 흔적이 있습니다. 대행사가 일괄 작성한 리뷰에서 자주 보입니다.',
+        en: 'Fixed headings ("Pros / Cons / Overall") suggest a template used across many reviews by an agency.'
+      },
+      fn: function (c) {
+        var marks = ['장점', '단점', '총평', '후기', 'Pros', 'Cons', 'Overall', 'Summary'];
+        var found = marks.filter(function (k) { return new RegExp('(^|\\n|\\s)' + k + '\\s*[:：]', 'i').test(c.text); });
+        return found.length >= 2 ? found.slice(0, 3) : [];
+      }
+    },
+
+    /* ── B. 사칭·브랜드 도용 (7) ── */
+    {
+      id: 'lookalike', cat: 'imp', w: 30, kinds: ['link', 'review'],
+      t: { ko: '공식 도메인 유사(사칭)', en: 'Lookalike domain' },
+      why: {
+        ko: '공식 도메인과 철자가 1~2자만 다른 주소입니다(typosquatting). 로그인·결제를 유도하면 계정 탈취로 이어집니다.',
+        en: 'The address differs from the official domain by one or two characters (typosquatting). It is used to capture logins and payments.'
+      },
+      fn: function (c) {
+        var out = [];
+        if (!c.official) return out;
+        hosts(c.text).forEach(function (h) {
+          if (h === c.official || h.slice(-(c.official.length + 1)) === '.' + c.official) return;
+          var d = lev(h, c.official);
+          var brandIn = c.brandSlug && c.brandSlug.length >= 3 && h.replace(/[^a-z0-9]/g, '').indexOf(c.brandSlug.replace(/[^a-z0-9]/g, '')) >= 0;
+          if (d <= 2 || brandIn) out.push(h + (d <= 2 ? ' (Δ' + d + ')' : ''));
+        });
+        return out.slice(0, 3);
+      }
+    },
+    {
+      id: 'badtld', cat: 'imp', w: 20, kinds: ['link', 'review', 'message'],
+      t: { ko: '고위험 최상위 도메인', en: 'High-risk TLD' },
+      why: {
+        ko: '.xyz·.top·.zip처럼 남용이 잦은 도메인입니다. 정상 사업장이 공식 주소로 쓰는 경우는 드뭅니다.',
+        en: 'A TLD heavily abused for throwaway sites (.xyz, .top, .zip). Legitimate businesses rarely use it as their official address.'
+      },
+      fn: function (c) {
+        return rxAll(/[a-z0-9.\-]+\.(?:xyz|top|tk|gq|cf|ml|zip|mov|click|cyou|buzz|icu|rest)\b/gi, c.text);
+      }
+    },
+    {
+      id: 'punycode', cat: 'imp', w: 26, kinds: ['link', 'review', 'message'],
+      t: { ko: '퓨니코드(한글·키릴 유사 문자)', en: 'Punycode / homoglyph domain' },
+      why: {
+        ko: '주소에 xn-- 코드가 있습니다. 눈으로 구분하기 어려운 유사 문자로 공식 사이트를 흉내 낸 주소입니다.',
+        en: 'The address contains xn-- encoding. It imitates an official site using characters that look identical on screen.'
+      },
+      fn: function (c) { return rxAll(/xn--[a-z0-9\-]+/gi, c.text); }
+    },
+    {
+      id: 'ipurl', cat: 'imp', w: 20, kinds: ['link', 'review', 'message'],
+      t: { ko: 'IP 주소 직접 링크', en: 'Raw IP address link' },
+      why: {
+        ko: '도메인 대신 IP 주소로 연결합니다. 정상 브랜드가 공식 링크로 쓰지 않으며, 추적을 피하려는 패턴입니다.',
+        en: 'A link to a raw IP instead of a named domain. Brands do not use this for official links; it is used to dodge takedowns.'
+      },
+      fn: function (c) { return rxAll(/https?:\/\/\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?[^\s]*/gi, c.text); }
+    },
+    {
+      id: 'shortener', cat: 'imp', w: 12, kinds: ['link', 'review', 'message'],
+      t: { ko: '단축 URL', en: 'URL shortener' },
+      why: {
+        ko: '목적지를 숨기는 단축 링크입니다. 공식 안내라면 단축 링크 대신 자사 도메인을 씁니다.',
+        en: 'A shortened link hides the destination. Official notices use the company’s own domain, not a shortener.'
+      },
+      fn: function (c) { return rxAll(/(?:bit\.ly|tinyurl\.com|t\.co|goo\.gl|ow\.ly|is\.gd|buff\.ly|lnk\.to|urlz\.fr|cutt\.ly|rebrand\.ly)\/\S*/gi, c.text); }
+    },
+    {
+      id: 'official', cat: 'imp', w: 14, kinds: ['link', 'review', 'message'],
+      t: { ko: '“공식” 주장 + 링크', en: '“Official” claim with a link' },
+      why: {
+        ko: '“공식 사이트·본사”라고 주장하며 링크로 유도합니다. 진위는 도메인으로만 확인할 수 있습니다.',
+        en: 'It claims to be the official site or headquarters and pushes a link. Only the domain can confirm that.'
+      },
+      fn: function (c) {
+        if (!has(/(공식\s*(?:몰|사이트|계정|채널|페이지)|official\s*(?:site|store|account|page)|본사\s*(?:직영|공식)|headquarters)/i, c.text)) return [];
+        if (!hosts(c.text).length) return [];
+        return rxAll(/(공식\s*(?:몰|사이트|계정|채널|페이지)|official\s*(?:site|store|account|page)|본사\s*(?:직영|공식))/gi, c.text, 2);
+      }
+    },
+    {
+      id: 'cred', cat: 'imp', w: 30, kinds: ['link', 'message', 'review'],
+      t: { ko: '자격증명·카드정보 요구', en: 'Credential or card request' },
+      why: {
+        ko: '비밀번호·인증번호·카드번호를 입력하거나 보내 달라고 합니다. 어떤 정상 기관도 이렇게 요구하지 않습니다.',
+        en: 'It asks for a password, one-time code or card number. No legitimate organisation asks for these in a message or review.'
+      },
+      fn: function (c) {
+        return rxAll(/(비밀번호|패스워드|password|OTP|인증\s*번호|verification code|one[-\s]?time code|카드\s*번호|card number|CVC|CVV|보안\s*카드|security code|계좌\s*번호.{0,8}(?:입력|보내|알려)|주민\s*등록\s*번호.{0,8}(?:입력|보내))/gi, c.text);
+      }
+    },
+
+    /* ── C. 스미싱·피싱 (6) ── */
+    {
+      id: 'urgency', cat: 'phish', w: 18, kinds: ['message', 'review', 'link'],
+      t: { ko: '긴급·위협 표현', en: 'Urgency or threat' },
+      why: {
+        ko: '“즉시·계정 정지·법적 조치”로 판단을 서두르게 합니다. 피싱 메시지의 대표적인 심리 압박 수법입니다.',
+        en: 'It rushes the reader with "immediately", "account suspended" or "legal action" — a standard phishing pressure tactic.'
+      },
+      fn: function (c) {
+        return rxAll(/(즉시|긴급|최종\s*(?:경고|통보)|마지막\s*경고|계정\s*(?:정지|잠금|폐쇄|도용)|법적\s*조치|소송|압류|체납|final (?:notice|warning)|urgent|immediately|account (?:suspended|locked|closed)|legal action|last warning|overdue)/gi, c.text);
+      }
+    },
+    {
+      id: 'money', cat: 'phish', w: 28, wByKind: { review: 14 }, kinds: ['message', 'review', 'link'],
+      t: { ko: '송금·상품권 요구', en: 'Money or gift-card request' },
+      why: {
+        ko: '송금·상품권·암호화폐 지갑을 요구합니다. 되돌릴 수 없는 결제 수단일수록 사기에서 선호됩니다.',
+        en: 'It asks for a transfer, gift card or crypto wallet. Fraudsters prefer payment methods that cannot be reversed.'
+      },
+      fn: function (c) {
+        return rxAll(/(송금|입금\s*(?:하|해|요청|바랍)|이체\s*(?:하|해|요청)|현금\s*(?:전달|지급)|상품권|기프트\s*카드|gift\s*card|wire transfer|bitcoin|USDT|crypto\s*wallet|보내\s*주세요.{0,12}(?:원|달러)|pay (?:a )?fee)/gi, c.text);
+      }
+    },
+    {
+      id: 'authority', cat: 'phish', w: 16, kinds: ['message', 'review', 'link'],
+      t: { ko: '기관 사칭', en: 'Authority impersonation' },
+      why: {
+        ko: '국세청·검찰·경찰·은행 등을 사칭합니다. 기관은 문자 링크로 개인정보를 요구하지 않습니다.',
+        en: 'It impersonates a tax office, police, court or bank. Agencies do not request personal data through message links.'
+      },
+      fn: function (c) {
+        var auth = /(국세청|검찰|경찰|금융감독원|금감원|법원|등기소|건강보험공단|IRS|Social Security|police|court|tax (?:refund|office)|hmrc|bank)/i;
+        if (!auth.test(c.text)) return [];
+        return rxAll(/(국세청|검찰|경찰|금융감독원|금감원|법원|등기소|건강보험공단|IRS|Social Security|police|court|tax refund|HMRC)/gi, c.text, 2);
+      }
+    },
+    {
+      id: 'prize', cat: 'phish', w: 16, kinds: ['message', 'review', 'link'],
+      t: { ko: '당첨·무료 경품 유도', en: 'Prize or free-gift lure' },
+      why: {
+        ko: '당첨·무료 상품권을 미끼로 링크를 누르게 합니다. 참여 이력 없는 당첨 안내는 거의 전부 사기입니다.',
+        en: 'A prize or free voucher is used as bait. A win you never entered is almost always fraud.'
+      },
+      fn: function (c) {
+        return rxAll(/(당첨|축하\s*드립니다|무료\s*(?:상품권|기프트|경품|쿠폰)|경품\s*(?:지급|당첨)|you(?:'ve| have) won|winner|congratulations|claim your (?:prize|reward)|free (?:gift|voucher))/gi, c.text);
+      }
+    },
+    {
+      id: 'delivery', cat: 'phish', w: 14, kinds: ['message', 'review', 'link'],
+      t: { ko: '배송·통관 사칭', en: 'Delivery or customs lure' },
+      why: {
+        ko: '배송 지연·통관 보류를 이유로 소액 결제나 주소 입력을 요구합니다. 택배사는 문자 링크로 결제를 요구하지 않습니다.',
+        en: 'It cites a delayed parcel or customs hold to collect a small fee or address. Couriers do not request payment by message link.'
+      },
+      fn: function (c) {
+        if (!has(/(택배|배송|통관|주소\s*확인|delivery|parcel|customs|shipment)/i, c.text)) return [];
+        if (!(hosts(c.text).length || /https?:\/\//i.test(c.text))) return [];
+        return rxAll(/(택배|배송\s*(?:조회|지연|보류|실패)|통관|주소\s*확인|delivery (?:failed|status)|parcel|customs)/gi, c.text, 2);
+      }
+    },
+    {
+      id: 'linkmismatch', cat: 'phish', w: 22, kinds: ['message', 'review', 'link'],
+      t: { ko: '표시 이름과 실제 링크 불일치', en: 'Link text does not match destination' },
+      why: {
+        ko: '본문에 적힌 브랜드·도메인과 실제 링크 주소가 다릅니다. 링크를 누르면 다른 곳으로 이동하는 전형적인 피싱 수법입니다.',
+        en: 'The brand or domain named in the text differs from the actual link. Clicking it takes the reader somewhere else.'
+      },
+      fn: function (c) {
+        var hs = hosts(c.text);
+        if (hs.length < 2) return [];
+        var named = c.official || (c.brandSlug ? null : null);
+        var trusted = hs.filter(function (h) {
+          if (c.official && (h === c.official || h.slice(-(c.official.length + 1)) === '.' + c.official)) return true;
+          return false;
+        });
+        var other = hs.filter(function (h) { return trusted.indexOf(h) < 0; });
+        if (trusted.length && other.length) return other.slice(0, 2).map(function (h) { return h + ' ≠ ' + trusted[0]; });
+        return [];
+      }
+    }
+  ];
+
+  /* ───────────── scan ───────────── */
+  var LEVELS = [
+    { max: 19, key: 'low', ko: '낮음', en: 'Low', color: '#059669' },
+    { max: 44, key: 'watch', ko: '주의', en: 'Watch', color: '#c2760a' },
+    { max: 69, key: 'high', ko: '높음', en: 'High', color: '#b45309' },
+    { max: 100, key: 'crit', ko: '매우 높음', en: 'Critical', color: '#d92d20' }
+  ];
+  function levelOf(n) {
+    for (var i = 0; i < LEVELS.length; i++) if (n <= LEVELS[i].max) return LEVELS[i];
+    return LEVELS[3];
+  }
+
+  function detailScore(t) {
+    var m = t.match(/(메뉴|가격|직원|원장|선생님|예약|주차|시간|분위기|시술|진료|치료|커피|파스타|디저트|menu|price|staff|doctor|parking|wait|dish|coffee|treatment|booking|\d{1,2}\s*(?:시|분|월|일)|\$|₩|원)/gi);
+    return m ? m.length : 0;
+  }
+
+  function jaccard(a, b) {
+    var i, inter = 0;
+    var setB = {}; for (i = 0; i < b.length; i++) setB[b[i]] = 1;
+    for (i = 0; i < a.length; i++) if (setB[a[i]]) inter++;
+    var uni = {}; for (i = 0; i < a.length; i++) uni[a[i]] = 1; for (i = 0; i < b.length; i++) uni[b[i]] = 1;
+    var u = Object.keys(uni).length;
+    return u ? inter / u : 0;
+  }
+
+  function scan(input) {
+    var kind = input.kind || 'review';
+    var raw = String(input.text || '');
+    var brand = String(input.brand || '').trim();
+    var official = hostOf(input.domain || '');
+    var reviews = splitReviews(raw);
+    var ctx = {
+      text: raw, kind: kind, brand: brand, brandSlug: slug(brand), official: official
+    };
+    var hits = [], byCat = { fake: 0, imp: 0, phish: 0 };
+    var perReview = [];
+
+    function runRules(text, isBatch) {
+      var out = [];
+      RULES.forEach(function (r) {
+        if (r.kinds && r.kinds.indexOf(kind) < 0) return;
+        if (isBatch && (r.id === 'dupe' || r.id === 'burst')) return;
+        var ev = [];
+        try { ev = r.fn({ text: text, kind: kind, brand: brand, brandSlug: slug(brand), official: official }) || []; } catch (e) { ev = []; }
+        if (!ev.length) return;
+        var weight = r.w;
+        if (r.wByKind && r.wByKind[kind] != null) weight = r.wByKind[kind];
+        out.push({ id: r.id, cat: r.cat, w: weight, t: r.t, why: r.why, ev: ev.slice(0, 3) });
+      });
+      return out;
+    }
+
+    /* per-review pass */
+    var list = (kind === 'review' && reviews.length) ? reviews : [raw];
+    list.forEach(function (rv, idx) {
+      var h = runRules(rv, false);
+      var sum = h.reduce(function (a, x) { return a + x.w; }, 0);
+      var det = detailScore(rv);
+      var mitigate = 0;
+      if (sum > 0 && det >= 3 && sum < 40) mitigate = Math.min(8, det);
+      var score = clamp(Math.round(sum - mitigate), 0, 100);
+      perReview.push({ i: idx + 1, text: rv, score: score, hits: h, mitigate: mitigate, words: words(rv).length });
+    });
+
+    /* batch signals */
+    var dupePairs = 0;
+    if (list.length > 1) {
+      var toks = list.map(function (s) {
+        return uniq(words(s.toLowerCase()).filter(function (w) { return w.length > 1; }));
+      });
+      var flaggedIdx = {};
+      for (var i = 0; i < toks.length; i++) {
+        for (var j = i + 1; j < toks.length; j++) {
+          if (toks[i].length >= 5 && jaccard(toks[i], toks[j]) >= 0.78) {
+            dupePairs++; flaggedIdx[i] = 1; flaggedIdx[j] = 1;
+          }
+        }
+      }
+      if (dupePairs) {
+        var evs = Object.keys(flaggedIdx).slice(0, 3).map(function (k) {
+          return '#' + (parseInt(k, 10) + 1) + ' “' + list[k].slice(0, 34).replace(/\s+/g, ' ') + (list[k].length > 34 ? '…' : '') + '”';
+        });
+        var dr = RULES.filter(function (r) { return r.id === 'dupe'; })[0];
+        hits.push({ id: dr.id, cat: dr.cat, w: dr.w, t: dr.t, why: dr.why, ev: evs, batch: true });
+      }
+      /* date burst */
+      var dates = {};
+      list.forEach(function (s) {
+        var m = s.match(/(20\d{2})[.\-\/년]\s?(\d{1,2})[.\-\/월]\s?(\d{1,2})/g) || [];
+        m.forEach(function (d) { var k = d.replace(/[^\d]/g, ''); dates[k] = (dates[k] || 0) + 1; });
+        var md = s.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/g) || [];
+        md.forEach(function (d) { var k = 'md' + d.replace(/[^\d]/g, ''); dates[k] = (dates[k] || 0) + 1; });
+      });
+      var burst = Object.keys(dates).filter(function (k) { return dates[k] >= 3; });
+      if (burst.length) {
+        var br = RULES.filter(function (r) { return r.id === 'burst'; })[0];
+        hits.push({ id: br.id, cat: br.cat, w: br.w, t: br.t, why: br.why, ev: burst.slice(0, 2).map(function (k) { return k + ' ×' + dates[k]; }), batch: true });
+      }
+    }
+
+    /* merge per-review hits (dedupe by rule id, keep max weight, merge evidence) */
+    var map = {};
+    perReview.forEach(function (p) {
+      p.hits.forEach(function (h) {
+        if (!map[h.id]) map[h.id] = { id: h.id, cat: h.cat, w: h.w, t: h.t, why: h.why, ev: h.ev.slice(), count: 1 };
+        else { map[h.id].count++; map[h.id].w = Math.max(map[h.id].w, h.w); map[h.id].ev = uniq(map[h.id].ev.concat(h.ev)).slice(0, 3); }
+      });
+    });
+    hits = Object.keys(map).map(function (k) { return map[k]; }).concat(hits);
+
+    /* category score: sum of distinct rule weights in category */
+    hits.forEach(function (h) { byCat[h.cat] += h.w; });
+
+    var rawSum = hits.reduce(function (a, h) { return a + h.w; }, 0);
+    var maxReview = perReview.reduce(function (a, p) { return Math.max(a, p.score); }, 0);
+    var mitigateAll = perReview.length === 1 ? perReview[0].mitigate : 0;
+    var score = clamp(Math.round(Math.max(rawSum, maxReview) - mitigateAll), 0, 100);
+    if (rawSum === 0) score = 0;
+    var lv = levelOf(score);
+
+    hits.sort(function (a, b) { return b.w - a.w; });
+
+    var pii = mask(raw).counts;
+    return {
+      ok: raw.trim().length >= 12,
+      kind: kind, score: score, level: lv, hits: hits, perReview: perReview,
+      cats: {
+        fake: clamp(byCat.fake, 0, 100),
+        imp: clamp(byCat.imp, 0, 100),
+        phish: clamp(byCat.phish, 0, 100)
+      },
+      stats: {
+        chars: raw.length, words: words(raw).length, reviews: list.length,
+        mitigate: mitigateAll, pii: pii
+      }
+    };
+  }
+
+  /* ───────────── drafts ───────────── */
+  var D = {
+    positive: {
+      official: {
+        en: 'Thank you for taking the time to share your experience. We are glad that {biz} met your expectations, and we appreciate the details you mentioned — they help our team keep that standard. We hope to welcome you again.\n\n— {owner}, {biz}',
+        ko: '소중한 시간을 내어 후기를 남겨 주셔서 감사합니다. {biz}이(가) 기대에 부응했다니 기쁩니다. 남겨 주신 내용은 저희 팀이 그 기준을 유지하는 데 큰 도움이 됩니다. 다시 모실 수 있기를 바랍니다.\n\n— {biz} {owner}'
+      },
+      warm: {
+        en: 'This made our day — thank you! It means a lot to the team to hear that the visit felt right, and we will pass your kind words on. If there is anything we can do better next time, just tell us. See you again soon!\n\n— {owner}, {biz}',
+        ko: '이런 후기는 정말 힘이 됩니다. 감사합니다! 방문이 좋았다는 말씀을 팀 전체와 나누겠습니다. 다음에 더 좋은 모습으로 모실 수 있도록 노력하겠습니다. 또 뵙겠습니다!\n\n— {biz} {owner}'
+      }
+    },
+    negative: {
+      official: {
+        en: 'Thank you for the feedback, and we are sorry that your visit fell short of what you expected. What you describe is not the standard we aim for. We would like to understand what happened and put it right — please contact us at {contact} with the date and time of your visit so we can look into it.\n\n— {owner}, {biz}',
+        ko: '먼저 불편을 드려 죄송합니다. 남겨 주신 내용은 저희가 지향하는 기준에 미치지 못한 부분이며, 무엇이 있었는지 확인해 바로잡고 싶습니다. 방문 일시를 {contact}로 알려 주시면 확인 후 연락드리겠습니다.\n\n— {biz} {owner}'
+      },
+      warm: {
+        en: 'We are really sorry — that is not the experience we want anyone to have. Thank you for telling us rather than just walking away. Please reach out at {contact} and ask for {owner}; we will do our best to make it right.\n\n— {biz}',
+        ko: '정말 죄송합니다. 고객님이 겪으신 일은 저희가 바라는 경험이 아닙니다. 그냥 지나치지 않고 알려 주셔서 감사합니다. {contact}로 연락 주시면 {owner}이(가) 직접 확인하고 바로잡겠습니다.\n\n— {biz}'
+      }
+    },
+    malicious: {
+      official: {
+        en: 'Thank you for your review. We checked our records and we are unable to match this experience to a visit or order at {biz}. We take accuracy seriously — for our customers and for the people reading reviews — so we would like to verify the details. Please contact us at {contact} with the date, location and any reference number. If this was posted in error, we would be grateful if you could update or remove it.\n\n— {owner}, {biz}',
+        ko: '후기를 남겨 주셔서 감사합니다. 다만 저희 기록으로는 {biz}에서 해당 방문·주문을 확인할 수 없었습니다. 고객과 리뷰를 읽는 분 모두에게 정확성이 중요하기 때문에 사실 확인을 부탁드립니다. 방문 일시·지점·예약번호를 {contact}로 보내 주시면 확인하겠습니다. 착오로 작성된 것이라면 수정 또는 삭제를 부탁드립니다.\n\n— {biz} {owner}'
+      },
+      legal: {
+        en: 'We have reviewed this review and cannot verify that the writer was a customer. The assertions are not supported by our booking or transaction records. We have asked {platform} to review the post under its fake-engagement policy and reserve our rights. The author may contact {contact} with a booking or receipt reference so that we can resolve the matter directly.\n\n— {owner}, {biz}',
+        ko: '저희는 해당 후기를 검토한 결과 작성자가 실제 고객인지 확인할 수 없었습니다. 기재된 내용은 예약·거래 기록으로 확인되지 않습니다. {platform}의 가짜 리뷰 정책에 따라 검토를 요청하였으며, 필요한 권리를 유보합니다. 작성자께서는 예약·영수증 내역을 {contact}로 보내 주시면 직접 확인하겠습니다.\n\n— {biz} {owner}'
+      }
+    }
+  };
+
+  var DRAFT_NOTE = {
+    positive: {
+      ko: '긍정 리뷰 답변은 “구체적으로 무엇이 좋았는지”를 한 번 되받아 주면 재방문율이 올라갑니다. 이모지는 1개 이하가 안전합니다.',
+      en: 'Mentioning one specific detail back raises the chance of a return visit. Keep emoji to one at most.'
+    },
+    negative: {
+      ko: '공개 답변에서는 원인을 단정하지 말고, 사실 확인과 오프라인 해결로 유도하세요. 개인정보(예약번호·연락처)는 공개 글에 쓰지 않습니다.',
+      en: 'Do not assign blame in public. Move verification offline, and never post personal data such as booking numbers in the reply.'
+    },
+    malicious: {
+      ko: '“가짜다”라고 단정하면 명예훼손·역공 위험이 있습니다. 기록 확인 불가 → 사실 확인 요청 → 정정 요청 순서가 가장 안전합니다.',
+      en: 'Calling the reviewer a liar invites a defamation claim. “No record found → please verify → please correct” is the safest order.'
+    }
+  };
+
+  function fill(tpl, o) {
+    return String(tpl)
+      .replace(/\{biz\}/g, o.biz).replace(/\{owner\}/g, o.owner)
+      .replace(/\{contact\}/g, o.contact).replace(/\{platform\}/g, o.platform);
+  }
+
+  function draft(opt) {
+    var type = opt.type || 'negative', tone = opt.tone || 'official', lang = opt.lang || 'en';
+    var o = {
+      biz: opt.biz || (lang === 'ko' ? '[매장명]' : '[Business]'),
+      owner: opt.owner || (lang === 'ko' ? '[담당자]' : '[Your name]'),
+      contact: opt.contact || (lang === 'ko' ? '[연락처]' : '[contact]'),
+      platform: opt.platform || 'the platform'
+    };
+    var set = D[type] || D.negative;
+    var tpl = set[tone] || set.official || D.negative.official;
+    var en = fill(tpl.en, o), ko = fill(tpl.ko, o);
+    var text = lang === 'ko' ? ko : (lang === 'both' ? en + '\n\n' + '─'.repeat(30) + '\n\n' + ko : en);
+    return { text: text, note: DRAFT_NOTE[type] };
+  }
+
+  /* ───────────── report ───────────── */
+  function report(opt) {
+    var platformName = {
+      google: 'Google Business Profile', yelp: 'Yelp', trustpilot: 'Trustpilot',
+      naver: '네이버 플레이스', other: 'the platform'
+    }[opt.platform] || 'the platform';
+    var reasonEn = {
+      fake: 'Fake or incentivized review (fake engagement policy)',
+      conflict: 'Review from a conflicting interest (competitor or former employee)',
+      offtopic: 'Irrelevant content or advertising spam',
+      illegal: 'Illegal content, hate speech or exposed personal data',
+      impersonation: 'Impersonation or brand misuse'
+    }[opt.reason] || 'Policy violation';
+    var reasonKo = {
+      fake: '가짜·대가성 리뷰(가짜 참여 정책 위반)',
+      conflict: '이해관계자(경쟁사·전 직원) 작성 리뷰',
+      offtopic: '무관한 내용·광고성 스팸',
+      illegal: '불법·혐오 표현 또는 개인정보 노출',
+      impersonation: '사칭·브랜드 도용'
+    }[opt.reason] || '정책 위반';
+    var sig = (opt.signals || []).slice(0, 4).join('; ') || 'pattern of fabricated engagement';
+    var today = new Date().toISOString().slice(0, 10);
+    var en =
+      'To: ' + platformName + ' Trust & Safety\n' +
+      'Subject: Request to review a suspected ' + (opt.reason === 'fake' ? 'fake review' : 'policy-violating review') + (opt.biz ? ' — ' + opt.biz : '') + '\n\n' +
+      'Business: ' + o(opt.biz) + '\n' +
+      'Listing / review: ' + o(opt.link) + '\n' +
+      'Reason: ' + reasonEn + '\n' +
+      'Observed signals: ' + sig + '\n' +
+      'Facts: ' + o(opt.facts) + '\n\n' +
+      'Request: Please review this content against your policy on fake engagement and, if it is found to violate that policy, remove it from the listing. We are happy to provide booking records, receipts or correspondence to support this request.\n\n' +
+      'Prepared by ' + o(opt.owner) + ', ' + o(opt.biz) + ' · ' + today;
+    var ko =
+      '수신: ' + platformName + ' 정책팀\n' +
+      '제목: ' + (opt.reason === 'fake' ? '가짜 리뷰' : '정책 위반 리뷰') + ' 검토 요청' + (opt.biz ? ' — ' + opt.biz : '') + '\n\n' +
+      '사업장: ' + o(opt.biz) + '\n' +
+      '대상 리뷰·목록: ' + o(opt.link) + '\n' +
+      '사유: ' + reasonKo + '\n' +
+      '관찰된 신호: ' + sig + '\n' +
+      '사실 관계: ' + o(opt.facts) + '\n\n' +
+      '요청: 위 내용이 가짜 참여 금지 정책에 위반되는지 검토하시고, 위반으로 판단되면 게시물을 삭제해 주시기 바랍니다. 예약 기록·영수증·통화 기록 등 근거 자료를 요청하시면 제공하겠습니다.\n\n' +
+      '작성: ' + o(opt.biz) + ' ' + o(opt.owner) + ' · ' + today;
+    return { en: en, ko: ko, text: opt.lang === 'ko' ? ko : (opt.lang === 'both' ? en + '\n\n' + '─'.repeat(30) + '\n\n' + ko : en) };
+  }
+  function o(v) { return String(v == null || v === '' ? '—' : v); }
+
+  /* ───────────── reputation score ───────────── */
+  function reputation(v) {
+    var counts = [v.s5 || 0, v.s4 || 0, v.s3 || 0, v.s2 || 0, v.s1 || 0];
+    var total = counts.reduce(function (a, b) { return a + b; }, 0);
+    var sum = (5 * counts[0]) + (4 * counts[1]) + (3 * counts[2]) + (2 * counts[3]) + (1 * counts[4]);
+    var avg = total ? sum / total : 0;
+    var ratingScore = total ? Math.round(clamp((avg - 3) / 2, 0, 1) * 100) : 0;
+    var respScore = clamp(Math.round(v.respRate || 0), 0, 100);
+    var growthScore = clamp(Math.round((v.newPerMonth || 0) / 20 * 100), 0, 100);
+    var riskScore = 100 - clamp(Math.round(v.risk || 0), 0, 100);
+    var score = Math.round(ratingScore * 0.45 + respScore * 0.2 + growthScore * 0.2 + riskScore * 0.15);
+    var verdict = score >= 80 ? 'great' : score >= 60 ? 'good' : score >= 40 ? 'watch' : 'risk';
+    return {
+      total: total, avg: avg, score: score, verdict: verdict,
+      parts: [
+        { key: 'rating', v: ratingScore, w: 45 },
+        { key: 'resp', v: respScore, w: 20 },
+        { key: 'growth', v: growthScore, w: 20 },
+        { key: 'risk', v: riskScore, w: 15 }
+      ],
+      fiveShare: total ? Math.round(counts[0] / total * 100) : 0,
+      lowShare: total ? Math.round((counts[3] + counts[4]) / total * 100) : 0,
+      counts: counts
+    };
+  }
+
+  /* ───────────── samples ───────────── */
+  var SAMPLES = {
+    fake:
+      '★5 ★5 ★5 최고!!! 완벽한 곳입니다 완벽해요 진짜 최고\n\n' +
+      '★★★★★ 정말 최고의 서비스였습니다! 강력 추천합니다! 완벽해요!!!\n\n' +
+      '★5 최고!!! 완벽한 곳입니다 완벽해요 진짜 최고\n\n' +
+      '★★★★★ Best place ever!! perfect service, highly recommend!! 100% amazing!!\n\n' +
+      '★★★★★ 실제로 방문했어요. 진짜 후기입니다. 최고 최고 최고. 자세한 문의는 카톡 ID: bestplace123 으로 주세요!',
+    imp:
+      '공식 몰 안내: https://www.example-dental.xyz/login 에서 본인 확인 후 50% 할인 쿠폰을 받으세요. ' +
+      '공식 사이트는 example-dental.co.kr 입니다. https://xn--exmple-dentl-4u2b.com/verify',
+    phish:
+      '[국세청] 고객님의 미납 세금이 확인되었습니다. 24시간 내 확인하지 않으면 계정이 정지되고 법적 조치가 진행됩니다. ' +
+      '즉시 아래 링크에서 본인 인증 후 입금하세요: http://irs-refund-check.top/verify?id=88213 ' +
+      '문의 02-1234-5678'
+  };
+
+  w.RG = {
+    esc: esc, mask: mask, piiCounts: piiCounts, scan: scan, levelOf: levelOf,
+    draft: draft, report: report, reputation: reputation, splitReviews: splitReviews,
+    hosts: hosts, hostOf: hostOf, SAMPLES: SAMPLES, RULES: RULES, LEVELS: LEVELS,
+    clamp: clamp
+  };
+})(window);
+
+</script>
+<script nonce="rg2026scan">
+/* ============================================================
+   ReviewGuard — UI, i18n, AI bridge
+   ============================================================ */
+(function () {
+  'use strict';
+  var RG = window.RG, esc = RG.esc, T;
+  function $(id) { return document.getElementById(id); }
+
+  /* ───────────── i18n ───────────── */
+  var EN = {
+    'brand.sub': 'Review &amp; reputation defense', 'brand.tag': 'Fake-review &amp; impersonation defense, plus multilingual reply automation',
+    'top.free': 'Free scan',
+    'rail.grp1': 'DEFEND', 'nav.scan': 'Free scan', 'nav.respond': 'Reply studio', 'rail.grp2': 'GROW',
+    'nav.rep': 'Reputation', 'nav.plan': 'Pricing', 'rail.grp3': 'SETTINGS', 'nav.set': 'Settings &amp; security',
+    'rail.ftc': 'FTC compliance guard',
+    'rail.foot': 'We never write fake reviews. Detection, evidence and reply drafts only.',
+    'scan.eyebrow': 'Free review-integrity check',
+    'scan.heroTitle': 'Fake reviews and impersonation, turned into evidence in 30 seconds',
+    'scan.heroSub': 'Paste reviews, a suspicious URL, or a text message. A rule engine scores the risk from 0 to 100 and shows the exact wording behind every signal. No sign-up, no payment.',
+    'scan.heroBadge': 'Stays on this device · personal data masked before any AI call',
+    'scan.stat1': 'detection rules', 'scan.stat2': 'risk score', 'scan.stat3': 'reply drafts',
+    'scan.inTitle': 'What are we checking?', 'scan.inSub': 'Up to 40 reviews at once.',
+    'scan.kReview': 'Reviews', 'scan.kLink': 'Fake URL', 'scan.kMsg': 'Suspicious message',
+    'scan.s1': 'Fake review sample', 'scan.s2': 'Lookalike domain', 'scan.s3': 'Smishing sample',
+    'opt': 'optional',
+    'scan.ctxHint': 'Add the brand and official domain to also compare lookalike domains and impersonation signals.',
+    'scan.piiChk': 'Mask personal data automatically (email · phone · account · card · national ID)',
+    'scan.run': 'Run check', 'scan.aiRun': 'AI deep analysis',
+    'scan.aiHint': 'AI deep analysis unlocks when a free Groq key is connected in Settings. Rule-based checks always work without a key.',
+    'scan.resTitle': 'Result', 'scan.resSub': 'A score plus the wording that produced it.',
+    'scan.resEmpty': 'Nothing checked yet. Paste a review on the left and press <b>Run check</b>, or try a sample chip.',
+    'scan.howTitle': 'How to read it',
+    'scan.how1': '0–19 low · 20–44 watch · 45–69 high · 70–100 very high',
+    'scan.how2': 'Each signal carries a weight; overlapping signals raise the score.',
+    'scan.how3': 'Detection organises evidence — it is not a verdict. A human confirms before reporting.',
+    'scan.maskTitle': 'PII masking preview', 'scan.maskSub': 'This is exactly what leaves your device for AI analysis.',
+    'scan.maskHint': 'Phone, email, account, card, national ID and IP become tokens. Names and addresses are not auto-detected — remove them yourself if needed.',
+    'rsp.eyebrow': 'Reply studio',
+    'rsp.title': 'Reply drafts &amp; platform reports',
+    'rsp.sub': 'Pick the review type and tone to get English and Korean drafts instantly. For a suspected fake review, ask for verification rather than arguing — that is what platforms act on.',
+    'rsp.gen': 'Build draft', 'rsp.ai': 'Polish with AI',
+    'rsp.genHint': 'Drafts are generated instantly from templates. With an AI key, the wording is adapted to the review (after masking).',
+    'rsp.outTitle': 'Reply draft', 'rsp.outSub': 'Choose type and tone, then build a draft.',
+    'rsp.outEmpty': 'Your draft will appear here.',
+    'copy': 'Copy',
+    'rsp.ftc': 'FTC review rule (effective 2024-10-21): buying or writing fake reviews, gating discounts on positive reviews, and suppressing negative reviews are prohibited. This tool writes <b>replies only</b> — never fake reviews.',
+    'rsp.repTitle': 'Platform report', 'rsp.repSub': 'A policy reason, the facts, and a clear request — in English and Korean.',
+    'rsp.repGen': 'Build report', 'rsp.repEmpty': 'Choose a reason and add the facts to generate the report.',
+    'rsp.repHint': 'Outcomes depend on each platform’s policy. False reports can get an account restricted, so gather evidence (booking record, receipt, call log) first.',
+    'rep.eyebrow': 'Reputation health',
+    'rep.title': 'Reputation score · review requests · scan history',
+    'rep.sub': 'Ratings alone mislead. We weigh response rate, review velocity and risk signals. Everything is computed locally.',
+    'rep.calcTitle': 'Reputation score calculator', 'rep.calcSub': 'Use the last 90 days of reviews.',
+    'rep.calc': 'Calculate', 'rep.scoreTitle': 'Reputation score',
+    'rep.scoreSub': 'Calculate to get a reading and the first thing to fix.',
+    'rep.formula': 'Weights: rating 45% · response rate 20% · review growth 20% · risk 15%. This tracks your own trend, not an industry benchmark.',
+    'rep.reqTitle': 'Review request templates', 'rep.reqSub': 'FTC-safe · no incentives',
+    'rep.req1': '24h after purchase', 'rep.req2': '3 days after visit', 'rep.req3': '1 day after booking',
+    'rep.reqHint': '“Leave a good review for a discount” violates the FTC rule. Send the same wording to every customer and never gate negative feedback.',
+    'rep.histTitle': 'Scan history', 'rep.histClear': 'Clear all',
+    'rep.histEmpty': 'No scans yet. Each scan adds a summary here — without the original text.',
+    'plan.eyebrow': 'Pricing',
+    'plan.title': 'Start small, upgrade as locations grow',
+    'plan.sub': 'From a single owner-operator to an agency white-label. Free scanning stays free.',
+    'plan.payNotice': '<b>Payments are not connected yet.</b> Global billing will run through Paddle or Lemon Squeezy (merchant of record); Korea through a local PG (card, KakaoPay, NaverPay). Until then every scan and draft is free, and paid access starts as a pilot agreement.',
+    'plan.monthly': 'Monthly', 'plan.yearly': 'Yearly · 2 months free', 'plan.perMo': '/mo',
+    'plan.starterD': 'One location, owner-operator replying directly',
+    'plan.s1': '1 location · 1 user', 'plan.s2': '100 review requests / mo (SMS · email)', 'plan.s3': 'Unlimited AI reply drafts (EN · KO)',
+    'plan.s4': '30 fake-review scans / mo', 'plan.s5': 'Report templates', 'plan.s6': 'Impersonation monitoring',
+    'plan.cta1': 'Ask about a pilot',
+    'plan.best': 'Most chosen', 'plan.growthD': '2–5 locations turning reviews into revenue',
+    'plan.g1': '3 locations · 3 users', 'plan.g2': '500 review requests / mo', 'plan.g3': 'Unlimited scans &amp; impersonation monitoring',
+    'plan.g4': 'Weekly reputation report', 'plan.g5': 'Multilingual replies (EN · KO · ES · VI)', 'plan.g6': 'Competitor impersonation alerts',
+    'plan.cta2': '14-day pilot',
+    'plan.agencyD': 'Marketing agencies and franchise HQs',
+    'plan.a1': '10 locations · unlimited users', 'plan.a2': 'White-label reports &amp; client invites', 'plan.a3': '2,000 review requests / mo',
+    'plan.a4': 'Brand protection dashboard', 'plan.a5': 'API &amp; webhooks (soon)', 'plan.a6': 'Priority support',
+    'plan.cta3': 'Talk to us',
+    'plan.cmpTitle': 'How it compares', 'plan.cmpSub': 'Public pricing · Dec 2026',
+    'plan.cmpTool': 'Tool', 'plan.cmpStart': 'From', 'plan.cmpDiff': 'Focus',
+    'plan.cmpMe': 'Fake-review &amp; impersonation defense + multilingual replies',
+    'plan.cmpNice': 'Collection and referral', 'plan.cmpGather': 'Collection and monitoring',
+    'plan.cmpPodium': 'Messaging and payments', 'plan.cmpBird': 'Enterprise quote',
+    'plan.cmpHint': 'Competitor prices come from public pages and third-party summaries and may differ from quotes. Few budget tools lead with fake-review defense — that is our position.',
+    'plan.faqTitle': 'Questions',
+    'plan.q1': 'Will you remove fake reviews for me?',
+    'plan.a1': 'No — only the platform can remove a review. We organise the policy evidence and write the removal request so it is more likely to be acted on.',
+    'plan.q2': 'Will you write reviews for me?',
+    'plan.a2': 'Never. The FTC can fine up to $51,744 per fake review. We automate requests, replies and reports — not reviews.',
+    'plan.q3': 'Where is my review data stored?',
+    'plan.a3': 'This MVP has no server. Inputs and history stay in your browser, and AI analysis receives only masked text.',
+    'set.eyebrow': 'Settings &amp; security', 'set.title': 'Settings &amp; security',
+    'set.sub': 'Everything is stored in this browser only. No server, no account.',
+    'set.bizTitle': 'Business profile', 'set.bizSub': 'Filled into drafts and reports.',
+    'set.bizName': 'Business name', 'set.bizContact': 'Contact email or phone', 'set.bizOwner': 'Sign-off name',
+    'save': 'Save',
+    'set.aiTitle': 'AI connection (optional)', 'set.aiSub': 'Free Groq key · openai/gpt-oss-20b', 'set.keyOff': 'Not connected',
+    'set.test': 'Test', 'set.del': 'Delete',
+    'set.aiHint': 'The key is stored in localStorage only and is stripped from the address bar immediately. Free key: console.groq.com → API Keys.',
+    'set.aiLink': 'One-click connect: open the app with <code>#groq_key=KEY</code> at the end of the address.',
+    'set.piiTitle': 'Personal-data masking', 'set.piiSub': 'Applied before AI calls and history storage',
+    'set.on': 'On', 'set.piiChk': 'Use masking (recommended)',
+    'set.pii1': 'Email → <code>[EMAIL]</code>', 'set.pii2': 'Phone (KR &amp; international) → <code>[PHONE]</code>',
+    'set.pii3': 'Account · card · national ID → <code>[ACCOUNT]</code> · <code>[CARD]</code> · <code>[RRN]</code>',
+    'set.pii4': 'IP address → <code>[IP]</code>',
+    'set.piiHint': 'Names and addresses are not auto-detected. Remove sensitive parts by hand.',
+    'set.ftcTitle': 'FTC compliance guard', 'set.ftcSub': 'Effective 2024-10-21 · up to $51,744 per violation',
+    'set.ftc1': '✅ Review requests, replies, reports', 'set.ftc2': '✅ Incentive-free request templates only',
+    'set.ftc3': '🚫 Writing fake or paid reviews', 'set.ftc4': '🚫 Gating discounts on positive reviews',
+    'set.ftc5': '🚫 Suppressing or hiding negative reviews',
+    'set.ftcHint': 'Detection is not a verdict. A human confirms the evidence before any report.',
+    'set.dataTitle': 'Data &amp; reset', 'set.dataSub': 'Only what is stored on this device.',
+    'set.dataRaw': 'Raw review text', 'set.dataRawV': 'Not stored (summary and signals only)',
+    'set.dataHist': 'Scan history', 'set.dataKey': 'AI key',
+    'set.wipeHist': 'Clear history', 'set.wipeAll': 'Reset everything',
+    'set.aboutTitle': 'About', 'set.aboutSub': 'MVP v1.0 · 2026-12-06',
+    'set.aboutVer': 'Version', 'set.aboutRules': 'Rules', 'set.aboutSrc': 'Authority',
+    'set.aboutHint': 'This is the 16th app in the JK Smart App Hub. Billing, server and accounts are not connected yet; detection accuracy is tuned against real report cases.',
+    'nav.scanShort': 'Scan', 'nav.respondShort': 'Reply', 'nav.repShort': 'Reputation', 'nav.planShort': 'Pricing', 'nav.setShort': 'Settings',
+    'close': 'Close'
+  };
+  var ORIG = {};
+  var LANG = 'ko';
+  function T(ko, en) { return LANG === 'en' ? en : ko; }
+
+  /* ───────────── state ───────────── */
+  var LS = 'rg.v1';
+  var lastScan = null, lastAI = null;
+  var S = {
+    lang: 'ko', kind: 'review', type: 'negative', tone: 'official', out: 'en',
+    biz: '', contact: '', owner: '', key: '', pii: true, bill: 'm', hist: [],
+    rep: { s5: 0, s4: 0, s3: 0, s2: 0, s1: 0, respRate: 0, newPerMonth: 0, risk: 0 }
+  };
+  function load() {
+    try {
+      var raw = localStorage.getItem(LS);
+      if (raw) {
+        var o = JSON.parse(raw);
+        Object.keys(o).forEach(function (k) { if (k in S) S[k] = o[k]; });
+      }
+    } catch (e) { }
+    /* key compatibility with the user's other JK apps */
+    if (!S.key) {
+      var compat = ['cf.key', 'groq_key', 'groqKey'];
+      for (var i = 0; i < compat.length; i++) {
+        try {
+          var v = localStorage.getItem(compat[i]);
+          if (v && /^gsk_[A-Za-z0-9]{20,}/.test(v)) { S.key = v; break; }
+        } catch (e2) { }
+      }
+    }
+  }
+  function save() {
+    try {
+      var c = {};
+      Object.keys(S).forEach(function (k) { if (k !== 'lastScan' && k !== 'lastAI') c[k] = S[k]; });
+      localStorage.setItem(LS, JSON.stringify(c));
+    } catch (e) { }
+  }
+
+  /* ───────────── helpers ───────────── */
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $('toast');
+    el.textContent = msg;
+    el.classList.add('on');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('on'); }, 2600);
+  }
+  function copyText(txt, btn) {
+    var done = function () {
+      toast(T('복사했습니다', 'Copied'));
+      if (btn) { var o = btn.getAttribute('data-l'); btn.setAttribute('data-l', btn.innerHTML); btn.textContent = '✓'; setTimeout(function () { btn.innerHTML = o; }, 1200); }
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(txt).then(done, function () { fallbackCopy(txt, done); });
+    } else { fallbackCopy(txt, done); }
+  }
+  function fallbackCopy(txt, done) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = txt; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+      document.body.appendChild(ta); ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta); done();
+    } catch (e) { toast(T('복사할 수 없습니다 — 직접 선택해 주세요', 'Copy failed — select the text manually')); }
+  }
+  function showSheet(title, body, outText, okLabel, onOk) {
+    $('sheetTitle').textContent = title;
+    $('sheetBody').innerHTML = body;
+    var so = $('sheetOut');
+    if (outText) { so.textContent = outText; so.hidden = false; } else { so.hidden = true; so.textContent = ''; }
+    var ok = $('sheetOk');
+    if (onOk) {
+      ok.hidden = false;
+      ok.textContent = okLabel || T('확인', 'OK');
+      ok.onclick = function () { hideSheet(); onOk(); };
+    } else { ok.hidden = true; ok.onclick = null; }
+    $('sheet').hidden = false;
+  }
+  function hideSheet() { $('sheet').hidden = true; }
+
+  /* ───────────── navigation ───────────── */
+  function showView(v) {
+    Array.prototype.forEach.call(document.querySelectorAll('.view'), function (s) {
+      s.classList.toggle('on', s.id === 'v-' + v);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-view]'), function (b) {
+      if (b.getAttribute('data-view') === v) b.setAttribute('aria-current', 'page');
+      else b.removeAttribute('aria-current');
+    });
+    try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) { window.scrollTo(0, 0); }
+  }
+
+  /* ───────────── i18n apply ───────────── */
+  function applyStatic() {
+    LANG = S.lang === 'en' ? 'en' : 'ko';
+    document.documentElement.lang = LANG;
+    document.documentElement.setAttribute('data-lang', LANG);
+    document.title = T('ReviewGuard — 리뷰·평판 방어 SaaS', 'ReviewGuard — review & reputation defense');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function (n) {
+      var k = n.getAttribute('data-i18n');
+      if (ORIG[k] == null) ORIG[k] = n.innerHTML;
+      if (n.getAttribute('data-filled') === '1') return;   /* keep generated drafts */
+      n.innerHTML = (LANG === 'en' && EN[k]) ? EN[k] : ORIG[k];
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.langtog [data-l]'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-l') === LANG ? 'true' : 'false');
+    });
+    document.body.classList.toggle('is-en', LANG === 'en');
+    var ph = {
+      scanText: [T(samplePlaceholder('review'), samplePlaceholder('review')), samplePlaceholder('review')],
+      ctxBrand: ['예) OO치과', 'e.g. Hwaseong Dental'],
+      ctxDomain: ['example.com', 'example.com'],
+      rvText: ['고객 리뷰를 그대로 붙여 넣으세요.', 'Paste the customer review exactly as written.'],
+      rpFacts: ['예) 해당 일자 예약 기록 없음 · 2026-11-30 14:00 방문 주장', 'e.g. No booking on that date · claims a 2 pm visit on 30 Nov'],
+      bizName: ['예) Hwaseong Dental', 'e.g. Hwaseong Dental'],
+      bizContact: ['hello@example.com', 'hello@example.com'],
+      bizOwner: ['예) J. Kim', 'e.g. J. Kim'],
+      groqKey: ['gsk_...', 'gsk_...']
+    };
+    Object.keys(ph).forEach(function (id) {
+      var n = $(id); if (n) n.setAttribute('placeholder', LANG === 'en' ? ph[id][1] : ph[id][0]);
+    });
+    $('scanTextLbl').textContent = T({ review: '리뷰 본문', link: '의심 URL·본문', message: '문자·메일 본문' }[S.kind] || '리뷰 본문',
+      { review: 'Review text', link: 'Suspicious URL or text', message: 'Message or email text' }[S.kind] || 'Review text');
+    renderTemplates();
+    renderHistory();
+    renderKeyState();
+    syncPiiBadge();
+  }
+  function samplePlaceholder(kind) {
+    return T({
+      review: '리뷰를 붙여 넣으세요. 여러 건은 빈 줄로 구분하면 건별로 분석합니다.',
+      link: '의심 주소나 “공식”을 주장하는 문구를 붙여 넣으세요.',
+      message: '문자·메일 본문을 그대로 붙여 넣으세요.'
+    }[kind], {
+      review: 'Paste reviews here. Separate several with a blank line to analyse them one by one.',
+      link: 'Paste the suspicious address or the text claiming to be “official”.',
+      message: 'Paste the message or email exactly as received.'
+    }[kind]);
+  }
+  function setLang(l) {
+    if (l === S.lang) return;
+    S.lang = l; save(); applyStatic();
+    if (lastScan) renderResult(lastScan, lastAI);
+    renderRep(true);
+  }
+
+  /* ───────────── scan ───────────── */
+  var lastAI = null;
+  function setKind(k) {
+    S.kind = k; save();
+    Array.prototype.forEach.call($('kindSeg').querySelectorAll('button'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-kind') === k ? 'true' : 'false');
+    });
+    applyStatic();
+  }
+  function runScan(withAI) {
+    var txt = $('scanText').value.trim();
+    if (txt.length < 12) { toast(T('리뷰나 메시지를 12자 이상 붙여 넣어 주세요', 'Paste at least 12 characters')); $('scanText').focus(); return; }
+    var btn = withAI ? $('btnAI') : $('btnScan');
+    var old = btn.innerHTML;
+    if (withAI && !S.key) {
+      showSheet(T('AI 키가 필요합니다', 'An AI key is needed'),
+        T('규칙 진단은 키 없이도 동작합니다. AI 심층 분석을 쓰려면 설정에서 무료 Groq 키를 연결하세요.<br><br>콘솔: console.groq.com → API Keys',
+          'Rule-based checks work without a key. For AI analysis, connect a free Groq key in Settings.<br><br>Console: console.groq.com → API Keys'));
+      return;
+    }
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spin"></span>' + (withAI ? T('분석 중', 'Analysing') : T('진단 중', 'Checking'));
+
+    setTimeout(function () {
+      var res;
+      try {
+        res = RG.scan({ kind: S.kind, text: txt, brand: $('ctxBrand').value, domain: $('ctxDomain').value });
+      } catch (e) {
+        btn.disabled = false; btn.innerHTML = old;
+        toast(T('진단 중 오류가 발생했습니다', 'Something went wrong while checking'));
+        return;
+      }
+      lastScan = res; lastAI = null;
+      renderResult(res, null);
+      renderMask(txt);
+      addHistory(res, txt);
+      if (window.matchMedia('(max-width: 899px)').matches) {
+        setTimeout(function () {
+          try { $('resBody').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { }
+        }, 80);
+      }
+      btn.disabled = false; btn.innerHTML = old;
+
+      if (withAI) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spin"></span>' + T('AI 분석 중', 'AI analysing');
+        var body = S.pii ? RG.mask(txt).text : txt;
+        aiScan(body, $('ctxBrand').value, $('ctxDomain').value).then(function (ai) {
+          lastAI = ai; renderResult(res, ai);
+          btn.disabled = false; btn.innerHTML = old;
+          toast(T('AI 분석을 마쳤습니다', 'AI analysis complete'));
+        }).catch(function (err) {
+          btn.disabled = false; btn.innerHTML = old;
+          showSheet(T('AI 분석 실패', 'AI analysis failed'), esc(err.message || String(err)) +
+            '<br><br>' + T('규칙 진단 결과는 그대로 사용할 수 있습니다.', 'The rule-based result is still usable.'));
+        });
+      }
+    }, 120);
+  }
+
+  function catLabel(c) {
+    return { fake: T('가짜 리뷰', 'Fake review'), imp: T('사칭·도용', 'Impersonation'), phish: T('피싱', 'Phishing') }[c] || c;
+  }
+  function levelTitle(lv) {
+    return {
+      low: T('뚜렷한 조작 신호가 없습니다', 'No strong manipulation signals'),
+      watch: T('주의 신호가 일부 있습니다', 'Some warning signs'),
+      high: T('위험 신호가 여러 개 겹쳤습니다', 'Several risk signals overlap'),
+      crit: T('사기·조작 가능성이 매우 높습니다', 'Very likely fraud or manipulation')
+    }[lv.key];
+  }
+
+  function renderResult(res, ai) {
+    $('resEmpty').hidden = true;
+    var host = $('resBody');
+    host.hidden = false;
+    var lv = res.level;
+    var nHits = res.hits.length;
+    var cats = 0; if (res.cats.fake) cats++; if (res.cats.imp) cats++; if (res.cats.phish) cats++;
+    var unit = res.stats.reviews > 1 ? T('리뷰 ' + res.stats.reviews + '건', res.stats.reviews + ' reviews') : T('단어 ' + res.stats.words, res.stats.words + ' words');
+
+    var h = '';
+    h += '<div class="card pad-lg">';
+    h += '<div class="risk"><div class="gauge" style="--p:' + res.score + ';--col:' + lv.color + '"><b>' + res.score + '<i>/100</i></b></div>';
+    h += '<div class="risk-main"><span class="lv badge-lv ' + lv.key + '">● ' + T(lv.ko, lv.en) + '</span>';
+    h += '<h3>' + esc(levelTitle(lv)) + '</h3>';
+    h += '<p>' + esc(T(nHits + '개 신호 · ' + unit + ' 분석', nHits + ' signals · analysed ' + unit)) + '</p></div></div>';
+    h += '<div class="metrics">';
+    h += '<div class="metric"><b>' + nHits + '</b><span>' + T('신호', 'Signals') + '</span></div>';
+    h += '<div class="metric"><b>' + cats + '</b><span>' + T('범주', 'Categories') + '</span></div>';
+    h += '<div class="metric"><b>' + (res.stats.pii ? Object.keys(res.stats.pii).reduce(function (a, k) { return a + res.stats.pii[k]; }, 0) : 0) + '</b><span>PII</span></div>';
+    h += '</div>';
+    if (res.hits.length) {
+      h += '<div class="bars" style="margin-top:16px">';
+      [['fake', T('가짜 리뷰', 'Fake review')], ['imp', T('사칭·도용', 'Impersonation')], ['phish', T('피싱', 'Phishing')]].forEach(function (c) {
+        var v = Math.min(100, res.cats[c[0]] * 1.6);
+        h += '<div class="bar-row"><div><div class="t"><span>' + c[1] + '</span></div><div class="bar' + (v >= 40 ? ' hot' : '') + '"><i style="width:' + v + '%"></i></div></div><div class="v">' + res.cats[c[0]] + '</div></div>';
+      });
+      h += '</div>';
+    }
+    if (res.stats.mitigate) {
+      h += '<div class="note ok" style="margin-top:14px"><span class="ni">🟢</span><span>' +
+        esc(T('구체적 정황(메뉴·가격·시간·직원 등)이 확인되어 위험도를 ' + res.stats.mitigate + '점 낮췄습니다.',
+          'Specific detail (menu, price, time, staff) lowered the score by ' + res.stats.mitigate + '.')) + '</span></div>';
+    }
+    h += '</div>';
+
+    if (res.hits.length) {
+      h += '<div class="card"><div class="card-h"><span class="ico">🔍</span><div><h4>' + T('탐지 근거', 'Evidence') + '</h4><p>' + T('가중치가 큰 순서입니다. 근거 문장은 원문에서 그대로 인용했습니다.', 'Highest weight first. Each quote is taken verbatim from the input.') + '</p></div></div>';
+      h += '<ul class="hits">';
+      res.hits.forEach(function (it) {
+        h += '<li class="hit ' + it.cat + '"><span class="n">' + (it.cat === 'fake' ? '🧾' : it.cat === 'imp' ? '🔗' : '⚠️') + '</span><div>';
+        h += '<h5>' + esc(it.t[LANG] || it.t.ko) + (it.count > 1 ? ' <span class="tone-tag">×' + it.count + '</span>' : '') + '</h5>';
+        h += '<p>' + esc(it.why[LANG] || it.why.ko) + '</p>';
+        (it.ev || []).forEach(function (e) { h += '<code class="ev">' + esc(e) + '</code>'; });
+        h += '</div><span class="w">+' + it.w + '</span></li>';
+      });
+      h += '</ul></div>';
+    }
+
+    if (res.hits.length && res.perReview.length > 1) {
+      h += '<div class="card"><div class="card-h"><span class="ico">📑</span><div><h4>' + T('건별 점수', 'Per-review score') + '</h4><p>' + T('어느 리뷰가 가장 의심스러운지 먼저 보세요.', 'See which review is most suspicious first.') + '</p></div></div>';
+      h += '<div class="tbl"><div class="tr th"><span>#</span><span>' + T('내용', 'Excerpt') + '</span><span>' + T('점수', 'Score') + '</span></div>';
+      res.perReview.forEach(function (p) {
+        var pl = RG.levelOf(p.score);
+        h += '<div class="tr"><span>' + p.i + '</span><span class="ex">' + esc(p.text.slice(0, 60)) + '</span><span class="sc ' + pl.key + '">' + p.score + '</span></div>';
+      });
+      h += '</div></div>';
+    }
+
+    var recs = recommendations(res);
+    if (recs.length) {
+      h += '<div class="card"><div class="card-h"><span class="ico">✅</span><div><h4>' + T('다음에 할 일', 'What to do next') + '</h4><p>' + T('탐지 결과를 실제 조치로 바꾸는 순서입니다.', 'Turn the finding into action, in this order.') + '</p></div></div><ul class="flow">';
+      recs.forEach(function (r) { h += '<li><span>' + esc(r) + '</span></li>'; });
+      h += '</ul>';
+      h += '<div class="btnrow"><button class="btn soft" type="button" id="goRespond">✍️ ' + T('이 내용으로 답변 초안 만들기', 'Draft a reply for this') + '</button></div></div>';
+    }
+
+    if (res.score >= 45) {
+      h += '<div class="note danger" style="margin-top:12px"><span class="ni">⚖️</span><span>' +
+        esc(T('점수가 높아도 이것만으로 신고가 성립하지는 않습니다. 예약 기록·영수증·정황을 함께 모아 신고 사유서에 첨부하세요.',
+          'A high score alone is not proof. Collect booking records, receipts and context, then attach them to the platform report.')) + '</span></div>';
+    }
+
+    if (ai) {
+      h += '<div class="card" style="margin-top:12px"><div class="card-h"><span class="ico">✨</span><div><h4>' + T('AI 심층 분석', 'AI deep analysis') + '</h4><p class="mono">openai/gpt-oss-20b · ' + T('마스킹된 텍스트만 전송', 'masked text only') + '</p></div>';
+      h += '<span class="badge ok" style="margin-left:auto">AI ' + (ai.score != null ? ai.score : '—') + '</span></div>';
+      h += '<p style="font-size:13.2px;line-height:1.6">' + esc(ai.summary || '') + '</p>';
+      if (ai.findings && ai.findings.length) {
+        h += '<ul class="hits" style="margin-top:12px">';
+        ai.findings.forEach(function (f) {
+          h += '<li class="hit ' + (f.cat || 'fake') + '"><span class="n">🤖</span><div><h5>' + esc(f.title || f.signal || '') + '</h5>';
+          if (f.why) h += '<p>' + esc(f.why) + '</p>';
+          if (f.evidence) h += '<code class="ev">' + esc(f.evidence) + '</code>';
+          h += '</div></li>';
+        });
+        h += '</ul>';
+      }
+      if (ai.actions && ai.actions.length) {
+        h += '<div class="muted-box" style="margin-top:12px"><b>' + T('AI 권고 조치', 'AI recommended actions') + '</b><ul style="margin-top:6px">';
+        ai.actions.forEach(function (a) { h += '<li>' + esc(a) + '</li>'; });
+        h += '</ul></div>';
+      }
+      h += '<p class="hint" style="margin-top:10px">' + T('AI 분석은 보조 의견입니다. 플랫폼 정책과 실제 기록으로 다시 확인하세요.', 'AI output is a second opinion. Confirm against platform policy and your own records.') + '</p></div>';
+    }
+
+    host.innerHTML = h;
+    var gr = $('goRespond');
+    if (gr) gr.addEventListener('click', function () {
+      $('rvText').value = $('scanText').value;
+      if (res.score >= 45) setType('malicious');
+      showView('respond');
+      window.scrollTo(0, 0);
+    });
+  }
+
+  function recommendations(res) {
+    var out = [];
+    if (res.cats.fake) {
+      out.push(T('같은 문구·같은 시각의 리뷰를 캡처하고, 리뷰 링크와 작성일을 표로 정리하세요.', 'Screenshot the repeated wording and dates, and list review links in one table.'));
+      out.push(T('플랫폼에 “가짜 참여 정책” 위반으로 검토를 요청하세요. 대가성 정황이 있으면 그 문구를 그대로 인용합니다.', 'Ask the platform to review it under its fake-engagement policy, quoting the incentive wording verbatim.'));
+      out.push(T('직원·지인에게 리뷰 작성을 요청하지 마세요. FTC 규칙 위반이 될 수 있습니다.', 'Do not ask staff or friends to post reviews — that can violate the FTC rule.'));
+    }
+    if (res.cats.imp) {
+      out.push(T('공식 안내 채널은 자사 도메인 하나로 고정하고, 프로필에 “이 주소만 공식”이라고 명시하세요.', 'Fix one official domain and state “this is our only official address” on your profiles.'));
+      out.push(T('유사 도메인은 등록기관·호스팅에 남용 신고, 필요하면 UDRP 이의제기를 검토하세요.', 'Report the lookalike domain to its registrar or host, and consider a UDRP complaint.'));
+      out.push(T('사칭 계정·가짜 listing은 플랫폼 브랜드 보호 채널로 신고하세요.', 'Report impersonating accounts and fake listings through the platform’s brand-protection channel.'));
+    }
+    if (res.cats.phish) {
+      out.push(T('링크를 누르지 말고, 문자·메일은 삭제하세요. 이미 눌렀다면 비밀번호를 바꾸고 2단계 인증을 켜세요.', 'Do not open the link; delete the message. If you already opened it, change passwords and enable 2FA.'));
+      out.push(T('기관·은행은 문자 링크로 개인정보나 송금을 요구하지 않습니다. 공식 대표번호로 직접 확인하세요.', 'Agencies and banks never ask for data or transfers through a message link. Verify by calling the official number.'));
+      out.push(T('피해가 발생하면 한국은 112·1332, 미국은 FTC·IC3에 신고하세요.', 'If money was lost, report it — 112/1332 in Korea, FTC and IC3 in the US.'));
+    }
+    return out.slice(0, 6);
+  }
+
+  /* ───────────── masking preview ───────────── */
+  function renderMask(text) {
+    var m = RG.mask(text);
+    $('maskCard').hidden = false;
+    $('maskCount').textContent = m.total ? m.total + T('건 가림', ' masked') : T('가릴 개인정보 없음', 'nothing to mask');
+    var safe = esc(m.text).replace(/\[(EMAIL|PHONE|ACCOUNT|CARD|RRN|IP)\]/g, '<span class="mk">[$1]</span>');
+    $('maskOut').innerHTML = safe;
+    var chips = '';
+    Object.keys(m.counts).forEach(function (k) { chips += '<span class="chip hot">' + k + ' ×' + m.counts[k] + '</span>'; });
+    $('maskChips').innerHTML = chips || '<span class="chip">' + T('개인정보 패턴 없음', 'no PII pattern found') + '</span>';
+  }
+
+  /* ───────────── AI ───────────── */
+  function groq(messages, json) {
+    var body = { model: 'openai/gpt-oss-20b', messages: messages, temperature: 0.3 };
+    if (json) body.response_format = { type: 'json_object' };
+    return fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + S.key },
+      body: JSON.stringify(body)
+    }).then(function (r) {
+      if (r.status === 400) {
+        delete body.temperature; delete body.response_format;
+        return fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + S.key },
+          body: JSON.stringify(body)
+        });
+      }
+      return r;
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok) {
+          var msg = (d && d.error && d.error.message) || ('HTTP ' + r.status);
+          if (r.status === 401) msg = T('키가 올바르지 않습니다 (401). 설정에서 키를 확인하세요.', 'The key was rejected (401). Check it in Settings.');
+          if (r.status === 429) msg = T('무료 한도를 넘었습니다 (429). 잠시 후 다시 시도하세요.', 'Free rate limit reached (429). Try again shortly.');
+          throw new Error(msg);
+        }
+        var c = d && d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
+        if (!c) throw new Error(T('응답이 비어 있습니다', 'Empty response'));
+        return c;
+      });
+    });
+  }
+  function parseJSON(txt) {
+    var s = String(txt).trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
+    var a = s.indexOf('{'), b = s.lastIndexOf('}');
+    if (a >= 0 && b > a) s = s.slice(a, b + 1);
+    return JSON.parse(s);
+  }
+
+  function aiScan(text, brand, domain) {
+    var sys = 'You are a review-integrity analyst working for a small business. You assess text for (1) fabricated or incentivised reviews, (2) brand impersonation and lookalike domains, (3) phishing and smishing. ' +
+      'You are doing DEFENSIVE analysis. Never write a fake review and never suggest deceptive tactics. ' +
+      'Quote short evidence only from the supplied text; never invent facts. Return ONE JSON object only.';
+    var usr = 'Analyse the text below.\n' +
+      (brand ? 'Business/brand: ' + brand + '\n' : '') +
+      (domain ? 'Official domain: ' + domain + '\n' : '') +
+      'Language for "summary" and "actions": ' + (LANG === 'en' ? 'English' : 'Korean') + '.\n\n' +
+      'Return JSON with this shape:\n' +
+      '{"risk_score": <0-100 integer>, "level": "low|watch|high|critical", ' +
+      '"summary": "<2-3 sentences>", ' +
+      '"findings": [{"cat": "fake|imp|phish", "title": "<short>", "why": "<plain explanation>", "evidence": "<exact short quote>"}], ' +
+      '"actions": ["<concrete next step>", "..."]}\n\n' +
+      'TEXT:\n"""' + text.slice(0, 6000) + '"""';
+    return groq([{ role: 'system', content: sys }, { role: 'user', content: usr }], true).then(function (c) {
+      var o = parseJSON(c);
+      var score = Math.max(0, Math.min(100, Math.round(Number(o.risk_score) || 0)));
+      return {
+        score: score, level: o.level || '', summary: o.summary || '',
+        findings: Array.isArray(o.findings) ? o.findings.slice(0, 6) : [],
+        actions: Array.isArray(o.actions) ? o.actions.slice(0, 6) : []
+      };
+    });
+  }
+
+  /* ───────────── respond ───────────── */
+  function setType(t) {
+    S.type = t; save();
+    Array.prototype.forEach.call($('typeSeg').querySelectorAll('button'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-type') === t ? 'true' : 'false');
+    });
+  }
+  function setTone(t) {
+    S.tone = t; save();
+    Array.prototype.forEach.call($('toneSeg').querySelectorAll('button'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-tone') === t ? 'true' : 'false');
+    });
+  }
+  function setOut(l) {
+    S.out = l; save();
+    Array.prototype.forEach.call($('langSeg').querySelectorAll('button'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-out') === l ? 'true' : 'false');
+    });
+  }
+  function bizOpts() {
+    return {
+      biz: S.biz || '', contact: S.contact || '', owner: S.owner || '',
+      platform: $('rpPlatform') ? $('rpPlatform').value : 'google'
+    };
+  }
+  function buildDraft() {
+    var rv = $('rvText').value.trim();
+    if (!rv) { toast(T('리뷰를 붙여 넣어 주세요', 'Paste the review first')); $('rvText').focus(); return; }
+    var o = bizOpts();
+    o.type = S.type; o.tone = S.tone; o.lang = S.out;
+    o.platform = { google: 'Google', yelp: 'Yelp', trustpilot: 'Trustpilot', naver: 'Naver Place', other: T('플랫폼', 'the platform') }[o.platform] || 'the platform';
+    var d = RG.draft(o);
+    $('draftOut').textContent = d.text;
+    $('draftOut').setAttribute('data-filled', '1');
+    $('btnCopyDraft').disabled = false;
+    $('draftMeta').textContent = T(
+      { positive: '긍정', negative: '부정', malicious: '허위·악성 의심' }[S.type] + ' · ' + { official: '공식', warm: '정중', legal: '법적·신고용' }[S.tone] + ' 톤',
+      { positive: 'Positive', negative: 'Negative', malicious: 'Suspected fake' }[S.type] + ' · ' + { official: 'formal', warm: 'warm', legal: 'legal/report' }[S.tone] + ' tone');
+    /* FTC / safety note under the draft */
+    var noteEl = $('draftNote');
+    if (!noteEl) {
+      noteEl = document.createElement('div');
+      noteEl.id = 'draftNote'; noteEl.className = 'note warn'; noteEl.style.marginTop = '10px';
+      noteEl.innerHTML = '<span class="ni">💡</span><span id="draftNoteTxt"></span>';
+      $('draftOut').parentNode.insertBefore(noteEl, $('draftOut').nextSibling);
+    }
+    $('draftNoteTxt').textContent = d.note[LANG] || d.note.ko;
+    toast(T('초안을 만들었습니다', 'Draft ready'));
+  }
+  function buildDraftAI() {
+    var rv = $('rvText').value.trim();
+    if (!rv) { toast(T('리뷰를 붙여 넣어 주세요', 'Paste the review first')); return; }
+    if (!S.key) { showSheet(T('AI 키가 필요합니다', 'An AI key is needed'), T('설정에서 무료 Groq 키를 연결하면 리뷰 내용에 맞춘 초안을 만듭니다. 지금은 “초안 생성”으로 템플릿 초안을 바로 쓸 수 있습니다.', 'Connect a free Groq key in Settings to adapt the draft to this review. For now, “Build draft” gives you a template draft instantly.')); return; }
+    var btn = $('btnDraftAI'), old = btn.innerHTML;
+    btn.disabled = true; btn.innerHTML = '<span class="spin dark"></span>' + T('작성 중', 'Writing');
+    var masked = S.pii ? RG.mask(rv).text : rv;
+    var sys = 'You write professional public replies to customer reviews for a small business. Rules: never invent facts about the business or the reviewer; never accuse the reviewer of lying; never promise compensation you were not told about; do not include personal data; never write or suggest fake reviews; keep replies under 110 words; no emoji. Return one JSON object.';
+    var usr = 'Review type: ' + S.type + '. Tone: ' + S.tone + '. Output language: ' + (S.out === 'both' ? 'English and Korean, in that order' : S.out === 'ko' ? 'Korean' : 'English') + '.\n' +
+      'Business: ' + (S.biz || '(not provided)') + ' | Sign-off: ' + (S.owner || '(not provided)') + ' | Contact: ' + (S.contact || '(not provided)') + '\n' +
+      'If a fact is missing, use a neutral placeholder like [date] instead of inventing it.\n' +
+      'Return {"draft":"<reply text>","note":"<one short coaching note in ' + (LANG === 'en' ? 'English' : 'Korean') + '>"}\n\nREVIEW:\n"""' + masked.slice(0, 4000) + '"""';
+    groq([{ role: 'system', content: sys }, { role: 'user', content: usr }], true).then(function (c) {
+      var o = parseJSON(c);
+      if (!o.draft) throw new Error(T('초안이 비어 있습니다', 'Empty draft'));
+      $('draftOut').textContent = o.draft;
+      $('draftOut').setAttribute('data-filled', '1');
+      $('btnCopyDraft').disabled = false;
+      $('draftMeta').textContent = T('AI 초안 · ' + (S.pii ? '마스킹 적용' : '마스킹 꺼짐'), 'AI draft · ' + (S.pii ? 'masked' : 'masking off'));
+      btn.disabled = false; btn.innerHTML = old;
+      toast(T('AI 초안을 만들었습니다', 'AI draft ready'));
+    }).catch(function (e) {
+      btn.disabled = false; btn.innerHTML = old;
+      showSheet(T('AI 초안 실패', 'AI draft failed'), esc(e.message || String(e)));
+    });
+  }
+
+  function buildReport() {
+    var cur = null;
+    var rvNow = ($('rvText').value || '').trim();
+    if (rvNow.length >= 12) { try { cur = RG.scan({ kind: 'review', text: rvNow, brand: S.biz, domain: '' }); } catch (e) { cur = null; } }
+    if (!cur) cur = lastScan;
+    var signals = cur ? cur.hits.slice(0, 4).map(function (h) { return h.t[LANG] || h.t.ko; }) : [];
+    var r = RG.report({
+      platform: $('rpPlatform').value, reason: $('rpReason').value, facts: $('rpFacts').value,
+      biz: S.biz, owner: S.owner, link: T('(리뷰 링크 첨부)', '(review link attached)'),
+      signals: signals, lang: LANG === 'en' ? 'en' : 'ko'
+    });
+    $('reportOut').textContent = r.text;
+    $('reportOut').setAttribute('data-filled', '1');
+    $('btnCopyReport').disabled = false;
+    toast(T('신고문을 만들었습니다', 'Report ready'));
+  }
+
+  /* ───────────── reputation ───────────── */
+  function readRep() {
+    return {
+      s5: +$('st5').value || 0, s4: +$('st4').value || 0, s3: +$('st3').value || 0,
+      s2: +$('st2').value || 0, s1: +$('st1').value || 0,
+      respRate: +$('respRate').value || 0, newPerMonth: +$('newPerMonth').value || 0,
+      risk: +$('riskIn').value || 0
+    };
+  }
+  function renderRep(silent) {
+    var v = readRep();
+    S.rep = v;
+    var r = RG.reputation(v);
+    var col = r.verdict === 'great' ? '#059669' : r.verdict === 'good' ? '#0d9488' : r.verdict === 'watch' ? '#c2760a' : '#d92d20';
+    $('repGauge').style.setProperty('--p', r.score);
+    $('repGauge').style.setProperty('--col', col);
+    $('repNum').textContent = r.score;
+    var lv = $('repLv');
+    lv.className = 'badge-lv ' + (r.verdict === 'great' ? 'low' : r.verdict === 'good' ? 'low' : r.verdict === 'watch' ? 'watch' : 'crit');
+    lv.textContent = { great: T('● 우수', '● Strong'), good: T('● 양호', '● Healthy'), watch: T('● 주의', '● Needs work'), risk: T('● 위험', '● At risk') }[r.verdict];
+    $('repAvg').textContent = r.total ? T('평균 ★ ' + r.avg.toFixed(2) + ' · 리뷰 ' + r.total + '건', 'Average ★ ' + r.avg.toFixed(2) + ' · ' + r.total + ' reviews') : T('평균 —', 'Average —');
+    $('repSum').textContent = r.total
+      ? T('5점 비중 ' + r.fiveShare + '% · 1–2점 비중 ' + r.lowShare + '% · 응답률 ' + Math.round(v.respRate) + '%',
+        r.fiveShare + '% five-star · ' + r.lowShare + '% one–two star · ' + Math.round(v.respRate) + '% response rate')
+      : T('별점 분포를 입력하세요.', 'Enter the rating distribution.');
+    $('repVerdict').textContent = {
+      great: T('지금 상태를 유지하세요. 신규 리뷰 속도가 가장 큰 자산입니다.', 'Keep it up — review velocity is your biggest asset.'),
+      good: T('응답률을 90%까지 올리면 점수가 가장 빨리 오릅니다.', 'Lifting the response rate toward 90% is the fastest gain.'),
+      watch: T('부정 리뷰 대응과 요청 문구를 먼저 손보세요.', 'Fix negative-reply handling and the request wording first.'),
+      risk: T('위험 신호가 점수를 끌어내립니다. 진단부터 다시 하세요.', 'Risk signals are dragging the score. Re-run a scan first.')
+    }[r.verdict];
+    var labels = { rating: T('평점', 'Rating'), resp: T('응답률', 'Response'), growth: T('리뷰 증가', 'Growth'), risk: T('위험 안전도', 'Risk safety') };
+    $('repBars').innerHTML = r.parts.map(function (p) {
+      return '<div class="bar-row"><div><div class="t"><span>' + labels[p.key] + ' <span style="color:var(--faint);font-weight:600">' + p.w + '%</span></span></div><div class="bar"><i style="width:' + p.v + '%"></i></div></div><div class="v">' + p.v + '</div></div>';
+    }).join('');
+    save();
+    if (!silent) toast(T('점수를 계산했습니다', 'Score calculated'));
+  }
+
+  /* ───────────── templates ───────────── */
+  function renderTemplates() {
+    var biz = S.biz || T('저희 매장', 'our business');
+    var link = T('[리뷰 링크]', '[review link]');
+    var contact = S.contact || T('[연락처]', '[contact]');
+    $('tplSms').textContent = LANG === 'en'
+      ? 'Hi [first name], thanks for visiting ' + biz + ' today. If you have a minute, an honest review helps other people decide — and helps us improve. ' + link + '\n\nReply STOP to opt out.'
+      : '안녕하세요 [고객명]님, 오늘 ' + biz + '을(를) 찾아 주셔서 감사합니다. 바쁘시지 않다면 솔직한 후기 한 줄 부탁드립니다. 좋았던 점도 아쉬웠던 점도 그대로 적어 주시면 큰 도움이 됩니다. ' + link + '\n\n수신 거부를 원하시면 “거부”라고 답장해 주세요.';
+    $('tplEmail').textContent = LANG === 'en'
+      ? 'Subject: How was your visit to ' + biz + '?\n\nHi [first name],\n\nThank you for choosing ' + biz + '. Would you take 60 seconds to share an honest review? Positive or critical — both help other customers and help us get better.\n\n' + link + '\n\nThank you,\n' + (S.owner || '[name]') + '\n' + contact + '\n\nIf you would rather not receive these emails, reply “unsubscribe”.'
+      : '제목: ' + biz + ' 방문은 어떠셨나요?\n\n[고객명]님 안녕하세요.\n\n' + biz + '을(를) 찾아 주셔서 감사합니다. 60초만 내어 솔직한 후기를 남겨 주실 수 있을까요? 좋았던 점도, 아쉬웠던 점도 모두 저희에게 도움이 됩니다.\n\n' + link + '\n\n감사합니다.\n' + (S.owner || '[담당자]') + '\n' + contact + '\n\n이 메일 수신을 원하지 않으시면 “수신거부”로 답장해 주세요.';
+    $('tplKakao').textContent = LANG === 'en'
+      ? 'Hi [name], this is ' + biz + '. Thank you for your visit! If you have 30 seconds, an honest review would really help us. ' + link
+      : '[고객명]님, ' + biz + '입니다. 방문해 주셔서 감사합니다! 30초면 되는 솔직한 후기 하나 부탁드려도 될까요? 좋았던 점도 아쉬웠던 점도 그대로 적어 주시면 큰 힘이 됩니다. ' + link;
+  }
+
+  /* ───────────── history ───────────── */
+  function addHistory(res, raw) {
+    var m = RG.mask(raw);
+    var top = res.hits.slice(0, 3).map(function (h) { return h.t.ko; });
+    S.hist.unshift({
+      t: new Date().toISOString(), kind: res.kind, score: res.score, lv: res.level.key,
+      ex: m.text.slice(0, 90), n: res.hits.length, top: top
+    });
+    S.hist = S.hist.slice(0, 12);
+    save(); renderHistory();
+  }
+  function renderHistory() {
+    var list = $('histList');
+    if (!S.hist.length) {
+      list.className = 'muted-box';
+      list.textContent = T('아직 진단 이력이 없습니다. 진단을 실행하면 여기에 요약(원문 제외)이 쌓입니다.', 'No scans yet. Each scan adds a summary here — without the original text.');
+      if ($('histCount')) $('histCount').textContent = '0';
+      return;
+    }
+    list.className = '';
+    var h = '<div class="tbl"><div class="tr th"><span>' + T('위험', 'Risk') + '</span><span>' + T('요약', 'Summary') + '</span><span>' + T('시각', 'When') + '</span></div>';
+    S.hist.forEach(function (x) {
+      var d = new Date(x.t);
+      var when = (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      h += '<div class="tr"><span class="sc ' + x.lv + '" style="text-align:left">' + x.score + '</span><span class="ex" title="' + esc(x.ex) + '">' + esc(x.ex.slice(0, 46)) + '</span><span style="color:var(--faint);font-size:11px">' + when + '</span></div>';
+    });
+    h += '</div>';
+    list.innerHTML = h;
+    if ($('histCount')) $('histCount').textContent = String(S.hist.length);
+  }
+
+  /* ───────────── settings ───────────── */
+  function renderKeyState() {
+    var on = !!S.key;
+    var b = $('keyBadge');
+    b.textContent = on ? T('연결됨', 'Connected') : T('미연결', 'Not connected');
+    b.className = 'badge ' + (on ? 'ok' : 'off');
+    $('keyState').textContent = on ? T('저장됨 · 이 기기', 'Saved · this device') : T('없음', 'None');
+    $('groqKey').value = S.key ? '••••••••••••' + S.key.slice(-4) : '';
+    $('aiHint').textContent = on
+      ? T('AI 심층 분석이 켜져 있습니다. 키는 이 기기에만 저장됩니다.', 'AI deep analysis is on. The key is stored on this device only.')
+      : T('AI 심층 분석은 설정에서 무료 Groq 키를 연결하면 켜집니다. 규칙 진단은 키 없이 항상 동작합니다.', 'AI deep analysis unlocks when a free Groq key is connected in Settings. Rule checks always work without a key.');
+  }
+  function syncPiiBadge() {
+    var on = S.pii !== false;
+    $('piiBadge').textContent = on ? T('켜짐', 'On') : T('꺼짐', 'Off');
+    $('piiBadge').className = 'badge ' + (on ? 'ok' : 'warn');
+    $('piiToggle').checked = on;
+    $('setPii').checked = on;
+  }
+  function takeHashKey() {
+    var h = String(location.hash || '');
+    if (h.indexOf('groq_key=') < 0) return false;
+    var m = /[#&]groq_key=([A-Za-z0-9_\-]+)/.exec(h);
+    if (!m) return false;
+    S.key = m[1]; save(); renderKeyState();
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; }
+    return true;
+  }
+
+  /* ───────────── plan ───────────── */
+  var PRICE = { starter: { m: 79, y: 66, ya: 790 }, pro: { m: 129, y: 107, ya: 1290 }, agency: { m: 299, y: 249, ya: 2990 } };
+  function setBill(b) {
+    S.bill = b; save();
+    Array.prototype.forEach.call(document.querySelectorAll('[data-bill]'), function (x) {
+      x.setAttribute('aria-pressed', x.getAttribute('data-bill') === b ? 'true' : 'false');
+    });
+    var plans = Array.prototype.slice.call(document.querySelectorAll('.plan'));
+    ['starter', 'pro', 'agency'].forEach(function (k, i) {
+      var p = plans[i]; if (!p) return;
+      var priceEl = p.querySelector('.price b');
+      var perEl = p.querySelector('.per');
+      var pr = PRICE[k];
+      if (b === 'y') {
+        priceEl.textContent = '$' + pr.y;
+        perEl.textContent = T('월 환산 · 연 $' + pr.ya, 'billed $' + pr.ya + ' / year');
+      } else {
+        priceEl.textContent = '$' + pr.m;
+        perEl.textContent = T('월 $' + pr.m, '$' + pr.m + ' / month');
+      }
+    });
+    var tag = document.querySelector('.plan.best .rec');
+    if (tag) tag.textContent = T('가장 많이 선택', 'Most chosen');
+  }
+  function pilot(kind) {
+    var plan = { starter: 'Starter ($79)', pro: 'Pro ($129)', agency: 'Agency ($299)' }[kind] || kind;
+    var msg = T(
+      '안녕하세요, ReviewGuard ' + plan + ' 플랜 파일럿을 문의드립니다.\n\n- 사업장:\n- 지점 수:\n- 리뷰 채널(구글·네이버·옐프 등):\n- 가장 큰 문제(가짜 리뷰/응대/번역):\n',
+      'Hello, I would like to ask about a ReviewGuard ' + plan + ' pilot.\n\n- Business:\n- Locations:\n- Review platforms:\n- Biggest problem (fake reviews / replies / translation):\n');
+    showSheet(T('파일럿 문의', 'Pilot enquiry'),
+      T('결제는 아직 연결되지 않아, 파일럿은 메일로 진행합니다. 아래 내용을 복사해 보내 주세요.', 'Billing is not connected yet, so pilots start by email. Copy the message below.'),
+      msg, T('메일 쓰기', 'Open email'), function () {
+        location.href = 'mailto:jk2015byk@gmail.com?subject=' + encodeURIComponent('ReviewGuard ' + plan + ' pilot') + '&body=' + encodeURIComponent(msg);
+      });
+  }
+
+  /* ───────────── wiring ───────────── */
+  function bind() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-view]'), function (b) {
+      b.addEventListener('click', function () { showView(b.getAttribute('data-view')); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.langtog [data-l]'), function (b) {
+      b.addEventListener('click', function () { setLang(b.getAttribute('data-l')); });
+    });
+    Array.prototype.forEach.call($('kindSeg').querySelectorAll('button'), function (b) {
+      b.addEventListener('click', function () { setKind(b.getAttribute('data-kind')); });
+    });
+    Array.prototype.forEach.call($('sampleRow').querySelectorAll('[data-sample]'), function (b) {
+      b.addEventListener('click', function () {
+        var k = b.getAttribute('data-sample');
+        setKind(k === 'imp' ? 'link' : k === 'phish' ? 'message' : 'review');
+        $('scanText').value = RG.SAMPLES[k] || '';
+        if (k === 'imp') { $('ctxBrand').value = 'Example Dental'; $('ctxDomain').value = 'example-dental.co.kr'; }
+        renderMask($('scanText').value);
+        $('resBody').hidden = true; $('resEmpty').hidden = false;
+        toast(T('예시를 넣었습니다. “진단 실행”을 누르세요.', 'Sample loaded. Press “Run check”.'));
+      });
+    });
+    $('btnScan').addEventListener('click', function () { runScan(false); });
+    $('btnAI').addEventListener('click', function () { runScan(true); });
+    $('btnClear').addEventListener('click', function () {
+      $('scanText').value = ''; $('ctxBrand').value = ''; $('ctxDomain').value = '';
+      $('resBody').hidden = true; $('resEmpty').hidden = false; $('maskCard').hidden = true;
+      lastScan = null; lastAI = null;
+    });
+    $('piiToggle').addEventListener('change', function () { S.pii = $('piiToggle').checked; save(); syncPiiBadge(); });
+
+    Array.prototype.forEach.call($('typeSeg').querySelectorAll('button'), function (b) {
+      b.addEventListener('click', function () { setType(b.getAttribute('data-type')); });
+    });
+    Array.prototype.forEach.call($('toneSeg').querySelectorAll('button'), function (b) {
+      b.addEventListener('click', function () { setTone(b.getAttribute('data-tone')); });
+    });
+    Array.prototype.forEach.call($('langSeg').querySelectorAll('button'), function (b) {
+      b.addEventListener('click', function () { setOut(b.getAttribute('data-out')); });
+    });
+    $('btnDraft').addEventListener('click', buildDraft);
+    $('btnDraftAI').addEventListener('click', buildDraftAI);
+    $('btnCopyDraft').addEventListener('click', function () { copyText($('draftOut').textContent, this); });
+    $('btnReport').addEventListener('click', buildReport);
+    $('btnCopyReport').addEventListener('click', function () { copyText($('reportOut').textContent, this); });
+    $('rpPlatform').addEventListener('change', function () { if (!$('btnCopyReport').disabled) buildReport(); });
+
+    $('btnRep').addEventListener('click', function () { renderRep(false); });
+    ['st5', 'st4', 'st3', 'st2', 'st1', 'respRate', 'newPerMonth', 'riskIn'].forEach(function (id) {
+      $(id).addEventListener('change', function () { renderRep(true); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-copy]'), function (b) {
+      b.addEventListener('click', function () {
+        var el = $(b.getAttribute('data-copy'));
+        if (el) copyText(el.textContent, b);
+      });
+    });
+    $('btnHistClear').addEventListener('click', function () {
+      showSheet(T('이력을 지울까요?', 'Clear history?'), T('이 기기에 저장된 진단 요약이 모두 지워집니다.', 'All scan summaries stored on this device will be deleted.'),
+        null, T('지우기', 'Clear'), function () { S.hist = []; save(); renderHistory(); toast(T('이력을 지웠습니다', 'History cleared')); });
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-bill]'), function (b) {
+      b.addEventListener('click', function () { setBill(b.getAttribute('data-bill')); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-pilot]'), function (b) {
+      b.addEventListener('click', function () { pilot(b.getAttribute('data-pilot')); });
+    });
+
+    $('btnBiz').addEventListener('click', function () {
+      S.biz = $('bizName').value.trim();
+      S.contact = $('bizContact').value.trim();
+      S.owner = $('bizOwner').value.trim();
+      save(); renderTemplates(); toast(T('저장했습니다', 'Saved'));
+    });
+    $('btnKeySave').addEventListener('click', function () {
+      var v = $('groqKey').value.trim();
+      if (!/^gsk_[A-Za-z0-9_\-]{20,}/.test(v)) {
+        if (v.indexOf('•') === 0) { toast(T('키가 이미 저장되어 있습니다', 'A key is already saved')); return; }
+        toast(T('gsk_로 시작하는 Groq 키를 입력하세요', 'Enter a Groq key starting with gsk_')); return;
+      }
+      S.key = v; save(); renderKeyState(); toast(T('키를 저장했습니다', 'Key saved'));
+    });
+    $('btnKeyTest').addEventListener('click', function () {
+      if (!S.key) { toast(T('먼저 키를 저장하세요', 'Save a key first')); return; }
+      var btn = this, old = btn.textContent;
+      btn.disabled = true; btn.textContent = T('확인 중…', 'Testing…');
+      groq([{ role: 'user', content: 'Reply with the single word: ok' }], false).then(function (t) {
+        btn.disabled = false; btn.textContent = old;
+        showSheet(T('연결 성공', 'Connected'), T('Groq 응답: ', 'Groq replied: ') + '“' + esc(String(t).slice(0, 40)) + '”');
+      }).catch(function (e) {
+        btn.disabled = false; btn.textContent = old;
+        showSheet(T('연결 실패', 'Connection failed'), esc(e.message || String(e)));
+      });
+    });
+    $('btnKeyClear').addEventListener('click', function () {
+      S.key = ''; save(); renderKeyState(); toast(T('키를 삭제했습니다', 'Key deleted'));
+    });
+    $('setPii').addEventListener('change', function () { S.pii = $('setPii').checked; save(); syncPiiBadge(); });
+    $('btnWipeHist').addEventListener('click', function () { S.hist = []; save(); renderHistory(); toast(T('이력을 지웠습니다', 'History cleared')); });
+    $('btnWipeAll').addEventListener('click', function () {
+      showSheet(T('모두 초기화할까요?', 'Reset everything?'), T('저장된 키·이력·사업장 정보가 모두 지워집니다. 되돌릴 수 없습니다.', 'Saved key, history and business profile will be deleted. This cannot be undone.'),
+        null, T('초기화', 'Reset'), function () {
+          try { localStorage.removeItem(LS); } catch (e) { }
+          location.reload();
+        });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (b) {
+      b.addEventListener('click', hideSheet);
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('sheet').hidden) hideSheet(); });
+    $('scanText').addEventListener('input', debounce(function () {
+      if ($('scanText').value.trim().length > 12) renderMask($('scanText').value);
+    }, 400));
+    window.addEventListener('hashchange', function () {
+      if (takeHashKey()) { toast(T('AI 키를 연결했습니다', 'AI key connected')); showView('set'); }
+    });
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function () { });
+      });
+    }
+  }
+  function debounce(fn, ms) { var t; return function () { clearTimeout(t); t = setTimeout(fn, ms); }; }
+
+  /* ───────────── init ───────────── */
+  function init() {
+    load();
+    takeHashKey();
+    applyStatic();
+    $('bizName').value = S.biz || '';
+    $('bizContact').value = S.contact || '';
+    $('bizOwner').value = S.owner || '';
+    $('rvStars').value = '0';
+    $('rvStars').addEventListener('change', function () {
+      var v = +this.value;
+      if (v >= 4) setType('positive'); else if (v && v <= 2) setType('negative');
+    });
+    ['st5', 'st4', 'st3', 'st2', 'st1'].forEach(function (id) { $(id).value = S.rep[id] || 0; });
+    $('respRate').value = S.rep.respRate || 0;
+    $('newPerMonth').value = S.rep.newPerMonth || 0;
+    $('riskIn').value = S.rep.risk || 0;
+    setKind(S.kind); setType(S.type); setTone(S.tone); setOut(S.out);
+    setBill(S.bill || 'm');
+    bind();
+    renderRep(true);
+    renderTemplates();
+    renderHistory();
+    renderKeyState();
+    syncPiiBadge();
+    showView('scan');
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+</script>
+</body>
+</html>

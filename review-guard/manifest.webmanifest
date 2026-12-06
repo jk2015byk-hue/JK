@@ -1,0 +1,18 @@
+{
+  "name": "ReviewGuard — 리뷰·평판 방어 SaaS",
+  "short_name": "ReviewGuard",
+  "description": "가짜 리뷰·브랜드 사칭·스미싱 진단과 다국어 대응 초안, 플랫폼 신고 사유서를 만드는 리뷰·평판 방어 도구",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f6fb",
+  "theme_color": "#4f46e5",
+  "lang": "ko",
+  "categories": ["business", "productivity", "utilities"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
