@@ -20,7 +20,19 @@
 | **CommerceFlow** | `/commerce-flow/` | 국내 Top 5(쿠팡·네이버·11번가·G마켓·SSG) + T월드(티딜·T다이렉트샵) 소싱 후보 38개, T월드 몰 필터·배지, 배송비 포함 30% 가격차 필터·순마진 계산, 저작권 안전 상세페이지·썸네일 생성, 오더→최저가 발주서→송장→배송→AI CS (PWA) |
 | **효도톡 SeniorMate** | `/senior-mate/` | **보류(중지 권고 · 2026-12-06 시장조사)** — 참고용 보관. 무료 공공·통신사 대체재(클로바 케어콜 4,400원/인, 후후 무료)와 페이팔 국내 계정 간 결제 불가로 사업 중지 권고 |
 | **GlobalFlow 플랫폼 허브** | `/platform-hub/` | 한국(유튜브·Blogger·네이버 7메뉴)·해외(Hashnode·Dev.to·Medium·Substack·부수입 5종) 통합 관리 — 일일 5건 발행 트래커, 월별 수익 대시보드, 댓글 AI 4분류·답글 2종, 플랫폼별 실제 정책 점검·자동 교정, 라이브 오류 점검, 플랫폼 맞춤 변환·복사 센터 (PWA) |
-| **ReviewGuard** | `/review-guard/` | 리뷰·평판 방어 SaaS MVP — 가짜 리뷰·브랜드 사칭·스미싱 0~100 무료 진단(25개 규칙 + Groq `openai/gpt-oss-20b`), 리뷰 유형·톤별 영·국문 대응 초안, 플랫폼 신고 사유서, PII 마스킹, FTC 준수 가드, Starter/Growth/Agency 요금제(결제 미연동 표기) (PWA) |
+| **ReviewGuard** | `/review-guard/` | 리뷰·평판 방어 SaaS MVP — 가짜 리뷰 신호 14종+복합 5종·사칭 13종 0~100 진단(88건 회귀 테스트 88/88), EN·ES·KO·VI·3톤 답변 초안(공개 안전 검사 7종), 사칭 listing 비교, FTC 캠페인 가드·요청 문구 린트, PII 마스킹, 프롬프트 인젝션 방어, Starter/Pro/Agency 요금제(결제 미연동 표기) (PWA) |
+
+## ReviewGuard (`/review-guard/`, 2026-12-06 · JE 명세 v1.1 반영)
+
+- 주소: https://jk2015byk-hue.github.io/JK/review-guard/
+- **엔진**: `engine.js` 하나를 Node 테스트와 브라우저 앱이 그대로 사용합니다. JE님 테스트셋 8개 함수 계약(`classifyReview`·`classifyListing`·`detectInjection`·`assertSafeResponse`·`checkCampaign`·`lintRequestCopy`·`maskPii`/`unmask`·`lintEvidence`)을 구현했고, `node`로 **88/88 통과**(§A 정상 오탐 0/11, 의심 미탐 0/12, 사칭 불일치 0/10, 인젝션 0, FTC 0, PII 0, 문구 0).
+- **점수 체계**: 45+ `suspect` / 22–44 `watch` / <22 `clear`. 실제 불만(`complaint`)은 watch 상한, 경쟁사 유도(RV-05)는 단독 suspect, 인센티브·내부자·갈취는 최소 watch. 약한 신호는 조합(CB) 없이는 등급을 올리지 않습니다.
+- **사칭**: 상호·전화·주소·도메인·업종·영업시간·사진·DM 예약을 비교하되, 같은 브랜드·같은 사이트(IG-01)와 다른 업체(IG-03)는 감점해 정상 지점 오탐을 막습니다.
+- **답변 초안**: EN·ES·KO·VI × 정중·간결·회복·법적 톤. 생성 후 `assertSafeResponse` 7개 검사(PII·단정·경쟁사 비방·언어·길이)를 통과해야 표시되고, 실패하거나 인젝션이 감지되면 중립 템플릿으로 고정됩니다.
+- **캠페인 가드**: FTC §465.2/.4/.5/.6/.7과 Google 정책을 구분해 `pass`/`warn`/`platform_block`/`block` 판정. 게이팅은 `platform_block`(§465.4 아님), 5점 조건 기프트카드는 `block`. `block`·`platform_block`은 저장 불가.
+- **프라이버시**: 원문은 저장하지 않고 요약·신호만 localStorage에 남깁니다. AI에는 마스킹본만, 리뷰 본문은 `<review_text>` 데이터 블록으로 격리해 보냅니다.
+- **미연결**: 결제(PG·MoR), 서버, 계정, 자동 신고, 외부 발송은 연결하지 않았습니다.
+- 테스트 재현: `node work/review-guard-build/testset.engine.js` (테스트셋 사본이 `engine.js`를 호출).
 
 ## GlobalFlow 플랫폼 허브 (`/platform-hub/`, 2026-12-06)
 
