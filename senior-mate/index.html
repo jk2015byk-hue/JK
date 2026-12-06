@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ko" data-fs="large">
+<html lang="ko" data-fs="large" data-lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CURsVlIdh13B8DBotYtAmElEtn+2ottraoAX0VVcYP8='; style-src 'sha256-ynh9WgchO46Ny64BsLpgAR3IDgwpAa/CMbufdLQ1kOg='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.groq.com https://api.open-meteo.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KjoF8YTInfVPxJ80utit93EfayimWtywyCO+VHYV5qo='; style-src 'sha256-fi1bcf3tnN9PQ9OZ0jyrrMiu9b7zF7r7UfynO56al7I='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.groq.com https://api.open-meteo.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>효도톡 — 어르신 일상 도우미</title>
 <meta name="description" content="어르신을 위한 큰 글씨 음성 비서 — 말로 묻고, 약과 병원을 챙기고, 의심 문자를 바로 확인합니다. 효도톡 SeniorMate.">
 <meta name="referrer" content="no-referrer">
@@ -28,7 +28,7 @@
   --danger:#b42318; --danger-soft:#fdecea; --teal:#0f6f66; --teal-soft:#e5f5f2;
   --blue:#1d4ed8; --blue-soft:#e8efff;
   --r:20px; --shadow:0 1px 2px rgba(40,25,10,.05), 0 12px 28px rgba(60,40,20,.09);
-  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR","Segoe UI",Roboto,sans-serif;
+  --font:system-ui,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
 html{font-size:20px;-webkit-text-size-adjust:100%}
@@ -53,27 +53,41 @@ h1,h2,h3,h4{margin:0;line-height:1.3;letter-spacing:-.02em}
 
 /* 상단 */
 .top{
-  position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:.5rem;
-  padding:calc(.55rem + env(safe-area-inset-top)) 1rem .55rem;
+  position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:6px;
+  padding:calc(.5rem + env(safe-area-inset-top)) .85rem .5rem;
   background:rgba(251,247,240,.94); backdrop-filter:saturate(1.4) blur(10px);
   border-bottom:1px solid var(--line);
 }
-.brand{display:flex;align-items:center;gap:.5rem;min-width:0;flex:1}
+.brand{display:flex;align-items:center;gap:7px;min-width:0;flex:1;overflow:hidden}
 .logo{
-  width:2.4rem;height:2.4rem;border-radius:.8rem;flex:0 0 auto;display:grid;place-items:center;
+  width:44px;height:44px;border-radius:14px;flex:0 0 auto;display:grid;place-items:center;
   background:linear-gradient(150deg,#f97316,#c2410c 60%,#9a3412);color:#fff;
-  font-weight:800;font-size:1.05rem;box-shadow:0 6px 14px rgba(194,65,12,.28)
+  font-weight:800;font-size:19px;box-shadow:0 6px 14px rgba(194,65,12,.28)
 }
-.brand b{display:block;font-size:1.02rem;letter-spacing:-.03em}
-.brand small{display:block;font-size:.66rem;color:var(--muted);letter-spacing:.04em;margin-top:-1px}
-.topbtns{display:flex;gap:.35rem;flex:0 0 auto}
+.brand b{display:block;font-size:17px;letter-spacing:-.03em;white-space:nowrap}
+.brand small{display:block;font-size:11px;color:var(--muted);letter-spacing:.03em;margin-top:-1px;white-space:nowrap}
+html[data-lang="en"] .brand b{font-size:14px;letter-spacing:-.04em}
+html[data-lang="en"] .brand small{font-size:10px}
+.topbtns{display:flex;gap:5px;flex:0 0 auto}
 .tb{
-  min-width:2.9rem;height:2.6rem;padding:0 .6rem;border-radius:.85rem;border:1px solid var(--line);
-  background:var(--card);font-size:.82rem;font-weight:800;color:var(--ink2);display:grid;place-items:center;
+  min-width:44px;height:42px;padding:0 .3rem;border-radius:13px;border:1px solid var(--line);
+  background:var(--card);font-size:.8rem;font-weight:800;color:var(--ink2);display:grid;place-items:center;
 }
 .tb.on{background:var(--brand-soft);border-color:#f3b892;color:var(--brand-2)}
-.fsb{font-size:.95rem;font-weight:900;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:1px}
+.fsb{font-size:17px;font-weight:900;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:1px}
 .fsb i{font-style:normal;font-size:.62em;vertical-align:super;margin-left:.5px}
+
+@media(max-width:380px){
+  .top{padding-left:.6rem;padding-right:.6rem}
+  .logo{width:38px;height:38px;border-radius:12px;font-size:16px}
+  .brand b{font-size:15px}
+  html[data-lang="en"] .brand b{font-size:13px}
+  .brand small{font-size:10px}
+  .tb{min-width:38px;height:38px;border-radius:11px;font-size:.72rem}
+  .fsb{font-size:15px}
+  .langtog{height:38px;border-radius:11px}
+  .langtog button{width:36px;font-size:.95rem}
+}
 
 /* 본문 */
 .wrap{max-width:760px;margin:0 auto;padding:0 1rem}
@@ -193,9 +207,9 @@ h1,h2,h3,h4{margin:0;line-height:1.3;letter-spacing:-.02em}
 }
 .chip:active{background:var(--brand-soft)}
 
-.micwrap{display:grid;justify-items:center;gap:.4rem;padding:.4rem 0 .6rem}
+.micwrap{display:grid;justify-items:center;gap:.3rem;padding:.25rem 0 .4rem}
 .mic{
-  width:6.4rem;height:6.4rem;border-radius:50%;background:linear-gradient(160deg,#e2521a,#b0390a);
+  width:5.6rem;height:5.6rem;border-radius:50%;background:linear-gradient(160deg,#e2521a,#b0390a);
   color:#fff;display:grid;place-items:center;box-shadow:0 10px 26px rgba(194,65,12,.35);
   border:4px solid #fff
 }
@@ -373,6 +387,34 @@ ul.tight li{margin:.15rem 0}
 .sheet .ph b{font-size:1.05rem}
 .sheet .close{font-size:1.2rem;width:2.4rem;height:2.4rem;border-radius:.6rem;border:1px solid var(--line);background:#fff}
 
+/* v1.1 — 언어 토글 · 원터치 질문 · 출처 배지 · 창업자 모드 */
+.langtog{display:flex;flex:0 0 auto;border:1px solid var(--line);border-radius:13px;overflow:hidden;height:42px;background:var(--card)}
+.langtog button{width:42px;display:grid;place-items:center;font-size:1.05rem;line-height:1;opacity:.5;filter:grayscale(.55)}
+.langtog button+button{border-left:1px solid var(--line)}
+.langtog button[aria-pressed="true"]{background:var(--brand-soft);opacity:1;filter:none;box-shadow:inset 0 0 0 2px #f0a97e}
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
+.qbtn{
+  display:flex;align-items:center;gap:.55rem;min-height:4rem;padding:.55rem .7rem;text-align:left;
+  border:2px solid var(--line);border-radius:1rem;background:var(--card);font-weight:850;color:var(--ink);
+  box-shadow:0 1px 2px rgba(50,30,10,.05)
+}
+.qbtn:active{background:var(--brand-soft);border-color:#f0b795;transform:scale(.985)}
+.qbtn .qi{font-size:1.45rem;line-height:1;flex:0 0 auto}
+.qbtn b{display:block;font-size:.94rem;line-height:1.25;letter-spacing:-.02em}
+.qgrid.chatq{gap:.4rem;grid-template-columns:repeat(3,1fr)}
+.qgrid.chatq .qbtn{min-height:2.9rem;padding:.3rem .45rem;gap:.3rem;border-radius:.8rem}
+.qgrid.chatq .qbtn .qi{font-size:1rem}
+.qgrid.chatq .qbtn b{font-size:.76rem;line-height:1.2;white-space:nowrap}
+.healthsrc{margin-top:.55rem;padding-top:.45rem;border-top:1px dashed #e0d3bf;font-size:.7rem;line-height:1.5;color:var(--muted);font-weight:600}
+.healthsrc b{display:inline-block;font-size:.64rem;background:var(--warn-soft);color:#8a4708;border-radius:999px;padding:.08rem .45rem;margin-right:.25rem;font-weight:900;vertical-align:1px}
+.healthsrc span{display:block;margin-top:.15rem}
+.srcbadge{border:1.5px dashed #e0d3bf;background:#fdfaf4;border-radius:.9rem;padding:.65rem .75rem;font-size:.76rem;line-height:1.5;color:#6b5b47;font-weight:650}
+.srcbadge b{display:inline-block;font-size:.66rem;background:var(--warn-soft);color:#8a4708;border-radius:999px;padding:.08rem .45rem;margin-right:.3rem;font-weight:900}
+.bizback{display:inline-flex;align-items:center;gap:.3rem;border:1px solid rgba(255,255,255,.28);color:#e9eef7;border-radius:.6rem;padding:.3rem .6rem;font-size:.72rem;font-weight:800;margin-bottom:.55rem}
+.bizcard.pay{border:2px solid #cfe3ff;background:#f7fbff}
+.bizcard.pay h3{color:#123c78}
+.owner-note{font-size:.72rem;color:#8a4708;background:var(--warn-soft);border-radius:.5rem;padding:.35rem .5rem;font-weight:800;line-height:1.45}
+
 /* 하단 탭 */
 .tabbar{
   position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;
@@ -401,10 +443,14 @@ ul.tight li{margin:.15rem 0}
 
 <header class="top">
   <div class="brand">
-    <span class="logo" aria-hidden="true">효</span>
-    <div><b>효도톡</b><small>SeniorMate</small></div>
+    <span class="logo" aria-hidden="true" id="brandLogo">효</span>
+    <div><b id="brandName">효도톡</b><small id="brandSub">SeniorMate</small></div>
   </div>
   <div class="topbtns">
+    <div class="langtog" role="group" aria-label="언어 / Language">
+      <button type="button" data-lang="ko" aria-pressed="true" aria-label="한국어" title="한국어">🇰🇷</button>
+      <button type="button" data-lang="en" aria-pressed="false" aria-label="English" title="English">🇺🇸</button>
+    </div>
     <button class="tb fsb" id="fsBtn" aria-label="글씨 크기 바꾸기">가<i>+</i></button>
     <button class="tb on" id="soundBtn" aria-label="소리로 읽어주기 켜기 끄기" aria-pressed="true">🔊</button>
     <button class="tb" id="setBtn" aria-label="설정과 AI 연결">⚙️</button>
@@ -423,62 +469,56 @@ ul.tight li{margin:.15rem 0}
     <div class="cards">
       <button class="bigcard" data-go="chat">
         <span class="bic b1" aria-hidden="true">🎤</span>
-        <span class="btx"><b>말로 물어보기</b><span>버튼을 누르고 말씀하세요. 날씨·약·병원·문자까지 답해 드려요</span></span>
+        <span class="btx"><b data-i18n="home.card1t">말로 물어보기</b><span data-i18n="home.card1d">버튼을 누르고 말씀하세요. 날씨·약·병원·문자까지 답해 드려요</span></span>
         <span class="arw" aria-hidden="true">›</span>
       </button>
       <button class="bigcard" data-go="med">
         <span class="bic b2" aria-hidden="true">💊</span>
-        <span class="btx"><b>약·병원 챙기기</b><span>오늘 약 드셨는지 체크하고, 가족에게 안부를 보내요</span></span>
+        <span class="btx"><b data-i18n="home.card2t">약·병원 챙기기</b><span data-i18n="home.card2d">오늘 약 드셨는지 체크하고, 가족에게 안부를 보내요</span></span>
         <span class="arw" aria-hidden="true">›</span>
       </button>
       <button class="bigcard" data-go="scam">
         <span class="bic b3" aria-hidden="true">🛡️</span>
-        <span class="btx"><b>의심 문자 확인</b><span>문자나 전화 내용이 사기인지 큰 글씨로 바로 알려 드려요</span></span>
-        <span class="arw" aria-hidden="true">›</span>
-      </button>
-      <button class="bigcard" data-go="biz">
-        <span class="bic b5" aria-hidden="true">💼</span>
-        <span class="btx"><b>사업 실행 (창업자용)</b><span>3개월 $500~$1,000 수익 계획 · 12주 체크리스트 · 영업 자료</span></span>
+        <span class="btx"><b data-i18n="home.card3t">의심 문자 확인</b><span data-i18n="home.card3d">문자나 전화 내용이 사기인지 큰 글씨로 바로 알려 드려요</span></span>
         <span class="arw" aria-hidden="true">›</span>
       </button>
     </div>
 
+    <div class="sec-title"><span data-i18n="home.quickTitle">👆 자주 쓰는 질문</span><span class="n" data-i18n="home.quickNote">터치 한 번</span></div>
+    <div class="qgrid" id="homeQuick"></div>
+
     <div class="card mt9">
-      <h3>💡 이렇게 쓰세요</h3>
-      <p>1. <b>말로 물어보기</b>를 누르고 “오늘 날씨 어때?”라고 말해 보세요.</p>
-      <p>2. 약 드실 때마다 <b>동그라미</b>를 눌러 체크하세요.</p>
-      <p>3. 이상한 문자가 오면 <b>의심 문자 확인</b>에 그대로 붙여 넣으세요.</p>
-      <p class="hint">이 앱은 병원 진단이나 처방을 하지 않습니다. 몸이 아프시면 119에 전화하시거나 가까운 병원에 가 주세요.</p>
+      <h3 data-i18n="home.tipsTitle">💡 이렇게 쓰세요</h3>
+      <p data-i18n-html="home.tip1">1. <b>말로 물어보기</b>를 누르고 “오늘 날씨 어때?”라고 말해 보세요.</p>
+      <p data-i18n-html="home.tip2">2. 약 드실 때마다 <b>동그라미</b>를 눌러 체크하세요.</p>
+      <p data-i18n-html="home.tip3">3. 이상한 문자가 오면 <b>의심 문자 확인</b>에 그대로 붙여 넣으세요.</p>
+      <p class="hint" data-i18n="home.tipHint">이 앱은 병원 진단이나 처방을 하지 않습니다. 몸이 아프시면 119에 전화하시거나 가까운 병원에 가 주세요.</p>
     </div>
+
+    <div class="srcbadge mt6" data-i18n-html="home.src"><b>생활 보조 안내</b>의료 진단이 아닙니다. 건강·복약 안내는 질병관리청(KDCA) · 국민건강보험공단 · WHO · CDC · 119 자료를 참고합니다.</div>
   </section>
 
   <!-- ═══════════ 말로 묻기 ═══════════ -->
   <section class="view" id="viewChat" hidden>
     <div class="viewhead">
-      <button class="back" data-go="home">← 처음으로</button>
-      <h2>말로 물어보세요</h2>
+      <button class="back" data-go="home" data-i18n="nav.back">← 처음으로</button>
+      <h2 data-i18n="chat.title">말로 물어보세요</h2>
     </div>
 
     <div class="chatlog" id="chatLog" aria-live="polite"></div>
 
-    <div class="chips" id="quickChips">
-      <button class="chip" data-q="오늘 날씨 어때?">🌤 오늘 날씨 어때?</button>
-      <button class="chip" data-q="약 먹을 시간 알려줘">💊 약 먹을 시간 알려줘</button>
-      <button class="chip" data-q="병원 예약 문자 읽어줘">🏥 병원 예약 문자 읽어줘</button>
-      <button class="chip" data-q="손주한테 보낼 카톡 써줘">💌 손주한테 보낼 카톡 써줘</button>
-      <button class="chip" data-q="이 문자 사기인지 봐줘">🛡️ 이 문자 사기인지 봐줘</button>
-    </div>
+    <div class="qgrid chatq" id="quickPad"></div>
 
     <div class="micwrap">
       <button class="mic" id="micBtn" aria-label="눌러서 말하기">
-        <span><span class="micicon" aria-hidden="true">🎤</span><small>눌러서 말하기</small></span>
+        <span><span class="micicon" aria-hidden="true">🎤</span><small id="micLabel">눌러서 말하기</small></span>
       </button>
-      <p class="micstate" id="micState">버튼을 누르고 또박또박 말씀하세요</p>
+      <p class="micstate" id="micState">큰 소리로 또박또박 말씀하세요</p>
     </div>
 
     <form class="askrow" id="askForm">
       <input class="input" id="askInput" type="text" placeholder="또는 여기에 글자로 적어 주세요" aria-label="질문 입력" autocomplete="off">
-      <button class="btn btn-primary" type="submit">묻기</button>
+      <button class="btn btn-primary" type="submit" data-i18n="chat.ask">묻기</button>
     </form>
     <p class="hint mt4" id="aiState">AI 연결을 확인하는 중…</p>
   </section>
@@ -486,8 +526,8 @@ ul.tight li{margin:.15rem 0}
   <!-- ═══════════ 약·병원 ═══════════ -->
   <section class="view" id="viewMed" hidden>
     <div class="viewhead">
-      <button class="back" data-go="home">← 처음으로</button>
-      <h2>약·병원 챙기기</h2>
+      <button class="back" data-go="home" data-i18n="nav.back">← 처음으로</button>
+      <h2 data-i18n="med.title">약·병원 챙기기</h2>
     </div>
 
     <div class="daybar">
@@ -502,96 +542,99 @@ ul.tight li{margin:.15rem 0}
     <div id="medSlots"></div>
 
     <div class="card">
-      <h3>➕ 약 추가하기</h3>
+      <h3 data-i18n="med.addTitle">➕ 약 추가하기</h3>
       <form id="medForm" class="addmed">
-        <label class="field"><span>약 이름</span>
+        <label class="field"><span data-i18n="med.name">약 이름</span>
           <input class="input" id="medName" type="text" placeholder="예) 혈압약" autocomplete="off" required>
         </label>
         <div class="row2">
-          <label class="field"><span>언제</span>
+          <label class="field"><span data-i18n="med.when">언제</span>
             <select class="select" id="medSlot">
-              <option value="morning">아침</option>
-              <option value="noon">점심</option>
-              <option value="evening">저녁</option>
+              <option value="morning" data-i18n="slot.morning">아침</option>
+              <option value="noon" data-i18n="slot.noon">점심</option>
+              <option value="evening" data-i18n="slot.evening">저녁</option>
             </select>
           </label>
-          <label class="field"><span>시간</span>
+          <label class="field"><span data-i18n="med.time">시간</span>
             <input class="input" id="medTime" type="time" value="08:00">
           </label>
         </div>
-        <button class="btn btn-primary btn-block" type="submit">약 등록하기</button>
+        <button class="btn btn-primary btn-block" type="submit" data-i18n="med.submit">약 등록하기</button>
       </form>
     </div>
 
-    <div class="sec-title">🏥 병원·예약 <span class="n" id="apptCount">0건</span></div>
+    <div class="sec-title"><span data-i18n="med.hospTitle">🏥 병원·예약</span> <span class="n" id="apptCount">0건</span></div>
     <div id="apptList"></div>
 
     <div class="card">
-      <h3>➕ 병원 일정 추가</h3>
+      <h3 data-i18n="med.addAppt">➕ 병원 일정 추가</h3>
       <form id="apptForm">
-        <label class="field"><span>병원 이름</span>
+        <label class="field"><span data-i18n="med.hospName">병원 이름</span>
           <input class="input" id="apTitle" type="text" placeholder="예) 화성내과" autocomplete="off" required>
         </label>
         <div class="row2">
-          <label class="field"><span>날짜</span>
+          <label class="field"><span data-i18n="med.date">날짜</span>
             <input class="input" id="apDate" type="date" required>
           </label>
-          <label class="field"><span>시간</span>
+          <label class="field"><span data-i18n="med.time2">시간</span>
             <input class="input" id="apTime" type="time" value="10:00">
           </label>
         </div>
-        <label class="field"><span>메모 (선택)</span>
+        <label class="field"><span data-i18n="med.memo">메모 (선택)</span>
           <input class="input" id="apMemo" type="text" placeholder="예) 혈압 확인, 공복" autocomplete="off">
         </label>
-        <button class="btn btn-primary btn-block" type="submit">일정 등록하기</button>
+        <button class="btn btn-primary btn-block" type="submit" data-i18n="med.apptSubmit">일정 등록하기</button>
       </form>
     </div>
 
-    <div class="sec-title">👪 가족에게 안부 보내기</div>
+    <div class="sec-title"><span data-i18n="med.familyTitle">👪 가족에게 안부 보내기</span></div>
     <div class="card">
-      <p>오늘 약 드신 것과 다음 병원 일정을 한 번에 정리했어요. 복사해서 카톡으로 보내시면 됩니다.</p>
+      <p data-i18n="med.familyP">오늘 약 드신 것과 다음 병원 일정을 한 번에 정리했어요. 복사해서 카톡으로 보내시면 됩니다.</p>
       <div class="report" id="familyReport">오늘 기록이 아직 없습니다.</div>
       <div class="btn-row mt6">
-        <button class="btn btn-primary" id="copyReport">📋 복사하기</button>
-        <button class="btn btn-teal" id="smsReport">💬 문자로 보내기</button>
+        <button class="btn btn-primary" id="copyReport" data-i18n="med.copy">📋 복사하기</button>
+        <button class="btn btn-teal" id="smsReport" data-i18n="med.sms">💬 문자로 보내기</button>
       </div>
-      <p class="hint mt5">문자 앱이 열리면 받는 사람을 고르시고 보내기를 누르세요. 받는 사람은 <b id="familyName">설정에서</b> 등록할 수 있습니다.</p>
+      <p class="hint mt5"><span data-i18n="med.familyHint1">문자 앱이 열리면 받는 사람을 고르시고 보내기를 누르세요. 받는 사람은</span> <b id="familyName">설정에서</b><span data-i18n="med.familyHint2"> 등록할 수 있습니다.</span></p>
     </div>
+
+    <div class="srcbadge mt6" data-i18n-html="med.src"><b>생활 보조 안내</b>의료 진단·처방이 아닙니다. 복약·일정 안내의 출처: 질병관리청(KDCA) · 국민건강보험공단 · WHO · CDC · 119</div>
   </section>
 
   <!-- ═══════════ 의심 문자 ═══════════ -->
   <section class="view" id="viewScam" hidden>
     <div class="viewhead">
-      <button class="back" data-go="home">← 처음으로</button>
-      <h2>의심 문자 확인</h2>
+      <button class="back" data-go="home" data-i18n="nav.back">← 처음으로</button>
+      <h2 data-i18n="scam.title">의심 문자 확인</h2>
     </div>
 
     <div class="card">
-      <p><b>받으신 문자나 전화 내용을 그대로 붙여 넣으세요.</b> 사기인지 바로 알려 드려요.</p>
-      <label class="field"><span>문자·전화 내용</span>
+      <p data-i18n-html="scam.intro"><b>받으신 문자나 전화 내용을 그대로 붙여 넣으세요.</b> 사기인지 바로 알려 드려요.</p>
+      <label class="field"><span data-i18n="scam.label">문자·전화 내용</span>
         <textarea class="area" id="scamText" placeholder="예) [국세청] 미납 세금이 있어 계좌가 정지됩니다. 아래 링크에서 본인 확인 후 즉시 입금하세요…" aria-label="의심 문자 내용"></textarea>
       </label>
       <div class="btn-row">
-        <button class="btn btn-primary" id="scamRun">🔍 확인하기</button>
-        <button class="btn btn-ghost" id="scamDemo">예시로 해보기</button>
+        <button class="btn btn-primary" id="scamRun" data-i18n="scam.run">🔍 확인하기</button>
+        <button class="btn btn-ghost" id="scamDemo" data-i18n="scam.demo">예시로 해보기</button>
       </div>
     </div>
 
     <div id="scamResult" hidden></div>
 
     <div class="card">
-      <h3>🛡️ 꼭 기억하세요</h3>
-      <p>· 기관·은행은 <b>전화로 돈을 보내라고 하지 않습니다.</b></p>
-      <p>· 문자에 있는 <b>링크를 누르지 말고, 앱을 설치하지 마세요.</b></p>
-      <p>· 조금이라도 이상하면 <b>끊고 가족에게 먼저 전화</b>하세요.</p>
-      <p class="hint">이 검사는 규칙으로 위험 신호를 찾는 참고 도구입니다. 100% 안전을 보장하지 않으니, 돈이 오가기 전에는 꼭 112 또는 1332로 확인하세요.</p>
+      <h3 data-i18n="scam.tipsTitle">🛡️ 꼭 기억하세요</h3>
+      <p data-i18n-html="scam.tip1">· 기관·은행은 <b>전화로 돈을 보내라고 하지 않습니다.</b></p>
+      <p data-i18n-html="scam.tip2">· 문자에 있는 <b>링크를 누르지 말고, 앱을 설치하지 마세요.</b></p>
+      <p data-i18n-html="scam.tip3">· 조금이라도 이상하면 <b>끊고 가족에게 먼저 전화</b>하세요.</p>
+      <p class="hint" data-i18n="scam.tipHint">이 검사는 규칙으로 위험 신호를 찾는 참고 도구입니다. 100% 안전을 보장하지 않으니, 돈이 오가기 전에는 꼭 112 또는 1332로 확인하세요. (경찰청·금융감독원·질병관리청 스미싱 예방 안내 참고)</p>
     </div>
   </section>
 
-  <!-- ═══════════ 사업 실행 ═══════════ -->
+  <!-- ═══════════ 사업 실행 (창업자 모드 · #admin) ═══════════ -->
   <section class="view" id="viewBiz" hidden>
     <div class="bizhead">
-      <div class="tag">FOUNDER MODE · 12주 실행</div>
+      <button class="bizback" data-go="home">← 어르신 화면으로</button>
+      <div class="tag">FOUNDER MODE · 12주 실행 · 🔒 창업자 전용</div>
       <h2>효도톡 사업 실행 대시보드</h2>
       <p>3개월 안에 월 $500~$1,000. 자녀 구독 · 기관 라이선스 · 글로벌 툴킷 세 갈래로 동시에 검증합니다.</p>
       <div class="kpis">
@@ -661,6 +704,19 @@ ul.tight li{margin:.15rem 0}
           <tr><th>확장</th><td>자녀 50가구 $721 + 기관 3곳 $543 + 툴킷 $120 = <b>$1,384</b></td></tr>
         </table>
         <p class="hint">비용은 월 10~20만원(서버·문자·결제수수료)으로 잡습니다. 즉 표준 시나리오에서 월 순이익 80만원 안팎입니다.</p>
+      </div>
+
+      <div class="bizcard pay">
+        <h3>💳 결제·정산 — 국내외 모두 PayPal 단일</h3>
+        <p>수금 창구는 <b>PayPal 하나</b>로 통일합니다. 국내 자녀 구독·기관 계약·해외 툴킷 모두 PayPal 인보이스/구독 링크로 받고, 정산금은 PayPal에서 <b>카카오뱅크 계좌</b>로 출금합니다. 국내용 PG(카카오페이·토스페이먼츠)는 쓰지 않습니다.</p>
+        <table class="kv">
+          <tr><th>계정</th><td>PayPal 비즈니스 — jk2015byk@gmail.com (한국 은행계좌 연결 완료)</td></tr>
+          <tr><th>국내 B2C/B2B</th><td>PayPal 인보이스·구독 링크(카드 결제) 또는 계좌이체 요청 → 수동 확인 후 PayPal 영수증 발행</td></tr>
+          <tr><th>해외 툴킷</th><td>Gumroad·Etsy 판매대금을 PayPal로 정산</td></tr>
+          <tr><th>수수료</th><td>결제 수수료 약 3% 안팎(시뮬레이터 원가에 3% 반영) + 환전·출금 수수료 별도</td></tr>
+          <tr><th>환불·해지</th><td>PayPal 분쟁·환불 절차 기준. 7일 청약 철회 고지 문구는 그대로 유지</td></tr>
+        </table>
+        <p class="owner-note">국내 카드 결제도 PayPal을 거치므로, 고객에게는 “카드 결제(PayPal)”로 안내하고 원화 금액을 함께 표기합니다.</p>
       </div>
     </div>
 
@@ -760,7 +816,7 @@ ul.tight li{margin:.15rem 0}
               <label class="field"><span>부모님 상황 (선택)</span><input class="input" id="preNote" placeholder="예) 혼자 사심, 혈압약 복용"></label>
               <button class="btn btn-primary btn-block" type="submit">사전예약 신청</button>
             </form>
-            <p class="hint mt5">지금은 <b>이 기기에만 저장되는 데모</b>입니다. 실제 결제·개인정보 전송은 하지 않습니다.</p>
+            <p class="hint mt5">지금은 <b>이 기기에만 저장되는 데모</b>입니다. 실제 결제·개인정보 전송은 하지 않습니다. 결제는 <b>PayPal(카드)</b>로 받을 예정입니다.</p>
           </div>
         </div>
         <div class="sec-title mt8">사전예약 명단 <span class="n" id="preCount">0건</span></div>
@@ -794,7 +850,7 @@ ul.tight li{margin:.15rem 0}
           <input type="range" id="simCost" min="0" max="600000" step="10000" value="120000"></div>
 
         <div class="simout" id="simOut"></div>
-        <p class="hint">계산식: 매출 = 자녀×요금 + 기관×요금 + 툴킷×$9×환율. 원가 = 고정비 + 매출의 3%(결제수수료).</p>
+        <p class="hint">계산식: 매출 = 자녀×요금 + 기관×요금 + 툴킷×$9×환율. 원가 = 고정비 + 매출의 3%(PayPal 수수료 가정).</p>
 
         <div class="sec-title">3개월 성장 경로 (목표 시나리오)</div>
         <div class="ramp" id="simRamp"></div>
@@ -820,7 +876,7 @@ ul.tight li{margin:.15rem 0}
         <h3>🚦 다음에 할 일 (사람의 손이 필요한 것)</h3>
         <ul class="tight">
           <li>사업자 등록·통신판매업 신고 여부 확인 (간이과세·면세 범위 검토)</li>
-          <li>정기결제 수단 결정 — 카카오페이 정기결제 / 토스페이먼츠 / 계좌이체 + 수동 청구</li>
+          <li>정기결제·정산 수단 확정 — 국내외 모두 <b>PayPal 단일</b>(구독·인보이스·환불 모두 PayPal 기준), 출금은 카카오뱅크 계좌</li>
           <li>개인정보처리방침·이용약관 변호사 검토(초안은 준비됨)</li>
           <li>기관 첫 방문 3곳 — 이 앱의 [고객 발굴] 목록으로 직접 방문</li>
           <li>부모님·지인 5가구 무료 시범 → 후기 확보</li>
@@ -833,65 +889,79 @@ ul.tight li{margin:.15rem 0}
 
 <!-- 하단 탭 -->
 <nav class="tabbar" aria-label="주 메뉴">
-  <button data-go="home" aria-current="page"><span class="ti" aria-hidden="true">🏠</span>처음</button>
-  <button data-go="chat"><span class="ti" aria-hidden="true">🎤</span>말로</button>
-  <button data-go="med"><span class="ti" aria-hidden="true">💊</span>약·병원</button>
-  <button data-go="scam"><span class="ti" aria-hidden="true">🛡️</span>의심문자</button>
-  <button class="biztab" data-go="biz"><span class="ti" aria-hidden="true">💼</span>사업</button>
+  <button data-go="home" aria-current="page"><span class="ti" aria-hidden="true">🏠</span><span data-i18n="tab.home">처음</span></button>
+  <button data-go="chat"><span class="ti" aria-hidden="true">🎤</span><span data-i18n="tab.chat">말로</span></button>
+  <button data-go="med"><span class="ti" aria-hidden="true">💊</span><span data-i18n="tab.med">약·병원</span></button>
+  <button data-go="scam"><span class="ti" aria-hidden="true">🛡️</span><span data-i18n="tab.scam">의심문자</span></button>
 </nav>
 
 <!-- 설정 시트 -->
 <div class="sheet" id="setSheet" role="dialog" aria-modal="true" aria-label="설정">
   <div class="panel">
-    <div class="ph"><b>설정</b><button class="close" id="setClose" aria-label="닫기">✕</button></div>
+    <div class="ph"><b data-i18n="set.title">설정</b><button class="close" id="setClose" aria-label="닫기">✕</button></div>
 
     <div class="card">
-      <h3>👤 부르는 이름</h3>
-      <label class="field"><span>어르신 성함 (선택)</span>
+      <h3>🌐 <span data-i18n="set.langTitle">언어 / Language</span></h3>
+      <div class="btn-row">
+        <button class="btn btn-sm" id="langKo" aria-pressed="true">🇰🇷 한국어</button>
+        <button class="btn btn-sm" id="langEn" aria-pressed="false">🇺🇸 English</button>
+      </div>
+      <p class="hint" data-i18n="set.langHint">어르신 화면·대화·문자 판독·가족 리포트가 선택한 언어로 바뀝니다.</p>
+    </div>
+
+    <div class="card">
+      <h3>👤 <span data-i18n="set.nameTitle">부르는 이름</span></h3>
+      <label class="field"><span data-i18n="set.elder">어르신 성함 (선택)</span>
         <input class="input" id="setElder" placeholder="예) 김말순" autocomplete="off">
       </label>
-      <p class="hint">인사말에 사용됩니다. 비워 두어도 됩니다.</p>
+      <p class="hint" data-i18n="set.nameHint">인사말에 사용됩니다. 비워 두어도 됩니다.</p>
     </div>
 
     <div class="card">
-      <h3>👪 가족 연락처</h3>
+      <h3>👪 <span data-i18n="set.familyTitle">가족 연락처</span></h3>
       <div class="row2">
-        <label class="field"><span>가족 이름</span><input class="input" id="setFamilyName" placeholder="예) 아들" autocomplete="off"></label>
-        <label class="field"><span>전화번호</span><input class="input" id="setFamilyPhone" type="tel" placeholder="010-0000-0000" autocomplete="off"></label>
+        <label class="field"><span data-i18n="set.familyName">가족 이름</span><input class="input" id="setFamilyName" placeholder="예) 아들" autocomplete="off"></label>
+        <label class="field"><span data-i18n="set.familyPhone">전화번호</span><input class="input" id="setFamilyPhone" type="tel" placeholder="010-0000-0000" autocomplete="off"></label>
       </div>
-      <p class="hint">안부 문자를 보낼 때 기본 수신자로 쓰입니다.</p>
+      <p class="hint" data-i18n="set.familyHint">안부 문자를 보낼 때 기본 수신자로 쓰입니다.</p>
     </div>
 
     <div class="card">
-      <h3>🤖 AI 연결 (선택)</h3>
-      <p class="hint">무료 키를 넣으면 대화가 훨씬 자연스러워집니다. 키가 없어도 기본 질문은 규칙으로 답합니다. 키는 이 기기에만 저장되고 주소창에서는 즉시 지워집니다.</p>
-      <label class="field"><span>Groq API 키</span>
+      <h3>🤖 <span data-i18n="set.aiTitle">AI 연결 (선택)</span></h3>
+      <p class="hint" data-i18n="set.aiHint">무료 키를 넣으면 대화가 훨씬 자연스러워지고, iPhone에서 녹음한 말씀도 글로 바꿔 드립니다. 키가 없어도 큰 버튼 질문은 바로 답합니다. 키는 이 기기에만 저장되고 주소창에서는 즉시 지워집니다.</p>
+      <label class="field"><span data-i18n="set.groq">Groq API 키</span>
         <input class="input mono" id="setKey" type="password" placeholder="gsk_..." autocomplete="off">
       </label>
       <div class="btn-row">
-        <button class="btn btn-primary btn-sm" id="keySave">저장</button>
-        <button class="btn btn-ghost btn-sm" id="keyTest">연결 시험</button>
-        <button class="btn btn-ghost btn-sm" id="keyClear">삭제</button>
+        <button class="btn btn-primary btn-sm" id="keySave" data-i18n="set.save">저장</button>
+        <button class="btn btn-ghost btn-sm" id="keyTest" data-i18n="set.test">연결 시험</button>
+        <button class="btn btn-ghost btn-sm" id="keyClear" data-i18n="set.clear">삭제</button>
       </div>
       <p class="hint mt5" id="keyState">아직 연결하지 않았습니다.</p>
     </div>
 
     <div class="card">
-      <h3>🔊 소리·글씨</h3>
+      <h3>🔊 <span data-i18n="set.soundTitle">소리·글씨</span></h3>
       <div class="btn-row">
         <button class="btn btn-ghost btn-sm" id="readToggle">읽어주기: 켜짐</button>
         <button class="btn btn-ghost btn-sm" id="fsCycle">글씨 크기: 크게</button>
       </div>
-      <p class="hint">읽어주기는 답변을 소리로 들려줍니다. 조용한 곳에서는 끄세요.</p>
+      <p class="hint" data-i18n="set.soundHint">읽어주기는 답변을 소리로 들려줍니다. 조용한 곳에서는 끄세요.</p>
     </div>
 
     <div class="card">
-      <h3>🧹 기록 지우기</h3>
+      <h3>🔒 <span data-i18n="set.ownerTitle">창업자 모드</span></h3>
+      <p class="hint" data-i18n-html="set.ownerHint">사업 실행 대시보드(수익 모델·12주 계획·정산·영업 자료)는 창업자 전용입니다. 주소 끝에 <span class="mono">#admin</span>을 붙여도 열 수 있습니다.</p>
+      <button class="btn btn-ghost btn-sm btn-block" id="adminOpen" data-i18n="set.ownerOpen">창업자 모드 열기</button>
+    </div>
+
+    <div class="card">
+      <h3>🧹 <span data-i18n="set.wipeTitle">기록 지우기</span></h3>
       <div class="btn-row">
-        <button class="btn btn-ghost btn-sm" id="clearChat">대화만 지우기</button>
-        <button class="btn btn-danger btn-sm" id="wipeAll">전체 지우기</button>
+        <button class="btn btn-ghost btn-sm" id="clearChat" data-i18n="set.clearChat">대화만 지우기</button>
+        <button class="btn btn-danger btn-sm" id="wipeAll" data-i18n="set.wipeAll">전체 지우기</button>
       </div>
-      <p class="hint">이 기기에 저장된 모든 기록이 지워집니다. 되돌릴 수 없습니다.</p>
+      <p class="hint" data-i18n="set.wipeHint">이 기기에 저장된 모든 기록이 지워집니다. 되돌릴 수 없습니다.</p>
     </div>
   </div>
 </div>
@@ -905,7 +975,7 @@ ul.tight li{margin:.15rem 0}
   /* ═══════════════ 저장소 ═══════════════ */
   var LSKEY = 'seniormate.v1';
   var DEFAULTS = {
-    settings: { name: '', familyName: '', familyPhone: '', key: '', model: 'openai/gpt-oss-20b', read: true, fs: 'large' },
+    settings: { name: '', familyName: '', familyPhone: '', key: '', model: 'openai/gpt-oss-20b', read: true, fs: 'large', lang: 'ko' },
     meds: [
       { id: 'm1', name: '혈압약', slot: 'morning', time: '08:00' },
       { id: 'm2', name: '당뇨약', slot: 'noon', time: '12:30' }
@@ -917,6 +987,151 @@ ul.tight li{margin:.15rem 0}
     biz: { tasks: {}, sim: null, proposal: null }
   };
   var S = load();
+
+  /* ═══════════════ 언어 (한국어 / English) ═══════════════ */
+  var LANG = S.settings.lang === 'en' ? 'en' : 'ko';
+  var EN = {
+    'nav.back': '← Home',
+    'chat.title': 'Ask by voice',
+    'chat.ask': 'Ask',
+    'home.card1t': 'Talk to me',
+    'home.card1d': 'Press the button and speak. Weather, medicine, hospital visits and messages — I can help.',
+    'home.card2t': 'Medicine & hospital',
+    'home.card2d': 'Tick off today\'s medicine and send your family an update.',
+    'home.card3t': 'Check a message',
+    'home.card3d': 'Paste a text or call note and I\'ll tell you in large letters if it looks like a scam.',
+    'home.quickTitle': '👆 Common questions',
+    'home.quickNote': 'One tap',
+    'home.tipsTitle': '💡 How to use',
+    'home.tip1': '1. Press <b>Talk to me</b> and say “How is the weather today?”',
+    'home.tip2': '2. Each time you take your medicine, tap <b>the circle</b>.',
+    'home.tip3': '3. If an odd message arrives, paste it into <b>Check a message</b>.',
+    'home.tipHint': 'This app does not diagnose or prescribe. If you feel unwell, call 119 or go to a nearby hospital.',
+    'home.src': '<b>Daily-life guidance</b> — not medical advice. Health and medicine guidance refers to KDCA, NHIS, WHO, CDC and 119 material.',
+    'med.title': 'Medicine & hospital',
+    'med.addTitle': '➕ Add medicine',
+    'med.name': 'Medicine name',
+    'med.when': 'When',
+    'med.time': 'Time',
+    'med.submit': 'Save medicine',
+    'med.hospTitle': '🏥 Hospital & appointments',
+    'med.addAppt': '➕ Add a hospital visit',
+    'med.hospName': 'Hospital name',
+    'med.date': 'Date',
+    'med.time2': 'Time',
+    'med.memo': 'Note (optional)',
+    'med.apptSubmit': 'Save visit',
+    'med.familyTitle': '👪 Send family an update',
+    'med.familyP': 'Here is today\'s medicine and your next hospital visit in one message. Copy it and send it by text.',
+    'med.copy': '📋 Copy',
+    'med.sms': '💬 Send by text',
+    'med.familyHint1': 'In the Messages app, choose a recipient and press Send. The recipient is saved in',
+    'med.familyHint2': '.',
+    'med.src': '<b>Daily-life guidance</b> — not medical advice. Medicine and appointment guidance refers to KDCA, NHIS, WHO, CDC and 119 material.',
+    'slot.morning': 'Morning',
+    'slot.noon': 'Noon',
+    'slot.evening': 'Evening',
+    'scam.title': 'Check a message',
+    'scam.intro': '<b>Paste the message or call notes exactly as you received them.</b> I will tell you right away if it looks like a scam.',
+    'scam.label': 'Message or call notes',
+    'scam.run': '🔍 Check it',
+    'scam.demo': 'Try an example',
+    'scam.tipsTitle': '🛡️ Remember',
+    'scam.tip1': '· Agencies and banks <b>never ask you to send money by phone.</b>',
+    'scam.tip2': '· <b>Do not tap links and do not install apps</b> from a message.',
+    'scam.tip3': '· If anything feels odd, <b>hang up and call your family first</b>.',
+    'scam.tipHint': 'This check uses rules to spot warning signs. It cannot guarantee safety. Before any money moves, call 112 or 1332 to confirm. (Based on Korean police, FSS and KDCA scam-prevention guidance.)',
+    'set.title': 'Settings',
+    'set.langTitle': 'Language',
+    'set.langHint': 'The senior screen, conversation, message check and family report switch to the language you choose.',
+    'set.nameTitle': 'What to call you',
+    'set.elder': 'Name (optional)',
+    'set.nameHint': 'Used in the greeting. You can leave it empty.',
+    'set.familyTitle': 'Family contact',
+    'set.familyName': 'Family name',
+    'set.familyPhone': 'Phone number',
+    'set.familyHint': 'Used as the default recipient when you send an update.',
+    'set.aiTitle': 'AI connection (optional)',
+    'set.aiHint': 'A free key makes conversation much more natural and turns speech recorded on iPhone into text. Without a key, the big question buttons still answer. The key stays on this device and is removed from the address bar immediately.',
+    'set.groq': 'Groq API key',
+    'set.save': 'Save',
+    'set.test': 'Test',
+    'set.clear': 'Delete',
+    'set.soundTitle': 'Sound & text size',
+    'set.soundHint': 'Read-aloud speaks each answer. Turn it off in quiet places.',
+    'set.ownerTitle': 'Founder mode',
+    'set.ownerHint': 'The business dashboard (revenue models, 12-week plan, settlement, sales material) is for the founder only. You can also open it by adding <span class="mono">#admin</span> to the address.',
+    'set.ownerOpen': 'Open founder mode',
+    'set.wipeTitle': 'Erase records',
+    'set.clearChat': 'Erase conversation only',
+    'set.wipeAll': 'Erase everything',
+    'set.wipeHint': 'Everything saved on this device is erased. This cannot be undone.',
+    'tab.home': 'Home',
+    'tab.chat': 'Talk',
+    'tab.med': 'Medicine',
+    'tab.scam': 'Messages'
+  };
+  var ORIG = {}, HORIG = {};
+  function T(ko, en) { return LANG === 'en' ? en : ko; }
+  var PH = {
+    askInput: ['또는 여기에 글자로 적어 주세요', 'Or type your question here'],
+    medName: ['예) 혈압약', 'e.g. Blood pressure pill'],
+    apTitle: ['예) 화성내과', 'e.g. Hwaseong Clinic'],
+    apMemo: ['예) 혈압 확인, 공복', 'e.g. BP check, fasting'],
+    setElder: ['예) 김말순', 'e.g. Malsoon Kim'],
+    setFamilyName: ['예) 아들', 'e.g. Son']
+  };
+  function applyStatic() {
+    document.documentElement.setAttribute('data-lang', LANG);
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'ko';
+    document.title = T('효도톡 — 어르신 일상 도우미', 'SeniorMate — Daily helper for seniors');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function (n) {
+      var k = n.getAttribute('data-i18n');
+      if (ORIG[k] == null) ORIG[k] = n.textContent;
+      n.textContent = (LANG === 'en' && EN[k]) ? EN[k] : ORIG[k];
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-html]'), function (n) {
+      var k = n.getAttribute('data-i18n-html');
+      if (HORIG[k] == null) HORIG[k] = n.innerHTML;
+      n.innerHTML = (LANG === 'en' && EN[k]) ? EN[k] : HORIG[k];
+    });
+    Object.keys(PH).forEach(function (id) {
+      var n = $(id); if (n) n.setAttribute('placeholder', T(PH[id][0], PH[id][1]));
+    });
+    var st = $('scamText');
+    if (st) {
+      st.setAttribute('placeholder', T('예) [국세청] 미납 세금이 있어 계좌가 정지됩니다. 아래 링크에서 본인 확인 후 즉시 입금하세요…', 'e.g. [IRS] Your refund is on hold. Verify your account today: http://irs-refund.xyz/verify'));
+      st.setAttribute('aria-label', T('의심 문자 내용', 'Suspicious message'));
+    }
+    var ai = $('askInput'); if (ai) ai.setAttribute('aria-label', T('질문 입력', 'Question'));
+    var mb = $('micBtn'); if (mb) mb.setAttribute('aria-label', T('눌러서 말하기', 'Tap to speak'));
+    var nm = $('brandName'); if (nm) nm.textContent = T('효도톡', 'SeniorMate');
+    var bsub = $('brandSub'); if (bsub) bsub.textContent = T('SeniorMate', 'Daily helper');
+    var blogo = $('brandLogo'); if (blogo) blogo.textContent = T('효', 'S');
+    var lbl = $('micLabel'); if (lbl) lbl.textContent = T('눌러서 말하기', 'Tap to speak');
+  }
+  function syncLangBtns() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-lang]'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-lang') === LANG ? 'true' : 'false');
+    });
+    var ko = $('langKo'), en = $('langEn');
+    if (ko) { ko.setAttribute('aria-pressed', LANG === 'ko' ? 'true' : 'false'); ko.className = 'btn btn-sm ' + (LANG === 'ko' ? 'btn-primary' : 'btn-ghost'); }
+    if (en) { en.setAttribute('aria-pressed', LANG === 'en' ? 'true' : 'false'); en.className = 'btn btn-sm ' + (LANG === 'en' ? 'btn-primary' : 'btn-ghost'); }
+  }
+  function setLang(l) {
+    LANG = (l === 'en') ? 'en' : 'ko';
+    S.settings.lang = LANG; save();
+    wcache = { at: 0, data: null };
+    applyStatic(); syncLangBtns();
+    applyFs(); syncSoundBtn(); syncKeyState();
+    renderQuick(); renderHome(); renderMed(); renderChat(); renderFamilyName();
+    var sr = $('scamResult');
+    if (sr && !sr.hidden) { while (sr.firstChild) sr.removeChild(sr.firstChild); sr.hidden = true; }
+    var st = $('scamText'); if (st) st.value = '';
+    pickVoice();
+    micState(defaultMic());
+    toast(LANG === 'en' ? 'Switched to English' : '한국어로 바꿨어요');
+  }
 
   function load() {
     try {
@@ -937,7 +1152,7 @@ ul.tight li{margin:.15rem 0}
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function save() {
     try { localStorage.setItem(LSKEY, JSON.stringify(S)); }
-    catch (e) { toast('저장 공간이 부족해요. 오래된 기록을 지워 주세요.'); }
+    catch (e) { toast(T('저장 공간이 부족해요. 오래된 기록을 지워 주세요.', 'Not enough storage. Please erase some old records.')); }
   }
 
   /* ═══════════════ 도우미 ═══════════════ */
@@ -946,12 +1161,19 @@ ul.tight li{margin:.15rem 0}
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function todayKey(d) { d = d || new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   var WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+  var WDEN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var MONEN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function fmtDateKo(key) {
     var p = String(key).split('-');
     var d = new Date(+p[0], +p[1] - 1, +p[2]);
+    if (LANG === 'en') return MONEN[+p[1] - 1] + ' ' + (+p[2]) + ' (' + WDEN[d.getDay()] + ')';
     return (+p[1]) + '월 ' + (+p[2]) + '일 (' + WEEKDAYS[d.getDay()] + ')';
   }
-  function fmtToday() { var d = new Date(); return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + WEEKDAYS[d.getDay()] + ')'; }
+  function fmtToday() {
+    var d = new Date();
+    if (LANG === 'en') return MONEN[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear() + ' (' + WDEN[d.getDay()] + ')';
+    return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + WEEKDAYS[d.getDay()] + ')';
+  }
   function nowHM() { var d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
   function daysBetween(fromKey, toKey) {
     var a = String(fromKey).split('-'), b = String(toKey).split('-');
@@ -968,8 +1190,8 @@ ul.tight li{margin:.15rem 0}
     toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
   }
   function copyText(text, okMsg) {
-    function done() { toast(okMsg || '복사했어요'); }
-    function fail() { toast('복사하지 못했어요. 길게 눌러 직접 복사해 주세요.'); }
+    function done() { toast(okMsg || T('복사했어요', 'Copied')); }
+    function fail() { toast(T('복사하지 못했어요. 길게 눌러 직접 복사해 주세요.', 'Could not copy. Press and hold to copy it yourself.')); }
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(done, function () { legacyCopy(text) ? done() : fail(); });
@@ -994,8 +1216,25 @@ ul.tight li{margin:.15rem 0}
   /* ═══════════════ 화면 전환 ═══════════════ */
   var VIEWS = ['home', 'chat', 'med', 'scam', 'biz'];
   var current = 'home';
+  var adminMode = false;
+  function clearAdminHash() {
+    try {
+      var h = String(location.hash || '');
+      if (h.indexOf('admin') < 0 && !/[?&]mode=admin/.test(location.search)) return;
+      var parts = String(location.search || '').replace(/^\?/, '').split('&').filter(function (p) { return p && p.indexOf('mode=admin') < 0; });
+      history.replaceState(null, '', location.pathname + (parts.length ? '?' + parts.join('&') : ''));
+    } catch (e) { }
+  }
+  function enterAdmin() {
+    adminMode = true;
+    try { history.replaceState(null, '', location.pathname + location.search + '#admin'); } catch (e) { }
+    closeSet();
+    switchView('biz');
+  }
   function switchView(name) {
     if (VIEWS.indexOf(name) < 0) name = 'home';
+    if (name === 'biz' && !adminMode) name = 'home';
+    if (name !== 'biz' && current === 'biz') { adminMode = false; clearAdminHash(); }
     current = name;
     VIEWS.forEach(function (v) {
       var node = $('view' + v.charAt(0).toUpperCase() + v.slice(1));
@@ -1014,7 +1253,9 @@ ul.tight li{margin:.15rem 0}
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('[data-go]') : null;
-    if (b) { switchView(b.getAttribute('data-go')); }
+    if (b) { switchView(b.getAttribute('data-go')); return; }
+    var q = e.target.closest ? e.target.closest('[data-qidx]') : null;
+    if (q) askQuick(+q.getAttribute('data-qidx'));
   });
 
   /* ═══════════════ 소리 (TTS) ═══════════════ */
@@ -1022,7 +1263,8 @@ ul.tight li{margin:.15rem 0}
   function pickVoice() {
     try {
       var vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];
-      voice = vs.filter(function (v) { return /ko([-_]KR)?/i.test(v.lang); })[0] || vs[0] || null;
+      var want = LANG === 'en' ? /^en([-_]|$)/i : /^ko([-_]|$)/i;
+      voice = vs.filter(function (v) { return want.test(v.lang); })[0] || vs.filter(function (v) { return /^en/i.test(v.lang); })[0] || vs[0] || null;
     } catch (e) { voice = null; }
   }
   if (window.speechSynthesis) {
@@ -1035,7 +1277,7 @@ ul.tight li{margin:.15rem 0}
       speechSynthesis.cancel();
       var clean = String(text).replace(/[✓○●·•→▲★]/g, ' ').replace(/\s+/g, ' ').trim();
       var u = new SpeechSynthesisUtterance(clean);
-      u.lang = 'ko-KR'; u.rate = 0.86; u.pitch = 1;
+      u.lang = LANG === 'en' ? 'en-US' : 'ko-KR'; u.rate = LANG === 'en' ? 0.9 : 0.86; u.pitch = 1;
       if (voice) u.voice = voice;
       speechSynthesis.speak(u);
     } catch (e) { }
@@ -1048,7 +1290,7 @@ ul.tight li{margin:.15rem 0}
     b.setAttribute('aria-pressed', S.settings.read ? 'true' : 'false');
     b.classList.toggle('on', !!S.settings.read);
     var t = $('readToggle');
-    if (t) t.textContent = '읽어주기: ' + (S.settings.read ? '켜짐' : '꺼짐');
+    if (t) t.textContent = T('읽어주기: ', 'Read aloud: ') + (S.settings.read ? T('켜짐', 'On') : T('꺼짐', 'Off'));
   }
   $('soundBtn').addEventListener('click', function () {
     S.settings.read = !S.settings.read;
@@ -1059,17 +1301,19 @@ ul.tight li{margin:.15rem 0}
 
   /* ═══════════════ 글씨 크기 ═══════════════ */
   var FS = { normal: '보통', large: '크게', xlarge: '아주 크게' };
+  var FSEN = { normal: 'Normal', large: 'Large', xlarge: 'Extra large' };
+  function fsName(f) { return LANG === 'en' ? (FSEN[f] || FSEN.large) : (FS[f] || FS.large); }
   function applyFs() {
     var f = FS[S.settings.fs] ? S.settings.fs : 'large';
     document.documentElement.setAttribute('data-fs', f);
-    var b = $('fsCycle'); if (b) b.textContent = '글씨 크기: ' + FS[f];
+    var b = $('fsCycle'); if (b) b.textContent = T('글씨 크기: ', 'Text size: ') + fsName(f);
   }
   function cycleFs() {
     var order = ['normal', 'large', 'xlarge'];
     var i = order.indexOf(S.settings.fs);
     S.settings.fs = order[(i + 1) % order.length];
     save(); applyFs();
-    toast('글씨를 ' + FS[S.settings.fs] + '로 바꿨어요');
+    toast(T('글씨를 ' + fsName(S.settings.fs) + '로 바꿨어요', 'Text size set to ' + fsName(S.settings.fs)));
   }
   $('fsBtn').addEventListener('click', cycleFs);
   $('fsCycle').addEventListener('click', cycleFs);
@@ -1080,13 +1324,19 @@ ul.tight li{margin:.15rem 0}
     $('setFamilyName').value = S.settings.familyName || '';
     $('setFamilyPhone').value = S.settings.familyPhone || '';
     $('setKey').value = S.settings.key || '';
-    syncSoundBtn(); applyFs(); syncKeyState();
+    syncSoundBtn(); applyFs(); syncKeyState(); syncLangBtns();
     $('setSheet').classList.add('open');
   }
   function closeSet() { $('setSheet').classList.remove('open'); }
   $('setBtn').addEventListener('click', openSet);
   $('setClose').addEventListener('click', closeSet);
   $('setSheet').addEventListener('click', function (e) { if (e.target === $('setSheet')) closeSet(); });
+  $('adminOpen').addEventListener('click', enterAdmin);
+  $('langKo').addEventListener('click', function () { if (LANG !== 'ko') setLang('ko'); });
+  $('langEn').addEventListener('click', function () { if (LANG !== 'en') setLang('en'); });
+  Array.prototype.forEach.call(document.querySelectorAll('.langtog [data-lang]'), function (b) {
+    b.addEventListener('click', function () { var l = b.getAttribute('data-lang'); if (l !== LANG) setLang(l); });
+  });
 
   $('setElder').addEventListener('change', function () {
     S.settings.name = this.value.trim(); save(); renderHome(); renderChatGreeting();
@@ -1108,33 +1358,37 @@ ul.tight li{margin:.15rem 0}
   function hasKey() { return !!(S.settings.key && S.settings.key.length > 18); }
   function syncKeyState() {
     var s = $('keyState'); if (!s) return;
-    s.textContent = hasKey() ? '연결됨 — 대화 내용은 Groq API로 전송되며 저장하지 않습니다.' : '아직 연결하지 않았습니다. 키가 없어도 기본 질문은 답해 드려요.';
+    s.textContent = hasKey()
+      ? T('연결됨 — 대화 내용은 Groq API로 전송되며 저장하지 않습니다. 음성 녹음도 같은 키로 글로 바뀝니다.', 'Connected — the conversation goes to the Groq API and is not stored. Recorded speech is transcribed with the same key.')
+      : T('아직 연결하지 않았습니다. 키가 없어도 큰 버튼 질문은 바로 답해 드려요.', 'Not connected yet. Without a key, the big question buttons still answer.');
     var a = $('aiState');
-    if (a) a.textContent = hasKey() ? 'AI 연결됨 · 자연스러운 대화가 가능합니다' : '기본 모드 · ⚙️에서 무료 AI 키를 넣으면 대화가 더 자연스러워져요';
+    if (a) a.textContent = hasKey()
+      ? T('AI 연결됨', 'AI connected')
+      : T('기본 모드 · ⚙️에서 AI 연결', 'Basic mode · AI in ⚙️');
   }
   $('keySave').addEventListener('click', function () {
     var v = $('setKey').value.trim();
     S.settings.key = v; save(); syncKeyState();
-    toast(v ? 'AI 키를 저장했어요' : '키를 비웠어요');
+    toast(v ? T('AI 키를 저장했어요', 'AI key saved') : T('키를 비웠어요', 'Key cleared'));
   });
   $('keyClear').addEventListener('click', function () {
-    S.settings.key = ''; $('setKey').value = ''; save(); syncKeyState(); toast('AI 키를 삭제했어요');
+    S.settings.key = ''; $('setKey').value = ''; save(); syncKeyState(); toast(T('AI 키를 삭제했어요', 'AI key deleted'));
   });
   $('keyTest').addEventListener('click', function () {
     var v = $('setKey').value.trim();
-    if (!v) { toast('키를 먼저 붙여넣어 주세요'); return; }
+    if (!v) { toast(T('키를 먼저 붙여넣어 주세요', 'Paste a key first')); return; }
     var prev = S.settings.key; S.settings.key = v;
-    $('keyState').textContent = '시험 중…';
+    $('keyState').textContent = T('시험 중…', 'Testing…');
     groqChat([{ role: 'user', content: '안녕이라고 한 문장으로 인사해 주세요.' }], 60)
       .then(function (t) {
         S.settings.key = v; save(); syncKeyState();
-        $('keyState').textContent = '연결 성공 — ' + (t || '응답 확인').slice(0, 60);
-        toast('AI 연결 성공');
+        $('keyState').textContent = T('연결 성공 — ', 'Connected — ') + (t || T('응답 확인', 'response received')).slice(0, 60);
+        toast(T('AI 연결 성공', 'AI connected'));
       })
       .catch(function (e) {
         S.settings.key = prev;
-        $('keyState').textContent = '연결 실패: ' + (e && e.message ? e.message : '알 수 없는 오류') + ' — 키를 다시 확인해 주세요.';
-        toast('연결하지 못했어요');
+        $('keyState').textContent = T('연결 실패: ', 'Failed: ') + (e && e.message ? e.message : T('알 수 없는 오류', 'unknown error')) + T(' — 키를 다시 확인해 주세요.', ' — check the key again.');
+        toast(T('연결하지 못했어요', 'Could not connect'));
       });
   });
 
@@ -1150,6 +1404,20 @@ ul.tight li{margin:.15rem 0}
     '7) 위험한 문자·전화 이야기가 나오면 돈을 보내지 말고 링크를 누르지 말라고 분명히 말하세요.',
     '8) 복약 시간과 병원 일정은 [오늘 상황]에 적힌 것만 말하세요. 적혀 있지 않으면 새로 만들지 말고 등록을 권하세요.'
   ].join(' ');
+
+  var SYSTEM_PROMPT_EN = [
+    'You are SeniorMate, a kind assistant helping a person in their 70s.',
+    'Rules:',
+    '1) Use short, plain sentences. Never more than 3 sentences.',
+    '2) No jargon, abbreviations or technical terms. Explain anything difficult in plain words.',
+    '3) State numbers, times and places clearly, and end with one next action.',
+    '4) Never diagnose, prescribe, give investment advice or make legal judgments. Point to a hospital, 119, a professional or family.',
+    '5) If you do not know, say so. Do not invent.',
+    '6) Your answer is read aloud: no emoji, asterisks or special symbols.',
+    '7) For a suspicious message or call, say clearly: do not send money and do not tap links.',
+    '8) Only use the medicine times and appointments in [Today]. If none is listed, do not invent one; suggest adding it.'
+  ].join(' ');
+  function sysPrompt() { return LANG === 'en' ? SYSTEM_PROMPT_EN : SYSTEM_PROMPT; }
 
   function groqChat(messages, maxTokens, model) {
     var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
@@ -1186,8 +1454,10 @@ ul.tight li{margin:.15rem 0}
   }
 
   function aiAnswer(question, facts) {
-    var user = '[오늘 상황]\n' + facts + '\n\n[어르신의 말씀]\n' + question;
-    var msgs = [{ role: 'system', content: SYSTEM_PROMPT }, { role: 'user', content: user }];
+    var user = LANG === 'en'
+      ? '[Today]\n' + facts + '\n\n[What they said]\n' + question
+      : '[오늘 상황]\n' + facts + '\n\n[어르신의 말씀]\n' + question;
+    var msgs = [{ role: 'system', content: sysPrompt() }, { role: 'user', content: user }];
     return groqChat(msgs, 700).then(function (t) {
       if (t) return t;
       return groqChat(msgs, 700, 'openai/gpt-oss-120b').then(function (t2) { return t2 || ''; });
@@ -1202,6 +1472,14 @@ ul.tight li{margin:.15rem 0}
     71: '약한 눈', 73: '눈', 75: '많은 눈', 77: '싸락눈',
     80: '약한 소나기', 81: '소나기', 82: '강한 소나기', 85: '눈 소나기', 86: '많은 눈 소나기',
     95: '천둥번개', 96: '천둥번개', 99: '천둥번개'
+  };
+  var WMO_EN = {
+    0: 'clear', 1: 'mostly clear', 2: 'partly cloudy', 3: 'cloudy', 45: 'foggy', 48: 'foggy',
+    51: 'light drizzle', 53: 'drizzle', 55: 'drizzle', 56: 'freezing drizzle', 57: 'freezing drizzle',
+    61: 'light rain', 63: 'rain', 65: 'heavy rain', 66: 'freezing rain', 67: 'freezing rain',
+    71: 'light snow', 73: 'snow', 75: 'heavy snow', 77: 'snow grains',
+    80: 'light showers', 81: 'showers', 82: 'heavy showers', 85: 'snow showers', 86: 'heavy snow showers',
+    95: 'thunderstorms', 96: 'thunderstorms', 99: 'thunderstorms'
   };
   var wcache = { at: 0, data: null };
   function getWeather() {
@@ -1219,7 +1497,7 @@ ul.tight li{margin:.15rem 0}
             place: place,
             now: Math.round(cur.temperature_2m),
             feels: Math.round(cur.apparent_temperature),
-            sky: WMO[cur.weather_code] || '알 수 없음',
+            sky: (LANG === 'en' ? WMO_EN[cur.weather_code] : WMO[cur.weather_code]) || T('알 수 없음', 'unknown'),
             max: Math.round((day.temperature_2m_max || [0])[0]),
             min: Math.round((day.temperature_2m_min || [0])[0]),
             rain: (day.precipitation_probability_max || [0])[0],
@@ -1247,27 +1525,34 @@ ul.tight li{margin:.15rem 0}
   }
   function weatherSentence(w) {
     if (!w) return '';
-    var t = w.now, check = '오늘 최고 ' + w.max + '도, 최저 ' + w.min + '도이고 비 올 확률은 ' + w.rain + '퍼센트입니다.';
-    var advice = '외출하실 때 가벼운 겉옷을 챙기세요.';
-    if (w.rain >= 50 || w.code >= 51) advice = '비가 올 수 있으니 우산을 챙기세요.';
-    else if (w.min <= 2) advice = '아침이 추우니 따뜻하게 입고 나가세요.';
-    else if (w.max >= 28) advice = '더우니 물을 자주 드시고 모자를 챙기세요.';
-    else if (w.max >= 20) advice = '걷기 좋은 날씨예요. 가까운 곳이라도 산책해 보세요.';
-    return w.place + ' 지금 기온은 ' + t + '도, 하늘은 ' + w.sky + '입니다. ' + check + ' ' + advice;
+    var check = T('오늘 최고 ' + w.max + '도, 최저 ' + w.min + '도이고 비 올 확률은 ' + w.rain + '퍼센트입니다.',
+      'Today\'s high is ' + w.max + ' degrees, low ' + w.min + ' degrees, with a ' + w.rain + ' percent chance of rain.');
+    var advice = T('외출하실 때 가벼운 겉옷을 챙기세요.', 'Take a light jacket when you go out.');
+    if (w.rain >= 50 || w.code >= 51) advice = T('비가 올 수 있으니 우산을 챙기세요.', 'It may rain, so take an umbrella.');
+    else if (w.min <= 2) advice = T('아침이 추우니 따뜻하게 입고 나가세요.', 'The morning is cold, so dress warmly.');
+    else if (w.max >= 28) advice = T('더우니 물을 자주 드시고 모자를 챙기세요.', 'It is hot, so drink water often and take a hat.');
+    else if (w.max >= 20) advice = T('걷기 좋은 날씨예요. 가까운 곳이라도 산책해 보세요.', 'Nice weather for a walk — even a short one nearby.');
+    var place = T(w.place, w.place === '화성' ? 'Hwaseong' : w.place === '지금 계신 곳' ? 'your current location' : w.place);
+    return T(place + ' 지금 기온은 ' + w.now + '도, 하늘은 ' + w.sky + '입니다. ' + check + ' ' + advice,
+      'It is ' + w.now + ' degrees in ' + place + ' with ' + w.sky + ' skies. ' + check + ' ' + advice);
   }
 
   /* ═══════════════ 상황 정보 ═══════════════ */
   function medsOfDay(key) { return S.medLog[key] || {}; }
   function medStatusText() {
     var k = todayKey(), log = medsOfDay(k);
-    if (!S.meds.length) return '등록된 약이 아직 없습니다.';
+    if (!S.meds.length) return T('등록된 약이 아직 없습니다.', 'No medicine has been added yet.');
     var done = S.meds.filter(function (m) { return log[m.id]; }).length;
     var parts = S.meds.map(function (m) {
-      return slotLabel(m.slot) + ' ' + m.time + ' ' + m.name + (log[m.id] ? ' (드셨음)' : ' (아직)');
+      return slotLabel(m.slot) + ' ' + m.time + ' ' + m.name + T(log[m.id] ? ' (드셨음)' : ' (아직)', log[m.id] ? ' (taken)' : ' (not yet)');
     });
-    return '오늘 약 ' + S.meds.length + '개 중 ' + done + '개 드셨습니다. ' + parts.join(', ') + '.';
+    return T('오늘 약 ' + S.meds.length + '개 중 ' + done + '개 드셨습니다. ' + parts.join(', ') + '.',
+      'Today: ' + done + ' of ' + S.meds.length + ' doses taken. ' + parts.join(', ') + '.');
   }
-  function slotLabel(s) { return s === 'noon' ? '점심' : s === 'evening' ? '저녁' : '아침'; }
+  function slotLabel(s) {
+    return T(s === 'noon' ? '점심' : s === 'evening' ? '저녁' : '아침',
+      s === 'noon' ? 'Noon' : s === 'evening' ? 'Evening' : 'Morning');
+  }
   function nextAppt() {
     var k = todayKey();
     var list = S.appts.slice().filter(function (a) { return a.date >= k; }).sort(function (a, b) {
@@ -1278,64 +1563,86 @@ ul.tight li{margin:.15rem 0}
   function apptText(a) {
     if (!a) return '';
     var d = daysBetween(todayKey(), a.date);
-    var when = d === 0 ? '오늘' : d === 1 ? '내일' : d > 1 ? d + '일 뒤' : Math.abs(d) + '일 지남';
+    var when = d === 0 ? T('오늘', 'today') : d === 1 ? T('내일', 'tomorrow') : d > 1 ? T(d + '일 뒤', 'in ' + d + ' days') : T(Math.abs(d) + '일 지남', Math.abs(d) + ' days ago');
     return fmtDateKo(a.date) + ' ' + (a.time || '') + ' ' + a.title + (a.memo ? ' (' + a.memo + ')' : '') + ' — ' + when;
   }
   function buildFacts(weather) {
     var lines = [];
-    lines.push('지금 시각: ' + fmtToday() + ' ' + nowHM());
-    lines.push('어르신 호칭: ' + (S.settings.name ? S.settings.name + '님' : '어르신'));
-    lines.push('복약: ' + medStatusText());
+    lines.push(T('지금 시각: ', 'Now: ') + fmtToday() + ' ' + nowHM());
+    lines.push(T('어르신 호칭: ', 'Name: ') + (S.settings.name ? S.settings.name + T('님', '') : T('어르신', 'not given')));
+    lines.push(T('복약: ', 'Medicine: ') + medStatusText());
     var a = nextAppt();
-    lines.push('다음 병원 일정: ' + (a ? apptText(a) : '없음'));
-    if (weather) lines.push('날씨: ' + weatherSentence(weather));
-    lines.push('가족: ' + (S.settings.familyName ? S.settings.familyName + (S.settings.familyPhone ? ' ' + S.settings.familyPhone : '') : '등록 안 됨'));
+    lines.push(T('다음 병원 일정: ', 'Next hospital visit: ') + (a ? apptText(a) : T('없음', 'none')));
+    if (weather) lines.push(T('날씨: ', 'Weather: ') + weatherSentence(weather));
+    lines.push(T('가족: ', 'Family: ') + (S.settings.familyName ? S.settings.familyName + (S.settings.familyPhone ? ' ' + S.settings.familyPhone : '') : T('설정 안 됨', 'not set')));
     return lines.join('\n');
   }
 
   /* ═══════════════ 의심 문자 분석 ═══════════════ */
+  function L(o) { return typeof o === 'string' ? o : (o[LANG] || o.ko); }
   var SCAM_RULES = [
-    { k: '기관 사칭', w: 22, re: /(검찰|경찰청?|금융감독원|금감원|국세청|법원|수사관|검사\b|은행\s*본점|우체국|건강보험공단|고용노동부)/, why: '정부·수사기관 이름을 내세웁니다. 실제 기관은 문자로 돈을 요구하지 않습니다.' },
-    { k: '돈 보내기 요구', w: 26, re: /(이체|송금|입금\s*하|현금\s*전달|상품권|문화상품권|대포통장|안전\s*계좌|보증금|납부\s*하)/, why: '돈을 보내라는 요구는 가장 강한 위험 신호입니다.' },
-    { k: '앱 설치·원격 요구', w: 24, re: /(앱\s*설치|어플\s*설치|어플리케이션|원격\s*(접속|제어|지원)|팀뷰어|teamviewer|anydesk|apk|인증서\s*(재)?설치|링크\s*클릭|클릭\s*후)/i, why: '원격제어 앱을 깔면 휴대폰 전체를 넘겨주게 됩니다.' },
-    { k: '개인정보 요구', w: 20, re: /(주민등록번호|주민번호|비밀번호|카드\s*번호|cvc|otp|인증번호|보안카드|계좌번호)/i, why: '기관과 은행은 문자로 비밀번호나 인증번호를 묻지 않습니다.' },
-    { k: '긴급·협박', w: 16, re: /(긴급|체포|구속|즉시|오늘까지|오늘\s*안에|계좌\s*정지|압류|미납|과태료|소송|고발)/, why: '급하게 만들수록 사기일 가능성이 큽니다.' },
-    { k: '짧은 링크', w: 14, re: /(bit\.ly|t\.co|goo\.gl|me2\.do|han\.gl|url\.kr|tinyurl|is\.gd|ow\.ly|vo\.la)/i, why: '주소를 숨긴 짧은 링크는 가짜 사이트로 연결됩니다.' },
-    { k: '수상한 주소', w: 12, re: /https?:\/\/[^\s]*\.(zip|top|xyz|click|link|cf|tk|ml|ga|gq|work|rest)\b/i, why: '낯선 주소는 피싱 사이트인 경우가 많습니다.' },
-    { k: '자녀 사칭', w: 18, re: /(엄마|아빠|어머니|아버지)[,.\s]*(나야|나다|폰\s*(을)?\s*바꿨|액정|수리|급해|문자\s*못)/, why: '가족을 사칭해 돈을 요구하는 수법입니다.' },
-    { k: '택배·통관 사칭', w: 10, re: /(통관|관세|배송\s*(조회|지연|보류)|주소\s*오류|반송)/, why: '택배 사칭 문자는 링크로 결제를 유도합니다.' },
-    { k: '대출·투자 유혹', w: 12, re: /(저금리|대환|무직자|한도\s*상향|원금\s*보장|고수익|리딩방|코인\s*투자|주식\s*리딩)/, why: '원금 보장·고수익은 없습니다.' },
-    { k: '로또·당첨', w: 12, re: /(당첨|축하드립니다|경품|무료\s*증정)/, why: '당첨을 미끼로 개인정보·결제를 요구합니다.' }
+    { w: 22, re: /(검찰|경찰청?|금융감독원|금감원|국세청|법원|수사관|검사\b|은행\s*본점|우체국|건강보험공단|고용노동부)/, k: { ko: '기관 사칭', en: 'Fake agency' }, why: { ko: '정부·수사기관 이름을 내세웁니다. 실제 기관은 문자로 돈을 요구하지 않습니다.', en: 'They name a government or law-enforcement body. Real agencies never ask for money by text.' } },
+    { w: 26, re: /(이체|송금|입금\s*하|현금\s*전달|상품권|문화상품권|대포통장|안전\s*계좌|보증금|납부\s*하)/, k: { ko: '돈 보내기 요구', en: 'Money demand' }, why: { ko: '돈을 보내라는 요구는 가장 강한 위험 신호입니다.', en: 'A request to send money is the strongest warning sign.' } },
+    { w: 24, re: /(앱\s*설치|어플\s*설치|어플리케이션|원격\s*(접속|제어|지원)|팀뷰어|teamviewer|anydesk|apk|인증서\s*(재)?설치|링크\s*클릭|클릭\s*후)/i, k: { ko: '앱 설치·원격 요구', en: 'App install / remote access' }, why: { ko: '원격제어 앱을 깔면 휴대폰 전체를 넘겨주게 됩니다.', en: 'A remote-control app hands over the whole phone.' } },
+    { w: 20, re: /(주민등록번호|주민번호|비밀번호|카드\s*번호|cvc|otp|인증번호|보안카드|계좌번호)/i, k: { ko: '개인정보 요구', en: 'Personal information demand' }, why: { ko: '기관과 은행은 문자로 비밀번호나 인증번호를 묻지 않습니다.', en: 'Agencies and banks never ask for a password or code by text.' } },
+    { w: 16, re: /(긴급|체포|구속|즉시|오늘까지|오늘\s*안에|계좌\s*정지|압류|미납|과태료|소송|고발)/, k: { ko: '긴급·협박', en: 'Urgency / threats' }, why: { ko: '급하게 만들수록 사기일 가능성이 큽니다.', en: 'The more urgent it feels, the more likely it is a scam.' } },
+    { w: 14, re: /(bit\.ly|t\.co|goo\.gl|me2\.do|han\.gl|url\.kr|tinyurl|is\.gd|ow\.ly|vo\.la)/i, k: { ko: '짧은 링크', en: 'Shortened link' }, why: { ko: '주소를 숨긴 짧은 링크는 가짜 사이트로 연결됩니다.', en: 'A shortened link hides where it really goes.' } },
+    { w: 12, re: /https?:\/\/[^\s]*\.(zip|top|xyz|click|link|cf|tk|ml|ga|gq|work|rest)\b/i, k: { ko: '수상한 주소', en: 'Odd web address' }, why: { ko: '낯선 주소는 피싱 사이트인 경우가 많습니다.', en: 'Unfamiliar addresses are often phishing sites.' } },
+    { w: 18, re: /(엄마|아빠|어머니|아버지)[,.\s]*(나야|나다|폰\s*(을)?\s*바꿨|액정|수리|급해|문자\s*못)/, k: { ko: '자녀 사칭', en: 'Family impersonation' }, why: { ko: '가족을 사칭해 돈을 요구하는 수법입니다.', en: 'Scammers pose as a family member to ask for money.' } },
+    { w: 10, re: /(통관|관세|배송\s*(조회|지연|보류)|주소\s*오류|반송)/, k: { ko: '택배·통관 사칭', en: 'Parcel / customs' }, why: { ko: '택배 사칭 문자는 링크로 결제를 유도합니다.', en: 'Fake delivery notices lead to a payment page.' } },
+    { w: 12, re: /(저금리|대환|무직자|한도\s*상향|원금\s*보장|고수익|리딩방|코인\s*투자|주식\s*리딩)/, k: { ko: '대출·투자 유혹', en: 'Loan / investment bait' }, why: { ko: '원금 보장·고수익은 없습니다.', en: 'There is no guaranteed principal or high return.' } },
+    { w: 12, re: /(당첨|축하드립니다|경품|무료\s*증정)/, k: { ko: '로또·당첨', en: 'Prize / lottery' }, why: { ko: '당첨을 미끼로 개인정보·결제를 요구합니다.', en: 'A prize is bait for personal information or payment.' } }
+  ];
+  /* 영문 문자·해외발 스미싱 판독용 규칙 (한·영 함께 적용) */
+  var SCAM_RULES_EN = [
+    { w: 22, re: /(\bIRS\b|\bHMRC\b|Medicare|Social Security|police department|court order|immigration|border (force|control)|customs office|tax office|\bgovernment\b)/i, k: { ko: '기관 사칭', en: 'Fake agency' }, why: { ko: '정부·수사기관 이름을 내세웁니다. 실제 기관은 문자로 돈을 요구하지 않습니다.', en: 'They name a government or law-enforcement body. Real agencies never ask for money by text.' } },
+    { w: 26, re: /(gift ?card|wire transfer|money order|western union|\bzelle\b|\bvenmo\b|cash app|bitcoin|send (the )?money|payment required|make a deposit)/i, k: { ko: '돈 보내기 요구', en: 'Money demand' }, why: { ko: '돈을 보내라는 요구는 가장 강한 위험 신호입니다.', en: 'A request to send money is the strongest warning sign.' } },
+    { w: 24, re: /(install (this|the) app|download (this|the) app|teamviewer|anydesk|remote (access|support)|apk file|click (this|the) link|tap (this|the) link)/i, k: { ko: '앱 설치·원격 요구', en: 'App install / remote access' }, why: { ko: '원격제어 앱을 깔면 휴대폰 전체를 넘겨주게 됩니다.', en: 'A remote-control app hands over the whole phone.' } },
+    { w: 20, re: /(social security number|\bssn\b|\bpassword\b|card number|\bcvv\b|one[- ]time (code|password)|verification code|\botp\b|verify your account|account number)/i, k: { ko: '개인정보 요구', en: 'Personal information demand' }, why: { ko: '기관과 은행은 문자로 비밀번호나 인증번호를 묻지 않습니다.', en: 'Agencies and banks never ask for a password or code by text.' } },
+    { w: 16, re: /(\burgent\b|immediately|final notice|account (is )?(suspended|locked)|within 24 hours|act now|legal action|arrest)/i, k: { ko: '긴급·협박', en: 'Urgency / threats' }, why: { ko: '급하게 만들수록 사기일 가능성이 큽니다.', en: 'The more urgent it feels, the more likely it is a scam.' } },
+    { w: 18, re: /(this is your (son|daughter|grandson|granddaughter|mom|dad)|new number|my phone (broke|is broken)|i need (money|help)|it'?s me,? (mom|dad))/i, k: { ko: '자녀 사칭', en: 'Family impersonation' }, why: { ko: '가족을 사칭해 돈을 요구하는 수법입니다.', en: 'Scammers pose as a family member to ask for money.' } },
+    { w: 10, re: /(parcel|package|delivery (failed|attempt)|customs fee|shipping fee|redelivery)/i, k: { ko: '택배·통관 사칭', en: 'Parcel / customs' }, why: { ko: '택배 사칭 문자는 링크로 결제를 유도합니다.', en: 'Fake delivery notices lead to a payment page.' } },
+    { w: 12, re: /(guaranteed returns?|risk[- ]free|high returns?|crypto investment|loan approved|pre[- ]approved|double your money)/i, k: { ko: '대출·투자 유혹', en: 'Loan / investment bait' }, why: { ko: '원금 보장·고수익은 없습니다.', en: 'There is no guaranteed principal or high return.' } },
+    { w: 12, re: /(you'?ve won|congratulations,? you|claim your (prize|reward)|lottery winner|free gift)/i, k: { ko: '로또·당첨', en: 'Prize / lottery' }, why: { ko: '당첨을 미끼로 개인정보·결제를 요구합니다.', en: 'A prize is bait for personal information or payment.' } }
   ];
   function analyzeScam(text) {
     var t = String(text || '');
     var score = 0, signals = [];
-    SCAM_RULES.forEach(function (r) {
+    SCAM_RULES.concat(SCAM_RULES_EN).forEach(function (r) {
       var m = r.re.exec(t);
       if (m) {
+        if (signals.some(function (s) { return s.k === L(r.k); })) return;
         score += r.w;
-        signals.push({ k: r.k, w: r.w, hit: m[0], why: r.why });
+        signals.push({ k: L(r.k), w: r.w, hit: m[0], why: L(r.why) });
       }
     });
-    if (/https?:\/\//i.test(t)) { score += 8; signals.push({ k: '링크 포함', w: 8, hit: 'http 주소', why: '문자에 들어 있는 링크는 누르지 말고 삭제하세요.' }); }
-    if (/(010[-.\s]?\d{4}[-.\s]?\d{4}|\+\d{2,3}[-.\s]?\d{3,4})/.test(t)) { score += 6; signals.push({ k: '연락처 요구·표시', w: 6, hit: '전화번호', why: '문자에 적힌 번호로 다시 걸면 사기 조직에 연결됩니다. 공식 대표번호로 직접 확인하세요.' }); }
+    if (/https?:\/\//i.test(t)) {
+      score += 8;
+      signals.push({ k: T('링크 포함', 'Contains a link'), w: 8, hit: T('http 주소', 'web address'), why: T('문자에 들어 있는 링크는 누르지 말고 삭제하세요.', 'Do not tap a link in a message. Delete it.') });
+    }
+    if (/(010[-.\s]?\d{4}[-.\s]?\d{4}|\+\d{2,3}[-.\s]?\d{3,4})/.test(t)) {
+      score += 6;
+      signals.push({ k: T('연락처 표시', 'Shows a phone number'), w: 6, hit: T('전화번호', 'phone number'), why: T('문자에 적힌 번호로 다시 걸면 사기 조직에 연결됩니다. 공식 대표번호로 직접 확인하세요.', 'Calling the number in the message may reach the scammer. Look up the official number yourself.') });
+    }
     if (t.length < 12) score = Math.max(0, score - 5);
     score = Math.min(100, score);
     var level = score >= 55 ? 'high' : score >= 28 ? 'mid' : 'low';
-    var head = level === 'high' ? '위험' : level === 'mid' ? '주의' : '안전';
-    var sub = level === 'high' ? '지금 돈을 보내거나 링크를 누르면 안 됩니다' : level === 'mid' ? '확인이 필요합니다. 혼자 판단하지 마세요' : '뚜렷한 사기 신호는 없습니다';
+    var head = level === 'high' ? T('위험', 'Danger') : level === 'mid' ? T('주의', 'Caution') : T('안전', 'Safe');
+    var sub = level === 'high' ? T('지금 돈을 보내거나 링크를 누르면 안 됩니다', 'Do not send money or tap any link now')
+      : level === 'mid' ? T('확인이 필요합니다. 혼자 판단하지 마세요', 'This needs checking. Do not decide alone.')
+        : T('뚜렷한 사기 신호는 없습니다', 'No clear scam signs found');
     var steps = level === 'high' ? [
-      '누르지 마세요 — 링크·앱 설치·전화 연결 모두 하지 않습니다.',
-      '이미 링크를 눌렀다면 와이파이와 데이터를 끄고, 가족에게 바로 알립니다.',
-      '돈을 보냈다면 은행에 전화해 지급정지하고, 112 또는 1332에 신고합니다.'
+      T('누르지 마세요 — 링크·앱 설치·전화 연결 모두 하지 않습니다.', 'Do not tap — no links, no app installs, no calling back.'),
+      T('이미 링크를 눌렀다면 와이파이와 데이터를 끄고, 가족에게 바로 알립니다.', 'If you already tapped, turn off Wi-Fi and data, and tell your family right away.'),
+      T('돈을 보냈다면 은행에 전화해 지급정지하고, 112 또는 1332에 신고합니다.', 'If you sent money, call your bank to freeze the payment, then report to 112 or 1332.')
     ] : level === 'mid' ? [
-      '문자에 적힌 번호로 다시 걸지 말고, 기관 공식 대표번호로 직접 확인합니다.',
-      '링크를 누르지 말고 앱도 설치하지 않습니다.',
-      '가족에게 내용을 보여 주고 함께 판단합니다.'
+      T('문자에 적힌 번호로 다시 걸지 말고, 기관 공식 대표번호로 직접 확인합니다.', 'Do not call the number in the message. Check the official number yourself.'),
+      T('링크를 누르지 말고 앱도 설치하지 않습니다.', 'Do not tap links and do not install any app.'),
+      T('가족에게 내용을 보여 주고 함께 판단합니다.', 'Show the message to your family and decide together.')
     ] : [
-      '그래도 돈이나 개인정보를 요구하면 위험입니다. 보내지 마세요.',
-      '보낸 사람이 누구인지 공식 번호로 한 번 더 확인하세요.',
-      '조금이라도 이상하면 1332(금융감독원)에 물어보세요.'
+      T('그래도 돈이나 개인정보를 요구하면 위험입니다. 보내지 마세요.', 'Still, if it asks for money or personal details, it is dangerous. Do not send anything.'),
+      T('보낸 사람이 누구인지 공식 번호로 한 번 더 확인하세요.', 'Check who sent it using an official number.'),
+      T('조금이라도 이상하면 1332(금융감독원)에 물어보세요.', 'If anything feels odd, call 1332 (Financial Supervisory Service).')
     ];
     return { score: score, level: level, head: head, sub: sub, signals: signals, steps: steps };
   }
@@ -1349,42 +1656,57 @@ ul.tight li{margin:.15rem 0}
     renderChat();
   }
 
+  function healthBlock() {
+    var d = el('div', 'healthsrc');
+    d.appendChild(el('b', null, T('생활 보조 안내', 'Daily-life guidance')));
+    d.appendChild(document.createTextNode(T(' 의료 진단이 아닙니다.', ' Not medical advice.')));
+    d.appendChild(el('span', null, T('출처: 질병관리청(KDCA) · 국민건강보험공단 · WHO · CDC · 119', 'Sources: KDCA · NHIS · WHO · CDC · 119')));
+    return d;
+  }
   function renderChat() {
     var box = $('chatLog');
     clearChatEl();
     var list = S.chat.slice(-40);
     if (!list.length) {
       var intro = el('div', 'msg ai');
-      intro.appendChild(el('span', 'who', '효도톡'));
-      intro.appendChild(document.createTextNode('안녕하세요' + (S.settings.name ? ' ' + S.settings.name + '님' : '') + '. 저는 효도톡이에요. 아래 동그란 버튼을 누르고 말씀하시면, 큰 소리로 천천히 답해 드려요.'));
+      intro.appendChild(el('span', 'who', T('효도톡', 'SeniorMate')));
+      intro.appendChild(document.createTextNode(T(
+        '안녕하세요' + (S.settings.name ? ' ' + S.settings.name + '님' : '') + '. 저는 효도톡이에요. 아래 큰 질문 버튼을 누르거나 동그란 마이크를 누르고 말씀하시면, 큰 소리로 천천히 답해 드려요.',
+        'Hello' + (S.settings.name ? ', ' + S.settings.name : '') + '. I am SeniorMate. Tap a big question button below, or press the round microphone and speak. I will answer slowly and clearly.')));
       box.appendChild(intro);
       return;
     }
     list.forEach(function (m) {
       var idx = S.chat.indexOf(m);
       var node = el('div', 'msg ' + (m.r === 'me' ? 'me' : m.r === 'sys' ? 'sys' : 'ai'));
-      if (m.r !== 'sys') node.appendChild(el('span', 'who', m.r === 'me' ? '나' : '효도톡'));
+      if (m.r !== 'sys') node.appendChild(el('span', 'who', m.r === 'me' ? T('나', 'Me') : T('효도톡', 'SeniorMate')));
       node.appendChild(document.createTextNode(m.t));
       if (m.r === 'ai' && m.src !== 'wait') {
+        if (m.health) node.appendChild(healthBlock());
         var btns = el('div', 'mbtns');
-        var sp = el('button', 'mbtn', '🔊 다시 듣기');
+        var sp = el('button', 'mbtn', T('🔊 다시 듣기', '🔊 Play again'));
         sp.setAttribute('data-act', 'speak'); sp.setAttribute('data-idx', idx);
         btns.appendChild(sp);
-        var cp = el('button', 'mbtn', '📋 복사');
+        var cp = el('button', 'mbtn', T('📋 복사', '📋 Copy'));
         cp.setAttribute('data-act', 'copy'); cp.setAttribute('data-idx', idx);
         btns.appendChild(cp);
         if (m.cand) {
-          var sv = el('button', 'mbtn', '📅 일정에 저장');
+          var sv = el('button', 'mbtn', T('📅 일정에 저장', '📅 Add to calendar'));
           sv.setAttribute('data-act', 'saveappt'); sv.setAttribute('data-idx', idx);
           btns.appendChild(sv);
         }
         node.appendChild(btns);
-        if (m.src === 'ai') node.appendChild(el('span', 'src', 'AI 답변 · Groq'));
-        else if (m.src === 'rule') node.appendChild(el('span', 'src', '기본 답변'));
+        if (m.src === 'ai') node.appendChild(el('span', 'src', T('AI 답변 · Groq', 'AI answer · Groq')));
+        else if (m.src === 'rule') node.appendChild(el('span', 'src', T('기본 답변', 'Built-in answer')));
       }
       box.appendChild(node);
     });
     box.scrollTop = box.scrollHeight;
+    var last = box.lastElementChild;
+    if (last && last.offsetHeight > box.clientHeight - 24) {
+      var lb = last.getBoundingClientRect(), cb = box.getBoundingClientRect();
+      box.scrollTop += lb.top - cb.top - 2;
+    }
   }
 
   $('chatLog').addEventListener('click', function (e) {
@@ -1397,9 +1719,9 @@ ul.tight li{margin:.15rem 0}
     if (act === 'copy') copyText(m.t);
     if (act === 'saveappt' && m.cand) {
       S.appts.push({ id: uid(), title: m.cand.title, date: m.cand.date, time: m.cand.time, memo: m.cand.memo || '' });
-      S.chat.push({ r: 'sys', t: '일정에 저장했어요: ' + fmtDateKo(m.cand.date) + ' ' + m.cand.time + ' ' + m.cand.title });
+      S.chat.push({ r: 'sys', t: T('일정에 저장했어요: ', 'Saved to your visits: ') + fmtDateKo(m.cand.date) + ' ' + m.cand.time + ' ' + m.cand.title });
       save(); renderChat(); renderMed(); renderHome();
-      toast('병원 일정에 저장했어요');
+      toast(T('병원 일정에 저장했어요', 'Saved to your hospital visits'));
     }
   });
 
@@ -1410,22 +1732,23 @@ ul.tight li{margin:.15rem 0}
     q = String(q || '').trim();
     if (!q || busy) return;
     busy = true;
+    var it = detectIntent(q);
     pushMsg({ r: 'me', t: q });
-    var wait = { r: 'ai', t: '잠시만 기다려 주세요…', src: 'wait' };
+    var wait = { r: 'ai', t: T('잠시만 기다려 주세요…', 'One moment…'), src: 'wait' };
     S.chat.push(wait);
     renderChat();
-    micState('생각하고 있어요…');
+    micState(T('생각하고 있어요…', 'Thinking…'));
     answerFor(q).then(function (res) {
       var i = S.chat.indexOf(wait);
       if (i >= 0) S.chat.splice(i, 1);
-      S.chat.push({ r: 'ai', t: res.text, src: res.src, cand: res.cand || null });
+      S.chat.push({ r: 'ai', t: res.text, src: res.src, cand: res.cand || null, health: !!(it.med || it.appt || it.emergency || it.water) });
       save(); renderChat(); speak(res.text);
-      micState('버튼을 누르고 또박또박 말씀하세요');
+      micState(defaultMic());
       busy = false;
     }).catch(function () {
       var i = S.chat.indexOf(wait);
       if (i >= 0) S.chat.splice(i, 1);
-      var t = '잠시 문제가 생겼어요. 다시 한 번 말씀해 주시겠어요?';
+      var t = T('잠시 문제가 생겼어요. 다시 한 번 말씀해 주시겠어요?', 'Something went wrong for a moment. Could you ask again?');
       S.chat.push({ r: 'ai', t: t, src: 'rule' });
       save(); renderChat(); speak(t);
       busy = false;
@@ -1435,83 +1758,112 @@ ul.tight li{margin:.15rem 0}
   function detectIntent(q) {
     var t = q.replace(/\s+/g, ' ');
     return {
-      weather: /(날씨|기온|비\s*와|우산|더워|추워|눈\s*와)/.test(t),
-      med: /(약|복약|먹을\s*시간|먹었|드셨|처방)/.test(t),
-      appt: /(병원|예약|진료|검사|의사)/.test(t),
-      write: /(카톡|문자|메시지|써\s*줘|보낼\s*말|전해)/.test(t),
-      scam: /(사기|피싱|스미싱|보이스피싱|이상한\s*문자|의심)/.test(t),
-      emergency: /(가슴|숨이|쓰러|어지럽|119|응급|피가|넘어졌|호흡)/.test(t),
-      hello: /^(안녕|하이|반가|헬로)/.test(t)
+      weather: /(날씨|기온|비\s*와|우산|더워|추워|눈\s*와)/.test(t) || /(weather|rain|umbrella|forecast|temperature|\bcold\b|\bhot\b|snow)/i.test(t),
+      med: /(약|복약|먹을\s*시간|먹었|드셨|처방)/.test(t) || /(medicine|medication|\bpill|dose|prescription|tablet)/i.test(t),
+      appt: /(병원|예약|진료|검사|의사)/.test(t) || /(hospital|clinic|doctor|appointment|check-?up)/i.test(t),
+      write: /(카톡|문자|메시지|써\s*줘|보낼\s*말|전해)/.test(t) || (/(write|text message|send a message|draft)/i.test(t) && /(son|daughter|grand|family|mom|dad|child)/i.test(t)),
+      scam: /(사기|피싱|스미싱|보이스피싱|이상한\s*문자|의심)/.test(t) || /(scam|phish|fraud|suspicious)/i.test(t),
+      emergency: /(가슴|숨이|쓰러|어지럽|119|응급|피가|넘어졌|호흡)/.test(t) || /(chest|breath|\bfell\b|dizzy|emergency|bleed|stroke|\b911\b)/i.test(t),
+      water: /(물\s*(한\s*잔|마|드)|수분|목이\s*마|물\s*마실)/.test(t) || /(water|hydrat|thirsty)/i.test(t),
+      hello: /^(안녕|하이|반가|헬로)/.test(t) || /^(hi|hello|hey|good (morning|afternoon|evening))/i.test(t)
     };
   }
 
   function analyzeInline(text) {
     var r = analyzeScam(text);
-    var s = '이 문자는 ' + r.head + '입니다. ';
-    if (r.signals.length) s += '위험 신호는 ' + r.signals.slice(0, 3).map(function (x) { return x.k; }).join(', ') + '입니다. ';
-    s += r.level === 'high' ? '돈을 보내지 마시고 링크도 누르지 마세요. 가족에게 바로 알리고 112에 전화하세요.' :
-      r.level === 'mid' ? '링크를 누르지 마시고, 기관 공식 번호로 직접 확인하세요. 가족과 함께 보세요.' :
-        '뚜렷한 위험 신호는 없지만, 돈이나 개인정보를 요구하면 보내지 마세요.';
+    var s = T('이 문자는 ' + r.head + '입니다. ', 'This message is ' + r.head.toLowerCase() + '. ');
+    if (r.signals.length) {
+      s += T('위험 신호는 ' + r.signals.slice(0, 3).map(function (x) { return x.k; }).join(', ') + '입니다. ',
+        'Warning signs: ' + r.signals.slice(0, 3).map(function (x) { return x.k; }).join(', ') + '. ');
+    }
+    s += r.level === 'high' ? T('돈을 보내지 마시고 링크도 누르지 마세요. 가족에게 바로 알리고 112에 전화하세요.', 'Do not send money and do not tap any link. Tell your family and call 112.')
+      : r.level === 'mid' ? T('링크를 누르지 마시고, 기관 공식 번호로 직접 확인하세요. 가족과 함께 보세요.', 'Do not tap the link. Check the official number yourself, together with your family.')
+        : T('뚜렷한 위험 신호는 없지만, 돈이나 개인정보를 요구하면 보내지 마세요.', 'No clear warning signs, but never send money or personal details if asked.');
     return s;
   }
 
+  var MONMAP = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
   function parseApptText(t) {
     var md = /(\d{1,2})\s*월\s*(\d{1,2})\s*일/.exec(t) || /(\d{1,2})[\/.](\d{1,2})/.exec(t);
     var hm = /(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분)?/.exec(t);
-    if (!md) return null;
+    var mo = 0, da = 0, enTime = /(\d{1,2})(?::(\d{2}))?\s*(am|pm)/i.exec(t);
+    if (md) { mo = +md[1]; da = +md[2]; }
+    else {
+      var em = /([a-z]{3,9})\.?\s+(\d{1,2})/i.exec(t);
+      if (em && MONMAP[em[1].slice(0, 3).toLowerCase()]) { mo = MONMAP[em[1].slice(0, 3).toLowerCase()]; da = +em[2]; }
+    }
+    if (!mo || !da) return null;
     var now = new Date();
-    var y = now.getFullYear(), mo = +md[1], da = +md[2];
+    var y = now.getFullYear();
     if (mo < now.getMonth() + 1 - 1) y += 1;
     var date = y + '-' + pad(mo) + '-' + pad(da);
-    var hh = hm ? +hm[1] : 10;
+    var hh = 10, mm = 0;
+    if (hm) { hh = +hm[1]; mm = hm[2] ? +hm[2] : 0; }
+    else if (enTime) { hh = +enTime[1]; mm = enTime[2] ? +enTime[2] : 0; if (/pm/i.test(enTime[3]) && hh < 12) hh += 12; if (/am/i.test(enTime[3]) && hh === 12) hh = 0; }
     if (/오후|저녁|밤/.test(t) && hh < 12) hh += 12;
     if (/오전|아침/.test(t) && hh === 12) hh = 0;
-    var time = hm ? pad(hh) + ':' + pad(hm[2] ? +hm[2] : 0) : '10:00';
+    var time = pad(hh) + ':' + pad(mm);
     var hosp = /([가-힣A-Za-z0-9]{2,12}(?:병원|의원|내과|치과|한의원|보건소|센터))/.exec(t);
-    return { title: hosp ? hosp[1] : '병원', date: date, time: time, memo: '' };
+    return { title: hosp ? hosp[1] : T('병원', 'Hospital'), date: date, time: time, memo: '' };
   }
 
   function ruleAnswer(q, intent, weather) {
-    var name = S.settings.name ? S.settings.name + '님' : '어르신';
+    var name = S.settings.name ? S.settings.name + T('님', '') : T('어르신', 'there');
     if (intent.emergency) {
-      return '많이 불편하시면 지금 바로 119에 전화하세요. 혼자 계시면 가족에게도 먼저 알려 주세요. 제가 대신 판단할 수는 없지만, 119는 24시간 받아 줍니다.';
+      return T('많이 불편하시면 지금 바로 119에 전화하세요. 혼자 계시면 가족에게도 먼저 알려 주세요. 제가 대신 판단할 수는 없지만, 119는 24시간 받아 줍니다.',
+        'If you feel very unwell, call 119 right now. If you are alone, tell your family as well. I cannot judge this for you, but 119 answers 24 hours a day.');
     }
     if (intent.scam) {
       if (q.length > 24) return analyzeInline(q);
-      return '받으신 문자 내용을 [의심 문자 확인] 화면에 그대로 붙여 넣어 주세요. 위험한지 큰 글씨로 바로 알려 드릴게요. 돈을 보내라고 하거나 링크를 누르라고 하면 일단 멈추세요.';
+      return T('받으신 문자 내용을 [의심 문자 확인] 화면에 그대로 붙여 넣어 주세요. 위험한지 큰 글씨로 바로 알려 드릴게요. 돈을 보내라고 하거나 링크를 누르라고 하면 일단 멈추세요.',
+        'Paste the message into [Check a message] and I will tell you in large letters whether it is dangerous. If it asks you to send money or tap a link, stop first.');
     }
     if (intent.weather) {
       if (weather) return weatherSentence(weather);
-      return '지금은 날씨를 불러오지 못했어요. 창밖을 한번 보시고, 바람이 차가우면 따뜻하게 입고 나가세요.';
+      return T('지금은 날씨를 불러오지 못했어요. 창밖을 한번 보시고, 바람이 차가우면 따뜻하게 입고 나가세요.',
+        'I could not load the weather just now. Look outside, and dress warmly if the wind is cold.');
     }
     if (intent.appt) {
       var a = nextAppt();
       var cand = q.length > 24 ? parseApptText(q) : null;
       if (cand) {
-        return '적어 주신 내용을 이렇게 이해했어요. ' + fmtDateKo(cand.date) + ' ' + cand.time + ', ' + cand.title + '. 아래 [일정에 저장]을 누르면 제가 챙겨 드릴게요.';
+        return T('적어 주신 내용을 이렇게 이해했어요. ' + fmtDateKo(cand.date) + ' ' + cand.time + ', ' + cand.title + '. 아래 [일정에 저장]을 누르면 제가 챙겨 드릴게요.',
+          'Here is what I understood: ' + fmtDateKo(cand.date) + ' at ' + cand.time + ', ' + cand.title + '. Tap [Add to calendar] below and I will keep track of it.');
       }
-      if (a) return '다음 병원 일정은 ' + apptText(a) + ' 입니다. 잊지 않도록 하루 전에 알려 드릴게요.';
-      return '등록된 병원 일정이 없어요. 받으신 예약 문자를 이 화면에 붙여 넣으면 제가 읽어서 일정으로 정리해 드릴게요.';
+      if (a) return T('다음 병원 일정은 ' + apptText(a) + ' 입니다. 잊지 않도록 하루 전에 알려 드릴게요.',
+        'Your next hospital visit is ' + apptText(a) + '. I will remind you the day before.');
+      return T('등록된 병원 일정이 없어요. 받으신 예약 문자를 이 화면에 붙여 넣으면 제가 읽어서 일정으로 정리해 드릴게요.',
+        'No hospital visit is saved. Paste the booking message here and I will read it and add the visit.');
     }
     if (intent.med) {
-      if (!S.meds.length) return '등록된 약이 아직 없어요. [약·병원] 화면에서 약 이름과 시간을 넣어 주시면, 그때마다 알려 드릴게요.';
+      if (!S.meds.length) return T('등록된 약이 아직 없어요. [약·병원] 화면에서 약 이름과 시간을 넣어 주시면, 그때마다 알려 드릴게요.',
+        'No medicine is saved yet. Add a name and time in [Medicine] and I will remind you each time.');
       var k = todayKey(), log = medsOfDay(k);
       var done = S.meds.filter(function (m) { return log[m.id]; }).length;
-      if (done === S.meds.length) return '오늘 드실 약 ' + S.meds.length + '개를 모두 드셨어요. 정말 잘하셨어요. 내일도 같은 시간에 알려 드릴게요.';
+      if (done === S.meds.length) return T('오늘 드실 약 ' + S.meds.length + '개를 모두 드셨어요. 정말 잘하셨어요. 내일도 같은 시간에 알려 드릴게요.',
+        'You have taken all ' + S.meds.length + ' doses today. Well done. I will remind you at the same time tomorrow.');
       var next = S.meds.filter(function (m) { return !log[m.id]; })[0];
-      return '오늘 약은 ' + S.meds.length + '개 중 ' + done + '개 드셨어요. 다음은 ' + slotLabel(next.slot) + ' ' + next.time + ' ' + next.name + '입니다. 드시고 나서 동그라미를 눌러 주세요.';
+      return T('오늘 약은 ' + S.meds.length + '개 중 ' + done + '개 드셨어요. 다음은 ' + slotLabel(next.slot) + ' ' + next.time + ' ' + next.name + '입니다. 드시고 나서 동그라미를 눌러 주세요.',
+        'Today you have taken ' + done + ' of ' + S.meds.length + ' doses. Next is ' + slotLabel(next.slot) + ' ' + next.time + ' ' + next.name + '. Tap the circle after you take it.');
+    }
+    if (intent.water) {
+      return T('지금 물 한 잔 드시면 좋아요. 한 번에 많이 드시기보다 조금씩 자주 드시는 게 좋습니다. 신장이나 심장 때문에 물을 제한하라고 들으셨다면 병원에서 안내받은 양을 먼저 지키세요.',
+        'A glass of water now would be good. Sipping often is better than one large glass. If your doctor limited your fluids for kidney or heart reasons, follow the amount they gave you.');
     }
     if (intent.write) {
-      var who = '손주';
-      if (/딸/.test(q)) who = '딸';
-      else if (/아들/.test(q)) who = '아들';
-      else if (/며느리/.test(q)) who = '며느리';
-      else if (/사위/.test(q)) who = '사위';
-      var msg = who + '에게 보낼 문자예요. 그대로 복사해서 보내세요.\n\n"' + (S.settings.name ? S.settings.name : '할머니') + '이에요. 오늘 약도 잘 먹고 밥도 잘 먹었어. 별일 없으니 걱정하지 마라. 시간 되면 전화해라. 보고 싶구나."';
+      var who = T('손주', 'grandchild');
+      if (/딸/.test(q) || /daughter/i.test(q)) who = T('딸', 'daughter');
+      else if (/아들/.test(q) || /\bson\b/i.test(q)) who = T('아들', 'son');
+      else if (/며느리/.test(q)) who = T('며느리', 'daughter-in-law');
+      else if (/사위/.test(q)) who = T('사위', 'son-in-law');
+      var msg = T(who + '에게 보낼 문자예요. 그대로 복사해서 보내세요.\n\n"' + (S.settings.name ? S.settings.name : '할머니') + '이에요. 오늘 약도 잘 먹고 밥도 잘 먹었어. 별일 없으니 걱정하지 마라. 시간 되면 전화해라. 보고 싶구나."',
+        'Here is a message for your ' + who + '. Copy it and send it.\n\n"Hi, it is ' + (S.settings.name ? S.settings.name : 'Grandma') + '. I took my medicine and ate well today. Do not worry about me. Call me when you have time. I miss you."');
       return msg;
     }
-    if (intent.hello) return '안녕하세요, ' + name + '. 오늘도 함께할게요. 날씨, 약 시간, 병원 일정, 보낼 문자까지 물어보시면 돼요.';
-    return '제가 아직 잘 모르는 말씀이에요. "오늘 날씨 어때?", "약 먹을 시간 알려줘", "병원 일정 알려줘"처럼 물어보시면 바로 답해 드릴게요.';
+    if (intent.hello) return T('안녕하세요, ' + name + '. 오늘도 함께할게요. 날씨, 약 시간, 병원 일정, 보낼 문자까지 물어보시면 돼요.',
+      'Hello, ' + name + '. I am here with you. Ask me about the weather, your medicine, hospital visits or a message to send.');
+    return T('제가 아직 잘 모르는 말씀이에요. "오늘 날씨 어때?", "약 먹을 시간 알려줘", "병원 일정 알려줘"처럼 물어보시면 바로 답해 드릴게요.',
+      'I did not quite understand that. Try asking like this: "How is the weather?", "When is my medicine?" or "When is my hospital visit?"');
   }
 
   function answerFor(q) {
@@ -1531,19 +1883,72 @@ ul.tight li{margin:.15rem 0}
     });
   }
 
-  /* 음성 인식 */
+  /* ═══════════════ 자주 쓰는 질문 (원터치) ═══════════════ */
+  var QUICK = [
+    { k: '🌤', ko: '오늘 날씨', en: 'Today\'s weather', sk: '오늘 날씨', se: 'Weather', qko: '오늘 날씨 어때?', qen: 'What is the weather like today?' },
+    { k: '💊', ko: '다음 약 시간', en: 'Next medicine', sk: '다음 약', se: 'Medicine', qko: '다음 약 먹을 시간 알려줘', qen: 'When is my next medicine?' },
+    { k: '🏥', ko: '병원 일정', en: 'Hospital visit', sk: '병원 일정', se: 'Hospital', qko: '병원 일정 알려줘', qen: 'When is my next hospital visit?' },
+    { k: '💌', ko: '손주 카톡', en: 'Text for grandchild', sk: '손주 카톡', se: 'Text', qko: '손주한테 보낼 카톡 써줘', qen: 'Write a text to my grandchild' },
+    { k: '💧', ko: '물 마실 시간', en: 'Water break', sk: '물 마실', se: 'Water', qko: '물 마실 시간인가요?', qen: 'Should I drink some water now?' },
+    { k: '🛡️', ko: '의심 문자 검사', en: 'Check a message', sk: '의심 문자', se: 'Scam check', go: 'scam' }
+  ];
+  function renderQuick() {
+    ['homeQuick', 'quickPad'].forEach(function (id, hostIdx) {
+      var host = $(id); if (!host) return;
+      while (host.firstChild) host.removeChild(host.firstChild);
+      QUICK.forEach(function (q, i) {
+        var b = el('button', 'qbtn');
+        b.type = 'button';
+        b.setAttribute('data-qidx', String(i));
+        b.appendChild(el('span', 'qi', q.k));
+        b.appendChild(el('b', null, hostIdx === 0 ? T(q.ko, q.en) : T(q.sk, q.se)));
+        host.appendChild(b);
+      });
+    });
+  }
+  function askQuick(i) {
+    var q = QUICK[i]; if (!q) return;
+    if (q.go) { switchView(q.go); return; }
+    switchView('chat');
+    setTimeout(function () { ask(T(q.qko, q.qen)); }, 120);
+  }
+
+  /* ═══════════════ 음성 인식 (SpeechRecognition → Whisper 폴백) ═══════════════ */
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  var recog = null, listening = false;
+  var recog = null, listening = false, srBroken = false;
+  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var MR = window.MediaRecorder;
+  var mr = null, chunks = [], recording = false, recTimer = null, mediaStream = null;
+
+  function canRecord() { return !!(MR && navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
+  function defaultMic() { return T('큰 소리로 또박또박 말씀하세요', 'Speak slowly and clearly'); }
+
   $('micBtn').addEventListener('click', function () {
-    if (!SR) { toast('이 브라우저는 음성인식을 지원하지 않아요. 아래에 글자로 적어 주세요.'); $('askInput').focus(); return; }
+    if (recording) { stopRecording(); return; }
+    if (isIOS || !SR || srBroken) {
+      if (!canRecord()) {
+        toast(T('이 브라우저는 음성을 지원하지 않아요. 아래에 글자로 적어 주세요.', 'This browser does not support voice. Please type your question.'));
+        $('askInput').focus(); return;
+      }
+      if (!hasKey()) {
+        micState(T('말로 물어보려면 AI 키가 필요해요. 위의 큰 질문 버튼을 눌러 주세요.', 'Voice needs an AI key. Tap a big question button above.'));
+        toast(T('⚙️ 설정에서 무료 AI 키를 넣으면 말로 물어볼 수 있어요', 'Add a free AI key in ⚙️ to ask by voice'));
+        return;
+      }
+      startRecording(); return;
+    }
+    startSR();
+  });
+
+  function startSR() {
     if (listening && recog) { try { recog.stop(); } catch (e) { } return; }
     try {
       recog = new SR();
-      recog.lang = 'ko-KR';
+      recog.lang = LANG === 'en' ? 'en-US' : 'ko-KR';
       recog.interimResults = true;
       recog.continuous = false;
       recog.maxAlternatives = 1;
-      recog.onstart = function () { listening = true; $('micBtn').classList.add('on'); micState('듣고 있어요… 말씀을 마치면 자동으로 멈춰요'); };
+      recog.onstart = function () { listening = true; $('micBtn').classList.add('on'); micState(T('듣고 있어요… 말씀을 마치면 자동으로 멈춰요', 'Listening… it stops when you finish')); };
       recog.onresult = function (ev) {
         var txt = '';
         for (var i = ev.resultIndex; i < ev.results.length; i++) txt += ev.results[i][0].transcript;
@@ -1554,12 +1959,100 @@ ul.tight li{margin:.15rem 0}
       };
       recog.onerror = function (ev) {
         listening = false; $('micBtn').classList.remove('on');
-        micState(ev.error === 'not-allowed' ? '마이크 사용을 허락해 주세요 (설정 > Safari > 마이크)' : '잘 들리지 않았어요. 다시 눌러 말씀해 주세요');
+        var err = ev && ev.error;
+        if ((err === 'service-not-allowed' || err === 'not-allowed' || err === 'network' || err === 'language-not-supported') && canRecord() && hasKey()) {
+          srBroken = true;
+          micState(T('이 환경에서는 녹음으로 바꿔 들을게요…', 'Switching to recording here…'));
+          startRecording();
+          return;
+        }
+        micState(err === 'not-allowed' ? T('마이크 사용을 허락해 주세요 (설정 > Safari > 마이크)', 'Please allow the microphone (Settings > Safari > Microphone)') : T('잘 들리지 않았어요. 다시 눌러 말씀해 주세요', 'I did not catch that. Press and speak again.'));
       };
-      recog.onend = function () { listening = false; $('micBtn').classList.remove('on'); if (micState) { if ($('micState').textContent.indexOf('듣고') >= 0) micState('버튼을 누르고 또박또박 말씀하세요'); } };
+      recog.onend = function () {
+        listening = false; $('micBtn').classList.remove('on');
+        var s = $('micState');
+        if (s && s.textContent.indexOf(T('듣고', 'Listening')) >= 0) micState(defaultMic());
+      };
       recog.start();
-    } catch (e) { toast('마이크를 열지 못했어요. 아래에 글자로 적어 주세요.'); }
-  });
+    } catch (e) { toast(T('마이크를 열지 못했어요. 아래에 글자로 적어 주세요.', 'Could not open the microphone. Please type instead.')); }
+  }
+
+  function startRecording() {
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      mediaStream = stream;
+      var mime = '';
+      var cands = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'];
+      for (var i = 0; i < cands.length; i++) {
+        try { if (MR.isTypeSupported && MR.isTypeSupported(cands[i])) { mime = cands[i]; break; } } catch (e) { }
+      }
+      try { mr = mime ? new MR(stream, { mimeType: mime }) : new MR(stream); }
+      catch (e) { mr = new MR(stream); }
+      chunks = [];
+      mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+      mr.onstop = function () { finishRecording(); };
+      mr.start();
+      recording = true;
+      $('micBtn').classList.add('on');
+      var lbl = $('micLabel'); if (lbl) lbl.textContent = T('다시 눌러 멈추기', 'Tap to stop');
+      micState(T('듣고 있어요… 말씀을 마치면 버튼을 다시 누르세요', 'Listening… tap again when you finish'));
+      clearTimeout(recTimer);
+      recTimer = setTimeout(function () { if (recording) stopRecording(); }, 15000);
+    }).catch(function () {
+      micState(T('마이크 사용을 허락해 주세요 (설정 > Safari > 마이크)', 'Please allow the microphone (Settings > Safari > Microphone)'));
+      toast(T('마이크를 열지 못했어요', 'Could not open the microphone'));
+    });
+  }
+
+  function stopRecording() {
+    if (!recording) return;
+    recording = false;
+    clearTimeout(recTimer);
+    $('micBtn').classList.remove('on');
+    var lbl = $('micLabel'); if (lbl) lbl.textContent = T('눌러서 말하기', 'Tap to speak');
+    micState(T('말씀을 글로 바꾸는 중이에요…', 'Turning your voice into text…'));
+    try { if (mr && mr.state !== 'inactive') mr.stop(); else finishRecording(); } catch (e) { finishRecording(); }
+  }
+
+  function finishRecording() {
+    var type = (chunks[0] && chunks[0].type) || (mr && mr.mimeType) || 'audio/webm';
+    var blob = new Blob(chunks, { type: type });
+    chunks = [];
+    if (mediaStream) { try { mediaStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { } mediaStream = null; }
+    if (!blob.size) { micState(defaultMic()); return; }
+    transcribe(blob).then(function (text) {
+      text = String(text || '').trim();
+      if (!text) { micState(T('잘 들리지 않았어요. 다시 눌러 말씀해 주세요', 'I did not catch that. Press and speak again.')); return; }
+      micState(defaultMic());
+      ask(text);
+    }).catch(function () {
+      micState(T('음성을 글로 바꾸지 못했어요. 아래에 적어 주세요', 'Could not transcribe. Please type below.'));
+      toast(T('음성 인식 실패 — AI 키나 연결을 확인해 주세요', 'Voice recognition failed — check the AI key or connection'));
+    });
+  }
+
+  function transcribe(blob) {
+    var fd = new FormData();
+    var ext = /mp4|m4a/.test(blob.type) ? 'm4a' : /ogg/.test(blob.type) ? 'ogg' : 'webm';
+    fd.append('file', blob, 'voice.' + ext);
+    fd.append('model', 'whisper-large-v3-turbo');
+    fd.append('language', LANG === 'en' ? 'en' : 'ko');
+    fd.append('response_format', 'json');
+    fd.append('temperature', '0');
+    return fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + S.settings.key },
+      body: fd
+    }).then(function (r) {
+      if (!r.ok) {
+        return r.text().then(function (t) {
+          var m = 'HTTP ' + r.status;
+          try { var j = JSON.parse(t); if (j.error && j.error.message) m = j.error.message; } catch (e) { }
+          throw new Error(m);
+        });
+      }
+      return r.json();
+    }).then(function (d) { return d && d.text ? d.text : ''; });
+  }
 
   $('askForm').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -1567,28 +2060,24 @@ ul.tight li{margin:.15rem 0}
     if (!v.trim()) { $('askInput').focus(); return; }
     ask(v); $('askInput').value = '';
   });
-  $('quickChips').addEventListener('click', function (e) {
-    var c = e.target.closest('[data-q]');
-    if (c) ask(c.getAttribute('data-q'));
-  });
 
   /* ═══════════════ 홈 ═══════════════ */
   function renderHome() {
     var name = S.settings.name;
     $('helloTitle').innerHTML = '';
-    var greet = el('span', null, (name ? name + '님, ' : '') + '무엇을 ');
-    var em = el('em', null, '도와');
-    var tail = el('span', null, '드릴까요?');
+    var greet = el('span', null, (name ? name + T('님, ', ', ') : '') + T('무엇을 ', 'What can I '));
+    var em = el('em', null, T('도와', 'help'));
+    var tail = el('span', null, T('드릴까요?', ' with?'));
     $('helloTitle').appendChild(greet); $('helloTitle').appendChild(em); $('helloTitle').appendChild(tail);
-    $('helloSub').textContent = S.settings.name ? '오늘도 편안한 하루 되세요, ' + name + '님' : '오늘도 편안한 하루 되세요';
+    $('helloSub').textContent = S.settings.name ? T('오늘도 편안한 하루 되세요, ' + name + '님', 'Have a comfortable day, ' + name) : T('오늘도 편안한 하루 되세요', 'Have a comfortable day');
     var k = todayKey(), log = medsOfDay(k);
     var done = S.meds.filter(function (m) { return log[m.id]; }).length;
     var a = nextAppt();
-    var parts = ['오늘 약 ' + S.meds.length + '개 중 ' + done + '개 완료'];
+    var parts = [T('오늘 약 ' + S.meds.length + '개 중 ' + done + '개 완료', 'Medicine today: ' + done + ' of ' + S.meds.length)];
     if (a) {
       var d = daysBetween(k, a.date);
-      parts.push('다음 병원 ' + fmtDateKo(a.date) + (d === 0 ? ' 오늘' : d === 1 ? ' 내일' : ' (D-' + d + ')'));
-    } else parts.push('예정된 병원 없음');
+      parts.push(T('다음 병원 ' + fmtDateKo(a.date) + (d === 0 ? ' 오늘' : d === 1 ? ' 내일' : ' (D-' + d + ')'), 'Next visit ' + fmtDateKo(a.date) + (d === 0 ? ' today' : d === 1 ? ' tomorrow' : ' (D-' + d + ')')));
+    } else parts.push(T('예정된 병원 없음', 'No hospital visit booked'));
     $('todayLine').textContent = parts.join(' · ');
   }
 
@@ -1598,33 +2087,33 @@ ul.tight li{margin:.15rem 0}
     var total = S.meds.length, done = S.meds.filter(function (m) { return log[m.id]; }).length;
     var pct = total ? Math.round(done * 100 / total) : 0;
     $('medPct').textContent = pct + '%';
-    $('medCount').textContent = total + '개 중 ' + done + '개 완료';
+    $('medCount').textContent = T(total + '개 중 ' + done + '개 완료', done + ' of ' + total + ' taken');
     $('medDayLabel').textContent = fmtToday();
     $('medBar').style.width = pct + '%';
 
     var host = $('medSlots');
     while (host.firstChild) host.removeChild(host.firstChild);
     if (!total) {
-      host.appendChild(el('div', 'empty', '등록된 약이 없어요. 아래에서 약을 추가해 주세요.'));
+      host.appendChild(el('div', 'empty', T('등록된 약이 없어요. 아래에서 약을 추가해 주세요.', 'No medicine yet. Add one below.')));
     }
     ['morning', 'noon', 'evening'].forEach(function (slot) {
       var list = S.meds.filter(function (m) { return m.slot === slot; });
       if (!list.length) return;
       var box = el('div', 'slot');
       var h = el('h4');
-      h.appendChild(document.createTextNode((slot === 'morning' ? '🌅 아침' : slot === 'noon' ? '☀️ 점심' : '🌙 저녁') + ' '));
-      h.appendChild(el('span', null, list.length + '개'));
+      h.appendChild(document.createTextNode((slot === 'morning' ? '🌅 ' : slot === 'noon' ? '☀️ ' : '🌙 ') + slotLabel(slot) + ' '));
+      h.appendChild(el('span', null, String(list.length)));
       box.appendChild(h);
       list.forEach(function (m) {
         var row = el('div', 'medrow' + (log[m.id] ? ' done' : ''));
         var chk = el('button', 'check' + (log[m.id] ? ' on' : ''), log[m.id] ? '✓' : '');
-        chk.setAttribute('aria-label', m.name + ' ' + (log[m.id] ? '복용 취소' : '복용 완료 표시'));
+        chk.setAttribute('aria-label', m.name + ' ' + T(log[m.id] ? '복용 취소' : '복용 완료 표시', log[m.id] ? 'mark as not taken' : 'mark as taken'));
         chk.setAttribute('data-checks', m.id);
         var info = el('div', 'minfo');
         info.appendChild(el('b', null, m.name));
         info.appendChild(el('span', null, slotLabel(m.slot) + ' ' + m.time));
         var del = el('button', 'del', '✕');
-        del.setAttribute('aria-label', m.name + ' 삭제');
+        del.setAttribute('aria-label', m.name + T(' 삭제', ' delete'));
         del.setAttribute('data-delmed', m.id);
         row.appendChild(chk); row.appendChild(info); row.appendChild(del);
         box.appendChild(row);
@@ -1635,11 +2124,11 @@ ul.tight li{margin:.15rem 0}
     var al = $('apptList');
     while (al.firstChild) al.removeChild(al.firstChild);
     var sorted = S.appts.slice().sort(function (a, b) { return (a.date + (a.time || '')) < (b.date + (b.time || '')) ? -1 : 1; });
-    $('apptCount').textContent = sorted.length + '건';
-    if (!sorted.length) al.appendChild(el('div', 'empty', '등록된 병원 일정이 없어요.'));
+    $('apptCount').textContent = T(sorted.length + '건', String(sorted.length));
+    if (!sorted.length) al.appendChild(el('div', 'empty', T('등록된 병원 일정이 없어요.', 'No hospital visit saved.')));
     sorted.forEach(function (a) {
       var d = daysBetween(k, a.date);
-      var dd = d === 0 ? '오늘' : d === 1 ? '내일' : d > 1 ? 'D-' + d : '지남';
+      var dd = d === 0 ? T('오늘', 'Today') : d === 1 ? T('내일', 'Tomorrow') : d > 1 ? 'D-' + d : T('지남', 'Past');
       var row = el('div', 'appt');
       var day = el('div', 'dday', dd);
       day.appendChild(el('small', null, a.time || ''));
@@ -1647,7 +2136,7 @@ ul.tight li{margin:.15rem 0}
       info.appendChild(el('b', null, a.title));
       info.appendChild(el('span', null, fmtDateKo(a.date) + (a.memo ? ' · ' + a.memo : '')));
       var del = el('button', 'del', '✕');
-      del.setAttribute('aria-label', a.title + ' 일정 삭제');
+      del.setAttribute('aria-label', a.title + T(' 일정 삭제', ' delete visit'));
       del.setAttribute('data-delappt', a.id);
       row.appendChild(day); row.appendChild(info); row.appendChild(del);
       al.appendChild(row);
@@ -1665,15 +2154,15 @@ ul.tight li{margin:.15rem 0}
       S.medLog[k] = S.medLog[k] || {};
       if (S.medLog[k][id]) delete S.medLog[k][id]; else S.medLog[k][id] = true;
       save(); renderMed(); renderHome();
-      if (S.medLog[k][id]) toast('잘하셨어요! 체크했어요');
+      if (S.medLog[k][id]) toast(T('잘하셨어요! 체크했어요', 'Well done — checked'));
       return;
     }
     var d = e.target.closest('[data-delmed]');
     if (d) {
-      if (!confirm('이 약을 목록에서 지울까요?')) return;
+      if (!confirm(T('이 약을 목록에서 지울까요?', 'Remove this medicine from the list?'))) return;
       var mid = d.getAttribute('data-delmed');
       S.meds = S.meds.filter(function (m) { return m.id !== mid; });
-      save(); renderMed(); renderHome(); toast('약을 지웠어요');
+      save(); renderMed(); renderHome(); toast(T('약을 지웠어요', 'Medicine removed'));
     }
   });
 
@@ -1683,55 +2172,55 @@ ul.tight li{margin:.15rem 0}
     if (!name) return;
     S.meds.push({ id: uid(), name: name, slot: $('medSlot').value, time: $('medTime').value || '08:00' });
     $('medName').value = '';
-    save(); renderMed(); renderHome(); toast('약을 등록했어요');
+    save(); renderMed(); renderHome(); toast(T('약을 등록했어요', 'Medicine saved'));
   });
 
   $('apptForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var title = $('apTitle').value.trim();
     var date = $('apDate').value;
-    if (!title || !date) { toast('병원 이름과 날짜를 넣어 주세요'); return; }
+    if (!title || !date) { toast(T('병원 이름과 날짜를 넣어 주세요', 'Add the hospital name and date')); return; }
     S.appts.push({ id: uid(), title: title, date: date, time: $('apTime').value || '10:00', memo: $('apMemo').value.trim() });
     $('apTitle').value = ''; $('apMemo').value = '';
-    save(); renderMed(); renderHome(); toast('병원 일정을 등록했어요');
+    save(); renderMed(); renderHome(); toast(T('병원 일정을 등록했어요', 'Hospital visit saved'));
   });
 
   $('apptList').addEventListener('click', function (e) {
     var d = e.target.closest('[data-delappt]');
     if (!d) return;
-    if (!confirm('이 일정을 지울까요?')) return;
+    if (!confirm(T('이 일정을 지울까요?', 'Delete this visit?'))) return;
     var id = d.getAttribute('data-delappt');
     S.appts = S.appts.filter(function (a) { return a.id !== id; });
-    save(); renderMed(); renderHome(); toast('일정을 지웠어요');
+    save(); renderMed(); renderHome(); toast(T('일정을 지웠어요', 'Visit deleted'));
   });
 
   function buildFamilyReport() {
     var k = todayKey(), log = medsOfDay(k);
-    var lines = ['[효도톡 안부] ' + fmtToday()];
-    if (S.settings.name) lines.push(S.settings.name + ' 님');
+    var lines = [T('[효도톡 안부] ', '[SeniorMate update] ') + fmtToday()];
+    if (S.settings.name) lines.push(S.settings.name + T(' 님', ''));
     if (S.meds.length) {
       var done = S.meds.filter(function (m) { return log[m.id]; }).length;
-      lines.push('· 오늘 약: ' + S.meds.map(function (m) {
-        return slotLabel(m.slot) + (log[m.id] ? ' ✓' : ' 아직');
+      lines.push(T('· 오늘 약: ', '· Medicine today: ') + S.meds.map(function (m) {
+        return slotLabel(m.slot) + (log[m.id] ? ' ✓' : T(' 아직', ' not yet'));
       }).join(' / ') + ' (' + done + '/' + S.meds.length + ')');
-    } else lines.push('· 오늘 약: 등록된 약 없음');
+    } else lines.push(T('· 오늘 약: 등록된 약 없음', '· Medicine today: none added'));
     var a = nextAppt();
-    lines.push('· 다음 병원: ' + (a ? apptText(a) : '없음'));
-    lines.push('· 특이사항: 없음');
-    lines.push('보낸 사람: 효도톡');
+    lines.push(T('· 다음 병원: ', '· Next visit: ') + (a ? apptText(a) : T('없음', 'none')));
+    lines.push(T('· 특이사항: 없음', '· Notes: none'));
+    lines.push(T('보낸 사람: 효도톡', 'Sent by SeniorMate'));
     return lines.join('\n');
   }
   function renderFamilyReport() { var r = $('familyReport'); if (r) r.textContent = buildFamilyReport(); }
   function renderFamilyName() {
     var n = $('familyName'); if (!n) return;
-    n.textContent = S.settings.familyName ? S.settings.familyName + (S.settings.familyPhone ? ' (' + S.settings.familyPhone + ')' : '') : '설정에서';
+    n.textContent = S.settings.familyName ? S.settings.familyName + (S.settings.familyPhone ? ' (' + S.settings.familyPhone + ')' : '') : T('설정에서', 'Settings');
   }
-  $('copyReport').addEventListener('click', function () { copyText(buildFamilyReport(), '안부 내용을 복사했어요. 카톡에 붙여 넣으세요'); });
+  $('copyReport').addEventListener('click', function () { copyText(buildFamilyReport(), T('안부 내용을 복사했어요. 카톡에 붙여 넣으세요', 'Update copied. Paste it into a message.')); });
   $('smsReport').addEventListener('click', function () {
     var body = encodeURIComponent(buildFamilyReport());
     var to = (S.settings.familyPhone || '').replace(/[^0-9+]/g, '');
     var href = 'sms:' + to + '?&body=' + body;
-    try { window.location.href = href; } catch (e) { copyText(buildFamilyReport(), '문자 앱을 열지 못했어요. 내용을 복사했어요'); }
+    try { window.location.href = href; } catch (e) { copyText(buildFamilyReport(), T('문자 앱을 열지 못했어요. 내용을 복사했어요', 'Could not open the message app. The update was copied.')); }
   });
 
   /* ═══════════════ 의심 문자 화면 ═══════════════ */
@@ -1739,7 +2228,7 @@ ul.tight li{margin:.15rem 0}
   $('scamDemo').addEventListener('click', function () { $('scamText').value = SCAM_DEMO; });
   $('scamRun').addEventListener('click', function () {
     var t = $('scamText').value.trim();
-    if (!t) { toast('확인할 문자 내용을 붙여 넣어 주세요'); $('scamText').focus(); return; }
+    if (!t) { toast(T('확인할 문자 내용을 붙여 넣어 주세요', 'Paste the message you want checked')); $('scamText').focus(); return; }
     renderScamResult(analyzeScam(t), t);
   });
   function renderScamResult(r, text) {
@@ -1750,12 +2239,12 @@ ul.tight li{margin:.15rem 0}
     var box = el('div', 'riskbox risk-' + (r.level === 'high' ? 'high' : r.level === 'mid' ? 'mid' : 'low'));
     box.appendChild(el('div', 'lvl', r.head));
     box.appendChild(el('div', 'sub', r.sub));
-    box.appendChild(el('div', 'score', '위험 점수 ' + r.score + '점 / 100'));
+    box.appendChild(el('div', 'score', T('위험 점수 ' + r.score + '점 / 100', 'Risk score ' + r.score + ' / 100')));
     host.appendChild(box);
 
     if (r.signals.length) {
       var card = el('div', 'card');
-      card.appendChild(el('h3', null, '⚠️ 찾은 위험 신호 ' + r.signals.length + '개'));
+      card.appendChild(el('h3', null, T('⚠️ 찾은 위험 신호 ' + r.signals.length + '개', '⚠️ Warning signs found: ' + r.signals.length)));
       r.signals.forEach(function (s) {
         var row = el('div', 'sig');
         row.appendChild(el('span', 'w', '⚠️'));
@@ -1768,38 +2257,43 @@ ul.tight li{margin:.15rem 0}
       host.appendChild(card);
     } else {
       var c2 = el('div', 'card');
-      c2.appendChild(el('h3', null, '✅ 뚜렷한 위험 신호는 없어요'));
-      c2.appendChild(el('p', null, '그래도 돈이나 개인정보를 요구하면 사기입니다. 보내지 마세요.'));
+      c2.appendChild(el('h3', null, T('✅ 뚜렷한 위험 신호는 없어요', '✅ No clear warning signs')));
+      c2.appendChild(el('p', null, T('그래도 돈이나 개인정보를 요구하면 사기입니다. 보내지 마세요.', 'Still, if it asks for money or personal details it is a scam. Do not send anything.')));
       host.appendChild(c2);
     }
 
     var steps = el('div', 'card');
-    steps.appendChild(el('h3', null, '🛠 지금 하실 일'));
+    steps.appendChild(el('h3', null, T('🛠 지금 하실 일', '🛠 What to do now')));
     var ol = el('ol', 'steps');
     r.steps.forEach(function (s) { ol.appendChild(el('li', null, s)); });
     steps.appendChild(ol);
     var em = el('div', 'emergency');
-    var a1 = el('a', 'btn btn-danger', '📞 112 경찰');
+    var a1 = el('a', 'btn btn-danger', T('📞 112 경찰', '📞 112 Police'));
     a1.setAttribute('href', 'tel:112');
-    var a2 = el('a', 'btn btn-teal', '📞 1332 금융감독원');
+    var a2 = el('a', 'btn btn-teal', T('📞 1332 금융감독원', '📞 1332 FSS'));
     a2.setAttribute('href', 'tel:1332');
     em.appendChild(a1); em.appendChild(a2);
     steps.appendChild(em);
     var btns = el('div', 'btn-row mt6');
-    var b1 = el('button', 'btn btn-primary btn-sm', '👪 가족에게 알리기');
+    var b1 = el('button', 'btn btn-primary btn-sm', T('👪 가족에게 알리기', '👪 Tell my family'));
     b1.setAttribute('id', 'scamFamily');
-    var b2 = el('button', 'btn btn-ghost btn-sm', '📋 결과 복사');
+    var b2 = el('button', 'btn btn-ghost btn-sm', T('📋 결과 복사', '📋 Copy result'));
     b2.setAttribute('id', 'scamCopy');
     btns.appendChild(b1); btns.appendChild(b2);
     steps.appendChild(btns);
+    var src = el('div', 'healthsrc');
+    src.appendChild(el('b', null, T('참고 자료', 'Reference')));
+    src.appendChild(el('span', null, T('경찰청 · 금융감독원(1332) · 질병관리청(KDCA) 스미싱 예방 안내 기준', 'Based on Korean police, FSS (1332) and KDCA scam-prevention guidance')));
+    steps.appendChild(src);
     host.appendChild(steps);
 
-    var copyTxt = '[효도톡 의심문자 판독]\n판정: ' + r.head + ' (' + r.score + '점)\n' + (r.signals.length ? '신호: ' + r.signals.map(function (s) { return s.k; }).join(', ') + '\n' : '') + '내용: ' + text.slice(0, 120);
+    var copyTxt = T('[효도톡 의심문자 판독]\n판정: ' + r.head + ' (' + r.score + '점)\n' + (r.signals.length ? '신호: ' + r.signals.map(function (s) { return s.k; }).join(', ') + '\n' : '') + '내용: ' + text.slice(0, 120),
+      '[SeniorMate message check]\nResult: ' + r.head + ' (' + r.score + ')\n' + (r.signals.length ? 'Signs: ' + r.signals.map(function (s) { return s.k; }).join(', ') + '\n' : '') + 'Text: ' + text.slice(0, 120));
     $('scamCopy').addEventListener('click', function () { copyText(copyTxt); });
     $('scamFamily').addEventListener('click', function () {
-      var body = encodeURIComponent(copyTxt + '\n\n이 문자를 봐 주세요. 사기인 것 같아요.');
+      var body = encodeURIComponent(copyTxt + T('\n\n이 문자를 봐 주세요. 사기인 것 같아요.', '\n\nPlease look at this message. It looks like a scam.'));
       var to = (S.settings.familyPhone || '').replace(/[^0-9+]/g, '');
-      if (!to) { copyText(copyTxt, '가족 번호가 없어 내용을 복사했어요. 설정에서 번호를 넣어 주세요'); return; }
+      if (!to) { copyText(copyTxt, T('가족 번호가 없어 내용을 복사했어요. 설정에서 번호를 넣어 주세요', 'No family number saved, so the result was copied. Add a number in Settings.')); return; }
       try { window.location.href = 'sms:' + to + '?&body=' + body; } catch (e) { copyText(copyTxt); }
     });
     host.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1809,7 +2303,7 @@ ul.tight li{margin:.15rem 0}
   var WEEKS = [
     { w: 1, t: '검증 — 팔 사람을 먼저 만납니다', kpi: '인터뷰 10건 · 사전예약 5건', tasks: ['지인·가족 10가구에 부모님 스마트폰 사용 실태 묻기', '카카오톡 채널 "효도톡" 개설', '랜딩 사전예약 페이지 공개 (이 앱 사업 탭)', '요금 3안(14,900 / 19,900 / 29,900원) 반응 확인'] },
     { w: 2, t: '제품 다듬기 — 큰 글씨가 진짜 되는지', kpi: '사용성 테스트 5명 · 수정 10건', tasks: ['65세 이상 5명에게 직접 보여 주고 막히는 곳 기록', '글씨·버튼·음성 불편 10건 수정', '개인정보처리방침·이용약관 초안', '사업자 등록·통신판매업 신고 필요 여부 확인'] },
-    { w: 3, t: '결제·첫 시범 — 돈 받는 구조 만들기', kpi: '무료 시범 5가구', tasks: ['결제 수단 확정 (카카오페이 정기결제 또는 계좌이체)', '환불·해지 규정 한 장 정리', '문의 응대 스크립트·FAQ 10개', '무료 시범 5가구 모집·설치'] },
+    { w: 3, t: '결제·첫 시범 — 돈 받는 구조 만들기', kpi: '무료 시범 5가구', tasks: ['결제 수단 확정 — 국내외 모두 PayPal 단일(카드 결제·인보이스), 정산은 카카오뱅크로 출금', 'PayPal 구독·인보이스 링크 만들고 원화 표기 병행', '환불·해지 규정 한 장 정리(7일 청약 철회 포함)', '문의 응대 스크립트·FAQ 10개', '무료 시범 5가구 모집·설치'] },
     { w: 4, t: '첫 매출 — 3가구를 유료로', kpi: '유료 3가구 · 월 6만원', tasks: ['시범 5가구 중 3가구 유료 전환', '후기 3건 확보 (문자·카톡 캡처 동의)', '주간 안부 리포트 첫 자동 발송', '매출·비용 장부 시작'] },
     { w: 5, t: 'B2B 접촉 — 시설 30곳 리스트', kpi: '접촉 10곳 · 미팅 2건', tasks: ['반경 20km 주간보호센터·요양원 30곳 목록', '전화 10곳, 방문 5곳', '시설장 미팅 2건', '1개월 무료 파일럿 제안서 준비'] },
     { w: 6, t: 'B2B 파일럿 — 첫 기관 계약', kpi: '파일럿 1곳', tasks: ['1곳 1개월 반값 파일럿 계약', '직원 교육 30분 1회', '관리자 화면·가족 리포트 세팅', '효과 지표(기록 시간·가족 문의) 기록 시작'] },
@@ -1939,6 +2433,7 @@ ul.tight li{margin:.15rem 0}
       '30분 방문 시연 → 1개월 무료 시범 → 결과 보고 후 정식 계약',
       '',
       '※ 본 서비스는 의료 진단·처방이 아닌 생활 기록·알림 도구입니다.',
+      '※ 결제는 PayPal(카드 결제·인보이스)로만 받고, 정산도 PayPal 단일로 처리합니다. 원화 금액을 함께 표기합니다.',
       '※ 개인정보는 어르신 기기와 시설 계정에만 저장되며, 가족 리포트는 동의한 가족에게만 발송합니다.'
     ].join('\n');
     return txt;
@@ -1964,10 +2459,10 @@ ul.tight li{margin:.15rem 0}
     '어머니가 버튼을 누르고 "약 먹을 시간 알려줘"라고 말하면, 큰 소리로 천천히 알려 드려요.',
     '드신 약은 동그라미만 누르면 매주 자녀 카톡으로 정리돼서 옵니다.',
     '이상한 문자가 오면 붙여 넣기만 하면 사기인지 바로 확인해 드립니다.',
-    '월 19,900원, 첫 달 무료. 설치도 원격으로 도와드립니다.',
+    '월 19,900원, 첫 달 무료. 카드 결제(PayPal)로 안전하게. 설치도 원격으로 도와드립니다.',
     '',
     '[문자·카톡용 — 짧게]',
-    '어머니 약 챙기기, 이제 앱이 해 드립니다. 큰 글씨·음성 안내·의심문자 확인까지. 첫 달 무료, 월 19,900원. 설치 도와드려요.',
+    '어머니 약 챙기기, 이제 앱이 해 드립니다. 큰 글씨·음성 안내·의심문자 확인까지. 첫 달 무료, 월 19,900원. 카드(PayPal) 결제. 설치 도와드려요.',
     '',
     '[쇼츠 15초 대본]',
     '(장면1) 어머니: "약 먹었나 깜빡했네…"',
@@ -2066,7 +2561,7 @@ ul.tight li{margin:.15rem 0}
       ['기관 라이선스', fmtWon(r.b2b) + '원', ''],
       ['해외 툴킷', fmtWon(r.glob) + '원', ''],
       ['월 매출', fmtWon(r.rev) + '원', '<span class="usd">$' + Math.round(r.usd).toLocaleString('en-US') + ' ' + badge + '</span>'],
-      ['월 원가(고정비+수수료 3%)', '-' + fmtWon(r.cost) + '원', ''],
+      ['월 원가(고정비+PayPal 수수료 3%)', '-' + fmtWon(r.cost) + '원', ''],
       ['월 순이익', fmtWon(r.profit) + '원', r.profit >= 0 ? '<span class="badge ok">흑자</span>' : '<span class="badge warn">적자</span>']
     ];
     rows.forEach(function (row, i) {
@@ -2155,8 +2650,8 @@ ul.tight li{margin:.15rem 0}
     S.meds.forEach(function (m) {
       if (m.time === hm && !log[m.id] && lastAlert !== k + m.id) {
         lastAlert = k + m.id;
-        toast(m.name + ' 드실 시간이에요');
-        speak(slotLabel(m.slot) + ' 약, ' + m.name + ' 드실 시간이에요.');
+        toast(T(m.name + ' 드실 시간이에요', 'Time to take ' + m.name));
+        speak(T(slotLabel(m.slot) + ' 약, ' + m.name + ' 드실 시간이에요.', 'It is time for your ' + slotLabel(m.slot) + ' medicine, ' + m.name + '.'));
         renderHome();
       }
     });
@@ -2164,11 +2659,11 @@ ul.tight li{margin:.15rem 0}
 
   /* ═══════════════ 기록 지우기 ═══════════════ */
   $('clearChat').addEventListener('click', function () {
-    if (!confirm('대화 내용만 지울까요?')) return;
-    S.chat = []; save(); renderChat(); toast('대화를 지웠어요');
+    if (!confirm(T('대화 내용만 지울까요?', 'Erase the conversation only?'))) return;
+    S.chat = []; save(); renderChat(); toast(T('대화를 지웠어요', 'Conversation erased'));
   });
   $('wipeAll').addEventListener('click', function () {
-    if (!confirm('이 기기의 모든 기록(약·일정·대화·사업 체크)을 지울까요? 되돌릴 수 없습니다.')) return;
+    if (!confirm(T('이 기기의 모든 기록(약·일정·대화·사업 체크)을 지울까요? 되돌릴 수 없습니다.', 'Erase everything on this device (medicine, visits, conversation, business checks)? This cannot be undone.'))) return;
     try { localStorage.removeItem(LSKEY); } catch (e) { }
     location.reload();
   });
@@ -2184,11 +2679,18 @@ ul.tight li{margin:.15rem 0}
     return true;
   }
   var gotKey = takeHashKey();
+  function adminRequested() {
+    return /(^|#)admin\b/.test(String(location.hash || '')) || /[?&]mode=admin\b/.test(String(location.search || ''));
+  }
   window.addEventListener('hashchange', function () {
-    if (takeHashKey()) { syncKeyState(); toast('AI 키를 연결했어요'); switchView('chat'); }
+    if (takeHashKey()) { syncKeyState(); toast(T('AI 키를 연결했어요', 'AI key connected')); switchView('chat'); return; }
+    if (adminRequested()) { adminMode = true; switchView('biz'); }
   });
 
   /* ═══════════════ 시작 ═══════════════ */
+  applyStatic();
+  syncLangBtns();
+  renderQuick();
   applyFs();
   syncSoundBtn();
   syncKeyState();
@@ -2198,7 +2700,8 @@ ul.tight li{margin:.15rem 0}
   renderChat();
   renderBiz();
   $('apDate').value = todayKey(new Date(Date.now() + 4 * 86400000));
-  if (gotKey) { toast('AI 키를 연결했어요. 이제 자연스럽게 대화할 수 있어요'); switchView('chat'); }
+  if (adminRequested()) { adminMode = true; switchView('biz'); }
+  if (gotKey) { toast(T('AI 키를 연결했어요. 이제 자연스럽게 대화할 수 있어요', 'AI key connected. Conversation will be more natural now.')); switchView('chat'); }
   var tab = /tab=([a-z]+)/.exec(String(location.hash || ''));
   if (tab && VIEWS.indexOf(tab[1]) >= 0) switchView(tab[1]);
 

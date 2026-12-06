@@ -1,7 +1,7 @@
-/* 효도톡 SeniorMate — 오프라인 앱 셸 (senior-mate 전용)
+/* 효도톡 SeniorMate v1.1 — 오프라인 앱 셸 (senior-mate 전용)
    이 폴더 안의 화면만 캐시합니다. 같은 저장소의 다른 앱에는 관여하지 않습니다.
    화면은 네트워크 우선(배포 즉시 반영), 실패하면 캐시로 엽니다. */
-const CACHE = 'seniormate-shell-v1';
+const CACHE = 'seniormate-shell-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
