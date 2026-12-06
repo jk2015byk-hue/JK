@@ -466,7 +466,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
         <div class="hero-stats">
           <div><b>14+5</b><span data-i18n="scan.stat1">신호 + 복합 규칙</span></div>
           <div><b>0</b><span data-i18n="scan.stat2">단정 표현</span></div>
-          <div><b>130</b><span data-i18n="scan.stat3">회귀 테스트</span></div>
+          <div><b>150</b><span data-i18n="scan.stat3">회귀 테스트</span></div>
         </div>
       </div>
 
@@ -966,12 +966,12 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
       </div>
 
       <div class="card" style="margin-top:12px">
-        <div class="card-h"><span class="ico" aria-hidden="true">ℹ️</span><div><h4 data-i18n="set.aboutTitle">정보</h4><p data-i18n="set.aboutSub">MVP v1.4 · 2026-12-06</p></div></div>
+        <div class="card-h"><span class="ico" aria-hidden="true">ℹ️</span><div><h4 data-i18n="set.aboutTitle">정보</h4><p data-i18n="set.aboutSub">MVP v1.4.1 · 2026-12-06</p></div></div>
         <div class="kv">
-          <div class="row2"><span class="k" data-i18n="set.aboutVer">버전</span><span class="v mono">1.4.0</span></div>
+          <div class="row2"><span class="k" data-i18n="set.aboutVer">버전</span><span class="v mono">1.4.1</span></div>
           <div class="row2"><span class="k">AI</span><span class="v mono">openai/gpt-oss-20b</span></div>
           <div class="row2"><span class="k" data-i18n="set.aboutRules">탐지 규칙</span><span class="v">14 RV · 5 CB · 13 IM</span></div>
-          <div class="row2"><span class="k" data-i18n="set.aboutTests">회귀 테스트</span><span class="v">130/130</span></div>
+          <div class="row2"><span class="k" data-i18n="set.aboutTests">회귀 테스트</span><span class="v">150/150</span></div>
           <div class="row2"><span class="k" data-i18n="set.aboutSrc">근거</span><span class="v"><a href="https://www.ecfr.gov/current/title-16/chapter-I/subchapter-D/part-465" target="_blank" rel="noopener noreferrer">16 CFR Part 465</a> · <a href="https://support.google.com/contributionpolicy/answer/7400114" target="_blank" rel="noopener noreferrer">Google UGC</a></span></div>
         </div>
         <p class="hint" data-i18n="set.aboutHint">지역 사업장을 위한 리뷰 무결성 도구입니다. 판정 대신 신호와 증거를 정리합니다. 결제·서버·계정은 아직 연결되지 않은 MVP이며, 탐지 정확도는 파일럿 라벨링으로 측정합니다(아직 미측정). 이 화면의 안내는 법률 자문이 아닙니다.</p>
@@ -1414,6 +1414,8 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
                       + 문장이 나뉜 대가성: 보상(주는 형태) 어휘 ↔ 리뷰 언급 50자 양방향
                         창(EN 어순·experience 변형 포함)
        RQ-04 우회   = "리뷰를 쓰지 마 / 리뷰 대신"처럼 리뷰 자체를 막는 요소를 필수로 요구.
+     v1.4.1(JE v1.4 재검수 R-01''-a/R-01''-b/R-02''): 점수 조건 감사 인사 뒤 리뷰 요청(⑤),
+     한국어 조사·띄어쓰기 변형, EN 의문문 어순, EN `reviewers`/`on us` 대가성 어형을 보강한다.
      대가성이 있으면 FTC 등급(block)이므로 RQ-01은 중복 보고하지 않는다. */
   const RX_KO_SCORE = /(?:별점|평점|점수|별)\s*(?:만점|(?:[1-5]|[한두세네]|다섯)\s*(?:점|개))|(?:[1-5]|[한두세네]|다섯)\s*(?:점|개)(?:\s*(?:이상|만점))?|만점/;
   const RX_KO_GIVER = /(?:남겨\s*주신|작성해\s*주신|써\s*주신|올려\s*주신|평가해\s*주신|남기신|받으신|작성하신|쓰신|올리신|보내신|이신|주신|주시는|주시면|주셔서|남긴|하신|하셨던)/;
@@ -1452,15 +1454,24 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
   /* 양방향: 어느 쪽이 먼저 와도 창 안이면 성립한다. */
   function crossAny(t, reA, reB, max) { return crossAfter(t, reA, reB, max) || crossAfter(t, reB, reA, max); }
 
-  /* ② 조건부 게이팅 — 조건과 요청이 두 문장으로 갈라진 형태 */
-  const RX_KO_COND = /(?:만족|좋|즐거|행복|기분\s*이?\s*좋|훌륭|최고|멋지|감동)[가-힣]{0,5}?(?:다면|으면|시면|시다면|을\s*경우|인\s*경우|나요|어요|을까요)/;
+  /* ② 조건부 게이팅 — 조건과 요청이 두 문장으로 갈라진 형태
+     v1.4.1(R-01''-b): 조사·띄어쓰기 변형(`최고의 방문이었나요?`, `멋진 방문이었나요?`)을 잡도록
+     조건 어간 뒤 간격을 공백 포함 8자로 넓히고 `멋진` 어형을 더한다. */
+  const RX_KO_COND = /(?:만족|좋|즐거|행복|기분\s*이?\s*좋|훌륭|최고|멋(?:지|진)|감동)[가-힣\s]{0,8}?(?:다면|으면|시면|시다면|을\s*경우|인\s*경우|나요|어요|을까요)/;
   /* ②의 오른쪽: 리뷰를 요청하는 쪽 */
   const RX_KO_REVIEWISH = /(?:후기|리뷰|평점|별점|(?:별|점수)\s*(?:[1-5]|[한두세네]|다섯)\s*(?:개|점)|[1-5]\s*점|리뷰\s*링크|아래\s*링크|링크로|링크에서)/;
   /* ③ 수신자 지목 없는 별점 직접 요청 — "별 5개 부탁드려요" */
   const RX_KO_SCORE_REQ = /(?:별(?:점)?\s*(?:[45]|[네다섯])\s*(?:개|점)(?:\s*이상)?|별\s*다섯\s*개|[45]\s*점(?!\s*만점)(?:\s*이상)?|만점(?!\s*에))/;
   const RX_KO_ASK = /(?:부탁|남겨|남기|써\s*주|작성|올려|올리|주시면|주시겠|주세요)/;
-  /* ④ EN 조건부 — if/were you + 긍정 감정, 어순·experience 누락 변형 포함 */
-  const RX_EN_COND = /(?:\b(?:if|when|once|since)\b[^.!?]{0,45}?\b(?:happy|satisfied|pleased|glad|enjoy(?:ed|able)?|love[dl]?|impressed|delighted|great|good|positive|wonderful|excellent|5[- ]star|five[- ]star)\b)|(?:\b(?:were|was|did|have)\s+you\b[^.!?]{0,40}?\b(?:happy|satisfied|pleased|enjoy|impressed|delighted)\b)|(?:\bif\s+so\b)/i;
+  /* ⑤ 점수 조건 + 감사 인사 뒤에 리뷰 요청이 이어지는 우회(v1.4.1 R-01''-a)
+     P3-1으로 `감사 인사`를 인사말로 통과시키자, "별점 5점 주신 분들께 감사 인사… . 아래 링크로
+     후기 부탁" 형태가 새로 열렸다. 점수 조건을 받은 분들께 감사한 뒤 40자 안에 리뷰 요청이
+     오면 게이팅으로 본다. 리뷰 요청이 없는 순수 감사 인사는 그대로 통과한다. */
+  const RX_KO_SCORE_THANK = /(?:별점|평점|점수|별)\s*(?:[1-5]|[네다섯]|다섯|만점)\s*(?:개|점)?[^.。!?\n]{0,20}?(?:주신|남겨\s*주신|작성해\s*주신|써\s*주신)[^.。!?\n]{0,12}?(?:분들?|고객님들?|고객|손님)[^.。!?\n]{0,8}?(?:께|에게)[^.。!?\n]{0,14}?(?:감사|고맙)/;
+  /* ④ EN 조건부 — if/were you + 긍정 감정, 어순·experience 누락 변형 포함
+     v1.4.1(R-01''-b): 형용사 단독 의문문(`Had a great visit?`, `Happy with your visit?`)과
+     `Did you get 5-star service?` 같은 의문문 어순을 보강한다. */
+  const RX_EN_COND = /(?:\b(?:if|when|once|since)\b[^.!?]{0,45}?\b(?:happy|satisfied|pleased|glad|enjoy(?:ed|able)?|love[dl]?|impressed|delighted|great|good|positive|wonderful|excellent|5[- ]star|five[- ]star)\b)|(?:\b(?:were|was|did|have|had|do|does)\s+you\b[^.!?]{0,40}?\b(?:happy|satisfied|pleased|enjoy|impressed|delighted|great|good|nice|5[- ]star|five[- ]star)\b)|(?:\b(?:had|was|were|is)\s+(?:(?:a|an|your)\s+)?(?:great|good|nice|wonderful|excellent|5[- ]star|five[- ]star)\b[^.!?]{0,25}?\?)|(?:\b(?:happy|satisfied|pleased|glad|delighted|impressed)\s+(?:with|about|by)\b[^.!?]{0,35}?\?)|(?:\bif\s+so\b)/i;
   const RX_EN_REVIEWISH = /(?:\b(?:reviews?|feedback|rating)\b|\bshare\s+(?:it|this|your\s+(?:experience|thoughts|feedback))\b|\bpost\s+(?:it|your)\b|(?:the\s+)?link\b)/i;
   /* 조건부 게이팅인데 그 뒤가 "후기 감사합니다" 같은 인사말이면 요청이 아니므로 통과시킨다. */
   const RX_KO_REVIEW_THANKS = /(?:후기|리뷰|평점|별점)\s*(?:를|을|도)?\s*(?:남겨|써|작성해|올려|보내)?\s*(?:주셔서|주신|해\s*주셔서)?\s*(?:감사|고맙)/;
@@ -1482,8 +1493,10 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
   }
   /* 대가성이 문장을 넘는 형태(EN 어순 변형 포함) */
   const RX_KO_BENEFIT_GIVE = /(?:할인|쿠폰|기프티콘|기프트\s*카드|상품권|사은품|경품|리워드|캐시백|페이백|적립|포인트|선물|증정|서비스|무료\s*(?:커피|음료|서비스|시술|케어|이용권|상품|나눔)|커피|음료)[^.。!?\n]{0,14}?(?:드립니다|드려요|드릴게요|드리겠습니다|증정|제공|받으실|받으세요|챙겨)/;
-  const RX_EN_BENEFIT = /(?:\b\d+\s*%\s*off\b|\$\s*\d+(?:\.\d+)?\s*(?:off|discount)?\b|\b\d+\s*(?:dollars?|usd)\s*off\b|\bdiscount\b|\bcoupon\b|\bgift\s*(?:card|certificate)\b|\bfree\s+(?:coffee|drink|service|item|gift|cleaning|month|product)\b|\bstore\s+credit\b|\breward\b|\bpoints\b|\bcashback\b|\bvoucher\b)/i;
-  const RX_EN_REVIEWREF_W = /(?:\breviews?\b|\bfeedback\b|\brating\b|\bexperience\b|\btestimonial\b)/i;
+  /* v1.4.1(R-02''): `on us`(우리가 쏜다)는 대가성 보상 어휘로 더한다. */
+  const RX_EN_BENEFIT = /(?:\b\d+\s*%\s*off\b|\$\s*\d+(?:\.\d+)?\s*(?:off|discount)?\b|\b\d+\s*(?:dollars?|usd)\s*off\b|\bdiscount\b|\bcoupon\b|\bgift\s*(?:card|certificate)\b|\bfree\s+(?:coffee|drink|service|item|gift|cleaning|month|product)\b|\bstore\s+credit\b|\breward\b|\bpoints\b|\bcashback\b|\bvoucher\b|\bon\s+us\b)/i;
+  /* v1.4.1(R-02''): `reviewers get …`처럼 리뷰를 쓴 사람을 주어로 둔 어형을 잇는다. */
+  const RX_EN_REVIEWREF_W = /(?:\breviews?\b|\breviewers?\b|\breviewing\b|\bfeedback\b|\brating\b|\bexperience\b|\btestimonial\b)/i;
 
   function clauses(t) { return String(t).split(/[.。!?\n]+/); }
 
@@ -1515,6 +1528,8 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
         || condGateKO(t)
         /* 수신자 지목 없는 별점 직접 요청 */
         || crossAfter(t, RX_KO_SCORE_REQ, RX_KO_ASK, 20)
+        /* 점수 조건 감사 인사 → (문장 경계) → 리뷰 요청 (v1.4.1 R-01''-a) */
+        || crossAfter(t, RX_KO_SCORE_THANK, RX_KO_REVIEWISH, 40)
         || crossAfter(t, RX_EN_COND, RX_EN_REVIEWISH, 80)
     },
     {
@@ -1847,7 +1862,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
     'set.dataRaw': 'Raw review text', 'set.dataRawV': 'Not stored (summary and signals only)',
     'set.dataHist': 'Scan history', 'set.dataKey': 'AI key',
     'set.wipeHist': 'Clear history', 'set.wipeAll': 'Reset everything',
-    'set.aboutTitle': 'About', 'set.aboutSub': 'MVP v1.4 · 2026-12-06',
+    'set.aboutTitle': 'About', 'set.aboutSub': 'MVP v1.4.1 · 2026-12-06',
     'set.aboutVer': 'Version', 'set.aboutRules': 'Detection rules', 'set.aboutTests': 'Regression tests', 'set.aboutSrc': 'Authority',
     'set.aboutHint': 'A review-integrity tool for local businesses: signals and evidence, never a verdict. Billing, server and accounts are not connected yet; detection accuracy will be measured with pilot labelling (not measured yet). Nothing here is legal advice.',
     'ev.title': 'Evidence pack details', 'ev.posted': 'Review posted at', 'ev.week': 'Reviews in the same week',
