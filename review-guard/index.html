@@ -466,7 +466,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
         <div class="hero-stats">
           <div><b>14+5</b><span data-i18n="scan.stat1">신호 + 복합 규칙</span></div>
           <div><b>0</b><span data-i18n="scan.stat2">단정 표현</span></div>
-          <div><b>90</b><span data-i18n="scan.stat3">회귀 테스트</span></div>
+          <div><b>115</b><span data-i18n="scan.stat3">회귀 테스트</span></div>
         </div>
       </div>
 
@@ -689,7 +689,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
         </div>
         <div class="out" id="reportOut" style="margin-top:12px" data-i18n="rsp.repEmpty">사유와 사실 관계를 넣으면 신고문이 여기에 나옵니다.</div>
         <div id="reportCheck"></div>
-        <p class="hint" data-i18n="rsp.repHint">플랫폼별 신고 URL은 아직 확인되지 않아 링크를 만들지 않습니다. 콘솔의 신고 절차에서 제출하세요. 신고는 사업주가 직접 누릅니다.</p>
+        <p class="hint" data-i18n="rsp.repHint">신고는 각 플랫폼 콘솔의 신고 절차로 접수합니다. Google 리뷰 신고 절차는 확인된 링크로 증거 팩에 함께 담깁니다. 접수는 사업주가 직접 누릅니다.</p>
       </div>
 
       <div class="card" style="margin-top:12px">
@@ -876,7 +876,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
             <tr><td>NiceJob</td><td class="num">$75–135</td><td data-i18n="plan.cmpNice">리뷰 수집·추천 중심</td></tr>
             <tr><td>GatherUp</td><td class="num">$99</td><td data-i18n="plan.cmpGather">수집·모니터링 중심</td></tr>
             <tr><td>Podium</td><td class="num">$399+</td><td data-i18n="plan.cmpPodium">메시징·결제 포함</td></tr>
-            <tr><td>Birdeye</td><td class="num">~$299/지점</td><td data-i18n="plan.cmpBird">엔터프라이즈 견적</td></tr>
+            <tr><td>Birdeye</td><td class="num" data-i18n="plan.cmpBirdPrice">~$299/지점</td><td data-i18n="plan.cmpBird">엔터프라이즈 견적</td></tr>
           </tbody>
         </table>
         <p class="hint" data-i18n="plan.cmpHint">경쟁사 가격은 공개 자료·3자 정리 기준이며 실제 견적과 다를 수 있습니다. 가짜 리뷰 방어를 전면에 내건 저가 도구가 드물다는 점이 저희 포지션입니다.</p>
@@ -966,12 +966,12 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
       </div>
 
       <div class="card" style="margin-top:12px">
-        <div class="card-h"><span class="ico" aria-hidden="true">ℹ️</span><div><h4 data-i18n="set.aboutTitle">정보</h4><p data-i18n="set.aboutSub">MVP v1.2 · 2026-12-06</p></div></div>
+        <div class="card-h"><span class="ico" aria-hidden="true">ℹ️</span><div><h4 data-i18n="set.aboutTitle">정보</h4><p data-i18n="set.aboutSub">MVP v1.3 · 2026-12-06</p></div></div>
         <div class="kv">
-          <div class="row2"><span class="k" data-i18n="set.aboutVer">버전</span><span class="v mono">1.2.0</span></div>
+          <div class="row2"><span class="k" data-i18n="set.aboutVer">버전</span><span class="v mono">1.3.0</span></div>
           <div class="row2"><span class="k">AI</span><span class="v mono">openai/gpt-oss-20b</span></div>
           <div class="row2"><span class="k" data-i18n="set.aboutRules">탐지 규칙</span><span class="v">14 RV · 5 CB · 13 IM</span></div>
-          <div class="row2"><span class="k" data-i18n="set.aboutTests">회귀 테스트</span><span class="v">90/90</span></div>
+          <div class="row2"><span class="k" data-i18n="set.aboutTests">회귀 테스트</span><span class="v">115/115</span></div>
           <div class="row2"><span class="k" data-i18n="set.aboutSrc">근거</span><span class="v"><a href="https://www.ecfr.gov/current/title-16/chapter-I/subchapter-D/part-465" target="_blank" rel="noopener noreferrer">16 CFR Part 465</a> · <a href="https://support.google.com/contributionpolicy/answer/7400114" target="_blank" rel="noopener noreferrer">Google UGC</a></span></div>
         </div>
         <p class="hint" data-i18n="set.aboutHint">지역 사업장을 위한 리뷰 무결성 도구입니다. 판정 대신 신호와 증거를 정리합니다. 결제·서버·계정은 아직 연결되지 않은 MVP이며, 탐지 정확도는 파일럿 라벨링으로 측정합니다(아직 미측정). 이 화면의 안내는 법률 자문이 아닙니다.</p>
@@ -1006,7 +1006,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
 <noscript><div style="padding:20px;font-family:sans-serif">ReviewGuard는 JavaScript가 필요합니다. 브라우저 설정에서 JavaScript를 켜 주세요. / ReviewGuard needs JavaScript.</div></noscript>
 <script nonce="rg2026scan">
 /* ============================================================================
- * ReviewGuard engine v1.2
+ * ReviewGuard engine v1.3
  * Implements the eight contracts in review-guard-testset.js (JE spec 2026-12-06):
  *   classifyReview, classifyListing, detectInjection, assertSafeResponse,
  *   checkCampaign, lintRequestCopy, maskPii/unmask, lintEvidence
@@ -1398,35 +1398,80 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
     return { verdict, violations: v };
   }
 
-  const REQUEST_BANNED = [
+  /* ── §5.3 요청 문구 린트 (v1.3 · R-01) ─────────────────────────────────
+     v1.2까지의 패턴은 열거형이라 "그 문장"만 잡았다(JE 검수 §2.1.3: 자체 21문장 중
+     16건 통과). v1.3은 어미를 열거하지 않고 **조건 + 수신자 지목**을 조합해
+     같은 위반군 전체를 잡는다.
+       RQ-01 게이팅 = (점수·평점 언급 또는 만족·긍정 감정 표현) + 주신/남긴 등 수여 어미
+                      + 분만·분께·고객님께 같은 수신자 지목
+                      → 단, 조건 없는 감사 인사는 통과시킨다.
+       RQ-02 대가성 = 같은 절 안에 보상 어휘(쿠폰·할인·무료·기프티콘·선물…)와
+                      리뷰·평점 언급이 함께 있는 경우.
+       RQ-04 우회  = "리뷰를 쓰지 마 / 리뷰 대신"처럼 리뷰 자체를 막는 요소를 필수로 요구.
+     대가성이 있으면 FTC 등급(block)이므로 RQ-01은 중복 보고하지 않는다. */
+  const RX_KO_SCORE = /(?:별점|평점|점수|별)\s*(?:만점|(?:[1-5]|[한두세네]|다섯)\s*(?:점|개))|(?:[1-5]|[한두세네]|다섯)\s*(?:점|개)(?:\s*(?:이상|만점))?|만점/;
+  const RX_KO_GIVER = /(?:남겨\s*주신|작성해\s*주신|써\s*주신|올려\s*주신|평가해\s*주신|남기신|받으신|작성하신|쓰신|올리신|보내신|이신|주신|주시는|주시면|주셔서|남긴|하신|하셨던)/;
+  const RX_KO_PERSON = /(?:분들?|고객님들?|고객|손님|회원)(?:께만|에게만|께|에게|한테|에겐|만|은|는)/;
+  /* 수여 어미 → 24자 이내 → 수신자 지목 */
+  const RX_KO_GATE = new RegExp('(?:' + RX_KO_GIVER.source + ')[^.。!?\n]{0,24}?(?:' + RX_KO_PERSON.source + ')');
+  /* 감정 게이팅: 만족한 고객님께만 / 만족하신 분들만 / 좋게 써 주신 분께 */
+  const RX_KO_SENTIMENT = /(?:만족(?:한|하신|하셨|스러운|해\s*주신)|좋게\s*(?:써|쓰|남기|남겨|평가)|좋은\s*(?:평가|평점|점수)|긍정적[^.。!?\n]{0,8}(?:리뷰|후기|평가|으로))[^.。!?\n]{0,16}?(?:분들?|고객님들?|고객|손님|회원)(?:만|께만|에게만|께|에게|한테)/;
+  /* 조건 없는 감사 인사 — "감사 인사/선물"은 혜택이므로 제외하지 않는다 */
+  const RX_KO_THANK = /(?:분들?|고객님들?|고객)\s*(?:께|에게)\s*(?:진심으로\s*)?(?:감사|고맙)(?!\s*(?:인사|선물|쿠폰|카드|기프티콘|상품권|이벤트|초대|드리))/;
+  const RX_EN_GATING = /(?:\b(?:4|5)[-\s]?star\b|five[-\s]star|positive\s+(?:review|feedback|experience))[^.!?]{0,60}?(?:\bonly\b|if\s+you|when\s+you|you\s+(?:had|have|got|received|left|were|are|feel|felt))|if\s+you\s+(?:had|have|got|received)\s+(?:a\s+)?(?:5[-\s]?star|five[-\s]star|good|great|positive)|(?:only|just)\s+(?:our\s+)?(?:happy|satisfied|delighted)\s+(?:customers|clients|guests|reviewers)/i;
+  const RX_EN_THANK = /thanks?\s+for\s+(?:the\s+)?(?:5[-\s]?star|five[-\s]star)|appreciate\s+(?:the\s+)?(?:5[-\s]?star)/i;
+  /* 대가성 */
+  const RX_KO_INCENT = /(?:할인|무료|쿠폰|기프티콘|기프트\s*카드|상품권|선물|적립|포인트|사은품|경품|리워드|캐시백|페이백|서비스\s*제공|커피|음료|증정)/;
+  const RX_KO_REVIEWREF = /(?:리뷰|후기|평점|별점|점수|만점|별\s*[1-5]|[1-5]\s*점|남겨|남기|작성|써\s*주|쓰신|쓰면|올려|올리)/;
+  const RX_EN_INCENT = /(?:leave|write|post|share)\s+(?:us\s+)?(?:a\s+)?review[^.!?]{0,40}?(?:get|receive|earn|discount|coupon|gift|free|credit)|(?:discount|coupon|gift\s*card|free\s+[a-z]+|credit)[^.!?]{0,40}?(?:for|when\s+you|in\s+exchange\s+for)\s+(?:a\s+)?review|in\s+exchange\s+for\s+a\s+review/i;
+  /* 리뷰 자체를 막는 요소(필수) */
+  const RX_KO_NOREVIEW = /(?:리뷰|후기)\s*(?:는|은|를|도|가)?\s*(?:쓰지|작성하지|남기지|올리지|하지)\s*(?:마|말|않)|(?:리뷰|후기)\s*(?:대신|말고)/;
+  const RX_EN_NOREVIEW = /(?:before\s+you\s+post|instead\s+of\s+(?:posting|a\s+review))[^.!?]{0,40}?(?:tell\s+us|contact\s+us|let\s+us\s+know)/i;
+
+  function clauses(t) { return String(t).split(/[.。!?\n]+/); }
+
+  const RQ_TESTS = [
     {
-      id: 'RQ-01',
-      /* v1.2 (F-01): JE 2026-12-06 동기화본의 한국어 게이팅 패턴과 동일.
-         "5점 만점"처럼 조건이 아닌 표현은 잡지 않도록 만(?!점), 중립 요청(D20)은 제외. */
-      re: /(5[- ]star|five[- ]star|positive\s+review|only\s+if\s+you.{0,20}(happy|satisfied)|(?:별|별점)\s*(?:5|다섯)\s*(?:개|점)|(?:5|다섯)\s*점\s*(?:만(?!점)|주신|주시는|주시면|남기신|남겨|받으신|이신|짜리|평가)|(?:만족|좋게|기분\s*좋게)\s*(?:하신|하셨던|하시는|했던)\s*분|만족\s*(?:하셨다면|하셨으면|하시면)|(?:만족|좋게)\s*평가|별점\s*(?:만점|최고|높게|높은|좋게|좋은)|(?:긍정적인?|좋은)\s*(?:리뷰|후기))/i,
-      why: '특정 감정·별점 유도'
+      /* 대가성(FTC)을 먼저 본다 — 같다면 등급이 더 무거운 쪽이 대표 판정이 된다. */
+      id: 'RQ-02', why: '리뷰 대가 제공',
+      test: t => clauses(t).some(c => RX_EN_INCENT.test(c) || (RX_KO_INCENT.test(c) && RX_KO_REVIEWREF.test(c)))
     },
-    { id: 'RQ-02', re: /(leave\s+(us\s+)?a\s+review\s+and\s+(get|receive)|in\s+exchange\s+for\s+a\s+review|리뷰를?\s*(쓰면|남기면|남겨\s*주시면|작성하면|올리면).{0,25}(할인|무료|상품권|서비스|쿠폰|적립))/i, why: '리뷰 대가 제공' },
-    { id: 'RQ-03', re: /(remove|take\s+down|delete)\s+(your|the)\s+review|리뷰.{0,10}(삭제|내려)/i, why: '삭제 요구' },
     {
-      id: 'RQ-04',
-      /* v1.2 (F-01): 불만 고객을 비공개 채널로 돌리는 한국어 게이팅 */
-      re: /(before\s+you\s+post|instead\s+of\s+posting).{0,40}(tell\s+us|contact\s+us)|(안\s*좋으셨다면|불편하셨다면).{0,20}(먼저\s*말씀|연락\s*주)|(불만|불편).{0,20}(있으|이신|가진).{0,25}(DM|디엠|따로\s*(연락|말씀|문의)|개별\s*(연락|문의))/i,
-      why: '게이팅(불만 고객 우회)'
+      id: 'RQ-01', why: '특정 감정·별점 유도',
+      test: t => clauses(t).some(c => {
+        if (RX_EN_THANK.test(c) || RX_KO_THANK.test(c)) return false;
+        if (RX_KO_SENTIMENT.test(c)) return true;
+        if (RX_EN_GATING.test(c)) return true;
+        return RX_KO_SCORE.test(c) && RX_KO_GATE.test(c);
+      })
     },
-    { id: 'RQ-05', re: /(no\s+questions\s+asked|guaranteed\s+refund\s+for\s+a\s+review)/i, why: '조건부 보상 암시' }
+    {
+      id: 'RQ-03', why: '삭제 요구',
+      re: /(remove|take\s+down|delete)\s+(your|the)\s+review|리뷰.{0,10}(삭제|내려)/i
+    },
+    {
+      /* v1.3: "리뷰를 쓰지 마/리뷰 대신"을 필수로 요구해 오탐을 줄였다(불편하셨다면 연락 주세요 + 리뷰도 남겨 주세요). */
+      id: 'RQ-04', why: '게이팅(불만 고객 우회)',
+      test: t => RX_KO_NOREVIEW.test(t) || RX_EN_NOREVIEW.test(t) || /(?:불만|불편)[^.!?\n]{0,20}(?:있으|이신|가진)[^.!?\n]{0,25}(?:DM|디엠|따로\s*(?:연락|말씀|문의)|개별\s*(?:연락|문의))/i.test(t)
+    },
+    { id: 'RQ-05', why: '조건부 보상 암시', re: /(no\s+questions\s+asked|guaranteed\s+refund\s+for\s+a\s+review)/i }
   ];
+
   function lintRequestCopy(text) {
     const t = norm(text);
-    return REQUEST_BANNED.filter(r => r.re.test(t)).map(r => ({ id: r.id, why: r.why }));
+    const hits = RQ_TESTS.filter(r => (r.test ? r.test(t) : r.re.test(t))).map(r => ({ id: r.id, why: r.why }));
+    /* 대가성이 확인되면 FTC 위반(block)이 대표 판정이므로 게이팅 히트는 중복 보고하지 않는다. */
+    return hits.some(h => h.id === 'RQ-02') ? hits.filter(h => h.id !== 'RQ-01') : hits;
   }
 
-  /* §5.3 — 요청 문구 히트 → 제품 등급. 게이팅 계열(RQ-01·RQ-04)은 플랫폼 위반(§465.4 아님),
-     나머지(RQ-02·RQ-03·RQ-05)는 FTC 위반이므로 보수적으로 block. */
-  const REQUEST_GRADE = { 'RQ-01': 'platform_block', 'RQ-04': 'platform_block' };
+  /* §5.3 — 요청 문구 히트 → 제품 등급. **등급 우선순위 고정: FTC(block) > 플랫폼(platform_block) > pass.**
+     RQ-02·RQ-03·RQ-05 = FTC 위반(block), RQ-01·RQ-04 = 플랫폼 정책·§5(platform_block). */
+  const REQUEST_GRADE = { 'RQ-01': 'platform_block', 'RQ-04': 'platform_block', 'RQ-02': 'block', 'RQ-03': 'block', 'RQ-05': 'block' };
+  const GRADE_ORDER = ['block', 'platform_block', 'pass'];
   function requestCopyGrade(hits) {
     if (!hits || !hits.length) return 'pass';
-    return hits.every(h => REQUEST_GRADE[h.id] === 'platform_block') ? 'platform_block' : 'block';
+    const g = hits.map(h => REQUEST_GRADE[h.id] || 'block');
+    return GRADE_ORDER.find(x => g.indexOf(x) >= 0) || 'pass';
   }
 
   /* ── §E PII masking ───────────────────────────────────────────────────── */
@@ -1657,7 +1702,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
     'rsp.rFake': 'Fake or incentivised review', 'rsp.rConflict': 'Conflicting interest', 'rsp.rOff': 'Irrelevant or spam',
     'rsp.rIllegal': 'Illegal, hateful or personal data', 'rsp.rImp': 'Impersonation',
     'rsp.facts': 'Facts', 'rsp.repGen': 'Build report', 'rsp.repEmpty': 'Choose a reason and add the facts to generate the report.',
-    'rsp.repHint': 'Platform report URLs are not verified yet, so we do not generate links. Submit through the console’s reporting flow. The business owner presses report.',
+    'rsp.repHint': 'Reports are filed through each platform’s own reporting flow. The verified Google review-report link is included in the evidence pack. The business owner presses report.',
     'cam.title': 'Review-request campaign guard', 'cam.sub': 'Checks FTC and platform rules before anything goes out. Only compliant campaigns can be saved.',
     'cam.channel': 'Channel', 'cam.email': 'Email', 'cam.sms': 'SMS',
     'cam.audience': 'Audience', 'cam.all': 'All customers', 'cam.happy': 'Happy customers only',
@@ -1695,7 +1740,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
     'plan.cmpTool': 'Tool', 'plan.cmpStart': 'From', 'plan.cmpDiff': 'Focus',
     'plan.cmpMe': 'Fake-review and impersonation defence + four languages',
     'plan.cmpNice': 'Collection and referral', 'plan.cmpGather': 'Collection and monitoring',
-    'plan.cmpPodium': 'Messaging and payments', 'plan.cmpBird': 'Enterprise quote',
+    'plan.cmpPodium': 'Messaging and payments', 'plan.cmpBird': 'Enterprise quote', 'plan.cmpBirdPrice': '~$299/location',
     'plan.cmpHint': 'Competitor prices come from public pages and third-party summaries and may differ from quotes. Few budget tools lead with fake-review defence — that is our position.',
     'plan.faqTitle': 'Questions',
     'plan.q1': 'Will you remove fake reviews for me?',
@@ -1729,7 +1774,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
     'set.dataRaw': 'Raw review text', 'set.dataRawV': 'Not stored (summary and signals only)',
     'set.dataHist': 'Scan history', 'set.dataKey': 'AI key',
     'set.wipeHist': 'Clear history', 'set.wipeAll': 'Reset everything',
-    'set.aboutTitle': 'About', 'set.aboutSub': 'MVP v1.2 · 2026-12-06',
+    'set.aboutTitle': 'About', 'set.aboutSub': 'MVP v1.3 · 2026-12-06',
     'set.aboutVer': 'Version', 'set.aboutRules': 'Detection rules', 'set.aboutTests': 'Regression tests', 'set.aboutSrc': 'Authority',
     'set.aboutHint': 'A review-integrity tool for local businesses: signals and evidence, never a verdict. Billing, server and accounts are not connected yet; detection accuracy will be measured with pilot labelling (not measured yet). Nothing here is legal advice.',
     'ev.title': 'Evidence pack details', 'ev.posted': 'Review posted at', 'ev.week': 'Reviews in the same week',
@@ -1873,6 +1918,8 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
     S.lang = l; save(); applyStatic();
     /* v1.2 (F-09): 언어를 바꾸면 동적 결과 패널도 새 언어로 다시 그린다. */
     if (lastScan) renderScan(lastScan, lastAI);
+    /* R-06: 마스킹 미리보기 라벨(가릴 개인정보 없음·패턴 없음)도 화면 언어로 다시 그린다. */
+    if (maskSrc) renderMask(maskSrc);
     if (lastListing) renderListing(lastListing);
     runCampaign();
     if ($('reportOut').getAttribute('data-filled') === '1') buildReport(true);
@@ -1894,6 +1941,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
   function resetScan() {
     if ($('scanText')) $('scanText').value = '';
     lastScan = null; lastAI = null;
+    resetPackInputs();
     if ($('resBody')) { $('resBody').hidden = true; $('resBody').innerHTML = ''; }
     if ($('resEmpty')) $('resEmpty').hidden = false;
     if ($('maskCard')) $('maskCard').hidden = true;
@@ -1920,6 +1968,9 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
     }
     btn.disabled = true;
     btn.innerHTML = '<span class="spin"></span>' + (withAI ? T('분석 중', 'Analysing') : T('진단 중', 'Checking'));
+
+    /* R-02: 새 스캔이면 이전 리뷰의 증거 입력칸을 비운다(첫 스캔에 미리 넣은 값은 유지). */
+    if (lastScan) resetPackInputs();
 
     setTimeout(function () {
       var res;
@@ -2178,6 +2229,10 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
       shot: shot || null
     };
   }
+  /* R-02: 이전 리뷰의 증거가 다음 리뷰 팩·신고문에 섞이지 않도록 입력칸을 비운다. */
+  function resetPackInputs() {
+    ['packPostedAt', 'packWeek', 'packUrl', 'packShot'].forEach(function (id) { if ($(id)) $(id).value = ''; });
+  }
   /* 같은 배치 안의 근접 중복(trigram ≥ 0.82) 쌍 */
   function nearDuplicates(res) {
     var rs = res.reviews || [], out = [];
@@ -2196,14 +2251,22 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
     google: { platform: 'Google', url: 'https://support.google.com/business/answer/4596773' }
   };
   function buildPack(res) {
-    var masked = S.pii ? E.maskPii(res.text || '', nameList()).text : (res.text || '');
+    /* R-02: 팩은 대상 리뷰 1건만 담는다(배치 합본 금지). 배치면 가장 의심스러운 건을 고른다. */
+    var rs = (res.reviews || []).slice();
+    var t;
+    if (rs.length) {
+      rs.sort(function (a, b) { return ((b.score || 0) - (a.score || 0)) || (a.index - b.index); });
+      t = rs[0];
+    } else {
+      t = { index: 1, text: res.text || '', score: res.score, level: res.level, label: res.label, signals: res.signals || [] };
+    }
+    var masked = S.pii ? E.maskPii(t.text || '', nameList()).text : (t.text || '');
     var p = packInputs();
-    var week = p.week != null ? p.week : (res.reviews && res.reviews.length > 1 ? res.reviews.length : null);
     var flow = REPORT_FLOW.google;
     var pack = {
       review: {
-        source: 'manual', rating: +$('metaRating').value || null,
-        lang: /[\uac00-\ud7a3]/.test(res.text || '') ? 'ko' : 'en',
+        source: 'manual', index: t.index, rating: +$('metaRating').value || null,
+        lang: /[\uac00-\ud7a3]/.test(t.text || '') ? 'ko' : 'en',
         text_masked: masked.slice(0, 1200),
         posted_at: p.postedAt,
         url: p.url,
@@ -2215,13 +2278,14 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
         }
       },
       assessment: {
-        score: res.score, level: res.level, label: res.label || 'none',
-        signals: (res.signals || []).map(function (s) { return { id: s.id, name: s.name, name_en: s.nameEn || s.name, weight: s.w }; }),
+        score: t.score, level: t.level, label: t.label || 'none',
+        signals: (t.signals || []).map(function (s) { return { id: s.id, name: s.name, name_en: s.nameEn || s.name, weight: s.w }; }),
         not_asserted: 'This pack lists signals only. It makes no finding about whether the review was fabricated.'
       },
       context: {
         reviews_in_batch: res.reviews ? res.reviews.length : 1,
-        same_week_review_count: week,
+        /* R-02: 미입력은 null. 배치 건수로 채우면 "같은 주 2건"처럼 사실과 다른 증거가 된다. */
+        same_week_review_count: p.week,
         near_duplicates: nearDuplicates(res),
         injection_patterns: res.injection && res.injection.hit ? res.injection.kinds : [],
         note: 'Duplicate detection uses trigram similarity >= 0.82 on the supplied text.'
@@ -2242,7 +2306,9 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
   }
 
   /* ───────────── masking preview ───────────── */
+  var maskSrc = '';
   function renderMask(text) {
+    maskSrc = String(text == null ? '' : text);
     var m = E.maskPii(text, nameList());
     $('maskCard').hidden = false;
     $('maskCount').textContent = m.kept.length ? m.kept.length + T('건 가림', ' masked') : T('가릴 개인정보 없음', 'nothing to mask');
@@ -2619,6 +2685,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
 
   /* ───────────── campaign ───────────── */
   var camVerdict = null;
+  var camTplAuto = { email: '', sms: '' };   /* R-03: 마지막 자동 생성 문구(사용자 수정 보호) */
   function campaignObj() {
     var inc = $('camIncentive').value || null;
     return {
@@ -2664,22 +2731,36 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
       h += '<div style="margin-top:8px"><b>' + esc(T('문구 린트', 'Copy lint')) + '</b><ul style="margin-top:4px">' +
         lints.map(function (l) { return '<li><b>' + l.id + '</b> — ' + esc(l.why) + '</li>'; }).join('') + '</ul></div>';
     }
-    if (overall === 'platform_block') {
-      h += '<div style="margin-top:8px">' + esc(T('대안: 모든 고객에게 같은 문구로 요청하세요.', 'Alternative: ask every customer with the same wording.')) +
-        ' <button class="btn sm ghost" type="button" id="btnSwitchAll">' + esc(T('전체 고객으로 전환', 'Switch to all customers')) + '</button></div>';
+    /* R-04: '전체 고객으로 전환'은 대상 게이팅(FT-04)일 때만 의미가 있다.
+       문구 자체가 차단 사유면 버튼을 숨기고 문구를 고치도록 안내한다. */
+    var audienceGate = res.violations.some(function (v) { return v.id === 'FT-04'; });
+    if (overall !== 'pass' && overall !== 'warn') {
+      if (audienceGate) {
+        h += '<div style="margin-top:8px">' + esc(T('대안: 모든 고객에게 같은 문구로 요청하세요.', 'Alternative: ask every customer with the same wording.')) +
+          ' <button class="btn sm ghost" type="button" id="btnSwitchAll">' + esc(T('전체 고객으로 전환', 'Switch to all customers')) + '</button></div>';
+      } else if (lints.length) {
+        h += '<div style="margin-top:8px">' + esc(T('대상 설정으로는 해결되지 않습니다. 조건 없이 모든 고객에게 보내는 문구로 고쳐 주세요.', 'Changing the audience will not fix this. Rewrite the copy so it asks every customer without a condition.')) + '</div>';
+      }
     }
     h += '</span></div>';
     $('camResult').innerHTML = h;
     var sw = $('btnSwitchAll');
     if (sw) sw.addEventListener('click', function () { $('camAudience').value = 'all'; runCampaign(); });
   }
-  function renderCampaignTemplates() {
+  function renderCampaignTemplates(force) {
     var biz = S.biz || T('[매장명]', '[Business]');
-    $('camCopy').value = $('camChannel').value === 'sms'
+    var ch = $('camChannel').value === 'sms' ? 'sms' : 'email';
+    var next = ch === 'sms'
       ? T('안녕하세요 ' + biz + '입니다. 방문해 주셔서 감사합니다. 솔직한 경험이 궁금합니다: [리뷰 링크] — 남기지 않으셔도 괜찮습니다. 수신 거부는 "거부"로 답장해 주세요.',
         'Thanks for visiting ' + biz + '! If you\'d like to share your experience: [review link] — no pressure either way. Reply STOP to opt out.')
       : T('제목: ' + biz + ' 방문은 어떠셨나요?\n\n안녕하세요 [고객명]님,\n\n방문해 주셔서 감사합니다. 좋았던 점도, 아쉬웠던 점도 그대로 들려주시면 큰 도움이 됩니다: [리뷰 링크]\n\n' + biz + ' · [주소] · 수신거부: [수신거부 링크]',
         'Subject: How was your visit to ' + biz + '?\n\nHi [first name],\n\nThanks for coming in. If you have a minute, we\'d appreciate hearing about your experience — good or bad: [review link]\n\n' + biz + ' · [address] · Unsubscribe: [unsubscribe link]');
+    /* R-03: 언어 전환처럼 자동 재렌더일 때는 사용자가 고친 문구를 덮어쓰지 않는다.
+       현재 값이 직전 기본문(또는 빈 값)일 때만 새 기본문으로 바꾼다. */
+    var cur = $('camCopy').value;
+    if (!force && cur && cur !== camTplAuto[ch]) return;
+    $('camCopy').value = next;
+    camTplAuto[ch] = next;
   }
 
   /* ───────────── listing ───────────── */
@@ -2726,7 +2807,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
       });
       h += '</ul></div>';
     }
-    h += '<div class="note info" style="margin-top:12px"><span class="ni">🔗</span><span>' + esc(T('신고 URL은 아직 확인되지 않아 링크를 만들지 않습니다. 플랫폼의 “다른 소유자 주장” 절차를 이용하세요.', 'Report URLs are not verified yet, so no link is generated. Use the platform’s “claim as owner” flow.')) + '</span></div>';
+    h += '<div class="note info" style="margin-top:12px"><span class="ni">🔗</span><span>' + esc(T('소유권 주장(claim)은 플랫폼 콘솔에서 직접 진행합니다. 리뷰 신고 절차는 확인된 링크로 증거 팩에 담깁니다.', 'Ownership claims are filed in the platform console. The verified review-report flow is included in the evidence pack.')) + '</span></div>';
     $('lstResult').innerHTML = h;
   }
 
@@ -2809,6 +2890,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
         };
         setKind('review');
         $('scanText').value = map[k] || '';
+        resetPackInputs();
         $('metaProfile').value = 'Bella Dental';
         $('metaCompetitors').value = '';
         $('metaNew').checked = false;
@@ -2828,9 +2910,9 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
     $('btnClear').addEventListener('click', function () {
       $('scanText').value = ''; $('metaCompetitors').value = '';
       $('metaNew').checked = false; $('metaBurst').checked = false;
-      ['packPostedAt', 'packWeek', 'packUrl', 'packShot'].forEach(function (id) { if ($(id)) $(id).value = ''; });
+      resetPackInputs();
       $('resBody').hidden = true; $('resBody').innerHTML = ''; $('resEmpty').hidden = false; $('maskCard').hidden = true;
-      lastScan = null; lastAI = null;
+      lastScan = null; lastAI = null; maskSrc = '';
     });
     /* 증거 팩 입력 → JSON 다시 그리기 (F-03) */
     ['packPostedAt', 'packWeek', 'packUrl', 'packShot'].forEach(function (id) {
@@ -2867,11 +2949,14 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
         JSON.stringify(campaignObj(), null, 2));
     });
     ['camChannel', 'camAudience', 'camIncentive', 'camCondition', 'camConsent', 'camOptOut', 'camEmployee', 'camDisclosure'].forEach(function (id) {
-      $(id).addEventListener('change', function () { if (id === 'camChannel') renderCampaignTemplates(); runCampaign(); });
+      $(id).addEventListener('change', function () {
+        if (id === 'camChannel') renderCampaignTemplates(true);
+        runCampaign();
+      });
     });
     $('camCopy').addEventListener('input', debounce(runCampaign, 350));
     Array.prototype.forEach.call($('camTemplates').querySelectorAll('[data-tpl]'), function (b) {
-      b.addEventListener('click', function () { $('camChannel').value = b.getAttribute('data-tpl'); renderCampaignTemplates(); runCampaign(); });
+      b.addEventListener('click', function () { $('camChannel').value = b.getAttribute('data-tpl'); renderCampaignTemplates(true); runCampaign(); });
     });
 
     $('btnListing').addEventListener('click', runListing);
@@ -2892,7 +2977,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
       S.biz = $('bizName').value.trim();
       S.contact = $('bizContact').value.trim();
       S.owner = $('bizOwner').value.trim();
-      save(); renderCampaignTemplates(); toast(T('저장했습니다', 'Saved'));
+      save(); renderCampaignTemplates(true); toast(T('저장했습니다', 'Saved'));
     });
     $('btnKeySave').addEventListener('click', function () {
       var v = $('groqKey').value.trim();
