@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-kc2026'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<title>K-컬처 온보딩 스튜디오 — 외국인 팀을 위한 반나절 한국 문화 온보딩</title>
+<meta name="description" content="주재원·외국인 신입·인바운드 단체를 위한 B2B 문화 온보딩. 김치·떡·도자·국악 3개 코스, 16인 이상, 영어 진행, 서울. 파일럿 견적 기준으로 정직하게 안내합니다.">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#2e7d6b">
+<meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="K-Culture Onboarding">
+<meta name="application-name" content="K-Culture Onboarding Studio">
+<meta property="og:type" content="website">
+<meta property="og:title" content="K-컬처 온보딩 스튜디오 — 외국인 팀을 위한 반나절 한국 문화 온보딩">
+<meta property="og:description" content="김치·떡·도자·국악. 16인 이상, 영어 진행, 서울. 파일럿 견적 문의 (한/영).">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+/* ============================================================
+   K-Culture Onboarding Studio — bilingual B2B pilot landing
+   Mobile-first (iPhone 390×844) · desktop (1440×900)
+   ============================================================ */
+:root{
+  --paper:#fbf7f0; --paper2:#f5eee2; --card:#fffdf9; --card2:#fdf9f2;
+  --ink:#1c1a16; --ink2:#3d382f; --muted:#6e675b; --faint:#9a9284;
+  --line:#e6ddcc; --line2:#d6c9b3;
+  --celadon:#2e7d6b; --celadon-d:#1f5a4d; --celadon-soft:#e8f1ec;
+  --kimchi:#bd422a; --kimchi-soft:#fbeae5;
+  --indigo:#2b3a5e; --gold:#a9822f; --gold-soft:#f7efdc;
+  --r:20px; --r-sm:12px;
+  --shadow:0 1px 2px rgba(60,48,28,.05),0 12px 28px -18px rgba(60,48,28,.28);
+  --shadow-lg:0 24px 60px -30px rgba(50,40,20,.35);
+  --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;background:var(--paper)}
+body{
+  margin:0;min-height:100vh;color:var(--ink);overflow-x:hidden;word-break:keep-all;
+  font-family:var(--sans);font-size:16px;line-height:1.62;-webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(1100px 620px at 82% -8%,rgba(232,218,193,.55) 0%,rgba(232,218,193,0) 62%),
+    radial-gradient(900px 520px at -12% 22%,rgba(214,234,226,.6) 0%,rgba(214,234,226,0) 58%),
+    var(--paper);
+}
+h1,h2,h3,h4{margin:0;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+p{margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2.5px solid var(--celadon);outline-offset:2px;border-radius:8px}
+[hidden]{display:none!important}
+.wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 20px}
+section{scroll-margin-top:78px}
+.section{padding-top:58px;padding-bottom:8px}
+@media(min-width:860px){.section{padding-top:84px;padding-bottom:12px}}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ── 헤더 ── */
+.sitehead{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px) saturate(1.15);-webkit-backdrop-filter:blur(14px) saturate(1.15);
+  background:rgba(251,247,240,.86);border-bottom:1px solid rgba(214,201,179,.65)}
+.hrow{display:flex;align-items:center;gap:12px;min-height:58px;padding-top:env(safe-area-inset-top)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;text-decoration:none}
+.bmark{width:36px;height:36px;border-radius:11px;flex:0 0 auto;display:grid;place-items:center;
+  background:linear-gradient(145deg,#2e7d6b,#1f5a4d);color:#fbf3e4;font-weight:900;font-size:15px;letter-spacing:-.5px;
+  box-shadow:0 6px 14px -6px rgba(31,90,77,.6)}
+.bname{min-width:0;line-height:1.15}
+.bname b{display:block;font-size:13.5px;font-weight:850;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bname span{display:block;font-size:10.5px;color:var(--muted);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hnav{display:none;gap:4px;margin-left:auto}
+@media(min-width:900px){.hnav{display:flex}}
+.hnav a{font-size:13px;font-weight:650;color:var(--ink2);text-decoration:none;padding:8px 11px;border-radius:9px;white-space:nowrap}
+.hnav a:hover{background:rgba(46,125,107,.09);color:var(--celadon-d)}
+.hright{display:flex;align-items:center;gap:8px;margin-left:auto}
+@media(min-width:900px){.hright{margin-left:6px}}
+.lang{display:inline-flex;border:1px solid var(--line2);border-radius:999px;padding:2px;background:rgba(255,253,249,.7)}
+.lang button{border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.02em;min-width:34px}
+.lang button[aria-pressed="true"]{background:var(--ink);color:#fbf3e4}
+.hcta{display:none;text-decoration:none;background:var(--celadon-d);color:#fbf3e4;font-size:12.5px;font-weight:800;
+  padding:9px 14px;border-radius:10px;white-space:nowrap}
+@media(min-width:620px){.hcta{display:inline-block}}
+.hcta:hover{background:#17473d}
+
+/* ── 버튼 ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;
+  padding:13px 20px;font-size:14.5px;font-weight:800;text-decoration:none;white-space:nowrap;
+  transition:transform .15s ease,background .15s ease,box-shadow .15s ease;border:1px solid transparent}
+.btn:active{transform:translateY(1px)}
+.btn.pri{background:var(--celadon-d);color:#fbf7ec;box-shadow:0 10px 22px -12px rgba(31,90,77,.7)}
+.btn.pri:hover{background:#17473d}
+.btn.gho{border-color:var(--line2);background:rgba(255,253,249,.75);color:var(--ink)}
+.btn.gho:hover{border-color:var(--celadon);color:var(--celadon-d)}
+.btn.sm{padding:9px 13px;font-size:12.5px;border-radius:10px}
+.btn.block{width:100%}
+
+/* ── 히어로 ── */
+.hero{padding-top:34px;padding-bottom:6px;position:relative}
+@media(min-width:860px){.hero{padding-top:58px;padding-bottom:10px}}
+.hero-grid{display:grid;gap:30px}
+@media(min-width:940px){.hero-grid{grid-template-columns:minmax(0,1.28fr) minmax(300px,.72fr);align-items:center;gap:44px}}
+.kicker{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--celadon-d);background:var(--celadon-soft);border:1px solid #cfe3da;border-radius:999px;padding:6px 11px}
+.kicker .dot{width:6px;height:6px;border-radius:50%;background:var(--celadon);box-shadow:0 0 0 3px rgba(46,125,107,.16)}
+.hero h1{margin:16px 0 0;font-size:clamp(31px,7.4vw,54px);font-weight:850;letter-spacing:-.045em;line-height:1.12}
+.hero h1 em{font-style:normal;color:var(--celadon-d);position:relative;white-space:nowrap}
+.hero h1 em::after{content:"";position:absolute;left:0;right:0;bottom:.04em;height:.28em;background:rgba(169,130,47,.22);z-index:-1;border-radius:2px}
+.hero .lead{margin:16px 0 0;font-size:15.5px;line-height:1.7;color:var(--ink2);max-width:34em}
+@media(min-width:860px){.hero .lead{font-size:16.5px}}
+.hero .lead b{font-weight:750;color:var(--ink)}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.hero-actions .btn{flex:0 0 auto}
+.hero-actions .btn.pri{flex:1 1 auto;min-width:200px}
+@media(min-width:520px){.hero-actions .btn.pri{flex:0 0 auto}}
+.microfacts{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:20px;padding:0;list-style:none;font-size:12px;color:var(--muted)}
+.microfacts li{display:inline-flex;align-items:center;gap:6px}
+.microfacts li::before{content:"✓";color:var(--celadon);font-weight:900;font-size:11px}
+
+/* 파일럿 티켓 카드 */
+.pilotcard{position:relative;border:1px solid var(--line2);border-radius:22px;background:linear-gradient(170deg,#fffdf8,#faf3e6);
+  box-shadow:var(--shadow-lg);padding:20px 20px 0;overflow:hidden}
+.pilotcard::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120% 80% at 100% 0%,rgba(46,125,107,.13),transparent 60%)}
+.pc-top{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative}
+.pc-tag{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.14em;color:var(--celadon-d);
+  border:1px solid #bdd8cd;background:rgba(232,241,236,.75);border-radius:6px;padding:4px 7px}
+.pc-no{font-family:var(--mono);font-size:10.5px;color:var(--faint);letter-spacing:.08em}
+.pilotcard h3{margin:14px 0 2px;font-size:16px;font-weight:850;letter-spacing:-.02em;position:relative}
+.pc-sub{font-size:11.5px;color:var(--muted);position:relative}
+.pc-rows{margin:14px 0 0;position:relative}
+.pc-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px dashed #ded2bd}
+.pc-row dt{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.pc-row dd{margin:0;font-size:13px;font-weight:750;text-align:right;letter-spacing:-.01em}
+.pc-row dd small{display:block;font-size:10.5px;font-weight:600;color:var(--faint);letter-spacing:0}
+.pc-price{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:12px 0 0;padding:12px 0 4px;border-top:1px solid #ded2bd;position:relative}
+.pc-price .pl{font-size:11.5px;color:var(--muted)}
+.pc-price .pv{font-size:21px;font-weight:900;letter-spacing:-.03em;color:var(--celadon-d);font-variant-numeric:tabular-nums}
+.pc-price .pv span{font-size:11.5px;font-weight:700;color:var(--muted);margin-left:2px}
+.pc-note{margin:8px 0 16px;font-size:10.5px;line-height:1.5;color:var(--muted);position:relative}
+.pc-perf{height:1px;margin:0 -20px;background:repeating-linear-gradient(90deg,#d6c9b3 0 7px,transparent 7px 13px)}
+.pc-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0 14px;font-family:var(--mono);font-size:10.5px;color:var(--muted);letter-spacing:.03em;position:relative}
+.pc-foot b{color:var(--celadon-d)}
+
+/* 파일럿 고지 */
+.notice{margin:26px 0 0;border:1px solid #d9c9a6;background:linear-gradient(120deg,#fbf3df,#fdf8ee 60%,#f8f1e2);
+  border-radius:16px;padding:15px 17px;display:flex;gap:12px;align-items:flex-start}
+.notice .ni{flex:0 0 auto;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:13px;
+  background:var(--gold);color:#fff;font-weight:900;margin-top:1px}
+.notice .nt{display:block;font-size:13px;font-weight:850;letter-spacing:-.01em}
+.notice p{margin:3px 0 0;font-size:12.5px;line-height:1.62;color:#6b5c3c}
+
+/* 대상 */
+.who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:18px}
+@media(min-width:760px){.who{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}}
+.who div{border:1px solid var(--line);background:rgba(255,253,249,.7);border-radius:12px;padding:11px 12px;min-width:0}
+.who b{display:block;font-size:12.5px;font-weight:800;letter-spacing:-.01em}
+.who span{display:block;font-size:11px;color:var(--muted);margin-top:2px;line-height:1.45}
+
+/* ── 섹션 헤더 ── */
+.shead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 14px;align-items:start;margin-bottom:24px}
+.sno{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--celadon-d);background:var(--celadon-soft);
+  border:1px solid #cfe3da;border-radius:7px;padding:3px 7px;letter-spacing:.06em;margin-top:5px}
+.shead h2{font-size:clamp(23px,4.6vw,33px);font-weight:850;letter-spacing:-.035em;line-height:1.18}
+.shead p{grid-column:1/-1;margin:6px 0 0;font-size:13.5px;line-height:1.65;color:var(--muted);max-width:52em}
+@media(min-width:860px){.shead{margin-bottom:32px}.shead p{grid-column:2;font-size:14.5px}}
+
+/* ── 코스 카드 ── */
+.courses{display:grid;gap:14px}
+@media(min-width:900px){.courses{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}}
+.course{position:relative;display:flex;flex-direction:column;gap:0;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--r);padding:20px 18px 18px;box-shadow:var(--shadow);overflow:hidden;min-width:0;
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.course:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:var(--line2)}
+.course::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--acc,#2e7d6b)}
+.course.c1{--acc:#bd422a;--acc-soft:#fbeae5}
+.course.c2{--acc:#a9822f;--acc-soft:#f7efdc}
+.course.c3{--acc:#2e7d6b;--acc-soft:#e8f1ec}
+.chead{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.cnum{width:32px;height:32px;flex:0 0 auto;border-radius:10px;display:grid;place-items:center;font-family:var(--mono);
+  font-size:12px;font-weight:800;color:#fff;background:var(--acc)}
+.ctag{font-size:10px;font-weight:800;letter-spacing:.05em;color:var(--acc);background:var(--acc-soft);border-radius:999px;padding:4px 8px;white-space:nowrap}
+.course h3{font-size:19.5px;font-weight:850;letter-spacing:-.03em;line-height:1.25}
+.course .csub{margin:5px 0 0;font-size:11.5px;color:var(--muted);font-weight:650;letter-spacing:.01em}
+.cdesc{margin:11px 0 0;font-size:13px;line-height:1.66;color:var(--ink2)}
+.specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);
+  border-radius:12px;overflow:hidden;margin:14px 0 0}
+.specs div{background:var(--card2);padding:8px 10px;min-width:0}
+.specs dt{font-size:10px;color:var(--faint);font-weight:750;letter-spacing:.04em;text-transform:uppercase}
+.specs dd{margin:1px 0 0;font-size:12px;font-weight:750;letter-spacing:-.01em;overflow-wrap:anywhere}
+.includes{margin:13px 0 0;padding:0;list-style:none;font-size:12px;color:var(--ink2)}
+.includes li{position:relative;padding-left:16px;line-height:1.55;margin-top:4px}
+.includes li::before{content:"";position:absolute;left:2px;top:.56em;width:5px;height:5px;border-radius:50%;background:var(--acc);opacity:.75}
+.cnote{margin:12px 0 0;padding:9px 10px;border-radius:9px;background:var(--acc-soft);font-size:11px;line-height:1.55;color:#5e5648}
+.cmeta{margin:13px 0 0;padding-top:11px;border-top:1px dashed var(--line2);font-size:10.5px;line-height:1.5;color:var(--muted)}
+.cmeta b{display:block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin-bottom:2px}
+.cfoot{margin-top:auto;padding-top:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cfoot .price{font-size:12px;font-weight:850;color:var(--acc);margin-right:auto;font-variant-numeric:tabular-nums}
+.cfoot .price small{display:block;font-size:9.5px;font-weight:700;color:var(--faint);letter-spacing:.02em}
+
+/* ── 패키지 ── */
+.tiers{display:grid;gap:12px;margin-top:4px}
+@media(min-width:820px){.tiers{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}}
+.tier{position:relative;border:1px solid var(--line);border-radius:18px;background:var(--card);padding:18px 17px;display:flex;flex-direction:column;min-width:0}
+.tier.mid{border-color:#b9d5c9;background:linear-gradient(175deg,#f3faf6,#fffdf9 55%);box-shadow:0 14px 34px -22px rgba(31,90,77,.4)}
+.tbadge{position:absolute;top:-10px;right:14px;font-size:9.5px;font-weight:900;letter-spacing:.08em;color:#fbf3e4;
+  background:var(--celadon-d);border-radius:999px;padding:4px 9px}
+.tier h3{font-size:16.5px;font-weight:850;letter-spacing:-.02em}
+.tier .th{font-size:11.5px;color:var(--muted);margin-top:2px}
+.tier .tp{margin:12px 0 0;font-size:19px;font-weight:900;letter-spacing:-.03em;color:var(--celadon-d);font-variant-numeric:tabular-nums}
+.tier .tp small{display:block;font-size:10.5px;font-weight:650;color:var(--muted);letter-spacing:0;margin-top:1px}
+.tier ul{margin:13px 0 0;padding:0;list-style:none;font-size:12px;color:var(--ink2);flex:1}
+.tier li{position:relative;padding-left:15px;line-height:1.5;margin-top:5px}
+.tier li::before{content:"·";position:absolute;left:4px;top:-1px;font-weight:900;color:var(--celadon)}
+.tier .btn{margin-top:15px}
+
+/* 계산기 */
+.calc{margin-top:18px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);overflow:hidden;box-shadow:var(--shadow)}
+.calc-head{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.calc-head h3{font-size:15.5px;font-weight:850;letter-spacing:-.02em}
+.calc-head span{font-size:11px;font-weight:750;color:var(--gold);background:var(--gold-soft);border:1px solid #e6d3a6;border-radius:999px;padding:4px 9px;white-space:nowrap}
+.calc-body{display:grid;gap:18px;padding:18px}
+@media(min-width:860px){.calc-body{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:26px}}
+.field{margin:0 0 14px}
+.field:last-child{margin-bottom:0}
+.field label,.flabel{display:block;font-size:11.5px;font-weight:800;letter-spacing:.02em;color:var(--ink2);margin-bottom:6px}
+.field .hint{font-size:10.5px;color:var(--faint);margin-top:4px}
+select,input[type=text],input[type=email],input[type=date],input[type=number],textarea{
+  width:100%;border:1px solid var(--line2);background:#fffdf8;border-radius:10px;padding:11px 12px;font-size:14px;
+  transition:border-color .15s,box-shadow .15s;min-width:0}
+select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#8c8271 50%),linear-gradient(135deg,#8c8271 50%,transparent 50%);
+  background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:34px}
+select:focus,input:focus,textarea:focus{outline:none;border-color:var(--celadon);box-shadow:0 0 0 3px rgba(46,125,107,.12)}
+textarea{resize:vertical;min-height:82px;line-height:1.55}
+.hcount{display:flex;align-items:center;gap:8px}
+.hcount button{width:38px;height:38px;border-radius:10px;border:1px solid var(--line2);background:#fffdf8;font-size:18px;font-weight:800;color:var(--celadon-d);flex:0 0 auto}
+.hcount button:hover{border-color:var(--celadon)}
+.hcount input{text-align:center;font-weight:800;font-variant-numeric:tabular-nums;max-width:none}
+.hcount .unit{font-size:12px;color:var(--muted);flex:0 0 auto}
+.extras{display:grid;gap:6px}
+.extra{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--card2);cursor:pointer}
+.extra input{width:16px;height:16px;accent-color:var(--celadon);flex:0 0 auto}
+.extra span{font-size:12px;flex:1;min-width:0}
+.extra em{font-style:normal;font-size:11px;font-weight:750;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.calcout{border:1px dashed var(--line2);border-radius:14px;background:linear-gradient(175deg,#f7fbf8,#fdfaf3);padding:15px 15px 14px;display:flex;flex-direction:column}
+.calc-lines{font-size:12px;color:var(--ink2)}
+.calc-line{display:flex;justify-content:space-between;gap:10px;padding:4px 0}
+.calc-line span:last-child{font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
+.calc-total{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:10px;padding-top:11px;border-top:1px solid var(--line2)}
+.calc-total .tl{font-size:12px;font-weight:750;color:var(--muted)}
+.calc-total .tv{font-size:24px;font-weight:900;letter-spacing:-.04em;color:var(--celadon-d);font-variant-numeric:tabular-nums}
+.calc-warn{margin-top:9px;font-size:10.5px;line-height:1.5;color:#8a5a19;background:#fdf3e0;border:1px solid #efdcb4;border-radius:8px;padding:7px 9px}
+.calc-warn[hidden]{display:none}
+.calc-fine{margin-top:9px;font-size:10px;line-height:1.5;color:var(--faint)}
+.calcout .btn{margin-top:12px}
+
+/* ── 진행 방식 ── */
+.steps{counter-reset:s;display:grid;gap:0;margin-top:4px}
+@media(min-width:860px){.steps{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}}
+.step{position:relative;padding:0 0 20px 40px;min-width:0}
+@media(min-width:860px){.step{padding:0 12px 0 0}}
+.step::before{content:counter(s);counter-increment:s;position:absolute;left:0;top:0;width:27px;height:27px;border-radius:50%;
+  display:grid;place-items:center;font-size:11.5px;font-weight:900;background:var(--celadon-soft);color:var(--celadon-d);border:1px solid #c9ded4}
+.step::after{content:"";position:absolute;left:13px;top:32px;bottom:2px;width:1px;background:var(--line2)}
+.step:last-child::after{display:none}
+@media(min-width:860px){
+  .step{padding:0 14px 0 40px}
+  .step::after{left:35px;top:13px;bottom:auto;width:auto;right:6px;height:1px;background:var(--line2)}
+  .step:last-child::after{display:none}
+}
+.step b{display:block;font-size:13.5px;font-weight:850;letter-spacing:-.01em;margin-bottom:3px}
+.step p{font-size:11.5px;line-height:1.55;color:var(--muted)}
+
+/* ── 신뢰 ── */
+.trust{display:grid;gap:10px}
+@media(min-width:700px){.trust{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+@media(min-width:1000px){.trust{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tcard{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:15px 15px 14px;min-width:0}
+.tcard .ti{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:14px;background:var(--celadon-soft);
+  border:1px solid #d3e6dd;margin-bottom:9px;color:var(--celadon-d)}
+.tcard .ti svg{width:17px;height:17px;display:block}
+.tcard h3{font-size:13.5px;font-weight:850;letter-spacing:-.01em}
+.tcard p{margin:5px 0 0;font-size:11.5px;line-height:1.62;color:var(--muted)}
+
+/* ── FAQ ── */
+.faq{border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:flex;align-items:flex-start;gap:12px;padding:15px 2px;font-size:13.5px;font-weight:800;letter-spacing:-.01em}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary .q{font-family:var(--mono);font-size:10.5px;color:var(--faint);margin-top:3px;flex:0 0 auto}
+.faq summary .plus{margin-left:auto;flex:0 0 auto;width:20px;height:20px;border-radius:50%;border:1px solid var(--line2);
+  display:grid;place-items:center;font-size:12px;color:var(--muted);transition:transform .2s}
+.faq details[open] summary .plus{transform:rotate(45deg);border-color:var(--celadon);color:var(--celadon-d)}
+.faq .ans{padding:0 2px 16px 30px;font-size:12.5px;line-height:1.7;color:var(--ink2);max-width:62em}
+@media(min-width:760px){.faq summary{font-size:14.5px}.faq .ans{font-size:13.5px}}
+
+/* ── 신청 폼 ── */
+.applygrid{display:grid;gap:18px}
+@media(min-width:900px){.applygrid{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:30px;align-items:start}}
+.applynote{border:1px solid var(--line);border-radius:16px;background:linear-gradient(175deg,#f8fbf9,#fdfaf3);padding:18px}
+.applynote h3{font-size:15px;font-weight:850}
+.applynote ul{margin:11px 0 0;padding:0;list-style:none;font-size:12px;color:var(--ink2)}
+.applynote li{position:relative;padding-left:18px;margin-top:7px;line-height:1.55}
+.applynote li::before{content:"✓";position:absolute;left:0;top:0;color:var(--celadon);font-weight:900;font-size:11px}
+.applynote .mail{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line2);font-size:11.5px;color:var(--muted);line-height:1.6}
+.applynote .mail a{font-weight:800;color:var(--celadon-d);text-decoration:none;overflow-wrap:anywhere}
+.applynote .mail a:hover{text-decoration:underline}
+form.apply{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+@media(min-width:620px){form.apply{padding:22px}}
+.fgrid{display:grid;gap:0}
+.frow{display:grid;gap:12px}
+@media(min-width:620px){.frow{grid-template-columns:1fr 1fr}}
+.req{color:var(--kimchi);font-weight:900;margin-left:2px}
+.err{display:block;margin-top:4px;font-size:11px;font-weight:700;color:#b0321c;min-height:0}
+.err:empty{display:none}
+input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="true"]{border-color:#c9503a;box-shadow:0 0 0 3px rgba(189,66,42,.1)}
+.check{display:flex;align-items:flex-start;gap:9px;margin-top:6px;font-size:11.5px;line-height:1.55;color:var(--muted);cursor:pointer}
+.check input{width:17px;height:17px;accent-color:var(--celadon);flex:0 0 auto;margin-top:2px}
+.counter{text-align:right;font-size:10px;color:var(--faint);margin-top:3px}
+.formactions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+.formactions .btn.pri{flex:1 1 auto;min-width:180px}
+.fineprint{margin:12px 0 0;font-size:10.5px;line-height:1.55;color:var(--faint)}
+
+/* 요약 패널 */
+.summary{margin-top:18px;border:1px solid #bcd7cb;border-radius:16px;background:linear-gradient(175deg,#f4faf6,#fffdf8);padding:17px;box-shadow:var(--shadow)}
+.summary h3{font-size:14.5px;font-weight:850;display:flex;align-items:center;gap:8px}
+.summary h3 .ok{width:20px;height:20px;border-radius:50%;background:var(--celadon);color:#fff;display:grid;place-items:center;font-size:11px}
+.summary .sdesc{margin:5px 0 0;font-size:11.5px;color:var(--muted);line-height:1.55}
+pre#sumText{margin:12px 0 0;padding:12px;background:#fffdf8;border:1px dashed var(--line2);border-radius:10px;
+  font-family:var(--mono);font-size:11px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink2);max-height:320px;overflow:auto}
+.sumbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sumbtns .btn{flex:1 1 auto;min-width:150px}
+
+/* ── 푸터 ── */
+footer{margin-top:64px;border-top:1px solid var(--line);background:rgba(245,238,226,.5);padding:34px 0 30px}
+.fgrid2{display:grid;gap:22px}
+@media(min-width:760px){.fgrid2{grid-template-columns:1.25fr .75fr;gap:40px}}
+.fbrand{display:flex;align-items:center;gap:10px}
+.fbrand b{font-size:14px;font-weight:850}
+footer p{font-size:11px;line-height:1.7;color:var(--muted);margin-top:10px;max-width:52em}
+footer .flinks{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:11.5px;font-weight:700}
+footer .flinks a{text-decoration:none;color:var(--celadon-d);border-bottom:1px solid rgba(46,125,107,.3)}
+footer .flinks a:hover{border-bottom-color:var(--celadon)}
+footer .legal{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);font-size:10.5px;color:var(--faint);line-height:1.7}
+
+/* ── 모바일 하단 CTA ── */
+.stickycta{position:fixed;left:0;right:0;bottom:0;z-index:35;display:none;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+  background:rgba(251,247,240,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line2)}
+.stickycta .btn{flex:1 1 auto}
+.stickycta .btn.gho{flex:0 0 auto}
+@media(max-width:719px){body.showcta .stickycta{display:flex}body.showcta{padding-bottom:72px}}
+
+/* 토스트 */
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,14px);
+  background:#22201b;color:#fbf7ec;border-radius:12px;padding:11px 15px;font-size:12.5px;font-weight:700;
+  box-shadow:0 18px 40px -14px rgba(0,0,0,.5);z-index:60;opacity:0;pointer-events:none;transition:.22s;max-width:min(92vw,440px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:719px){.toast{bottom:calc(82px + env(safe-area-inset-bottom))}}
+
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<a class="sr" href="#programs" data-i18n="a11y.skip">코스로 건너뛰기</a>
+
+<header class="sitehead">
+  <div class="wrap hrow">
+    <a class="brand" href="#top" aria-label="K-Culture Onboarding Studio">
+      <span class="bmark" aria-hidden="true">K</span>
+      <span class="bname">
+        <b data-i18n="brand.name">K-컬처 온보딩 스튜디오</b>
+        <span data-i18n="brand.sub">K-Culture Onboarding Studio</span>
+      </span>
+    </a>
+    <nav class="hnav" aria-label="Sections">
+      <a href="#programs" data-i18n="nav.programs">코스</a>
+      <a href="#packages" data-i18n="nav.packages">패키지·견적</a>
+      <a href="#process" data-i18n="nav.process">진행 방식</a>
+      <a href="#trust" data-i18n="nav.trust">운영 기준</a>
+      <a href="#apply" data-i18n="nav.apply">견적 문의</a>
+    </nav>
+    <div class="hright">
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" id="btnKo" aria-pressed="true" data-lang="ko">KO</button>
+        <button type="button" id="btnEn" aria-pressed="false" data-lang="en">EN</button>
+      </div>
+      <a class="hcta" href="#apply" data-i18n="nav.cta">견적 요청</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="wrap hero">
+    <div class="hero-grid">
+      <div>
+        <span class="kicker"><span class="dot"></span><span data-i18n="hero.kicker">B2B 팀 온보딩 · 서울 · 16인 이상</span></span>
+        <h1 data-i18n-html="hero.title">한국에 온 팀이<br>첫날부터 <em>하나가 되도록</em>.</h1>
+        <p class="lead" data-i18n-html="hero.lead">김치, 떡, 도자기, 국악. 서울에서 <b>반나절</b>, 영어 진행으로. 주재원·외국인 신입·인바운드 단체를 위한 문화 온보딩을 기획부터 정산까지 대행합니다.</p>
+        <div class="hero-actions">
+          <a class="btn pri" href="#apply" data-i18n="hero.cta1">파일럿 견적 요청</a>
+          <a class="btn gho" href="#programs" data-i18n="hero.cta2">3개 코스 보기</a>
+        </div>
+        <ul class="microfacts">
+          <li data-i18n="hero.f1">16인 이상 단체</li>
+          <li data-i18n="hero.f2">영어 진행</li>
+          <li data-i18n="hero.f3">서울 3개 권역</li>
+          <li data-i18n="hero.f4">확정 전 비용 0원</li>
+        </ul>
+      </div>
+
+      <aside class="pilotcard" aria-label="Pilot at a glance">
+        <div class="pc-top">
+          <span class="pc-tag">PILOT · ONGOING</span>
+          <span class="pc-no">KC-01</span>
+        </div>
+        <h3 data-i18n="card.title">파일럿 한눈에</h3>
+        <p class="pc-sub" data-i18n="card.sub">16~30인 팀을 위한 반나절 프로그램</p>
+        <dl class="pc-rows">
+          <div class="pc-row"><dt data-i18n="card.k1">최소 인원</dt><dd data-i18n-html="card.v1">16명<small>최대 30명(2트랙 시 40명)</small></dd></div>
+          <div class="pc-row"><dt data-i18n="card.k2">진행 언어</dt><dd data-i18n-html="card.v2">English<small>한국어·통역 옵션</small></dd></div>
+          <div class="pc-row"><dt data-i18n="card.k3">소요 시간</dt><dd data-i18n-html="card.v3">2~3시간<small>반나절 기준</small></dd></div>
+          <div class="pc-row"><dt data-i18n="card.k4">장소</dt><dd data-i18n-html="card.v4">서울<small>종로 · 강남 · 서초</small></dd></div>
+        </dl>
+        <div class="pc-price">
+          <span class="pl" data-i18n="card.priceL">기준가 (1인)</span>
+          <span class="pv">₩69,000<span data-i18n="card.per">/ 인</span></span>
+        </div>
+        <p class="pc-note" data-i18n="card.note">파일럿 견적 기준 · 부가세·이동 별도. 파트너 협의에 따라 달라지며, 확정 전에는 비용이 없습니다.</p>
+        <div class="pc-perf"></div>
+        <div class="pc-foot"><span>SEOUL · EN-LED</span><b>16+</b></div>
+      </aside>
+    </div>
+
+    <div class="notice">
+      <span class="ni" aria-hidden="true">i</span>
+      <div>
+        <b class="nt" data-i18n="notice.title">정직하게 먼저 말씀드립니다 — 지금은 파일럿입니다.</b>
+        <p data-i18n-html="notice.body">모든 가격과 조건은 <b>파일럿 견적 기준</b>이며, 체험 업체와 직접 제휴를 협의 중입니다. 확정 견적·일정은 상담 후 서면으로 드립니다. 실제 후기가 쌓이기 전까지 후기 섹션은 운영하지 않고, 아래 레퍼런스 업체는 프로그램 벤치마크일 뿐 제휴 체결을 의미하지 않습니다.</p>
+      </div>
+    </div>
+
+    <div class="who">
+      <div><b data-i18n="who.1t">신규 주재원</b><span data-i18n="who.1s">한국 도착 첫 30일</span></div>
+      <div><b data-i18n="who.2t">외국인 인턴·신입</b><span data-i18n="who.2s">팀 합류 첫 주</span></div>
+      <div><b data-i18n="who.3t">글로벌 팀 오프사이트</b><span data-i18n="who.3s">반나절 팀빌딩</span></div>
+      <div><b data-i18n="who.4t">인바운드 바이어·파트너</b><span data-i18n="who.4s">방문 일정에 문화 한 끼</span></div>
+    </div>
+  </section>
+
+  <!-- PROGRAMS -->
+  <section class="wrap section" id="programs">
+    <div class="shead">
+      <span class="sno">01</span>
+      <h2 data-i18n="programs.title">세 가지 코스, 하나의 목적</h2>
+      <p data-i18n="programs.lead">관광 체험이 아니라 온보딩입니다. 손으로 만들고, 함께 먹고, 팀이 서로를 알아가는 시간. 모든 코스는 16인 이상 단체 기준으로 설계했습니다.</p>
+    </div>
+
+    <div class="courses">
+      <!-- 1 -->
+      <article class="course c1">
+        <div class="chead">
+          <span class="cnum" aria-hidden="true">01</span>
+          <span class="ctag" data-i18n="c1.tag">대표 코스</span>
+        </div>
+        <h3 data-i18n="c1.name">K-김치 · 발효 체험</h3>
+        <p class="csub" data-i18n="c1.sub">K-Kimchi &amp; Fermentation</p>
+        <p class="cdesc" data-i18n="c1.desc">소금에 절인 배추에 양념을 직접 버무리고, 발효가 왜 한국의 식탁을 바꿨는지 40분 안에 이해합니다. 인사동 뮤지엄김치간의 단체 프로그램을 레퍼런스로 구성했습니다.</p>
+        <dl class="specs">
+          <div><dt data-i18n="spec.time">시간</dt><dd data-i18n="c1.time">2시간 (체험 40분 + 관람)</dd></div>
+          <div><dt data-i18n="spec.size">인원</dt><dd data-i18n="c1.size">16~24인</dd></div>
+          <div><dt data-i18n="spec.lang">언어</dt><dd data-i18n="c1.lang">영어 · 한국어</dd></div>
+          <div><dt data-i18n="spec.place">장소</dt><dd data-i18n="c1.place">종로 인사동</dd></div>
+        </dl>
+        <ul class="includes">
+          <li data-i18n="c1.i1">체험 재료 · 앞치마 · 포장</li>
+          <li data-i18n="c1.i2">박물관 관람 (20인 이상 단체 기준)</li>
+          <li data-i18n="c1.i3">영어 진행 호스트 동행</li>
+        </ul>
+        <p class="cnote" data-i18n="c1.note">새우젓·젓갈 알레르기는 사전에 확인합니다. 비건·할랄은 파트너 협의. 24인을 넘으면 2개 세션으로 나눕니다.</p>
+        <p class="cmeta"><b data-i18n="ref">레퍼런스</b><span data-i18n="c1.ref">뮤지엄김치간(풀무원) · 인사동 — 파트너십 협의 중</span></p>
+        <div class="cfoot">
+          <span class="price">₩69,000<small data-i18n="cfoot.basis">파일럿 기준가 / 인</small></span>
+          <button class="btn gho sm" type="button" data-pick="kimchi" data-i18n="cfoot.pick">이 코스로 견적</button>
+        </div>
+      </article>
+
+      <!-- 2 -->
+      <article class="course c2">
+        <div class="chead">
+          <span class="cnum" aria-hidden="true">02</span>
+          <span class="ctag" data-i18n="c2.tag">20인 이상</span>
+        </div>
+        <h3 data-i18n="c2.name">전통 떡 · 다식 만들기</h3>
+        <p class="csub" data-i18n="c2.sub">Tteok &amp; Dasik Workshop</p>
+        <p class="cdesc" data-i18n="c2.desc">쌀가루를 빚어 절편 두 가지와 다식을 만듭니다. 손끝으로 익히는 한국의 의례 음식 — 완성품은 포장해 돌아갑니다. 종로 떡박물관의 외국인 단체 프로그램을 레퍼런스로 삼았습니다.</p>
+        <dl class="specs">
+          <div><dt data-i18n="spec.time">시간</dt><dd data-i18n="c2.time">90분 (관람 포함)</dd></div>
+          <div><dt data-i18n="spec.size">인원</dt><dd data-i18n="c2.size">20인 이상</dd></div>
+          <div><dt data-i18n="spec.lang">언어</dt><dd data-i18n="c2.lang">영어 지원 협의</dd></div>
+          <div><dt data-i18n="spec.place">장소</dt><dd data-i18n="c2.place">종로 돈화문로</dd></div>
+        </dl>
+        <ul class="includes">
+          <li data-i18n="c2.i1">재료 · 도구 · 포장</li>
+          <li data-i18n="c2.i2">박물관 관람 포함</li>
+          <li data-i18n="c2.i3">비체험 인솔자 1인 동반</li>
+        </ul>
+        <p class="cnote" data-i18n="c2.note">시식은 별도입니다. 떡박물관 기준 취소는 3일 전까지이며, 당일~2일 전에는 위약금이 발생합니다.</p>
+        <p class="cmeta"><b data-i18n="ref">레퍼런스</b><span data-i18n="c2.ref">떡박물관 · 종로 — 파트너십 협의 중</span></p>
+        <div class="cfoot">
+          <span class="price">₩69,000<small data-i18n="cfoot.basis">파일럿 기준가 / 인</small></span>
+          <button class="btn gho sm" type="button" data-pick="tteok" data-i18n="cfoot.pick">이 코스로 견적</button>
+        </div>
+      </article>
+
+      <!-- 3 -->
+      <article class="course c3">
+        <div class="chead">
+          <span class="cnum" aria-hidden="true">03</span>
+          <span class="ctag" data-i18n="c3.tag">커스텀</span>
+        </div>
+        <h3 data-i18n="c3.name">도자 · 국악 팀빌딩</h3>
+        <p class="csub" data-i18n="c3.sub">Ceramics &amp; Gugak Team-building</p>
+        <p class="cdesc" data-i18n="c3.desc">세라믹 원데이, 슬립캐스팅, 장구·사물놀이 중 팀에 맞는 조합을 고릅니다. 손에 남는 그릇과 몸에 남는 리듬으로 팀이 하나가 되는 2~3시간.</p>
+        <dl class="specs">
+          <div><dt data-i18n="spec.time">시간</dt><dd data-i18n="c3.time">2~3시간</dd></div>
+          <div><dt data-i18n="spec.size">인원</dt><dd data-i18n="c3.size">20~40인</dd></div>
+          <div><dt data-i18n="spec.lang">언어</dt><dd data-i18n="c3.lang">영어 클래스 이력</dd></div>
+          <div><dt data-i18n="spec.place">장소</dt><dd data-i18n="c3.place">강남 · 성수 · 서초</dd></div>
+        </dl>
+        <ul class="includes">
+          <li data-i18n="c3.i1">옵션 3종 중 선택 (도자 2 · 국악 1)</li>
+          <li data-i18n="c3.i2">강사 · 재료 · 작업복</li>
+          <li data-i18n="c3.i3">완성품 택배 (도자기, 협의)</li>
+        </ul>
+        <p class="cnote" data-i18n="c3.note">도자기는 굽기와 택배에 2~4주가 걸립니다. 국립국악원은 회당 25인 정원이라 25인을 넘으면 2개 클래스로 나눕니다.</p>
+        <p class="cmeta"><b data-i18n="ref">레퍼런스</b><span data-i18n="c3.ref">세라듀(영어 클래스) · 그루의그릇(예산 맞춤) · 국립국악원 — 각각 협의 중</span></p>
+        <div class="cfoot">
+          <span class="price">₩69,000<small data-i18n="cfoot.basis">파일럿 기준가 / 인</small></span>
+          <button class="btn gho sm" type="button" data-pick="craft" data-i18n="cfoot.pick">이 코스로 견적</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- PACKAGES -->
+  <section class="wrap section" id="packages">
+    <div class="shead">
+      <span class="sno">02</span>
+      <h2 data-i18n="pkg.title">파일럿 패키지 — 인원 기준</h2>
+      <p data-i18n="pkg.lead">최소 16인, 1인 기준가 ₩69,000. 아래 금액은 예상치이며 부가세·이동·통역은 별도입니다. 확정 견적은 상담 후 서면으로 드립니다.</p>
+    </div>
+
+    <div class="tiers">
+      <div class="tier">
+        <h3 data-i18n="t1.name">Team</h3>
+        <p class="th" data-i18n="t1.head">16~19인 · 반나절</p>
+        <p class="tp"><span data-i18n="t1.price">₩1,104,000~1,311,000</span><small data-i18n="t1.priceSub">예상 · 1인 ₩69,000 기준</small></p>
+        <ul>
+          <li data-i18n="t1.i1">코스 1개 (2~3시간)</li>
+          <li data-i18n="t1.i2">영어 진행 호스트 1인</li>
+          <li data-i18n="t1.i3">사전 브리핑 15분</li>
+          <li data-i18n="t1.i4">48시간 내 요약 리포트 1장</li>
+        </ul>
+        <button class="btn gho block" type="button" data-pick="kimchi" data-heads="18" data-i18n="t.cta">이 규모로 견적</button>
+      </div>
+      <div class="tier mid">
+        <span class="tbadge" data-i18n="t2.badge">추천</span>
+        <h3 data-i18n="t2.name">Group</h3>
+        <p class="th" data-i18n="t2.head">20~24인 · 반나절</p>
+        <p class="tp"><span data-i18n="t2.price">₩1,380,000~1,656,000</span><small data-i18n="t2.priceSub">예상 · 1인 ₩69,000 기준</small></p>
+        <ul>
+          <li data-i18n="t2.i1">Team의 모든 항목</li>
+          <li data-i18n="t2.i2">안전·알레르기 익명 설문</li>
+          <li data-i18n="t2.i3">현장 사진 15장</li>
+          <li data-i18n="t2.i4">다국어 요약 (EN·KO)</li>
+        </ul>
+        <button class="btn pri block" type="button" data-pick="tteok" data-heads="22" data-i18n="t.cta2">이 규모로 견적</button>
+      </div>
+      <div class="tier">
+        <h3 data-i18n="t3.name">Summit</h3>
+        <p class="th" data-i18n="t3.head">25~30인 · 2트랙</p>
+        <p class="tp"><span data-i18n="t3.price">₩1,725,000~2,070,000</span><small data-i18n="t3.priceSub">예상 · 1인 ₩69,000 기준</small></p>
+        <ul>
+          <li data-i18n="t3.i1">Group의 모든 항목</li>
+          <li data-i18n="t3.i2">2트랙 병렬 진행</li>
+          <li data-i18n="t3.i3">호스트 2인</li>
+          <li data-i18n="t3.i4">팀별 결과 발표 10분</li>
+        </ul>
+        <button class="btn gho block" type="button" data-pick="craft" data-heads="28" data-i18n="t.cta">이 규모로 견적</button>
+      </div>
+    </div>
+
+    <!-- 계산기 -->
+    <div class="calc" id="calc">
+      <div class="calc-head">
+        <h3 data-i18n="calc.title">간이 견적 계산기</h3>
+        <span data-i18n="calc.est">예상치 · 확정 아님</span>
+      </div>
+      <div class="calc-body">
+        <div>
+          <div class="field">
+            <label for="ccourse" data-i18n="calc.course">희망 코스</label>
+            <select id="ccourse">
+              <option value="kimchi" data-i18n="opt.kimchi">K-김치 · 발효 체험</option>
+              <option value="tteok" data-i18n="opt.tteok">전통 떡 · 다식 만들기</option>
+              <option value="craft" data-i18n="opt.craft">도자 · 국악 팀빌딩</option>
+              <option value="undecided" data-i18n="opt.undecided">아직 미정</option>
+            </select>
+          </div>
+          <div class="field">
+            <span class="flabel" id="headsLbl" data-i18n="calc.heads">인원 (16~40명)</span>
+            <div class="hcount">
+              <button type="button" id="hMinus" aria-label="Decrease headcount">−</button>
+              <input type="number" id="cheads" value="20" min="16" max="40" step="1" inputmode="numeric" aria-labelledby="headsLbl">
+              <span class="unit" data-i18n="calc.unit">명</span>
+              <button type="button" id="hPlus" aria-label="Increase headcount">+</button>
+            </div>
+            <p class="hint" data-i18n="calc.headsHint">16인 미만은 별도 견적으로만 가능합니다.</p>
+          </div>
+          <div class="field">
+            <span class="flabel" data-i18n="calc.extras">추가 항목 (협의)</span>
+            <div class="extras">
+              <label class="extra"><input type="checkbox" id="exPhoto" data-price="200000"><span data-i18n="ex.photo">사진·영상 기록</span><em>+₩200,000</em></label>
+              <label class="extra"><input type="checkbox" id="exBus" data-price="350000"><span data-i18n="ex.bus">서울 시내 왕복 버스</span><em>+₩350,000</em></label>
+              <label class="extra"><input type="checkbox" id="exReport" data-price="150000"><span data-i18n="ex.report">다국어 온보딩 리포트</span><em>+₩150,000</em></label>
+              <label class="extra"><input type="checkbox" id="exBrief" data-price="100000"><span data-i18n="ex.brief">사내 사전 브리핑 30분</span><em>+₩100,000</em></label>
+            </div>
+          </div>
+        </div>
+        <div class="calcout" aria-live="polite">
+          <div class="calc-lines" id="calcLines"></div>
+          <div class="calc-total">
+            <span class="tl" data-i18n="calc.total">예상 합계</span>
+            <span class="tv" id="calcTotal">₩1,380,000</span>
+          </div>
+          <p class="calc-warn" id="calcWarn" hidden></p>
+          <p class="calc-fine" data-i18n="calc.fine">부가세·이동·통역 별도. 파트너 일정과 성수기에 따라 달라집니다. 이 금액은 청구서가 아닙니다.</p>
+          <button class="btn pri" type="button" id="calcApply" data-i18n="calc.apply">이 견적으로 문의하기</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section class="wrap section" id="process">
+    <div class="shead">
+      <span class="sno">03</span>
+      <h2 data-i18n="proc.title">문의부터 리포트까지</h2>
+      <p data-i18n="proc.lead">확정 전에는 비용이 없습니다. 파트너 일정이 잡히고 서면 견적에 동의하신 뒤에만 계약금을 받습니다.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><b data-i18n="p1.t">문의</b><p data-i18n="p1.d">폼 또는 메일. 영업일 24시간 안에 회신합니다.</p></div>
+      <div class="step"><b data-i18n="p2.t">30분 상담</b><p data-i18n="p2.d">인원·예산·목적·일정을 듣고 코스 1~2개를 추천합니다.</p></div>
+      <div class="step"><b data-i18n="p3.t">확정 · 계약</b><p data-i18n="p3.d">파트너 일정 확인 후 서면 견적. 계약금 30%.</p></div>
+      <div class="step"><b data-i18n="p4.t">사전 체크</b><p data-i18n="p4.d">D-3 익명 안전·알레르기 설문, 동선·집결 안내.</p></div>
+      <div class="step"><b data-i18n="p5.t">현장 · 리포트</b><p data-i18n="p5.d">호스트 동행, 48시간 내 사진과 요약 리포트.</p></div>
+    </div>
+  </section>
+
+  <!-- TRUST -->
+  <section class="wrap section" id="trust">
+    <div class="shead">
+      <span class="sno">04</span>
+      <h2 data-i18n="trust.title">운영 기준을 먼저 적습니다</h2>
+      <p data-i18n="trust.lead">회사가 외국인 팀을 맡길 때 확인하는 것들 — 언어, 안전, 환불, 개인정보. 말이 아니라 계약서와 절차로 남깁니다.</p>
+    </div>
+    <div class="trust">
+      <div class="tcard"><div class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></div><h3 data-i18n="tr1.t">영어 진행 호스트</h3><p data-i18n="tr1.d">팀의 업종과 목적을 사전에 브리핑받은 호스트가 진행합니다. 통역이 필요하면 인원·시간에 따라 별도 견적으로 붙입니다.</p></div>
+      <div class="tcard"><div class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><h3 data-i18n="tr2.t">안전 · 알레르기 사전 확인</h3><p data-i18n="tr2.d">D-3에 익명 설문 링크를 보냅니다. 새우젓·견과·글루텐 등 재료 알레르기와 종교·비건 조건을 파트너에 전달하고 응급 연락 체계를 확인합니다.</p></div>
+      <div class="tcard"><div class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14l-4-4 4-4"/><path d="M5 10h9a5 5 0 010 10h-3"/></svg></div><h3 data-i18n="tr3.t">일정 변경 · 환불</h3><p data-i18n="tr3.d">표준 기준은 D-7 이전 무료 변경 1회, D-3 50%, D-1 이후 환불 불가입니다. 파트너 자체 위약금이 더 엄격하면 그 기준을 따르며, 계약서에 먼저 적습니다.</p></div>
+      <div class="tcard"><div class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></div><h3 data-i18n="tr4.t">개인정보 최소 수집</h3><p data-i18n="tr4.d">계정을 만들지 않습니다. 참가자 명단·연락처를 받지 않고, 이 페이지의 입력값은 브라우저에만 남습니다. 메일로 보낼 때만 전달됩니다.</p></div>
+      <div class="tcard"><div class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></div><h3 data-i18n="tr5.t">가격 투명성</h3><p data-i18n="tr5.d">확정 전에는 비용이 없습니다. 견적서에 파트너 비용·운영비·부가세를 항목별로 나눠 적고, 숨은 수수료를 두지 않습니다.</p></div>
+      <div class="tcard"><div class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7"/><path d="M2 20h20"/></svg></div><h3 data-i18n="tr6.t">검증 가능한 기록</h3><p data-i18n="tr6.d">파일럿 전에는 후기를 쓰지 않습니다. 파일럿 후에는 실제 만족도와 변경 사항만 숫자로 공개합니다.</p></div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="wrap section" id="faq">
+    <div class="shead">
+      <span class="sno">05</span>
+      <h2 data-i18n="faq.title">자주 묻는 질문</h2>
+    </div>
+    <div class="faq">
+      <details><summary><span class="q">Q1</span><span data-i18n="f1.q">16인 미만도 가능한가요?</span><span class="plus" aria-hidden="true">+</span></summary><div class="ans" data-i18n="f1.a">파일럿 기준은 16인 이상입니다. 10~15인은 국립국악원(클래스당 25인) 같은 소규모 옵션으로 별도 견적이 가능하지만, 1인 단가가 올라갑니다.</div></details>
+      <details><summary><span class="q">Q2</span><span data-i18n="f2.q">영어만 가능한가요?</span><span class="plus" aria-hidden="true">+</span></summary><div class="ans" data-i18n="f2.a">기본은 영어 진행입니다. 한국어·중국어·일본어 통역은 인원과 시간에 따라 별도 견적입니다.</div></details>
+      <details><summary><span class="q">Q3</span><span data-i18n="f3.q">결제와 증빙은 어떻게 되나요?</span><span class="plus" aria-hidden="true">+</span></summary><div class="ans" data-i18n="f3.a">확정 계약 후 계약금 30%, 행사 후 잔금을 청구합니다. 세금계산서 또는 인보이스를 발행하며, 사업 형태 확정 후 발행 주체를 서면으로 안내합니다.</div></details>
+      <details><summary><span class="q">Q4</span><span data-i18n="f4.q">사진 촬영과 초상권은요?</span><span class="plus" aria-hidden="true">+</span></summary><div class="ans" data-i18n="f4.a">촬영은 선택입니다. 촬영할 때는 참가자 동의서를 받고, 동의하지 않은 사람은 결과물에서 제외합니다.</div></details>
+      <details><summary><span class="q">Q5</span><span data-i18n="f5.q">날짜를 바꾸거나 취소하면요?</span><span class="plus" aria-hidden="true">+</span></summary><div class="ans" data-i18n="f5.a">위 환불 기준을 적용합니다. 파트너 위약금이 발생하는 경우 그 금액을 먼저 안내하고 동의를 받은 뒤 진행합니다.</div></details>
+      <details><summary><span class="q">Q6</span><span data-i18n="f6.q">파트너가 아직 확정되지 않았는데 계약할 수 있나요?</span><span class="plus" aria-hidden="true">+</span></summary><div class="ans" data-i18n="f6.a">아니요. 파트너 일정이 확정되고 서면 견적에 동의하신 뒤에만 계약금을 받습니다. 그 전에는 어떤 비용도 청구하지 않습니다.</div></details>
+      <details><summary><span class="q">Q7</span><span data-i18n="f7.q">왜 가격이 '기준가'인가요?</span><span class="plus" aria-hidden="true">+</span></summary><div class="ans" data-i18n="f7.a">파트너 단가·성수기·인원에 따라 달라지기 때문입니다. 낮은 확정가를 먼저 보여주고 나중에 올리는 방식은 쓰지 않습니다.</div></details>
+    </div>
+  </section>
+
+  <!-- APPLY -->
+  <section class="wrap section" id="apply">
+    <div class="shead">
+      <span class="sno">06</span>
+      <h2 data-i18n="apply.title">파일럿 견적 요청</h2>
+      <p data-i18n="apply.lead">영업일 24시간 안에 회신합니다. 확정 전 비용은 없습니다. 아래 내용을 확인한 뒤 메일 앱으로 보내거나 요약을 복사해 보내 주세요.</p>
+    </div>
+
+    <div class="applygrid">
+      <aside class="applynote">
+        <h3 data-i18n="an.title">보내기 전에</h3>
+        <ul>
+          <li data-i18n="an.1">입력값은 이 브라우저 안에만 있습니다. 서버로 자동 전송되지 않습니다.</li>
+          <li data-i18n="an.2">'메일 앱으로 보내기'를 누를 때만 내용이 메일로 전달됩니다.</li>
+          <li data-i18n="an.3">참가자 개인정보·명단은 받지 않습니다. 인원 수만 알려 주세요.</li>
+          <li data-i18n="an.4">확정 전에는 계약금을 받지 않습니다.</li>
+        </ul>
+        <p class="mail"><span data-i18n="an.mail">메일 앱이 없다면</span> <a href="mailto:coater18@gmail.com">coater18@gmail.com</a><span data-i18n="an.mail2"> 으로 같은 내용을 보내 주세요.</span></p>
+      </aside>
+
+      <form class="apply" id="applyForm" novalidate>
+        <div class="frow">
+          <div class="field">
+            <label for="fOrg"><span data-i18n="fm.org">회사 · 단체명</span><span class="req">*</span></label>
+            <input id="fOrg" name="org" type="text" maxlength="80" autocomplete="organization" placeholder="예: ALTANA Korea" required>
+            <span class="err" id="eOrg" aria-live="polite"></span>
+          </div>
+          <div class="field">
+            <label for="fName" data-i18n="fm.name">담당자 이름</label>
+            <input id="fName" name="name" type="text" maxlength="40" autocomplete="name" placeholder="예: JK Jung">
+            <span class="err" id="eName" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="frow">
+          <div class="field">
+            <label for="fEmail"><span data-i18n="fm.email">업무 이메일</span><span class="req">*</span></label>
+            <input id="fEmail" name="email" type="email" maxlength="120" autocomplete="email" inputmode="email" placeholder="name@company.com" required>
+            <span class="err" id="eEmail" aria-live="polite"></span>
+          </div>
+          <div class="field">
+            <label for="fHeads"><span data-i18n="fm.heads">인원 (16~60명)</span><span class="req">*</span></label>
+            <input id="fHeads" name="heads" type="number" min="16" max="60" step="1" value="20" inputmode="numeric" required>
+            <span class="err" id="eHeads" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="frow">
+          <div class="field">
+            <label for="fCourse"><span data-i18n="fm.course">희망 코스</span><span class="req">*</span></label>
+            <select id="fCourse" name="course" required>
+              <option value="kimchi" data-i18n="opt.kimchi">K-김치 · 발효 체험</option>
+              <option value="tteok" data-i18n="opt.tteok">전통 떡 · 다식 만들기</option>
+              <option value="craft" data-i18n="opt.craft">도자 · 국악 팀빌딩</option>
+              <option value="undecided" data-i18n="opt.undecided">아직 미정</option>
+            </select>
+            <span class="err" id="eCourse" aria-live="polite"></span>
+          </div>
+          <div class="field">
+            <label for="fDate" data-i18n="fm.date">희망 날짜</label>
+            <input id="fDate" name="date" type="date">
+            <label class="check" for="fDateUnknown"><input type="checkbox" id="fDateUnknown"><span data-i18n="fm.dateUnknown">아직 미정 — 상담 후 정하고 싶어요</span></label>
+            <span class="err" id="eDate" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="frow">
+          <div class="field">
+            <label for="fLang" data-i18n="fm.lang">선호 언어</label>
+            <select id="fLang" name="lang">
+              <option value="en" data-i18n="lang.en">English</option>
+              <option value="both" data-i18n="lang.both">한국어 + English</option>
+              <option value="ko" data-i18n="lang.ko">한국어</option>
+              <option value="etc" data-i18n="lang.etc">기타 (요청사항에 기재)</option>
+            </select>
+            <span class="err" id="eLang" aria-live="polite"></span>
+          </div>
+          <div class="field">
+            <label for="fNote" data-i18n="fm.note">요청사항</label>
+            <textarea id="fNote" name="note" maxlength="500" rows="3" data-i18n-ph="fm.notePh" placeholder="예산, 목적, 알레르기·종교 조건, 원하는 시간대"></textarea>
+            <div class="counter"><span id="noteCount">0</span>/500</div>
+          </div>
+        </div>
+        <label class="check" for="fConsent"><input type="checkbox" id="fConsent"><span><span data-i18n="fm.consent">개인정보 최소 수집 안내를 확인했으며, 이 요청이 확정 예약이 아님을 이해합니다.</span> <span class="req">*</span></span></label>
+        <span class="err" id="eConsent" aria-live="polite"></span>
+        <div class="formactions">
+          <button class="btn pri" type="submit" data-i18n="fm.submit">요약 만들기</button>
+          <button class="btn gho" type="reset" data-i18n="fm.reset">입력 지우기</button>
+        </div>
+        <p class="fineprint" data-i18n="fm.fine">보내는 사람의 메일 앱이 열립니다. 자동 발송되지 않으며, 내용을 확인하고 직접 보내 주세요.</p>
+        <noscript><p class="fineprint">이 폼은 JavaScript가 필요합니다. coater18@gmail.com 으로 직접 메일을 보내 주세요.</p></noscript>
+      </form>
+    </div>
+
+    <div class="summary" id="sumPanel" hidden>
+      <h3><span class="ok" aria-hidden="true">✓</span><span data-i18n="sum.title">요약이 준비되었습니다</span></h3>
+      <p class="sdesc" data-i18n="sum.desc">아래 내용을 메일로 보내거나 복사해 주세요. 이 화면을 닫으면 입력값은 남지 않습니다.</p>
+      <pre id="sumText" tabindex="0"></pre>
+      <div class="sumbtns">
+        <a class="btn pri" id="sumMail" href="mailto:coater18@gmail.com" data-i18n="sum.mail">메일 앱으로 보내기</a>
+        <button class="btn gho" type="button" id="sumCopy" data-i18n="sum.copy">요약 복사</button>
+        <button class="btn gho" type="button" id="sumClose" data-i18n="sum.close">닫기</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid2">
+      <div>
+        <div class="fbrand"><span class="bmark" aria-hidden="true">K</span><b>K-Culture Onboarding Studio</b></div>
+        <p data-i18n="ft.desc">외국인 팀·주재원·인바운드 단체를 위한 반나절 한국 문화 온보딩. 서울에서 영어로 진행하며, 기획·섭외·현장·정산을 한 창구에서 맡습니다.</p>
+        <div class="flinks">
+          <a href="#programs" data-i18n="nav.programs">코스</a>
+          <a href="#packages" data-i18n="nav.packages">패키지·견적</a>
+          <a href="#trust" data-i18n="nav.trust">운영 기준</a>
+          <a href="#apply" data-i18n="nav.apply">견적 문의</a>
+          <a href="mailto:coater18@gmail.com">coater18@gmail.com</a>
+        </div>
+      </div>
+      <div>
+        <p style="margin-top:0" data-i18n="ft.honest">표시된 레퍼런스 업체는 프로그램 벤치마크이며 제휴 체결을 의미하지 않습니다. 가격·일정·파트너는 협의 중이고, 확정 전에는 비용이 발생하지 않습니다.</p>
+        <p data-i18n="ft.privacy">개인정보: 계정 없음 · 참가자 명단 미수집 · 입력값은 브라우저에만 · 메일 발송 시에만 전달</p>
+        <p data-i18n="ft.offline">오프라인에서도 열립니다 (PWA). 설치·로그인 불필요.</p>
+      </div>
+    </div>
+    <p class="legal">© 2026 K-Culture Onboarding Studio · JK · <span data-i18n="ft.legal">파일럿 단계의 B2B 서비스로, 사업자 정보·계약 주체는 계약 시 서면으로 안내합니다.</span></p>
+  </div>
+</footer>
+
+<div class="stickycta">
+  <a class="btn gho" href="#programs" data-i18n="sticky.programs">코스 보기</a>
+  <a class="btn pri" href="#apply" data-i18n="sticky.apply">견적 요청</a>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script nonce="kc2026">
+(function () {
+  'use strict';
+
+  /* ─────────── 번역 ─────────── */
+  var I18N = {
+    ko: {
+      'a11y.skip': '코스로 건너뛰기',
+      'doc.title': 'K-컬처 온보딩 스튜디오 — 외국인 팀을 위한 반나절 한국 문화 온보딩',
+      'brand.name': 'K-컬처 온보딩 스튜디오',
+      'brand.sub': 'K-Culture Onboarding Studio',
+      'nav.programs': '코스', 'nav.packages': '패키지·견적', 'nav.process': '진행 방식',
+      'nav.trust': '운영 기준', 'nav.apply': '견적 문의', 'nav.cta': '견적 요청',
+      'hero.kicker': 'B2B 팀 온보딩 · 서울 · 16인 이상',
+      'hero.title': '한국에 온 팀이<br>첫날부터 <em>하나가 되도록</em>.',
+      'hero.lead': '김치, 떡, 도자기, 국악. 서울에서 <b>반나절</b>, 영어 진행으로. 주재원·외국인 신입·인바운드 단체를 위한 문화 온보딩을 기획부터 정산까지 대행합니다.',
+      'hero.cta1': '파일럿 견적 요청', 'hero.cta2': '3개 코스 보기',
+      'hero.f1': '16인 이상 단체', 'hero.f2': '영어 진행', 'hero.f3': '서울 3개 권역', 'hero.f4': '확정 전 비용 0원',
+      'card.title': '파일럿 한눈에', 'card.sub': '16~30인 팀을 위한 반나절 프로그램',
+      'card.k1': '최소 인원', 'card.v1': '16명<small>최대 30명(2트랙 시 40명)</small>',
+      'card.k2': '진행 언어', 'card.v2': 'English<small>한국어·통역 옵션</small>',
+      'card.k3': '소요 시간', 'card.v3': '2~3시간<small>반나절 기준</small>',
+      'card.k4': '장소', 'card.v4': '서울<small>종로 · 강남 · 서초</small>',
+      'card.priceL': '기준가 (1인)', 'card.per': '/ 인',
+      'card.note': '파일럿 견적 기준 · 부가세·이동 별도. 파트너 협의에 따라 달라지며, 확정 전에는 비용이 없습니다.',
+      'notice.title': '정직하게 먼저 말씀드립니다 — 지금은 파일럿입니다.',
+      'notice.body': '모든 가격과 조건은 <b>파일럿 견적 기준</b>이며, 체험 업체와 직접 제휴를 협의 중입니다. 확정 견적·일정은 상담 후 서면으로 드립니다. 실제 후기가 쌓이기 전까지 후기 섹션은 운영하지 않고, 아래 레퍼런스 업체는 프로그램 벤치마크일 뿐 제휴 체결을 의미하지 않습니다.',
+      'who.1t': '신규 주재원', 'who.1s': '한국 도착 첫 30일',
+      'who.2t': '외국인 인턴·신입', 'who.2s': '팀 합류 첫 주',
+      'who.3t': '글로벌 팀 오프사이트', 'who.3s': '반나절 팀빌딩',
+      'who.4t': '인바운드 바이어·파트너', 'who.4s': '방문 일정에 문화 한 끼',
+      'programs.title': '세 가지 코스, 하나의 목적',
+      'programs.lead': '관광 체험이 아니라 온보딩입니다. 손으로 만들고, 함께 먹고, 팀이 서로를 알아가는 시간. 모든 코스는 16인 이상 단체 기준으로 설계했습니다.',
+      'c1.tag': '대표 코스', 'c1.name': 'K-김치 · 발효 체험', 'c1.sub': 'K-Kimchi & Fermentation',
+      'c1.desc': '소금에 절인 배추에 양념을 직접 버무리고, 발효가 왜 한국의 식탁을 바꿨는지 40분 안에 이해합니다. 인사동 뮤지엄김치간의 단체 프로그램을 레퍼런스로 구성했습니다.',
+      'c1.time': '2시간 (체험 40분 + 관람)', 'c1.size': '16~24인', 'c1.lang': '영어 · 한국어', 'c1.place': '종로 인사동',
+      'c1.i1': '체험 재료 · 앞치마 · 포장', 'c1.i2': '박물관 관람 (20인 이상 단체 기준)', 'c1.i3': '영어 진행 호스트 동행',
+      'c1.note': '새우젓·젓갈 알레르기는 사전에 확인합니다. 비건·할랄은 파트너 협의. 24인을 넘으면 2개 세션으로 나눕니다.',
+      'c1.ref': '뮤지엄김치간(풀무원) · 인사동 — 파트너십 협의 중',
+      'c2.tag': '20인 이상', 'c2.name': '전통 떡 · 다식 만들기', 'c2.sub': 'Tteok & Dasik Workshop',
+      'c2.desc': '쌀가루를 빚어 절편 두 가지와 다식을 만듭니다. 손끝으로 익히는 한국의 의례 음식 — 완성품은 포장해 돌아갑니다. 종로 떡박물관의 외국인 단체 프로그램을 레퍼런스로 삼았습니다.',
+      'c2.time': '90분 (관람 포함)', 'c2.size': '20인 이상', 'c2.lang': '영어 지원 협의', 'c2.place': '종로 돈화문로',
+      'c2.i1': '재료 · 도구 · 포장', 'c2.i2': '박물관 관람 포함', 'c2.i3': '비체험 인솔자 1인 동반',
+      'c2.note': '시식은 별도입니다. 떡박물관 기준 취소는 3일 전까지이며, 당일~2일 전에는 위약금이 발생합니다.',
+      'c2.ref': '떡박물관 · 종로 — 파트너십 협의 중',
+      'c3.tag': '커스텀', 'c3.name': '도자 · 국악 팀빌딩', 'c3.sub': 'Ceramics & Gugak Team-building',
+      'c3.desc': '세라믹 원데이, 슬립캐스팅, 장구·사물놀이 중 팀에 맞는 조합을 고릅니다. 손에 남는 그릇과 몸에 남는 리듬으로 팀이 하나가 되는 2~3시간.',
+      'c3.time': '2~3시간', 'c3.size': '20~40인', 'c3.lang': '영어 클래스 이력', 'c3.place': '강남 · 성수 · 서초',
+      'c3.i1': '옵션 3종 중 선택 (도자 2 · 국악 1)', 'c3.i2': '강사 · 재료 · 작업복', 'c3.i3': '완성품 택배 (도자기, 협의)',
+      'c3.note': '도자기는 굽기와 택배에 2~4주가 걸립니다. 국립국악원은 회당 25인 정원이라 25인을 넘으면 2개 클래스로 나눕니다.',
+      'c3.ref': '세라듀(영어 클래스) · 그루의그릇(예산 맞춤) · 국립국악원 — 각각 협의 중',
+      'spec.time': '시간', 'spec.size': '인원', 'spec.lang': '언어', 'spec.place': '장소',
+      'ref': '레퍼런스', 'cfoot.basis': '파일럿 기준가 / 인', 'cfoot.pick': '이 코스로 견적',
+      'pkg.title': '파일럿 패키지 — 인원 기준',
+      'pkg.lead': '최소 16인, 1인 기준가 ₩69,000. 아래 금액은 예상치이며 부가세·이동·통역은 별도입니다. 확정 견적은 상담 후 서면으로 드립니다.',
+      't1.name': 'Team', 't1.head': '16~19인 · 반나절', 't1.price': '₩1,104,000~1,311,000', 't1.priceSub': '예상 · 1인 ₩69,000 기준',
+      't1.i1': '코스 1개 (2~3시간)', 't1.i2': '영어 진행 호스트 1인', 't1.i3': '사전 브리핑 15분', 't1.i4': '48시간 내 요약 리포트 1장',
+      't2.badge': '추천', 't2.name': 'Group', 't2.head': '20~24인 · 반나절', 't2.price': '₩1,380,000~1,656,000', 't2.priceSub': '예상 · 1인 ₩69,000 기준',
+      't2.i1': 'Team의 모든 항목', 't2.i2': '안전·알레르기 익명 설문', 't2.i3': '현장 사진 15장', 't2.i4': '다국어 요약 (EN·KO)',
+      't3.name': 'Summit', 't3.head': '25~30인 · 2트랙', 't3.price': '₩1,725,000~2,070,000', 't3.priceSub': '예상 · 1인 ₩69,000 기준',
+      't3.i1': 'Group의 모든 항목', 't3.i2': '2트랙 병렬 진행', 't3.i3': '호스트 2인', 't3.i4': '팀별 결과 발표 10분',
+      't.cta': '이 규모로 견적', 't.cta2': '이 규모로 견적',
+      'calc.title': '간이 견적 계산기', 'calc.est': '예상치 · 확정 아님',
+      'calc.course': '희망 코스', 'calc.heads': '인원 (16~40명)', 'calc.unit': '명', 'calc.headsHint': '16인 미만은 별도 견적으로만 가능합니다.',
+      'calc.extras': '추가 항목 (협의)', 'calc.total': '예상 합계', 'calc.apply': '이 견적으로 문의하기',
+      'calc.fine': '부가세·이동·통역 별도. 파트너 일정과 성수기에 따라 달라집니다. 이 금액은 청구서가 아닙니다.',
+      'opt.kimchi': 'K-김치 · 발효 체험', 'opt.tteok': '전통 떡 · 다식 만들기', 'opt.craft': '도자 · 국악 팀빌딩', 'opt.undecided': '아직 미정',
+      'ex.photo': '사진·영상 기록', 'ex.bus': '서울 시내 왕복 버스', 'ex.report': '다국어 온보딩 리포트', 'ex.brief': '사내 사전 브리핑 30분',
+      'calc.perLine': '{n}명 × ₩69,000', 'calc.extra': '추가 항목', 'calc.warnKimchi': '김치 코스는 24인 정원입니다. 25인 이상은 2개 세션으로 진행하며, 견적은 상담에서 확정합니다.', 'calc.warnTteok': '떡 코스는 20인 이상부터입니다. 20인 미만은 다른 코스로 안내드립니다.', 'calc.warnCraft': '국악은 회당 25인, 도자기는 최대 40인까지 가능합니다. 초과 시 2트랙으로 나눕니다.',
+      'proc.title': '문의부터 리포트까지', 'proc.lead': '확정 전에는 비용이 없습니다. 파트너 일정이 잡히고 서면 견적에 동의하신 뒤에만 계약금을 받습니다.',
+      'p1.t': '문의', 'p1.d': '폼 또는 메일. 영업일 24시간 안에 회신합니다.',
+      'p2.t': '30분 상담', 'p2.d': '인원·예산·목적·일정을 듣고 코스 1~2개를 추천합니다.',
+      'p3.t': '확정 · 계약', 'p3.d': '파트너 일정 확인 후 서면 견적. 계약금 30%.',
+      'p4.t': '사전 체크', 'p4.d': 'D-3 익명 안전·알레르기 설문, 동선·집결 안내.',
+      'p5.t': '현장 · 리포트', 'p5.d': '호스트 동행, 48시간 내 사진과 요약 리포트.',
+      'trust.title': '운영 기준을 먼저 적습니다', 'trust.lead': '회사가 외국인 팀을 맡길 때 확인하는 것들 — 언어, 안전, 환불, 개인정보. 말이 아니라 계약서와 절차로 남깁니다.',
+      'tr1.t': '영어 진행 호스트', 'tr1.d': '팀의 업종과 목적을 사전에 브리핑받은 호스트가 진행합니다. 통역이 필요하면 인원·시간에 따라 별도 견적으로 붙입니다.',
+      'tr2.t': '안전 · 알레르기 사전 확인', 'tr2.d': 'D-3에 익명 설문 링크를 보냅니다. 새우젓·견과·글루텐 등 재료 알레르기와 종교·비건 조건을 파트너에 전달하고 응급 연락 체계를 확인합니다.',
+      'tr3.t': '일정 변경 · 환불', 'tr3.d': '표준 기준은 D-7 이전 무료 변경 1회, D-3 50%, D-1 이후 환불 불가입니다. 파트너 자체 위약금이 더 엄격하면 그 기준을 따르며, 계약서에 먼저 적습니다.',
+      'tr4.t': '개인정보 최소 수집', 'tr4.d': '계정을 만들지 않습니다. 참가자 명단·연락처를 받지 않고, 이 페이지의 입력값은 브라우저에만 남습니다. 메일로 보낼 때만 전달됩니다.',
+      'tr5.t': '가격 투명성', 'tr5.d': '확정 전에는 비용이 없습니다. 견적서에 파트너 비용·운영비·부가세를 항목별로 나눠 적고, 숨은 수수료를 두지 않습니다.',
+      'tr6.t': '검증 가능한 기록', 'tr6.d': '파일럿 전에는 후기를 쓰지 않습니다. 파일럿 후에는 실제 만족도와 변경 사항만 숫자로 공개합니다.',
+      'faq.title': '자주 묻는 질문',
+      'f1.q': '16인 미만도 가능한가요?', 'f1.a': '파일럿 기준은 16인 이상입니다. 10~15인은 국립국악원(클래스당 25인) 같은 소규모 옵션으로 별도 견적이 가능하지만, 1인 단가가 올라갑니다.',
+      'f2.q': '영어만 가능한가요?', 'f2.a': '기본은 영어 진행입니다. 한국어·중국어·일본어 통역은 인원과 시간에 따라 별도 견적입니다.',
+      'f3.q': '결제와 증빙은 어떻게 되나요?', 'f3.a': '확정 계약 후 계약금 30%, 행사 후 잔금을 청구합니다. 세금계산서 또는 인보이스를 발행하며, 사업 형태 확정 후 발행 주체를 서면으로 안내합니다.',
+      'f4.q': '사진 촬영과 초상권은요?', 'f4.a': '촬영은 선택입니다. 촬영할 때는 참가자 동의서를 받고, 동의하지 않은 사람은 결과물에서 제외합니다.',
+      'f5.q': '날짜를 바꾸거나 취소하면요?', 'f5.a': '위 환불 기준을 적용합니다. 파트너 위약금이 발생하는 경우 그 금액을 먼저 안내하고 동의를 받은 뒤 진행합니다.',
+      'f6.q': '파트너가 아직 확정되지 않았는데 계약할 수 있나요?', 'f6.a': '아니요. 파트너 일정이 확정되고 서면 견적에 동의하신 뒤에만 계약금을 받습니다. 그 전에는 어떤 비용도 청구하지 않습니다.',
+      'f7.q': '왜 가격이 \'기준가\'인가요?', 'f7.a': '파트너 단가·성수기·인원에 따라 달라지기 때문입니다. 낮은 확정가를 먼저 보여주고 나중에 올리는 방식은 쓰지 않습니다.',
+      'apply.title': '파일럿 견적 요청',
+      'apply.lead': '영업일 24시간 안에 회신합니다. 확정 전 비용은 없습니다. 아래 내용을 확인한 뒤 메일 앱으로 보내거나 요약을 복사해 보내 주세요.',
+      'an.title': '보내기 전에',
+      'an.1': '입력값은 이 브라우저 안에만 있습니다. 서버로 자동 전송되지 않습니다.',
+      'an.2': '\'메일 앱으로 보내기\'를 누를 때만 내용이 메일로 전달됩니다.',
+      'an.3': '참가자 개인정보·명단은 받지 않습니다. 인원 수만 알려 주세요.',
+      'an.4': '확정 전에는 계약금을 받지 않습니다.',
+      'an.mail': '메일 앱이 없다면', 'an.mail2': ' 으로 같은 내용을 보내 주세요.',
+      'fm.org': '회사 · 단체명', 'fm.name': '담당자 이름', 'fm.email': '업무 이메일', 'fm.heads': '인원 (16~60명)',
+      'fm.course': '희망 코스', 'fm.date': '희망 날짜', 'fm.dateUnknown': '아직 미정 — 상담 후 정하고 싶어요',
+      'fm.lang': '선호 언어', 'fm.note': '요청사항', 'fm.notePh': '예산, 목적, 알레르기·종교 조건, 원하는 시간대',
+      'fm.consent': '개인정보 최소 수집 안내를 확인했으며, 이 요청이 확정 예약이 아님을 이해합니다.',
+      'fm.submit': '요약 만들기', 'fm.reset': '입력 지우기',
+      'fm.fine': '보내는 사람의 메일 앱이 열립니다. 자동 발송되지 않으며, 내용을 확인하고 직접 보내 주세요.',
+      'lang.en': 'English', 'lang.both': '한국어 + English', 'lang.ko': '한국어', 'lang.etc': '기타 (요청사항에 기재)',
+      'sum.title': '요약이 준비되었습니다', 'sum.desc': '아래 내용을 메일로 보내거나 복사해 주세요. 이 화면을 닫으면 입력값은 남지 않습니다.',
+      'sum.mail': '메일 앱으로 보내기', 'sum.copy': '요약 복사', 'sum.close': '닫기',
+      'err.org': '회사·단체명을 2자 이상 입력해 주세요.', 'err.email': '올바른 이메일 주소를 입력해 주세요.',
+      'err.heads': '16~60 사이의 인원을 입력해 주세요.', 'err.date': '날짜를 선택하거나 \'미정\'을 체크해 주세요.', 'err.datePast': '오늘 이후 날짜를 선택해 주세요.',
+      'err.consent': '개인정보 안내 확인에 체크해 주세요.', 'err.course': '코스를 선택해 주세요.',
+      'toast.copied': '요약을 복사했습니다', 'toast.copyFail': '복사가 막혔습니다 — 요약을 길게 눌러 복사해 주세요.',
+      'toast.needOrg': '회사·단체명을 먼저 입력해 주세요.', 'toast.picked': '코스를 선택했습니다 — 인원과 추가 항목을 조정하세요',
+      'sum.head': '[K-컬처 온보딩 스튜디오 · 파일럿 견적 요청]',
+      'sum.org': '회사/단체', 'sum.name': '담당자', 'sum.email': '이메일', 'sum.heads': '인원',
+      'sum.course': '희망 코스', 'sum.date': '희망 날짜', 'sum.dateTbd': '미정 (상담 후 결정)', 'sum.lang': '선호 언어',
+      'sum.note': '요청사항', 'sum.est': '예상 견적', 'sum.estLine': '1인 ₩69,000 × {n}명', 'sum.extras': '추가 항목',
+      'sum.estNote': '(부가세·이동·통역 별도, 예상치)',
+      'sum.foot1': '이 메일은 확정 예약이 아닙니다. 영업일 24시간 내에 회신드립니다.',
+      'sum.foot2': '— K-Culture Onboarding Studio (파일럿)',
+      'sum.people': '명', 'sum.none': '없음',
+      'ft.desc': '외국인 팀·주재원·인바운드 단체를 위한 반나절 한국 문화 온보딩. 서울에서 영어로 진행하며, 기획·섭외·현장·정산을 한 창구에서 맡습니다.',
+      'ft.honest': '표시된 레퍼런스 업체는 프로그램 벤치마크이며 제휴 체결을 의미하지 않습니다. 가격·일정·파트너는 협의 중이고, 확정 전에는 비용이 발생하지 않습니다.',
+      'ft.privacy': '개인정보: 계정 없음 · 참가자 명단 미수집 · 입력값은 브라우저에만 · 메일 발송 시에만 전달',
+      'ft.offline': '오프라인에서도 열립니다 (PWA). 설치·로그인 불필요.',
+      'ft.legal': '파일럿 단계의 B2B 서비스로, 사업자 정보·계약 주체는 계약 시 서면으로 안내합니다.',
+      'sticky.programs': '코스 보기', 'sticky.apply': '견적 요청',
+      'mail.subject': '[K-Culture Pilot] {org} · {n}명 · {course}'
+    },
+    en: {
+      'a11y.skip': 'Skip to courses',
+      'doc.title': 'K-Culture Onboarding Studio — half-day Korean cultural onboarding for teams',
+      'brand.name': 'K-Culture Onboarding Studio',
+      'brand.sub': 'B2B cultural onboarding · Seoul',
+      'nav.programs': 'Courses', 'nav.packages': 'Packages', 'nav.process': 'How it works',
+      'nav.trust': 'Standards', 'nav.apply': 'Request a quote', 'nav.cta': 'Get a quote',
+      'hero.kicker': 'B2B team onboarding · Seoul · 16+ people',
+      'hero.title': 'A new country.<br>A team <em>from day one</em>.',
+      'hero.lead': 'Kimchi, rice cake, ceramics, gugak. Half a day in Seoul, led in English. We plan and run cultural onboarding for relocating staff, international hires and inbound groups — from the first brief to the final invoice.',
+      'hero.cta1': 'Request a pilot quote', 'hero.cta2': 'See the three courses',
+      'hero.f1': 'Groups of 16+', 'hero.f2': 'Led in English', 'hero.f3': 'Three Seoul districts', 'hero.f4': 'No cost before confirmation',
+      'card.title': 'The pilot at a glance', 'card.sub': 'A half-day programme for teams of 16–30',
+      'card.k1': 'Minimum group', 'card.v1': '16 people<small>up to 30 (40 with two tracks)</small>',
+      'card.k2': 'Language', 'card.v2': 'English<small>Korean or interpreting optional</small>',
+      'card.k3': 'Duration', 'card.v3': '2–3 hours<small>half-day format</small>',
+      'card.k4': 'Location', 'card.v4': 'Seoul<small>Jongno · Gangnam · Seocho</small>',
+      'card.priceL': 'Indicative price (per person)', 'card.per': '/ person',
+      'card.note': 'Pilot quote basis · VAT and transport extra. Subject to partner negotiation; nothing is charged before confirmation.',
+      'notice.title': 'Straight up — this is a pilot.',
+      'notice.body': 'Every price and condition is a <b>pilot quote basis</b>, and we are negotiating directly with the experience partners. Confirmed quotes and dates are issued in writing after a call. We do not run a testimonial section before real feedback exists, and the reference venues below are programme benchmarks — not signed partnerships.',
+      'who.1t': 'Relocating staff', 'who.1s': 'First 30 days in Korea',
+      'who.2t': 'International interns & hires', 'who.2s': 'First week with the team',
+      'who.3t': 'Global team offsite', 'who.3s': 'Half-day team building',
+      'who.4t': 'Inbound buyers & partners', 'who.4s': 'A cultural stop on the visit',
+      'programs.title': 'Three courses, one purpose',
+      'programs.lead': 'This is onboarding, not sightseeing. Make something with your hands, eat together, and let the team get to know each other. Every course is designed for groups of 16 or more.',
+      'c1.tag': 'Flagship', 'c1.name': 'K-Kimchi & Fermentation', 'c1.sub': 'Kimchi · fermentation',
+      'c1.desc': 'Season salted cabbage by hand and understand, in forty minutes, why fermentation reshaped the Korean table. Modelled on the group programme at Museum Kimchikan in Insadong.',
+      'c1.time': '2 hours (40 min workshop + museum)', 'c1.size': '16–24 people', 'c1.lang': 'English · Korean', 'c1.place': 'Insadong, Jongno',
+      'c1.i1': 'Ingredients, apron and packaging', 'c1.i2': 'Museum entry (for groups of 20+)', 'c1.i3': 'English-speaking host throughout',
+      'c1.note': 'We check shrimp-paste and shellfish allergies in advance. Vegan and halal options are negotiated with the partner. Groups over 24 are split into two sessions.',
+      'c1.ref': 'Museum Kimchikan (Pulmuone), Insadong — partnership under negotiation',
+      'c2.tag': '20+ people', 'c2.name': 'Tteok & Dasik Workshop', 'c2.sub': 'Tteok · dasik',
+      'c2.desc': 'Shape rice-flour dough into two kinds of jeolpyeon and pressed dasik. A ritual food learned by hand — and you take your box home. Based on the foreign-group programme at the Tteok Museum in Jongno.',
+      'c2.time': '90 minutes (incl. museum)', 'c2.size': '20+ people', 'c2.lang': 'English support on request', 'c2.place': 'Donhwamun-ro, Jongno',
+      'c2.i1': 'Ingredients, tools and boxes', 'c2.i2': 'Museum entry included', 'c2.i3': 'One accompanying non-participant host',
+      'c2.note': 'Tasting is billed separately. Under the museum\'s terms, cancellation is free up to three days before; one to two days before incurs a penalty.',
+      'c2.ref': 'Tteok Museum, Jongno — partnership under negotiation',
+      'c3.tag': 'Custom', 'c3.name': 'Ceramics & Gugak Team-building', 'c3.sub': 'Ceramics · gugak',
+      'c3.desc': 'Choose the mix that fits your team: a ceramics one-day, slip casting, or janggu and samulnori drumming. Two to three hours that leave a bowl in the hand and a rhythm in the body.',
+      'c3.time': '2–3 hours', 'c3.size': '20–40 people', 'c3.lang': 'English class experience', 'c3.place': 'Gangnam · Seongsu · Seocho',
+      'c3.i1': 'Pick one of three options (2 ceramics, 1 gugak)', 'c3.i2': 'Instructor, materials and workwear', 'c3.i3': 'Shipping of finished pieces (ceramics, by arrangement)',
+      'c3.note': 'Ceramics need two to four weeks for firing and delivery. The National Gugak Center takes 25 people per class, so larger groups are split into two.',
+      'c3.ref': 'CeraDu (English classes) · Geuru\'s Bowl (budget fit) · National Gugak Center — each under negotiation',
+      'spec.time': 'Duration', 'spec.size': 'Group size', 'spec.lang': 'Language', 'spec.place': 'Location',
+      'ref': 'Reference', 'cfoot.basis': 'Pilot price / person', 'cfoot.pick': 'Quote this course',
+      'pkg.title': 'Pilot packages — by group size',
+      'pkg.lead': 'Minimum 16 people, indicative price ₩69,000 per person. The figures below are estimates; VAT, transport and interpreting are extra. A confirmed quote follows the call, in writing.',
+      't1.name': 'Team', 't1.head': '16–19 people · half day', 't1.price': '₩1,104,000–1,311,000', 't1.priceSub': 'Estimate · ₩69,000 per person',
+      't1.i1': 'One course (2–3 hours)', 't1.i2': 'One English-speaking host', 't1.i3': '15-minute pre-brief', 't1.i4': 'One-page summary within 48 hours',
+      't2.badge': 'Recommended', 't2.name': 'Group', 't2.head': '20–24 people · half day', 't2.price': '₩1,380,000–1,656,000', 't2.priceSub': 'Estimate · ₩69,000 per person',
+      't2.i1': 'Everything in Team', 't2.i2': 'Anonymous safety & allergy survey', 't2.i3': '15 photos from the day', 't2.i4': 'Bilingual summary (EN·KO)',
+      't3.name': 'Summit', 't3.head': '25–30 people · two tracks', 't3.price': '₩1,725,000–2,070,000', 't3.priceSub': 'Estimate · ₩69,000 per person',
+      't3.i1': 'Everything in Group', 't3.i2': 'Two parallel tracks', 't3.i3': 'Two hosts', 't3.i4': '10-minute team presentations',
+      't.cta': 'Quote this size', 't.cta2': 'Quote this size',
+      'calc.title': 'Quick estimate', 'calc.est': 'Estimate · not a quote',
+      'calc.course': 'Preferred course', 'calc.heads': 'Group size (16–40)', 'calc.unit': 'people', 'calc.headsHint': 'Groups under 16 are available by separate quote only.',
+      'calc.extras': 'Add-ons (by arrangement)', 'calc.total': 'Estimated total', 'calc.apply': 'Send this estimate as an enquiry',
+      'calc.fine': 'VAT, transport and interpreting extra. Final pricing depends on partner dates and season. This amount is not an invoice.',
+      'opt.kimchi': 'K-Kimchi & Fermentation', 'opt.tteok': 'Tteok & Dasik Workshop', 'opt.craft': 'Ceramics & Gugak Team-building', 'opt.undecided': 'Not decided yet',
+      'ex.photo': 'Photo & video record', 'ex.bus': 'Round-trip coach in Seoul', 'ex.report': 'Bilingual onboarding report', 'ex.brief': '30-minute internal pre-brief',
+      'calc.perLine': '{n} × ₩69,000', 'calc.extra': 'Add-ons', 'calc.warnKimchi': 'The kimchi course holds 24. Groups over 24 run as two sessions and the quote is confirmed in the call.', 'calc.warnTteok': 'The tteok course starts at 20 people. Under 20 we will suggest another course.', 'calc.warnCraft': 'Gugak takes 25 per class and ceramics up to 40. Larger groups are split into two tracks.',
+      'proc.title': 'From enquiry to report', 'proc.lead': 'Nothing is charged before confirmation. The deposit is due only after partner dates are fixed and you accept the written quote.',
+      'p1.t': 'Enquiry', 'p1.d': 'Form or email. We reply within one business day.',
+      'p2.t': '30-minute call', 'p2.d': 'We listen to size, budget, purpose and dates, then suggest one or two courses.',
+      'p3.t': 'Confirm & contract', 'p3.d': 'Partner dates checked, written quote issued. 30% deposit.',
+      'p4.t': 'Pre-checks', 'p4.d': 'Anonymous safety and allergy survey at D-3; route and meeting point shared.',
+      'p5.t': 'On the day & report', 'p5.d': 'Host on site; photos and a written summary within 48 hours.',
+      'trust.title': 'Our operating standards, in writing', 'trust.lead': 'The things a company checks before handing over a foreign team — language, safety, refunds, privacy. We put them in contracts and procedures, not just words.',
+      'tr1.t': 'English-speaking host', 'tr1.d': 'The host is briefed on your industry and purpose beforehand. Interpreting is added by separate quote depending on group size and hours.',
+      'tr2.t': 'Safety & allergy pre-check', 'tr2.d': 'An anonymous survey link goes out at D-3. Ingredient allergies (shrimp paste, nuts, gluten) and religious or vegan needs are passed to the partner, and emergency contacts are confirmed.',
+      'tr3.t': 'Changes & refunds', 'tr3.d': 'Our standard: one free change up to D-7, 50% at D-3, no refund from D-1. Where a partner\'s penalty is stricter, that applies — and it is written in the contract first.',
+      'tr4.t': 'Minimal data collection', 'tr4.d': 'No accounts. We do not collect participant lists or contact details, and what you type here stays in your browser. It is shared only when you send it by email.',
+      'tr5.t': 'Transparent pricing', 'tr5.d': 'No cost before confirmation. Quotes break out partner fees, operating costs and VAT line by line. No hidden commissions.',
+      'tr6.t': 'Records you can check', 'tr6.d': 'No testimonials before the pilot. Afterwards we publish only real satisfaction figures and what we changed.',
+      'faq.title': 'Frequently asked',
+      'f1.q': 'Can we book with fewer than 16 people?', 'f1.a': 'The pilot minimum is 16. For 10–15 people we can quote a smaller option such as the National Gugak Center (25 per class), but the per-person price is higher.',
+      'f2.q': 'Is English the only option?', 'f2.a': 'English is standard. Korean, Chinese and Japanese interpreting is quoted separately depending on group size and hours.',
+      'f3.q': 'How do payment and invoices work?', 'f3.a': 'After the contract is confirmed, a 30% deposit, with the balance after the event. We issue a tax invoice or an invoice; the issuing entity is confirmed in writing once the business form is settled.',
+      'f4.q': 'What about photos and consent?', 'f4.a': 'Photography is optional. When we shoot, participants sign a consent form, and anyone who declines is left out of the material.',
+      'f5.q': 'What if we change or cancel the date?', 'f5.a': 'The refund terms above apply. If a partner penalty applies, we tell you the exact amount first and proceed only with your agreement.',
+      'f6.q': 'Can we contract before the partner is confirmed?', 'f6.a': 'No. We take a deposit only after partner dates are fixed and you accept the written quote. Nothing is charged before that.',
+      'f7.q': 'Why is the price called "indicative"?', 'f7.a': 'Because partner rates, season and group size change it. We do not show a low confirmed price and raise it later.',
+      'apply.title': 'Request a pilot quote',
+      'apply.lead': 'We reply within one business day. Nothing is charged before confirmation. Check the notes, then send through your mail app or copy the summary.',
+      'an.title': 'Before you send',
+      'an.1': 'What you type stays in this browser. Nothing is sent to a server automatically.',
+      'an.2': 'Your details reach email only when you press "Send with mail app".',
+      'an.3': 'We do not collect participant data or lists — just the group size.',
+      'an.4': 'No deposit is taken before confirmation.',
+      'an.mail': 'No mail app?', 'an.mail2': ' — send the same details to the address instead.',
+      'fm.org': 'Company or organisation', 'fm.name': 'Contact name', 'fm.email': 'Work email', 'fm.heads': 'Group size (16–60)',
+      'fm.course': 'Preferred course', 'fm.date': 'Preferred date', 'fm.dateUnknown': 'Not fixed yet — decide after the call',
+      'fm.lang': 'Preferred language', 'fm.note': 'Notes', 'fm.notePh': 'Budget, purpose, allergy or religious needs, preferred time of day',
+      'fm.consent': 'I have read the minimal-data notice and understand this request is not a confirmed booking.',
+      'fm.submit': 'Build the summary', 'fm.reset': 'Clear the form',
+      'fm.fine': 'Your own mail app opens. Nothing is sent automatically — review it and press send.',
+      'lang.en': 'English', 'lang.both': 'Korean + English', 'lang.ko': 'Korean', 'lang.etc': 'Other (note it below)',
+      'sum.title': 'Your summary is ready', 'sum.desc': 'Send it by email or copy it. Closing this panel does not keep your input.',
+      'sum.mail': 'Send with mail app', 'sum.copy': 'Copy summary', 'sum.close': 'Close',
+      'err.org': 'Please enter your company or organisation (at least 2 characters).', 'err.email': 'Please enter a valid email address.',
+      'err.heads': 'Please enter a group size between 16 and 60.', 'err.date': 'Pick a date or tick "not fixed yet".', 'err.datePast': 'Please pick a date after today.',
+      'err.consent': 'Please tick the data notice to continue.', 'err.course': 'Please choose a course.',
+      'toast.copied': 'Summary copied', 'toast.copyFail': 'Copy was blocked — press and hold the summary to copy it.',
+      'toast.needOrg': 'Please enter your company name first.', 'toast.picked': 'Course selected — adjust the group size and add-ons',
+      'sum.head': '[K-Culture Onboarding Studio · pilot quote request]',
+      'sum.org': 'Company', 'sum.name': 'Contact', 'sum.email': 'Email', 'sum.heads': 'Group size',
+      'sum.course': 'Course', 'sum.date': 'Preferred date', 'sum.dateTbd': 'Not fixed (decide after the call)', 'sum.lang': 'Language',
+      'sum.note': 'Notes', 'sum.est': 'Estimated quote', 'sum.estLine': '₩69,000 × {n}', 'sum.extras': 'Add-ons',
+      'sum.estNote': '(VAT, transport and interpreting extra; estimate)',
+      'sum.foot1': 'This email is not a confirmed booking. We reply within one business day.',
+      'sum.foot2': '— K-Culture Onboarding Studio (pilot)',
+      'sum.people': 'people', 'sum.none': 'none',
+      'ft.desc': 'Half-day Korean cultural onboarding for international teams, relocating staff and inbound groups. Led in English in Seoul, with planning, sourcing, delivery and billing through one contact.',
+      'ft.honest': 'The reference venues shown are programme benchmarks and do not imply a signed partnership. Prices, dates and partners are under negotiation; no cost arises before confirmation.',
+      'ft.privacy': 'Privacy: no accounts · no participant lists · input stays in your browser · shared only when you send the email',
+      'ft.offline': 'Works offline (PWA). No install or login needed.',
+      'ft.legal': 'A B2B service in its pilot phase; business registration and contracting entity are confirmed in writing at contract.',
+      'sticky.programs': 'Courses', 'sticky.apply': 'Get a quote',
+      'mail.subject': '[K-Culture Pilot] {org} · {n} pax · {course}'
+    }
+  };
+
+  var LS_LANG = 'kc_lang_v1';
+  var PRICE = 69000;
+  var EMAIL = 'coater18@gmail.com';
+  var state = { lang: 'ko', course: 'kimchi', heads: 20, summary: null };
+
+  function $(id) { return document.getElementById(id); }
+  function t(key) { var d = I18N[state.lang]; return (d && d[key] != null) ? d[key] : (I18N.ko[key] != null ? I18N.ko[key] : key); }
+  function money(n) {
+    var s = String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return state.lang === 'ko' ? '₩' + s : '₩' + s;
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  /* 입력 정화: 제어문자·양방향 재정의·제로폭 제거, 공백 정리, 길이 제한 */
+  function clean(v, max) {
+    var s = String(v == null ? '' : v);
+    s = s.replace(/[\u0000-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g, ' ');
+    s = s.replace(/\s+/g, ' ').trim();
+    if (max && s.length > max) s = s.slice(0, max);
+    return s;
+  }
+
+  /* ─────────── 언어 ─────────── */
+  function detectLang() {
+    var q = '';
+    try { q = (new URLSearchParams(window.location.search).get('lang') || '').toLowerCase(); } catch (e) {}
+    var saved = '';
+    try { saved = (localStorage.getItem(LS_LANG) || '').toLowerCase(); } catch (e) {}
+    var nav = (navigator.language || navigator.userLanguage || 'ko').toLowerCase();
+    if (q === 'en' || q === 'ko') return q;
+    if (saved === 'en' || saved === 'ko') return saved;
+    return nav.indexOf('ko') === 0 ? 'ko' : 'en';
+  }
+
+  function applyLang(lang, fromUser) {
+    state.lang = (lang === 'en') ? 'en' : 'ko';
+    document.documentElement.lang = state.lang;
+    document.documentElement.setAttribute('data-lang', state.lang);
+    document.title = t('doc.title');
+
+    var i, els = document.querySelectorAll('[data-i18n]');
+    for (i = 0; i < els.length; i++) els[i].textContent = t(els[i].getAttribute('data-i18n'));
+
+    els = document.querySelectorAll('[data-i18n-html]');
+    for (i = 0; i < els.length; i++) {
+      var k = els[i].getAttribute('data-i18n-html');
+      if (I18N[state.lang] && I18N[state.lang][k] != null) els[i].innerHTML = I18N[state.lang][k];
+    }
+
+    els = document.querySelectorAll('[data-i18n-ph]');
+    for (i = 0; i < els.length; i++) els[i].setAttribute('placeholder', t(els[i].getAttribute('data-i18n-ph')));
+
+    $('btnKo').setAttribute('aria-pressed', state.lang === 'ko' ? 'true' : 'false');
+    $('btnEn').setAttribute('aria-pressed', state.lang === 'en' ? 'true' : 'false');
+    $('btnKo').setAttribute('aria-label', '한국어');
+    $('btnEn').setAttribute('aria-label', 'English');
+
+    try { localStorage.setItem(LS_LANG, state.lang); } catch (e) {}
+
+    if (fromUser) {
+      try {
+        var u = new URL(window.location.href);
+        u.searchParams.set('lang', state.lang);
+        window.history.replaceState(null, '', u.toString());
+      } catch (e) {}
+    }
+
+    renderCalc();
+    if (state.summary) { renderSummary(state.summary); }
+  }
+
+  /* ─────────── 코스 선택 ─────────── */
+  function pickCourse(course, heads) {
+    state.course = course;
+    if ($('ccourse')) $('ccourse').value = course;
+    if ($('fCourse')) $('fCourse').value = course;
+    if (heads) { $('cheads').value = clampHeads(heads); $('fHeads').value = clampHeads(heads); }
+    renderCalc();
+    var target = $('apply');
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (target) target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    showToast(t('toast.picked') || '');
+  }
+
+  /* ─────────── 계산기 ─────────── */
+  function clampHeads(v) {
+    v = parseInt(v, 10);
+    if (isNaN(v)) v = 16;
+    return Math.max(16, Math.min(40, v));
+  }
+
+  function renderCalc() {
+    if (!$('cheads')) return;
+    var heads = clampHeads($('cheads').value);
+    var course = $('ccourse').value;
+    state.heads = heads;
+    state.course = course;
+
+    var lines = '<div class="calc-line"><span>' + esc(t('calc.perLine').replace('{n}', heads)) + '</span><span>' + esc(money(heads * PRICE)) + '</span></div>';
+    var extras = 0;
+    var exEls = ['exPhoto', 'exBus', 'exReport', 'exBrief'];
+    for (var i = 0; i < exEls.length; i++) {
+      var el = $(exEls[i]);
+      if (el && el.checked) {
+        extras += parseInt(el.getAttribute('data-price'), 10) || 0;
+        var label = el.parentNode.querySelector('span');
+        lines += '<div class="calc-line"><span>' + esc(label ? label.textContent : '') + '</span><span>+' + esc(money(parseInt(el.getAttribute('data-price'), 10))) + '</span></div>';
+      }
+    }
+    $('calcLines').innerHTML = lines;
+    $('calcTotal').textContent = money(heads * PRICE + extras);
+
+    var warn = '';
+    if (course === 'kimchi' && heads > 24) warn = t('calc.warnKimchi');
+    else if (course === 'tteok' && heads < 20) warn = t('calc.warnTteok');
+    else if (course === 'craft' && heads > 40) warn = t('calc.warnCraft');
+    $('calcWarn').textContent = warn;
+    $('calcWarn').hidden = !warn;
+  }
+
+  /* ─────────── 요약 ─────────── */
+  function courseLabel(v) {
+    var map = { kimchi: 'opt.kimchi', tteok: 'opt.tteok', craft: 'opt.craft', undecided: 'opt.undecided' };
+    return t(map[v] || 'opt.undecided');
+  }
+  function langLabel(v) {
+    var map = { en: 'lang.en', both: 'lang.both', ko: 'lang.ko', etc: 'lang.etc' };
+    return t(map[v] || 'lang.en');
+  }
+
+  function buildSummary(d) {
+    var L = [];
+    L.push(t('sum.head'));
+    L.push(t('sum.org') + ': ' + d.org);
+    if (d.name) L.push(t('sum.name') + ': ' + d.name);
+    L.push(t('sum.email') + ': ' + d.email);
+    L.push(t('sum.heads') + ': ' + d.heads + (state.lang === 'ko' ? '명' : ' people'));
+    L.push(t('sum.course') + ': ' + courseLabel(d.course));
+    L.push(t('sum.date') + ': ' + (d.date ? d.date : t('sum.dateTbd')));
+    L.push(t('sum.lang') + ': ' + langLabel(d.lang));
+    if (d.note) L.push(t('sum.note') + ': ' + d.note);
+    L.push('');
+    L.push(t('sum.est') + ': ' + money(d.total) + ' ' + t('sum.estNote'));
+    L.push('  · ' + t('sum.estLine').replace('{n}', d.heads));
+    if (d.extras.length) L.push('  · ' + t('sum.extras') + ': ' + d.extras.join(', '));
+    L.push('');
+    L.push(t('sum.foot1'));
+    L.push(t('sum.foot2'));
+    return L.join('\n');
+  }
+
+  function renderSummary(d) {
+    state.summary = d;
+    var text = buildSummary(d);
+    var pre = $('sumText');
+    pre.textContent = text;
+    var subject = t('mail.subject').replace('{org}', d.org).replace('{n}', d.heads).replace('{course}', courseLabel(d.course));
+    $('sumMail').setAttribute('href', 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text));
+    $('sumPanel').hidden = false;
+  }
+
+  /* ─────────── 폼 ─────────── */
+  function setErr(eid, msg) {
+    var el = $(eid);
+    if (!el) return;
+    el.textContent = msg || '';
+    var map = { eOrg: 'fOrg', eName: 'fName', eEmail: 'fEmail', eHeads: 'fHeads', eCourse: 'fCourse', eDate: 'fDate', eConsent: 'fConsent' };
+    var input = map[eid] ? $(map[eid]) : null;
+    if (input) {
+      if (msg) input.setAttribute('aria-invalid', 'true');
+      else input.removeAttribute('aria-invalid');
+    }
+  }
+
+  function validate() {
+    var ok = true;
+    var d = {};
+    var firstBad = null;
+
+    d.org = clean($('fOrg').value, 80);
+    if (d.org.length < 2) { setErr('eOrg', t('err.org')); ok = false; firstBad = firstBad || $('fOrg'); }
+    else setErr('eOrg', '');
+
+    d.name = clean($('fName').value, 40);
+
+    d.email = clean($('fEmail').value, 120).replace(/\s/g, '');
+    var emailOk = /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[A-Za-z]{2,}$/.test(d.email) && d.email.length <= 120;
+    if (!emailOk) { setErr('eEmail', t('err.email')); ok = false; firstBad = firstBad || $('fEmail'); }
+    else setErr('eEmail', '');
+
+    var hv = parseInt($('fHeads').value, 10);
+    if (isNaN(hv) || hv < 16 || hv > 60) { setErr('eHeads', t('err.heads')); ok = false; firstBad = firstBad || $('fHeads'); }
+    else setErr('eHeads', '');
+    d.heads = hv;
+
+    d.course = $('fCourse').value;
+    if (['kimchi', 'tteok', 'craft', 'undecided'].indexOf(d.course) < 0) { setErr('eCourse', t('err.course')); ok = false; firstBad = firstBad || $('fCourse'); }
+    else setErr('eCourse', '');
+
+    var dateUnknown = $('fDateUnknown').checked;
+    d.date = dateUnknown ? '' : clean($('fDate').value, 10);
+    if (!dateUnknown) {
+      if (!d.date) { setErr('eDate', t('err.date')); ok = false; firstBad = firstBad || $('fDate'); }
+      else {
+        var today = new Date(); today.setHours(0, 0, 0, 0);
+        var picked = new Date(d.date + 'T00:00:00');
+        if (isNaN(picked.getTime())) { setErr('eDate', t('err.date')); ok = false; firstBad = firstBad || $('fDate'); }
+        else if (picked < today) { setErr('eDate', t('err.datePast')); ok = false; firstBad = firstBad || $('fDate'); }
+        else setErr('eDate', '');
+      }
+    } else setErr('eDate', '');
+
+    d.lang = $('fLang').value;
+    d.note = clean($('fNote').value, 500);
+
+    if (!$('fConsent').checked) { setErr('eConsent', t('err.consent')); ok = false; firstBad = firstBad || $('fConsent'); }
+    else setErr('eConsent', '');
+
+    /* 예상 금액 (계산기 상태 기준, 추가 항목 포함) */
+    var extras = [], add = 0;
+    var exEls = ['exPhoto', 'exBus', 'exReport', 'exBrief'];
+    for (var i = 0; i < exEls.length; i++) {
+      var el = $(exEls[i]);
+      if (el && el.checked) {
+        add += parseInt(el.getAttribute('data-price'), 10) || 0;
+        var lab = el.parentNode.querySelector('span');
+        extras.push(lab ? clean(lab.textContent, 60) : '');
+      }
+    }
+    d.extras = extras;
+    d.total = (hv || 0) * PRICE + add;
+
+    return { ok: ok, data: d, firstBad: firstBad };
+  }
+
+  function showToast(msg) {
+    var el = $('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('on');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function () { el.classList.remove('on'); }, 2600);
+  }
+
+  /* ─────────── 초기화 ─────────── */
+  function init() {
+    applyLang(detectLang(), false);
+
+    $('btnKo').addEventListener('click', function () { applyLang('ko', true); });
+    $('btnEn').addEventListener('click', function () { applyLang('en', true); });
+
+    $('hMinus').addEventListener('click', function () {
+      var v = clampHeads(parseInt($('cheads').value, 10) - 1); $('cheads').value = v; renderCalc();
+    });
+    $('hPlus').addEventListener('click', function () {
+      var v = clampHeads(parseInt($('cheads').value, 10) + 1); $('cheads').value = v; renderCalc();
+    });
+    $('cheads').addEventListener('input', renderCalc);
+    $('cheads').addEventListener('blur', function () { $('cheads').value = clampHeads($('cheads').value); renderCalc(); });
+    $('ccourse').addEventListener('change', renderCalc);
+    ['exPhoto', 'exBus', 'exReport', 'exBrief'].forEach(function (id) {
+      if ($(id)) $(id).addEventListener('change', renderCalc);
+    });
+
+    $('calcApply').addEventListener('click', function () {
+      $('fHeads').value = state.heads;
+      $('fCourse').value = state.course;
+      $('fDateUnknown').checked = false;
+      if ($('calcWarn') && !$('calcWarn').hidden) showToast($('calcWarn').textContent);
+      $('apply').scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    });
+
+    document.querySelectorAll('[data-pick]').forEach(function (b) {
+      b.addEventListener('click', function () { pickCourse(b.getAttribute('data-pick'), b.getAttribute('data-heads')); });
+    });
+
+    $('fDateUnknown').addEventListener('change', function () {
+      $('fDate').disabled = this.checked;
+      if (this.checked) { $('fDate').value = ''; setErr('eDate', ''); }
+    });
+    $('fNote').addEventListener('input', function () {
+      $('noteCount').textContent = String($('fNote').value.length);
+    });
+
+    $('applyForm').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var r = validate();
+      if (!r.ok) {
+        if (r.firstBad) r.firstBad.focus({ preventScroll: false });
+        return;
+      }
+      renderSummary(r.data);
+      $('sumPanel').scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+      var h = $('sumPanel').querySelector('h3');
+      if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+    });
+
+    $('applyForm').addEventListener('reset', function () {
+      $('sumPanel').hidden = true;
+      state.summary = null;
+      $('noteCount').textContent = '0';
+      $('fDate').disabled = false;
+      ['eOrg', 'eName', 'eEmail', 'eHeads', 'eCourse', 'eDate', 'eConsent'].forEach(function (id) { setErr(id, ''); });
+      ['fOrg', 'fName', 'fEmail', 'fHeads', 'fCourse', 'fDate', 'fNote', 'fConsent'].forEach(function (id) {
+        if ($(id)) $(id).removeAttribute('aria-invalid');
+      });
+    });
+
+    $('sumCopy').addEventListener('click', function () {
+      var text = $('sumText').textContent || '';
+      function fallback() {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(ok ? t('toast.copied') : t('toast.copyFail'));
+        } catch (e) { showToast(t('toast.copyFail')); }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { showToast(t('toast.copied')); }, fallback);
+      } else fallback();
+    });
+
+    $('sumClose').addEventListener('click', function () {
+      $('sumPanel').hidden = true;
+    });
+
+    /* 모바일 하단 CTA */
+    var hero = document.querySelector('.hero');
+    var apply = $('apply');
+    if ('IntersectionObserver' in window) {
+      var past = false, inApply = false;
+      var update = function () { document.body.classList.toggle('showcta', past && !inApply); };
+      new IntersectionObserver(function (es) {
+        past = !es[0].isIntersecting && es[0].boundingClientRect.top < 0;
+        update();
+      }, { threshold: 0 }).observe(hero);
+      new IntersectionObserver(function (es) {
+        inApply = es[0].isIntersecting;
+        update();
+      }, { threshold: 0.06 }).observe(apply);
+    }
+
+    /* 서비스 워커 */
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {});
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
