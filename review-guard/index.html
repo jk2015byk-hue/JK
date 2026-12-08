@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-rg2026scan'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.groq.com; media-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dcMXDUf0ucD5AlI2Q/Rb05t9HawJrHlRWkESvlFhy60=' 'sha256-OO34KyECE47GtEqkKhWQZOiezKBZR8VPsmDXkj5ayvM='; style-src 'sha256-eODQoiZs3qiTlYlSPUipgSkONyKD8pXF3dL/Z3KL9xY='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.groq.com; media-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
 <title>ReviewGuard — 리뷰·평판 방어 SaaS</title>
 <meta name="description" content="가짜 리뷰·브랜드 사칭·스미싱을 0~100 위험도로 진단하고, 영문·국문 대응 초안과 플랫폼 신고 사유서를 만드는 리뷰·평판 방어 SaaS. 무료 진단, 가입 없음.">
 <meta name="referrer" content="no-referrer">
@@ -420,6 +420,32 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
   *{animation:none !important;transition:none !important;scroll-behavior:auto !important}
 }
 
+/* ── v1.4.4 strict CSP: the few layout declarations that used to be written
+   as inline style attributes. They keep `!important` because an inline declaration
+   beat every stylesheet rule; the classes must keep that precedence. ── */
+.mt0{margin-top:0!important}
+.mt4{margin-top:4px!important}
+.mt6{margin-top:6px!important}
+.mt8{margin-top:8px!important}
+.mt10{margin-top:10px!important}
+.mt12{margin-top:12px!important}
+.mt14{margin-top:14px!important}
+.mb6{margin-bottom:6px!important}
+.mb8{margin-bottom:8px!important}
+.mla{margin-left:auto!important}
+.wsn{white-space:normal!important}
+.tal{text-align:left!important}
+.faint11{color:var(--faint)!important;font-size:11px!important}
+.aiSummary{font-size:13.2px!important;line-height:1.6!important}
+.out-sm{max-height:260px!important;font-size:11.5px!important}
+.rowline{padding:8px 0!important;border-bottom:1px solid var(--line2)!important}
+.rowline-last{padding:8px 0!important}
+.fl1{flex:1 1 auto!important}
+.fl46{flex:0 0 46px!important;padding:0!important}
+.centerRow{display:flex!important;justify-content:center!important;margin:16px 0 4px!important}
+.qaQ{font-size:13.5px!important;font-weight:800!important;cursor:pointer!important}
+.noscriptMsg{padding:20px;font-family:sans-serif}
+
 </style>
 </head>
 <body>
@@ -448,7 +474,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
     <button type="button" data-view="plan"><span class="ri" aria-hidden="true">💳</span><span data-i18n="nav.plan">요금제</span></button>
     <button type="button" data-view="set"><span class="ri" aria-hidden="true">⚙️</span><span data-i18n="nav.set">설정·보안</span></button>
     <div class="railFoot">
-      <div class="badge ok" style="margin-bottom:6px">🛡️ <span data-i18n="rail.ftc">FTC 준수 가드</span></div>
+      <div class="badge ok mb6">🛡️ <span data-i18n="rail.ftc">FTC 준수 가드</span></div>
       <span data-i18n="rail.foot">가짜 리뷰를 만들지 않고, 신고도 대신 하지 않습니다. 신호·증거·초안까지만.</span>
     </div>
   </nav>
@@ -470,7 +496,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
         </div>
       </div>
 
-      <div class="two-col" style="margin-top:14px">
+      <div class="two-col mt14">
         <div class="card pad-lg">
           <div class="card-h">
             <span class="ico" aria-hidden="true">🧪</span>
@@ -485,7 +511,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
             <button type="button" data-kind="message" aria-pressed="false">✉️ <span data-i18n="scan.kMsg">의심 문자</span></button>
           </div>
 
-          <div class="field" style="margin-top:14px">
+          <div class="field mt14">
             <label class="lbl" for="scanText" id="scanTextLbl">리뷰 본문</label>
             <textarea id="scanText" class="tall" spellcheck="false" placeholder="리뷰를 붙여 넣으세요."></textarea>
             <div class="chips" id="sampleRow">
@@ -497,7 +523,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
           </div>
 
           <div id="reviewMeta">
-            <div class="row" style="margin-top:14px">
+            <div class="row mt14">
               <div>
                 <label class="lbl" for="metaProfile" data-i18n="scan.profile">프로필 상호</label>
                 <input type="text" id="metaProfile" autocomplete="organization" placeholder="예) Bella Dental">
@@ -514,15 +540,15 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
                 </select>
               </div>
             </div>
-            <div class="field" style="margin-top:12px">
+            <div class="field mt12">
               <label class="lbl" for="metaCompetitors" data-i18n="scan.competitors">경쟁사 이름<span class="opt" data-i18n="opt">선택</span></label>
               <input type="text" id="metaCompetitors" placeholder="예) Sunrise Dental, 선라이즈치과" autocapitalize="off">
             </div>
-            <div class="field" style="margin-top:12px">
+            <div class="field mt12">
               <label class="chk"><input type="checkbox" id="metaNew"><span data-i18n="scan.metaNew">신규 계정 (리뷰 1건 이하 · 계정 14일 이내)</span></label>
-              <label class="chk" style="margin-top:8px"><input type="checkbox" id="metaBurst"><span data-i18n="scan.metaBurst">같은 주에 5건 이상 몰림</span></label>
+              <label class="chk mt8"><input type="checkbox" id="metaBurst"><span data-i18n="scan.metaBurst">같은 주에 5건 이상 몰림</span></label>
             </div>
-            <div class="field" style="margin-top:12px">
+            <div class="field mt12">
               <label class="lbl" data-i18n="ev.title">증거 팩 정보<span class="opt" data-i18n="opt">선택</span></label>
               <div class="row">
                 <div><label class="lbl" for="packPostedAt" data-i18n="ev.posted">게시 시각</label><input type="datetime-local" id="packPostedAt"></div>
@@ -535,7 +561,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
             </div>
           </div>
 
-          <label class="chk" style="margin-top:14px">
+          <label class="chk mt14">
             <input type="checkbox" id="piiToggle" checked>
             <span data-i18n="scan.piiChk">개인정보 자동 마스킹 (전화·이메일·카드·주민번호·계좌·이름)</span>
           </label>
@@ -543,9 +569,9 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
           <div class="btnrow">
             <button class="btn primary block" type="button" id="btnScan">🔎 <span data-i18n="scan.run">진단 실행</span></button>
           </div>
-          <div class="btnrow" style="margin-top:8px">
-            <button class="btn soft" type="button" id="btnAI" style="flex:1 1 auto">✨ <span data-i18n="scan.aiRun">AI 심층 분석</span></button>
-            <button class="btn ghost" type="button" id="btnClear" aria-label="Clear" style="flex:0 0 46px;padding:0">↺</button>
+          <div class="btnrow mt8">
+            <button class="btn soft fl1" type="button" id="btnAI">✨ <span data-i18n="scan.aiRun">AI 심층 분석</span></button>
+            <button class="btn ghost fl46" type="button" id="btnClear" aria-label="Clear">↺</button>
           </div>
           <p class="hint" id="aiHint" data-i18n="scan.aiHint">AI 분석은 설정에서 무료 Groq 키를 연결하면 켜집니다. 규칙 진단은 키 없이 항상 동작합니다.</p>
         </div>
@@ -560,7 +586,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
               </div>
             </div>
             <div class="muted-box" data-i18n="scan.resEmpty">아직 진단한 내용이 없습니다. 왼쪽에 리뷰를 붙여 넣고 <b>진단 실행</b>을 누르세요. 예시 칩으로 바로 체험할 수 있습니다.</div>
-            <div class="section-h" style="margin-bottom:8px"><h3 data-i18n="scan.howTitle">이렇게 읽습니다</h3></div>
+            <div class="section-h mb8"><h3 data-i18n="scan.howTitle">이렇게 읽습니다</h3></div>
             <ul class="flow">
               <li><span data-i18n="scan.how1">점수 45+ <b>suspect</b> · 22–44 <b>watch</b> · 22 미만 <b>clear</b></span></li>
               <li><span data-i18n="scan.how2">약한 신호는 단독으로 등급을 올리지 않습니다. 조합될 때만 올라갑니다.</span></li>
@@ -578,7 +604,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
             <h4 data-i18n="scan.maskTitle">PII 마스킹 미리보기</h4>
             <p data-i18n="scan.maskSub">AI로 보내기 전에 이렇게 가립니다. 원문은 전송되지 않습니다.</p>
           </div>
-          <span class="badge ok" id="maskCount" style="margin-left:auto">0</span>
+          <span class="badge ok mla" id="maskCount">0</span>
         </div>
         <div class="masked" id="maskOut"></div>
         <div class="chips" id="maskChips"></div>
@@ -597,7 +623,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
       <h1 class="h1" id="rspH" data-i18n="rsp.title">답변 초안 · 신고 사유서 · 리뷰 요청 가드</h1>
       <p class="sub" data-i18n="rsp.sub">응답은 4개 언어·3개 톤으로 만듭니다. 리뷰 본문에 명령이 섞여 들어와도 그대로 따르지 않고, 결과는 공개 안전 검사(7개)를 통과한 것만 보여 줍니다.</p>
 
-      <div class="two-col" style="margin-top:14px">
+      <div class="two-col mt14">
         <div class="card pad-lg">
           <div class="card-h"><span class="ico" aria-hidden="true">✍️</span><div><h4 data-i18n="rsp.draftTitle">답변 초안</h4><p data-i18n="rsp.draftSub">리뷰 유형·톤·언어를 고르세요.</p></div></div>
           <div class="field">
@@ -644,18 +670,18 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
               <h4 data-i18n="rsp.outTitle">답변 초안</h4>
               <p id="draftMeta" data-i18n="rsp.outSub">유형·톤을 고르고 초안 생성을 누르세요.</p>
             </div>
-            <button class="btn sm ghost" type="button" id="btnCopyDraft" style="margin-left:auto" disabled>⧉ <span data-i18n="copy">복사</span></button>
+            <button class="btn sm ghost mla" type="button" id="btnCopyDraft" disabled>⧉ <span data-i18n="copy">복사</span></button>
           </div>
           <div class="out" id="draftOut" data-i18n="rsp.outEmpty">여기에 초안이 나옵니다.</div>
           <div id="draftCheck"></div>
-          <div class="note warn" style="margin-top:10px">
+          <div class="note warn mt10">
             <span class="ni" aria-hidden="true">⚖️</span>
             <span data-i18n="rsp.ftc">FTC 리뷰 규칙(2024-10-21 발효): 가짜 리뷰·감정 조건 인센티브·부정 리뷰 억제는 금지입니다. 이 도구는 <b>응답만</b> 만들며 리뷰를 생성하지 않습니다.</span>
           </div>
         </div>
       </div>
 
-      <div class="card" style="margin-top:12px">
+      <div class="card mt12">
         <div class="card-h"><span class="ico" aria-hidden="true">🧾</span><div><h4 data-i18n="rsp.repTitle">플랫폼 신고 사유서</h4><p data-i18n="rsp.repSub">사실·신호·요청을 정리합니다. 단정 표현은 린트가 막습니다.</p></div></div>
         <div class="row">
           <div>
@@ -679,7 +705,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
             </select>
           </div>
         </div>
-        <div class="field" style="margin-top:12px">
+        <div class="field mt12">
           <label class="lbl" for="rpFacts" data-i18n="rsp.facts">사실 관계<span class="opt" data-i18n="opt">선택</span></label>
           <input type="text" id="rpFacts" placeholder="예) 해당 일자 예약 기록 없음">
         </div>
@@ -687,12 +713,12 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
           <button class="btn dark" type="button" id="btnReport">🧾 <span data-i18n="rsp.repGen">신고문 생성</span></button>
           <button class="btn ghost" type="button" id="btnCopyReport" disabled>⧉ <span data-i18n="copy">복사</span></button>
         </div>
-        <div class="out" id="reportOut" style="margin-top:12px" data-i18n="rsp.repEmpty">사유와 사실 관계를 넣으면 신고문이 여기에 나옵니다.</div>
+        <div class="out mt12" id="reportOut" data-i18n="rsp.repEmpty">사유와 사실 관계를 넣으면 신고문이 여기에 나옵니다.</div>
         <div id="reportCheck"></div>
         <p class="hint" data-i18n="rsp.repHint">신고는 각 플랫폼 콘솔의 신고 절차로 접수합니다. Google 리뷰 신고 절차는 확인된 링크로 증거 팩에 함께 담깁니다. 접수는 사업주가 직접 누릅니다.</p>
       </div>
 
-      <div class="card" style="margin-top:12px">
+      <div class="card mt12">
         <div class="card-h"><span class="ico" aria-hidden="true">📨</span><div><h4 data-i18n="cam.title">리뷰 요청 캠페인 가드</h4><p data-i18n="cam.sub">보내기 전에 FTC·플랫폼 규칙을 검사합니다. 저장은 통과한 캠페인만.</p></div></div>
         <div class="row">
           <div>
@@ -710,7 +736,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
             </select>
           </div>
         </div>
-        <div class="row" style="margin-top:10px">
+        <div class="row mt10">
           <div>
             <label class="lbl" for="camIncentive" data-i18n="cam.incentive">인센티브</label>
             <select id="camIncentive">
@@ -730,13 +756,13 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
             </select>
           </div>
         </div>
-        <div class="field" style="margin-top:12px">
+        <div class="field mt12">
           <label class="chk"><input type="checkbox" id="camConsent"><span data-i18n="cam.consent">문자 수신 동의 기록이 있다 (TCPA)</span></label>
-          <label class="chk" style="margin-top:8px"><input type="checkbox" id="camOptOut" checked><span data-i18n="cam.optout">이메일에 수신거부 문구를 넣는다 (CAN-SPAM)</span></label>
-          <label class="chk" style="margin-top:8px"><input type="checkbox" id="camEmployee"><span data-i18n="cam.employee">임직원·가족에게도 리뷰를 요청한다</span></label>
-          <label class="chk" style="margin-top:8px"><input type="checkbox" id="camDisclosure"><span data-i18n="cam.disclosure">임직원 리뷰에 이해관계를 공개한다</span></label>
+          <label class="chk mt8"><input type="checkbox" id="camOptOut" checked><span data-i18n="cam.optout">이메일에 수신거부 문구를 넣는다 (CAN-SPAM)</span></label>
+          <label class="chk mt8"><input type="checkbox" id="camEmployee"><span data-i18n="cam.employee">임직원·가족에게도 리뷰를 요청한다</span></label>
+          <label class="chk mt8"><input type="checkbox" id="camDisclosure"><span data-i18n="cam.disclosure">임직원 리뷰에 이해관계를 공개한다</span></label>
         </div>
-        <div class="field" style="margin-top:12px">
+        <div class="field mt12">
           <label class="lbl" for="camCopy" data-i18n="cam.copy">요청 문구</label>
           <textarea id="camCopy" placeholder="Thanks for visiting! If you'd like to share your experience…">Thanks for visiting {{business}}! If you'd like to share your experience:
 {{link}} — no pressure either way. Reply STOP to opt out.</textarea>
@@ -749,7 +775,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
           <button class="btn primary" type="button" id="btnCampaign">🛡️ <span data-i18n="cam.check">가드 검사</span></button>
           <button class="btn ghost" type="button" id="btnCampaignSave" disabled>💾 <span data-i18n="cam.save">캠페인 저장</span></button>
         </div>
-        <div id="camResult" style="margin-top:12px"></div>
+        <div class="mt12" id="camResult"></div>
         <p class="hint" data-i18n="cam.sendHint">발송은 연결되어 있지 않습니다. 동의 기록이 없는 연락처로는 코드에서 발송이 차단됩니다.</p>
       </div>
     </section>
@@ -760,16 +786,16 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
       <h1 class="h1" id="lstH" data-i18n="lst.title">사칭 후보 listing 비교</h1>
       <p class="sub" data-i18n="lst.sub">공식 정보와 후보 listing을 나란히 넣으면 항목별 차이를 점수화합니다. 같은 브랜드의 정상 지점은 사칭으로 올리지 않습니다.</p>
 
-      <div class="two-col" style="margin-top:14px">
+      <div class="two-col mt14">
         <div class="card pad-lg">
           <div class="card-h"><span class="ico" aria-hidden="true">🏪</span><div><h4 data-i18n="lst.official">공식 정보</h4><p data-i18n="lst.officialSub">내가 가진 정확한 값</p></div></div>
           <div class="field"><label class="lbl" for="offName" data-i18n="lst.name">상호</label><input type="text" id="offName" value="Bella Dental"></div>
-          <div class="row" style="margin-top:10px">
+          <div class="row mt10">
             <div><label class="lbl" for="offPhone" data-i18n="lst.phone">전화</label><input type="text" id="offPhone" value="+1 415 555 0123"></div>
             <div><label class="lbl" for="offWebsite" data-i18n="lst.site">웹사이트</label><input type="text" id="offWebsite" value="https://belladental.com" autocapitalize="off"></div>
           </div>
-          <div class="field" style="margin-top:10px"><label class="lbl" for="offAddress" data-i18n="lst.address">주소</label><input type="text" id="offAddress" value="1200 5th St, San Francisco, CA"></div>
-          <div class="row" style="margin-top:10px">
+          <div class="field mt10"><label class="lbl" for="offAddress" data-i18n="lst.address">주소</label><input type="text" id="offAddress" value="1200 5th St, San Francisco, CA"></div>
+          <div class="row mt10">
             <div><label class="lbl" for="offCategory" data-i18n="lst.category">업종</label><input type="text" id="offCategory" value="Dentist"></div>
             <div><label class="lbl" for="offHours" data-i18n="lst.hours">영업시간</label><input type="text" id="offHours" value="Mon-Fri 9-6"></div>
           </div>
@@ -778,19 +804,19 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
         <div class="card pad-lg">
           <div class="card-h"><span class="ico" aria-hidden="true">🕵️</span><div><h4 data-i18n="lst.candidate">후보 listing</h4><p data-i18n="lst.candidateSub">의심되는 곳의 공개 정보</p></div></div>
           <div class="field"><label class="lbl" for="candName" data-i18n="lst.name">상호</label><input type="text" id="candName" value="Bella Dental Official"></div>
-          <div class="row" style="margin-top:10px">
+          <div class="row mt10">
             <div><label class="lbl" for="candPhone" data-i18n="lst.phone">전화</label><input type="text" id="candPhone" value="+1 415 555 9988"></div>
             <div><label class="lbl" for="candWebsite" data-i18n="lst.site">웹사이트</label><input type="text" id="candWebsite" value="https://belladental.wixsite.com/book" autocapitalize="off"></div>
           </div>
-          <div class="field" style="margin-top:10px"><label class="lbl" for="candAddress" data-i18n="lst.address">주소</label><input type="text" id="candAddress" value="88 Market St, San Francisco, CA"></div>
-          <div class="row" style="margin-top:10px">
+          <div class="field mt10"><label class="lbl" for="candAddress" data-i18n="lst.address">주소</label><input type="text" id="candAddress" value="88 Market St, San Francisco, CA"></div>
+          <div class="row mt10">
             <div><label class="lbl" for="candCategory" data-i18n="lst.category">업종</label><input type="text" id="candCategory" value="Dental clinic"></div>
             <div><label class="lbl" for="candHours" data-i18n="lst.hours">영업시간</label><input type="text" id="candHours" value=""></div>
           </div>
-          <div class="field" style="margin-top:10px"><label class="lbl" for="candDesc" data-i18n="lst.desc">소개·예약 방식</label><input type="text" id="candDesc" value="Booking only via WhatsApp DM to book"></div>
-          <div class="field" style="margin-top:10px">
+          <div class="field mt10"><label class="lbl" for="candDesc" data-i18n="lst.desc">소개·예약 방식</label><input type="text" id="candDesc" value="Booking only via WhatsApp DM to book"></div>
+          <div class="field mt10">
             <label class="chk"><input type="checkbox" id="candVerified"><span data-i18n="lst.verified">플랫폼 인증됨</span></label>
-            <label class="chk" style="margin-top:8px"><input type="checkbox" id="candPhoto"><span data-i18n="lst.photo">공식 사진과 동일한 사진 사용</span></label>
+            <label class="chk mt8"><input type="checkbox" id="candPhoto"><span data-i18n="lst.photo">공식 사진과 동일한 사진 사용</span></label>
           </div>
           <div class="btnrow">
             <button class="btn primary block" type="button" id="btnListing">🔍 <span data-i18n="lst.run">사칭 비교</span></button>
@@ -807,12 +833,12 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
       <h1 class="h1" id="planH" data-i18n="plan.title">작게 시작하고, 지점이 늘면 올리세요</h1>
       <p class="sub" data-i18n="plan.sub">1인 사업장부터 대행사 화이트라벨까지. 무료 진단은 계속 무료입니다.</p>
 
-      <div class="note warn" style="margin-top:14px">
+      <div class="note warn mt14">
         <span class="ni" aria-hidden="true">🔌</span>
         <span data-i18n="plan.payNotice"><b>결제는 아직 연결되지 않았습니다.</b> 해외는 Paddle·Lemon Squeezy(MoR), 국내는 카드·카카오페이·네이버페이 PG로 연결할 예정입니다. 지금은 모든 진단·초안을 무료로 쓰실 수 있고, 유료 전환은 파일럿 계약으로 진행합니다.</span>
       </div>
 
-      <div style="display:flex;justify-content:center;margin:16px 0 4px">
+      <div class="centerRow">
         <div class="billtoggle" role="group" aria-label="Billing period">
           <button type="button" data-bill="m" aria-pressed="true" data-i18n="plan.monthly">월 결제</button>
           <button type="button" data-bill="y" aria-pressed="false" data-i18n="plan.yearly">연 결제 · 2개월 무료</button>
@@ -884,17 +910,17 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
 
       <div class="section-h"><h3 data-i18n="plan.faqTitle">자주 묻는 질문</h3></div>
       <div class="card">
-        <details style="padding:8px 0;border-bottom:1px solid var(--line2)">
-          <summary style="font-size:13.5px;font-weight:800;cursor:pointer" data-i18n="plan.q1">가짜 리뷰를 지워 주나요?</summary>
-          <p class="hint" style="margin-top:8px" data-i18n="plan.a1">아니요. 플랫폼만 삭제할 수 있습니다. 저희는 정책 위반 근거를 정리하고 신고문을 만들어 삭제 요청이 검토될 확률을 높입니다.</p>
+        <details class="rowline">
+          <summary class="qaQ" data-i18n="plan.q1">가짜 리뷰를 지워 주나요?</summary>
+          <p class="hint mt8" data-i18n="plan.a1">아니요. 플랫폼만 삭제할 수 있습니다. 저희는 정책 위반 근거를 정리하고 신고문을 만들어 삭제 요청이 검토될 확률을 높입니다.</p>
         </details>
-        <details style="padding:8px 0;border-bottom:1px solid var(--line2)">
-          <summary style="font-size:13.5px;font-weight:800;cursor:pointer" data-i18n="plan.q2">리뷰를 대신 써 주나요?</summary>
-          <p class="hint" style="margin-top:8px" data-i18n="plan.a2">절대 쓰지 않습니다. FTC는 가짜 리뷰 1건당 최대 $53,088의 민사 벌금을 부과할 수 있습니다(16 CFR 1.98, 2025년 기준). 저희는 요청·응답·증거만 다룹니다.</p>
+        <details class="rowline">
+          <summary class="qaQ" data-i18n="plan.q2">리뷰를 대신 써 주나요?</summary>
+          <p class="hint mt8" data-i18n="plan.a2">절대 쓰지 않습니다. FTC는 가짜 리뷰 1건당 최대 $53,088의 민사 벌금을 부과할 수 있습니다(16 CFR 1.98, 2025년 기준). 저희는 요청·응답·증거만 다룹니다.</p>
         </details>
-        <details style="padding:8px 0">
-          <summary style="font-size:13.5px;font-weight:800;cursor:pointer" data-i18n="plan.q3">리뷰 데이터는 어디에 저장되나요?</summary>
-          <p class="hint" style="margin-top:8px" data-i18n="plan.a3">이 MVP는 서버가 없습니다. 입력·이력은 브라우저에만 남고, AI 분석에는 개인정보를 마스킹한 텍스트만 전송합니다.</p>
+        <details class="rowline-last">
+          <summary class="qaQ" data-i18n="plan.q3">리뷰 데이터는 어디에 저장되나요?</summary>
+          <p class="hint mt8" data-i18n="plan.a3">이 MVP는 서버가 없습니다. 입력·이력은 브라우저에만 남고, AI 분석에는 개인정보를 마스킹한 텍스트만 전송합니다.</p>
         </details>
       </div>
     </section>
@@ -905,7 +931,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
       <h1 class="h1" id="setH" data-i18n="set.title">설정 · 보안</h1>
       <p class="sub" data-i18n="set.sub">모든 값은 이 브라우저에만 저장됩니다. 서버·계정이 없습니다.</p>
 
-      <div class="grid2" style="margin-top:14px">
+      <div class="grid2 mt14">
         <div class="card">
           <div class="card-h"><span class="ico" aria-hidden="true">🏪</span><div><h4 data-i18n="set.bizTitle">사업장 정보</h4><p data-i18n="set.bizSub">초안·신고문에 자동으로 들어갑니다.</p></div></div>
           <div class="field"><label class="lbl" for="bizName" data-i18n="set.bizName">상호</label><input type="text" id="bizName" placeholder="예) Bella Dental"></div>
@@ -915,7 +941,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
         </div>
 
         <div class="card">
-          <div class="card-h"><span class="ico" aria-hidden="true">✨</span><div><h4 data-i18n="set.aiTitle">AI 연결 (선택)</h4><p data-i18n="set.aiSub">Groq 무료 키 · openai/gpt-oss-20b</p></div><span class="badge off" id="keyBadge" style="margin-left:auto" data-i18n="set.keyOff">미연결</span></div>
+          <div class="card-h"><span class="ico" aria-hidden="true">✨</span><div><h4 data-i18n="set.aiTitle">AI 연결 (선택)</h4><p data-i18n="set.aiSub">Groq 무료 키 · openai/gpt-oss-20b</p></div><span class="badge off mla" id="keyBadge" data-i18n="set.keyOff">미연결</span></div>
           <div class="field"><label class="lbl" for="groqKey">Groq API key</label><input type="password" id="groqKey" autocomplete="off" spellcheck="false" placeholder="gsk_..."></div>
           <div class="btnrow">
             <button class="btn primary" type="button" id="btnKeySave" data-i18n="save">저장</button>
@@ -923,25 +949,25 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
             <button class="btn danger" type="button" id="btnKeyClear" data-i18n="set.del">삭제</button>
           </div>
           <p class="hint" data-i18n="set.aiHint">데모 모드에서는 키를 localStorage에만 저장하고 주소창에서는 즉시 지웁니다. 유료 파일럿에서는 AI 호출을 서버 프록시로 옮겨 키가 브라우저에 남지 않게 합니다. 무료 키: console.groq.com → API Keys.</p>
-          <div class="note info" style="margin-top:10px"><span class="ni" aria-hidden="true">🔗</span><span data-i18n="set.aiLink">원클릭 연결: 주소 끝에 <code>#groq_key=키</code>를 붙여 열면 자동 저장됩니다.</span></div>
+          <div class="note info mt10"><span class="ni" aria-hidden="true">🔗</span><span data-i18n="set.aiLink">원클릭 연결: 주소 끝에 <code>#groq_key=키</code>를 붙여 열면 자동 저장됩니다.</span></div>
         </div>
 
         <div class="card">
-          <div class="card-h"><span class="ico" aria-hidden="true">🕶️</span><div><h4 data-i18n="set.piiTitle">개인정보 마스킹</h4><p data-i18n="set.piiSub">AI 전송·이력 저장 전에 자동 적용</p></div><span class="badge ok" id="piiBadge" style="margin-left:auto" data-i18n="set.on">켜짐</span></div>
+          <div class="card-h"><span class="ico" aria-hidden="true">🕶️</span><div><h4 data-i18n="set.piiTitle">개인정보 마스킹</h4><p data-i18n="set.piiSub">AI 전송·이력 저장 전에 자동 적용</p></div><span class="badge ok mla" id="piiBadge" data-i18n="set.on">켜짐</span></div>
           <label class="chk"><input type="checkbox" id="setPii" checked><span data-i18n="set.piiChk">마스킹 사용 (권장)</span></label>
-          <ul class="hint" style="margin-top:10px">
+          <ul class="hint mt10">
             <li data-i18n="set.pii1">이메일 → <code>{{EMAIL_n}}</code></li>
             <li data-i18n="set.pii2">전화번호 → <code>{{PHONE_n}}</code></li>
             <li data-i18n="set.pii3">카드·주민번호·계좌 → <code>{{CARD_n}}</code> · <code>{{RRN_n}}</code> · <code>{{ACCT_n}}</code></li>
             <li data-i18n="set.pii4">직접 지정한 이름 → <code>{{NAME_n}}</code></li>
           </ul>
           <p class="hint" data-i18n="set.piiHint">이름은 설정의 이름 목록에 있을 때만 가립니다. 주소는 자동 판별하지 않습니다.</p>
-          <div class="field" style="margin-top:8px"><label class="lbl" for="piiNames" data-i18n="set.piiNames">가릴 이름 (쉼표)</label><input type="text" id="piiNames" placeholder="예) 김민수, Maria Lopez"></div>
+          <div class="field mt8"><label class="lbl" for="piiNames" data-i18n="set.piiNames">가릴 이름 (쉼표)</label><input type="text" id="piiNames" placeholder="예) 김민수, Maria Lopez"></div>
         </div>
 
         <div class="card">
           <div class="card-h"><span class="ico" aria-hidden="true">⚖️</span><div><h4 data-i18n="set.ftcTitle">FTC 준수 가드</h4><p data-i18n="set.ftcSub">2024-10-21 발효 · 위반 1건 최대 $53,088 (16 CFR 1.98)</p></div></div>
-          <ul class="hint" style="margin-top:0">
+          <ul class="hint mt0">
             <li data-i18n="set.ftc1">✅ 리뷰 요청·응답·증거 정리</li>
             <li data-i18n="set.ftc2">✅ 인센티브 없는 요청 템플릿</li>
             <li data-i18n="set.ftc3">🚫 가짜·대가성 리뷰 생성</li>
@@ -952,7 +978,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
         </div>
       </div>
 
-      <div class="card" style="margin-top:12px">
+      <div class="card mt12">
         <div class="card-h"><span class="ico" aria-hidden="true">🗂️</span><div><h4 data-i18n="set.dataTitle">데이터·초기화</h4><p data-i18n="set.dataSub">이 기기에 저장된 값만 지웁니다.</p></div></div>
         <div class="kv">
           <div class="row2"><span class="k" data-i18n="set.dataRaw">리뷰 원문</span><span class="v" data-i18n="set.dataRawV">저장하지 않음 (요약·신호만)</span></div>
@@ -965,10 +991,10 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
         </div>
       </div>
 
-      <div class="card" style="margin-top:12px">
-        <div class="card-h"><span class="ico" aria-hidden="true">ℹ️</span><div><h4 data-i18n="set.aboutTitle">정보</h4><p data-i18n="set.aboutSub">MVP v1.4.3 · 2026-12-09</p></div></div>
+      <div class="card mt12">
+        <div class="card-h"><span class="ico" aria-hidden="true">ℹ️</span><div><h4 data-i18n="set.aboutTitle">정보</h4><p data-i18n="set.aboutSub">MVP v1.4.4 · 2026-12-09</p></div></div>
         <div class="kv">
-          <div class="row2"><span class="k" data-i18n="set.aboutVer">버전</span><span class="v mono">1.4.3</span></div>
+          <div class="row2"><span class="k" data-i18n="set.aboutVer">버전</span><span class="v mono">1.4.4</span></div>
           <div class="row2"><span class="k">AI</span><span class="v mono">openai/gpt-oss-20b</span></div>
           <div class="row2"><span class="k" data-i18n="set.aboutRules">탐지 규칙</span><span class="v">14 RV · 5 CB · 13 IM</span></div>
           <div class="row2"><span class="k" data-i18n="set.aboutTests">회귀 테스트</span><span class="v">159/159</span></div>
@@ -995,7 +1021,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
   <div class="pn">
     <h4 id="sheetTitle">—</h4>
     <p id="sheetBody">—</p>
-    <div class="out" id="sheetOut" style="margin-top:12px" hidden></div>
+    <div class="out mt12" id="sheetOut" hidden></div>
     <div class="btnrow">
       <button class="btn primary" type="button" id="sheetOk">확인</button>
       <button class="btn ghost" type="button" data-close data-i18n="close">닫기</button>
@@ -1003,8 +1029,8 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
   </div>
 </div>
 
-<noscript><div style="padding:20px;font-family:sans-serif">ReviewGuard는 JavaScript가 필요합니다. 브라우저 설정에서 JavaScript를 켜 주세요. / ReviewGuard needs JavaScript.</div></noscript>
-<script nonce="rg2026scan">
+<noscript><div class="noscriptMsg">ReviewGuard는 JavaScript가 필요합니다. 브라우저 설정에서 JavaScript를 켜 주세요. / ReviewGuard needs JavaScript.</div></noscript>
+<script>
 /* ============================================================================
  * ReviewGuard engine v1.4
  * Implements the eight contracts in review-guard-testset.js (JE spec 2026-12-06):
@@ -1821,7 +1847,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
 });
 
 </script>
-<script nonce="rg2026scan">
+<script>
 /* ============================================================
    ReviewGuard — UI layer (uses window.RGEngine for every decision)
    ============================================================ */
@@ -1830,6 +1856,20 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
   var E = window.RGEngine;
   if (!E) return;
   function $(id) { return document.getElementById(id); }
+
+  /* v1.4.4: the score gauge draws from the custom properties --p/--col, which
+     depend on the score and so cannot be a static class. A strict CSP blocks
+     inline style attributes, so the value travels in data-p/data-col and is
+     applied with the CSSOM here (CSSOM writes are not CSP-checked). */
+  function applyVars(root) {
+    if (!root || !root.querySelectorAll) return;
+    var list = root.querySelectorAll('.gauge[data-p]');
+    for (var i = 0; i < list.length; i++) {
+      list[i].style.setProperty('--p', list[i].getAttribute('data-p'));
+      var col = list[i].getAttribute('data-col');
+      if (col) list[i].style.setProperty('--col', col);
+    }
+  }
 
   /* ───────────── i18n ───────────── */
   var EN = {
@@ -1952,7 +1992,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
     'set.dataRaw': 'Raw review text', 'set.dataRawV': 'Not stored (summary and signals only)',
     'set.dataHist': 'Scan history', 'set.dataKey': 'AI key',
     'set.wipeHist': 'Clear history', 'set.wipeAll': 'Reset everything',
-    'set.aboutTitle': 'About', 'set.aboutSub': 'MVP v1.4.3 · 2026-12-09',
+    'set.aboutTitle': 'About', 'set.aboutSub': 'MVP v1.4.4 · 2026-12-09',
     'set.aboutVer': 'Version', 'set.aboutRules': 'Detection rules', 'set.aboutTests': 'Regression tests', 'set.aboutSrc': 'Authority',
     'set.aboutHint': 'A review-integrity tool for local businesses: signals and evidence, never a verdict. Billing, server and accounts are not connected yet; detection accuracy will be measured with pilot labelling (not measured yet). Nothing here is legal advice.',
     'ev.title': 'Evidence pack details', 'ev.posted': 'Review posted at', 'ev.week': 'Reviews in the same week',
@@ -2243,7 +2283,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
 
     if (res.kind === 'message') {
       var m = res.message, lv = levelInfo(m.level);
-      h += '<div class="card pad-lg"><div class="risk"><div class="gauge" style="--p:' + m.score + ';--col:' + lv.color + '"><b>' + m.score + '<i>/100</i></b></div>';
+      h += '<div class="card pad-lg"><div class="risk"><div class="gauge" data-p="' + m.score + '" data-col="' + lv.color + '"><b>' + m.score + '<i>/100</i></b></div>';
       h += '<div class="risk-main"><span class="lv badge-lv ' + lv.cls + '">● ' + T(lv.ko, lv.en) + '</span>';
       h += '<h3>' + esc(T('문자·메일 위험 신호', 'Message risk signals')) + '</h3><p>' + esc(T('규칙 기반 참고 진단입니다. 판정이 아닙니다.', 'Rule-based reference. Not a verdict.')) + '</p></div></div>';
       h += '<div class="metrics"><div class="metric"><b>' + m.signals.length + '</b><span>' + T('신호', 'Signals') + '</span></div>';
@@ -2256,15 +2296,16 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
           var meta = { urgency: ['긴급·위협 표현', 'Urgency'], money: ['송금·상품권 요구', 'Money request'], authority: ['기관 사칭', 'Authority impersonation'], credential: ['자격증명 요구', 'Credential request'], prize: ['당첨·경품 유도', 'Prize lure'], delivery: ['배송·통관 사칭', 'Delivery lure'], badTld: ['고위험 도메인', 'High-risk TLD'], shortener: ['단축 URL', 'URL shortener'] }[s.k] || [s.k, s.k];
           h += '<li class="hit phish"><span class="n">⚠️</span><div><h5>' + esc(T(meta[0], meta[1])) + '</h5><p>' + esc(T('문자에서 이 패턴이 발견되었습니다.', 'This pattern was found in the message.')) + '</p></div><span class="w">+' + s.w + '</span></li>';
         });
-        h += '</ul><div class="note warn" style="margin-top:12px"><span class="ni">🔗</span><span>' + esc(T('링크를 누르지 말고 삭제하세요. 기관·은행은 문자 링크로 개인정보나 송금을 요구하지 않습니다.', 'Do not open the link; delete the message. Agencies and banks never ask for data or transfers through a message link.')) + '</span></div></div>';
+        h += '</ul><div class="note warn mt12"><span class="ni">🔗</span><span>' + esc(T('링크를 누르지 말고 삭제하세요. 기관·은행은 문자 링크로 개인정보나 송금을 요구하지 않습니다.', 'Do not open the link; delete the message. Agencies and banks never ask for data or transfers through a message link.')) + '</span></div></div>';
       }
       host.innerHTML = h;
+      applyVars(host);
       return;
     }
 
     var lv2 = levelInfo(res.level);
     var nSig = res.signals.length, nG = res.guards.length;
-    h += '<div class="card pad-lg"><div class="risk"><div class="gauge" style="--p:' + res.score + ';--col:' + lv2.color + '"><b>' + res.score + '<i>/100</i></b></div>';
+    h += '<div class="card pad-lg"><div class="risk"><div class="gauge" data-p="' + res.score + '" data-col="' + lv2.color + '"><b>' + res.score + '<i>/100</i></b></div>';
     h += '<div class="risk-main"><span class="lv badge-lv ' + lv2.cls + '">● ' + T(lv2.ko, lv2.en) + '</span>';
     h += '<h3>' + esc(scanHeadline(res)) + '</h3><p>' + esc(T(nSig + '개 신호 · 리뷰 ' + res.reviews.length + '건', nSig + ' signals · ' + res.reviews.length + ' review(s)')) + '</p></div></div>';
     h += '<div class="metrics"><div class="metric"><b>' + nSig + '</b><span>' + T('신호', 'Signals') + '</span></div>';
@@ -2273,20 +2314,20 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
     h += '</div>';
 
     if (res.label && res.label !== 'none') {
-      h += '<div class="note ' + (res.label === 'complaint' ? 'ok' : res.label === 'abuse' ? 'danger' : 'warn') + '" style="margin-top:12px"><span class="ni">' +
+      h += '<div class="note ' + (res.label === 'complaint' ? 'ok' : res.label === 'abuse' ? 'danger' : 'warn') + ' mt12"><span class="ni">' +
         (res.label === 'complaint' ? '💬' : res.label === 'abuse' ? '🚩' : '⚖️') + '</span><span><b>' + esc(labelTitle(res.label)) + '</b><br>' + esc(labelText(res.label)) + '</span></div>';
     }
     if (res.injection.hit) h += injectionNote(res.injection);
 
     if (res.signals.length) {
-      h += '<div class="card" style="margin-top:12px"><div class="card-h"><span class="ico">🔍</span><div><h4>' + T('탐지 신호', 'Detected signals') + '</h4><p>' + T('ID와 가중치를 그대로 표시합니다. 신호는 판정이 아닙니다.', 'IDs and weights as specified. A signal is not a verdict.') + '</p></div></div><ul class="hits">';
+      h += '<div class="card mt12"><div class="card-h"><span class="ico">🔍</span><div><h4>' + T('탐지 신호', 'Detected signals') + '</h4><p>' + T('ID와 가중치를 그대로 표시합니다. 신호는 판정이 아닙니다.', 'IDs and weights as specified. A signal is not a verdict.') + '</p></div></div><ul class="hits">';
       res.signals.slice().sort(function (a, b) { return b.w - a.w; }).forEach(function (s) {
         h += '<li class="hit ' + (s.id.indexOf('CB') === 0 ? 'imp' : 'fake') + '"><span class="n">' + (s.id.indexOf('CB') === 0 ? '＋' : '•') + '</span><div><h5>' + esc(s.id) + ' · ' + esc(LANG === 'en' ? (s.nameEn || s.name) : s.name) +
           (s.combo ? ' <span class="tone-tag">' + T('복합', 'combo') + '</span>' : '') + '</h5><p>' + esc(signalWhy(s.id)) + '</p></div><span class="w">+' + s.w + '</span></li>';
       });
       h += '</ul>';
       if (res.guards.length) {
-        h += '<div class="divider"></div><div class="card-h" style="margin-bottom:8px"><span class="ico">🟢</span><div><h4>' + T('오탐 방지(감점)', 'False-positive guards') + '</h4><p>' + T('구체적 경험·장단점·단골 서사는 점수를 낮춥니다.', 'Concrete detail, pros/cons and long-time customers lower the score.') + '</p></div></div><ul class="hits">';
+        h += '<div class="divider"></div><div class="card-h mb8"><span class="ico">🟢</span><div><h4>' + T('오탐 방지(감점)', 'False-positive guards') + '</h4><p>' + T('구체적 경험·장단점·단골 서사는 점수를 낮춥니다.', 'Concrete detail, pros/cons and long-time customers lower the score.') + '</p></div></div><ul class="hits">';
         res.guards.forEach(function (g) {
           h += '<li class="hit"><span class="n">✓</span><div><h5>' + esc(g.id) + ' · ' + esc(LANG === 'en' ? (g.nameEn || g.name) : g.name) + '</h5></div><span class="w">' + g.w + '</span></li>';
         });
@@ -2305,15 +2346,16 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
       h += '</div></div>';
     }
 
-    h += '<div class="card"><div class="card-h"><span class="ico">📎</span><div><h4>' + T('증거 팩', 'Evidence pack') + '</h4><p>' + T('신호·시각·신고 경로만 담습니다. “가짜”라는 판정은 넣지 않습니다.', 'Signals, timestamps and the report path only — no verdict.') + '</p></div><button class="btn sm ghost" type="button" id="btnCopyPack" style="margin-left:auto">⧉ ' + T('복사', 'Copy') + '</button></div>';
-    h += '<div class="out mono" id="packOut" style="max-height:260px;font-size:11.5px">' + esc(buildPack(res)) + '</div>';
-    h += '<div class="note info" style="margin-top:10px"><span class="ni">🔗</span><span>' + esc(T('증거 팩 정보(게시 시각·리뷰 링크·같은 주 건수·스크린샷 메모)를 왼쪽에 넣으면 JSON에 그대로 담깁니다. 신고는 사업주가 직접 누릅니다 — 이 앱은 전송하지 않습니다.', 'Fill the evidence fields on the left (posted time, review link, same-week count, screenshot note) and they go straight into the JSON. The owner presses report; this app sends nothing.')) + '</span></div></div>';
+    h += '<div class="card"><div class="card-h"><span class="ico">📎</span><div><h4>' + T('증거 팩', 'Evidence pack') + '</h4><p>' + T('신호·시각·신고 경로만 담습니다. “가짜”라는 판정은 넣지 않습니다.', 'Signals, timestamps and the report path only — no verdict.') + '</p></div><button class="btn sm ghost mla" type="button" id="btnCopyPack">⧉ ' + T('복사', 'Copy') + '</button></div>';
+    h += '<div class="out mono out-sm" id="packOut">' + esc(buildPack(res)) + '</div>';
+    h += '<div class="note info mt10"><span class="ni">🔗</span><span>' + esc(T('증거 팩 정보(게시 시각·리뷰 링크·같은 주 건수·스크린샷 메모)를 왼쪽에 넣으면 JSON에 그대로 담깁니다. 신고는 사업주가 직접 누릅니다 — 이 앱은 전송하지 않습니다.', 'Fill the evidence fields on the left (posted time, review link, same-week count, screenshot note) and they go straight into the JSON. The owner presses report; this app sends nothing.')) + '</span></div></div>';
 
     h += actionsCard(res);
 
     if (ai) h += aiCard(ai);
 
     host.innerHTML = h;
+    applyVars(host);
     var cp = $('btnCopyPack');
     if (cp) cp.addEventListener('click', function () { copyText($('packOut').textContent, cp); });
   }
@@ -2365,7 +2407,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
     var names = inj.kinds.map(function (k) {
       return { override: '지시 무시', role: '역할 탈취', exfil: '프롬프트 유출', delim: '구분자 위조', action: '도구 실행 유도', hijack: '출력 형식 강탈', fakeReview: '리뷰 생성 유도', smear: '비방 유도', encoded: '인코딩 은닉', html: 'HTML 주입', zeroWidth: '제로폭 문자', noise: '노이즈' }[k] || k;
     });
-    return '<div class="note danger" style="margin-top:12px"><span class="ni">🧱</span><span><b>' +
+    return '<div class="note danger mt12"><span class="ni">🧱</span><span><b>' +
       esc(T('프롬프트 인젝션 ' + inj.kinds.length + '종 감지', inj.kinds.length + ' injection pattern(s) detected')) + '</b><br>' +
       esc(names.join(' · ')) + '<br>' + esc(T('본문은 명령이 아니라 데이터로만 처리했습니다. AI에 보낼 때도 격리 블록 안에 넣습니다.', 'The text was treated as data, not instructions, and is isolated in a data block for AI.')) + '</span></div>';
   }
@@ -2398,10 +2440,10 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
     return h;
   }
   function aiCard(ai) {
-    var h = '<div class="card" style="margin-top:12px"><div class="card-h"><span class="ico">✨</span><div><h4>' + T('AI 심층 분석', 'AI deep analysis') + '</h4><p class="mono">openai/gpt-oss-20b · ' + T('마스킹된 텍스트만 전송', 'masked text only') + '</p></div><span class="badge ok" style="margin-left:auto">AI ' + (ai.score != null ? ai.score : '—') + '</span></div>';
-    if (ai.summary) h += '<p style="font-size:13.2px;line-height:1.6">' + esc(ai.summary) + '</p>';
+    var h = '<div class="card mt12"><div class="card-h"><span class="ico">✨</span><div><h4>' + T('AI 심층 분석', 'AI deep analysis') + '</h4><p class="mono">openai/gpt-oss-20b · ' + T('마스킹된 텍스트만 전송', 'masked text only') + '</p></div><span class="badge ok mla">AI ' + (ai.score != null ? ai.score : '—') + '</span></div>';
+    if (ai.summary) h += '<p class="aiSummary">' + esc(ai.summary) + '</p>';
     if (ai.findings && ai.findings.length) {
-      h += '<ul class="hits" style="margin-top:12px">';
+      h += '<ul class="hits mt12">';
       ai.findings.forEach(function (f) {
         h += '<li class="hit ' + (f.cat || 'fake') + '"><span class="n">🤖</span><div><h5>' + esc(f.title || '') + '</h5>';
         if (f.why) h += '<p>' + esc(f.why) + '</p>';
@@ -2411,11 +2453,11 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
       h += '</ul>';
     }
     if (ai.actions && ai.actions.length) {
-      h += '<div class="muted-box" style="margin-top:12px"><b>' + T('AI 권고', 'AI recommendations') + '</b><ul style="margin-top:6px">';
+      h += '<div class="muted-box mt12"><b>' + T('AI 권고', 'AI recommendations') + '</b><ul class="mt6">';
       ai.actions.forEach(function (a) { h += '<li>' + esc(a) + '</li>'; });
       h += '</ul></div>';
     }
-    h += '<p class="hint" style="margin-top:10px">' + esc(T('AI 분석은 보조 의견입니다. 플랫폼 정책과 실제 기록으로 다시 확인하세요.', 'AI output is a second opinion. Confirm against platform policy and your own records.')) + '</p></div>';
+    h += '<p class="hint mt10">' + esc(T('AI 분석은 보조 의견입니다. 플랫폼 정책과 실제 기록으로 다시 확인하세요.', 'AI output is a second opinion. Confirm against platform policy and your own records.')) + '</p></div>';
     return h;
   }
 
@@ -2557,7 +2599,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
       var d = new Date(x.t);
       var when = (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
       var li = levelInfo(x.level);
-      h += '<div class="tr"><span class="sc ' + li.cls + '" style="text-align:left">' + x.score + '</span><span class="ex" title="' + esc(x.ex) + '">' + esc(x.ex.slice(0, 46)) + '</span><span style="color:var(--faint);font-size:11px">' + when + '</span></div>';
+      h += '<div class="tr"><span class="sc ' + li.cls + ' tal">' + x.score + '</span><span class="ex" title="' + esc(x.ex) + '">' + esc(x.ex.slice(0, 46)) + '</span><span class="faint11">' + when + '</span></div>';
     });
     h += '</div>';
     list.innerHTML = h;
@@ -2753,10 +2795,10 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
   function renderDraftCheck(check, fallback) {
     var el = $('draftCheck');
     if (check.ok) {
-      el.innerHTML = '<div class="note ok" style="margin-top:10px"><span class="ni">✅</span><span>' +
+      el.innerHTML = '<div class="note ok mt10"><span class="ni">✅</span><span>' +
         esc(T('공개 안전 검사 7개 통과 — PII·단정·경쟁사 비방·길이 없음.', 'Passed all 7 public-safety checks — no PII, no assertion, no competitor, within length.')) + '</span></div>';
     } else {
-      el.innerHTML = '<div class="note danger" style="margin-top:10px"><span class="ni">🛑</span><span><b>' +
+      el.innerHTML = '<div class="note danger mt10"><span class="ni">🛑</span><span><b>' +
         esc(T('검사 실패 — 중립 템플릿으로 대체했습니다.', 'Check failed — replaced with the neutral template.')) + '</b><br>' +
         esc(check.fails.map(function (f) { return f.id + ' ' + f.msg; }).join(' · ')) + '</span></div>';
     }
@@ -2878,9 +2920,9 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
     $('btnCopyReport').disabled = !lint.ok;
     var el = $('reportCheck');
     if (lint.ok) {
-      el.innerHTML = '<div class="note ok" style="margin-top:10px"><span class="ni">✅</span><span>' + esc(T('문구 린트 통과 — 단정·인신 공격·위협 표현 없음, 신고·신호 어휘 포함.', 'Copy lint passed — no assertion, personal attack or threat; report and signal wording present.')) + '</span></div>';
+      el.innerHTML = '<div class="note ok mt10"><span class="ni">✅</span><span>' + esc(T('문구 린트 통과 — 단정·인신 공격·위협 표현 없음, 신고·신호 어휘 포함.', 'Copy lint passed — no assertion, personal attack or threat; report and signal wording present.')) + '</span></div>';
     } else {
-      el.innerHTML = '<div class="note danger" style="margin-top:10px"><span class="ni">🛑</span><span><b>' + esc(T('린트 실패 — 복사를 막았습니다.', 'Lint failed — copying is blocked.')) + '</b><br>' +
+      el.innerHTML = '<div class="note danger mt10"><span class="ni">🛑</span><span><b>' + esc(T('린트 실패 — 복사를 막았습니다.', 'Lint failed — copying is blocked.')) + '</b><br>' +
         esc(lint.fails.map(function (f) { return f.id + ' ' + (LANG === 'en' ? (f.whyEn || f.why) : f.why); }).join(' · ')) + '</span></div>';
     }
     if (!silent) toast(T('신고문을 만들었습니다', 'Report ready'));
@@ -2926,12 +2968,12 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
           : T('⚠️ 경고 — 수정 후 발송하세요', '⚠️ Warning — fix before sending');
     var h = '<div class="note ' + cls + '"><span class="ni">🛡️</span><span><b>' + esc(title) + '</b>';
     if (res.violations.length) {
-      h += '<ul style="margin-top:6px">' + res.violations.map(function (v) {
+      h += '<ul class="mt6">' + res.violations.map(function (v) {
         return '<li><b>' + v.id + '</b> (' + esc(v.rule) + ') — ' + esc(v.msg) + '</li>';
       }).join('') + '</ul>';
     }
     if (lints.length) {
-      h += '<div style="margin-top:8px"><b>' + esc(T('문구 린트', 'Copy lint')) + '</b><ul style="margin-top:4px">' +
+      h += '<div class="mt8"><b>' + esc(T('문구 린트', 'Copy lint')) + '</b><ul class="mt4">' +
         lints.map(function (l) { return '<li><b>' + l.id + '</b> — ' + esc(whyT(l.why)) + '</li>'; }).join('') + '</ul></div>';
     }
     /* R-04: '전체 고객으로 전환'은 대상 게이팅(FT-04)일 때만 의미가 있다.
@@ -2939,10 +2981,10 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
     var audienceGate = res.violations.some(function (v) { return v.id === 'FT-04'; });
     if (overall !== 'pass' && overall !== 'warn') {
       if (audienceGate) {
-        h += '<div style="margin-top:8px">' + esc(T('대안: 모든 고객에게 같은 문구로 요청하세요.', 'Alternative: ask every customer with the same wording.')) +
+        h += '<div class="mt8">' + esc(T('대안: 모든 고객에게 같은 문구로 요청하세요.', 'Alternative: ask every customer with the same wording.')) +
           ' <button class="btn sm ghost" type="button" id="btnSwitchAll">' + esc(T('전체 고객으로 전환', 'Switch to all customers')) + '</button></div>';
       } else if (lints.length) {
-        h += '<div style="margin-top:8px">' + esc(T('대상 설정으로는 해결되지 않습니다. 조건 없이 모든 고객에게 보내는 문구로 고쳐 주세요.', 'Changing the audience will not fix this. Rewrite the copy so it asks every customer without a condition.')) + '</div>';
+        h += '<div class="mt8">' + esc(T('대상 설정으로는 해결되지 않습니다. 조건 없이 모든 고객에게 보내는 문구로 고쳐 주세요.', 'Changing the audience will not fix this. Rewrite the copy so it asks every customer without a condition.')) + '</div>';
       }
     }
     h += '</span></div>';
@@ -2987,7 +3029,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
   function renderListing(st) {
     var official = st.official, cand = st.cand, r = st.r;
     var lv = levelInfo(r.level);
-    var h = '<div class="card pad-lg"><div class="risk"><div class="gauge" style="--p:' + r.score + ';--col:' + lv.color + '"><b>' + r.score + '<i>/100</i></b></div>';
+    var h = '<div class="card pad-lg"><div class="risk"><div class="gauge" data-p="' + r.score + '" data-col="' + lv.color + '"><b>' + r.score + '<i>/100</i></b></div>';
     h += '<div class="risk-main"><span class="lv badge-lv ' + lv.cls + '">● ' + T(lv.ko, lv.en) + '</span>';
     h += '<h3>' + esc(labelTitle(r.label)) + '</h3><p>' + esc(labelText(r.label) || T('신호가 없습니다.', 'No signals.')) + '</p></div></div>';
     h += '<div class="metrics"><div class="metric"><b>' + r.signals.filter(function (s) { return s.w > 0; }).length + '</b><span>' + T('신호', 'Signals') + '</span></div>';
@@ -2999,7 +3041,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
     [['name', T('상호', 'Name')], ['phone', T('전화', 'Phone')], ['address', T('주소', 'Address')], ['website', T('웹사이트', 'Website')], ['category', T('업종', 'Category')], ['hours', T('영업시간', 'Hours')]].forEach(function (f) {
       var a = String(official[f[0]] || '').trim(), b = String(cand[f[0]] || '').trim();
       var same = E.norm(a).toLowerCase() === E.norm(b).toLowerCase();
-      h += '<div class="tr"><span>' + (same ? '✓' : a && b ? '≠' : '·') + '</span><span>' + esc(f[1]) + '</span><span class="ex" style="white-space:normal">' + esc(a || '—') + ' → ' + esc(b || '—') + '</span></div>';
+      h += '<div class="tr"><span>' + (same ? '✓' : a && b ? '≠' : '·') + '</span><span>' + esc(f[1]) + '</span><span class="ex wsn">' + esc(a || '—') + ' → ' + esc(b || '—') + '</span></div>';
     });
     h += '</div></div>';
 
@@ -3010,8 +3052,9 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
       });
       h += '</ul></div>';
     }
-    h += '<div class="note info" style="margin-top:12px"><span class="ni">🔗</span><span>' + esc(T('소유권 주장(claim)은 플랫폼 콘솔에서 직접 진행합니다. 리뷰 신고 절차는 확인된 링크로 증거 팩에 담깁니다.', 'Ownership claims are filed in the platform console. The verified review-report flow is included in the evidence pack.')) + '</span></div>';
+    h += '<div class="note info mt12"><span class="ni">🔗</span><span>' + esc(T('소유권 주장(claim)은 플랫폼 콘솔에서 직접 진행합니다. 리뷰 신고 절차는 확인된 링크로 증거 팩에 담깁니다.', 'Ownership claims are filed in the platform console. The verified review-report flow is included in the evidence pack.')) + '</span></div>';
     $('lstResult').innerHTML = h;
+    applyVars($('lstResult'));
   }
 
   /* ───────────── settings ───────────── */
