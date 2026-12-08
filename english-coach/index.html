@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KcWyo39YO4OTsowyUeKHYAy8IG7hSAEo5KFACzWLYMo='; style-src 'sha256-h/U2vT0Hn2pqoPOfFft/gXZm8xHBOTtW8ezuJSaBm8U='; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.openai.com https://r.jina.ai; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-q96UbdfpPLL7NogiE9anUSjXQkhNzydoMNrUsIMz/SM='; style-src 'sha256-OBe5Aw/CusnomFQoePqwpbTryiywDLOujUbey+x/Wrk='; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.openai.com https://r.jina.ai; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>코리아타임즈 회화 코치 — English · 中文</title>
 <meta name="description" content="코리아타임즈 Top 5 기사로 영어·중국어 회화를 연습하고, 문법·억양·발음을 교정받는 AI 말하기 코치. 녹음·음성인식·텍스트·파일 지원.">
 <meta name="referrer" content="no-referrer">
@@ -599,6 +599,13 @@ select{min-height:44px}
 @media (prefers-reduced-motion:reduce){
   *{animation:none !important;transition:none !important}
 }
+
+/* ---------- 로드 안내 배너 (스크립트가 실행되면 즉시 숨김) ---------- */
+.bootwarn{position:fixed;left:10px;right:10px;top:10px;z-index:9999;background:#fff6e6;border:1px solid #f2c88a;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.55;color:#7a4a06;box-shadow:0 12px 30px rgba(16,26,51,.18)}
+.bootwarn b{display:block;font-size:13.5px;margin-bottom:3px}
+.bootwarn span{display:block}
+.bootwarn-why{color:#8a6a3a;font-size:12px;margin-top:5px}
+.bootwarn-why:empty{display:none}
 </style>
 </head>
 <body>
@@ -900,7 +907,31 @@ select{min-height:44px}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script>/* =========================================================
+<!-- 로드 안내: 스크립트가 실행되면 첫 줄에서 숨긴다. 메일 첨부나 파일 미리보기처럼
+     JavaScript가 막힌 곳에서 열면 이 안내가 그대로 남는다. -->
+<div id="bootWarn" class="bootwarn">
+  <b>앱이 실행되지 않았습니다</b>
+  <span>메일 첨부파일이나 파일 미리보기에서는 앱이 동작하지 않습니다. Safari에서 <b>https://</b>로 시작하는 주소(웹에 올린 페이지)로 열어 주세요.</span>
+  <span id="bootWarnWhy" class="bootwarn-why"></span>
+</div>
+
+<script>/* ---------- 부팅 감시 ----------
+   이 스크립트가 아예 실행되지 않으면(첨부 미리보기·JS 차단) 위 배너가 남아 안내한다.
+   실행되었다면 바로 숨기고, 2초 안에 init()이 끝나지 않으면 다시 띄운다. */
+(function () {
+  var el = document.getElementById("bootWarn");
+  if (el) el.hidden = true;
+  window.setTimeout(function () {
+    if (window.__ktcBoot === true) return;
+    var w = document.getElementById("bootWarn");
+    if (!w) return;
+    w.hidden = false;
+    var why = document.getElementById("bootWarnWhy");
+    if (why) why.textContent = "초기화 중 오류가 발생했습니다. 새로 고침하거나 https:// 주소로 다시 열어 주세요.";
+  }, 2000);
+})();
+
+/* =========================================================
    코리아타임즈 회화 코치 — 콘텐츠 데이터
    기사 스냅샷: 2026-12-08 (KST) The Korea Times
    ========================================================= */
@@ -2331,7 +2362,7 @@ function ftEnqueue(a) {
   });
 }
 function readFullText(a, loop) {
-  readStop();
+  readStop(true);   /* soft: speakSynth cancels a beat later, never in this tick */
   FT.reading = true;
   FT.loop = !!loop;
   READ.ftLoop = loop ? a : null;
@@ -2462,6 +2493,7 @@ function ttsAvailable() {
    real speak() is then dropped. The first 🔊 tap speaks inside its own gesture. */
 var audioUnlocked = false;
 var SILENT_WAV = "";
+var AUDIO = { srcNode: null };
 function silentWavURL() {
   if (SILENT_WAV) return SILENT_WAV;
   try {
@@ -2486,27 +2518,71 @@ function ensureAudioEl() {
   }
   return S.audio;
 }
-function unlockAudio() {
-  if (audioUnlocked) return;
-  audioUnlocked = true;
+/* An AudioContext resumed inside a tap stays usable afterwards (unlike an
+   HTMLMediaElement's play(), which Safari only allows during the tap), so it is
+   the fallback when a play() after `await fetch()` is refused. */
+function ensureAudioCtx() {
   try {
     var AC = window.AudioContext || window.webkitAudioContext;
-    if (AC) {
-      if (!window.__ktcAC) window.__ktcAC = new AC();
-      if (window.__ktcAC.state === "suspended") window.__ktcAC.resume();
-      var b = window.__ktcAC.createBuffer(1, 1, 22050);
-      var src = window.__ktcAC.createBufferSource();
-      src.buffer = b; src.connect(window.__ktcAC.destination); src.start(0);
+    if (!AC) return null;
+    if (!window.__ktcAC) window.__ktcAC = new AC();
+    if (window.__ktcAC.state === "suspended") {
+      var p = window.__ktcAC.resume();
+      if (p && p.catch) p.catch(function () {});
+    }
+    return window.__ktcAC;
+  } catch (e) { return null; }
+}
+function playSilentOn(el) {
+  var url = silentWavURL();
+  if (!url) return null;
+  try {
+    el.muted = false;
+    if (el.getAttribute("src") !== url) {
+      el.setAttribute("src", url);
+      try { el.load(); } catch (e2) {}
+    }
+    var p = el.play();
+    if (p && p.then) return p;
+    return null;
+  } catch (e) { return null; }
+}
+function unlockAudio() {
+  if (audioUnlocked) return;
+  try {
+    var ctx = ensureAudioCtx();
+    if (ctx) {
+      var b = ctx.createBuffer(1, 1, 22050);
+      var src = ctx.createBufferSource();
+      src.buffer = b; src.connect(ctx.destination); src.start(0);
     }
   } catch (e) { /* ignore */ }
   try {
-    var url = silentWavURL();
-    if (url) {
-      var el = ensureAudioEl();
-      el.muted = false;
-      el.src = url;
-      var p = el.play();
-      if (p && p.catch) p.catch(function () {});
+    var el = ensureAudioEl();
+    var p = playSilentOn(el);
+    if (p) {
+      /* Audio actually started: the element is unlocked from now on.
+         If Safari refused this tap, keep the flag false and try again on the
+         next tap (the old code set it before the promise settled, so one
+         refused first tap disabled the unlock for the whole session). */
+      p.then(function () { audioUnlocked = true; }, function () { audioUnlocked = false; });
+    } else {
+      audioUnlocked = true;
+    }
+  } catch (e) { /* ignore */ }
+}
+/* Called synchronously inside the tap that starts an OpenAI-TTS request:
+   Safari ends the user gesture at the first `await`, and the play() of the
+   audio that arrives later is then refused with NotAllowedError. */
+function armAudioForTap() {
+  try { ensureAudioCtx(); } catch (e) {}
+  try {
+    var el = ensureAudioEl();
+    if (el.paused) {
+      var p = playSilentOn(el);
+      if (p) p.then(function () { audioUnlocked = true; }, function () {});
+    } else {
+      audioUnlocked = true;
     }
   } catch (e) { /* ignore */ }
 }
@@ -2571,14 +2647,35 @@ function pickVoiceTag(tag) {
   cands.sort(function (a, b) { return score(b) - score(a); });
   return cands[0];
 }
-function stopSpeaking() {
+var ttsCancelAt = 0;
+function stopSpeaking(opts) {
   ttsSeq++;
   ttsUtter = null;
   clearTimeout(ttsTimer);
   clearTimeout(ttsWatch);
   clearTimeout(ttsWatchdog);
-  try { if (ttsAvailable()) window.speechSynthesis.cancel(); } catch (e) {}
+  if (!(opts && opts.soft)) {
+    /* soft: a new sentence is about to be spoken in this same tap. Casting
+       speechSynthesis.cancel() now and speak() right after in the same tick is
+       the exact sequence WebKit drops, so the cancel is left to speakSynth. */
+    try {
+      if (ttsAvailable()) {
+        var wasBusy = !!(window.speechSynthesis.speaking || window.speechSynthesis.pending);
+        window.speechSynthesis.cancel();
+        /* only a cancel that actually cut speech poisons the next speak() */
+        if (wasBusy) ttsCancelAt = Date.now();
+      }
+    } catch (e) {}
+  }
   try { if (ttsAbort) { ttsAbort.abort(); ttsAbort = null; } } catch (e) {}
+  try {
+    if (AUDIO.srcNode) {
+      var node = AUDIO.srcNode;
+      AUDIO.srcNode = null;
+      node.onended = null;
+      node.stop(0);
+    }
+  } catch (e) {}
   try {
     if (S.audio) {
       S.audio.onended = null;
@@ -2586,6 +2683,17 @@ function stopSpeaking() {
       S.audio.pause();
     }
   } catch (e) {}
+}
+function waitForVoices(cb) {
+  /* Safari's first getVoices() often returns [] and fills in a moment later. */
+  var tries = 0;
+  (function tick() {
+    var v = [];
+    try { v = window.speechSynthesis.getVoices() || []; } catch (e) { v = []; }
+    if (v.length || tries >= 10) { cb(); return; }
+    tries++;
+    setTimeout(tick, 250);
+  })();
 }
 function speakSynth(text, rateOverride, done, langTag) {
   text = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
@@ -2597,29 +2705,46 @@ function speakSynth(text, rateOverride, done, langTag) {
   }
   var synth = window.speechSynthesis;
   var seq = ++ttsSeq;
-  var closed = false;
+  var closed = false, tries = 0, voiceRetried = false, interruptRetries = 0;
   function finish(ok) { if (closed) return; closed = true; if (done) done(ok); }
 
-  function fire() {
+  function attempt(forceVoice) {
     if (seq !== ttsSeq) { finish(false); return; }
     try {
-      if (synth.paused) synth.resume();
+      if (synth.paused) { try { synth.resume(); } catch (e0) {} }
       var u = new SpeechSynthesisUtterance(text);
-      var v = langTag ? pickVoiceTag(langTag) : pickVoice();
+      var v = forceVoice || (langTag ? pickVoiceTag(langTag) : pickVoice());
       /* Only hand over a voice we know matches the target language; a wrong
-         voice (or none at all) is what makes iOS read in silence. */
+         voice (or none at all) is what makes iOS read in silence. With an
+         empty voice list u.lang alone still selects the right system voice. */
       try { if (v) u.voice = v; } catch (e2) { /* ignore */ }
       u.lang = langTag || (v && v.lang ? String(v.lang).replace(/_/g, "-") : ttsLang());
       u.rate = clamp(rateOverride || S.rate || 1, 0.5, 2);
       u.pitch = clamp(S.pitch || 1, 0.5, 2);
       u.volume = 1;
       u.__started = false;
-      u.onstart = function () { u.__started = true; clearTimeout(ttsWatch); };
-      u.onend = function () { if (ttsUtter === u) ttsUtter = null; clearTimeout(ttsWatch); finish(true); };
+      u.onstart = function () { if (ttsUtter !== u) return; u.__started = true; clearTimeout(ttsWatch); };
+      u.onend = function () {
+        if (ttsUtter !== u) return;   /* a replaced utterance: ignore its tail */
+        ttsUtter = null; clearTimeout(ttsWatch); finish(true);
+      };
       u.onerror = function (ev) {
-        if (ttsUtter === u) ttsUtter = null;
+        if (ttsUtter !== u) return;
+        ttsUtter = null;
         var code = ev && ev.error ? String(ev.error) : "";
-        if (code === "interrupted" || code === "canceled") { finish(false); return; }
+        if (code === "interrupted" || code === "canceled") {
+          /* iOS reports "interrupted" when another app takes the audio session
+             or the tab was in the background. Retry this sentence once if our
+             own stop/cancel did not cause it. */
+          var ours = ttsCancelAt && (Date.now() - ttsCancelAt < 900);
+          if (code === "interrupted" && !ours && !interruptRetries && seq === ttsSeq) {
+            interruptRetries++;
+            clearTimeout(ttsTimer);
+            ttsTimer = setTimeout(function () { attempt(v); }, IS_IOS ? 260 : 120);
+            return;
+          }
+          finish(false); return;
+        }
         ttsWarn("음성을 재생하지 못했습니다(" + (code || "error") + "). 아이폰 무음 스위치를 확인하고 🔊를 다시 눌러 주세요.");
         finish(false);
       };
@@ -2631,24 +2756,50 @@ function speakSynth(text, rateOverride, done, langTag) {
         }
       }, 1700);
       synth.speak(u);
+      if (!v) {
+        /* Voices appeared before this utterance started: say it once more with
+           the matching voice so the accent is right. */
+        waitForVoices(function () {
+          if (seq !== ttsSeq || closed || u.__started || voiceRetried) return;
+          var nv = langTag ? pickVoiceTag(langTag) : pickVoice();
+          if (!nv) return;
+          voiceRetried = true;
+          try { synth.cancel(); ttsCancelAt = Date.now(); } catch (e3) {}
+          clearTimeout(ttsTimer);
+          ttsTimer = setTimeout(function () { attempt(nv); }, IS_IOS ? 160 : 80);
+        });
+      }
     } catch (e) {
       ttsWarn("음성을 재생하지 못했습니다. 🔊를 다시 눌러 주세요.");
       finish(false);
     }
   }
 
-  /* iOS Safari drops the new utterance when cancel() and speak() run in the
-     same tick. Cancel, then speak a beat later (the audio session is already
-     open by then, so this still sounds). When nothing is playing we speak
-     immediately, inside the tap gesture, which iOS needs for the first sound. */
-  var busy = false;
-  try { busy = !!(synth.speaking || synth.pending || synth.paused); } catch (e) { busy = false; }
-  if (busy) {
-    try { synth.cancel(); } catch (e) {}
+  function fire() {
+    if (seq !== ttsSeq) { finish(false); return; }
+    var busy = false;
+    try { busy = !!(synth.speaking || synth.pending); } catch (e) { busy = false; }
+    if (busy && tries < 3) {
+      /* cancel() and speak() in one tick make WebKit drop the new utterance,
+         so cancel now and speak on a later macrotask. */
+      tries++;
+      try { synth.cancel(); ttsCancelAt = Date.now(); } catch (e) {}
+      clearTimeout(ttsTimer);
+      ttsTimer = setTimeout(fire, IS_IOS ? 150 : 70);
+      return;
+    }
+    attempt(null);
+  }
+
+  var busy0 = false;
+  try { busy0 = !!(synth.speaking || synth.pending || synth.paused); } catch (e) { busy0 = false; }
+  var justCancelled = !!(ttsCancelAt && (Date.now() - ttsCancelAt < 350));
+  if (busy0 || justCancelled) {
+    if (busy0) { try { synth.cancel(); ttsCancelAt = Date.now(); } catch (e) {} }
     clearTimeout(ttsTimer);
-    ttsTimer = setTimeout(fire, IS_IOS ? 120 : 60);
+    ttsTimer = setTimeout(fire, IS_IOS ? 150 : 70);
   } else {
-    fire();
+    attempt(null);   /* first sound of the tap: speak now, still inside the gesture */
   }
 }
 /* ---------- one playback, with a completion callback ----------
@@ -2698,11 +2849,13 @@ function speakOnce(text, rateOverride, done, langTag) {
   if (S.apiKey) {
     var ttsRate = clamp(rate, 0.5, 1.5);
     var key = (isZH() ? "zh" : "en") + "|" + ttsRate.toFixed(2) + "|" + text.slice(0, 280);
-    if (TTS_CACHE[key]) { playAudioUrl(TTS_CACHE[key], text, rate, fin); return; }
+    if (TTS_CACHE[key]) { playAudioUrl(TTS_CACHE[key], text, rate, fin, null); return; }
     try {
       if (ttsAbort) ttsAbort.abort();
       var ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
       ttsAbort = ctl;
+      /* Keep the audio permission alive across the await below. */
+      armAudioForTap();
       fetch("https://api.openai.com/v1/audio/speech", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: "Bearer " + S.apiKey },
@@ -2722,7 +2875,7 @@ function speakOnce(text, rateOverride, done, langTag) {
         try { url = URL.createObjectURL(b); } catch (e3) { url = ""; }
         if (!url) { speakSynth(text, rate, fin); return; }
         ttsCachePut(key, url);
-        playAudioUrl(url, text, rate, fin);
+        playAudioUrl(url, text, rate, fin, b);
       }).catch(function (e) {
         if (finished) return;
         if (e && e.name === "AbortError") { fin(false); return; }
@@ -2735,30 +2888,119 @@ function speakOnce(text, rateOverride, done, langTag) {
 }
 /* The same blob is replayed for repeats (no new request, no new object URL),
    which also keeps iOS happy: the element that was unlocked stays in use. */
-function playAudioUrl(url, fallbackText, rate, done) {
+function playAudioUrl(url, fallbackText, rate, done, blob) {
+  var finished = false;
+  function fin(ok) { if (finished) return; finished = true; if (done) done(ok); }
+  function toSynth(blocked) {
+    if (finished) return;
+    if (fallbackText) {
+      if (blocked) {
+        ttsWarn("Safari가 오디오 재생을 막았습니다. 기기 음성으로 읽습니다 — 소리가 안 나면 🔊를 한 번 더 눌러 주세요.");
+      }
+      speakSynth(fallbackText, rate, fin);
+      return;
+    }
+    fin(false);
+  }
+  function fallback(why) {
+    if (finished) return;
+    /* WebAudio keeps the permission it got inside the tap, so try it before
+       giving up on the fetched audio and dropping to the device voice. */
+    if (blob && playViaContext(blob, fin, function () { toSynth(why === "blocked"); })) return;
+    toSynth(why === "blocked");
+  }
   try {
     var el = ensureAudioEl();
     el.muted = false;
-    el.onended = function () { if (done) done(true); };
-    el.onerror = function () {
-      if (fallbackText) speakSynth(fallbackText, rate, done); else if (done) done(false);
-    };
+    el.onended = function () { fin(true); };
+    el.onerror = function () { fallback("error"); };
     if (el.getAttribute("src") !== url) {
       el.setAttribute("playsinline", "");
+      el.setAttribute("webkit-playsinline", "");
       el.setAttribute("src", url);
-      try { el.load(); } catch (e2) {}
+      /* no load(): reloading the element throws away the tap's play allowance */
     } else {
       try { el.currentTime = 0; } catch (e2) {}
     }
     var p = el.play();
-    if (p && p.catch) p.catch(function () {
-      if (fallbackText) speakSynth(fallbackText, rate, done); else if (done) done(false);
+    if (p && p.catch) p.catch(function (err) {
+      var nm = err && err.name ? String(err.name) : "";
+      fallback(nm === "NotAllowedError" ? "blocked" : "error");
     });
   } catch (e) {
-    if (fallbackText) speakSynth(fallbackText, rate, done); else if (done) done(false);
+    fallback("error");
   }
 }
+/* Play an already-fetched clip through WebAudio. Returns false when WebAudio is
+   not usable here, so the caller can fall back to the device voice. */
+function playViaContext(blob, onEnd, onFail) {
+  var ctx = null;
+  try { ctx = ensureAudioCtx(); } catch (e) { ctx = null; }
+  if (!ctx || !blob) return false;
+  var settled = false;
+  function bad() { if (settled) return; settled = true; if (onFail) onFail(); }
+  function start(ab) {
+    var decoded = false;
+    function play(buf) {
+      if (decoded) return;
+      decoded = true;
+      try {
+        var src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(ctx.destination);
+        AUDIO.srcNode = src;
+        src.onended = function () {
+          if (AUDIO.srcNode === src) AUDIO.srcNode = null;
+          if (onEnd) onEnd(true);
+        };
+        src.start(0);
+      } catch (e) { bad(); }
+    }
+    try {
+      var r = ctx.decodeAudioData(ab, play, bad);
+      if (r && r.then) r.then(play, bad);
+    } catch (e) { bad(); }
+  }
+  try {
+    if (blob.arrayBuffer) {
+      blob.arrayBuffer().then(start, bad);
+    } else if (typeof FileReader !== "undefined") {
+      var fr = new FileReader();
+      fr.onload = function () { start(fr.result); };
+      fr.onerror = bad;
+      fr.readAsArrayBuffer(blob);
+    } else {
+      return false;
+    }
+  } catch (e) { return false; }
+  return true;
+}
 
+/* ---------- playback recovery (background tab / audio session interrupted) ---------- */
+function recoverPlayback() {
+  if (typeof document !== "undefined" && document.hidden) return;
+  var active = !!(READ.cur || (typeof VOC !== "undefined" && VOC.on && VOC.playing));
+  if (active && !READ.paused) {
+    try {
+      var ctx = window.__ktcAC;
+      if (ctx && ctx.state === "suspended") {
+        var pr = ctx.resume();
+        if (pr && pr.catch) pr.catch(function () {});
+      }
+    } catch (e) {}
+    try {
+      var el = S.audio;
+      /* only a clip that is still the current one — never restart a stopped one */
+      if (el && el.src && el.paused && !el.ended && AUDIO.srcNode === null) {
+        var p = el.play();
+        if (p && p.catch) p.catch(function () {});
+      }
+    } catch (e) {}
+    try { if (ttsAvailable() && window.speechSynthesis.paused) window.speechSynthesis.resume(); } catch (e) {}
+  }
+  if (WAKE.want && !WAKE.lock) wakeOn();
+  if (active && READ.cur) readBar(READ.paused ? "pause" : (READ.cur.loop ? "loop" : "play"), READ.cur.label);
+}
 /* ---------- read-aloud engine: auto read + infinite repeat ----------
    READ.queue holds sentences waiting their turn; READ.cur is the one playing.
    Every chain carries the generation it started in, so a stop (or a newer
@@ -2878,7 +3120,7 @@ function ftStatus(kind, label) {
     ? (kind === "loop" ? "🔁 " : "🔊 ") + (label || "")
     : "";
 }
-function readStop() {
+function readStop(soft) {
   READ.gen++;
   clearTimeout(READ.timer);
   READ.timer = null;
@@ -2892,7 +3134,7 @@ function readStop() {
   FT.loop = false;
   readBar("");
   ftStatus("");
-  stopSpeaking();
+  stopSpeaking(soft ? { soft: true } : null);
   msState("none");
 }
 /* 일시정지/재개 — 잠금화면·이어폰 버튼과 MediaSession 이 같은 경로를 쓴다 */
@@ -2900,6 +3142,7 @@ function readPause() {
   if (!READ.cur && !READ.queue.length) return;
   READ.paused = true;
   try { if (S.audio && !S.audio.paused) S.audio.pause(); } catch (e) {}
+  try { if (window.__ktcAC && window.__ktcAC.state === "running") window.__ktcAC.suspend(); } catch (e) {}
   try {
     var sy = window.speechSynthesis;
     if (ttsAvailable() && sy.speaking && !sy.paused) sy.pause();
@@ -2913,6 +3156,12 @@ function readResume() {
     return;
   }
   READ.paused = false;
+  try {
+    if (window.__ktcAC && window.__ktcAC.state === "suspended") {
+      var pr2 = window.__ktcAC.resume();
+      if (pr2 && pr2.catch) pr2.catch(function () {});
+    }
+  } catch (e) {}
   try { if (S.audio && S.audio.paused && !S.audio.ended && S.audio.src) S.audio.play(); } catch (e) {}
   try { if (ttsAvailable() && window.speechSynthesis.paused) window.speechSynthesis.resume(); } catch (e) {}
   readBar(READ.cur.loop ? "loop" : "play", READ.cur.label);
@@ -2991,10 +3240,18 @@ function readEnqueue(text, rate, label, loop, auto) {
 }
 /* auto read: 줄을 서서 차례로 읽는다 (원어민 문장 → 다음 질문) */
 function readAuto(text, label) { readEnqueue(text, S.rate, label, false, true); }
-/* manual 🔊: 지금 것을 끊고 이 문장을 읽는다 */
-function readNow(text, rate, label) { readStop(); readEnqueue(text, rate, label, !!S.loop, false); }
+/* manual 🔊: 지금 것을 끊고 이 문장을 읽는다
+   (soft stop: cancel() is left to speakSynth, which speaks a beat later —
+   cancel-then-speak in the same tick is what WebKit drops) */
+function readNow(text, rate, label) {
+  if (!String(text == null ? "" : text).trim()) { readStop(); return; }
+  readStop(true); readEnqueue(text, rate, label, !!S.loop, false);
+}
 /* manual 🔁: 토글과 상관없이 이 문장을 무한 반복, 같은 문장이면 멈춤 */
-function readLoop(text, rate, label) { readStop(); readEnqueue(text, rate, label, true, false); }
+function readLoop(text, rate, label) {
+  if (!String(text == null ? "" : text).trim()) { readStop(); return; }
+  readStop(true); readEnqueue(text, rate, label, true, false);
+}
 function readToggleLoop(text, rate, label) {
   text = String(text == null ? "" : text).trim();
   if (!text) return false;
@@ -3009,10 +3266,10 @@ function speak(text, rateOverride) { readNow(text, rateOverride, ""); }
    and the OS drops a screen Wake Lock when the page is hidden — 복귀 시 둘 다 되살린다. */
 document.addEventListener("visibilitychange", function () {
   if (document.hidden) return;
-  try { if (ttsAvailable() && window.speechSynthesis.paused && !READ.paused) window.speechSynthesis.resume(); } catch (e) {}
-  if (WAKE.want && !WAKE.lock) wakeOn();
-  if (READ.cur) readBar(READ.paused ? "pause" : (READ.cur.loop ? "loop" : "play"), READ.cur.label);
+  recoverPlayback();
 });
+window.addEventListener("pageshow", function () { recoverPlayback(); });
+window.addEventListener("focus", function () { recoverPlayback(); });
 
 /* =========================================================
    📚 단어장 — 기사별 핵심 어휘 카드 + 무한반복 듣기
@@ -3173,7 +3430,7 @@ function vocUi() {
 }
 /* ---- 재생 시작 ---- */
 function vocPlay(filter) {
-  readStop();
+  readStop(true);   /* soft stop: keep cancel() out of the same tick as speak() */
   var list = vocabWords(filter || vocabFilterValue());
   if (!list.length) { toast(isZH() ? "没有单词。" : "단어가 없습니다.", 2600); return; }
   VOC.list = list;
@@ -3186,7 +3443,7 @@ function vocPlay(filter) {
   vocStep();
 }
 function vocPlayOne(w) {
-  readStop();
+  readStop(true);   /* soft stop: keep cancel() out of the same tick as speak() */
   VOC.list = [w];
   VOC.idx = 0; VOC.step = 0; VOC.fails = 0; VOC.single = true;
   VOC.rate = vocRate();
@@ -5536,6 +5793,7 @@ document.addEventListener("visibilitychange", function () {
     ta.style.height = Math.min(120, ta.scrollHeight) + "px";
   });
   fillVoiceSelect();
+  window.__ktcBoot = true;   /* 부팅 감시 해제 — 배너를 다시 띄우지 않는다 */
 })();
 
 /* ---------- offline app shell (service worker) ---------- */
