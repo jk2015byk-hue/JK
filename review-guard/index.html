@@ -966,9 +966,9 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
       </div>
 
       <div class="card" style="margin-top:12px">
-        <div class="card-h"><span class="ico" aria-hidden="true">ℹ️</span><div><h4 data-i18n="set.aboutTitle">정보</h4><p data-i18n="set.aboutSub">MVP v1.4.2 · 2026-12-06</p></div></div>
+        <div class="card-h"><span class="ico" aria-hidden="true">ℹ️</span><div><h4 data-i18n="set.aboutTitle">정보</h4><p data-i18n="set.aboutSub">MVP v1.4.3 · 2026-12-09</p></div></div>
         <div class="kv">
-          <div class="row2"><span class="k" data-i18n="set.aboutVer">버전</span><span class="v mono">1.4.2</span></div>
+          <div class="row2"><span class="k" data-i18n="set.aboutVer">버전</span><span class="v mono">1.4.3</span></div>
           <div class="row2"><span class="k">AI</span><span class="v mono">openai/gpt-oss-20b</span></div>
           <div class="row2"><span class="k" data-i18n="set.aboutRules">탐지 규칙</span><span class="v">14 RV · 5 CB · 13 IM</span></div>
           <div class="row2"><span class="k" data-i18n="set.aboutTests">회귀 테스트</span><span class="v">159/159</span></div>
@@ -1654,6 +1654,14 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
       kept.push([token, value]);
       return token;
     };
+    /* v1.4.3 (v2.2.1 parity): e-mail/phone/card/RRN/account first, names after.
+       With names first, a name that is also the local part of an address ate the
+       address before the EMAIL rule could see it: "ann@example.com" became
+       "{{NAME_1}}@example.com" and the domain (and the address itself, as an
+       e-mail) reached the model unmasked. Masking the structured PII first keeps
+       the whole address one {{EMAIL_n}} token; names then only see free text.
+       Keep this order identical to the Worker's src/engine.js. */
+    for (const r of PII_RULES) out = out.replace(r.re, m => put(r.k, m));
     for (const n of (names || [])) {
       if (!n || String(n).length < 2) continue;
       const safe = String(n).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -1666,7 +1674,6 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
       const pattern = asciiName ? '(?<![A-Za-z])' + safe + '(?![A-Za-z])' : safe;
       out = out.replace(new RegExp(pattern, 'gi'), m => put('NAME', m));
     }
-    for (const r of PII_RULES) out = out.replace(r.re, m => put(r.k, m));
     return { text: out, kept };
   }
   function unmask(text, kept) {
@@ -1945,7 +1952,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
     'set.dataRaw': 'Raw review text', 'set.dataRawV': 'Not stored (summary and signals only)',
     'set.dataHist': 'Scan history', 'set.dataKey': 'AI key',
     'set.wipeHist': 'Clear history', 'set.wipeAll': 'Reset everything',
-    'set.aboutTitle': 'About', 'set.aboutSub': 'MVP v1.4.2 · 2026-12-06',
+    'set.aboutTitle': 'About', 'set.aboutSub': 'MVP v1.4.3 · 2026-12-09',
     'set.aboutVer': 'Version', 'set.aboutRules': 'Detection rules', 'set.aboutTests': 'Regression tests', 'set.aboutSrc': 'Authority',
     'set.aboutHint': 'A review-integrity tool for local businesses: signals and evidence, never a verdict. Billing, server and accounts are not connected yet; detection accuracy will be measured with pilot labelling (not measured yet). Nothing here is legal advice.',
     'ev.title': 'Evidence pack details', 'ev.posted': 'Review posted at', 'ev.week': 'Reviews in the same week',
