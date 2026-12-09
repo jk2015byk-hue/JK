@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mmqnq2UIIA3M/TtrYaTsZVQ+dab1PcfUjXUy+/0tY3E='; style-src 'sha256-OBe5Aw/CusnomFQoePqwpbTryiywDLOujUbey+x/Wrk='; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.openai.com https://r.jina.ai; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+cS7e7XbC2VZFA/YrOTa/Z1cH8OVJeiJZ18t3ndQrgE='; style-src 'sha256-OBe5Aw/CusnomFQoePqwpbTryiywDLOujUbey+x/Wrk='; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.openai.com https://api.groq.com https://generativelanguage.googleapis.com https://r.jina.ai; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>코리아타임즈 회화 코치 — English · 中文</title>
 <meta name="description" content="코리아타임즈 Top 5 기사로 영어·중국어 회화를 연습하고, 문법·억양·발음을 교정받는 AI 말하기 코치. 녹음·음성인식·텍스트·파일 지원.">
 <meta name="referrer" content="no-referrer">
@@ -717,7 +717,7 @@ select{min-height:44px}
         <button type="button" class="pill" id="btnAutoRead" aria-pressed="false">🔊 자동 읽기 OFF</button>
         <button type="button" class="pill" id="btnLoop" aria-pressed="false">🔁 무한 반복 OFF</button>
       </div>
-      <p class="bg-note" id="bgNote"><span id="wlState" hidden>🖥 화면 유지 중 · </span><span id="bgNoteText">백그라운드·잠금 화면 재생은 설정의 OpenAI 키(오디오) 사용 시 지원, 기본 음성은 화면 유지로 동작</span></p>
+      <p class="bg-note" id="bgNote"><span id="wlState" hidden>🖥 화면 유지 중 · </span><span id="bgNoteText">백그라운드·잠금 화면 재생은 내장 원어민 음성·OpenAI 키 오디오 사용 시 지원, 기기 음성은 화면 유지로 동작</span></p>
 
       <div class="ttsbar" id="ttsBar" role="status" aria-live="polite" hidden>
         <span class="tts-state" id="ttsState">🔊 읽는 중</span>
@@ -835,11 +835,11 @@ select{min-height:44px}
       </div>
 
       <div class="panel">
-        <h3>AI 연결 (OpenAI)</h3>
-        <p class="small muted">키를 넣으면 Whisper로 정확히 받아쓰고, GPT가 문법·억양·발음을 정밀 교정하며, 자연스러운 음성으로 질문을 읽어 줍니다.</p>
+        <h3>AI 연결 (OpenAI · Groq · Gemini)</h3>
+        <p class="small muted">키를 넣으면 받아쓰기와 정밀 교정이 켜집니다. <b>Groq·Gemini는 무료 키</b>로도 쓸 수 있고, 접두사를 보고 자동으로 구분합니다. 키는 이 기기에만 저장되며 서버로 보내지 않습니다.</p>
         <label for="apiKey">API 키</label>
         <div class="keyrow">
-          <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-...">
+          <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-... / gsk_...(Groq) / AIza...(Gemini)">
           <button type="button" class="btn btn-ghost btn-sm" id="btnToggleKey">보기</button>
         </div>
         <label class="check"><input type="checkbox" id="rememberKey"> 이 기기에 저장 (기본은 탭을 닫으면 삭제)</label>
@@ -849,7 +849,8 @@ select{min-height:44px}
           <button type="button" class="btn btn-ghost btn-sm" id="btnRemoveKey">키 삭제</button>
         </div>
         <p class="tiny muted" id="keyState">저장된 키 없음 · 데모 코치로 동작합니다.</p>
-        <label for="modelSel">모델</label>
+        <p class="tiny muted">무료 키 발급: <b>Groq</b> console.groq.com/keys (<b>gsk_</b>…) — 교정 <b>openai/gpt-oss-20b</b> · 받아쓰기 whisper-large-v3-turbo &nbsp;|&nbsp; <b>Gemini</b> aistudio.google.com/apikey (<b>AIza</b>…) — 교정 gemini-2.5-flash · 받아쓰기는 기기 음성인식</p>
+        <label for="modelSel">모델 (OpenAI 키일 때)</label>
         <select id="modelSel">
           <option value="gpt-4o-mini">gpt-4o-mini (빠름·저렴)</option>
           <option value="gpt-4.1-mini">gpt-4.1-mini</option>
@@ -865,8 +866,9 @@ select{min-height:44px}
         <input id="pitchRange" type="range" min="0.8" max="1.2" step="0.05" value="1">
         <label class="check"><input type="checkbox" id="setAutoRead"> 🔊 자동으로 읽어주기 (질문 · 원어민 문장)</label>
         <label class="check"><input type="checkbox" id="setLoop"> 🔁 무한 반복 재생 (⏹ 정지 전까지)</label>
+        <p class="tiny muted"><b>내장 원어민 음성</b> — 오늘 기사 문단 82 · 단어 50 · 표현 25 · 질문 20 · 모범답변은 인터넷 없이도 원어민 mp3(영어 Aria · 중국어 Xiaoxiao)로 재생됩니다. 키가 없어도 브라우저 기계음보다 이 음성이 먼저 납니다.</p>
         <p class="tiny muted">iOS는 첫 탭에서 음성 엔진이 열립니다. 소리가 안 나면 질문 옆 🔊를 한 번 눌러 주세요. Safari 공유 → <b>홈 화면에 추가</b>를 하면 전체화면 앱처럼 열립니다.</p>
-        <p class="tiny muted">읽는 동안에는 화면이 자동으로 꺼지지 않게 <b>화면 유지</b>가 켜집니다. <b>백그라운드·잠금 화면 재생</b>은 위 OpenAI 키를 넣어 오디오로 재생할 때 지원되고, 기본 기기 음성은 화면을 켜 둔 채로 들을 수 있습니다.</p>
+        <p class="tiny muted">읽는 동안에는 화면이 자동으로 꺼지지 않게 <b>화면 유지</b>가 켜집니다. <b>백그라운드·잠금 화면 재생</b>은 오디오 파일(내장 원어민 음성 · OpenAI 키)로 재생할 때 지원되고, 기기 음성(speechSynthesis)은 화면을 켜 둔 채로 들을 수 있습니다.</p>
         <p class="tiny muted" id="voiceDiag"></p>
       </div>
 
@@ -2307,8 +2309,8 @@ function openFullText(id) {
     '<p class="ft-count">' + (isZH() ? "英文全文 · " : "영문 전문 · ") + ftParaCount(a) + (isZH() ? " 段" : "문단") + "</p>" +
     '<p class="ft-status" id="ftStatus" aria-live="polite"></p>' +
     '<p class="ft-note" id="ftNote">' + (isZH()
-      ? "后台·锁屏播放需要设置中的 OpenAI 密钥（音频）。默认语音请保持屏幕亮着，播放时屏幕不会自动熄灭。"
-      : "백그라운드·잠금 화면 재생은 설정의 OpenAI 키(오디오) 사용 시 지원, 기본 음성은 화면 유지 모드로 동작합니다.") + "</p>" +
+      ? "后台·锁屏播放在内置原声（音频）或 OpenAI 密钥下支持；系统语音请保持屏幕常亮（播放时不会自动熄灭）。"
+      : "백그라운드·잠금 화면 재생은 내장 원어민 음성·OpenAI 키 오디오 사용 시 지원, 기기 음성은 화면 유지 모드로 동작합니다.") + "</p>" +
     "</div>" +
     '<div class="ft-body">' + a.bodyEn.map(function (p, i) {
       return '<div class="ft-p">' +
@@ -2451,6 +2453,95 @@ function saveSettings() {
   });
 }
 
+/* ---------- AI provider (접두사로 자동 판별) ----------
+   gsk_...  → Groq 무료 (OpenAI 호환) — 교정 openai/gpt-oss-20b, 받아쓰기 whisper-large-v3-turbo
+   AIza...  → Google Gemini 무료 — 교정 gemini-2.5-flash, 받아쓰기는 기기 음성인식
+   sk-...   → OpenAI — 교정 gpt-4o-mini 계열, 받아쓰기 whisper-1, 읽어주기 gpt-4o-mini-tts
+   실제 키 값은 절대 코드에 넣지 않습니다(공개 저장소). */
+var GROQ_CHAT_MODEL = "openai/gpt-oss-20b";
+var GROQ_STT_MODEL = "whisper-large-v3-turbo";
+var GEMINI_MODEL = "gemini-2.5-flash";
+function keyProvider(k) {
+  k = String(k || "");
+  if (!k) return "";
+  if (/^gsk_/.test(k)) return "groq";
+  if (/^AIza/.test(k)) return "gemini";
+  if (/^sk-/.test(k)) return "openai";
+  return "openai";   /* 알 수 없는 접두사는 기존처럼 OpenAI로 시도 */
+}
+function provLabel(p) {
+  return p === "groq" ? "Groq" : p === "gemini" ? "Gemini" : p === "openai" ? "OpenAI" : "";
+}
+function chatModel() {
+  var p = keyProvider(S.apiKey);
+  if (p === "groq") return GROQ_CHAT_MODEL;
+  if (p === "gemini") return GEMINI_MODEL;
+  return S.model || "gpt-4o-mini";
+}
+function sttReady() {
+  var p = keyProvider(S.apiKey);
+  return p === "openai" || p === "groq";
+}
+function ttsReady() { return keyProvider(S.apiKey) === "openai"; }
+/* 공통 채팅 호출 — 어떤 프로바이더든 "최종 텍스트"를 돌려준다. */
+function aiChat(system, user, opt) {
+  var o = opt || {};
+  var p = keyProvider(S.apiKey);
+  var temp = o.temperature != null ? o.temperature : 0.4;
+  if (p === "gemini") {
+    var url = "https://generativelanguage.googleapis.com/v1beta/models/" + GEMINI_MODEL +
+      ":generateContent?key=" + encodeURIComponent(S.apiKey);
+    var body = {
+      contents: [{ role: "user", parts: [{ text: String(user == null ? "" : user) }] }],
+      generationConfig: { temperature: temp }
+    };
+    if (o.json !== false) body.generationConfig.responseMimeType = "application/json";
+    if (o.maxTokens) body.generationConfig.maxOutputTokens = o.maxTokens;
+    if (system) body.systemInstruction = { parts: [{ text: String(system) }] };
+    return fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    }).then(function (r) {
+      if (!r.ok) return r.text().then(function (t) { throw new Error("gemini " + r.status + " " + String(t).slice(0, 160)); });
+      return r.json();
+    }).then(function (j) {
+      var cand = (j && j.candidates && j.candidates[0]) || null;
+      var parts = (cand && cand.content && cand.content.parts) || [];
+      var txt = parts.map(function (x) { return (x && x.text) || ""; }).join("");
+      if (!txt) throw new Error("gemini empty");
+      return txt;
+    });
+  }
+  if (!p) return Promise.reject(new Error("no key"));
+  var endpoint = p === "groq" ? "https://api.groq.com/openai/v1/chat/completions"
+                              : "https://api.openai.com/v1/chat/completions";
+  var msgs = [];
+  if (system) msgs.push({ role: "system", content: String(system) });
+  msgs.push({ role: "user", content: String(user == null ? "" : user) });
+  function send(withJsonMode) {
+    var b = { model: chatModel(), temperature: temp, messages: msgs };
+    if (withJsonMode && o.json !== false) b.response_format = { type: "json_object" };
+    if (o.maxTokens) b.max_tokens = o.maxTokens;
+    return fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + S.apiKey },
+      body: JSON.stringify(b)
+    });
+  }
+  return send(true).then(function (r) {
+    /* 일부 모델이 response_format 을 거부하면 한 번만 빼고 재시도 */
+    if ((r.status === 400 || r.status === 422) && o.json !== false) return send(false);
+    return r;
+  }).then(function (r) {
+    if (!r.ok) return r.text().then(function (t) { throw new Error((p === "groq" ? "groq " : "gpt ") + r.status + " " + String(t).slice(0, 160)); });
+    return r.json();
+  }).then(function (j) {
+    var raw = j && j.choices && j.choices[0] && j.choices[0].message ? j.choices[0].message.content : "";
+    return String(raw || "");
+  });
+}
+
 /* ---------- platform helpers ---------- */
 var IS_IOS = (function () {
   try {
@@ -2535,6 +2626,14 @@ function playSilentOn(el) {
 }
 function unlockAudio() {
   if (audioUnlocked) return;
+  /* 이미 실제 오디오(내장 mp3 등)가 재생 중이면 그 요소는 이미 열려 있다.
+     여기서 무음 WAV 를 다시 걸면 방금 시작한 재생이 끊긴다(같은 탭의
+     document 클릭 리스너가 버튼 핸들러보다 늦게 도는 경우). */
+  try {
+    var elNow = S.audio;
+    var srcNow = elNow && elNow.getAttribute("src");
+    if (elNow && srcNow && srcNow !== silentWavURL() && !elNow.paused) { audioUnlocked = true; return; }
+  } catch (eNow) {}
   try {
     var ctx = ensureAudioCtx();
     if (ctx) {
@@ -2587,6 +2686,29 @@ var ttsWatch = null;
 var ttsSeq = 0;
 var ttsAbort = null;
 var ttsWatchdog = null;
+
+/* ---------- 내장 원어민 발음 오디오 ----------
+   audio/<해시>.mp3 는 edge-tts 로 미리 만든 원어민 음성이다(영어 en-US-AriaNeural,
+   중국어 zh-CN-XiaoxiaoNeural). 아래 해시는 정규화한 텍스트(공백 정리 + NFC)의
+   32비트 해시를 base36으로 적은 것이라, 같은 문장이면 어느 기사에서든 같은 파일을 쓴다.
+   키가 없어도 브라우저 기계음 대신 이 파일을 먼저 재생한다. */
+var NATIVE_AUDIO = {"10cvg1i":1,"10nokp7":1,"10o01ki":1,"10plyyk":1,"10ui65":1,"113nqan":1,"116ka88":1,"11mkdfl":1,"11xjj9p":1,"11xvnc0":1,"120k3zt":1,"120m5ty":1,"120rq1y":1,"128a95s":1,"12c1626":1,"12e4rf3":1,"12qmia0":1,"12s8qnb":1,"12scsuw":1,"1337ma4":1,"133mep6":1,"134e2cz":1,"134saao":1,"135sirw":1,"13a1sgd":1,"140x3yf":1,"1439egh":1,"14s6cdi":1,"14zcwsh":1,"151x9sh":1,"1523588":1,"153nkbc":1,"1540ngw":1,"1552no8":1,"15hdndh":1,"15ixs74":1,"15j0397":1,"15n4lyb":1,"15tlweh":1,"15u59uu":1,"1676omg":1,"16c18bg":1,"16e4p6j":1,"16n2s5q":1,"16yajzw":1,"170rz1f":1,"177j68p":1,"1797cwd":1,"17emm3c":1,"17fqlcp":1,"17i2ecd":1,"17kqs0a":1,"17sb9s7":1,"17swh0c":1,"17tr1p5":1,"17xckcd":1,"182q0iq":1,"182ssdk":1,"18niuh1":1,"18st9wk":1,"192zvo2":1,"195ebat":1,"1990bp3":1,"19b6vp2":1,"19bt61w":1,"19j0p5r":1,"19l544":1,"19o6vty":1,"1a1nxe5":1,"1aejgpj":1,"1ahfy9k":1,"1ahko8p":1,"1ay6mjn":1,"1b059ts":1,"1b0z3r3":1,"1b4fh6z":1,"1b99sh8":1,"1bf0k1n":1,"1biqmny":1,"1bjpjx8":1,"1bnf1wj":1,"1bnty6e":1,"1brq7tv":1,"1c1b12p":1,"1c5f317":1,"1c807aa":1,"1cahxxb":1,"1cjccts":1,"1ckdv0y":1,"1ckk0fl":1,"1cn0m5a":1,"1csrgzl":1,"1d15xeu":1,"1d1o8q0":1,"1d4zv61":1,"1dfsw6o":1,"1dh1uf2":1,"1dmbkci":1,"1doou3n":1,"1dr7xxc":1,"1e0pjql":1,"1edbcy1":1,"1egiqrs":1,"1eoawvc":1,"1exf32q":1,"1ey5zfr":1,"1fdmljd":1,"1fhsyls":1,"1fq8bjl":1,"1ftqd0k":1,"1fxrsm1":1,"1g1fufx":1,"1g2nv32":1,"1g5up2v":1,"1g6ymr5":1,"1g912h4":1,"1gi07o5":1,"1gkqfqt":1,"1gopn2n":1,"1gtk4q5":1,"1gu8w5l":1,"1h20s8g":1,"1hrw3of":1,"1hs18gd":1,"1hvs2nf":1,"1idwzib":1,"1if20au":1,"1ig36m7":1,"1igwzi5":1,"1ip1ew4":1,"1iuvies":1,"1iwbdm0":1,"1iyrd5v":1,"1jczmb":1,"1jdhmgj":1,"1jospc3":1,"1juxvu1":1,"1jwe4r9":1,"1k4rb5p":1,"1kod9ed":1,"1ksdh3l":1,"1l7dhtw":1,"1l8jvkk":1,"1lc8j72":1,"1li3zv7":1,"1lqc1hf":1,"1lrjy94":1,"1matnvh":1,"1md7qbh":1,"1mgqc5o":1,"1mmtuhp":1,"1mpmdz7":1,"1mrcwut":1,"1n29n7n":1,"1nd9sn8":1,"1nfx1mf":1,"1ni3wt8":1,"1niuusv":1,"1nlkg4p":1,"1nmxzo":1,"1no14wb":1,"1ntfrkw":1,"1nulgzb":1,"1o1smwq":1,"1o61b16":1,"1o9mzll":1,"1of7kd1":1,"1oilxwd":1,"1onslae":1,"1op025k":1,"1ouccrs":1,"1p4oca9":1,"1p4sbse":1,"1p5w3fk":1,"1pafnos":1,"1phfzdc":1,"1poe4rt":1,"1pw2eyg":1,"1px125h":1,"1q08jes":1,"1q81s4c":1,"1qlr56o":1,"1qmxva2":1,"1qqc8pf":1,"1qzivgz":1,"1r217mm":1,"1rdwcmo":1,"1rjeavd":1,"1s0tux":1,"1s4r825":1,"1sdnwyh":1,"1sm3a1r":1,"1smqdku":1,"1so19zk":1,"1ss7yh0":1,"1stnft6":1,"1su3yz6":1,"1tiuhex":1,"1tqwj0m":1,"1tt6frc":1,"1txvm0y":1,"1tysv9w":1,"1tztice":1,"1u8zo5":1,"1uheo3z":1,"1uqm5z1":1,"1v0qi4d":1,"1v6tc1s":1,"1v9gwnq":1,"1vdpzt4":1,"1vei95j":1,"1vfeuvg":1,"1vjwzs5":1,"1w3yp7d":1,"1w4tpkr":1,"1w6ap32":1,"1wa08g":1,"1wfuo12":1,"1wjxm2l":1,"1wlbmg":1,"1wu6pj":1,"1wuxina":1,"1x0ljp2":1,"1x8uv3q":1,"1xji31w":1,"1xn7ymj":1,"1xr1whe":1,"1xs3byl":1,"1xslvl4":1,"1yjne1d":1,"1ykytcv":1,"1yrzmo5":1,"1yx8p4g":1,"29ek2l":1,"2b87e4":1,"2dw7ws":1,"2e3ovy":1,"2f158l":1,"2kwdyv":1,"2mbpd7":1,"2myi91":1,"2s1fd4":1,"2t25i1":1,"2t2i7f":1,"2u64g":1,"2v7ck":1,"2vhly":1,"2wk9dr":1,"2y2e1h":1,"399xjj":1,"3dxzzj":1,"3e8wbc":1,"3emg1g":1,"3lnks":1,"3lxvct":1,"3mrw6":1,"3n9x0r":1,"3nhms":1,"3ojm0":1,"3otrd":1,"3pxch":1,"3qhmt":1,"3qn4h":1,"3txsz":1,"4hl5wq":1,"4hn73m":1,"4hrmx2":1,"548hbt":1,"550gjs":1,"56j6rw":1,"5fe2b1":1,"5gip5k":1,"5k4c00":1,"61xdxe":1,"67s02u":1,"6b78l6":1,"6eiion":1,"6mkkxf":1,"6paeaz":1,"6u5i5b":1,"6zzoso":1,"705ad6":1,"75y0go":1,"7cqm08":1,"7hrsj5":1,"7jm3d5":1,"7mvnqz":1,"7scjgl":1,"7y6ks8":1,"7zvwui":1,"80wims":1,"88iisb":1,"8dl3xe":1,"8gjawc":1,"8istfp":1,"8kq3w7":1,"9238o4":1,"96wuv2":1,"9bgjhi":1,"9ocwv2":1,"9r9ycf":1,"9sfk9k":1,"9sz0pa":1,"a3vec1":1,"aesdvj":1,"ar6ah6":1,"asdhh4":1,"avfuz3":1,"b4nge1":1,"bao0ns":1,"bc6va0":1,"bkic0b":1,"bpw5bv":1,"by7dv9":1,"c01698":1,"cf1qzd":1,"cfouw7":1,"cmxod1":1,"coduae":1,"coonre":1,"ctmqci":1,"d94s7p":1,"dhcqfi":1,"dmgzng":1,"dtjvso":1,"dzbnzw":1,"dzp4qx":1,"e6i1ey":1,"e8liik":1,"eaugcj":1,"egjm1c":1,"ejcgsr":1,"en2k9h":1,"et6aly":1,"etchtv":1,"f0idya":1,"f1npmu":1,"f28ohd":1,"f57qhb":1,"f7ryv9":1,"f815dv":1,"fbgozu":1,"ffapwz":1,"fh4r7s":1,"flo55x":1,"fvi1s7":1,"fz9op1":1,"fzwijm":1,"g1e768":1,"g1gk95":1,"g1x8l2":1,"g48euu":1,"g7tpfm":1,"gbknpf":1,"gbxo2h":1,"gczcnq":1,"gi8xn":1,"gqf34":1,"gwzgga":1,"gx3zqu":1,"h3g22i":1,"hnlckr":1,"how1x2":1,"i9yn7z":1,"ib0cxv":1,"ibo3t9":1,"igkw7f":1,"ijhz4y":1,"imz5e2":1,"iyhct9":1,"j0d281":1,"j19yv9":1,"j1p4pb":1,"j5qz9b":1,"j938zg":1,"j96krk":1,"ja0p52":1,"ji543l":1,"jio8fm":1,"jqajgl":1,"jwrqsa":1,"jxbo7m":1,"k45yam":1,"k7ly5i":1,"kcpomb":1,"kd52si":1,"kgsr3p":1,"ki253v":1,"kne32":1,"kvsbs":1,"kw7hj6":1,"l1g4q8":1,"lfs5xd":1,"ljywy":1,"mb7ho8":1,"mjl41o":1,"mllff9":1,"mr2aer":1,"n3p5j0":1,"n9ioyj":1,"nmp63k":1,"noltjw":1,"np04eg":1,"o8h7up":1,"oa7m3l":1,"oc82bu":1,"otqrtg":1,"ouvorp":1,"pdtyg2":1,"pfly13":1,"ps1mf7":1,"q29p81":1,"q448a4":1,"q7o5w0":1,"qhejud":1,"qnx14n":1,"qryryd":1,"r00wyz":1,"r0s8ig":1,"r54aub":1,"r8m1nq":1,"rlfk6g":1,"ro8drz":1,"rpitr5":1,"rpjvac":1,"rrognn":1,"s0spxf":1,"sa80wx":1,"sdpnyr":1,"sueird":1,"sxh253":1,"td79y0":1,"tix7sc":1,"tjenob":1,"tsddbj":1,"u9eie0":1,"ui4zck":1,"uqvoow":1,"utob7a":1,"v1vcjg":1,"vawscm":1,"ve8moh":1,"veffne":1,"vzeoa0":1,"wccfms":1,"wll3k3":1,"wxrpjl":1,"x2bw6z":1,"x8n96h":1,"xa5k5b":1,"xaov3c":1,"xczitg":1,"xliz3l":1,"xtn3qj":1,"xwe4s9":1,"y42skk":1,"y9gc47":1,"yhrif0":1,"yzd6z4":1,"z6uo3x":1,"z9gr58":1,"zd48oe":1,"zfhssj":1,"zmfhyx":1,"zu9091":1,"zxj8dh":1};
+var NATIVE_AUDIO_ON = (function () {
+  try { return /^https?:$/.test(location.protocol); } catch (e) { return false; }
+})();
+function audioHash(t) {
+  var s2 = String(t == null ? "" : t).replace(/\s+/g, " ").trim();
+  if (!s2) return "";
+  try { if (s2.normalize) s2 = s2.normalize("NFC"); } catch (e) {}
+  var h = 5381;
+  for (var i = 0; i < s2.length; i++) h = ((h * 33) ^ s2.charCodeAt(i)) >>> 0;
+  return h.toString(36);
+}
+function nativeAudioUrl(text) {
+  if (!NATIVE_AUDIO_ON || !text) return "";
+  var h = audioHash(text);
+  return (h && NATIVE_AUDIO[h]) ? "audio/" + h + ".mp3" : "";
+}
 
 function normLang(l) { return String(l || "").toLowerCase().replace(/_/g, "-"); }
 function pickVoice() {
@@ -2831,8 +2953,11 @@ function speakOnce(text, rateOverride, done, langTag) {
     }, estimateMs(text, rate));
   };
   armWatch();
+  /* 1순위: 미리 만든 원어민 mp3 (키 불필요 · 즉시 재생 · iOS 탭 안에서 바로 play()) */
+  var naUrl = nativeAudioUrl(text);
+  if (naUrl) { playAudioUrl(naUrl, text, rate, fin, null, rate); return; }
   if (langTag) { speakSynth(text, rate, fin, langTag); return; }
-  if (S.apiKey) {
+  if (ttsReady()) {
     var ttsRate = clamp(rate, 0.5, 1.5);
     var key = (isZH() ? "zh" : "en") + "|" + ttsRate.toFixed(2) + "|" + text.slice(0, 280);
     if (TTS_CACHE[key]) { playAudioUrl(TTS_CACHE[key], text, rate, fin, null); return; }
@@ -2874,7 +2999,8 @@ function speakOnce(text, rateOverride, done, langTag) {
 }
 /* The same blob is replayed for repeats (no new request, no new object URL),
    which also keeps iOS happy: the element that was unlocked stays in use. */
-function playAudioUrl(url, fallbackText, rate, done, blob) {
+function playAudioUrl(url, fallbackText, rate, done, blob, pbRate) {
+  var pb = clamp(pbRate || 1, 0.5, 2);
   var finished = false;
   function fin(ok) { if (finished) return; finished = true; if (done) done(ok); }
   function toSynth(blocked) {
@@ -2892,12 +3018,22 @@ function playAudioUrl(url, fallbackText, rate, done, blob) {
     if (finished) return;
     /* WebAudio keeps the permission it got inside the tap, so try it before
        giving up on the fetched audio and dropping to the device voice. */
-    if (blob && playViaContext(blob, fin, function () { toSynth(why === "blocked"); })) return;
+    if (blob && playViaContext(blob, fin, function () { toSynth(why === "blocked"); }, pb)) return;
     toSynth(why === "blocked");
   }
   try {
     var el = ensureAudioEl();
     el.muted = false;
+    /* src 를 바꾸면 재생 속도가 기본값으로 돌아가므로 defaultPlaybackRate 도 함께
+       맞추고, 메타데이터가 준비되는 순간 다시 한 번 적용한다(느리게 듣기). */
+    el.__ktcRate = pb;
+    try { el.defaultPlaybackRate = pb; el.playbackRate = pb; } catch (eRate) {}
+    if (!el.__ktcRateHook) {
+      el.__ktcRateHook = function () {
+        try { if (el.__ktcRate) el.playbackRate = el.__ktcRate; } catch (eH) {}
+      };
+      try { el.addEventListener("loadedmetadata", el.__ktcRateHook); } catch (eH2) {}
+    }
     el.onended = function () { fin(true); };
     el.onerror = function () { fallback("error"); };
     if (el.getAttribute("src") !== url) {
@@ -2919,7 +3055,7 @@ function playAudioUrl(url, fallbackText, rate, done, blob) {
 }
 /* Play an already-fetched clip through WebAudio. Returns false when WebAudio is
    not usable here, so the caller can fall back to the device voice. */
-function playViaContext(blob, onEnd, onFail) {
+function playViaContext(blob, onEnd, onFail, pbRate) {
   var ctx = null;
   try { ctx = ensureAudioCtx(); } catch (e) { ctx = null; }
   if (!ctx || !blob) return false;
@@ -2933,6 +3069,7 @@ function playViaContext(blob, onEnd, onFail) {
       try {
         var src = ctx.createBufferSource();
         src.buffer = buf;
+        try { src.playbackRate.value = clamp(pbRate || 1, 0.5, 2); } catch (ePb) {}
         src.connect(ctx.destination);
         AUDIO.srcNode = src;
         src.onended = function () {
@@ -4302,7 +4439,7 @@ function startRec(mode, target, forceRecord) {
   S.rec.startedAt = Date.now();
   S.sr.text = ""; S.sr.interim = ""; S.sr.failed = false;
   S.sr.stopRequested = false; S.sr.started = false; S.sr.restarts = 0;
-  var preferSR = !forceRecord && !!SRClass() && !S.apiKey && !isStandalonePWA();
+  var preferSR = !forceRecord && !!SRClass() && !sttReady() && !isStandalonePWA();
   if (!preferSR && !canRecordAudio()) {
     if (SRClass()) preferSR = true;
     else {
@@ -4435,7 +4572,7 @@ function finalizeRec() {
   var target = S.rec.target;
   var ext = type.indexOf("mp4") >= 0 || type.indexOf("aac") >= 0 ? "m4a" : type.indexOf("ogg") >= 0 ? "ogg" : "webm";
   if (mode === "shadow") {
-    if (S.apiKey) {
+    if (sttReady()) {
       $("#recState").textContent = "받아쓰는 중…";
       transcribe(blob, "shadow." + ext).then(function (t) {
         $("#recState").textContent = "";
@@ -4450,7 +4587,7 @@ function finalizeRec() {
     showVoiceResult(blob, target, false);
     return;
   }
-  if (S.apiKey) {
+  if (sttReady()) {
     $("#recState").textContent = "받아쓰는 중…";
     transcribe(blob, "answer." + ext).then(function (t) {
       $("#recState").textContent = "";
@@ -4661,15 +4798,18 @@ function finishSR(cancel) {
   }, IS_IOS ? 550 : 250);
 }
 
-/* ---------- transcribe (Whisper) ---------- */
+/* ---------- transcribe (Whisper 계열: OpenAI whisper-1 · Groq whisper-large-v3-turbo) ---------- */
 function transcribe(blob, filename) {
-  if (!S.apiKey) return Promise.reject(new Error("no key"));
+  var prov = keyProvider(S.apiKey);
+  if (!sttReady()) return Promise.reject(new Error("no stt"));
   var fd = new FormData();
   fd.append("file", blob, filename || "answer.m4a");
-  fd.append("model", "whisper-1");
+  fd.append("model", prov === "groq" ? GROQ_STT_MODEL : "whisper-1");
   fd.append("language", isZH() ? "zh" : "en");
   fd.append("response_format", "json");
-  return fetch("https://api.openai.com/v1/audio/transcriptions", {
+  var sttUrl = prov === "groq" ? "https://api.groq.com/openai/v1/audio/transcriptions"
+                               : "https://api.openai.com/v1/audio/transcriptions";
+  return fetch(sttUrl, {
     method: "POST",
     headers: { Authorization: "Bearer " + S.apiKey },
     body: fd
@@ -4725,7 +4865,7 @@ function endConversation() {
 }
 
 /* =========================================================
-   app (3/4) analysis engines: local coach + OpenAI
+   app (3/4) analysis engines: local coach + OpenAI · Groq · Gemini
    ========================================================= */
 
 var EN_STOP = {};
@@ -5109,24 +5249,8 @@ function aiPrompt(q, answer) {
 }
 function aiAnalyze(text, q) {
   var p = aiPrompt(q, text);
-  return fetch("https://api.openai.com/v1/chat/completions", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: "Bearer " + S.apiKey },
-    body: JSON.stringify({
-      model: S.model || "gpt-4o-mini",
-      temperature: 0.4,
-      response_format: { type: "json_object" },
-      messages: [
-        { role: "system", content: p.system },
-        { role: "user", content: p.user }
-      ]
-    })
-  }).then(function (r) {
-    if (!r.ok) return r.text().then(function (t) { throw new Error("gpt " + r.status + " " + t.slice(0, 160)); });
-    return r.json();
-  }).then(function (j) {
-    var raw = j.choices && j.choices[0] && j.choices[0].message ? j.choices[0].message.content : "";
-    raw = String(raw).replace(/^```(json)?/i, "").replace(/```$/, "").trim();
+  return aiChat(p.system, p.user, { temperature: 0.4 }).then(function (raw) {
+    raw = String(raw || "").replace(/^```(json)?/i, "").replace(/```$/, "").trim();
     var o = JSON.parse(raw);
     return mapAI(o, text, q);
   });
@@ -5465,14 +5589,14 @@ function maskKey(k) {
 function renderSettingsState() {
   var el = $("#keyState");
   if (S.apiKey) {
-    el.textContent = (isZH() ? "已连接 · " : "연결됨 · ") + maskKey(S.apiKey) + (S.remember ? (isZH() ? " (保存在本机)" : " (이 기기에 저장)") : (isZH() ? " (本次会话)" : " (이번 탭에서만)"));
+    el.textContent = (isZH() ? "已连接 · " : "연결됨 · ") + provLabel(keyProvider(S.apiKey)) + " · " + maskKey(S.apiKey) + (S.remember ? (isZH() ? " (保存在本机)" : " (이 기기에 저장)") : (isZH() ? " (本次会话)" : " (이번 탭에서만)"));
     el.style.color = "var(--ok)";
   } else {
     el.textContent = isZH() ? "没有密钥 · 使用本地教练" : "저장된 키 없음 · 로컬 코치로 동작합니다.";
     el.style.color = "";
   }
   $("#apiKey").value = "";
-  $("#apiKey").placeholder = S.apiKey ? maskKey(S.apiKey) : "sk-...";
+  $("#apiKey").placeholder = S.apiKey ? maskKey(S.apiKey) : "sk-... / gsk_...(Groq) / AIza...(Gemini)";
   $("#rememberKey").checked = !!S.remember;
   $("#modelSel").value = S.model;
   $("#pitchRange").value = S.pitch;
@@ -5501,26 +5625,36 @@ function renderVoiceDiag() {
 function saveKeyFromInput() {
   var v = $("#apiKey").value.trim();
   if (!v) { toast("키를 입력해 주세요."); return; }
-  if (!/^sk-/.test(v)) { toast("OpenAI 키는 보통 sk-로 시작합니다. 그래도 저장합니다."); }
+  var prov = keyProvider(v);
+  if (!/^(sk-|gsk_|AIza)/.test(v)) { toast("sk- · gsk_ · AIza 중 하나로 시작하는 키를 넣어 주세요. 그래도 저장합니다.", 3600); }
   S.apiKey = v;
   S.remember = $("#rememberKey").checked;
   if (S.remember) lsSet(LS.key, v); else { try { localStorage.removeItem(LS.key); } catch (e) {} }
   sessionSet("ktc.key", v);
   saveSettings();
   renderSettingsState();
-  toast("저장했습니다. 이제 Whisper · GPT · 고품질 음성을 씁니다.");
+  toast(prov === "groq" ? "Groq 무료 키로 저장했습니다. 받아쓰기·교정을 사용합니다."
+    : prov === "gemini" ? "Gemini 무료 키로 저장했습니다. 교정에 사용하고, 받아쓰기는 기기 음성인식으로 동작합니다."
+    : "OpenAI 키로 저장했습니다. 받아쓰기·교정·고품질 음성을 사용합니다.", 3200);
 }
 function testKey() {
   var k = $("#apiKey").value.trim() || S.apiKey;
   if (!k) { toast("키를 먼저 입력해 주세요."); return; }
-  toast("연결을 확인하는 중…");
-  fetch("https://api.openai.com/v1/chat/completions", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: "Bearer " + k },
-    body: JSON.stringify({ model: S.model === "gpt-4o" ? "gpt-4o-mini" : S.model, max_tokens: 5, messages: [{ role: "user", content: "ping" }] })
-  }).then(function (r) {
-    if (r.ok) toast("연결 성공. AI 교정을 사용할 수 있습니다.");
-    else if (r.status === 401) toast("키가 거부되었습니다. 다시 확인해 주세요.", 3800);
+  var prov = keyProvider(k);
+  var model = prov === "groq" ? GROQ_CHAT_MODEL : prov === "gemini" ? GEMINI_MODEL : (S.model === "gpt-4o" ? "gpt-4o-mini" : (S.model || "gpt-4o-mini"));
+  toast(provLabel(prov) + " 연결을 확인하는 중…");
+  var url = prov === "groq" ? "https://api.groq.com/openai/v1/chat/completions"
+    : prov === "gemini" ? "https://generativelanguage.googleapis.com/v1beta/models/" + GEMINI_MODEL + ":generateContent?key=" + encodeURIComponent(k)
+    : "https://api.openai.com/v1/chat/completions";
+  var body = prov === "gemini"
+    ? { contents: [{ role: "user", parts: [{ text: "ping" }] }], generationConfig: { maxOutputTokens: 8 } }
+    : { model: model, max_tokens: 8, messages: [{ role: "user", content: "ping" }] };
+  var headers = { "Content-Type": "application/json" };
+  if (prov !== "gemini") headers.Authorization = "Bearer " + k;
+  fetch(url, { method: "POST", headers: headers, body: JSON.stringify(body) }).then(function (r) {
+    if (r.ok) toast(provLabel(prov) + " 연결 성공 (" + model + "). AI 교정을 사용할 수 있습니다." + (prov === "gemini" ? " 받아쓰기는 기기 음성인식으로 동작합니다." : ""), 3600);
+    else if (r.status === 401 || r.status === 403) toast("키가 거부되었습니다. 다시 확인해 주세요.", 3800);
+    else if (r.status === 404) toast("키는 인식되었지만 모델(" + model + ")이 없습니다. 키 종류를 확인해 주세요.", 4200);
     else if (r.status === 429) toast("연결은 되었지만 사용 한도/결제 상태를 확인해 주세요.", 4200);
     else toast("응답 오류: HTTP " + r.status, 3600);
   }).catch(function () { toast("네트워크 오류로 연결하지 못했습니다.", 3600); });
@@ -5661,7 +5795,7 @@ $("#fileInput").addEventListener("change", function (e) {
   var f = e.target.files && e.target.files[0];
   e.target.value = "";
   if (!f) return;
-  if (!S.apiKey) {
+  if (!sttReady()) {
     playLocalAudio(f);
     toast("파일을 재생했습니다. 키를 연결하면 이 파일을 자동으로 받아쓸 수 있습니다.", 4200);
     return;
