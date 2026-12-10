@@ -6,7 +6,7 @@
 <title>DollarHub 24H — 글로벌 달러 수익 허브</title>
 <meta name="description" content="방치형 대역폭·GPU, 고단가 설문, AI 데이터 작업, 암호화폐 스테이킹까지 36개 달러 수익 플랫폼의 실제 출금 조건과 현실 수익 범위. 내 지갑·계좌 정산 허브 포함.">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Rt3ueQ6g9yAQmVKN+Iw2PtOpPldkpl31fiWSc6e1kVs='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://open.er-api.com https://api.coingecko.com https://api.upbit.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dVDDjq1MBCHpsEQphXURgjomyedw7fn/6l4Dec1fooY='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://open.er-api.com https://api.coingecko.com https://api.upbit.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -756,7 +756,7 @@ footer b{color:var(--ink-2)}
 
   <footer>
     <div>
-      <b>DollarHub 24H</b> · <span data-i18n="footUpd">조사·검증 기준</span> 2026-12-04 ·
+      <b>DollarHub 24H</b> · <span data-i18n="footUpd">조사·검증 기준</span> <span id="footDate">2026-12-10</span> ·
       <span data-i18n="footSrc">출처: 각 플랫폼 공식 도움말·약관, FIU 신고현황, FTC/BBB 사기 경고</span>
     </div>
     <div data-i18n="footDisc" style="margin-top:6px">이 앱은 정보 제공용이며 투자·세무·법률 조언이 아닙니다. 수익은 보장되지 않고, 플랫폼 정책·요율·출금 조건은 예고 없이 바뀝니다. 가입·출금 전 해당 플랫폼의 최신 약관을 확인하세요.</div>
@@ -3082,6 +3082,7 @@ const CRYPTO_RULES = [
     });
     applyI18n();
     renderAll();
+    if (document.getElementById("footDate")) document.getElementById("footDate").textContent = UPDATED;
     $("#statCount").textContent = PLATFORMS.length;
     $("#statKr").textContent = PLATFORMS.filter(function (p) { return p.kr === "yes"; }).length + " / " + PLATFORMS.length;
     $("#sortSel").value = state.sort;
