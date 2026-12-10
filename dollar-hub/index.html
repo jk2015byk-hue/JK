@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DollarHub 24H — 글로벌 달러 수익 허브</title>
-<meta name="description" content="방치형 대역폭·GPU, 고단가 설문, AI 데이터 작업, 암호화폐 스테이킹까지 27개 달러 수익 플랫폼의 실제 출금 조건과 현실 수익 범위. 내 지갑·계좌 정산 허브 포함.">
+<meta name="description" content="방치형 대역폭·GPU, 고단가 설문, AI 데이터 작업, 암호화폐 스테이킹까지 36개 달러 수익 플랫폼의 실제 출금 조건과 현실 수익 범위. 내 지갑·계좌 정산 허브 포함.">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3eIxM67oPYG1cMzGZKTZ4/JAWNabjDhleVVzK4itsns='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://open.er-api.com https://api.coingecko.com https://api.upbit.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Rt3ueQ6g9yAQmVKN+Iw2PtOpPldkpl31fiWSc6e1kVs='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://open.er-api.com https://api.coingecko.com https://api.upbit.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -529,7 +529,7 @@ footer b{color:var(--ink-2)}
   <section id="view-find" hidden>
     <div class="hero">
       <h1 data-i18n-html="heroH1">24시간 돌아가는 <em>달러 수익</em>을 한 화면에</h1>
-      <p data-i18n="heroP">방치형 대역폭·GPU부터 고단가 설문, AI 데이터 작업, 암호화폐 스테이킹까지 — 2026년 12월 공식 페이지로 확인한 31개 플랫폼의 실제 출금 조건과 현실적인 수익 범위를 비교합니다.</p>
+      <p data-i18n="heroP">방치형 대역폭·GPU부터 고단가 설문, AI 데이터 작업, 암호화폐 스테이킹까지 — 2026년 12월 공식 페이지로 확인한 36개 플랫폼의 실제 출금 조건과 현실적인 수익 범위를 비교합니다.</p>
       <div class="stats">
         <div class="stat"><b id="statCount">27</b><span data-i18n="stat1">수록 플랫폼</span></div>
         <div class="stat"><b>5</b><span data-i18n="stat2">수익 카테고리</span></div>
@@ -591,7 +591,6 @@ footer b{color:var(--ink-2)}
         <div class="pf" id="pfRows"></div>
         <div class="card-actions" style="margin-top:12px">
           <button class="btn" id="expCsv">CSV <span data-i18n="exp">내보내기</span></button>
-          <button class="btn" id="expLedger">📊 <span data-i18n="expLedger">수익 내역 CSV (세무·정산)</span></button>
           <button class="btn" id="expJson">JSON</button>
           <button class="btn ghost" id="resetAll" data-i18n="reset">전체 초기화</button>
         </div>
@@ -610,32 +609,6 @@ footer b{color:var(--ink-2)}
     <div class="section">
       <h2 data-i18n="payH">💳 내 지갑 · 정산 계좌</h2>
       <p class="lead" data-i18n="payLead">각 플랫폼에서 출금 신청할 때 붙여넣을 내 주소·계좌를 미리 저장해 두는 곳입니다. 이 앱은 자금을 이체하거나 플랫폼에 로그인하지 않습니다.</p>
-
-      <div class="panel" id="wdCalc">
-        <h3 data-i18n="wdH">🧮 출금 최적 경로 계산기</h3>
-        <p class="blank" id="rateNotice" hidden></p>
-        <p class="blank" data-i18n="wdLead">받고 싶은 금액을 넣으면 PayPal·코인 네트워크별 예상 수수료와 실수령액을 비교합니다. 요율은 공개된 일반 요율을 바탕으로 한 추정치입니다.</p>
-        <div class="form-grid">
-          <label><span data-i18n="wdAmt">출금 신청 금액 ($)</span><input id="wdAmount" type="number" min="0" step="1" value="50" inputmode="decimal"></label>
-          <label><span data-i18n="wdRate">적용 환율 (KRW/USD)</span><input id="wdRate" type="number" min="0" step="1" value="1319.7" inputmode="decimal"></label>
-          <div class="wide form-actions">
-            <button class="btn primary" id="wdCalcBtn" data-i18n="wdRun">경로 비교</button>
-            <button class="btn" id="wdUseBal" data-i18n="wdUseBal">내 잔액 합계로 계산</button>
-            <span id="wdMsg" class="form-msg"></span>
-          </div>
-        </div>
-        <div class="tblwrap" style="margin-top:12px;overflow-x:auto">
-          <table class="wd-table" id="wdTable" style="width:100%;border-collapse:collapse;font-size:12.5px">
-            <thead><tr>
-              <th style="text-align:left;padding:7px 6px">수단</th><th style="text-align:right;padding:7px 6px">예상 수수료</th>
-              <th style="text-align:right;padding:7px 6px">실수령</th><th style="text-align:right;padding:7px 6px">원화 환산</th>
-              <th style="text-align:right;padding:7px 6px">최소</th><th style="text-align:left;padding:7px 6px">비고</th>
-            </tr></thead>
-            <tbody></tbody>
-          </table>
-        </div>
-        <p class="blank" id="wdFoot" style="margin-top:8px" data-i18n="wdFoot">수수료 = 플랫폼·네트워크 요율 합계 추정치. 실제 금액은 각 플랫폼 출금 화면에서 확인하세요. 네트워크가 다르면 자산이 유실됩니다.</p>
-      </div>
 
       <div class="notice danger">
         <span aria-hidden="true">🛑</span>
@@ -796,7 +769,7 @@ footer b{color:var(--ink-2)}
 <script>
 /* DollarHub 24H — 플랫폼 데이터 / platform data (2026-12-04 조사 기준)
    모든 문구는 [한국어, English] 쌍. monthly/hourly: USD. */
-const UPDATED = "2026-12-04";
+const UPDATED = "2026-12-10";
 
 const CATS = [
   { id: "all", name: ["전체", "All"], icon: "◎" },
@@ -1524,6 +1497,131 @@ const PLATFORMS = [
     src: ["MTurk 공식 공지(2026-09-30 종료)", "MTurk official notice (closed 2026-09-30)"]
   },
 
+  {
+    id: "micro1", name: "micro1", cat: "ai",
+    sub: ["AI 평가·전문가", "AI evaluation (experts)"],
+    sum: ["차단 21개국에 한국이 없어 지원 가능. 한국어 공고 6개 중 5개가 열려 있고, 실무형 Generalist(한국) $30~49/시간부터 군사정보 $170/시간까지. Deel로 달러, 월 2회 지급.", "Korea is not on micro1's 21 blocked countries. 5 of 6 Korean postings are open, from a hands-on Generalist (Korea) role at $30–49/hr up to $170/hr military-intelligence work. Paid in USD via Deel twice a month."],
+    kr: "yes", cn: "blocked", status: "live",
+    url: "https://www.micro1.ai/experts",
+    min: 0, minT: ["최소 없음 (Deel, 월 2회 5일·20일경)", "No minimum (Deel, twice monthly around the 5th and 20th)"],
+    pay: [["Deel → 한국 은행계좌(USD)"], ["Deel → Korean bank (USD)"]],
+    monthly: [300, 2000], hourly: [30, 49], difficulty: 3,
+    dev: ["PC(맥·윈도) — AI 음성 면접", "PC (Mac/Windows) — AI voice interview"],
+    setup: ["지원·AI 면접 20~40분, 선발 후 배정", "20–40 min apply and interview, then project matching"],
+    pros: [
+      ["한국은 채용 불가 국가 목록에 없음", "Korea is not on the blocked-country list"],
+      ["한국어 공고 6개 중 5개 지원 가능(12-10)", "5 of 6 Korean postings open (Dec 10)"],
+      ["Generalist(한국) $30~49/시간 — 한국 쇼핑몰 주문 흐름 테스트", "Generalist (Korea) $30–49/hr, testing Korean shopping flows"],
+      ["달러 지급, 월 2회(5일·20일경)", "USD payouts twice a month"]
+    ],
+    cons: [
+      ["스킬 인증을 받아도 프로젝트 배정 보장 없음", "Certification does not guarantee a project"],
+      ["Generalist는 주문 결제 후 환급 — 카드 한도 필요", "Generalist role pays for orders upfront and reimburses later"],
+      ["파트타임, 주 15~20시간 기준", "Part-time, around 15–20 hrs/week"],
+      ["공고마다 국가·단가 조건이 다름", "Country and rate terms differ per listing"]
+    ],
+    steps: [
+      ["micro1.ai/experts 가입·프로필 작성", "Sign up at micro1.ai/experts"],
+      ["한국어 공고 확인 후 지원", "Find a Korean posting and apply"],
+      ["AI 음성 면접(Zara) 응시", "Take the AI voice interview (Zara)"],
+      ["선발 시 Deel 계약·KYC 후 근무", "Sign the Deel contract and verify ID"]
+    ],
+    src: ["micro1 공식 FAQ(2026-11): 차단 21개국·Deel·월 2회 / 한국어 공고 집계(2026-12-10): 6건 중 5건 / Generalist 공고 $30~49", "micro1 official FAQ (Nov 2026): 21 blocked countries, Deel, twice monthly / Korean postings checked 2026-12-10: 5 of 6 open / Generalist listing $30–49"]
+  },
+  {
+    id: "meridial", name: "Meridial (Invisible)", cat: "ai",
+    sub: ["전문가 AI 학습", "Expert AI training"],
+    sum: ["Invisible Technologies의 전문가 계약 마켓. 한국어 공고 14개 모두 한국 거주자 지원 가능, 시급 $6~65(경력·지역별). 2주마다 프로필 계좌로 지급.", "Invisible Technologies' expert contractor market. All 14 Korean postings are open to Korea residents, $6–65/hr by experience and region, paid to your profile account every two weeks."],
+    kr: "yes", cn: "caution", status: "live",
+    url: "https://www.meridial.ai/",
+    min: 0, minT: ["최소 없음 (2주마다 정산)", "No minimum (biweekly settlement)"],
+    pay: [["프로필 계좌(2주마다) — PayPal·계좌이체·Deel", "해당 수단은 공식 미기재"], ["Profile account (every 2 weeks) — PayPal, bank transfer or Deel", "methods not published by the platform"]],
+    monthly: [200, 1200], hourly: [6, 65], difficulty: 3,
+    dev: ["PC 8GB RAM·10Mbps", "PC, 8GB RAM, 10 Mbps"],
+    setup: ["프로필·확인 30분", "30 min profile and confirmation"],
+    pros: [
+      ["한국어 공고 14개 전부 한국 지원 가능(12-10)", "All 14 Korean postings open to Korea (Dec 10)"],
+      ["도메인 평가는 시급 $36~65 구간", "Domain evaluation work sits at $36–65/hr"],
+      ["업무 명세서(SOW)에 단가·기간이 먼저 명시", "Rate and length are fixed in the Statement of Work"],
+      ["영업·마케팅·전자 경력이 평가 도메인에 맞음", "Sales, marketing and electronics experience fits its domains"]
+    ],
+    cons: [
+      ["일반(Generalist) 작업은 $6~20 구간", "Generalist tasks pay $6–20/hr"],
+      ["가입해도 배정 보장 없음", "Joining guarantees no engagements"],
+      ["공식 FAQ에 지급 수단이 구체적으로 없음", "The FAQ does not name payout methods"],
+      ["프로젝트 단위라 일감이 끊김", "Project-by-project, with gaps"]
+    ],
+    steps: [
+      ["meridial.ai에서 프로필 생성", "Create a profile on meridial.ai"],
+      ["전문 분야·경력 등록", "Add your domains and experience"],
+      ["한국어 공고에 지원하고 SOW 확인", "Apply to Korean postings and read the SOW"],
+      ["배정 후 작업, 2주 정산 확인", "Work after matching, then check biweekly payouts"]
+    ],
+    src: ["Meridial 공식 FAQ·become-an-expert(2026-11): 700+ 프로젝트·2주 지급 / 한국어 공고 14건 전부 한국 가능(2026-12-10 집계) / 공고 원문 시급 $6~65", "Meridial official FAQ and expert page (Nov 2026): 700+ engagements, biweekly payouts / all 14 Korean postings open to Korea (checked 2026-12-10) / listings $6–65/hr"]
+  },
+  {
+    id: "smecareers", name: "SME Careers (SuperAnnotate)", cat: "ai",
+    sub: ["한국어 문서 QA", "Korean document QA"],
+    sum: ["SuperAnnotate 자회사. 한국어 PDF·OCR 검수(바운딩박스·표·읽기순서) 공고가 한국 거주자 한정으로 열려 있고 최대 $40/시간, 매주 Deel 지급.", "A SuperAnnotate subsidiary. Its Korean PDF/OCR QA posting is open only to Korea residents at up to $40/hr, paid weekly through Deel."],
+    kr: "yes", cn: "blocked", status: "live",
+    url: "https://sme.careers/",
+    min: 0, minT: ["최소 없음 (매주 Deel)", "No minimum (weekly via Deel)"],
+    pay: [["Deel → 한국 은행계좌"], ["Deel → Korean bank"]],
+    monthly: [300, 1600], hourly: [25, 40], difficulty: 4,
+    dev: ["PC + 웹캠(영상 면접)", "PC + webcam (video interview)"],
+    setup: ["프로필·15분 AI 면접 약 30분", "About 30 min: profile plus a 15-min AI interview"],
+    pros: [
+      ["한국 거주자만 지원 가능해 경쟁이 좁음", "Open only to Korea residents, so the field is narrow"],
+      ["최대 $40/시간", "Up to $40/hr"],
+      ["매주 Deel 정산", "Weekly payouts via Deel"],
+      ["문서 검수 경험이면 진입 가능", "Document review experience is enough to start"]
+    ],
+    cons: [
+      ["영어 C1/C2 요구", "Requires C1/C2 English"],
+      ["OCR·라벨링 QA 경력 요구", "Needs OCR or annotation QA experience"],
+      ["면접·평가 후 프로젝트 제안까지 대기", "Assessment first, then wait for a project offer"],
+      ["한국 전용 — 해외 체류 중에는 지원 불가", "Korea-only, so time abroad blocks eligibility"]
+    ],
+    steps: [
+      ["sme.careers 프로필 등록", "Create a profile at sme.careers"],
+      ["공고의 Job Reference ID로 지원", "Apply with the posting's Job Reference ID"],
+      ["15분 AI 영상 면접(최대 3회)", "Do the 15-min AI video interview (up to 3 tries)"],
+      ["Deel 계약·신분확인 후 배정 대기", "Sign with Deel, verify ID, wait for placement"]
+    ],
+    src: ["한국어 문서 QA 공고(2026-12-08 재게시): 한국 한정·최대 $40/hr / Rubric·aitrainer.jobs: 주간 Deel 정산", "Korean document QA posting (re-listed 2026-12-08): Korea only, up to $40/hr / Rubric and aitrainer.jobs: weekly Deel payouts"]
+  },
+  {
+    id: "opentrain", name: "OpenTrain AI", cat: "ai",
+    sub: ["AI 작업 마켓", "AI work marketplace"],
+    sum: ["한국어 공고 16개, 한국 거주자 대상 포함. Stripe로 한국 은행계좌에 지급(페이팔 없음). 실무형은 소상공인 AI 응답 평가 $21/시간·품질분석 $15/시간.", "16 Korean postings, some open to Korea residents. Stripe pays into Korean bank accounts (no PayPal). Hands-on roles: $21/hr small-business AI response evaluation, $15/hr quality analysis."],
+    kr: "yes", cn: "blocked", status: "live",
+    url: "https://www.opentrain.ai/jobs/language/ko/",
+    min: 0, minT: ["최소 없음 (마일스톤 승인 후 일일 정산)", "No minimum (daily payouts after milestone approval)"],
+    pay: [["Stripe → 한국 은행계좌"], ["Stripe → Korean bank account"]],
+    monthly: [200, 1200], hourly: [15, 40], difficulty: 2,
+    dev: ["PC", "PC"],
+    setup: ["가입·프로필 15분, 공고별 지원", "15 min signup, then apply per role"],
+    pros: [
+      ["한국 은행계좌로 직접 지급, 플랫폼 수수료 없음", "Direct payouts to Korean banks, no platform cut"],
+      ["한국어 공고 16개(12-10)", "16 Korean postings (Dec 10)"],
+      ["고객이 마일스톤을 선입금(에스크로)", "Clients fund each milestone in escrow first"],
+      ["영업·마케팅 배경에 맞는 평가 공고가 있음", "Some evaluations fit a sales and marketing background"]
+    ],
+    cons: [
+      ["페이팔·페이오니어 없음(은행 이체만)", "No PayPal or Payoneer — bank transfer only"],
+      ["공고마다 국가·단가 조건이 다름", "Each listing sets its own country and rate"],
+      ["고단가 공고는 군사·정보 경력을 요구", "Top rates need military or intelligence backgrounds"],
+      ["평가 과제는 무보수", "Assessments are unpaid"]
+    ],
+    steps: [
+      ["opentrain.ai 가입", "Sign up at opentrain.ai"],
+      ["한국어 공고 조건 확인 후 지원", "Check a Korean posting and apply"],
+      ["Settings → Payouts에서 Stripe 계좌 연결", "Connect a bank account under Settings → Payouts"],
+      ["마일스톤 완료 후 지급 요청", "Request payout after the milestone"]
+    ],
+    src: ["OpenTrain 공식 payout·국가 목록(2026-11-25, 한국 포함) / 한국어 공고 16건(2026-12-10)", "OpenTrain payout docs and country list (2026-11-25, Korea included) / 16 Korean postings checked 2026-12-10"]
+  },
+
   /* ───────────── E. 암호화폐 / crypto ───────────── */
   {
     id: "upbit-staking", name: "업비트 스테이킹", cat: "crypto",
@@ -1704,6 +1802,37 @@ const PLATFORMS = [
     src: ["Hivemapper vs DIMO 비교(2026-05): 일 $0.8·손익분기 375일", "Hivemapper vs DIMO comparison (2026-05): $0.8/day, 375-day payback"]
   },
   {
+    id: "acurast", name: "Acurast (ACU)", cat: "crypto",
+    sub: ["DePIN 폰 컴퓨트", "DePIN phone compute"],
+    sum: ["아이폰·안드로이드에 앱만 깔면 충전 중 유휴 연산을 내주고 ACU를 받음. 실측 0.3~0.4 ACU/일(월 $1~1.5)로 소액이지만 업비트·빗썸에 상장돼 원화로 바꿀 수 있음.", "Install the app on an iPhone or Android phone and it earns ACU from idle compute while charging. Measured at 0.3–0.4 ACU/day (~$1–1.5/month): small, but ACU trades on Upbit and Bithumb so it converts to won."],
+    kr: "yes", cn: "blocked", status: "live",
+    url: "https://acurast.com/",
+    min: 0, minT: ["최소 없음 (ACU를 거래소로 전송)", "No minimum (send ACU to an exchange)"],
+    pay: [["ACU 토큰", "업비트(BTC·USDT)·빗썸(원화)"], ["ACU token", "Upbit (BTC/USDT) and Bithumb (KRW)"]],
+    monthly: [1, 4], hourly: [0.001, 0.006], difficulty: 1,
+    dev: ["iPhone 8 이상(iOS 16+)·안드로이드 12+ — Processor Lite", "iPhone 8+ (iOS 16+) or Android 12+ — Processor Lite"],
+    setup: ["설치·권한 10분, 이후 자동", "10 min to install, then automatic"],
+    pros: [
+      ["앱 설치만으로 시작 — 선입금·시드구문 요구 없음", "App-only start, with no deposit and nobody asking for a seed phrase"],
+      ["ACU가 업비트·빗썸에 상장돼 원화 출금 가능", "ACU is listed on Upbit and Bithumb for won withdrawal"],
+      ["기본 보상은 스테이킹 없이도 지급", "Base rewards are paid without staking"],
+      ["평소 쓰는 아이폰에서 충전 중에만 작동", "Runs on your everyday iPhone only while charging"]
+    ],
+    cons: [
+      ["실측 0.3~0.4 ACU/일 ≈ 월 $1~1.5 — 용돈 수준", "Measured 0.3–0.4 ACU/day ≈ $1–1.5/month — pocket money"],
+      ["ACU 가격 변동(2026-01 $0.32 → 12-10 $0.10)", "ACU price moves (Jan 2026 $0.32 to $0.10 on Dec 10)"],
+      ["구형·저사양 폰은 0.1 ACU/일 이하", "Old or low-spec phones earn under 0.1 ACU/day"],
+      ["중국 앱스토어·본토 망에서는 설치 불가", "Not installable through the Chinese App Store or on mainland networks"]
+    ],
+    steps: [
+      ["acurast.com에서 Processor Lite 설치", "Install Processor Lite from acurast.com"],
+      ["앱에서 지갑 생성, 시드 구문은 오프라인 보관", "Create the wallet and keep its secret phrase offline"],
+      ["충전 중 상시 연결 유지(30분마다 체크인)", "Keep it plugged in and online (it checks in every 30 min)"],
+      ["ACU를 업비트·빗썸으로 보낸 뒤 원화 출금", "Send ACU to Upbit or Bithumb, then withdraw won"]
+    ],
+    src: ["Acurast 문서(2026-11): 지원 기기·보상 구조 / acurast.watch 실측: 중간값 0.37 ACU/일 / 업비트 공지 2026-11-24·빗썸 2026-10-15 상장 / CMC 2026-12-10 $0.1009", "Acurast docs (Nov 2026): supported devices and reward model / acurast.watch: median 0.37 ACU/day / Upbit listing 2026-11-24 and Bithumb 2026-10-15 / CoinMarketCap 2026-12-10: $0.1009"]
+  },
+  {
     id: "quests", name: "온체인 퀘스트 (Galxe·Layer3·Zealy)", cat: "crypto",
     sub: ["테스트넷·에어드랍", "Testnets & airdrops"],
     sum: ["자본 없이 참여 가능하지만 대부분 보상 0. 무제한 승인·서명 피싱이 실제 손실의 주원인.", "Free to join but mostly pays nothing — and unlimited approvals/signature phishing cause the real losses."],
@@ -1868,8 +1997,8 @@ const CRYPTO_RULES = [
     tabScam: ["스캠 감별", "Scam check"],
     tabCrypto: ["암호화폐 주의", "Crypto notes"],
     heroH1: ["24시간 돌아가는 <em>달러 수익</em>을 한 화면에", "Every <em>dollar stream</em> that runs while you sleep"],
-    heroP: ["방치형 대역폭·GPU부터 고단가 설문, AI 데이터 작업, 암호화폐 스테이킹까지 — 2026년 12월 공식 페이지로 확인한 31개 플랫폼의 실제 출금 조건과 현실적인 수익 범위를 비교합니다.",
-      "From passive bandwidth and idle GPUs to high-paying surveys, AI data work and crypto staking — 31 platforms checked against official pages in December 2026, with real payout terms and realistic earnings."],
+    heroP: ["방치형 대역폭·GPU부터 고단가 설문, AI 데이터 작업, 암호화폐 스테이킹까지 — 2026년 12월 공식 페이지로 확인한 36개 플랫폼의 실제 출금 조건과 현실적인 수익 범위를 비교합니다.",
+      "From passive bandwidth and idle GPUs to high-paying surveys, AI data work and crypto staking — 36 platforms checked against official pages in December 2026, with real payout terms and realistic earnings."],
     stat1: ["수록 플랫폼", "platforms"],
     stat2: ["수익 카테고리", "categories"],
     stat3: ["최저 출금 한도", "lowest payout"],
@@ -2062,33 +2191,6 @@ const CRYPTO_RULES = [
     score3d: ["전형적인 태스크·폰지 사기 조합입니다. 추가 입금을 멈추고 FTC·경찰(ECRM)에 신고하세요.",
       "This is the classic task/ponzi pattern. Stop paying and report it (FTC, or ECRM in Korea)."]
   };
-
-  /* ---------- v1.1 additions: payout calculator · ledger export · rate change ---------- */
-  Object.assign(I18N, {
-    expLedger: ["수익 내역 CSV (세무·정산)", "Income ledger CSV (tax)"],
-    wdH: ["🧮 출금 최적 경로 계산기", "🧮 Best withdrawal route"],
-    wdLead: ["받고 싶은 금액을 넣으면 PayPal·코인 네트워크별 예상 수수료와 실수령액을 비교합니다. 요율은 공개된 일반 요율을 바탕으로 한 추정치입니다.",
-      "Enter the amount you want and compare estimated fees and net proceeds across PayPal and coin networks. Fees are estimates from published general rates."],
-    wdAmt: ["출금 신청 금액 ($)", "Withdrawal amount ($)"],
-    wdRate: ["적용 환율 (KRW/USD)", "FX rate (KRW/USD)"],
-    wdRun: ["경로 비교", "Compare routes"],
-    wdUseBal: ["내 잔액 합계로 계산", "Use my total balance"],
-    wdFoot: ["수수료 = 플랫폼·네트워크 요율 합계 추정치. 실제 금액은 각 플랫폼 출금 화면에서 확인하세요. 네트워크가 다르면 자산이 유실됩니다.",
-      "Fees are the sum of platform and network estimates. Confirm the exact amount on the platform's payout screen. A wrong network loses the funds."],
-    wdMethod: ["수단", "Method"],
-    wdFee: ["예상 수수료", "Est. fee"],
-    wdNet: ["실수령", "Net"],
-    wdKrw: ["원화 환산", "In KRW"],
-    wdMin: ["최소", "Min"],
-    wdNote: ["비고", "Note"],
-    wdBest: ["최적", "Best"],
-    wdShort: ["최소 미달", "Below min"],
-    wdNoAmt: ["금액을 입력하세요", "Enter an amount"],
-    rateChanged: ["요율 변동", "Rate changed"],
-    rateChangedN: ["요율이 바뀐 플랫폼", "Platforms with changed terms"],
-    ledgerDone: ["수익 내역 CSV를 내려받았습니다", "Income ledger CSV downloaded"],
-    ledgerEmpty: ["내보낼 수익 기록이 없습니다. 오늘 수익 기록이나 월 수익을 먼저 입력하세요.", "No income records to export. Add today's earnings or monthly figures first."]
-  });
 
   /* ---------- state ---------- */
   var state = {
@@ -2297,7 +2399,6 @@ const CRYPTO_RULES = [
         h("h3", { text: p.name }),
         h("div", { class: "sub", text: L(p.sub) }),
         h("div", { class: "badges" }, krBadge(p), cnBadge(p), statusBadge(p),
-          (state.rateChanged && state.rateChanged[p.id]) ? h("span", { class: "badge", style: "background:rgba(255,200,80,.2);color:#8a5d00", title: L(I18N.rateChanged) + ": " + state.rateChanged[p.id].from + " → " + state.rateChanged[p.id].to, text: "⚠ " + L(I18N.rateChanged) }) : null,
           h("span", { class: "badge", text: catName(p.cat) }))
       ), fav));
 
@@ -2914,99 +3015,6 @@ const CRYPTO_RULES = [
       .catch(function () { fetchUpbit(); });
   }
 
-  /* ---------- payout route calculator ---------- */
-  var WITHDRAW_ROUTES = [
-    { id: "paypal_tipalti", name: ["PayPal (Tipalti · 해외)", "PayPal (Tipalti · intl)"], pct: 0.0349, fixed: 0.49, min: 20, note: ["3.49% + $0.49 추정", "3.49% + $0.49 est."] },
-    { id: "paypal_flat", name: ["PayPal · 고정 $2.02", "PayPal · $2.02 flat"], pct: 0, fixed: 2.02, min: 20, note: ["Honeygain 등 고정형", "Honeygain-style flat"] },
-    { id: "wise_usd", name: ["Wise (USD→KRW)", "Wise (USD→KRW)"], pct: 0.006, fixed: 0.6, min: 10, note: ["중간환율+송금 $0.6 추정", "Mid-rate + $0.6 est."] },
-    { id: "usdt_trc20", name: ["USDT · TRC20", "USDT · TRC20"], pct: 0, fixed: 1.0, min: 10, note: ["트론 네트워크 약 1 USDT", "~1 USDT network fee"] },
-    { id: "usdt_polygon", name: ["USDT · Polygon", "USDT · Polygon"], pct: 0, fixed: 0.12, min: 5, note: ["POL 가스비 소액", "Small POL gas"] },
-    { id: "usdt_solana", name: ["USDT · Solana", "USDT · Solana"], pct: 0, fixed: 0.02, min: 5, note: ["SOL 가스비 최저", "Lowest gas"] },
-    { id: "usdc_solana", name: ["USDC · Solana", "USDC · Solana"], pct: 0, fixed: 0.02, min: 5, note: ["스테이블·저수수료", "Stable, low fee"] },
-    { id: "usdt_erc20", name: ["USDT · ERC20", "USDT · ERC20"], pct: 0, fixed: 6.5, min: 20, note: ["이더리움 가스 비쌈", "Ethereum gas is costly"] },
-    { id: "btc_onchain", name: ["BTC · 온체인", "BTC · on-chain"], pct: 0, fixed: 4.2, min: 20, note: ["BTC 네트워크 추정", "BTC network est."] },
-    { id: "btc_ln", name: ["BTC · Lightning", "BTC · Lightning"], pct: 0.001, fixed: 0.02, min: 3, note: ["라이트닝 저수수료", "Lightning, cheap"] },
-    { id: "bank_krw", name: ["한국 은행 원화", "Korean bank KRW"], pct: 0, fixed: 1.0, min: 10, note: ["은행 송금 수수료 추정", "Bank transfer est."] }
-  ];
-  function calcWithdraw(){
-    var amt = parseFloat($("#wdAmount").value);
-    var rate = parseFloat($("#wdRate").value) || state.fx.rate;
-    var msg = $("#wdMsg");
-    if(!isFinite(amt) || amt <= 0){ msg.className = "form-msg err"; msg.textContent = L(I18N.wdNoAmt); return; }
-    msg.className = "form-msg ok"; msg.textContent = "";
-    var rows = WITHDRAW_ROUTES.map(function (r) {
-      var fee = amt * r.pct + r.fixed;
-      var net = amt - fee;
-      return { r: r, fee: fee, net: net, ok: amt >= r.min };
-    });
-    var best = rows.filter(function (x) { return x.ok; }).sort(function (a, b) { return b.net - a.net; })[0];
-    var tb = $("#wdTable").querySelector("tbody"); tb.textContent = "";
-    rows.sort(function (a, b) { return (b.ok - a.ok) || (b.net - a.net); });
-    rows.forEach(function (x) {
-      var tr = h("tr", { style: x === best ? "background:rgba(40,180,120,.12);font-weight:700" : (x.ok ? "" : "opacity:.5") });
-      tr.appendChild(h("td", { style: "padding:7px 6px", text: L(x.r.name) + (x === best ? "  " + L(I18N.wdBest) : "") }));
-      tr.appendChild(h("td", { style: "padding:7px 6px;text-align:right", text: "−" + usd2(x.fee) }));
-      tr.appendChild(h("td", { style: "padding:7px 6px;text-align:right", text: x.ok ? usd2(x.net) : "—" }));
-      tr.appendChild(h("td", { style: "padding:7px 6px;text-align:right", text: x.ok ? krw(x.net * rate) : L(I18N.wdShort) }));
-      tr.appendChild(h("td", { style: "padding:7px 6px;text-align:right", text: "$" + x.r.min }));
-      tr.appendChild(h("td", { style: "padding:7px 6px;font-size:11.5px;color:var(--muted)", text: L(x.r.note) }));
-      tb.appendChild(tr);
-    });
-  }
-  function detectRateChanges(){
-    var KEY = "dh_rate_snap_v1";
-    var prev = null;
-    try { prev = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { }
-    var now = {};
-    state.rateChanged = {};
-    PLATFORMS.forEach(function (p) { now[p.id] = (p.min === null ? "-" : p.min) + "|" + L(p.pay).join("/"); });
-    if(prev && typeof prev === "object"){
-      PLATFORMS.forEach(function (p) {
-        if(prev[p.id] && prev[p.id] !== now[p.id]) state.rateChanged[p.id] = { from: prev[p.id], to: now[p.id] };
-      });
-    }
-    try { localStorage.setItem(KEY, JSON.stringify(now)); } catch (e) { }
-    var n = Object.keys(state.rateChanged).length;
-    var box = $("#rateNotice");
-    if(box){
-      box.hidden = n === 0;
-      if(n){
-        box.textContent = "⚠ " + L(I18N.rateChangedN) + " " + n + (isEn() ? "" : "곳") + " — " +
-          PLATFORMS.filter(function (p) { return state.rateChanged[p.id]; }).map(function (p) { return p.name; }).join(", ") +
-          (isEn() ? ". Check the latest terms before the next payout." : " · 다음 출금 전 최신 약관을 확인하세요.");
-      }
-    }
-  }
-  function exportLedgerCsv(){
-    var rows = [["date", "platform_id", "platform_name", "amount_usd", "fx_rate", "amount_krw", "kind"]];
-    var total = 0;
-    Object.keys(state.ledger).sort().forEach(function (k) {
-      var e = state.ledger[k] || {};
-      Object.keys(e).forEach(function (id) {
-        var v = +e[id] || 0;
-        if(!v) return;
-        var p = PLATFORMS.filter(function (x) { return x.id === id; })[0];
-        total += v;
-        rows.push([k, id, p ? p.name : id, v.toFixed(2), state.fx.rate, Math.round(v * state.fx.rate), "daily ledger"]);
-      });
-    });
-    if(rows.length === 1){
-      PLATFORMS.forEach(function (p) {
-        var m = +state.monthly[p.id] || 0;
-        if(!m) return;
-        total += m;
-        rows.push([todayKey().slice(0, 7), p.id, p.name, m.toFixed(2), state.fx.rate, Math.round(m * state.fx.rate), "monthly entry"]);
-      });
-    }
-    if(rows.length === 1){ toast(L(I18N.ledgerEmpty)); return; }
-    rows.push(["TOTAL", "", "", total.toFixed(2), state.fx.rate, Math.round(total * state.fx.rate), ""]);
-    var csv = "\uFEFF" + rows.map(function (r) {
-      return r.map(function (c) { var s = String(c); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(",");
-    }).join("\r\n");
-    dl("dollarhub-income-" + todayKey() + ".csv", "text/csv;charset=utf-8", csv);
-    toast(L(I18N.ledgerDone));
-  }
-
   /* ---------- export ---------- */
   function dl(name, mime, content) {
     var blob = new Blob([content], { type: mime });
@@ -3073,7 +3081,6 @@ const CRYPTO_RULES = [
       b.addEventListener("click", function () { show(b.getAttribute("data-tab")); });
     });
     applyI18n();
-    detectRateChanges();
     renderAll();
     $("#statCount").textContent = PLATFORMS.length;
     $("#statKr").textContent = PLATFORMS.filter(function (p) { return p.kr === "yes"; }).length + " / " + PLATFORMS.length;
@@ -3106,16 +3113,6 @@ const CRYPTO_RULES = [
     });
     $("#fxRefresh").addEventListener("click", fetchRate);
     $("#expCsv").addEventListener("click", exportCsv);
-    $("#expLedger").addEventListener("click", exportLedgerCsv);
-    $("#wdCalcBtn").addEventListener("click", calcWithdraw);
-    $("#wdRate").value = state.fx.rate;
-    $("#wdUseBal").addEventListener("click", function () {
-      var t = totals();
-      $("#wdAmount").value = Math.max(0, Math.round(t.bal * 100) / 100);
-      calcWithdraw();
-    });
-    $("#wdAmount").addEventListener("change", calcWithdraw);
-    calcWithdraw();
     $("#expJson").addEventListener("click", exportJson);
     $("#resetAll").addEventListener("click", function () {
       if (!confirm(L(I18N.confirmReset))) return;
