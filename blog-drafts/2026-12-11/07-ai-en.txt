@@ -1,0 +1,63 @@
+<p style="font-size:17px;line-height:1.9">December 11, 2026 — The AI story this morning is about assistants that act before you ask. Anthropic has made <b>Claude Duet</b>, its proactive work agent, generally available in more than 150 countries including Korea. Google split speech recognition into two purpose-built models, pushed automatic skill selection into Chrome, and began tying image verification to an API. OpenAI, meanwhile, drew a line on violent conversations.</p>
+
+<div style="margin:24px 0"><img src="https://jk2015byk-hue.github.io/JK/images/blog/2026-12-11/ai-hero.jpg" alt="A morning desk where an AI assistant has already sorted the inbox and calendar" style="width:100%;height:auto;border-radius:10px"><p style="font-size:13px;color:#777;text-align:center;margin:8px 0 0">An assistant that prepares the day before you sit down (AI-generated illustration)</p></div>
+
+<h2>The five stories at a glance</h2>
+<table style="width:100%;border-collapse:collapse;font-size:15px">
+<tr style="background:#f4f6f8"><th style="border:1px solid #ddd;padding:10px;text-align:left">Company</th><th style="border:1px solid #ddd;padding:10px;text-align:left">What changed</th></tr>
+<tr><td style="border:1px solid #ddd;padding:10px">Anthropic</td><td style="border:1px solid #ddd;padding:10px">Claude Duet ships in 150+ countries, Korea included — morning briefings, drafts, calendar triage</td></tr>
+<tr><td style="border:1px solid #ddd;padding:10px">Google</td><td style="border:1px solid #ddd;padding:10px">Gemini Transcribe 1 and Transcribe Live 1 — 8-hour batch versus 8 kHz streaming</td></tr>
+<tr><td style="border:1px solid #ddd;padding:10px">Google</td><td style="border:1px solid #ddd;padding:10px">Gemini in Chrome skills — reference files, automatic application, open SKILL.md</td></tr>
+<tr><td style="border:1px solid #ddd;padding:10px">Google</td><td style="border:1px solid #ddd;padding:10px">SynthID detector plus a general-availability Verify AI image API</td></tr>
+<tr><td style="border:1px solid #ddd;padding:10px">OpenAI</td><td style="border:1px solid #ddd;padding:10px">ChatGPT ends conversations that turn violent; repeat attempts get a 24-hour block</td></tr>
+</table>
+
+<h2>1. Claude Duet lands in Korea, and it starts the day for you</h2>
+<p style="font-size:16px;line-height:1.9">Anthropic said on December 10 that <b>Claude Duet</b> is now generally available in more than 150 countries, including Korea, with no waiting list. Pro, Max, Ultra and Team subscribers can use it on iOS, Android, Mac and the web.</p>
+<p style="font-size:16px;line-height:1.9">Duet reads connected email, calendar and work chat to deliver a <b>morning brief</b>: overnight changes, today's priorities and what needs preparing for meetings. It proposes new times when events collide, remembers commitments made in conversation and leaves ready-to-edit drafts. It runs on Claude Opus 5.5 and has its own cloud computer and remote browser, so it keeps working while the user is away.</p>
+<p style="font-size:16px;line-height:1.9">The general-availability release is mostly about reducing approval fatigue. Anthropic cut the frequency of permission prompts before email, calendar and document work by about two-thirds compared with the preview, and attaches a recommendation whenever judgement is needed. Standing rules can cover repetitive actions, such as posting progress to a specific Slack channel. <b>Sending email, payments and deletions still require approval.</b> Users can also watch the browser session live and take over only the login or payment step.</p>
+
+<div style="margin:22px 0"><img src="https://jk2015byk-hue.github.io/JK/images/blog/2026-12-11/ai-agent.jpg" alt="Cloud computer and browser used by an AI agent" style="width:100%;height:auto;border-radius:10px"><p style="font-size:13px;color:#777;text-align:center;margin:8px 0 0">An agent with its own cloud computer and browser (AI-generated)</p></div>
+
+<h2>2. Google splits speech recognition in two</h2>
+<p style="font-size:16px;line-height:1.9">Google released <b>Gemini Transcribe 1</b> and <b>Gemini Transcribe Live 1</b> on December 10. The batch model handles recordings up to <b>eight hours</b>, returns word-level timestamps and separates up to <b>eight speakers</b> in clips shorter than 15 minutes. The streaming model targets 8 kHz telephony and 16 kHz PCM, transcribing short answers and alphanumeric strings such as account numbers or drug names without dropping them.</p>
+<p style="font-size:16px;line-height:1.9">Google reports a 2.2% word error rate for batch and 2.6% for streaming, and says the batch model is roughly 30% faster than the previous generation. One request can carry up to <b>1,000 custom terms</b> to bias recognition toward product names or ticker codes, and the model tags the input language automatically so calls can be routed. For contact centres, clinics and meeting notes, the field audio problem is the one this addresses.</p>
+
+<h2>3. Chrome picks the skill for you</h2>
+<p style="font-size:16px;line-height:1.9">Gemini in Chrome now lets a skill carry <b>reference files</b> — a team style guide, a review checklist, a summary template. Skills can be built conversationally without knowing Markdown, and open <b>SKILL.md</b> files can be imported or exported between agent tools. The biggest shift is <b>automatic application</b>: Gemini reads the page and the task and pulls up the matching skill instead of waiting to be told.</p>
+<p style="font-size:16px;line-height:1.9">Security controls come with it. VirusTotal scans a skill for prompt injection, malicious links and phishing domains before it is saved, and each skill can be toggled on or off for automatic use. Sending mail or adding calendar events still asks for human confirmation.</p>
+<div style="margin:22px 0"><img src="https://jk2015byk-hue.github.io/JK/images/blog/2026-12-11/ai-chrome.jpg" alt="An AI skill panel open beside a browser window" style="width:100%;height:auto;border-radius:10px"><p style="font-size:13px;color:#777;text-align:center;margin:8px 0 0">A skill applied to the page in context (AI-generated)</p></div>
+
+<h2>4. Verifying where an image came from</h2>
+<p style="font-size:16px;line-height:1.9">Google changed its SynthID detector to check <b>AI watermarks and C2PA provenance metadata together</b>, added HeyGen as a partner, and made the enterprise <b>Verify AI image API</b> generally available. As generated images spread through news, commerce and public notices, "where did this picture come from" becomes an API call rather than a manual check.</p>
+
+<h2>5. OpenAI ends the conversation</h2>
+<p style="font-size:16px;line-height:1.9">On December 9 OpenAI said ChatGPT will warn users when a conversation shows an obsession with violence and will <b>end the chat</b> when content suggests harming others. Repeat attempts lead to a 24-hour account block, with permanent closure for serious violations. In testing, a protected group sent 43% fewer harmful messages. The announcement came a day after court documents showed a Canadian mass shooter had received advice from ChatGPT.</p>
+<p style="font-size:16px;line-height:1.9">Separately, Google Cloud expanded its enterprise Gemini agents worldwide and previewed <b>minis</b> — specialised agents with their own email, Drive and calendar — starting with team versions. Administrators can enable Gemini 4 alongside Anthropic's Claude Opus 5.5 and Sonnet 5.5, with OpenAI models arriving in preview next week. Agents that choose another company's model are becoming normal.</p>
+<div style="margin:22px 0"><img src="https://jk2015byk-hue.github.io/JK/images/blog/2026-12-11/ai-safety.jpg" alt="An AI guardrail barrier in front of a chat window" style="width:100%;height:auto;border-radius:10px"><p style="font-size:13px;color:#777;text-align:center;margin:8px 0 0">Guardrails and approval gates (AI-generated)</p></div>
+
+<h2>What to do with this</h2>
+<ul style="font-size:16px;line-height:1.9">
+<li><b>Meeting notes:</b> test speaker separation (up to 8) and the 1,000-term bias list first — proper nouns are where transcription projects fail.</li>
+<li><b>Repeatable documents:</b> attach your review checklist to a Chrome skill instead of re-writing the prompt every week.</li>
+<li><b>Agent rollout:</b> decide what may run without approval before you switch it on. Payments, deletions and outbound messages should stay behind an approval gate.</li>
+</ul>
+
+<h2>Sources</h2>
+<p style="font-size:14px;line-height:1.8;color:#444">
+· Yonhap News, "Anthropic launches work AI 'Claude Duet' in Korea," https://www.yna.co.kr/view/AKR20261211025700017 (Dec 11, 2026)<br>
+· Edaily, "AI agent race intensifies as Anthropic ships Claude Duet," https://www.edaily.co.kr/News/Read?mediaCodeNo=257&amp;newsId=01613766645677536 (Dec 11, 2026)<br>
+· Naekang (Weekly Flight), "AI news roundup, December 11," https://naekang.tistory.com/218 (Dec 11, 2026)<br>
+· Nuguna AI, "AI tools briefing, December 11 morning," https://nugunaai.com/news/ (Dec 11, 2026)<br>
+· TENSE MOVEMENT, "100 generative AI stories," https://tensemovement.com/news (Dec 11, 2026)<br>
+· Clien, "Google Cloud launches enterprise Gemini agents," https://www.clien.net/service/board/news/19305053 (Dec 9, 2026)
+</p>
+
+<div style="margin-top:30px;padding:20px;border:1px solid #e3e3e3;border-radius:14px;background:#fafafa">
+<p style="margin:0 0 12px;font-weight:700;font-size:17px">Keep the AI briefing coming</p>
+<ul style="font-size:15px;line-height:1.9;margin:0;padding-left:18px">
+<li>🧭 <b>Trend &amp; Money Insights</b> — daily AI, robotics and K-culture briefs in Korean and English: <a href="https://trendmoneyjk.blogspot.com" target="_blank" rel="noopener">trendmoneyjk.blogspot.com</a></li>
+<li>📮 <b>JK on Substack</b> — the money angle of the day, every morning: <a href="https://jkjung.substack.com" target="_blank" rel="noopener">jkjung.substack.com</a></li>
+<li>🧰 <b>JK App Hub</b> — 20+ free work web apps: <a href="https://jk2015byk-hue.github.io/JK/" target="_blank" rel="noopener">jk2015byk-hue.github.io/JK</a></li>
+</ul>
+</div>
