@@ -769,7 +769,7 @@ FL-320 불소계 레벨링제,불소계 계면활성제,,0.5"></textarea>
                 <div class="formgrid" style="margin-top:8px">
                   <div><label class="fld" for="aiProvider" data-en="Provider">제공자</label>
                     <select class="inp" id="aiProvider"><option value="groq" data-en="Groq (free tier)">Groq (무료 티어)</option><option value="openai">OpenAI</option><option value="gemini">Google Gemini</option></select></div>
-                  <div><label class="fld" for="aiModel" data-en="Model">모델</label><input class="inp" id="aiModel" value="llama-3.3-70b-versatile"></div>
+                  <div><label class="fld" for="aiModel" data-en="Model">모델</label><input class="inp" id="aiModel" value="openai/gpt-oss-20b"></div>
                   <div class="wide"><label class="fld" for="aiKey" data-en="API key">API 키</label><input class="inp" id="aiKey" type="password" autocomplete="off" spellcheck="false" placeholder="gsk_... / sk-... / AIza..."></div>
                 </div>
                 <div class="row2" style="margin-top:8px">
@@ -4176,7 +4176,7 @@ function buildAiPayload() {
 }
 function keyMasked() { return sessionStorage.getItem(SS_KEY) || localStorage.getItem(LS_KEY) || ''; }
 /* 키 접두사로 제공자를 자동 판별합니다 — gsk_ = Groq 무료, AIza = Gemini, sk- = OpenAI. */
-const AI_MODELS = { groq: 'llama-3.3-70b-versatile', openai: 'gpt-4o-mini', gemini: 'gemini-2.0-flash' };
+const AI_MODELS = { groq: 'openai/gpt-oss-20b', openai: 'gpt-4o-mini', gemini: 'gemini-2.0-flash' };
 function keyProvider(k) {
   const s = String(k || '');
   if (!s) return '';
@@ -4191,7 +4191,7 @@ function activeProvider() { return keyProvider(keyMasked()) || ($('#aiProvider')
 function activeModel() {
   const p = activeProvider();
   const v = ($('#aiModel') && $('#aiModel').value || '').trim();
-  if (!v || v === 'gpt-4o-mini' && p === 'groq' || v === 'llama-3.3-70b-versatile' && p !== 'groq' || v === 'gemini-2.0-flash' && p !== 'gemini') return defaultModel(p);
+  if (!v || v === 'gpt-4o-mini' && p === 'groq' || v === 'llama-3.3-70b-versatile' || v === 'gemini-2.0-flash' && p !== 'gemini') return defaultModel(p);
   return v;
 }
 const AI_SYS_KO = '당신은 특수화학 첨가제 회사(BYK 첨가제: 코팅·인쇄잉크·화장품·접착제)의 규제 실무 보조입니다. 한국어로 답하세요. 주어진 정보만 사용하고, 규제명·조항·시행일을 인용하며 불확실한 부분은 표시하세요. 구조: ① 핵심 요약 2~3문장 ② 규제·시장 의미 ③ 자사·고객사 관점 영향 ④ 확인해야 할 사항. 법률 자문이 아니며 날짜·수치를 지어내지 않습니다.';
@@ -4224,7 +4224,7 @@ async function callAi(maskedPayload) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
         body: JSON.stringify({
-          model: model || 'llama-3.3-70b-versatile',
+          model: model || 'openai/gpt-oss-20b',
           temperature: 0.2,
           max_tokens: 1400,
           messages: [{ role: 'system', content: aiSystem() }, { role: 'user', content: maskedPayload }]
