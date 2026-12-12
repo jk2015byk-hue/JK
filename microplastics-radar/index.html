@@ -585,7 +585,7 @@
             <div class="field">
               <label for="aiProvider" data-en="AI provider">AI 제공자</label>
               <select id="aiProvider">
-                <option value="groq" data-en="Groq (free tier · Llama 3.3 70B)">Groq (무료 티어 · Llama 3.3 70B)</option>
+                <option value="groq" data-en="Groq (free tier · gpt-oss-20b)">Groq (무료 티어 · gpt-oss-20b)</option>
                 <option value="openrouter" data-en="OpenRouter (free models)">OpenRouter (무료 모델)</option>
                 <option value="gemini">Google Gemini</option>
                 <option value="openai">OpenAI</option>
@@ -594,7 +594,7 @@
             </div>
             <div class="field">
               <label for="aiModel"><span data-en="Model name">모델명</span> <span style="font-weight:400;color:#8A99A6" data-en="(blank for default)">(비우면 기본값)</span></label>
-              <input id="aiModel" type="text" placeholder="예: llama-3.3-70b-versatile" data-en-ph="e.g. llama-3.3-70b-versatile" autocomplete="off">
+              <input id="aiModel" type="text" placeholder="예: openai/gpt-oss-20b" data-en-ph="e.g. openai/gpt-oss-20b" autocomplete="off">
             </div>
             <div class="field">
               <label for="aiKey" data-en="API key">API 키</label>
@@ -4336,7 +4336,7 @@ async function syncLive() {
 /* ---------------- 15. AI ---------------- */
 function keyValue() { try { return sessionStorage.getItem(SS_KEY) || localStorage.getItem(LS_KEY) || ''; } catch (e) { return ''; } }
 /* 키 접두사로 제공자를 자동 판별 — gsk_ = Groq 무료, AIza = Gemini, sk- = OpenAI. */
-const AI_MODELS = { groq: 'llama-3.3-70b-versatile', openrouter: 'meta-llama/llama-3.3-70b-instruct:free', gemini: 'gemini-2.0-flash', openai: 'gpt-4o-mini', anthropic: 'claude-sonnet-4-5' };
+const AI_MODELS = { groq: 'openai/gpt-oss-20b', openrouter: 'meta-llama/llama-3.3-70b-instruct:free', gemini: 'gemini-2.0-flash', openai: 'gpt-4o-mini', anthropic: 'claude-sonnet-4-5' };
 function keyProvider(k) {
   const s = String(k || '');
   if (/^gsk_/.test(s)) return 'groq';
@@ -4349,7 +4349,8 @@ function activeProvider() { return keyProvider(keyValue()) || ($('#aiProvider') 
 function activeModel() {
   const p = activeProvider();
   const v = ($('#aiModel') && $('#aiModel').value || '').trim();
-  return v || AI_MODELS[p] || 'llama-3.3-70b-versatile';
+  if (v === 'llama-3.3-70b-versatile') return AI_MODELS[p] || 'openai/gpt-oss-20b';
+  return v || AI_MODELS[p] || 'openai/gpt-oss-20b';
 }
 function renderKeyStatus() {
   const el = $('#aiKeyStatus');
@@ -4382,7 +4383,7 @@ async function callAi(payload) {
   try {
     if (provider === 'groq' || provider === 'openrouter' || provider === 'openai') {
       const conf = {
-        groq: { url: 'https://api.groq.com/openai/v1/chat/completions', model: 'llama-3.3-70b-versatile' },
+        groq: { url: 'https://api.groq.com/openai/v1/chat/completions', model: 'openai/gpt-oss-20b' },
         openrouter: { url: 'https://openrouter.ai/api/v1/chat/completions', model: 'meta-llama/llama-3.3-70b-instruct:free' },
         openai: { url: 'https://api.openai.com/v1/chat/completions', model: 'gpt-4o-mini' }
       }[provider];
@@ -4394,7 +4395,7 @@ async function callAi(payload) {
       const res = await fetch(conf.url, {
         method: 'POST', headers: headers, signal: ctrl.signal,
         body: JSON.stringify({
-          model: modelInput || conf.model, temperature: 0.2, max_tokens: 900,
+          model: modelInput || conf.model, temperature: 0.2, max_tokens: 1600,
           messages: [{ role: 'system', content: aiSystem() }, { role: 'user', content: payload }]
         })
       });
