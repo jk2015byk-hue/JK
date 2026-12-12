@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NWLz0//z1zpO/RGbHP1TOM4rR9DrEw6bvo/IVQCMxgc='; style-src 'sha256-T5wPT4BTgBB/2R3GLF5aLMo+QxF7ZuhlhhEgBQ8nv/U='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NWLz0//z1zpO/RGbHP1TOM4rR9DrEw6bvo/IVQCMxgc='; style-src 'sha256-Ft/A/E2b23moUEgiQsjr0rGStCdpdxozYEE8cSBk9wI='; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'">
 <title>ReviewGuard — 개인정보처리방침 / Privacy policy</title>
 <meta name="description" content="ReviewGuard 개인정보처리방침: 수집 항목, 보관, 위탁·국외 이전, 이용자 권리">
 <meta name="referrer" content="no-referrer">
@@ -41,9 +41,11 @@ footer{border-top:1px solid var(--line);padding:18px 0 40px;color:var(--muted);f
 footer a{color:var(--ink2);font-weight:700;text-decoration:underline;text-underline-offset:2px;margin-right:12px}
 .notice{border-left:3px solid var(--brand);background:var(--brand-soft);padding:10px 13px;border-radius:0 10px 10px 0;font-size:12.5px;color:#2b3060;margin:12px 0}
 [data-only]{display:none}
-html[data-lang="ko"] [data-only="ko"]{display:revert}
-html[data-lang="en"] [data-only="en"]{display:revert}
-.th-en{display:block;font-weight:600;color:var(--muted);font-size:11px}
+html[data-lang="ko"] [data-only="ko"]{display:inline}
+html[data-lang="en"] [data-only="en"]{display:inline}
+html[data-lang="ko"] li[data-only="ko"],html[data-lang="ko"] p[data-only="ko"],html[data-lang="ko"] div[data-only="ko"]{display:block}
+html[data-lang="en"] li[data-only="en"],html[data-lang="en"] p[data-only="en"],html[data-lang="en"] div[data-only="en"]{display:block}
+.th-en{display:block!important;font-weight:600;color:var(--muted);font-size:11px}
 </style>
 </head>
 <body>
@@ -62,10 +64,10 @@ html[data-lang="en"] [data-only="en"]{display:revert}
 <div class="card">
 <h2><span data-only="ko">1. 수집하는 정보와 목적</span><span data-only="en">1. What we collect and why</span></h2>
 <table>
-<tr><th>이메일·이름<span class="th-en">Email, name</span></th><td><span data-only="ko">로그인(1회용 코드), 영수증·만료 안내, 문의 응대</span><span data-only="en">Sign-in codes, receipts and renewal notices, support</span></td></tr>
-<tr><th>요금제·이용 기간·주문<span class="th-en">Plan, term, orders</span></th><td><span data-only="ko">요금제 집행, 결제 확인, 세무·분쟁 대응</span><span data-only="en">Plan enforcement, payment confirmation, tax and disputes</span></td></tr>
-<tr><th>AI 사용 횟수<span class="th-en">AI usage counts</span></th><td><span data-only="ko">월·일 한도 집행 및 표시</span><span data-only="en">Monthly and daily quota enforcement</span></td></tr>
-<tr><th>접속·요청 기록<span class="th-en">Request records</span></th><td><span data-only="ko">남용·요금 폭주 방지, 장애 대응</span><span data-only="en">Abuse prevention and incident response</span></td></tr>
+<tr><th><span data-only="ko">이메일·이름</span><span class="th-en" data-only="en">Email, name</span></th><td><span data-only="ko">로그인(1회용 코드), 영수증·만료 안내, 문의 응대</span><span data-only="en">Sign-in codes, receipts and renewal notices, support</span></td></tr>
+<tr><th><span data-only="ko">요금제·이용 기간·주문</span><span class="th-en" data-only="en">Plan, term, orders</span></th><td><span data-only="ko">요금제 집행, 결제 확인, 세무·분쟁 대응</span><span data-only="en">Plan enforcement, payment confirmation, tax and disputes</span></td></tr>
+<tr><th><span data-only="ko">AI 사용 횟수</span><span class="th-en" data-only="en">AI usage counts</span></th><td><span data-only="ko">월·일 한도 집행 및 표시</span><span data-only="en">Monthly and daily quota enforcement</span></td></tr>
+<tr><th><span data-only="ko">접속·요청 기록</span><span class="th-en" data-only="en">Request records</span></th><td><span data-only="ko">남용·요금 폭주 방지, 장애 대응</span><span data-only="en">Abuse prevention and incident response</span></td></tr>
 </table>
 <p data-only="ko">리뷰 원문은 서버에 저장하지 않습니다. 진단 결과·이력은 사용자의 브라우저(localStorage)에만 남고, AI 분석에는 개인정보를 마스킹한 텍스트만 전송됩니다.</p>
 <p data-only="en">Review text itself is not stored on our server. Analysis results and history stay in your browser (localStorage), and AI analysis receives only masked text.</p>
