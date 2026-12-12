@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LfXm6nk5iUwWd3apAOwlUoki+hhM52wW8ckynCPNZ4Q='; style-src 'sha256-nBAHZgUa5B1Xj8tm+78q3zM1zKkE+pAa/m83j5a9NNI='; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.openai.com https://api.groq.com https://generativelanguage.googleapis.com https://r.jina.ai; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sqXkbX6DgNeQY8UzOuOL23AnBI6W/UhrLqRiBSaod9w='; style-src 'sha256-fdFya/8z8IN8qKL5QMMjVfPIWlSgVoc5S3+g6hmagUw='; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.openai.com https://api.groq.com https://generativelanguage.googleapis.com https://r.jina.ai; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>코리아타임즈 회화 코치 — English · 中文</title>
 <meta name="description" content="코리아타임즈 Top 5 기사로 영어·중국어 회화를 연습하고, 문법·억양·발음을 교정받는 AI 말하기 코치. 녹음·음성인식·텍스트·파일 지원.">
 <meta name="referrer" content="no-referrer">
@@ -215,8 +215,10 @@ body.practice-mode .tabbar{display:none}
 .acard .exps{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
 .expchip{font-size:11px;background:var(--card-2);border:1px solid var(--line-2);color:var(--ink-2);padding:3px 8px;border-radius:8px}
 .acard-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
-.acard-foot .btn{flex:1}
+.acard-foot .btn{flex:0 1 auto;white-space:nowrap}
 .acard-foot .btn-ghost{flex:none;padding:0 12px}
+.acard-foot .btn-brand{flex:1 1 118px}
+.acard-foot .minibtn.danger{margin-left:auto}
 /* 기사 전문 보기 — 카드에서는 한 줄 전체, 연습 화면에서는 상단 버튼 */
 .btn-ft{
   background:var(--brand-soft);color:#4338ca;border:1px solid #dcdcff;
@@ -589,6 +591,29 @@ select{min-height:44px}
 .vopt-label{font-size:11.5px;font-weight:700;color:var(--muted)}
 .vopts .seg{flex:none}
 .vopts .pill{flex:0 0 auto;min-height:36px;font-size:11.5px;padding:6px 10px;max-width:100%}
+/* v16: 누적 뉴스 */
+.newstabs{margin:10px 0 0}
+.newstabs b{font-size:11px;font-weight:800;opacity:.8;margin-left:2px}
+.newstools{display:flex;flex-direction:column;gap:8px;margin:10px 0 2px;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:14px}
+.ns-stats{font-size:12px;font-weight:800;color:#4338ca}
+.ns-filters{display:flex;gap:6px;flex-wrap:wrap}
+.ns-filters .vfilter{min-height:32px;font-size:11.5px;padding:4px 10px}
+.ns-filters .vfilter b{font-size:10.5px;opacity:.75;margin-left:3px}
+.ns-acts{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ns-acts .linkbtn.danger{color:var(--danger,#b42318)}
+.newsday{display:flex;align-items:baseline;gap:8px;margin:14px 2px 6px;font-size:12px;color:var(--muted)}
+.newsday:first-child{margin-top:4px}
+.newsday b{font-size:13px;color:var(--ink);letter-spacing:-.01em}
+.newsday span{font-size:11px;font-weight:700;color:#4338ca;background:var(--brand-soft);border-radius:999px;padding:2px 8px}
+.chip.arch{background:#f1f5ff;color:#3b5bdb;border-color:#dbe4ff}
+.minibtn.danger{color:#b42318;border-color:#f3c7c2;background:#fff7f6}
+.nvocab{padding:9px 0;border-bottom:1px solid var(--line-2)}
+.nvocab:last-child{border-bottom:0}
+.nv-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.nv-top b{font-size:15px;color:var(--ink)}
+.nv-ko{font-size:12.5px;color:var(--ink-2);margin-top:2px}
+.nv-ex{font-size:12px;color:var(--muted);margin-top:3px;font-family:Georgia,"Times New Roman",serif}
+.nvocab .minibtn{margin-top:6px}
 .vnote{font-size:10.5px;line-height:1.5;color:var(--muted);margin-top:9px}
 .vnote span{color:var(--ok);font-weight:700}
 
@@ -797,6 +822,24 @@ select{min-height:44px}
         </div>
         <div class="feedlist" id="feedList"><p class="tiny muted">오늘의 헤드라인을 확인하는 중…</p></div>
         <p class="tiny muted" id="feedNote">앱을 열 때마다 오늘(KST) 기사 목록을 확인합니다. 각 줄은 원문으로 연결됩니다.</p>
+      </div>
+      <!-- v16: 오늘 뉴스 ↔ 날짜별 누적 뉴스 아카이브 -->
+      <div class="seg wide newstabs" id="newsTabs" role="group" aria-label="뉴스 보기">
+        <button type="button" data-news="today" class="is-on" aria-pressed="true">📰 오늘 뉴스</button>
+        <button type="button" data-news="archive" aria-pressed="false">📚 누적 뉴스 <b id="newsCount">0</b></button>
+      </div>
+      <div class="newstools" id="newsTools" hidden>
+        <div class="ns-stats" id="newsStats">누적 0편 · 완료 0편</div>
+        <div class="ns-filters" id="newsFilter" role="group" aria-label="누적 뉴스 거르기">
+          <button type="button" class="vfilter is-on" data-nf="all">전체 <b id="nfAll">0</b></button>
+          <button type="button" class="vfilter" data-nf="todo">미학습 <b id="nfTodo">0</b></button>
+          <button type="button" class="vfilter" data-nf="done">학습완료 <b id="nfDone">0</b></button>
+        </div>
+        <div class="ns-acts">
+          <button type="button" class="btn btn-brand btn-sm" id="btnNewsRandom">🎲 랜덤 복습 추천</button>
+          <button type="button" class="linkbtn" id="btnNewsExport">⬇ JSON 백업</button>
+          <button type="button" class="linkbtn danger" id="btnNewsClear">🗑 전체 정리</button>
+        </div>
       </div>
       <div class="section-head">
         <h3 id="top5Title">오늘의 코리아타임즈 Top 5</h3>
@@ -1114,7 +1157,7 @@ select{min-height:44px}
 
       <div class="panel">
         <h3>데이터</h3>
-        <p class="small muted">학습 기록과 복습함은 이 브라우저의 저장소에만 남습니다. 서버로 보내지 않습니다.</p>
+        <p class="small muted">학습 기록과 복습함, 날짜별 누적 뉴스(최근 80편)는 이 브라우저의 저장소에만 남습니다. 서버로 보내지 않습니다. 누적 뉴스는 홈의 <b>📚 누적 뉴스</b>에서 JSON으로 백업할 수 있습니다.</p>
         <div class="row gap wrap">
           <button type="button" class="btn btn-ghost btn-sm" id="btnExport2">전체 백업</button>
           <button type="button" class="btn btn-danger-ghost btn-sm" id="btnWipe">모든 데이터 삭제</button>
@@ -1128,7 +1171,7 @@ select{min-height:44px}
         <div class="row gap wrap mt8">
           <button type="button" class="btn btn-ghost btn-sm" id="btnAppUpdate">🔄 새 버전 받기</button>
         </div>
-        <p class="tiny muted">지금 화면이 <b>v16</b>보다 오래되었다면 이 버튼을 누르세요 — 캐시를 비우고 새 화면(🔒 화면 꺼짐에도 이어지는 한국어 뜻·해석 오디오 · 📞 종료 전까지 계속되는 연속 AI 회화 포함)을 받습니다.</p>
+        <p class="tiny muted">지금 화면이 <b>v16</b>보다 오래되었다면 이 버튼을 누르세요 — 캐시를 비우고 새 화면(🔒 화면 꺼짐에도 이어지는 한국어 뜻·해석 오디오 · 📞 종료 전까지 계속되는 연속 AI 회화 · 📚 날짜별 누적 뉴스 학습 포함)을 받습니다.</p>
         <p class="small muted">질문·교정은 학습용입니다. 기사 내용의 정확한 판단은 원문을 확인하세요.</p>
       </div>
     </section>
@@ -2674,8 +2717,7 @@ var FT = { open: false, reading: false, loop: false, article: null };
 function ftParaCount(a) { return (a && a.bodyEn && a.bodyEn.length) || 0; }
 
 function openFullText(id) {
-  var a = (id && typeof id === "object") ? id
-    : KT_DATA.articles.filter(function (x) { return x.id === id; })[0];
+  var a = (id && typeof id === "object") ? id : findArticle(id);
   if (!a) return;
   if (!ftParaCount(a)) {
     toast(isZH() ? "这篇文章没有保存全文。请打开原文链接。" : "이 기사는 전문이 저장되어 있지 않습니다. 원문 링크를 이용해 주세요.", 3200);
@@ -2842,7 +2884,8 @@ var LS = {
   review: "ktc.review.v1",
   key: "ktc.key.v1",
   words: "ktc.words.v1",     /* 날짜별·기사별 누적 단어장 */
-  feed: "ktc.feed.v1"        /* 오늘의 코리아타임즈 헤드라인 캐시 */
+  feed: "ktc.feed.v1",       /* 오늘의 코리아타임즈 헤드라인 캐시 */
+  news: "ktc.newsArchive.v1" /* v16: 날짜별 누적 뉴스 아카이브 */
 };
 function lsGet(k, fallback) {
   try { var v = localStorage.getItem(k); return v == null ? fallback : JSON.parse(v); }
@@ -4476,15 +4519,13 @@ function vocUi() {
   if (wl) wl.hidden = !WAKE.lock;
 }
 /* ---- 재생 시작 ---- */
-function vocPlay(filter, startIdx) {
+/* 목록을 직접 받아 반복 재생 — 누적 뉴스의 핵심 단어도 같은 엔진을 쓴다 */
+function vocPlayList(list, startIdx, single) {
   readStop(true);   /* soft stop: keep cancel() out of the same tick as speak() */
-  var list = vocabWords(filter || vocabFilterValue());
-  if (!list.length) { toast(isZH() ? "没有单词。" : "단어가 없습니다.", 2600); return; }
+  if (!list || !list.length) { toast(isZH() ? "没有单词。" : "단어가 없습니다.", 2600); return; }
   VOC.list = list;
-  VOC.idx = Math.max(0, Math.min(list.length - 1, Math.round(startIdx || 0))); VOC.step = 0; VOC.fails = 0; VOC.single = false;
+  VOC.idx = Math.max(0, Math.min(list.length - 1, Math.round(startIdx || 0))); VOC.step = 0; VOC.fails = 0; VOC.single = !!single;
   VOC.rate = vocRate();
-  VOC.readKo = $("#vcReadKo") ? $("#vcReadKo").getAttribute("aria-pressed") !== "false" : true;
-  VOC.readExKo = $("#vcExKo") ? $("#vcExKo").getAttribute("aria-pressed") !== "false" : true;
   VOC.on = true; VOC.playing = true; VOC.paused = false;
   VOC.part = "";
   VOC.gen++;
@@ -4492,16 +4533,14 @@ function vocPlay(filter, startIdx) {
   vocUi();
   vocStep();
 }
+function vocPlay(filter, startIdx) {
+  var list = vocabWords(filter || vocabFilterValue());
+  VOC.readKo = $("#vcReadKo") ? $("#vcReadKo").getAttribute("aria-pressed") !== "false" : true;
+  VOC.readExKo = $("#vcExKo") ? $("#vcExKo").getAttribute("aria-pressed") !== "false" : true;
+  vocPlayList(list, startIdx, false);
+}
 function vocPlayOne(w) {
-  readStop(true);   /* soft stop: keep cancel() out of the same tick as speak() */
-  VOC.list = [w];
-  VOC.idx = 0; VOC.step = 0; VOC.part = ""; VOC.fails = 0; VOC.single = true;
-  VOC.rate = vocRate();
-  VOC.on = true; VOC.playing = true; VOC.paused = false;
-  VOC.gen++;
-  if (S.bgPlay) { try { keepOn(); } catch (e) {} }
-  vocUi();
-  vocStep();
+  vocPlayList([w], 0, true);
 }
 /* ---- v15: 화면이 꺼져도 멈추지 않는 단어 반복 체인 ----
    v14 실측 원인:
@@ -5342,6 +5381,7 @@ function feedApply(items, src) {
   if (!items || !items.length) return false;
   FEED.items = items;
   lsSet(LS.feed, { date: kstKey(), src: src, at: nowISO(), items: items });
+  newsArchiveSync();         /* v16: 피드를 확인할 때마다 오늘 기사 누적 저장 */
   feedRender();
   return true;
 }
@@ -5379,36 +5419,221 @@ function feedLoad(force) {
     })
     .then(done, done);
 }
+/* =========================================================
+   v16: 📚 날짜별 누적 뉴스 — 오늘 기사를 localStorage 에 쌓고
+   지난 날짜 기사로 질문 연습·전문 읽기·핵심 단어·AI 프리토킹을 이어간다.
+   · 이미 저장된 기사는 학습 완료·학습 시각 메타를 유지한다
+   · 최근 80편·약 2.8M자까지 보관하고 넘치면 오래된 기사부터 정리한다
+   ========================================================= */
+var NEWS = { mode: "today", filter: "all", max: 80, maxChars: 2800000 };
+
+function newsLoad() {
+  var st = lsGet(LS.news, null);
+  if (!st || typeof st !== "object" || !(st.items instanceof Array)) st = { v: 1, items: [], updatedAt: "" };
+  if (!(st.hidden instanceof Array)) st.hidden = [];
+  return st;
+}
+function newsSave(st) {
+  st.updatedAt = nowISO();
+  var ok = lsSet(LS.news, st);
+  while (!ok && st.items.length > 1) { st.items.pop(); ok = lsSet(LS.news, st); }
+  return ok;
+}
+function newsSorted() {
+  var items = newsLoad().items.slice();
+  items.sort(function (a, b) {
+    return String(b.date || "").localeCompare(String(a.date || "")) ||
+      String(b._savedAt || "").localeCompare(String(a._savedAt || ""));
+  });
+  return items;
+}
+function findArticle(id) {
+  var a = KT_DATA.articles.filter(function (x) { return x.id === id; })[0];
+  if (a) return a;
+  var items = newsLoad().items;
+  for (var i = 0; i < items.length; i++) if (items[i].id === id) return items[i];
+  return null;
+}
+function newsLearned(id) {
+  var items = newsLoad().items;
+  for (var i = 0; i < items.length; i++) if (items[i].id === id && items[i]._learnedAt) return true;
+  var h = lsGet(LS.history, []) || [];
+  for (var j = 0; j < h.length; j++) {
+    if (h[j].articleId === id && (h[j].turns || []).length) return true;
+  }
+  return false;
+}
+function newsStats() {
+  var items = newsLoad().items, done = 0;
+  items.forEach(function (a) { if (newsLearned(a.id)) done++; });
+  return { total: items.length, done: done, todo: items.length - done };
+}
+function newsMarkStudied(id, turns) {
+  if (!id) return;
+  var st = newsLoad(), hit = false;
+  st.items.forEach(function (a) {
+    if (a.id !== id) return;
+    a._learnedAt = a._learnedAt || nowISO();
+    a._studiedAt = nowISO();
+    a._turns = Math.max(a._turns || 0, turns || 0);
+    hit = true;
+  });
+  if (hit) {
+    newsSave(st);
+    if (NEWS.mode === "archive") renderHome();
+    else newsCountPaint();
+  }
+}
+/* 오늘 기사(KT_DATA)를 누적 아카이브에 병합 — 중복은 내용만 갱신, 학습 메타는 보존 */
+function newsArchiveSync() {
+  var st = newsLoad(), changed = false, added = 0;
+  (KT_DATA.articles || []).forEach(function (a) {
+    if (!a || !a.id) return;
+    if (st.hidden.indexOf(a.id) >= 0) return;   /* 사용자가 정리한 기사는 다시 넣지 않는다 */
+    var idx = -1;
+    for (var i = 0; i < st.items.length; i++) if (st.items[i].id === a.id) { idx = i; break; }
+    var rec = JSON.parse(JSON.stringify(a));
+    if (idx >= 0) {
+      var old = st.items[idx];
+      rec._savedAt = old._savedAt || nowISO();
+      rec._learnedAt = old._learnedAt || "";
+      rec._studiedAt = old._studiedAt || "";
+      rec._turns = old._turns || 0;
+      st.items[idx] = rec;
+      changed = true;
+    } else {
+      rec._savedAt = nowISO();
+      st.items.unshift(rec);
+      added++;
+      changed = true;
+    }
+    rec._lastSeen = nowISO();
+  });
+  st.items.sort(function (a, b) { return String(b.date || "").localeCompare(String(a.date || "")); });
+  if (st.items.length > NEWS.max) { st.items = st.items.slice(0, NEWS.max); changed = true; }
+  while (st.items.length > 1 && JSON.stringify(st).length > NEWS.maxChars) { st.items.pop(); changed = true; }
+  if (changed || !st.updatedAt) newsSave(st);
+  newsCountPaint();
+  return added;
+}
+function newsCountPaint() {
+  var n = newsLoad().items.length;
+  var el = $("#newsCount");
+  if (el) el.textContent = n;
+  var st = newsStats();
+  var s1 = $("#newsStats");
+  if (s1) s1.textContent = (isZH() ? "累计 " + st.total + " 篇 · 完成 " + st.done + " 篇" : "누적 " + st.total + "편 · 완료 " + st.done + "편");
+  ["all", "todo", "done"].forEach(function (k) {
+    var b = $("#nf" + k.charAt(0).toUpperCase() + k.slice(1));
+    if (b) b.textContent = st[k];
+  });
+}
+function newsDateLabel(d) {
+  if (!d) return isZH() ? "日期不明" : "날짜 없음";
+  var p = String(d).split("-");
+  var label = p.length === 3 ? p[0] + "." + p[1] + "." + p[2] : d;
+  if (kstKey() === d) label += isZH() ? " · 今天" : " · 오늘";
+  return label;
+}
+function newsSection(a) { return (a.section && (a.section[S.lang] || a.section.en)) || ""; }
+function newsLevel(a) { return (a.level && (a.level[S.lang] || a.level.en)) || ""; }
+function newsToWords(a) {
+  return (a.vocab || []).map(function (w, i) {
+    return {
+      key: a.id + "-" + i, en: w.en || "", pos: w.pos || "", ko: w.ko || "",
+      ex: w.ex || "", exKo: w.exKo || "", zh: w.zh || "", pinyin: w.pinyin || "",
+      articleId: a.id, articleKo: a.titleKo || a.titleEn || "", articleEn: a.titleEn || "",
+      tab: a.tabKo || a.tabZh || ""
+    };
+  });
+}
+function newsCard(a, archive) {
+  var learned = archive ? newsLearned(a.id) : studiedToday(a.id);
+  var exps = expList(a).slice(0, 3).map(function (x) { return '<span class="expchip">' + esc(x) + "</span>"; }).join("");
+  var title = articleTitle(a);
+  return '<article class="acard" data-id="' + esc(a.id) + '">' +
+    '<div class="acard-top">' +
+      '<span class="chip">' + esc(newsSection(a)) + "</span>" +
+      (newsLevel(a) ? '<span class="chip lvl">' + esc(newsLevel(a)) + "</span>" : "") +
+      '<span class="chip date" title="' + esc(a.date || "") + '">' + esc(relDay(a.date)) + "</span>" +
+      (learned ? '<span class="chip done">✓ ' + (isZH() ? "已学完" : "학습 완료") + "</span>" : "") +
+      (archive ? '<span class="chip arch">' + (isZH() ? "已保存" : "저장됨") + "</span>" : "") +
+    "</div>" +
+    "<h4>" + esc(title) + "</h4>" +
+    (articleSub(a) ? '<p class="sub">' + esc(articleSub(a)) + "</p>" : "") +
+    '<p class="sum">' + esc((S.lang === "zh" ? a.summaryZh : a.summaryKo) || a.summaryEn || "") + "</p>" +
+    '<div class="exps">' + exps + "</div>" +
+    '<div class="acard-foot">' +
+      (ftParaCount(a) ? '<button type="button" class="btn btn-ft btn-sm" data-fulltext="' + esc(a.id) + '">' + (isZH() ? "📰 看全文" : "📰 기사 전문") + "</button>" : "") +
+      (archive ? '<button type="button" class="btn btn-ghost btn-sm" data-newsact="vocab">' + (isZH() ? "📚 核心单词" : "📚 핵심 단어") + "</button>" +
+                 '<button type="button" class="btn btn-ghost btn-sm" data-newsact="talk">' + (isZH() ? "💬 AI 自由对话" : "💬 AI 프리토킹") + "</button>" : "") +
+      '<a class="btn btn-ghost btn-sm" href="' + esc(a.url || "#") + '" target="_blank" rel="noopener noreferrer">' + (isZH() ? "原文 ↗" : "원문 ↗") + "</a>" +
+      '<button type="button" class="btn btn-brand btn-sm" data-start="' + esc(a.id) + '">' + (isZH() ? "开始练习" : "질문 연습") + "</button>" +
+      (archive ? '<button type="button" class="minibtn danger" data-delnews="' + esc(a.id) + '" aria-label="' + (isZH() ? "删除这篇" : "이 기사 정리") + '">🗑</button>' : "") +
+    "</div></article>";
+}
 function renderHome() {
   var list = $("#articleList");
-  var h = "";
-  KT_DATA.articles.forEach(function (a, i) {
-    var exps = expList(a).slice(0, 3).map(function (x) { return '<span class="expchip">' + esc(x) + "</span>"; }).join("");
-    h += '<article class="acard" data-id="' + esc(a.id) + '">' +
-      '<div class="acard-top">' +
-        '<span class="chip">' + esc((a.section && a.section[S.lang]) || a.section.en) + "</span>" +
-        '<span class="chip lvl">' + esc((a.level && a.level[S.lang]) || a.level.en) + "</span>" +
-        '<span class="chip date" title="' + esc(a.date) + '">' + esc(relDay(a.date)) + "</span>" +
-        (studiedToday(a.id) ? '<span class="chip done">✓ ' + (S.lang === "zh" ? "已学完" : "학습 완료") + "</span>" : "") +
-      "</div>" +
-      "<h4>" + esc(articleTitle(a)) + "</h4>" +
-      (articleSub(a) ? '<p class="sub">' + esc(articleSub(a)) + "</p>" : "") +
-      '<p class="sum">' + esc((S.lang === "zh" ? a.summaryZh : a.summaryKo) || a.summaryEn || "") + "</p>" +
-      '<div class="exps">' + exps + "</div>" +
-      '<div class="acard-foot">' +
-        (ftParaCount(a) ? '<button type="button" class="btn btn-ft btn-sm" data-fulltext="' + esc(a.id) + '">' + (S.lang === "zh" ? "📰 看全文" : "📰 기사 전문 보기") + "</button>" : "") +
-        '<a class="btn btn-ghost btn-sm" href="' + esc(a.url) + '" target="_blank" rel="noopener noreferrer">원문 ↗</a>' +
-        '<button type="button" class="btn btn-brand btn-sm" data-start="' + esc(a.id) + '">' + (S.lang === "zh" ? "开始练习" : "연습 시작") + "</button>" +
-      "</div>" +
-    "</article>";
+  if (!list) return;
+  var arch = NEWS.mode === "archive";
+  $$("#newsTabs [data-news]").forEach(function (b) {
+    var on = b.dataset.news === NEWS.mode;
+    b.classList.toggle("is-on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
   });
+  var tools = $("#newsTools");
+  if (tools) tools.hidden = !arch;
+  var h = "";
+  if (arch) {
+    newsCountPaint();
+    var arts = newsSorted().filter(function (a) {
+      var done = newsLearned(a.id);
+      return NEWS.filter === "todo" ? !done : NEWS.filter === "done" ? done : true;
+    });
+    if (!arts.length) {
+      h = '<div class="vempty">' + (isZH()
+        ? (NEWS.filter === "todo" ? "没有未学习的新闻。" : NEWS.filter === "done" ? "还没有学完的新闻。" : "还没有保存的新闻。")
+        : (NEWS.filter === "todo" ? "미학습 뉴스가 없습니다. 모두 학습했습니다." : NEWS.filter === "done" ? "아직 학습 완료한 뉴스가 없습니다." : "아직 저장된 뉴스가 없습니다.")) + "</div>";
+    } else {
+      var groups = {}, order = [];
+      arts.forEach(function (a) {
+        var d = a.date || "";
+        if (!groups[d]) { groups[d] = []; order.push(d); }
+        groups[d].push(a);
+      });
+      order.sort().reverse();
+      order.forEach(function (d) {
+        h += '<div class="newsday"><b>' + esc(newsDateLabel(d)) + "</b><span>" + groups[d].length + (isZH() ? "篇" : "편") + "</span></div>";
+        h += groups[d].map(function (a) { return newsCard(a, true); }).join("");
+      });
+    }
+    var st = newsStats();
+    $("#top5Title").textContent = isZH() ? "📚 累计新闻" : "📚 누적 뉴스";
+    $("#editionLine").textContent = isZH()
+      ? "累计 " + st.total + " 篇 · 完成 " + st.done + " 篇 · 未学习 " + st.todo + " 篇"
+      : "누적 " + st.total + "편 · 완료 " + st.done + "편 · 미학습 " + st.todo + "편 · 날짜별 최신순";
+  } else {
+    h = KT_DATA.articles.map(function (a) { return newsCard(a, false); }).join("");
+    $("#top5Title").textContent = isZH() ? "今日 Korea Times Top 5" : "오늘의 코리아타임즈 Top 5";
+    $("#editionLine").textContent = editionText();
+  }
   list.innerHTML = h;
-  $("#editionLine").textContent = editionText();
   $$("[data-start]", list).forEach(function (b) {
     b.addEventListener("click", function () { startPractice(b.dataset.start); });
   });
   $$("[data-fulltext]", list).forEach(function (b) {
     b.addEventListener("click", function () { openFullText(b.dataset.fulltext); });
+  });
+  $$("[data-newsact]", list).forEach(function (b) {
+    b.addEventListener("click", function () {
+      var id = b.closest(".acard") && b.closest(".acard").dataset.id;
+      if (!id) return;
+      if (b.dataset.newsact === "vocab") openNewsVocab(id);
+      else if (b.dataset.newsact === "talk") startNewsTalk(id);
+    });
+  });
+  $$("[data-delnews]", list).forEach(function (b) {
+    b.addEventListener("click", function () { newsDelete(b.dataset.delnews); });
   });
   renderStats();
   renderHeroStats();
@@ -5419,6 +5644,131 @@ function renderHome() {
   studiedTodayRefresh();
   if (S.view === "home") feedRender(0);
 }
+/* 누적 기사 1편을 바로 프리토킹으로 */
+function startNewsTalk(id) {
+  startPractice(id);
+  setTimeout(function () { if (S.article && !FTX.on) ftxSetMode(true); }, 260);
+}
+/* 누적 기사 핵심 단어 — 뜻·예문을 보고 바로 반복 청취 */
+function newsSayWord(w) {
+  readStop(true);
+  readEnqueue(w.en, S.rate, isZH() ? "单词" : "단어", false, false, null, false, function () {
+    if (w.ko) readEnqueue(w.ko, S.rate, isZH() ? "释义" : "뜻", false, false, null, true, function () {
+      if (w.ex) readEnqueue(w.ex, S.rate, isZH() ? "例句" : "예문", false, false, null, false);
+    });
+    else if (w.ex) readEnqueue(w.ex, S.rate, isZH() ? "例句" : "예문", false, false, null, false);
+  });
+}
+function openNewsVocab(id) {
+  var a = findArticle(id);
+  if (!a) { toast(isZH() ? "找不到这篇新闻。" : "기사를 찾을 수 없습니다."); return; }
+  var ws = a.vocab || [];
+  if (!ws.length) { toast(isZH() ? "这篇新闻没有核心单词。" : "이 기사에는 핵심 단어가 없습니다.", 2600); return; }
+  var body = '<p class="small muted">' + esc(articleTitle(a)) + " · " + ws.length + (isZH() ? " 个单词" : "개 단어") +
+    " · " + (isZH() ? "🔊 听单词→释义→例句" : "🔊 단어 → 뜻 → 예문") + "</p>" +
+    ws.map(function (w, i) {
+      return '<div class="nvocab" data-nv="' + i + '">' +
+        '<div class="nv-top"><b>' + esc(w.en) + "</b>" + (w.pos ? '<span class="vpos">' + esc(w.pos) + "</span>" : "") + "</div>" +
+        '<div class="nv-ko">' + esc(w.ko || "") + "</div>" +
+        (w.ex ? '<div class="nv-ex">“' + esc(w.ex) + "”</div>" : "") +
+        '<button type="button" class="minibtn brand" data-nvsay="' + i + '">🔊 ' + (isZH() ? "听" : "듣기") + "</button>" +
+      "</div>";
+    }).join("");
+  openSheet("📚 " + (isZH() ? "核心单词" : "핵심 단어"), body, [
+    { label: isZH() ? "🔁 全部听" : "🔁 전체 듣기", cls: "btn btn-brand", keep: true, fn: function () { closeSheet(); vocPlayList(newsToWords(a), 0, false); } },
+    { label: isZH() ? "📝 开始练习" : "📝 질문 연습", cls: "btn btn-ghost", fn: function () { closeSheet(); startPractice(a.id); } },
+    { label: isZH() ? "关闭" : "닫기", cls: "btn btn-ghost" }
+  ], { tall: true });
+  $$("[data-nvsay]", $("#sheetBody")).forEach(function (b) {
+    b.addEventListener("click", function () {
+      var w = ws[parseInt(b.dataset.nvsay, 10) || 0];
+      if (w) newsSayWord(w);
+    });
+  });
+}
+function newsDelete(id) {
+  var a = findArticle(id);
+  var title = a ? articleTitle(a) : id;
+  openSheet(isZH() ? "清理新闻" : "기사 정리",
+    "<p>" + (isZH() ? "要从累计新闻中删除这篇文章吗？学习记录不受影响。" : "누적 뉴스에서 이 기사를 정리할까요? 학습 기록은 그대로 남습니다.") + "</p>" +
+    "<p class='small'><b>" + esc(title) + "</b></p>",
+    [
+      { label: isZH() ? "取消" : "취소", cls: "btn btn-ghost" },
+      { label: isZH() ? "删除" : "정리하기", cls: "btn btn-danger", fn: function () {
+        var st = newsLoad();
+        st.items = st.items.filter(function (x) { return x.id !== id; });
+        if (st.hidden.indexOf(id) < 0) st.hidden.push(id);
+        newsSave(st);
+        renderHome();
+        toast(isZH() ? "已从累计新闻中删除。" : "누적 뉴스에서 정리했습니다.", 2400);
+      } }
+    ]);
+}
+function newsClearAll() {
+  var st = newsStats();
+  openSheet(isZH() ? "清理全部新闻" : "누적 뉴스 전체 정리",
+    "<p>" + (isZH()
+      ? "将删除累计的 " + st.total + " 篇文章。学习记录·单词本不受影响。删除后无法恢复。"
+      : "누적된 기사 " + st.total + "편을 모두 지웁니다. 학습 기록·단어장은 그대로 남습니다. 되돌릴 수 없습니다.") + "</p>",
+    [
+      { label: isZH() ? "取消" : "취소", cls: "btn btn-ghost" },
+      { label: isZH() ? "全部删除" : "전체 정리", cls: "btn btn-danger", fn: function () {
+        var st0 = newsLoad();
+        var hid = (st0.hidden || []).slice();
+        st0.items.forEach(function (x) { if (hid.indexOf(x.id) < 0) hid.push(x.id); });
+        (KT_DATA.articles || []).forEach(function (x) { if (hid.indexOf(x.id) < 0) hid.push(x.id); });
+        newsSave({ v: 1, items: [], hidden: hid, updatedAt: nowISO() });
+        renderHome();
+        toast(isZH() ? "累计新闻已全部清空。" : "누적 뉴스를 모두 정리했습니다.", 2600);
+      } }
+    ]);
+}
+function newsExport() {
+  var st = newsLoad();
+  var payload = { app: "Korea Times English Coach", exportedAt: nowISO(), count: st.items.length, items: st.items };
+  try {
+    var blob = new Blob([JSON.stringify(payload, null, 1)], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "ktc-news-archive-" + kstKey() + ".json";
+    a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { try { URL.revokeObjectURL(url); a.remove(); } catch (e) {} }, 4000);
+    toast(isZH() ? "已导出累计新闻 JSON。" : "누적 뉴스 " + st.items.length + "편을 JSON으로 내려받았습니다.", 3200);
+  } catch (e) {
+    toast(isZH() ? "导出失败。" : "JSON 백업에 실패했습니다.", 3200);
+  }
+}
+/* 🎲 랜덤 복습 추천: 미학습 우선, 모두 학습했으면 가장 오래된 기사 */
+function newsRandom() {
+  var items = newsSorted();
+  if (!items.length) { toast(isZH() ? "累计新闻还没有。明天打开应用时会自动保存。" : "누적 뉴스가 아직 없습니다. 내일 앱을 열면 오늘 기사가 자동 저장됩니다.", 3200); return; }
+  var todo = items.filter(function (a) { return !newsLearned(a.id); });
+  var pool = todo.length ? todo : items.slice().sort(function (a, b) { return String(a.date || "").localeCompare(String(b.date || "")); });
+  var pick = pool[Math.floor(Math.random() * pool.length)];
+  toast((todo.length ? "🎲 미학습 뉴스 추천 · " : "🎲 오래된 뉴스 복습 · ") + articleTitle(pick), 3400);
+  startPractice(pick.id);
+}
+/* ---------- 누적 뉴스 탭·도구 배선 ---------- */
+if ($("#newsTabs")) $("#newsTabs").addEventListener("click", function (e) {
+  var b = e.target.closest ? e.target.closest("[data-news]") : null;
+  if (!b) return;
+  NEWS.mode = b.dataset.news === "archive" ? "archive" : "today";
+  renderHome();
+});
+if ($("#newsFilter")) $("#newsFilter").addEventListener("click", function (e) {
+  var b = e.target.closest ? e.target.closest("[data-nf]") : null;
+  if (!b) return;
+  NEWS.filter = b.dataset.nf;
+  $$("#newsFilter .vfilter").forEach(function (x) { x.classList.toggle("is-on", x === b); });
+  renderHome();
+});
+if ($("#btnNewsRandom")) $("#btnNewsRandom").addEventListener("click", newsRandom);
+if ($("#btnNewsExport")) $("#btnNewsExport").addEventListener("click", newsExport);
+if ($("#btnNewsClear")) $("#btnNewsClear").addEventListener("click", newsClearAll);
+
 function renderHeroStats() {
   var h = lsGet(LS.history, []) || [];
   var rv = lsGet(LS.review, []) || [];
@@ -5764,7 +6114,7 @@ function beginSession(a) {
   setTimeout(askNext, 220);
 }
 function startPractice(id) {
-  var a = KT_DATA.articles.filter(function (x) { return x.id === id; })[0];
+  var a = findArticle(id);
   if (!a) { toast("기사를 찾을 수 없습니다."); return; }
   S.isCustom = false;
   beginSession(a);
@@ -5783,6 +6133,7 @@ function saveSession() {
   var saved = null;
   for (var k = 0; k < back.length; k++) if (back[k].id === S.session.id) saved = back[k];
   var good = ok && saved && (saved.turns || []).length === (S.session.turns || []).length;
+  if (good) newsMarkStudied(S.session.articleId, (S.session.turns || []).length);
   if (!good) {
     toast("저장 공간이 부족합니다. 기록을 JSON으로 내려받아 주세요.", 4200);
   }
@@ -7547,7 +7898,7 @@ function wipeAll() {
     : "학습 기록, 복습함, 설정, 저장된 키가 이 기기에서 모두 삭제됩니다. 되돌릴 수 없습니다.") + "</p>", [
     { label: "취소", cls: "btn btn-ghost" },
     { label: "모두 삭제", cls: "btn btn-danger", fn: function () {
-      [LS.history, LS.review, LS.settings, LS.key, "ktc.custom.v1"].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+      [LS.history, LS.review, LS.settings, LS.key, LS.news, "ktc.custom.v1"].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
       try { sessionStorage.removeItem("ktc.key"); } catch (e) {}
       S.apiKey = ""; S.session = null; S.article = null;
       renderHome(); renderHistory(); renderReview(); renderSettingsState();
@@ -8228,6 +8579,7 @@ $("#accentSeg").addEventListener("click", function (e) {
 /* ---------- init ---------- */
 (function init() {
   wbMerge();                 /* 오늘 단어를 누적 단어장에 병합(중복은 하나로) */
+  newsArchiveSync();         /* v16: 오늘 기사를 날짜별 누적 뉴스에 저장 */
   setLang(S.lang);
   showView("home");
   renderSettingsState();
