@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZVGDJCko48p1GZhgGfGt1rTw8/q+laQwmxsILqxntF4='; style-src 'sha256-OBe5Aw/CusnomFQoePqwpbTryiywDLOujUbey+x/Wrk='; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.openai.com https://api.groq.com https://generativelanguage.googleapis.com https://r.jina.ai; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3WkDhwN+zBfsU4AR7gurwMUQ8t6KZ0IGnnYr4LUw0y4='; style-src 'sha256-JotuXFJgs3hyA1PSWJTPibG5lru9FjgU21g6teWdRdw='; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.openai.com https://api.groq.com https://generativelanguage.googleapis.com https://r.jina.ai; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>코리아타임즈 회화 코치 — English · 中文</title>
 <meta name="description" content="코리아타임즈 Top 5 기사로 영어·중국어 회화를 연습하고, 문법·억양·발음을 교정받는 AI 말하기 코치. 녹음·음성인식·텍스트·파일 지원.">
 <meta name="referrer" content="no-referrer">
@@ -606,6 +606,46 @@ select{min-height:44px}
 .bootwarn span{display:block}
 .bootwarn-why{color:#8a6a3a;font-size:12px;margin-top:5px}
 .bootwarn-why:empty{display:none}
+/* ===== v2: 오늘 날짜 · 헤드라인 · 누적 단어장 · 억양 ===== */
+.feedbar{margin:0 0 14px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);box-shadow:var(--shadow-sm)}
+.feedbar-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.feedbar-top b{font-size:13.5px}
+.feedlist{margin:8px 0 0;display:flex;flex-direction:column;gap:2px}
+.feeditem{display:flex;gap:9px;align-items:flex-start;text-decoration:none;color:var(--ink);font-size:13.5px;line-height:1.42;padding:6px 0;border-bottom:1px dashed var(--line-2)}
+.feeditem:last-child{border-bottom:0}
+.feeditem .fdate{flex:0 0 46px;font-size:11px;color:var(--muted);padding-top:2px}
+.feeditem .fttl{flex:1 1 auto}
+.feeditem:hover .fttl,.feeditem:focus-visible .fttl{color:var(--brand);text-decoration:underline}
+.chip.done{background:var(--ok-soft);color:var(--ok);font-weight:700}
+.badge-pin{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:var(--ok);background:var(--ok-soft);border:1px solid #bfe8d5;border-radius:999px;padding:2px 8px;margin-left:6px}
+.badge-pin.off{color:var(--warn);background:var(--warn-soft);border-color:#f3d9a8}
+.accentnote{font-size:12px;color:var(--muted);margin:6px 0 10px;line-height:1.45}
+.accentnote.warn{color:var(--warn)}
+.vzh-sm{font-size:12px;color:var(--muted)}
+.qz-pos{text-align:center}
+.wbmode{margin:0 0 12px}
+.wbfilters{margin:0 0 10px}
+.wbcounts{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:0 0 8px}
+.wbcounts b{color:var(--ink)}
+.wtag{display:inline-block;font-size:11px;color:var(--muted);background:var(--line-2);border-radius:999px;padding:2px 7px;margin:2px 4px 0 0}
+.wtag.ok{color:var(--ok);background:var(--ok-soft);font-weight:700}
+.wtag.bad{color:var(--danger);background:var(--danger-soft);font-weight:700}
+.wrow{display:flex;flex-wrap:wrap;align-items:center;margin-top:2px}
+.flash{margin:0 0 12px;padding:18px 16px 16px;background:linear-gradient(160deg,#eef0ff,#f8fafd);border:1px solid var(--line);border-radius:var(--radius);text-align:center}
+.flash .fc-word{font-size:27px;font-weight:800;letter-spacing:-.01em;margin:6px 0 4px}
+.flash .fc-back{margin-top:8px;font-size:17px;color:var(--ink-2);font-weight:600}
+.flash .fc-meta{font-size:12px;color:var(--muted);margin-top:6px}
+.flash .fbtns{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.quiz{margin:0 0 12px;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius)}
+.quiz .qz-word{font-size:24px;font-weight:800;text-align:center;margin:8px 0}
+.quiz .qz-opts{display:grid;gap:8px;margin-top:10px}
+.quiz .qz-opt{text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card-2);font-size:14px;color:var(--ink);cursor:pointer;font-family:inherit}
+.quiz .qz-opt.ok{border-color:#0e9f6e;background:var(--ok-soft);font-weight:700}
+.quiz .qz-opt.no{border-color:#dc2626;background:var(--danger-soft)}
+.quiz .qz-opt:disabled{cursor:default;opacity:.92}
+.quiz .qz-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;font-size:12.5px;color:var(--muted)}
+.quiz .fbtns{display:flex;gap:8px;justify-content:center;margin-top:12px}
+
 </style>
 </head>
 <body>
@@ -640,6 +680,7 @@ select{min-height:44px}
           <div class="stat"><b id="statStreak">0</b><span>연속 학습</span></div>
           <div class="stat"><b id="statSaved">0</b><span>복습함</span></div>
           <div class="stat"><b id="statTurns">0</b><span>누적 발화</span></div>
+          <div class="stat"><b id="statWords">0</b><span>암기 단어</span></div>
         </div>
         <div class="hero-actions">
           <button type="button" class="btn btn-light" id="btnQuickStart">바로 시작하기</button>
@@ -649,10 +690,18 @@ select{min-height:44px}
 
       <button type="button" class="vbanner" id="btnVocabJump">
         <span class="vb-ico" aria-hidden="true">📚</span>
-        <span class="vb-txt"><b>오늘의 단어 <span id="vbCount">50</span>개</b><small>기사에서 고른 핵심 어휘 · 단어 → 뜻 무한반복 듣기</small></span>
+        <span class="vb-txt"><b>단어장 <span id="vbCount">50</span>개 · 누적 <span id="vbTotal">50</span>개</b><small>오늘 단어 + 날마다 쌓이는 누적 단어장 · 플래시카드·퀴즈 복습</small></span>
         <span class="vb-go">열기 →</span>
       </button>
 
+      <div class="feedbar" id="feedBar">
+        <div class="feedbar-top">
+          <b>📡 오늘의 코리아타임즈 <span id="feedDate" class="muted"></span></b>
+          <button type="button" class="linkbtn" id="btnFeedRefresh">🔄 새로고침</button>
+        </div>
+        <div class="feedlist" id="feedList"><p class="tiny muted">오늘의 헤드라인을 확인하는 중…</p></div>
+        <p class="tiny muted" id="feedNote">앱을 열 때마다 오늘(KST) 기사 목록을 확인합니다. 각 줄은 원문으로 연결됩니다.</p>
+      </div>
       <div class="section-head">
         <h3 id="top5Title">오늘의 코리아타임즈 Top 5</h3>
         <p class="muted small" id="editionLine"></p>
@@ -683,6 +732,8 @@ select{min-height:44px}
           <li>연습 화면 위 <b>🔊 자동 읽기</b>를 켜면 질문과 원어민 문장을 알아서 읽어 주고, <b>🔁 무한 반복</b>을 켜면 <b>⏹ 정지</b> 전까지 계속 반복합니다.</li>
           <li>기사 전문 시트에서는 <b>🔁 전문 무한반복</b>으로 1문단부터 마지막 문단까지 계속 들을 수 있습니다.</li>
           <li><b>📚 단어</b> 탭에서 기사별 핵심 어휘를 카드로 보고, <b>▶ 무한반복</b>으로 단어와 뜻을 계속 들을 수 있습니다.</li>
+          <li><b>📚 누적 단어장</b>은 날마다 기사 단어를 쌓아 두고, <b>미암기·오답</b>만 골라 <b>🃏 플래시카드·❓ 퀴즈</b>로 복습합니다.</li>
+          <li>발음은 <b>영국식(기본)</b>으로 읽고, 설정에서 <b>미국식</b>으로 바꿀 수 있습니다.</li>
         </ol>
       </div>
     </section>
@@ -758,6 +809,26 @@ select{min-height:44px}
         <p class="muted small" id="vcSub">오늘 기사 5편에서 고른 핵심 어휘 — 영어 단어와 한국어 뜻을 끊김 없이 무한 반복합니다.</p>
       </div>
 
+      <div class="seg wide wbmode" id="vbMode" role="group" aria-label="단어장 보기">
+        <button type="button" data-vmode="today" class="is-on">오늘 단어</button>
+        <button type="button" data-vmode="saved">누적 단어장</button>
+        <button type="button" data-vmode="quiz">복습 퀴즈</button>
+      </div>
+      <div id="wbPanel" hidden>
+        <div class="vfilters wbfilters" id="wbFilter" role="group" aria-label="누적 단어 거르기">
+          <button type="button" class="vfilter is-on" data-wfilter="all">전체 <b id="wbCAll">0</b></button>
+          <button type="button" class="vfilter" data-wfilter="todo">미암기 <b id="wbCTodo">0</b></button>
+          <button type="button" class="vfilter" data-wfilter="wrong">오답 <b id="wbCWrong">0</b></button>
+          <button type="button" class="vfilter" data-wfilter="today">오늘 추가 <b id="wbCToday">0</b></button>
+        </div>
+        <div class="row gap wrap" id="wbActions">
+          <button type="button" class="btn btn-brand btn-sm" id="btnWbFlash">🃏 플래시카드</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnWbQuiz">❓ 퀴즈</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnWbList">📋 목록으로</button>
+        </div>
+        <div id="wbFlash" hidden></div>
+        <div id="wbList" class="vlist"></div>
+      </div>
       <div class="vpanel">
         <div class="vnow" id="vcNow" aria-live="polite">
           <div class="vnow-kicker" id="vcNowKicker">🔁 무한반복 대기 중</div>
@@ -837,17 +908,18 @@ select{min-height:44px}
       <div class="panel">
         <h3>AI 연결 (OpenAI · Groq · Gemini)</h3>
         <p class="small muted">키를 넣으면 받아쓰기와 정밀 교정이 켜집니다. <b>Groq·Gemini는 무료 키</b>로도 쓸 수 있고, 접두사를 보고 자동으로 구분합니다. 키는 이 기기에만 저장되며 서버로 보내지 않습니다.</p>
-        <label for="apiKey">API 키</label>
+        <label for="apiKey">API 키 <span id="keyPinBadge" class="badge-pin off">🔓 키 없음</span></label>
         <div class="keyrow">
           <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-... / gsk_...(Groq) / AIza...(Gemini)">
           <button type="button" class="btn btn-ghost btn-sm" id="btnToggleKey">보기</button>
         </div>
-        <label class="check"><input type="checkbox" id="rememberKey"> 이 기기에 저장 (기본은 탭을 닫으면 삭제)</label>
+        <label class="check"><input type="checkbox" id="rememberKey" checked> 이 기기에 <b>고정</b> 저장 — 앱을 다시 열어도 유지 (기본)</label>
         <div class="row gap wrap">
-          <button type="button" class="btn btn-brand btn-sm" id="btnSaveKey">저장</button>
+          <button type="button" class="btn btn-brand btn-sm" id="btnSaveKey">🔒 고정 저장</button>
           <button type="button" class="btn btn-ghost btn-sm" id="btnTestKey">연결 테스트</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="btnRemoveKey">키 삭제</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnRemoveKey">초기화</button>
         </div>
+        <p class="tiny muted">한 번 고정하면 이 브라우저(localStorage)에만 남고, 저장소·서버로는 전송되지 않습니다. <b>#groq_key=…</b> · <b>#gemini_key=…</b> · <b>#openai_key=…</b> 주소로 열면 한 번에 고정됩니다.</p>
         <p class="tiny muted" id="keyState">저장된 키 없음 · 데모 코치로 동작합니다.</p>
         <p class="tiny muted">무료 키 발급: <b>Groq</b> console.groq.com/keys (<b>gsk_</b>…) — 교정 <b>openai/gpt-oss-20b</b> · 받아쓰기 whisper-large-v3-turbo &nbsp;|&nbsp; <b>Gemini</b> aistudio.google.com/apikey (<b>AIza</b>…) — 교정 gemini-2.5-flash · 받아쓰기는 기기 음성인식</p>
         <label for="modelSel">모델 (OpenAI 키일 때)</label>
@@ -859,8 +931,13 @@ select{min-height:44px}
       </div>
 
       <div class="panel">
-        <h3>음성</h3>
-        <label for="voiceSel">목소리 (브라우저 TTS)</label>
+        <h3>음성 · 억양</h3>
+        <div class="seg wide" id="accentSeg" role="group" aria-label="억양 선택">
+          <button type="button" data-accent="en-GB" class="is-on">🇬🇧 영국식 (기본)</button>
+          <button type="button" data-accent="en-US">🇺🇸 미국식</button>
+        </div>
+        <p class="accentnote" id="accentNote">영국식 원어민 음성(Google UK English · Libby · Ryan · Sonia · Daniel · Kate)을 먼저 고르고, 문장부호에서 숨을 고르며 읽습니다.</p>
+        <label for="voiceSel">목소리 (브라우저 TTS · 비워 두면 자동)</label>
         <select id="voiceSel"><option value="">자동 선택</option></select>
         <label for="pitchRange">톤 높이</label>
         <input id="pitchRange" type="range" min="0.8" max="1.2" step="0.05" value="1">
@@ -2389,7 +2466,9 @@ var LS = {
   settings: "ktc.settings.v1",
   history: "ktc.history.v1",
   review: "ktc.review.v1",
-  key: "ktc.key.v1"
+  key: "ktc.key.v1",
+  words: "ktc.words.v1",     /* 날짜별·기사별 누적 단어장 */
+  feed: "ktc.feed.v1"        /* 오늘의 코리아타임즈 헤드라인 캐시 */
 };
 function lsGet(k, fallback) {
   try { var v = localStorage.getItem(k); return v == null ? fallback : JSON.parse(v); }
@@ -2413,7 +2492,9 @@ var S = {
   usedQ: {},
   lastKeywords: [],
   apiKey: "",
-  remember: false,
+  remember: true,
+  pinned: true,
+  accent: "en-GB",
   model: "gpt-4o-mini",
   rate: 1,
   autoRead: false,
@@ -2437,17 +2518,19 @@ var S = {
   S.loop = !!st.loop;
   S.voiceURI = st.voiceURI || "";
   S.pitch = st.pitch || 1;
-  S.remember = !!st.remember;
+  S.remember = st.remember !== false;
+  S.pinned = st.pinned !== false;
+  S.accent = st.accent === "en-US" ? "en-US" : "en-GB";
 })();
 (function loadKey() {
   var k = sessionGet("ktc.key") || "";
-  if (!k && S.remember) k = lsGet(LS.key, "") || "";
+  if (!k) k = lsGet(LS.key, "") || "";   /* 기본: 이 기기에 고정된 키를 그대로 쓴다 */
   S.apiKey = k;
 })();
 function saveSettings() {
   lsSet(LS.settings, {
     lang: S.lang, model: S.model, rate: S.rate, autoRead: S.autoRead, loop: S.loop,
-    voiceURI: S.voiceURI, pitch: S.pitch, remember: S.remember
+    voiceURI: S.voiceURI, pitch: S.pitch, remember: S.remember, pinned: S.pinned, accent: S.accent
   });
 }
 
@@ -2555,7 +2638,8 @@ function isStandalonePWA() {
     return !!(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
   } catch (e) { return false; }
 }
-function ttsLang() { return isZH() ? "zh-CN" : "en-US"; }
+function accentTag() { return isZH() ? "zh-CN" : (S.accent === "en-US" ? "en-US" : "en-GB"); }
+function ttsLang() { return accentTag(); }
 function ttsAvailable() {
   return ("speechSynthesis" in window) && typeof window.SpeechSynthesisUtterance === "function";
 }
@@ -2709,7 +2793,7 @@ function nativeAudioUrl(text) {
 }
 
 function normLang(l) { return String(l || "").toLowerCase().replace(/_/g, "-"); }
-function pickVoice() {
+function pickVoiceLegacy() {
   if (!ttsAvailable()) return null;
   var voices = [];
   try { voices = window.speechSynthesis.getVoices() || []; } catch (e) { voices = []; }
@@ -2733,7 +2817,7 @@ function pickVoice() {
   cands.sort(function (a, b) { return score(b) - score(a); });
   return cands[0];
 }
-function pickVoiceTag(tag) {
+function pickVoiceTagLegacy(tag) {
   if (!ttsAvailable()) return null;
   var voices = [];
   try { voices = window.speechSynthesis.getVoices() || []; } catch (e) { voices = []; }
@@ -2753,9 +2837,68 @@ function pickVoiceTag(tag) {
   cands.sort(function (a, b) { return score(b) - score(a); });
   return cands[0];
 }
+/* ---------- 억양별 음성 고르기 (영국식 en-GB 우선) ---------- */
+var TTS_PREF = {
+  "en-GB": /google uk english|libby|ryan|sonia|daniel|kate|serena|oliver|arthur|stephanie|british|uk english|gb english|england/i,
+  "en-US": /google us english|samantha|alex|ava|allison|jenny|aria|guy|michelle|ana|us english/i,
+  "ko-KR": /yuna|sora|goyang|hyeri|google 한국|korean/i,
+  "zh-CN": /tingting|xiaoxiao|meijia|yu-shu|li-mu|google 普通话|mandarin/i
+};
+function ttsVoices() {
+  try { return window.speechSynthesis.getVoices() || []; } catch (e) { return []; }
+}
+function voiceForAccent(tag) {
+  var voices = ttsVoices();
+  if (!voices.length) return null;
+  var full = normLang(tag || accentTag());
+  var want = full.slice(0, 2);
+  var pref = TTS_PREF[full] || null;
+  var cands = voices.filter(function (v) { return normLang(v.lang).indexOf(want) === 0; });
+  if (!cands.length) return null;
+  var score = function (v) {
+    var lang = normLang(v.lang), s = 0;
+    if (lang === full) s += 70;
+    else if (lang.indexOf(want) === 0) s += 20;
+    if (pref && pref.test(v.name || "")) s += 40;
+    if (/^(google uk english|google us english)/i.test(v.name || "")) s += 14;   /* 구글 원어민 음성 최우선 */
+    if (v.localService) s += 4;
+    if (v.default) s += 2;
+    return s;
+  };
+  cands.sort(function (a, b) { return score(b) - score(a); });
+  return cands[0];
+}
+function gbAvailable() { return !isZH() && !!voiceForAccent("en-GB"); }
+function accentFallbackNote() {
+  if (isZH()) return "本设备没有英式英语语音。";
+  return "이 기기에는 영국식(en-GB) 음성이 없습니다. 아이폰은 설정 → 손쉬운 사용 → 콘텐츠 말하기 → 음성 → 영어 → English (UK)에서 받은 뒤 앱을 다시 열어 주세요.";
+}
+function pickVoice() {
+  if (!ttsAvailable()) return null;
+  var tag = accentTag();
+  var v = voiceForAccent(tag);
+  if (v) return v;
+  if (!isZH()) {
+    /* 영국식이 없으면 미국식 → 그다음 아무 영어 음성 */
+    var us = voiceForAccent("en-US");
+    if (us) return us;
+    var any = ttsVoices().filter(function (x) { return normLang(x.lang).indexOf("en") === 0; });
+    if (any.length) return any[0];
+  }
+  return null;
+}
+function pickVoiceTag(tag) {
+  if (!ttsAvailable()) return null;
+  var v = voiceForAccent(tag);
+  if (v) return v;
+  var want = normLang(tag).slice(0, 2);
+  var cands = ttsVoices().filter(function (x) { return normLang(x.lang).indexOf(want) === 0; });
+  return cands[0] || null;
+}
 var ttsCancelAt = 0;
 function stopSpeaking(opts) {
   ttsSeq++;
+  SPEAK_CHAIN++;          /* 문장 사슬(자연 낭독)도 함께 멈춘다 */
   ttsUtter = null;
   clearTimeout(ttsTimer);
   clearTimeout(ttsWatch);
@@ -2800,6 +2943,51 @@ function waitForVoices(cb) {
     tries++;
     setTimeout(tick, 250);
   })();
+}
+/* ---------- 자연스러운 낭독: 문장 단위로 끊고 구두점에서 숨을 고른다 ---------- */
+var SPEAK_CHAIN = 0;
+function splitSpeechChunks(text) {
+  var t = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
+  if (!t) return [];
+  if (t.length < 85) return [t];
+  var raw = t.match(/[^.!?。！？;]+[.!?。！？;]+["'”’)\]]*|[^.!?。！？;]+$/g) || [t];
+  var out = [];
+  raw.forEach(function (s) {
+    s = String(s).trim();
+    if (!s) return;
+    if (s.length > 110) {
+      /* 긴 문장은 쉼표·세미콜론에서 한 번 끊어 숨을 고른다 */
+      var parts = s.split(/(,\s+|;\s+|—\s+)/);
+      var cur = "";
+      parts.forEach(function (p) {
+        if (!p) return;
+        if ((cur + p).length > 85 && cur) { out.push(cur.trim()); cur = p; }
+        else cur += p;
+      });
+      if (String(cur).trim()) out.push(String(cur).trim());
+    } else {
+      out.push(s);
+    }
+  });
+  return out.length ? out : [t];
+}
+function speakSynthNatural(text, rate, done, langTag) {
+  var chunks = splitSpeechChunks(text);
+  if (chunks.length < 2) { speakSynth(text, rate, done, langTag); return; }
+  var token = ++SPEAK_CHAIN;
+  var i = 0;
+  function next() {
+    if (token !== SPEAK_CHAIN) { if (done) done(false); return; }
+    if (i >= chunks.length) { if (done) done(true); return; }
+    var c = chunks[i++];
+    speakSynth(c, rate, function (ok) {
+      if (token !== SPEAK_CHAIN) { if (done) done(false); return; }
+      if (!ok) { if (done) done(false); return; }
+      var pause = 210 + Math.min(140, c.length * 1.2);   /* 문장 끝 쉼 */
+      setTimeout(next, pause);
+    }, langTag);
+  }
+  next();
 }
 function speakSynth(text, rateOverride, done, langTag) {
   text = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
@@ -2951,10 +3139,12 @@ function speakOnce(text, rateOverride, done, langTag) {
     }, estimateMs(text, rate));
   };
   armWatch();
+  /* 영국식 모드: 기기에 en-GB 음성이 있으면 내장 음성(미국식 mp3)보다 기기 음성을 먼저 쓴다 */
+  var preferDevice = !isZH() && !langTag && S.accent !== "en-US" && gbAvailable();
   /* 1순위: 미리 만든 원어민 mp3 (키 불필요 · 즉시 재생 · iOS 탭 안에서 바로 play()) */
-  var naUrl = nativeAudioUrl(text);
+  var naUrl = preferDevice ? "" : nativeAudioUrl(text);
   if (naUrl) { playAudioUrl(naUrl, text, rate, fin, null, rate); return; }
-  if (langTag) { speakSynth(text, rate, fin, langTag); return; }
+  if (langTag) { speakSynthNatural(text, rate, fin, langTag); return; }
   if (ttsReady()) {
     var ttsRate = clamp(rate, 0.5, 1.5);
     var key = (isZH() ? "zh" : "en") + "|" + ttsRate.toFixed(2) + "|" + text.slice(0, 280);
@@ -2970,10 +3160,12 @@ function speakOnce(text, rateOverride, done, langTag) {
         headers: { "Content-Type": "application/json", Authorization: "Bearer " + S.apiKey },
         body: JSON.stringify({
           model: "gpt-4o-mini-tts",
-          voice: "alloy",
+          voice: (S.accent === "en-US" || isZH()) ? "alloy" : "fable",
           input: String(text).slice(0, 3000),
           speed: ttsRate,
-          instructions: isZH() ? "Speak clear standard Mandarin for a language learner." : "Speak clear American English for a language learner."
+          instructions: isZH() ? "Speak clear standard Mandarin for a language learner."
+            : (S.accent === "en-US" ? "Speak clear American English for a language learner."
+              : "Speak natural British English (modern RP) at a calm, teaching pace for a Korean learner.")
         }),
         signal: ctl ? ctl.signal : undefined
       }).then(function (r) {
@@ -2982,18 +3174,18 @@ function speakOnce(text, rateOverride, done, langTag) {
       }).then(function (b) {
         var url = "";
         try { url = URL.createObjectURL(b); } catch (e3) { url = ""; }
-        if (!url) { speakSynth(text, rate, fin); return; }
+        if (!url) { speakSynthNatural(text, rate, fin); return; }
         ttsCachePut(key, url);
         playAudioUrl(url, text, rate, fin, b);
       }).catch(function (e) {
         if (finished) return;
         if (e && e.name === "AbortError") { fin(false); return; }
-        speakSynth(text, rate, fin);
+        speakSynthNatural(text, rate, fin);
       });
       return;
     } catch (e) { /* fall through to speechSynthesis */ }
   }
-  speakSynth(text, rate, fin);
+  speakSynthNatural(text, rate, fin);
 }
 /* The same blob is replayed for repeats (no new request, no new object URL),
    which also keeps iOS happy: the element that was unlocked stays in use. */
@@ -3394,7 +3586,7 @@ window.addEventListener("focus", function () { recoverPlayback(); });
 
 /* =========================================================
    📚 단어장 — 기사별 핵심 어휘 카드 + 무한반복 듣기
-   · 영어 단어(en-US) → (선택) 한국어 뜻(ko-KR) → 다음 단어 → 처음부터
+   · 영어 단어(영국식 en-GB 기본 · 설정에서 미국식 전환) → (선택) 한국어 뜻(ko-KR) → 다음 단어 → 처음부터
    · 재생 중 Wake Lock 으로 화면 유지, MediaSession 으로 잠금화면 제어
    ========================================================= */
 var VOC = {
@@ -3600,7 +3792,7 @@ function vocStep() {
         VOC.step = 0;
         VOC.timer = setTimeout(function () { VOC.timer = null; if (gen !== VOC.gen) return; vocNext(); }, VOC_GAP_NEXT);
       }
-    }, "en-US");
+    }, accentTag());
   } else {
     vocNow(true);
     speakOnce(w.ko, VOC.rate, function (ok) {
@@ -3716,6 +3908,372 @@ $("#vocabList").addEventListener("click", function (e) {
   else if (b.dataset.vact === "save") vocabSave(w, b);
 });
 
+/* =========================================================
+   📚 누적 단어장 — 날짜별·기사별로 쌓고 플래시카드·퀴즈로 복습
+   · 오늘 기사 단어장은 지워지지 않고 localStorage 에 누적된다
+   · 같은 단어는 하나로 병합(뜻·예문·기사·날짜), 학습 횟수·암기 표시
+   ========================================================= */
+var WB = { mode: "today", filter: "all", list: [], idx: 0, flipped: false, pool: [], opts: [], right: 0, wrong: 0, quizOn: false, picked: -1 };
+
+function wbKey(en) {
+  return String(en == null ? "" : en).toLowerCase().replace(/[\u2018\u2019]/g, "'")
+    .replace(/[^a-z' -]/g, "").replace(/\s+/g, " ").trim();
+}
+function wbLoad() {
+  var st = lsGet(LS.words, null);
+  if (!st || typeof st !== "object" || !st.items) st = { v: 1, items: {}, updatedAt: "" };
+  return st;
+}
+function wbPersist(st) {
+  st.updatedAt = nowISO();
+  if (!lsSet(LS.words, st)) {
+    toast(isZH() ? "存储空间不足。" : "저장 공간이 부족합니다. 단어장을 정리해 주세요.", 3600);
+    return false;
+  }
+  return true;
+}
+function wbBlank(w, d) {
+  return { en: w.en || "", ko: w.ko || "", pos: w.pos || "", ex: w.ex || "", zh: w.zh || "", pinyin: w.pinyin || "",
+    arts: [], titles: [], dates: [], firstDate: d, lastDate: d, plays: 0, reps: 0, ok: 0, bad: 0, learned: false, learnedAt: "" };
+}
+function wbMerge() {
+  var st = wbLoad(), changed = false, added = 0;
+  KT_DATA.articles.forEach(function (a) {
+    var d = String(a.date || KT_DATA.edition || kstKey());
+    (a.vocab || []).forEach(function (w) {
+      var k = wbKey(w.en);
+      if (!k) return;
+      var it = st.items[k];
+      if (!it) { it = st.items[k] = wbBlank(w, d); added++; changed = true; }
+      if (it.arts.indexOf(a.id) < 0) { it.arts.push(a.id); changed = true; }
+      var title = a.tabKo || a.titleKo || a.titleEn || "";
+      if (title && it.titles.indexOf(title) < 0) { it.titles.push(title); changed = true; }
+      if (!it.ko && w.ko) it.ko = w.ko;
+      if (!it.ex && w.ex) it.ex = w.ex;
+      if (!it.pos && w.pos) it.pos = w.pos;
+      if (!it.zh && w.zh) it.zh = w.zh;
+      if (!it.pinyin && w.pinyin) it.pinyin = w.pinyin;
+      if (!it.dates) it.dates = [];
+      if (it.dates.indexOf(d) < 0) { it.dates.push(d); it.dates.sort(); changed = true; }
+      if (!it.lastDate || it.lastDate < d) it.lastDate = d;
+    });
+  });
+  var keys = Object.keys(st.items);
+  if (keys.length > 1200) {
+    keys.sort(function (x, y) { return String(st.items[x].lastDate || "").localeCompare(String(st.items[y].lastDate || "")); });
+    keys.slice(0, keys.length - 1200).forEach(function (k) { delete st.items[k]; });
+    changed = true;
+  }
+  if (changed) wbPersist(st);
+  return added;
+}
+function wbAll() {
+  var st = wbLoad(), out = [];
+  Object.keys(st.items).forEach(function (k) { var it = st.items[k]; it.key = k; out.push(it); });
+  return out;
+}
+function wbCounts() {
+  var all = wbAll(), t = kstKey();
+  var c = { all: all.length, todo: 0, wrong: 0, today: 0, learned: 0 };
+  all.forEach(function (it) {
+    if (!it.learned) c.todo++;
+    if ((it.bad || 0) > (it.ok || 0)) c.wrong++;
+    if ((it.dates || []).indexOf(t) >= 0 || it.firstDate === t) c.today++;
+    if (it.learned) c.learned++;
+  });
+  return c;
+}
+function wbFiltered() {
+  var t = kstKey();
+  var out = wbAll().filter(function (it) {
+    if (WB.filter === "todo") return !it.learned;
+    if (WB.filter === "wrong") return (it.bad || 0) > (it.ok || 0);
+    if (WB.filter === "today") return (it.dates || []).indexOf(t) >= 0 || it.firstDate === t;
+    return true;
+  });
+  out.sort(function (a, b) {
+    if (!!a.learned !== !!b.learned) return a.learned ? 1 : -1;
+    var d = String(b.lastDate || "").localeCompare(String(a.lastDate || ""));
+    return d || String(a.en).localeCompare(String(b.en));
+  });
+  return out;
+}
+function wbUpdate(key, fn) {
+  var st = wbLoad(), it = st.items[key];
+  if (!it) return;
+  fn(it);
+  wbPersist(st);
+  renderHeroStats();
+}
+function wbWordPlay(it) {
+  if (!it) return;
+  wbUpdate(it.key, function (x) { x.plays = (x.plays || 0) + 1; });
+  readNow(it.en, 0.95, isZH() ? "单词" : "단어");
+}
+function wbMeta(it) {
+  var parts = [(isZH() ? "复习 " : "학습 ") + (it.reps || 0) + (isZH() ? " 次" : "회")];
+  if (it.titles && it.titles.length) parts.push(String(it.titles[0]).slice(0, 24));
+  if (it.dates && it.dates.length > 1) parts.push((isZH() ? "收录 " : "수록 ") + it.dates.length + (isZH() ? " 天" : "일"));
+  return parts;
+}
+function wbCard(it) {
+  var tags = "";
+  if (it.learned) tags += '<span class="wtag ok">✓ ' + (isZH() ? "已背" : "암기") + "</span>";
+  if ((it.bad || 0) > (it.ok || 0)) tags += '<span class="wtag bad">' + (isZH() ? "错 " : "오답 ") + (it.bad || 0) + "</span>";
+  var meta = wbMeta(it).map(function (x) { return '<span class="wtag">' + esc(x) + "</span>"; }).join("");
+  return '<article class="vcard" data-wkey="' + esc(it.key) + '">' +
+    '<div class="vtop"><span class="vword">' + esc(it.en) + "</span>" +
+      (it.pos ? '<span class="vpos">' + esc(it.pos) + "</span>" : "") + tags +
+    "</div>" +
+    '<div class="vko">' + esc(it.ko) + "</div>" +
+    (it.ex ? '<div class="vex">“' + vEx(it.ex, it.en) + "”</div>" : "") +
+    (it.zh ? '<div class="vzh-sm">' + esc(it.zh) + "</div>" : "") +
+    '<div class="wrow">' + meta + "</div>" +
+    '<div class="vacts">' +
+      '<button type="button" class="minibtn brand" data-wact="say">🔊 ' + (isZH() ? "听" : "듣기") + "</button>" +
+      '<button type="button" class="minibtn" data-wact="learn">' + (it.learned ? "↺ " + (isZH() ? "取消" : "암기 취소") : "✓ " + (isZH() ? "背完了" : "암기 완료")) + "</button>" +
+      '<button type="button" class="minibtn" data-wact="save">⭐ ' + (isZH() ? "复习本" : "복습함") + "</button>" +
+      '<button type="button" class="minibtn" data-wact="del">✕</button>' +
+    "</div></article>";
+}
+function wbRender() {
+  var box = $("#wbList");
+  if (!box) return;
+  var c = wbCounts();
+  var setN = function (id, n) { var el = $(id); if (el) el.textContent = n; };
+  setN("#wbCAll", c.all); setN("#wbCTodo", c.todo); setN("#wbCWrong", c.wrong); setN("#wbCToday", c.today);
+  setN("#vbTotal", c.all);
+  $$("#wbFilter .vfilter").forEach(function (b) { b.classList.toggle("is-on", b.dataset.wfilter === WB.filter); });
+  var list = wbFiltered();
+  var fl = $("#wbFlash");
+  if (fl) { fl.hidden = true; fl.innerHTML = ""; }
+  box.hidden = false;
+  if (!list.length) {
+    box.innerHTML = '<div class="vempty">' + (WB.filter === "todo"
+      ? (isZH() ? "全部背完了。" : "미암기 단어가 없습니다. 모두 암기 완료!")
+      : (isZH() ? "没有单词。" : "표시할 단어가 없습니다.")) + "</div>";
+  } else {
+    box.innerHTML = list.map(wbCard).join("");
+  }
+}
+function wbSetMode(m) {
+  WB.mode = m;
+  $$("#vbMode button").forEach(function (b) { b.classList.toggle("is-on", b.dataset.vmode === m); });
+  var isToday = m === "today";
+  var panel = $(".vpanel"); if (panel) panel.hidden = !isToday;
+  ["#vcFilter", "#vcCount", "#vocabList"].forEach(function (sel) { var el = $(sel); if (el) el.hidden = !isToday; });
+  var wp = $("#wbPanel"); if (wp) wp.hidden = isToday;
+  if (VOC.on) vocStop(true);
+  if (isToday) { renderVocab(); return; }
+  wbMerge();
+  if (m === "quiz") { wbQuizStart(); return; }
+  var wl = $("#wbList"); if (wl) wl.hidden = false;
+  wbRender();
+}
+/* ---- 플래시카드 ---- */
+function wbFlashStart() {
+  wbMerge();
+  WB.list = wbFiltered().slice(0, 40);
+  if (!WB.list.length) { toast(isZH() ? "没有可复习的单词。" : "복습할 단어가 없습니다.", 2600); return; }
+  WB.idx = 0; WB.flipped = false; WB.right = 0; WB.wrong = 0; WB.quizOn = false;
+  var wl = $("#wbList"); if (wl) wl.hidden = true;
+  wbFlashCard();
+}
+function wbFlashCard() {
+  var box = $("#wbFlash");
+  if (!box) return;
+  var it = WB.list[WB.idx];
+  if (!it) {
+    box.hidden = true; box.innerHTML = "";
+    var wl = $("#wbList"); if (wl) wl.hidden = false;
+    wbRender();
+    return;
+  }
+  box.hidden = false;
+  box.innerHTML = '<div class="flash">' +
+    '<div class="fc-meta">🃏 ' + (isZH() ? "单词卡 " : "플래시카드 ") + (WB.idx + 1) + " / " + WB.list.length + "</div>" +
+    '<div class="fc-word">' + esc(it.en) + "</div>" +
+    (it.pos ? '<div class="fc-meta">' + esc(it.pos) + "</div>" : "") +
+    (WB.flipped
+      ? '<div class="fc-back">' + esc(it.ko) + "</div>" + (it.ex ? '<div class="fc-meta">“' + esc(it.ex) + "”</div>" : "")
+      : '<div class="fc-meta">' + (isZH() ? "先想含义，再点「看含义」" : "뜻을 떠올린 뒤 ‘뜻 보기’를 누르세요") + "</div>") +
+    '<div class="fbtns">' +
+      '<button type="button" class="btn btn-ghost btn-sm" data-fact="say">🔊 ' + (isZH() ? "听" : "듣기") + "</button>" +
+      '<button type="button" class="btn btn-ghost btn-sm" data-fact="flip">' + (WB.flipped ? "🔁 " + (isZH() ? "翻回" : "뒤집기") : "👁 " + (isZH() ? "看含义" : "뜻 보기")) + "</button>" +
+      (WB.flipped
+        ? '<button type="button" class="btn btn-brand btn-sm" data-fact="ok">✓ ' + (isZH() ? "记住了" : "알았어요") + "</button>" +
+          '<button type="button" class="btn btn-ghost btn-sm" data-fact="no">✗ ' + (isZH() ? "没记住" : "몰랐어요") + "</button>"
+        : "") +
+    "</div>" +
+    '<div class="fc-meta">' + (isZH() ? "会 " : "알았어요 ") + WB.right + " · " + (isZH() ? "不会 " : "몰랐어요 ") + WB.wrong + "</div>" +
+    "</div>";
+}
+function wbGrade(ok) {
+  var it = WB.list[WB.idx];
+  if (!it) return;
+  wbUpdate(it.key, function (x) {
+    x.reps = (x.reps || 0) + 1;
+    if (ok) { x.ok = (x.ok || 0) + 1; x.learned = true; x.learnedAt = nowISO(); }
+    else { x.bad = (x.bad || 0) + 1; x.learned = false; }
+  });
+  if (ok) WB.right++; else WB.wrong++;
+  WB.flipped = false;
+  WB.idx++;
+  if (WB.idx >= WB.list.length) {
+    var msg = "<p>" + (isZH() ? "会 " : "알았어요 ") + WB.right + " · " + (isZH() ? "不会 " : "몰랐어요 ") + WB.wrong + "</p>";
+    openSheet(isZH() ? "一轮完成" : "한 바퀴 끝", msg, [
+      { label: isZH() ? "再来一轮" : "한 번 더", cls: "btn btn-ghost", fn: function () { wbFlashStart(); } },
+      { label: isZH() ? "查看列表" : "목록 보기", cls: "btn btn-brand", fn: function () { var b = $("#wbFlash"); if (b) { b.hidden = true; b.innerHTML = ""; } var w = $("#wbList"); if (w) w.hidden = false; wbRender(); } }
+    ]);
+    return;
+  }
+  wbFlashCard();
+}
+/* ---- 퀴즈 ---- */
+function wbQuizStart() {
+  wbMerge();
+  var pool = wbFiltered();
+  if (pool.length < 2) pool = wbAll();
+  if (pool.length < 2) { toast(isZH() ? "至少需要两个单词。" : "퀴즈를 내려면 단어가 2개 이상 필요합니다.", 2800); return; }
+  WB.pool = pool.slice(0, 30);
+  WB.idx = 0; WB.right = 0; WB.wrong = 0; WB.quizOn = true; WB.picked = -1;
+  var wl = $("#wbList"); if (wl) wl.hidden = true;
+  wbQuizCard();
+}
+function wbQuizCard() {
+  var box = $("#wbFlash");
+  if (!box) return;
+  var it = WB.pool[WB.idx];
+  if (!it) {
+    var total = WB.right + WB.wrong;
+    var rate = total ? Math.round(WB.right * 100 / total) : 0;
+    box.hidden = false;
+    box.innerHTML = '<div class="quiz"><div class="qz-word">🎉 ' + (isZH() ? "结束" : "끝") + "</div>" +
+      '<div class="qz-foot"><span>' + (isZH() ? "正确 " : "정답 ") + WB.right + " · " + (isZH() ? "错误 " : "오답 ") + WB.wrong + "</span><b>" + rate + "%</b></div>" +
+      '<div class="fbtns"><button type="button" class="btn btn-ghost btn-sm" data-qact="again">' + (isZH() ? "再做一次" : "한 번 더") + "</button>" +
+      '<button type="button" class="btn btn-brand btn-sm" data-qact="list">' + (isZH() ? "查看列表" : "목록 보기") + "</button></div></div>";
+    return;
+  }
+  var others = WB.pool.filter(function (x) { return x.key !== it.key && x.ko; });
+  var opts = [it.ko];
+  for (var i = 0; i < others.length && opts.length < 4; i++) {
+    var cand = others[Math.floor(Math.random() * others.length)].ko;
+    if (cand && opts.indexOf(cand) < 0) opts.push(cand);
+  }
+  if (opts.length < 2) { WB.idx++; wbQuizCard(); return; }
+  for (var j = opts.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)); var tmp = opts[j]; opts[j] = opts[r]; opts[r] = tmp; }
+  WB.opts = opts; WB.picked = -1;
+  box.hidden = false;
+  box.innerHTML = '<div class="quiz">' +
+    '<div class="qz-foot"><span>❓ ' + (isZH() ? "第 " : "Q") + (WB.idx + 1) + " / " + WB.pool.length + "</span><span>" + (isZH() ? "正确 " : "정답 ") + WB.right + " · " + (isZH() ? "错误 " : "오답 ") + WB.wrong + "</span></div>" +
+    '<div class="qz-word">' + esc(it.en) + "</div>" +
+    (it.pos ? '<div class="fc-meta qz-pos">' + esc(it.pos) + "</div>" : "") +
+    '<div class="qz-opts">' + opts.map(function (o, k) { return '<button type="button" class="qz-opt" data-qopt="' + k + '">' + esc(o) + "</button>"; }).join("") + "</div>" +
+    '<div class="qz-foot"><span id="qzMsg">' + (isZH() ? "选择正确含义" : "알맞은 뜻을 고르세요") + '</span>' +
+      '<button type="button" class="btn btn-ghost btn-sm" data-qact="say">🔊</button></div>' +
+    "</div>";
+}
+function wbQuizAnswer(i) {
+  if (!WB.quizOn || WB.picked >= 0) return;
+  var it = WB.pool[WB.idx];
+  if (!it) return;
+  var right = WB.opts[i] === it.ko;
+  WB.picked = i;
+  var box = $("#wbFlash");
+  $$(".qz-opt", box).forEach(function (b, k) {
+    if (WB.opts[k] === it.ko) b.classList.add("ok");
+    else if (k === i) b.classList.add("no");
+    b.disabled = true;
+  });
+  var msg = $("#qzMsg");
+  if (msg) msg.textContent = right ? "✓ " + (isZH() ? "正确" : "정답입니다") : "✗ " + (isZH() ? "正确答案: " : "정답: ") + it.ko;
+  if (right) WB.right++; else WB.wrong++;
+  wbUpdate(it.key, function (x) {
+    x.reps = (x.reps || 0) + 1;
+    if (right) { x.ok = (x.ok || 0) + 1; x.learned = true; x.learnedAt = nowISO(); }
+    else { x.bad = (x.bad || 0) + 1; x.learned = false; }
+  });
+  var foot = box ? box.querySelector(".quiz .qz-foot:last-child") : null;
+  if (foot && !foot.querySelector('[data-qact="next"]')) {
+    var b2 = document.createElement("button");
+    b2.type = "button"; b2.className = "btn btn-brand btn-sm"; b2.setAttribute("data-qact", "next");
+    b2.textContent = isZH() ? "下一个" : "다음";
+    foot.appendChild(b2);
+  }
+}
+/* ---- 단어장 화면 배선 ---- */
+$("#vbMode").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-vmode]");
+  if (!b) return;
+  wbSetMode(b.dataset.vmode);
+});
+$("#wbFilter").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-wfilter]");
+  if (!b) return;
+  WB.filter = b.dataset.wfilter;
+  wbRender();
+});
+$("#btnWbFlash").addEventListener("click", wbFlashStart);
+$("#btnWbQuiz").addEventListener("click", wbQuizStart);
+$("#btnWbList").addEventListener("click", function () {
+  WB.quizOn = false;
+  var f = $("#wbFlash"); if (f) { f.hidden = true; f.innerHTML = ""; }
+  var w = $("#wbList"); if (w) w.hidden = false;
+  wbRender();
+});
+$("#wbList").addEventListener("click", function (e) {
+  var b = e.target.closest("[data-wact]");
+  if (!b) return;
+  var card = b.closest("[data-wkey]");
+  if (!card) return;
+  var st = wbLoad(), it = st.items[card.dataset.wkey];
+  if (!it) return;
+  var act = b.dataset.wact;
+  var wkey = card.dataset.wkey;
+  it.key = wkey;
+  if (act === "say") wbWordPlay(it);
+  else if (act === "learn") {
+    wbUpdate(wkey, function (x) {
+      x.learned = !x.learned;
+      x.learnedAt = x.learned ? nowISO() : "";
+      x.reps = (x.reps || 0) + 1;
+    });
+    wbRender();
+  } else if (act === "save") {
+    vocabSave({ en: it.en, ko: it.ko, ex: it.ex, articleId: (it.arts || [])[0] || "", articleKo: (it.titles || [])[0] || "" }, b);
+  } else if (act === "del") {
+    var st2 = wbLoad();
+    delete st2.items[wkey];
+    wbPersist(st2);
+    wbRender();
+    toast(isZH() ? "已删除。" : "단어를 지웠습니다.", 2000);
+  }
+});
+$("#wbFlash").addEventListener("click", function (e) {
+  var f = e.target.closest("[data-fact]");
+  if (f) {
+    var act = f.dataset.fact;
+    if (act === "flip") { WB.flipped = !WB.flipped; wbFlashCard(); }
+    else if (act === "say") wbWordPlay(WB.list[WB.idx]);
+    else if (act === "ok") wbGrade(true);
+    else if (act === "no") wbGrade(false);
+    return;
+  }
+  var q = e.target.closest("[data-qopt]");
+  if (q) { wbQuizAnswer(parseInt(q.dataset.qopt, 10)); return; }
+  var a = e.target.closest("[data-qact]");
+  if (!a) return;
+  var qa = a.dataset.qact;
+  if (qa === "next") { WB.idx++; wbQuizCard(); }
+  else if (qa === "again") wbQuizStart();
+  else if (qa === "say") wbWordPlay(WB.pool[WB.idx]);
+  else if (qa === "list") {
+    WB.quizOn = false;
+    var ff = $("#wbFlash"); if (ff) { ff.hidden = true; ff.innerHTML = ""; }
+    var ww = $("#wbList"); if (ww) ww.hidden = false;
+    wbRender();
+  }
+});
 /* ---------- language switching ---------- */
 function setLang(lang) {
   S.lang = lang === "zh" ? "zh" : "en";
@@ -3770,6 +4328,140 @@ function expList(a) {
   });
   return out;
 }
+/* =========================================================
+   📡 오늘의 코리아타임즈 헤드라인 — 매일(KST) 자동 확인
+   · 1순위: 저장소의 data/feed.json (GitHub Actions가 매일 갱신)
+   · 2순위: r.jina.ai 리더로 koreatimes.co.kr 오늘 헤드라인
+   · 실패하면 최근에 받은 목록을 그대로 보여 준다 (빈 화면 금지)
+   ========================================================= */
+var FEED = { busy: false, items: [] };
+
+function kstNow() {
+  var t = new Date();
+  return new Date(t.getTime() + (t.getTimezoneOffset() * 60000) + (9 * 3600000));
+}
+function kstKey(d) {
+  var x = d || kstNow();
+  var m = ("0" + (x.getMonth() + 1)).slice(-2), dd = ("0" + x.getDate()).slice(-2);
+  return x.getFullYear() + "-" + m + "-" + dd;
+}
+function kstLabel(d) {
+  var x = d || kstNow();
+  var wd = "일월화수목금토".charAt(x.getDay());
+  return x.getFullYear() + "년 " + (x.getMonth() + 1) + "월 " + x.getDate() + "일 (" + wd + ")";
+}
+function relDay(dstr) {
+  if (!dstr) return "";
+  var a = new Date(String(dstr).slice(0, 10) + "T00:00:00");
+  var b = new Date(kstKey() + "T00:00:00");
+  var diff = Math.round((b - a) / 86400000);
+  if (isNaN(diff)) return String(dstr).slice(5);
+  if (diff === 0) return "오늘";
+  if (diff === 1) return "어제";
+  if (diff > 1 && diff < 8) return diff + "일 전";
+  return String(dstr).slice(5);
+}
+function editionText() {
+  var today = kstKey(), snap = String(KT_DATA.edition || "");
+  var s = "오늘 " + kstLabel() + " KST";
+  if (snap && snap !== today) s += " · 기사 스냅샷 " + snap;
+  return s + " · 기사 " + KT_DATA.articles.length + "편";
+}
+function studiedToday(id) {
+  var h = lsGet(LS.history, []) || [], t = kstKey();
+  for (var i = 0; i < h.length; i++) {
+    var s = h[i];
+    if (!(s.turns || []).length) continue;
+    if (s.articleId !== id) continue;
+    if (kstKey(new Date(s.startedAt || s.date)) === t) return true;
+  }
+  return false;
+}
+function studiedTodayRefresh() { /* 목록 배지 갱신은 renderHome 이 담당한다 */ }
+function feedParse(txt) {
+  var out = [], seen = {}, t = String(txt || "");
+  function add(title, url) {
+    if (!url || seen[url] || out.length >= 12) return;
+    var dm = url.match(/\/(\d{8})\//);
+    if (!dm) return;
+    var d = dm[1];
+    title = String(title || "").replace(/^Image \d+:\s*/i, "").replace(/\s+/g, " ").trim();
+    if (title.length < 10) return;
+    seen[url] = 1;
+    out.push({ title: title.slice(0, 180), url: url,
+      date: d.slice(0, 4) + "-" + d.slice(4, 6) + "-" + d.slice(6, 8),
+      section: (String(url).split("/")[3] || "") });
+  }
+  /* 1) 리더(마크다운) 이미지 링크: [![Image 1: 제목 thumbnail](img)](기사 URL) */
+  var re1 = /\[!\[Image \d+: (.+?) thumbnail\]\(([^)\s]+)\)\]\((https?:\/\/[^)\s]+)\)/g, m;
+  while ((m = re1.exec(t))) add(m[1], m[3]);
+  /* 2) 일반 링크: [제목](기사 URL) */
+  var re2 = /(^|[^!\]])\[([^\[\]\n]{10,240})\]\((https?:\/\/[^)\s]+)\)/g;
+  while ((m = re2.exec(t)) && out.length < 12) add(m[2], m[3]);
+  return out;
+}
+function feedRender(note) {
+  var list = $("#feedList"), dt = $("#feedDate"), nt = $("#feedNote");
+  if (!list) return;
+  var cached = lsGet(LS.feed, null) || {};
+  var items = (FEED.items && FEED.items.length) ? FEED.items : (cached.items || []);
+  if (dt) dt.textContent = "· " + kstLabel();
+  if (!items.length) {
+    list.innerHTML = '<p class="tiny muted">헤드라인을 아직 받지 못했습니다. 🔄 새로고침을 눌러 보세요.</p>';
+    if (nt) nt.textContent = "인터넷이 연결되면 오늘 기사 목록을 확인합니다.";
+    return;
+  }
+  list.innerHTML = items.slice(0, 8).map(function (x) {
+    return '<a class="feeditem" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">' +
+      '<span class="fdate">' + esc(relDay(x.date)) + "</span>" +
+      '<span class="fttl">' + esc(x.title) + "</span></a>";
+  }).join("");
+  if (nt) {
+    nt.textContent = note || ("자동 갱신: " + (cached.at ? String(cached.at).slice(0, 16).replace("T", " ") + " UTC" : "—") +
+      " · 출처 " + (cached.src === "server" ? "매일 자동 피드" : "koreatimes.co.kr"));
+  }
+}
+function feedApply(items, src) {
+  if (!items || !items.length) return false;
+  FEED.items = items;
+  lsSet(LS.feed, { date: kstKey(), src: src, at: nowISO(), items: items });
+  feedRender();
+  return true;
+}
+function feedLoad(force) {
+  var cached = lsGet(LS.feed, null) || {};
+  if (cached.items && cached.items.length && !FEED.items.length) FEED.items = cached.items;
+  feedRender();
+  if (FEED.busy) return;
+  if (!force && cached.date === kstKey()) return;   /* 오늘 이미 받았다 */
+  FEED.busy = true;
+  var today = kstKey();
+  var ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  var timer = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e) {} }, 25000);
+  function done() { FEED.busy = false; clearTimeout(timer); }
+  fetch("data/feed.json?d=" + today, { cache: "no-store" })
+    .then(function (r) { if (!r.ok) throw new Error("feed " + r.status); return r.json(); })
+    .then(function (j) {
+      if (!j || !j.items || !j.items.length) throw new Error("empty");
+      if (j.date && j.date !== today) throw new Error("stale");
+      if (!feedApply(j.items, "server")) throw new Error("apply");
+      done();
+    })
+    .catch(function () {
+      return fetch("https://r.jina.ai/https://www.koreatimes.co.kr/", { signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { if (!r.ok) throw new Error("proxy " + r.status); return r.text(); })
+        .then(function (txt) {
+          var items = feedParse(txt);
+          if (!items.length) throw new Error("parse");
+          var todays = items.filter(function (x) { return x.date === today; });
+          if (!feedApply(todays.length ? todays : items, "proxy")) throw new Error("apply2");
+        });
+    })
+    .catch(function () {
+      feedRender("오늘 자동 갱신에 실패했습니다 · 최근에 받은 목록을 보여 드립니다. 🔄 새로고침으로 다시 시도하세요.");
+    })
+    .then(done, done);
+}
 function renderHome() {
   var list = $("#articleList");
   var h = "";
@@ -3779,7 +4471,8 @@ function renderHome() {
       '<div class="acard-top">' +
         '<span class="chip">' + esc((a.section && a.section[S.lang]) || a.section.en) + "</span>" +
         '<span class="chip lvl">' + esc((a.level && a.level[S.lang]) || a.level.en) + "</span>" +
-        '<span class="chip date">' + esc(a.date) + "</span>" +
+        '<span class="chip date" title="' + esc(a.date) + '">' + esc(relDay(a.date)) + "</span>" +
+        (studiedToday(a.id) ? '<span class="chip done">✓ ' + (S.lang === "zh" ? "已学完" : "학습 완료") + "</span>" : "") +
       "</div>" +
       "<h4>" + esc(articleTitle(a)) + "</h4>" +
       (articleSub(a) ? '<p class="sub">' + esc(articleSub(a)) + "</p>" : "") +
@@ -3793,7 +4486,7 @@ function renderHome() {
     "</article>";
   });
   list.innerHTML = h;
-  $("#editionLine").textContent = KT_DATA.editionLabel + " · " + (S.lang === "zh" ? "5 篇文章" : "기사 5편");
+  $("#editionLine").textContent = editionText();
   $$("[data-start]", list).forEach(function (b) {
     b.addEventListener("click", function () { startPractice(b.dataset.start); });
   });
@@ -3804,6 +4497,10 @@ function renderHome() {
   renderHeroStats();
   var vbc = $("#vbCount");
   if (vbc) vbc.textContent = vocabWords("all").length;
+  var vbt = $("#vbTotal");
+  if (vbt) vbt.textContent = wbCounts().all;
+  studiedTodayRefresh();
+  if (S.view === "home") feedRender(0);
 }
 function renderHeroStats() {
   var h = lsGet(LS.history, []) || [];
@@ -3811,13 +4508,15 @@ function renderHeroStats() {
   var days = {};
   var turns = 0;
   h.forEach(function (s) {
-    days[todayKey(s.startedAt || s.date)] = 1;
-    turns += (s.turns || []).length;
+    var tt = (s.turns || []).length;
+    if (!tt) return;   /* 시작만 한 기록은 연속 학습·누적 발화에서 뺀다 */
+    days[kstKey(new Date(s.startedAt || s.date))] = 1;
+    turns += tt;
   });
   var streak = 0;
   var d = new Date();
   for (var i = 0; i < 400; i++) {
-    var k = todayKey(d);
+    var k = kstKey(d);
     if (days[k]) { streak++; d.setDate(d.getDate() - 1); }
     else if (i === 0) { d.setDate(d.getDate() - 1); }
     else break;
@@ -3825,7 +4524,8 @@ function renderHeroStats() {
   $("#statStreak").textContent = streak;
   $("#statSaved").textContent = rv.length;
   $("#statTurns").textContent = turns;
-  $("#edition2").textContent = KT_DATA.edition;
+  if ($("#statWords")) $("#statWords").textContent = wbCounts().learned;
+  $("#edition2").textContent = editionText();
   var due = rv.filter(function (x) { return !x.due || x.due <= todayKey(); }).length;
   $("#btnReviewJump").textContent = (S.lang === "zh" ? "今日复习" : "오늘 복습") + (due ? " " + due : "");
 }
@@ -3950,7 +4650,7 @@ function showView(name) {
   if (name === "review") renderReview();
   if (name === "history") renderHistory();
   if (name === "settings") renderSettingsState();
-  if (name === "vocab") renderVocab();
+  if (name === "vocab") { renderVocab(); if (typeof WB !== "undefined" && WB.mode !== "today") wbSetMode(WB.mode); }
 }
 
 /* ---------- practice header ---------- */
@@ -4150,6 +4850,8 @@ function startPractice(id) {
 }
 function saveSession() {
   if (!S.session) return false;
+  /* 시작 버튼만 누른 상태(답한 문장 0개)는 기록·통계에 남기지 않는다 */
+  if (!(S.session.turns || []).length) return false;
   var all = lsGet(LS.history, []) || [];
   var i = -1;
   for (var j = 0; j < all.length; j++) if (all[j].id === S.session.id) { i = j; break; }
@@ -4851,6 +5553,21 @@ function scoreShadow(said, target) {
 function endConversation() {
   if (!S.session) { showView("home"); return; }
   var n = S.session.turns.length;
+  if (!n) {
+    /* 시작만 하고 답이 없으면 기록을 만들지 않는다 */
+    openSheet(isZH() ? "结束对话" : "대화 종료",
+      "<p>" + (isZH()
+        ? "还没有回答任何一句，这次<strong>不会保存为学习记录</strong>。"
+        : "아직 답한 문장이 없어 이번 연습은 <strong>학습 기록으로 저장하지 않습니다</strong>.") + "</p>" +
+      "<p class='small muted'>" + (isZH()
+        ? "回答一句（发音或文字）后会自动记录。"
+        : "문장을 한 번 발음하거나 입력하면 그때부터 기록·연속 학습에 반영됩니다.") + "</p>",
+      [
+        { label: isZH() ? "继续练习" : "계속 연습하기", cls: "btn btn-ghost" },
+        { label: isZH() ? "退出" : "나가기", cls: "btn btn-brand", fn: function () { S.session = null; S.article = null; showView("home"); renderHome(); } }
+      ]);
+    return;
+  }
   var mins = Math.max(1, Math.round((Date.now() - new Date(S.session.startedAt).getTime()) / 60000));
   S.session.endedAt = nowISO();
   saveSession();
@@ -5593,9 +6310,14 @@ function renderSettingsState() {
     el.textContent = isZH() ? "没有密钥 · 使用本地教练" : "저장된 키 없음 · 로컬 코치로 동작합니다.";
     el.style.color = "";
   }
+  var pin = $("#keyPinBadge");
+  if (pin) {
+    pin.textContent = S.apiKey ? (S.pinned ? "🔒 고정됨" : "🔓 이번 탭만") : "🔓 키 없음";
+    pin.className = "badge-pin" + (S.apiKey && S.pinned ? "" : " off");
+  }
   $("#apiKey").value = "";
   $("#apiKey").placeholder = S.apiKey ? maskKey(S.apiKey) : "sk-... / gsk_...(Groq) / AIza...(Gemini)";
-  $("#rememberKey").checked = !!S.remember;
+  $("#rememberKey").checked = S.remember !== false;
   $("#modelSel").value = S.model;
   $("#pitchRange").value = S.pitch;
   syncReadToggles();
@@ -5627,6 +6349,7 @@ function saveKeyFromInput() {
   if (!/^(sk-|gsk_|AIza)/.test(v)) { toast("sk- · gsk_ · AIza 중 하나로 시작하는 키를 넣어 주세요. 그래도 저장합니다.", 3600); }
   S.apiKey = v;
   S.remember = $("#rememberKey").checked;
+  S.pinned = S.remember;
   if (S.remember) lsSet(LS.key, v); else { try { localStorage.removeItem(LS.key); } catch (e) {} }
   sessionSet("ktc.key", v);
   saveSettings();
@@ -5659,20 +6382,27 @@ function testKey() {
 }
 function removeKey() {
   S.apiKey = "";
+  S.pinned = false;
   try { localStorage.removeItem(LS.key); sessionStorage.removeItem("ktc.key"); } catch (e) {}
+  saveSettings();
   renderSettingsState();
-  toast("키를 삭제했습니다. 로컬 코치로 동작합니다.");
+  toast("키를 초기화했습니다. 다시 넣으면 이 기기에 고정 저장됩니다.");
 }
 function fillVoiceSelect() {
   var sel = $("#voiceSel");
   if (!sel || !("speechSynthesis" in window)) return;
-  var voices = window.speechSynthesis.getVoices() || [];
+  var voices = ttsVoices();
   var want = isZH() ? "zh" : "en";
   var cur = S.voiceURI;
-  var html = '<option value="">자동 선택</option>';
-  voices.forEach(function (v) {
-    if (normLang(v.lang).indexOf(want) !== 0) return;
-    html += '<option value="' + esc(v.voiceURI) + '">' + esc(v.name + " (" + v.lang + ")") + "</option>";
+  var html = '<option value="">자동 선택 (' + (isZH() ? "普通话" : (S.accent === "en-US" ? "미국식" : "영국식")) + ")</option>";
+  var list = voices.filter(function (v) { return normLang(v.lang).indexOf(want) === 0; });
+  list.sort(function (a, b) {
+    var rank = function (v) { var l = normLang(v.lang); return l === "en-gb" ? 0 : l === "en-us" ? 1 : 2; };
+    return rank(a) - rank(b) || String(a.name).localeCompare(String(b.name));
+  });
+  list.forEach(function (v) {
+    var flag = normLang(v.lang) === "en-gb" ? "🇬🇧 " : (normLang(v.lang) === "en-us" ? "🇺🇸 " : "");
+    html += '<option value="' + esc(v.voiceURI) + '">' + flag + esc(v.name + " (" + v.lang + ")") + "</option>";
   });
   sel.innerHTML = html;
   sel.value = cur || "";
@@ -5889,15 +6619,63 @@ $("#modelSel").addEventListener("change", function () { S.model = this.value; sa
 $("#voiceSel").addEventListener("change", function () { S.voiceURI = this.value; saveSettings(); readNow(isZH() ? "你好，我们开始练习吧。" : "Hi, let's start practicing.", 1, ""); });
 $("#pitchRange").addEventListener("change", function () { S.pitch = parseFloat(this.value) || 1; saveSettings(); });
 if ("speechSynthesis" in window) {
-  window.speechSynthesis.onvoiceschanged = function () { fillVoiceSelect(); };
+  window.speechSynthesis.onvoiceschanged = function () { fillVoiceSelect(); syncAccent(); };
 }
 window.addEventListener("beforeunload", function () { if (S.session && (S.session.turns || []).length) saveSession(); });
 document.addEventListener("visibilitychange", function () {
   if (document.hidden && S.rec.active) stopRec(false);
 });
 
+/* ---------- 키 고정 · 억양 UI ---------- */
+function applyHashKey() {
+  var h = String(location.hash || "").replace(/^#/, "");
+  if (!h) return false;
+  var m = h.match(/^(?:([a-zA-Z]+)_)?key=(.+)$/);
+  if (!m) return false;
+  var raw = m[2];
+  try { raw = decodeURIComponent(raw); } catch (e) {}
+  raw = String(raw).trim();
+  if (raw.length < 12) return false;
+  S.apiKey = raw;
+  S.pinned = true; S.remember = true;
+  lsSet(LS.key, raw);
+  sessionSet("ktc.key", raw);
+  saveSettings();
+  try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  renderSettingsState();
+  toast(provLabel(keyProvider(raw)) + " 키를 이 기기에 고정했습니다.", 3600);
+  return true;
+}
+function syncAccent() {
+  var cur = S.accent === "en-US" ? "en-US" : "en-GB";
+  $$("#accentSeg button").forEach(function (b) { b.classList.toggle("is-on", b.dataset.accent === cur); });
+  var note = $("#accentNote");
+  if (!note) return;
+  if (isZH()) { note.textContent = "中文使用普通话语音；英语设置仍适用于英文句子。"; return; }
+  if (cur === "en-US") { note.textContent = "미국식 원어민 음성과 내장 미국식 음성을 먼저 씁니다."; return; }
+  if (gbAvailable()) {
+    var v = voiceForAccent("en-GB");
+    note.textContent = "영국식 음성: " + (v ? v.name + " (" + v.lang + ")" : "") + " · 문장 단위로 끊고 쉼표에서 숨을 고르며 읽습니다.";
+    note.classList.remove("warn");
+  } else {
+    note.textContent = "⚠ " + accentFallbackNote() + " 지금은 " + (ttsAvailable() ? "미국식/기본 음성" : "내장 미국식 음성") + "으로 읽습니다.";
+    note.classList.add("warn");
+  }
+}
+window.addEventListener("hashchange", function () { applyHashKey(); });
+$("#accentSeg").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-accent]");
+  if (!b) return;
+  S.accent = b.dataset.accent === "en-US" ? "en-US" : "en-GB";
+  S.voiceURI = "";               /* 억양을 바꾸면 그 억양의 음성을 다시 고른다 */
+  saveSettings();
+  syncAccent();
+  fillVoiceSelect();
+  readNow("Good morning. This is the Korea Times English coach.", 1, "");
+});
 /* ---------- init ---------- */
 (function init() {
+  wbMerge();                 /* 오늘 단어를 누적 단어장에 병합(중복은 하나로) */
   setLang(S.lang);
   showView("home");
   renderSettingsState();
@@ -5911,6 +6689,10 @@ document.addEventListener("visibilitychange", function () {
     ta.style.height = Math.min(120, ta.scrollHeight) + "px";
   });
   fillVoiceSelect();
+  syncAccent();
+  applyHashKey();
+  feedLoad(false);
+  setTimeout(function () { fillVoiceSelect(); syncAccent(); }, 1200);
   window.__ktcBoot = true;   /* 부팅 감시 해제 — 배너를 다시 띄우지 않는다 */
 })();
 
