@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uVUyaTXksRWZUnJCbw4AKKAU71GNYe4eMskxdybc1to='; style-src 'sha256-+arLddmDJiGH2DnVBc1a9A1OltVdOpyHXFX6Rzii4mA='; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.openai.com https://api.groq.com https://generativelanguage.googleapis.com https://r.jina.ai; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sqXkbX6DgNeQY8UzOuOL23AnBI6W/UhrLqRiBSaod9w='; style-src 'sha256-fdFya/8z8IN8qKL5QMMjVfPIWlSgVoc5S3+g6hmagUw='; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.openai.com https://api.groq.com https://generativelanguage.googleapis.com https://r.jina.ai; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>코리아타임즈 회화 코치 — English · 中文</title>
 <meta name="description" content="코리아타임즈 Top 5 기사로 영어·중국어 회화를 연습하고, 문법·억양·발음을 교정받는 AI 말하기 코치. 녹음·음성인식·텍스트·파일 지원.">
 <meta name="referrer" content="no-referrer">
@@ -215,8 +215,10 @@ body.practice-mode .tabbar{display:none}
 .acard .exps{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
 .expchip{font-size:11px;background:var(--card-2);border:1px solid var(--line-2);color:var(--ink-2);padding:3px 8px;border-radius:8px}
 .acard-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
-.acard-foot .btn{flex:1}
+.acard-foot .btn{flex:0 1 auto;white-space:nowrap}
 .acard-foot .btn-ghost{flex:none;padding:0 12px}
+.acard-foot .btn-brand{flex:1 1 118px}
+.acard-foot .minibtn.danger{margin-left:auto}
 /* 기사 전문 보기 — 카드에서는 한 줄 전체, 연습 화면에서는 상단 버튼 */
 .btn-ft{
   background:var(--brand-soft);color:#4338ca;border:1px solid #dcdcff;
@@ -547,8 +549,7 @@ select{min-height:44px}
 #sheetActions .btn.is-on{background:var(--ok-soft);border-color:#bfe8d5;color:var(--ok)}
 .ft-body{margin-top:10px}
 .ft-p{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-radius:10px}
-.ft-p p{flex:1;font-size:14px;line-height:1.78;color:var(--ink-2);margin:0;font-family:Georgia,"Times New Roman",serif}
-.ft-p:first-child p::first-letter{font-weight:700}
+.ft-p:first-child .ft-en::first-letter{font-weight:700}
 .ft-spk{
   flex:none;width:30px;height:30px;border-radius:9px;border:1px solid var(--line);
   background:var(--card-2);color:var(--brand);font-size:13px;line-height:1;
@@ -590,6 +591,29 @@ select{min-height:44px}
 .vopt-label{font-size:11.5px;font-weight:700;color:var(--muted)}
 .vopts .seg{flex:none}
 .vopts .pill{flex:0 0 auto;min-height:36px;font-size:11.5px;padding:6px 10px;max-width:100%}
+/* v16: 누적 뉴스 */
+.newstabs{margin:10px 0 0}
+.newstabs b{font-size:11px;font-weight:800;opacity:.8;margin-left:2px}
+.newstools{display:flex;flex-direction:column;gap:8px;margin:10px 0 2px;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:14px}
+.ns-stats{font-size:12px;font-weight:800;color:#4338ca}
+.ns-filters{display:flex;gap:6px;flex-wrap:wrap}
+.ns-filters .vfilter{min-height:32px;font-size:11.5px;padding:4px 10px}
+.ns-filters .vfilter b{font-size:10.5px;opacity:.75;margin-left:3px}
+.ns-acts{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ns-acts .linkbtn.danger{color:var(--danger,#b42318)}
+.newsday{display:flex;align-items:baseline;gap:8px;margin:14px 2px 6px;font-size:12px;color:var(--muted)}
+.newsday:first-child{margin-top:4px}
+.newsday b{font-size:13px;color:var(--ink);letter-spacing:-.01em}
+.newsday span{font-size:11px;font-weight:700;color:#4338ca;background:var(--brand-soft);border-radius:999px;padding:2px 8px}
+.chip.arch{background:#f1f5ff;color:#3b5bdb;border-color:#dbe4ff}
+.minibtn.danger{color:#b42318;border-color:#f3c7c2;background:#fff7f6}
+.nvocab{padding:9px 0;border-bottom:1px solid var(--line-2)}
+.nvocab:last-child{border-bottom:0}
+.nv-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.nv-top b{font-size:15px;color:var(--ink)}
+.nv-ko{font-size:12.5px;color:var(--ink-2);margin-top:2px}
+.nv-ex{font-size:12px;color:var(--muted);margin-top:3px;font-family:Georgia,"Times New Roman",serif}
+.nvocab .minibtn{margin-top:6px}
 .vnote{font-size:10.5px;line-height:1.5;color:var(--muted);margin-top:9px}
 .vnote span{color:var(--ok);font-weight:700}
 
@@ -706,6 +730,37 @@ select{min-height:44px}
 .ftx-tip{margin-top:7px;font-size:11.5px;line-height:1.5;color:#4338ca;background:#f3f2ff;border-left:3px solid var(--brand);border-radius:8px;padding:7px 9px}
 .ftx-say{border:1px solid var(--line);background:#fff;color:var(--muted);font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:999px;min-height:32px}
 .ftx-local{font-size:10px;color:var(--warn);font-weight:800}
+/* v16: 연속 회화 바 · 상태 배지 · 파형 */
+.ftx-live{flex:none;display:flex;align-items:center;gap:8px;padding:7px 10px;background:#f7f8fd;border-bottom:1px solid var(--line-2);flex-wrap:wrap}
+.ftx-livebtn{flex:none;border:1px solid #d9dcff;background:var(--brand-soft);color:#4338ca;font-weight:800;font-size:12px;padding:8px 12px;border-radius:999px;min-height:38px;white-space:nowrap}
+.ftx-livebtn.is-on{background:#0e9f6e;border-color:#0e9f6e;color:#fff}
+.ftx-phase{flex:1;min-width:0;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--muted);overflow:hidden}
+.ftx-phase span#ftPhaseTxt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ftx-dot{flex:none;width:9px;height:9px;border-radius:50%;background:#c7cdda}
+.ftx-phase.p-speak{color:#4338ca}
+.ftx-phase.p-speak .ftx-dot{background:#4f46e5;box-shadow:0 0 0 3px #e3e2ff}
+.ftx-phase.p-listen{color:#0e9f6e}
+.ftx-phase.p-listen .ftx-dot{background:#0e9f6e;box-shadow:0 0 0 3px #d6f6e8;animation:ftxpulse 1.1s infinite}
+.ftx-phase.p-think{color:#b45309}
+.ftx-phase.p-think .ftx-dot{background:#f59e0b;box-shadow:0 0 0 3px #fef0d3}
+.ftx-phase.p-retry{color:#b45309}
+.ftx-phase.p-retry .ftx-dot{background:#f59e0b;animation:ftxpulse .8s infinite}
+.ftx-wave{flex:none;display:inline-flex;align-items:flex-end;gap:2px;height:14px;width:26px;opacity:.25}
+.ftx-wave i{display:block;width:3px;height:5px;border-radius:2px;background:currentColor}
+.ftx-phase.p-listen .ftx-wave{opacity:1;color:#0e9f6e}
+.ftx-phase.p-speak .ftx-wave{opacity:1;color:#4f46e5}
+.ftx-phase.p-listen .ftx-wave i,.ftx-phase.p-speak .ftx-wave i{animation:ftxwave .9s infinite ease-in-out}
+.ftx-wave i:nth-child(2){animation-delay:.12s}
+.ftx-wave i:nth-child(3){animation-delay:.24s}
+.ftx-wave i:nth-child(4){animation-delay:.36s}
+.ftx-wave i:nth-child(5){animation-delay:.48s}
+@keyframes ftxwave{0%,100%{height:4px}50%{height:13px}}
+@keyframes ftxpulse{0%,100%{opacity:1}50%{opacity:.35}}
+/* v16: 기사 문장 한국어 해석 줄 */
+.ft-pbody{flex:1;min-width:0}
+.ft-pbody p{margin:0;font-size:14px;line-height:1.78;color:var(--ink-2);font-family:Georgia,"Times New Roman",serif}
+.ft-pbody p.ft-ko-p{font-family:inherit;font-size:12.5px;line-height:1.62;color:#5b6884;background:#f5f7fd;border-radius:8px;padding:6px 9px;margin-top:5px}
+.ft-p.ko-off .ft-ko-p{display:none}
 #ftStarters{flex:none;display:flex;gap:6px;overflow-x:auto;padding:8px 10px 6px;scrollbar-width:none;background:#fff}
 #ftStarters::-webkit-scrollbar{display:none}
 #ftPanel .inputrow{flex:none;padding:0 10px;background:#fff}
@@ -724,7 +779,7 @@ select{min-height:44px}
         <div class="brand-mark" aria-hidden="true">KT</div>
         <div class="brand-text">
           <h1>코리아타임즈 회화 코치</h1>
-          <p id="brandSub"><span class="ver-badge inline" id="appVer" title="앱 버전">v15</span><span id="brandSubTxt">English · 中文 AI Speaking Coach</span></p>
+          <p id="brandSub"><span class="ver-badge inline" id="appVer" title="앱 버전">v16</span><span id="brandSubTxt">English · 中文 AI Speaking Coach</span></p>
         </div>
       </div>
       <div class="langswitch" role="group" aria-label="학습 언어 선택">
@@ -767,6 +822,24 @@ select{min-height:44px}
         </div>
         <div class="feedlist" id="feedList"><p class="tiny muted">오늘의 헤드라인을 확인하는 중…</p></div>
         <p class="tiny muted" id="feedNote">앱을 열 때마다 오늘(KST) 기사 목록을 확인합니다. 각 줄은 원문으로 연결됩니다.</p>
+      </div>
+      <!-- v16: 오늘 뉴스 ↔ 날짜별 누적 뉴스 아카이브 -->
+      <div class="seg wide newstabs" id="newsTabs" role="group" aria-label="뉴스 보기">
+        <button type="button" data-news="today" class="is-on" aria-pressed="true">📰 오늘 뉴스</button>
+        <button type="button" data-news="archive" aria-pressed="false">📚 누적 뉴스 <b id="newsCount">0</b></button>
+      </div>
+      <div class="newstools" id="newsTools" hidden>
+        <div class="ns-stats" id="newsStats">누적 0편 · 완료 0편</div>
+        <div class="ns-filters" id="newsFilter" role="group" aria-label="누적 뉴스 거르기">
+          <button type="button" class="vfilter is-on" data-nf="all">전체 <b id="nfAll">0</b></button>
+          <button type="button" class="vfilter" data-nf="todo">미학습 <b id="nfTodo">0</b></button>
+          <button type="button" class="vfilter" data-nf="done">학습완료 <b id="nfDone">0</b></button>
+        </div>
+        <div class="ns-acts">
+          <button type="button" class="btn btn-brand btn-sm" id="btnNewsRandom">🎲 랜덤 복습 추천</button>
+          <button type="button" class="linkbtn" id="btnNewsExport">⬇ JSON 백업</button>
+          <button type="button" class="linkbtn danger" id="btnNewsClear">🗑 전체 정리</button>
+        </div>
       </div>
       <div class="section-head">
         <h3 id="top5Title">오늘의 코리아타임즈 Top 5</h3>
@@ -876,6 +949,11 @@ select{min-height:44px}
           <span class="grow" id="ftHead"></span>
           <button type="button" class="ftx-auto" id="ftAuto" aria-pressed="true">🔊 자동 읽기 ON</button>
         </div>
+        <!-- v16: 연속 회화 — AI가 말을 마치면 자동으로 마이크를 켜고, 「⏹ 회화 종료」 전까지 이어진다 -->
+        <div class="ftx-live" id="ftLiveBar">
+          <button type="button" class="ftx-livebtn" id="ftLiveBtn" aria-pressed="false">📞 연속 회화 시작</button>
+          <span class="ftx-phase" id="ftPhase"><span class="ftx-dot" aria-hidden="true"></span><span id="ftPhaseTxt">대기 중</span><span class="ftx-wave" id="ftWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></span>
+        </div>
         <div id="ftChat" class="chat" aria-live="polite"></div>
         <div class="chips" id="ftStarters" role="group" aria-label="추천 말문 트기"></div>
         <div class="inputrow" id="ftInputRow">
@@ -902,7 +980,7 @@ select{min-height:44px}
     <section id="view-vocab" class="view" aria-labelledby="vcTitle">
       <div class="page-head">
         <h2 id="vcTitle">📚 단어장</h2>
-        <p class="muted small" id="vcSub">오늘 기사 5편에서 고른 핵심 어휘 — 영어 단어와 한국어 뜻을 끊김 없이 무한 반복합니다.</p>
+        <p class="muted small" id="vcSub">오늘 기사 5편에서 고른 핵심 어휘 — 영어 단어 → 한국어 뜻 → 예문 → 예문 해석을 끊김 없이 무한 반복합니다.</p>
       </div>
 
       <div class="seg wide wbmode" id="vbMode" role="group" aria-label="단어장 보기">
@@ -929,7 +1007,7 @@ select{min-height:44px}
         <div class="vnow" id="vcNow" aria-live="polite">
           <div class="vnow-kicker" id="vcNowKicker">🔁 무한반복 대기 중</div>
           <div class="vnow-word" id="vcNowWord">▶ 를 누르면 단어가 계속 이어집니다</div>
-          <div class="vnow-ko" id="vcNowKo">단어 → 뜻 → 다음 단어 · ⏹ 정지 전까지 무한 반복</div>
+          <div class="vnow-ko" id="vcNowKo">단어 → 뜻 → 예문 → 예문 해석 · ⏹ 정지 전까지 무한 반복</div>
         </div>
         <div class="vctrl">
           <button type="button" class="btn btn-brand" id="vcPlay">▶ 무한반복 시작</button>
@@ -948,9 +1026,10 @@ select{min-height:44px}
             <button type="button" data-rate="1.2">1.2x</button>
           </div>
           <button type="button" class="pill is-on" id="vcReadKo" aria-pressed="true">🇰🇷 뜻 함께 읽기 ON</button>
+          <button type="button" class="pill is-on" id="vcExKo" aria-pressed="true">📖 예문·해석 ON</button>
           <button type="button" class="pill is-on" id="vcZh" aria-pressed="true">中文 병기 ON</button>
         </div>
-        <p class="vnote" id="vcNote"><span id="vcWl" hidden>🖥 화면 유지 중 · </span><span id="vcBg" class="bgpill">🔒 백그라운드 재생 준비</span> 재생 중에는 화면이 자동으로 꺼지지 않습니다. 잠금 화면·알림창·이어폰 버튼으로 ⏯ ⏮ ⏭ 조작이 됩니다. <b>화면이 꺼지면</b> 한국어 뜻 대신 내장 mp3 <b>예문</b>으로 계속 반복합니다.</p>
+        <p class="vnote" id="vcNote"><span id="vcWl" hidden>🖥 화면 유지 중 · </span><span id="vcBg" class="bgpill">🔒 백그라운드 재생 준비</span> 재생 중에는 화면이 자동으로 꺼지지 않습니다. 잠금 화면·알림창·이어폰 버튼으로 ⏯ ⏮ ⏭ 조작이 됩니다. <b>화면이 꺼져도</b> 내장 mp3로 <b>단어 → 한국어 뜻 → 예문 → 예문 해석</b>이 그대로 이어집니다.</p>
       </div>
 
       <div class="vfilters" id="vcFilter" role="group" aria-label="기사별 단어 고르기"></div>
@@ -1043,6 +1122,8 @@ select{min-height:44px}
         <input id="pitchRange" type="range" min="0.8" max="1.2" step="0.05" value="1">
         <label class="check"><input type="checkbox" id="setAutoRead"> 🔊 자동으로 읽어주기 (질문 · 원어민 문장)</label>
         <label class="check"><input type="checkbox" id="setLoop"> 🔁 무한 반복 재생 (⏹ 정지 전까지)</label>
+        <label class="check"><input type="checkbox" id="setReadKo" checked> 🇰🇷 기사 문장 해석 함께 듣기 — 영어 문장 → 한국어 해석 (내장 mp3)</label>
+        <label class="check"><input type="checkbox" id="setFtLive" checked> 📞 프리토킹 연속 회화 — AI 응답 뒤 자동으로 마이크 켜기 (「⏹ 회화 종료」까지)</label>
         <label class="check"><input type="checkbox" id="setDeviceFirst"> 🎙 기기 음성 우선 — 영국식 등 기기 목소리로 읽기 (잠금 화면 제어가 안 될 수 있음)</label>
         <p class="tiny muted"><b>내장 원어민 음성</b> — 오늘 기사 문단 82 · 단어 50 · 표현 25 · 질문 20 · 모범답변은 인터넷 없이도 원어민 mp3(영어 Aria · 중국어 Xiaoxiao)로 재생됩니다. 키가 없어도 브라우저 기계음보다 이 음성이 먼저 납니다.</p>
         <p class="tiny muted">iOS는 첫 탭에서 음성 엔진이 열립니다. 소리가 안 나면 질문 옆 🔊를 한 번 눌러 주세요. Safari 공유 → <b>홈 화면에 추가</b>를 하면 전체화면 앱처럼 열립니다.</p>
@@ -1054,7 +1135,7 @@ select{min-height:44px}
         <h3>백그라운드 재생 (화면 꺼짐 · 잠금 화면)</h3>
         <p class="small muted">읽는 동안 앱이 뒤로 가거나 화면이 잠겨도 재생을 이어가고, 잠금 화면·알림창에서 <b>⏯ ⏮ ⏭</b>로 조작합니다. 지금 읽는 기사 제목과 문장(단어)이 함께 표시됩니다.</p>
         <label class="check"><input type="checkbox" id="setBgPlay" checked> 🔒 백그라운드 재생 사용 (Media Session)</label>
-        <p class="tiny muted"><b>v15 단어 무한반복</b> — 화면이 켜져 있을 때는 단어 → 뜻 순서로, 화면이 꺼지면 한국어 뜻 낭독 대신 <b>내장 원어민 mp3(단어 → 예문)</b>로 이어서 반복합니다. 잠금 화면에서도 끊기지 않습니다.</p>
+        <p class="tiny muted"><b>v16 단어 무한반복</b> — 화면이 켜져 있든 꺼져 있든 <b>단어 → 한국어 뜻 → 예문 → 예문 해석</b>을 모두 내장 mp3(영어 Aria · 한국어 SunHi)로 이어서 반복합니다. 기사 전문도 설정에서 <b>문장 해석 함께 듣기</b>를 켜면 영어 문장 → 한국어 해석 순서로 재생됩니다.</p>
         <p class="tiny muted" id="bgPlayState">상태 확인 중…</p>
         <div class="bgtips" id="bgTips">
           <b>Android Chrome</b>
@@ -1076,7 +1157,7 @@ select{min-height:44px}
 
       <div class="panel">
         <h3>데이터</h3>
-        <p class="small muted">학습 기록과 복습함은 이 브라우저의 저장소에만 남습니다. 서버로 보내지 않습니다.</p>
+        <p class="small muted">학습 기록과 복습함, 날짜별 누적 뉴스(최근 80편)는 이 브라우저의 저장소에만 남습니다. 서버로 보내지 않습니다. 누적 뉴스는 홈의 <b>📚 누적 뉴스</b>에서 JSON으로 백업할 수 있습니다.</p>
         <div class="row gap wrap">
           <button type="button" class="btn btn-ghost btn-sm" id="btnExport2">전체 백업</button>
           <button type="button" class="btn btn-danger-ghost btn-sm" id="btnWipe">모든 데이터 삭제</button>
@@ -1086,11 +1167,11 @@ select{min-height:44px}
 
       <div class="panel">
         <h3>앱 정보</h3>
-        <p class="small">코리아타임즈 회화 코치 · 기사 스냅샷 <span id="edition2"></span> · <span class="ver-badge dark" id="appVer2">v15</span></p>
+        <p class="small">코리아타임즈 회화 코치 · 기사 스냅샷 <span id="edition2"></span> · <span class="ver-badge dark" id="appVer2">v16</span></p>
         <div class="row gap wrap mt8">
           <button type="button" class="btn btn-ghost btn-sm" id="btnAppUpdate">🔄 새 버전 받기</button>
         </div>
-        <p class="tiny muted">지금 화면이 <b>v15</b>보다 오래되었다면 이 버튼을 누르세요 — 캐시를 비우고 새 화면(💬 AI 프리토킹 · 화면이 꺼져도 이어지는 단어 무한반복 포함)을 받습니다.</p>
+        <p class="tiny muted">지금 화면이 <b>v16</b>보다 오래되었다면 이 버튼을 누르세요 — 캐시를 비우고 새 화면(🔒 화면 꺼짐에도 이어지는 한국어 뜻·해석 오디오 · 📞 종료 전까지 계속되는 연속 AI 회화 · 📚 날짜별 누적 뉴스 학습 포함)을 받습니다.</p>
         <p class="small muted">질문·교정은 학습용입니다. 기사 내용의 정확한 판단은 원문을 확인하세요.</p>
       </div>
     </section>
@@ -1196,7 +1277,8 @@ var KT_DATA = {
           "ko": "후보자, 지명된 사람",
           "ex": "Kang Kum-sil, the nominee to lead the National Intelligence Service, told lawmakers Friday that she would make a U.S. visit her first priority.",
           "zh": "被提名人",
-          "pinyin": "bèi tí míng rén"
+          "pinyin": "bèi tí míng rén",
+          "exKo": "국가정보원을 이끌 후보자인 강금실 씨는 금요일 의원들에게 미국 방문을 최우선으로 하겠다고 밝혔습니다."
         },
         {
           "en": "confirmation hearing",
@@ -1204,7 +1286,8 @@ var KT_DATA = {
           "ko": "인사청문회",
           "ex": "At a separate confirmation hearing, Culture Minister nominee Kang Yu-jung defended her decision to use leftover political donations.",
           "zh": "人事听证会",
-          "pinyin": "rénshì tīngzhèng huì"
+          "pinyin": "rénshì tīngzhèng huì",
+          "exKo": "별도의 인사청문회에서 강유정 문화부 장관 후보자는 남은 정치자금을 사용한 결정을 해명했습니다."
         },
         {
           "en": "denuclearization",
@@ -1212,7 +1295,8 @@ var KT_DATA = {
           "ko": "비핵화",
           "ex": "In her opening remarks, the nominee called denuclearization of the Korean Peninsula “a goal we cannot give up.”",
           "zh": "无核化",
-          "pinyin": "wúhéhuà"
+          "pinyin": "wúhéhuà",
+          "exKo": "모두발언에서 후보자는 한반도 비핵화를 포기할 수 없는 목표라고 불렀습니다."
         },
         {
           "en": "withhold",
@@ -1220,7 +1304,8 @@ var KT_DATA = {
           "ko": "(정보 등을) 제공하지 않다, 보류하다",
           "ex": "Han claimed that Washington was withholding intelligence on North Korean nuclear facilities.",
           "zh": "不提供，扣留",
-          "pinyin": "bù tígōng, kòuliú"
+          "pinyin": "bù tígōng, kòuliú",
+          "exKo": "한 의원은 워싱턴이 북한 핵시설 관련 정보를 제공하지 않고 있다고 주장했습니다."
         },
         {
           "en": "uranium enrichment",
@@ -1228,7 +1313,8 @@ var KT_DATA = {
           "ko": "우라늄 농축",
           "ex": "Chung told lawmakers that North Korea was operating a uranium enrichment facility in Kusong.",
           "zh": "铀浓缩",
-          "pinyin": "yóu nóngsuō"
+          "pinyin": "yóu nóngsuō",
+          "exKo": "정 장관은 의원들에게 북한이 구성에서 우라늄 농축 시설을 운영하고 있다고 말했습니다."
         },
         {
           "en": "political neutrality",
@@ -1236,7 +1322,8 @@ var KT_DATA = {
           "ko": "정치적 중립",
           "ex": "She said the NIS director must uphold the Constitution and safeguard the agency’s political neutrality.",
           "zh": "政治中立",
-          "pinyin": "zhèngzhì zhōnglì"
+          "pinyin": "zhèngzhì zhōnglì",
+          "exKo": "그녀는 국정원장이 헌법을 수호하고 기관의 정치적 중립을 지켜야 한다고 말했습니다."
         },
         {
           "en": "honorary position",
@@ -1244,7 +1331,8 @@ var KT_DATA = {
           "ko": "명예직",
           "ex": "“It was an unpaid honorary position. I wasn’t even reimbursed for travel,” she said.",
           "zh": "名誉职位",
-          "pinyin": "míngyù zhíwèi"
+          "pinyin": "míngyù zhíwèi",
+          "exKo": "무보수 명예직이었고 출장비도 받지 못했다고 그녀는 말했습니다."
         },
         {
           "en": "leftover",
@@ -1252,7 +1340,8 @@ var KT_DATA = {
           "ko": "쓰고 남은, 잔여의",
           "ex": "She used more than 150 million won in leftover political donations to make farewell payments to nine aides.",
           "zh": "剩余的",
-          "pinyin": "shèngyú de"
+          "pinyin": "shèngyú de",
+          "exKo": "그녀는 남은 정치자금 1억5천만 원이 넘는 돈으로 보좌관 9명에게 송별금을 지급했습니다."
         },
         {
           "en": "severance pay",
@@ -1260,7 +1349,8 @@ var KT_DATA = {
           "ko": "퇴직금, 해고 보상금",
           "ex": "“I said the aides had no severance pay. What I meant was that it was far too low,” she said.",
           "zh": "遣散费",
-          "pinyin": "qiǎnsàn fèi"
+          "pinyin": "qiǎnsàn fèi",
+          "exKo": "보좌관들에게 퇴직금이 없다고 말했고, 제 뜻은 그것이 너무 적다는 것이었다고 그녀는 말했습니다."
         },
         {
           "en": "school zone",
@@ -1268,7 +1358,8 @@ var KT_DATA = {
           "ko": "어린이보호구역(스쿨존)",
           "ex": "Bae said five traffic violations in 2023 occurred in school zones.",
           "zh": "儿童保护区",
-          "pinyin": "értóng bǎohùqū"
+          "pinyin": "értóng bǎohùqū",
+          "exKo": "배 의원은 2023년 교통법규 위반 5건이 어린이보호구역에서 발생했다고 말했습니다."
         }
       ],
       "expressions": [
@@ -1401,7 +1492,28 @@ var KT_DATA = {
         }
       ],
       "tabKo": "국정원장 후보 청문회",
-      "tabZh": "国情院长听证会"
+      "tabZh": "国情院长听证会",
+      "bodyKo": [
+        "국가정보원을 이끌 후보자로 지명된 강금실 씨는 금요일 의원들에게, 임명되면 미국 방문을 최우선으로 하겠다고 밝히며 정보 협력을 강화하고 싶다고 말했습니다.",
+        "별도의 인사청문회에서 강유정 문화체육관광부 장관 후보자는 국회의원직을 사퇴하면서 남은 정치자금 1억5천만 원이 넘는 돈으로 보좌관 9명에게 송별금을 준 결정을 해명했습니다.",
+        "국정원장이 되면 가장 먼저 하고 싶은 일이 미국 방문 일정을 잡는 것이라고, 후보자는 야당 국민의힘 한기호 의원의 질의에 답하며 국회 정보위원회에서 말했습니다.",
+        "그녀는 국정원이 이미 미국 측과 정보 협력 강화를 논의하고 있다고 말했습니다. 한 의원은 워싱턴이 북한 핵시설 관련 정보를 제공하지 않고 있다고 주장하며 양국이 정보 공유를 복원해야 한다고 촉구했습니다.",
+        "한국과 미국 사이의 더 강한 정보 협력이 한반도 평화를 지키는 열쇠라고 믿는다고 그녀는 말했습니다.",
+        "한국 군 당국은 4월에 미국이 북한 기술의 일부 측면에 대해 서울과 공유하는 위성 정보를 제한하기 시작했다고 밝혔습니다. 이 제한은 3월 정동영 통일부 장관이 의원들에게 북한이 평안북도 구성에서 우라늄 농축 시설을 운영하고 있다고 말한 뒤 나왔습니다. 통일부는 그의 발언이 공개된 정보에 근거했다고 밝혔습니다.",
+        "여당 더불어민주당 박지원 의원이 미·북 정상회담 전망을 묻자, 후보자는 양측 모두에서 관심의 신호를 보고 있다고 말했습니다.",
+        "양측 모두 회담을 원할 이유가 있고 최근 행보 일부는 회담에 열려 있음을 보여 준다며, 정상회담은 가능하다고 봅니다라고 그녀는 말했습니다. 그녀는 남북 정상회담도 함께 열리면 이상적이라는 박 의원의 말에 동의했습니다.",
+        "모두발언에서 후보자는 한반도 비핵화를 포기할 수 없는 목표라고 불렀습니다. 그녀는 북한의 핵무기와 미사일이 한국의 안보를 위협하는 한편, 남북이 평화롭게 공존하려면 평양과의 대화와 협력이 여전히 필요하다고 말했습니다.",
+        "그녀는 2024년 12월 3일 계엄 사태 이후 국정원이 아직 전환기에 있으며, 국정원장은 헌법을 수호하고 기관의 정치적 중립을 지켜야 한다고 말했습니다.",
+        "국민의힘 의원들은 그녀가 중국 북동부 치치하르와 옌볜 지방정부의 고문으로 일한 경력을 두고 직무 적합성에 의문을 제기했습니다.",
+        "무보수 명예직이었고 출장비도 받지 못했다고 그녀는 말했습니다. 그 일은 한국 기업의 투자 유치를 돕기 위한 것이었고, 아시아재단과 함께한 활동도 국제 경험의 또 다른 예라고 덧붙였습니다.",
+        "강유정 후보자는 국회 문화체육관광위원회에서, 지난해 의원직을 사퇴하고 대통령 대변인이 되면서 보좌관들이 갑자기 일자리를 잃었기 때문에 송별금을 지급했다고 말했습니다.",
+        "이 지급과 관련해 정치자금법 위반 혐의로 경찰에 고발장이 접수됐습니다.",
+        "보좌관들은 30분 만에 일자리를 잃었다고 그녀는 민주당 조계원 의원의 질의에 답하며 말했습니다. 더 일찍 알려주지 못해 미안했다고 덧붙였습니다.",
+        "이 후보자는 선거관리위원회의 해석과 대법원 판결, 관행이 이 지급을 뒷받침한다는 설명을 들었다고 말했습니다. 이후 지난 3년간 비슷한 지급을 한 의원 수를 252명에서 152명으로 정정했습니다.",
+        "보좌관들에게 퇴직금이 없다고 말했고, 제 뜻은 그것이 너무 적다는 것이었다고 그녀는 말했습니다.",
+        "민주당 최민희 의원은 보좌관들의 상황을 이해한다면서도, 쓰지 않은 정치자금은 원칙적으로 국가나 의원이 속한 정당으로 가야 한다고 덧붙였습니다.",
+        "국민의힘 배현진 의원은 후보자 차량과 관련된 교통법규 위반 26건을 언급하며, 2023년 위반 5건이 어린이보호구역에서 발생했다고 말했습니다. 후보자는 모든 경우에 자신이 운전한 것은 아니라고 하며 더 주의하지 못한 점을 사과했습니다."
+      ]
     },
     {
       "id": "banks-ai-agents",
@@ -1446,7 +1558,8 @@ var KT_DATA = {
           "ko": "~와 씨름하다, ~에 대응하려 애쓰다",
           "ex": "Local banks are grappling with a growing number of calls from AI agents acting on behalf of customers.",
           "zh": "努力应对",
-          "pinyin": "nǔlì yìngduì"
+          "pinyin": "nǔlì yìngduì",
+          "exKo": "지역 은행들은 고객을 대신해 행동하는 AI 에이전트의 전화가 늘면서 이에 대응하느라 애쓰고 있습니다."
         },
         {
           "en": "on behalf of",
@@ -1454,7 +1567,8 @@ var KT_DATA = {
           "ko": "~을 대신하여, ~을 대표하여",
           "ex": "Banks are seeing more calls from AI agents acting on behalf of customers.",
           "zh": "代表",
-          "pinyin": "dàibiǎo"
+          "pinyin": "dàibiǎo",
+          "exKo": "은행에는 고객을 대신해 행동하는 AI 에이전트의 전화가 더 많이 걸려오고 있습니다."
         },
         {
           "en": "delegate",
@@ -1462,7 +1576,8 @@ var KT_DATA = {
           "ko": "~에게 맡기다, 위임하다",
           "ex": "Customers are increasingly delegating phone calls to AI assistants.",
           "zh": "委托",
-          "pinyin": "wěituō"
+          "pinyin": "wěituō",
+          "exKo": "고객들은 점점 더 전화 통화를 AI 비서에게 맡기고 있습니다."
         },
         {
           "en": "gain traction",
@@ -1470,7 +1585,8 @@ var KT_DATA = {
           "ko": "인기를 얻다, 확산되다",
           "ex": "AI agents such as Pickle are gaining traction in Korea.",
           "zh": "流行起来，获得关注",
-          "pinyin": "liúxíng qǐlái, huòdé guānzhù"
+          "pinyin": "liúxíng qǐlái, huòdé guānzhù",
+          "exKo": "피클 같은 AI 에이전트가 한국에서 인기를 얻고 있습니다."
         },
         {
           "en": "identity verification",
@@ -1478,7 +1594,8 @@ var KT_DATA = {
           "ko": "신원 확인, 본인 인증",
           "ex": "Hana Bank has received calls about services requiring identity verification, such as checking transaction histories.",
           "zh": "身份验证",
-          "pinyin": "shēnfèn yànzhèng"
+          "pinyin": "shēnfèn yànzhèng",
+          "exKo": "하나은행에는 거래 내역 조회처럼 신원 확인이 필요한 서비스에 관한 전화가 걸려왔습니다."
         },
         {
           "en": "safeguard",
@@ -1486,7 +1603,8 @@ var KT_DATA = {
           "ko": "안전장치, 보호 조치",
           "ex": "Lenders are tightening safeguards over concerns about identity verification and financial security.",
           "zh": "保障措施",
-          "pinyin": "bǎozhàng cuòshī"
+          "pinyin": "bǎozhàng cuòshī",
+          "exKo": "대출 기관들은 신원 확인과 금융 보안 우려로 안전장치를 강화하고 있습니다."
         },
         {
           "en": "ninefold",
@@ -1494,7 +1612,8 @@ var KT_DATA = {
           "ko": "9배의",
           "ex": "Inquiries jumped to 335 in November from 38 in October, a nearly ninefold increase in just one month.",
           "zh": "九倍",
-          "pinyin": "jiǔ bèi"
+          "pinyin": "jiǔ bèi",
+          "exKo": "문의는 10월 38건에서 11월 335건으로 늘어 단 한 달 만에 거의 9배 증가했습니다."
         },
         {
           "en": "eligibility",
@@ -1502,7 +1621,8 @@ var KT_DATA = {
           "ko": "자격 (요건 충족)",
           "ex": "AI agents have asked about financial product eligibility and necessary documents.",
           "zh": "资格",
-          "pinyin": "zīgé"
+          "pinyin": "zīgé",
+          "exKo": "AI 에이전트들이 금융 상품 자격 요건과 필요 서류를 문의해 왔습니다."
         },
         {
           "en": "hang up",
@@ -1510,7 +1630,8 @@ var KT_DATA = {
           "ko": "전화를 끊다",
           "ex": "Employees may also hang up if suspected AI agents repeatedly ask the same questions.",
           "zh": "挂断电话",
-          "pinyin": "guàduàn diànhuà"
+          "pinyin": "guàduàn diànhuà",
+          "exKo": "의심되는 AI 에이전트가 같은 질문을 반복하면 직원들은 전화를 끊을 수도 있습니다."
         },
         {
           "en": "be barred from",
@@ -1518,7 +1639,8 @@ var KT_DATA = {
           "ko": "~하는 것이 금지되다",
           "ex": "At Shinhan Bank, AI agents are barred from seeking detailed information on financial products.",
           "zh": "被禁止",
-          "pinyin": "bèi jìnzhǐ"
+          "pinyin": "bèi jìnzhǐ",
+          "exKo": "신한은행에서는 AI 에이전트가 금융 상품의 세부 정보를 요청하는 것이 금지됩니다."
         }
       ],
       "expressions": [
@@ -1651,7 +1773,22 @@ var KT_DATA = {
         }
       ],
       "tabKo": "AI 비서의 은행 전화",
-      "tabZh": "AI代理致电银行"
+      "tabZh": "AI代理致电银行",
+      "bodyKo": [
+        "업계 관계자들은 금요일, 지역 은행들이 고객을 대신해 행동하는 인공지능 에이전트의 전화가 늘면서 이에 대응하느라 애쓰고 있으며, 신원 확인과 금융 보안에 대한 우려로 대출 기관들이 안전장치를 강화하고 있다고 밝혔습니다.",
+        "예약과 쇼핑 등 사용자를 대신해 각종 업무를 처리하는 AI 비서 피클 같은 AI 에이전트가 한국에서 확산되면서, 고객들은 점점 더 전화 통화를 AI 비서에게 맡기고 있습니다.",
+        "예를 들어 우리은행에서는 AI 에이전트를 통한 문의가 9월 49건, 10월 38건에서 11월 335건으로 급증해 단 한 달 만에 거의 9배 늘었습니다.",
+        "하나은행에는 금융 상품 자격 요건과 필요 서류부터 거래 내역 조회, 잔액 증명서 발급처럼 신원 확인이 필요한 서비스에 이르기까지 다양한 주제로 AI 에이전트의 전화가 걸려왔습니다.",
+        "AI 에이전트 사용이 늘면서 은행에는 어려움이 생깁니다. 콜센터 직원들은 특히 AI 에이전트가 계좌 정보 접근을 요청하거나 신원 확인이 필요한 서비스를 요구할 때, 그 에이전트가 고객을 대신할 권한이 있는지 판단해야 합니다.",
+        "이런 배경에서 국내 5대 은행인 KB국민, 신한, 하나, 우리, NH농협은행은 AI 에이전트가 거는 전화를 처리하기 위한 내부 지침을 도입했습니다.",
+        "KB국민은행은 고객센터 직원들에게 AI 에이전트로 확인된 발신자에게 그런 상담은 허용되지 않는다고 알리라고 지시합니다. 의심되는 AI 에이전트가 같은 질문을 반복하거나 본인 확인 질문에 적절히 답하지 못하면 전화를 끊어도 됩니다.",
+        "우리은행도 비슷한 방침을 채택해 직원들에게 AI 에이전트에게 상담이 불가하다고 안내하고 통화를 끝내라고 지시합니다. 하나은행은 고객 신원 확인과 개인정보 보호 필요성을 이유로, AI 에이전트를 쓰는 고객에게 은행에 직접 연락하라고 안내합니다.",
+        "신한은행에서는 AI 에이전트가 지점 위치 같은 은행 웹사이트의 기본 정보에는 접근할 수 있지만, 계좌 정보 요청을 포함해 신원 확인이 필요한 문의는 할 수 없습니다. 금융 상품의 세부 정보를 묻거나 보안 절차를 질문하는 것도 금지됩니다.",
+        "NH농협은행도 AI 에이전트에게 일반 정보를 제공하지만, 신원 확인이 필요한 문의라면 고객이 직접 은행에 연락하도록 안내합니다.",
+        "일부 은행은 AI 에이전트가 자사의 AI 고객 서비스 시스템과 상호작용하도록 허용합니다. NH농협에서는 AI 에이전트가 은행의 AI 고객 서비스 시스템과 자동 응답 시스템과 소통할 수 있습니다. 우리은행의 텔레뱅킹 서비스는 고객이 거래에 필요한 모든 개인·신용 정보를 제공한 경우 AI 에이전트가 계좌 잔액을 확인하고 이체를 할 수 있게 합니다.",
+        "AI 기반 금융 서비스 수요가 늘어날 것으로 예상되면서, 은행들은 고객이 AI 에이전트에 부여한 권한을 확인하고 금융 사고가 나면 누가 책임져야 하는지 정하는 방법을 마련해야 합니다.",
+        "지금까지 AI 에이전트가 직접 관련된 보안 사고 사례는 보고되지 않았지만, 은행들은 예방 차원에서 내부 지침을 강화하고 있다고 한 은행 업계 관계자는 말했습니다. 은행권만의 문제가 아니므로 당국이 AI 에이전트 처리 지침에 대해 더 폭넓은 대응을 마련해야 할 수 있다고 그는 덧붙였습니다."
+      ]
     },
     {
       "id": "korean-air-asiana",
@@ -1695,7 +1832,8 @@ var KT_DATA = {
           "ko": "규모의 경제",
           "ex": "Korean Air will harness economies of scale across procurement, maintenance and loyalty programs.",
           "zh": "规模经济",
-          "pinyin": "guīmó jīngjì"
+          "pinyin": "guīmó jīngjì",
+          "exKo": "대한항공은 조달과 정비, 마일리지 프로그램 전반에서 규모의 경제를 활용할 것입니다."
         },
         {
           "en": "capital-intensive",
@@ -1703,7 +1841,8 @@ var KT_DATA = {
           "ko": "자본집약적인",
           "ex": "In the capital-intensive aviation sector, competitiveness hinges on the efficient operation of high-value aircraft.",
           "zh": "资本密集型的",
-          "pinyin": "zīběn mìjíxíng de"
+          "pinyin": "zīběn mìjíxíng de",
+          "exKo": "자본집약적 항공업에서는 고가 항공기를 효율적으로 운용하는 것이 경쟁력을 좌우합니다."
         },
         {
           "en": "procurement",
@@ -1711,7 +1850,8 @@ var KT_DATA = {
           "ko": "조달, 구매",
           "ex": "By consolidating procurement volumes, the carrier expects stronger bargaining power with suppliers.",
           "zh": "采购",
-          "pinyin": "cǎigòu"
+          "pinyin": "cǎigòu",
+          "exKo": "조달 물량을 통합함으로써 항공사는 공급업체와 더 강한 협상력을 기대합니다."
         },
         {
           "en": "bargaining power",
@@ -1719,7 +1859,8 @@ var KT_DATA = {
           "ko": "교섭력, 협상력",
           "ex": "The merged carrier expects to gain stronger bargaining power with global suppliers.",
           "zh": "议价能力",
-          "pinyin": "yìjià nénglì"
+          "pinyin": "yìjià nénglì",
+          "exKo": "통합 항공사는 글로벌 공급업체와 더 강한 협상력을 얻을 것으로 기대합니다."
         },
         {
           "en": "streamline",
@@ -1727,7 +1868,8 @@ var KT_DATA = {
           "ko": "간소화하다, 효율화하다",
           "ex": "Korean Air will streamline overlapping offices, ground handling facilities and passenger lounges.",
           "zh": "精简，优化",
-          "pinyin": "jīngjiǎn, yōuhuà"
+          "pinyin": "jīngjiǎn, yōuhuà",
+          "exKo": "대한항공은 중복되는 사무소와 지상 조업 시설, 승객 라운지를 통합할 것입니다."
         },
         {
           "en": "maintenance, repair and overhaul (MRO)",
@@ -1735,7 +1877,8 @@ var KT_DATA = {
           "ko": "유지·보수·정비",
           "ex": "MRO capabilities will serve as another core growth engine for the merged carrier.",
           "zh": "维护、修理和大修",
-          "pinyin": "wéihù, xiūlǐ hé dàxiū"
+          "pinyin": "wéihù, xiūlǐ hé dàxiū",
+          "exKo": "정비 역량은 통합 항공사의 또 다른 핵심 성장 동력이 될 것입니다."
         },
         {
           "en": "in-house",
@@ -1743,7 +1886,8 @@ var KT_DATA = {
           "ko": "사내에서, 자체적으로",
           "ex": "Korean Air plans to bring more heavy maintenance in-house, reducing reliance on overseas contractors.",
           "zh": "在公司内部",
-          "pinyin": "zài gōngsī nèibù"
+          "pinyin": "zài gōngsī nèibù",
+          "exKo": "대한항공은 대형 정비를 더 많이 사내에서 처리해 해외 업체 의존도를 줄일 계획입니다."
         },
         {
           "en": "hangar",
@@ -1751,7 +1895,8 @@ var KT_DATA = {
           "ko": "격납고",
           "ex": "A new maintenance hangar near Incheon International Airport can house two wide-body jets at once.",
           "zh": "机库",
-          "pinyin": "jīkù"
+          "pinyin": "jīkù",
+          "exKo": "인천국제공항 인근의 새 정비 격납고는 광동체 항공기 2대를 동시에 수용할 수 있습니다."
         },
         {
           "en": "spare engine",
@@ -1759,7 +1904,8 @@ var KT_DATA = {
           "ko": "예비(여유) 엔진",
           "ex": "Joint management of spare engines will minimize redundant inventory.",
           "zh": "备用发动机",
-          "pinyin": "bèiyòng fādòngjī"
+          "pinyin": "bèiyòng fādòngjī",
+          "exKo": "예비 엔진을 공동 관리하면 중복 재고를 최소화할 수 있습니다."
         },
         {
           "en": "mileage program",
@@ -1767,7 +1913,8 @@ var KT_DATA = {
           "ko": "마일리지 프로그램",
           "ex": "Merging SKYPASS and Asiana Club will create a unified mileage program.",
           "zh": "里程计划",
-          "pinyin": "lǐchéng jìhuà"
+          "pinyin": "lǐchéng jìhuà",
+          "exKo": "스카이패스와 아시아나클럽을 합치면 통합 마일리지 프로그램이 만들어집니다."
         }
       ],
       "expressions": [
@@ -1900,7 +2047,21 @@ var KT_DATA = {
         }
       ],
       "tabKo": "아시아나 통합",
-      "tabZh": "韩亚整合"
+      "tabZh": "韩亚整合",
+      "bodyKo": [
+        "대한항공은 아시아나항공 통합 이후 조달과 정비, 마일리지 프로그램 전반에서 규모의 경제를 활용해 글로벌 경쟁력을 높이겠다고 금요일 밝혔습니다.",
+        "고가 항공기와 엔진의 효율적 운용이 경쟁력을 좌우하는 자본집약적 항공업에서, 목요일 마무리되는 이번 통합은 중복 비용을 없애는 동시에 새로운 수익원을 열 것으로 대한항공은 전망했습니다.",
+        "항공기 자재와 운용 서비스의 조달 물량을 통합함으로써, 통합 항공사는 글로벌 공급업체와 더 강한 협상력을 확보해 더 낮은 단가와 유리한 계약 조건을 얻을 것으로 기대합니다.",
+        "자산 규모가 커지면 보험료와 이자 비용, 항공기 운용 리스 비용을 줄이는 데 도움이 되어 재무 효율도 개선될 전망입니다.",
+        "주요 국제공항에서는 중복되는 사무소와 지상 조업 시설, 승객 라운지를 통합하고 IT 인프라를 결합해 인력과 시설 생산성을 극대화할 계획입니다.",
+        "유지·보수·정비 역량은 또 다른 핵심 성장 동력이 될 것입니다. 기술 전문성을 모으고 기단 규모를 키워, 대한항공은 대형 정비를 더 많이 사내에서 처리해 해외 업체 의존도를 줄이고 일정 운영의 유연성을 높일 계획입니다.",
+        "확대된 기단을 지원하기 위해 항공사는 인천 영종도에 새 엔진 정비 시설을 짓고 있으며, 2027년 아시아 최대 규모의 같은 종류 허브로 운영을 시작할 예정입니다.",
+        "인천국제공항 인근에는 광동체 항공기 2대와 협동체 항공기 1대를 동시에 수용할 수 있는 새 정비 격납고도 2027년 착공해 2029년 말 완공을 목표로 합니다. 이 시설들은 외국 항공사의 제3자 정비 주문을 받아낼 수 있는 기반이 될 것입니다.",
+        "비용 절감을 넘어 대한항공은 커진 자산 풀을 수익화할 계획입니다. 예비 엔진을 공동 관리하면 중복 재고를 줄이고 남는 자산을 임대할 수 있으며, 동일 기종 기단이 커지면 부품 공동 풀링 서비스로 사업을 확장할 수 있습니다.",
+        "소비자 측면에서는 대한항공의 스카이패스와 아시아나클럽 마일리지 프로그램을 합쳐 통합 회원 생태계를 만들 것입니다. 항공사는 결합된 고객 데이터를 활용해 맞춤형 혜택과 다양한 서비스를 제공할 계획입니다.",
+        "사업 규모와 핵심 역량을 결합해 운항 효율을 극대화하고 진정한 규모의 경제를 실현하겠다고 대한항공 관계자는 말했습니다. 글로벌 항공시장에서 차별화된 경쟁력을 확보하고 세계에서 가장 사랑받는 항공사로 성장하겠다고 그는 덧붙였습니다.",
+        "대한항공은 2020년 11월 아시아나항공 인수를 위해 1조8천억 원, 13억5천만 달러의 인수 제안을 공개했으며, 이 거래로 여객 수송 능력 기준 세계 10대 대형 항공사 중 하나가 될 예정입니다."
+      ]
     },
     {
       "id": "perfect-csat-score",
@@ -1955,7 +2116,8 @@ var KT_DATA = {
           "ko": "만점",
           "ex": "Park earned a perfect score on this year's CSAT.",
           "zh": "满分",
-          "pinyin": "mǎnfēn"
+          "pinyin": "mǎnfēn",
+          "exKo": "박 군은 올해 수능에서 만점을 받았습니다."
         },
         {
           "en": "live up to",
@@ -1963,7 +2125,8 @@ var KT_DATA = {
           "ko": "~에 부응하다, ~대로 해내다",
           "ex": "Park lived up to his pledge by achieving a perfect score through his own abilities.",
           "zh": "做到，不负",
-          "pinyin": "zuòdào, bùfù"
+          "pinyin": "zuòdào, bùfù",
+          "exKo": "박 군은 자신의 실력으로 만점을 받아 그 다짐에 부응했습니다."
         },
         {
           "en": "pledge",
@@ -1971,7 +2134,8 @@ var KT_DATA = {
           "ko": "다짐, 서약",
           "ex": "He lived up to his pledge.",
           "zh": "誓言，承诺",
-          "pinyin": "shìyán, chéngnuò"
+          "pinyin": "shìyán, chéngnuò",
+          "exKo": "그는 자신의 다짐을 지켰습니다."
         },
         {
           "en": "scrutiny",
@@ -1979,7 +2143,8 @@ var KT_DATA = {
           "ko": "(세밀한) 검증, 감시",
           "ex": "Perfect scorers were reluctant to reveal their identities, fearing public scrutiny.",
           "zh": "审视，严格审查",
-          "pinyin": "shěnxì, yángé shěnchá"
+          "pinyin": "shěnxì, yángé shěnchá",
+          "exKo": "만점자들은 대중의 세밀한 검증을 우려해 신원 공개를 꺼렸습니다."
         },
         {
           "en": "reluctant to",
@@ -1987,7 +2152,8 @@ var KT_DATA = {
           "ko": "~하기를 꺼리는",
           "ex": "Students with perfect scores have been reluctant to reveal their identities.",
           "zh": "不愿",
-          "pinyin": "bùyuàn"
+          "pinyin": "bùyuàn",
+          "exKo": "만점을 받은 학생들은 자신의 신원을 밝히기를 꺼려 왔습니다."
         },
         {
           "en": "come forward",
@@ -1995,7 +2161,8 @@ var KT_DATA = {
           "ko": "나서다, 공개적으로 밝히다",
           "ex": "Park decided to come forward despite concerns about public scrutiny.",
           "zh": "站出来",
-          "pinyin": "zhànchūlái"
+          "pinyin": "zhànchūlái",
+          "exKo": "박 군은 대중의 검증 우려에도 불구하고 나서기로 했습니다."
         },
         {
           "en": "mock exam",
@@ -2003,7 +2170,8 @@ var KT_DATA = {
           "ko": "모의고사",
           "ex": "He went to school on Saturdays to take mock exams that followed the actual CSAT schedule.",
           "zh": "模拟考试",
-          "pinyin": "mónǐ kǎoshì"
+          "pinyin": "mónǐ kǎoshì",
+          "exKo": "그는 토요일마다 실제 수능 일정에 맞춘 모의고사를 보러 학교에 갔습니다."
         },
         {
           "en": "wary of",
@@ -2011,7 +2179,8 @@ var KT_DATA = {
           "ko": "~을 경계하는, 조심하는",
           "ex": "I was wary of becoming addicted to social media.",
           "zh": "警惕，小心",
-          "pinyin": "jǐngtì, xiǎoxīn"
+          "pinyin": "jǐngtì, xiǎoxīn",
+          "exKo": "나는 소셜미디어 중독이 될까 경계했습니다."
         },
         {
           "en": "undermine",
@@ -2019,7 +2188,8 @@ var KT_DATA = {
           "ko": "약화시키다, 훼손하다",
           "ex": "Becoming addicted to short-form videos undermines your ability to read and comprehend longer texts.",
           "zh": "削弱，损害",
-          "pinyin": "xuēruò, sǔnhài"
+          "pinyin": "xuēruò, sǔnhài",
+          "exKo": "숏폼 영상 중독은 긴 글을 읽고 이해하는 능력을 떨어뜨립니다."
         },
         {
           "en": "affix",
@@ -2027,7 +2197,8 @@ var KT_DATA = {
           "ko": "접사(어근에 붙는 말)",
           "ex": "I couldn't clearly distinguish between word roots and affixes.",
           "zh": "词缀",
-          "pinyin": "cízhuì"
+          "pinyin": "cízhuì",
+          "exKo": "나는 어근과 접사를 명확히 구분하지 못했습니다."
         }
       ],
       "expressions": [
@@ -2160,7 +2331,32 @@ var KT_DATA = {
         }
       ],
       "tabKo": "수능 만점자",
-      "tabZh": "高考满分考生"
+      "tabZh": "高考满分考生",
+      "bodyKo": [
+        "AI를 이기겠다는 말이었습니다. 올해 대학수학능력시험에서 만점을 받은 광주 문성고등학교 3학년 박준혁 군이 시험을 보기 전 소셜미디어 단체 채팅방 프로필에 올린 글이었습니다.",
+        "인공지능을 이용한 부정행위 논란이 커지는 가운데, 박 군은 자신의 실력으로 만점을 받아 그 다짐을 지켰습니다. 국어와 수학, 생명과학Ⅱ, 화학Ⅱ, 영어, 한국사에서 한 문제도 틀리지 않았습니다.",
+        "금요일 학교에서 기자들을 만난 박 군은, AI를 둘러싼 논란이 널리 퍼진 상황에서 시험장에 들어가기 전 자신감을 북돋우려고 그 글을 올렸다고 말했습니다.",
+        "정말 만점을 받을 것이라고는 상상도 못 했다고 그는 말했습니다. 시험장에 들어갈 때도 내가 만점을 받지 않으면 누가 받겠느냐고 계속 되뇌었고, 이제 실제로 해내고 보니 그동안의 노력이 보상받은 것 같아 정말 기쁘다고 했습니다.",
+        "박 군은 1983년 개교 이래 문성고에서 수능 만점을 받은 첫 학생입니다. 금요일 학교 정문에는 축하 현수막이 걸렸습니다.",
+        "예년과 달리 올해 수능 만점자들은 AI 부정행위 파문 이후 대중의 검증과 실력 입증 요구를 우려해 신원 공개를 꺼려 왔습니다.",
+        "박 군은 그런 우려에도 불구하고 대중의 신뢰를 회복하는 데 도움이 되고 싶어 공개하기로 했다고 말했습니다.",
+        "AI 논란이 커지는 상황에서 만점 사실을 숨기는 것이 오히려 더 큰 논란을 일으킬 수 있다고 생각했다고 그는 말했습니다. 서로 불신하는 분위기를 극복하는 데 조금이나마 보탬이 되고 싶어 나서기로 했다고 덧붙였습니다.",
+        "시험은 사람의 인생을 바꿀 수 있는 중요한 과정이라며, 부정행위를 하는 분들에게 진짜 실력이 반영되지 않는 삶이 정말 행복할지 묻고 싶다고 그는 말했습니다.",
+        "올해 수능에서는 4명이 만점을 받아 지난해보다 1명 줄었습니다. 이 중 2명은 재학생이고 나머지 2명은 졸업생입니다. 나머지 재학생 만점자는 서울 경기고 학생으로 전해졌습니다.",
+        "박 군이 만점을 받은 비결은 단순했습니다. 공부와 스스로 생각하는 시간을 최대한 늘리는 것이었습니다.",
+        "좋은 성적을 받으려면 일정한 시간과 노력이 필요해서 매일 최소 10시간은 공부하려고 했다고 그는 말했습니다.",
+        "그는 3학년 2학기까지 학교 야간 자율학습에 참여했고, 토요일에는 실제 수능 일정에 맞춘 모의고사를 보러 학교에 갔습니다.",
+        "내신과 수능 준비를 따로 생각하기보다 수업과 교과서 개념에 집중하면서 더 깊이 파고들려고 했다고 그는 말했습니다. 친구들과 문제 풀이 방법을 나누고 서로 설명해 주며 함께 성장한 것이 큰 도움이 됐다고 덧붙였습니다.",
+        "박 군은 공부에 집중하려고 스마트폰도 포기했습니다. 폴더폰으로 바꾸고 인터넷이 필요할 때는 태블릿을 사용했습니다.",
+        "스마트폰을 쓰면 나를 통제하지 못할 것 같았다고 그는 말했습니다. 소셜미디어 중독이 될까 경계해서 인스타그램과 유튜브 사용을 줄이려고 스마트폰을 없앴다고 했습니다.",
+        "그는 수능을 준비하는 후배들에게도 소셜미디어를 멀리하라고 조언했습니다.",
+        "숏폼 영상에 중독되면 긴 글을 읽고 이해하는 능력이 떨어진다며, 적어도 인스타그램만큼은 멀리했으면 정말 좋겠다고 그는 말했습니다.",
+        "공부가 늘 쉽거나 즐겁지는 않았습니다. 박 군은 수학과 과학에는 자신이 있었지만 국어는 자주 어려워했고, 9월 모의평가 국어 영역에서는 83점을 받았습니다.",
+        "올해 시험 내내 끝까지 확신이 서지 않았던 한 문제도 국어 영역이었습니다. 어근과 접사를 명확히 구분하지 못해 많이 헷갈렸던 기억이 난다고 그는 말했습니다.",
+        "공부가 버거워질 때면 박 군은 노래방에 가거나 학교 운동장을 달리며 스트레스를 풀고 체력을 키웠습니다.",
+        "박 군은 지역균형 전형으로 서울대학교 의예과에 지원해 면접까지 마쳤습니다. 수능 성적을 계산한 뒤 다른 대학 면접은 가지 않기로 했고, 대학의 최종 합격 발표를 기다리고 있습니다.",
+        "생명과학에 아주 관심이 많고 사람 만나는 것도 정말 좋아한다며, 다양한 사람을 만나 도움을 주는 의사가 되고 싶다고 그는 말했습니다."
+      ]
     },
     {
       "id": "winter-box-office",
@@ -2205,7 +2401,8 @@ var KT_DATA = {
           "ko": "박스오피스, 흥행 수입",
           "ex": "The two movies are expected to bring another wave of fans to the box office.",
           "zh": "票房",
-          "pinyin": "piàofáng"
+          "pinyin": "piàofáng",
+          "exKo": "두 영화는 또 한 번 관객을 박스오피스로 불러 모을 것으로 기대됩니다."
         },
         {
           "en": "highly anticipated",
@@ -2213,7 +2410,8 @@ var KT_DATA = {
           "ko": "크게 기대되는",
           "ex": "Two highly anticipated Hollywood blockbusters have already sold more than 1.2 million tickets combined.",
           "zh": "备受期待的",
-          "pinyin": "bèishòu qīdài de"
+          "pinyin": "bèishòu qīdài de",
+          "exKo": "크게 기대되는 할리우드 블록버스터 두 편이 이미 합계 120만 장 넘는 티켓을 판매했습니다."
         },
         {
           "en": "advance ticket sales",
@@ -2221,7 +2419,8 @@ var KT_DATA = {
           "ko": "예매(판매)량",
           "ex": "“Avengers: Doomsday” topped the advance ticket sales chart with 945,878 tickets.",
           "zh": "预售",
-          "pinyin": "yùshòu"
+          "pinyin": "yùshòu",
+          "exKo": "어벤져스 둠스데이는 94만5,878장을 팔아 예매 순위 1위를 차지했습니다."
         },
         {
           "en": "account for",
@@ -2229,7 +2428,8 @@ var KT_DATA = {
           "ko": "(비율을) 차지하다",
           "ex": "The film accounted for 66.2 percent of all reservations.",
           "zh": "占",
-          "pinyin": "zhàn"
+          "pinyin": "zhàn",
+          "exKo": "이 영화는 전체 예매의 66.2퍼센트를 차지했습니다."
         },
         {
           "en": "mark",
@@ -2237,7 +2437,8 @@ var KT_DATA = {
           "ko": "기준점, (100만 장 같은) 경계 수치",
           "ex": "The movie is approaching the 1 million mark in advance ticket sales.",
           "zh": "大关",
-          "pinyin": "dàguān"
+          "pinyin": "dàguān",
+          "exKo": "이 영화는 예매 100만 장 기준에 다가가고 있습니다."
         },
         {
           "en": "franchise",
@@ -2245,7 +2446,8 @@ var KT_DATA = {
           "ko": "(영화) 시리즈물, 프랜차이즈",
           "ex": "The sales show the continued popularity of the Marvel superhero franchise.",
           "zh": "系列电影",
-          "pinyin": "xìliè diànyǐng"
+          "pinyin": "xìliè diànyǐng",
+          "exKo": "판매 실적은 마블 슈퍼히어로 프랜차이즈의 꾸준한 인기를 보여 줍니다."
         },
         {
           "en": "installment",
@@ -2253,7 +2455,8 @@ var KT_DATA = {
           "ko": "(시리즈의) 한 편",
           "ex": "“Dune: Part Three” is the final installment of Villeneuve's trilogy.",
           "zh": "（系列的）一部",
-          "pinyin": "yī bù"
+          "pinyin": "yī bù",
+          "exKo": "듄 파트 3는 빌뇌브 3부작의 마지막 편입니다."
         },
         {
           "en": "sequel",
@@ -2261,7 +2464,8 @@ var KT_DATA = {
           "ko": "속편",
           "ex": "Its sequel, “Avengers: Endgame,” surpassed 2 million in advance ticket sales.",
           "zh": "续集",
-          "pinyin": "xùjí"
+          "pinyin": "xùjí",
+          "exKo": "속편 어벤져스 엔드게임은 예매 200만 장을 넘어섰습니다."
         },
         {
           "en": "villain",
@@ -2269,7 +2473,8 @@ var KT_DATA = {
           "ko": "악당, 빌런",
           "ex": "Robert Downey Jr. returns to the franchise as the villain Doctor Doom.",
           "zh": "反派",
-          "pinyin": "fǎnpài"
+          "pinyin": "fǎnpài",
+          "exKo": "로버트 다우니 주니어가 빌런 닥터 둠으로 프랜차이즈에 돌아옵니다."
         },
         {
           "en": "tyrant",
@@ -2277,7 +2482,8 @@ var KT_DATA = {
           "ko": "폭군, 독재자",
           "ex": "Paul Atreides becomes a tyrant after gaining absolute power.",
           "zh": "暴君",
-          "pinyin": "bàojūn"
+          "pinyin": "bàojūn",
+          "exKo": "폴 아트레이데스는 절대 권력을 얻은 뒤 폭군이 됩니다."
         }
       ],
       "expressions": [
@@ -2410,7 +2616,22 @@ var KT_DATA = {
         }
       ],
       "tabKo": "겨울 극장가 예매 열풍",
-      "tabZh": "冬季票房预售热潮"
+      "tabZh": "冬季票房预售热潮",
+      "bodyKo": [
+        "두 편의 기대작 할리우드 블록버스터 어벤져스 둠스데이와 듄 파트 3가 다음 주 수요일 개봉을 앞두고 이미 합계 120만 장이 넘는 티켓을 판매하면서, 국내 영화관들은 바쁜 겨울 시즌을 준비하고 있습니다.",
+        "여름에 오디세이와 스파이더맨 브랜드 뉴 데이가 흥행한 데 이어, 이 두 영화는 연말 휴가철에 또 한 번 관객을 극장으로 불러 모을 것으로 기대됩니다.",
+        "금요일 영화진흥위원회에 따르면, 어벤져스 둠스데이는 오전 11시 기준 94만5,878장을 팔아 예매 순위 1위를 차지했고 전체 예매의 66.2퍼센트를 차지했습니다.",
+        "이 마블 스튜디오 영화는 스파이더맨 브랜드 뉴 데이가 세운 올해 예매 기록 93만4,415장을 이미 넘어섰습니다. 개봉까지 5일이 남은 가운데 새 어벤져스 영화는 예매 100만 장에 다가가고 있습니다.",
+        "이 영화는 12월 3일 예매가 열린 뒤 첫 24시간에 32만 장 넘게 팔리는 등 강한 수요를 보였습니다. 예매량은 일요일 50만 장, 화요일 70만 장, 수요일 80만 장을 넘어섰습니다.",
+        "이 같은 판매 호조는 시리즈 사이 7년의 공백에도 불구하고 마블 슈퍼히어로 프랜차이즈가 한국 팬들 사이에서 여전히 인기 있음을 보여 줍니다.",
+        "2018년 어벤져스 인피니티 워는 국내에서 개봉 전 100만 장 넘게 판매한 첫 영화가 됐습니다. 그 속편 어벤져스 엔드게임은 이듬해 예매 200만 장을 넘어섰습니다.",
+        "어벤져스 엔드게임은 이어 약 1,400만 관객을 끌어들여 한국 박스오피스 역사상 가장 많이 본 외국 영화가 됐습니다.",
+        "이번 영화의 가장 큰 흥행 요인 중 하나는 이전 마블 영화에서 아이언맨을 연기한 로버트 다우니 주니어입니다. 그는 이번에 빌런 닥터 둠으로 프랜차이즈에 돌아오며, 어벤져스와 판타스틱 포, 원작 엑스맨 영화의 슈퍼히어로들이 힘을 합쳐 그와 맞섭니다.",
+        "드니 빌뇌브 감독의 SF 3부작을 마무리하는 듄 파트 3도 순조롭게 출발했습니다.",
+        "이 영화는 금요일 오전 8시 기준 30만6,000장 넘게 팔려 예매 순위 2위에 올랐고 전체 예매의 21.6퍼센트를 차지했습니다. 시리즈 가운데 최고 예매 실적입니다.",
+        "프랭크 허버트의 소설을 원작으로 한 이 영화는 절대 권력을 얻은 뒤 폭군이 되는 폴 아트레이데스와, 그와 반대편에 서게 되는 사막 전사 연인 차니의 이야기를 그립니다.",
+        "두 할리우드 영화의 개봉은 현재 홍의정 감독이 연출하고 김윤석과 구교환이 출연한 스릴러 화이트 블래스트가 이끄는 국내 박스오피스를 뒤흔들 것으로 예상됩니다. 이 영화는 11월 18일 개봉 이후 약 120만 관객을 모았습니다."
+      ]
     }
   ]
 };
@@ -2496,8 +2717,7 @@ var FT = { open: false, reading: false, loop: false, article: null };
 function ftParaCount(a) { return (a && a.bodyEn && a.bodyEn.length) || 0; }
 
 function openFullText(id) {
-  var a = (id && typeof id === "object") ? id
-    : KT_DATA.articles.filter(function (x) { return x.id === id; })[0];
+  var a = (id && typeof id === "object") ? id : findArticle(id);
   if (!a) return;
   if (!ftParaCount(a)) {
     toast(isZH() ? "这篇文章没有保存全文。请打开原文链接。" : "이 기사는 전문이 저장되어 있지 않습니다. 원문 링크를 이용해 주세요.", 3200);
@@ -2526,20 +2746,24 @@ function openFullText(id) {
       '<p class="ftbar-note">' + esc(isZH() ? "⏮ ⏭ 按段落移动 · 未播放时按一次开始朗读" : "⏮ ⏭ 는 문단 단위로 이동 · 재생 전이라면 누르면 전문 읽기가 시작됩니다") + "</p>" +
     "</div>" +
     '<div class="ft-body">' + a.bodyEn.map(function (p, i) {
-      return '<div class="ft-p">' +
+      var koP = (a.bodyKo || [])[i];
+      return '<div class="ft-p' + (S.readKo === false ? " ko-off" : "") + '">' +
         '<button type="button" class="ft-spk" data-ft-para="' + i + '" aria-label="' +
           esc(isZH() ? (i + 1) + "段 朗读" : (i + 1) + "번 문단 읽기") + '">🔊</button>' +
-        "<p>" + esc(p) + "</p></div>";
+        '<div class="ft-pbody"><p class="ft-en">' + esc(p) + "</p>" +
+        (koP ? '<p class="ft-ko-p">🇰🇷 ' + esc(koP) + "</p>" : "") + "</div></div>";
     }).join("") + "</div>" +
     '<p class="ft-src">The Korea Times · <a href="' + esc(a.url || "#") + '" target="_blank" rel="noopener noreferrer">' +
       (isZH() ? "打开原文 ↗" : "원문 기사 열기 ↗") + "</a></p>";
   openSheet(isZH() ? "📰 文章全文" : "📰 기사 전문", body, [
     { label: isZH() ? "🔊 朗读全文" : "🔊 전문 읽기", id: "ftPlay", cls: "btn btn-brand", keep: true, fn: function () { readFullText(a, false); } },
     { label: isZH() ? "🔁 全文循环 OFF" : "🔁 전문 무한반복 OFF", id: "ftLoop", cls: "btn btn-ghost", keep: true, attrs: { "aria-pressed": "false" }, fn: function () { ftToggleLoop(a); } },
+    { label: S.readKo === false ? (isZH() ? "🇰🇷 文章释义 OFF" : "🇰🇷 문장 해석 OFF") : (isZH() ? "🇰🇷 文章释义 ON" : "🇰🇷 문장 해석 ON"), id: "ftKo", cls: "btn btn-ghost", keep: true, attrs: { "aria-pressed": S.readKo === false ? "false" : "true" }, fn: function () { ftKoSet(S.readKo === false); } },
     { label: isZH() ? "⏹ 停止" : "⏹ 정지", id: "ftStop", cls: "btn btn-ghost", keep: true, fn: function () { stopFullText(); } },
     { label: isZH() ? "关闭" : "닫기", cls: "btn btn-ghost" }
   ], { tall: true });
   ftControls();
+  ftKoPaint();
   $$("[data-ft-para]", $("#sheetBody")).forEach(function (b) {
     b.addEventListener("click", function () {
       var i = parseInt(b.dataset.ftPara, 10) || 0;
@@ -2588,8 +2812,12 @@ function ftEnqueue(a) {
   var n = ftParaCount(a);
   (a.bodyEn || []).forEach(function (p, i) {
     readEnqueue(p, S.rate, ftLabel(i + 1, n), false, false, a);
+    /* v16: 영어 문장 → 한국어 해석 (읽기 토글 기본 켜짐 · 해석 mp3 는 화면 꺼짐에도 재생) */
+    var ko = (a.bodyKo || [])[i];
+    if (S.readKo !== false && ko) readEnqueue(ko, S.rate, ftKoLabel(i + 1, n), false, false, a, true);
   });
 }
+function ftKoLabel(i, n) { return (isZH() ? "解释 " : "해석 ") + i + "/" + n; }
 function readFullText(a, loop) {
   readStop(true);   /* soft: speakSynth cancels a beat later, never in this tick */
   FT.article = a;   /* 잠금 화면 제목(nowTitle)이 지금 읽는 기사를 가리키게 */
@@ -2609,6 +2837,26 @@ function stopFullText() {
   readStop();
 }
 /* 시트의 재생/무한반복 버튼 문구를 현재 상태에 맞춘다 */
+/* v16: 문장 해석 함께 듣기 — 시트의 해석 줄과 재생 큐에 함께 적용 */
+function ftKoPaint() {
+  $$("#sheetBody .ft-p").forEach(function (p) { p.classList.toggle("ko-off", S.readKo === false); });
+  var b = $("#ftKo");
+  if (b) {
+    b.textContent = S.readKo === false ? (isZH() ? "🇰🇷 文章释义 OFF" : "🇰🇷 문장 해석 OFF") : (isZH() ? "🇰🇷 文章释义 ON" : "🇰🇷 문장 해석 ON");
+    b.classList.toggle("is-on", S.readKo !== false);
+    b.setAttribute("aria-pressed", S.readKo === false ? "false" : "true");
+  }
+}
+function ftKoSet(on) {
+  S.readKo = !!on;
+  saveSettings();
+  var sb = $("#setReadKo");
+  if (sb) sb.checked = !!S.readKo;
+  ftKoPaint();
+  toast(S.readKo
+    ? (isZH() ? "英文句子后接着听韩语解释。" : "영어 문장 뒤에 한국어 해석이 이어집니다.")
+    : (isZH() ? "只读英文原文。" : "영어 원문만 읽습니다."), 2400);
+}
 function ftControls() {
   var l = $("#ftLoop");
   if (l) {
@@ -2636,7 +2884,8 @@ var LS = {
   review: "ktc.review.v1",
   key: "ktc.key.v1",
   words: "ktc.words.v1",     /* 날짜별·기사별 누적 단어장 */
-  feed: "ktc.feed.v1"        /* 오늘의 코리아타임즈 헤드라인 캐시 */
+  feed: "ktc.feed.v1",       /* 오늘의 코리아타임즈 헤드라인 캐시 */
+  news: "ktc.newsArchive.v1" /* v16: 날짜별 누적 뉴스 아카이브 */
 };
 function lsGet(k, fallback) {
   try { var v = localStorage.getItem(k); return v == null ? fallback : JSON.parse(v); }
@@ -2666,14 +2915,16 @@ var S = {
   deviceFirst: false,   /* v14: 기본은 내장 mp3(실제 오디오) 우선 — 잠금 화면 제어 */
   bgPlay: true,
   ftAuto: true,         /* v15: 프리토킹 AI 응답 자동 읽기 */
+  ftLive: true,         /* v16: 프리토킹 연속 회화(자동 마이크) 기본 켜짐 */
+  readKo: true,         /* v16: 기사 문장 한국어 해석 함께 듣기 */
   model: "gpt-4o-mini",
   rate: 1,
   autoRead: false,
   loop: false,
   voiceURI: "",
   pitch: 1,
-  rec: { mr: null, chunks: [], stream: null, startedAt: 0, timer: null, mime: "", active: false, mode: "answer", cancel: false, engine: "", blob: null, blobUrl: "", target: "", done: false },
-  sr: { r: null, text: "", interim: "", active: false, stopRequested: false, failed: false, started: false, restarts: 0, code: "" },
+  rec: { mr: null, chunks: [], stream: null, startedAt: 0, timer: null, mime: "", active: false, mode: "answer", cancel: false, engine: "", blob: null, blobUrl: "", target: "", done: false, auto: false, silence: null },
+  sr: { r: null, text: "", interim: "", active: false, stopRequested: false, failed: false, started: false, restarts: 0, code: "", autoTimer: null },
   audio: null,
   busy: false,
   hintShown: {}
@@ -2695,6 +2946,8 @@ var S = {
   S.deviceFirst = !!st.deviceFirst;
   S.bgPlay = st.bgPlay !== false;
   S.ftAuto = st.ftAuto !== false;
+  S.ftLive = st.ftLive !== false;
+  S.readKo = st.readKo !== false;
 })();
 (function loadKey() {
   var k = sessionGet("ktc.key") || "";
@@ -2705,7 +2958,8 @@ function saveSettings() {
   lsSet(LS.settings, {
     lang: S.lang, model: S.model, rate: S.rate, autoRead: S.autoRead, loop: S.loop,
     voiceURI: S.voiceURI, pitch: S.pitch, remember: S.remember, pinned: S.pinned, accent: S.accent,
-    bgPlay: S.bgPlay, deviceFirst: S.deviceFirst, ftAuto: S.ftAuto
+    bgPlay: S.bgPlay, deviceFirst: S.deviceFirst, ftAuto: S.ftAuto,
+    ftLive: S.ftLive, readKo: S.readKo
   });
 }
 
@@ -2972,6 +3226,19 @@ function nativeAudioUrl(text) {
   if (!NATIVE_AUDIO_ON || !text) return "";
   var h = audioHash(text);
   return (h && NATIVE_AUDIO[h]) ? "audio/" + h + ".mp3" : "";
+}
+/* ---------- v16: 내장 한국어 뜻·해석 오디오 ----------
+   audio/ko/<해시>.mp3 는 edge-tts ko-KR-SunHiNeural 로 만든 한국어 음성이다.
+   화면이 꺼지면 모바일 OS 가 speechSynthesis 를 막기 때문에, 뜻과 해석도 실제
+   <audio> 로 재생해야 백그라운드에서 들린다. 해시 규칙은 영어 mp3 와 같다. */
+var KO_AUDIO = {"112yh95":1,"11mkp1":1,"120amtc":1,"12dlh2h":1,"12v8awc":1,"13ex4vl":1,"13v1lx1":1,"145p5m7":1,"14c2th1":1,"14grp30":1,"14isrw":1,"14rri8s":1,"14wgu5":1,"150kkc":1,"1617x79":1,"16fe3qf":1,"16psu0w":1,"16xc7e":1,"171jw52":1,"17mx3fl":1,"1806tr0":1,"18q8kkk":1,"18tj112":1,"19ls7ol":1,"19udsf1":1,"1a35o7g":1,"1a9yj0n":1,"1bjh9cg":1,"1boq8kx":1,"1c2bnc1":1,"1c647fz":1,"1ciltpx":1,"1djcu4n":1,"1dq7hpo":1,"1dqtywg":1,"1eo8dy8":1,"1epy6qb":1,"1fbzqqc":1,"1frn1lz":1,"1g19ox7":1,"1h7y7mj":1,"1i93u5f":1,"1if7mox":1,"1iub668":1,"1jh5vxf":1,"1jimoin":1,"1k70fqb":1,"1kje9b7":1,"1kl5pm5":1,"1krxmrc":1,"1l1zpl6":1,"1l3xh1":1,"1l4zqb0":1,"1lduyx3":1,"1m4z7f":1,"1nokwez":1,"1npmcmc":1,"1obn9pw":1,"1oo8hzc":1,"1opzlb0":1,"1po02zc":1,"1qbzs60":1,"1qi2xfy":1,"1qnpnog":1,"1r0cpgo":1,"1rdylrl":1,"1rknyon":1,"1so6g98":1,"1srj6y3":1,"1t0c8yz":1,"1t28vxh":1,"1tegj2z":1,"1tgu3py":1,"1ubwb85":1,"1v1rses":1,"1v2yhv2":1,"1vdjemy":1,"1we8hs3":1,"1whff53":1,"1y2e43n":1,"1yw61ip":1,"23ldhs":1,"2ei8yx":1,"2ers80":1,"2hiu5h":1,"2mk61":1,"305t5x":1,"34lu8":1,"37ogs4":1,"38m96i":1,"3ailtk":1,"3aoacp":1,"3ivv79":1,"3ru49o":1,"4cj8ap":1,"4sauxl":1,"4ssn8u":1,"4u6d92":1,"59100m":1,"5rfspa":1,"6auiw4":1,"7bkn40":1,"7zshvf":1,"8bju0p":1,"93wflw":1,"9fl8g":1,"air1xj":1,"aqi2qd":1,"arfyna":1,"br8yjv":1,"c9n65d":1,"cggudv":1,"cq2rvj":1,"daoyu4":1,"df17bx":1,"df6e27":1,"dgvkb":1,"dgx6cj":1,"duv568":1,"e4avhf":1,"e4pl1x":1,"ezuz6a":1,"fqekoc":1,"fsh0j4":1,"gap1k8":1,"gfy3nv":1,"giu8j3":1,"glwtft":1,"grey47":1,"h52uiu":1,"h5xfna":1,"ha9n8p":1,"hiebqs":1,"hqp3cf":1,"hu8tbn":1,"i86ou6":1,"icak7p":1,"is4om9":1,"k5jlns":1,"ka096i":1,"kgefug":1,"kh23ou":1,"khtxfc":1,"kndpe5":1,"l38szf":1,"lbeqzr":1,"ldqa6n":1,"lwlimz":1,"lwycd1":1,"m482lu":1,"mdug17":1,"mgte1":1,"nbyp3k":1,"nzi4p1":1,"o9kjp4":1,"obrksu":1,"olztsi":1,"p49yv1":1,"pjiznw":1,"pyie8h":1,"pzqduu":1,"q884m1":1,"qhf4cx":1,"ruqzjd":1,"slkydi":1,"t3m7ej":1,"t57ykt":1,"tsvog7":1,"tu3b36":1,"u5w2k6":1,"u7hvgw":1,"umn6wn":1,"wanc7u":1,"wsmwc2":1,"x5ximh":1,"xdq4no":1,"xsm398":1,"xuba40":1,"zg6yqn":1};
+var KO_AUDIO_ON = (function () {
+  try { return /^https?:$/.test(location.protocol); } catch (e) { return false; }
+})();
+function koAudioUrl(text) {
+  if (!KO_AUDIO_ON || !text) return "";
+  var h = audioHash(text);
+  return (h && KO_AUDIO[h]) ? "audio/ko/" + h + ".mp3" : "";
 }
 
 function normLang(l) { return String(l || "").toLowerCase().replace(/_/g, "-"); }
@@ -3329,6 +3596,11 @@ function speakOnce(text, rateOverride, done, langTag) {
   /* 1순위: 미리 만든 원어민 mp3 (키 불필요 · 즉시 재생 · iOS 탭 안에서 바로 play()) */
   var naUrl = preferDevice ? "" : nativeAudioUrl(text);
   if (naUrl) { playAudioUrl(naUrl, text, rate, fin, null, rate); return; }
+  /* v16: 한국어 뜻·해석은 내장 ko mp3 로 — 화면이 꺼져도 이어지고, 없을 때만 기기 음성 */
+  if (langTag && /^ko/i.test(langTag)) {
+    var koUrl = koAudioUrl(text);
+    if (koUrl) { playAudioUrl(koUrl, vocBgNow() ? "" : text, rate, fin, null, rate); return; }
+  }
   if (langTag) { speakSynthNatural(text, rate, fin, langTag); return; }
   if (ttsReady()) {
     var ttsRate = clamp(rate, 0.5, 1.5);
@@ -3961,14 +4233,23 @@ function readPump() {
   var gen = READ.gen;
   readBar(item.loop ? "loop" : "play", item.label);
   ftStatus(item.loop ? "loop" : "play", item.label);
+  /* v16: 해석 mp3 가 없는데 화면이 꺼져 있으면 기기 음성은 어차피 막힌다 — 바로 건너뛴다 */
+  if (item.ko && vocBgNow() && !koAudioUrl(item.text)) {
+    READ.cur = null;
+    READ.timer = setTimeout(function () { if (gen === READ.gen) readPump(); }, 0);
+    return;
+  }
   speakOnce(item.text, item.rate, function (ok) {
     if (gen !== READ.gen) return;
     READ.cur = null;
+    var d = item.done;
+    item.done = null;
     if (ok === false) READ.fails++; else READ.fails = 0;
     var more = READ.queue.length;
     if (READ.fails >= 3) {
       /* 3번 연속 소리가 나지 않으면 반복을 멈춘다 — 무한 재시도로 화면을 막지 않는다 */
       readStop();
+      if (d) d(false);
       ttsWarn(isZH()
         ? "\u8BED\u97F3\u64AD\u653E\u5931\u8D25\uFF0C\u5DF2\u505C\u6B62\u5FAA\u73AF\u3002\u8BF7\u68C0\u67E5\u9759\u97F3\u5F00\u5173\u540E\u518D\u6309 \uD83D\uDD0A\u3002"
         : "\uC74C\uC131\uC744 \uC7AC\uC0DD\uD558\uC9C0 \uBABB\uD574 \uBC18\uBCF5\uC744 \uBA48\uCD94\uC5C8\uC2B5\uB2C8\uB2E4. \uC544\uC774\uD3F0 \uC67C\uCABD \uBB34\uC74C \uC2A4\uC704\uCE58\uB97C \uD655\uC778\uD55C \uB4A4 \uD83D\uDD0A\uB97C \uB2E4\uC2DC \uB204\uB974\uC138\uC694.");
@@ -3981,19 +4262,21 @@ function readPump() {
         READ.queue.push(item);
         readPump();
       }, READ_GAP);
+      if (d) d(true);
       return;
     }
     READ.timer = setTimeout(function () {
       if (gen !== READ.gen) return;
       readPump();
     }, more ? 320 : 0);
-  });
+    if (d) d(ok !== false);
+  }, item.ko ? "ko-KR" : undefined);
 }
-function readEnqueue(text, rate, label, loop, auto, art) {
+function readEnqueue(text, rate, label, loop, auto, art, ko, done) {
   if (typeof VOC !== "undefined" && VOC.on) vocAbort();
   text = String(text == null ? "" : text).trim();
-  if (!text) return;
-  READ.queue.push({ text: text, rate: rate || S.rate, label: label || "", loop: !!loop, auto: !!auto, art: art || null });
+  if (!text) { if (done) done(false); return; }
+  READ.queue.push({ text: text, rate: rate || S.rate, label: label || "", loop: !!loop, auto: !!auto, art: art || null, ko: !!ko, done: done || null });
   if (!READ.cur) {
     /* a newer sentence takes over a loop that is waiting between passes */
     clearTimeout(READ.timer);
@@ -4006,9 +4289,9 @@ function readAuto(text, label) { readEnqueue(text, S.rate, label, false, true); 
 /* manual 🔊: 지금 것을 끊고 이 문장을 읽는다
    (soft stop: cancel() is left to speakSynth, which speaks a beat later —
    cancel-then-speak in the same tick is what WebKit drops) */
-function readNow(text, rate, label) {
-  if (!String(text == null ? "" : text).trim()) { readStop(); return; }
-  readStop(true); readEnqueue(text, rate, label, !!S.loop, false);
+function readNow(text, rate, label, done) {
+  if (!String(text == null ? "" : text).trim()) { readStop(); if (done) done(false); return; }
+  readStop(true); readEnqueue(text, rate, label, !!S.loop, false, null, false, done);
 }
 /* manual 🔁: 토글과 상관없이 이 문장을 무한 반복, 같은 문장이면 멈춤 */
 function readLoop(text, rate, label) {
@@ -4076,7 +4359,7 @@ window.addEventListener("focus", function () { recoverPlayback(); });
    ========================================================= */
 var VOC = {
   on: false, playing: false, paused: false, gen: 0, timer: null,
-  list: [], idx: 0, step: 0, part: "", rate: 1, readKo: true, showZh: true,
+  list: [], idx: 0, step: 0, part: "", rate: 1, readKo: true, readExKo: true, showZh: true,
   fails: 0, single: false
 };
 var VOC_GAP_EN_KO = 420;   /* 단어가 끝나고 뜻이 나오기까지 */
@@ -4090,7 +4373,7 @@ function vocabWords(filter) {
       out.push({
         key: a.id + "-" + wi,
         en: w.en || "", pos: w.pos || "", ko: w.ko || "",
-        ex: w.ex || "", zh: w.zh || "", pinyin: w.pinyin || "",
+        ex: w.ex || "", exKo: w.exKo || "", zh: w.zh || "", pinyin: w.pinyin || "",
         articleId: a.id,
         articleKo: a.titleKo || a.titleEn || "",
         articleEn: a.titleEn || "",
@@ -4164,6 +4447,12 @@ function renderVocab() {
     zhBtn.setAttribute("aria-pressed", VOC.showZh ? "true" : "false");
   }
   if (VOC.readKo === false) $("#vcReadKo") && $("#vcReadKo").setAttribute("aria-pressed", "false");
+  var exBtn = $("#vcExKo");
+  if (exBtn) {
+    exBtn.textContent = VOC.readExKo ? "📖 " + (isZH() ? "例句·释义 ON" : "예문·해석 ON") : "📖 " + (isZH() ? "例句·释义 OFF" : "예문·해석 OFF");
+    exBtn.classList.toggle("is-on", !!VOC.readExKo);
+    exBtn.setAttribute("aria-pressed", VOC.readExKo ? "true" : "false");
+  }
 }
 function vCard(w) {
   return '<article class="vcard" data-vid="' + esc(w.key) + '">' +
@@ -4200,19 +4489,22 @@ function vocNow(part) {
   if (!part) {
     kick.textContent = isZH() ? "🔁 循环待机" : "🔁 무한반복 대기 중";
     word.textContent = isZH() ? "按 ▶ 开始连续播放单词" : "▶ 를 누르면 단어가 계속 이어집니다";
-    ko.textContent = isZH() ? "单词 → 释义 → 下一个单词 · 直到 ⏹ 停止" : "단어 → 뜻 → 다음 단어 · ⏹ 정지 전까지 무한 반복";
+    ko.textContent = isZH() ? "单词 → 释义 → 例句 → 例句释义 · 直到 ⏹ 停止" : "단어 → 뜻 → 예문 → 예문 해석 · ⏹ 정지 전까지 무한 반복";
     return;
   }
   var w = VOC.list[VOC.idx] || {};
   var n = VOC.list.length;
   var tag = part === "ko" ? " · 🇰🇷 " + (isZH() ? "释义" : "뜻")
-    : part === "ex" ? " · 📖 " + (isZH() ? "例句" : "예문") : "";
+    : part === "ex" ? " · 📖 " + (isZH() ? "例句" : "예문")
+    : part === "exko" ? " · 🇰🇷 " + (isZH() ? "例句释义" : "예문 해석") : "";
   kick.textContent = (VOC.single ? (isZH() ? "🔂 只重复这一词" : "🔂 이 단어만 반복") : (isZH() ? "🔁 循环播放" : "🔁 무한반복")) +
     " · " + (VOC.idx + 1) + "/" + n + tag + (VOC.paused ? (isZH() ? " · ⏸ 暂停" : " · ⏸ 일시정지") : "");
   word.textContent = w.en || "";
   ko.textContent = part === "ex"
     ? ("📖 “" + (w.ex || "") + "”")
-    : ((part === "ko" ? "🇰🇷 " : "") + (w.ko || "") + (VOC.showZh && w.zh ? "  ·  " + w.zh : ""));
+    : part === "exko"
+      ? ("🇰🇷 " + (w.exKo || ""))
+      : ((part === "ko" ? "🇰🇷 " : "") + (w.ko || "") + (VOC.showZh && w.zh ? "  ·  " + w.zh : ""));
 }
 function vocUi() {
   var p = $("#vcPlay"), pa = $("#vcPause");
@@ -4227,14 +4519,13 @@ function vocUi() {
   if (wl) wl.hidden = !WAKE.lock;
 }
 /* ---- 재생 시작 ---- */
-function vocPlay(filter, startIdx) {
+/* 목록을 직접 받아 반복 재생 — 누적 뉴스의 핵심 단어도 같은 엔진을 쓴다 */
+function vocPlayList(list, startIdx, single) {
   readStop(true);   /* soft stop: keep cancel() out of the same tick as speak() */
-  var list = vocabWords(filter || vocabFilterValue());
-  if (!list.length) { toast(isZH() ? "没有单词。" : "단어가 없습니다.", 2600); return; }
+  if (!list || !list.length) { toast(isZH() ? "没有单词。" : "단어가 없습니다.", 2600); return; }
   VOC.list = list;
-  VOC.idx = Math.max(0, Math.min(list.length - 1, Math.round(startIdx || 0))); VOC.step = 0; VOC.fails = 0; VOC.single = false;
+  VOC.idx = Math.max(0, Math.min(list.length - 1, Math.round(startIdx || 0))); VOC.step = 0; VOC.fails = 0; VOC.single = !!single;
   VOC.rate = vocRate();
-  VOC.readKo = $("#vcReadKo") ? $("#vcReadKo").getAttribute("aria-pressed") !== "false" : true;
   VOC.on = true; VOC.playing = true; VOC.paused = false;
   VOC.part = "";
   VOC.gen++;
@@ -4242,16 +4533,14 @@ function vocPlay(filter, startIdx) {
   vocUi();
   vocStep();
 }
+function vocPlay(filter, startIdx) {
+  var list = vocabWords(filter || vocabFilterValue());
+  VOC.readKo = $("#vcReadKo") ? $("#vcReadKo").getAttribute("aria-pressed") !== "false" : true;
+  VOC.readExKo = $("#vcExKo") ? $("#vcExKo").getAttribute("aria-pressed") !== "false" : true;
+  vocPlayList(list, startIdx, false);
+}
 function vocPlayOne(w) {
-  readStop(true);   /* soft stop: keep cancel() out of the same tick as speak() */
-  VOC.list = [w];
-  VOC.idx = 0; VOC.step = 0; VOC.part = ""; VOC.fails = 0; VOC.single = true;
-  VOC.rate = vocRate();
-  VOC.on = true; VOC.playing = true; VOC.paused = false;
-  VOC.gen++;
-  if (S.bgPlay) { try { keepOn(); } catch (e) {} }
-  vocUi();
-  vocStep();
+  vocPlayList([w], 0, true);
 }
 /* ---- v15: 화면이 꺼져도 멈추지 않는 단어 반복 체인 ----
    v14 실측 원인:
@@ -4270,12 +4559,14 @@ function vocBgNow() {
 }
 /* 지금 단어에서 읽을 단계 — 화면이 꺼지면 뜻(TTS) 대신 예문 mp3 로 잇는다 */
 function vocSteps(w) {
+  /* v16: 단어 → 한국어 뜻 → 예문 → 예문 해석. 뜻·해석도 내장 mp3 라
+     화면이 꺼져 있어도 같은 순서로 이어진다(없으면 화면 켜짐에서만 기기 음성). */
   var out = ["en"];
-  if (vocBgNow()) {
-    if (w.ex) out.push("ex");      /* 화면 꺼짐: 한국어 뜻 대신 내장 mp3 예문 */
-    return out;
+  if (VOC.readKo && w.ko && (koAudioUrl(w.ko) || !vocBgNow())) out.push("ko");
+  if (VOC.readExKo && w.ex) {
+    out.push("ex");
+    if (w.exKo && (koAudioUrl(w.exKo) || !vocBgNow())) out.push("exko");
   }
-  if (VOC.readKo && w.ko) out.push("ko");
   return out;
 }
 /* 짧은 무음 WAV — 백그라운드에서도 타이머 없이 '쉼'을 만든다 */
@@ -4341,20 +4632,22 @@ function vocAfter(ms, fn) {
 function vocSay(text, kind, cb) {
   var t = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
   if (!t) { cb("skip"); return; }
-  var url = nativeAudioUrl(t);
+  var korean = (kind === "ko" || kind === "exko");
+  var url = korean ? koAudioUrl(t) : nativeAudioUrl(t);
   if (url) {
     /* 화면이 꺼졌을 때는 fallbackText 를 주지 않는다 — 실패해도 TTS 로 새지 않게 */
     playAudioUrl(url, vocBgNow() ? "" : t, VOC.rate, function (ok) { cb(ok ? "ok" : "fail"); }, null, VOC.rate);
     return;
   }
   if (vocBgNow() || !ttsAvailable()) { cb("skip"); return; }
-  speakOnce(t, VOC.rate, function (ok) { cb(ok === false ? "fail" : "ok"); }, kind === "ko" ? "ko-KR" : accentTag());
+  speakOnce(t, VOC.rate, function (ok) { cb(ok === false ? "fail" : "ok"); }, korean ? "ko-KR" : accentTag());
 }
 function vocPaint(part, w) {
   vocNow(part);
   vocMark();
   var idxTxt = (VOC.idx + 1) + "/" + VOC.list.length;
-  var tag = part === "ko" ? (isZH() ? "释义 " : "뜻 ") : part === "ex" ? (isZH() ? "例句 " : "예문 ") : (isZH() ? "单词 " : "단어 ");
+  var tag = part === "ko" ? (isZH() ? "释义 " : "뜻 ") : part === "ex" ? (isZH() ? "例句 " : "예문 ")
+    : part === "exko" ? (isZH() ? "例句释义 " : "예문 해석 ") : (isZH() ? "单词 " : "단어 ");
   readBar("loop", tag + idxTxt + " · " + (w.en || ""));
   /* 잠금 화면: 제목=단어, 아티스트=위치·기사 — 무한반복 내내 '재생 중' */
   msMeta((w.en || "") + (w.ko ? " · " + w.ko : ""),
@@ -4388,7 +4681,8 @@ function vocStep() {
   VOC.part = part;
   VOC.step = steps.indexOf(part);
   vocPaint(part, w);
-  var text = part === "ko" ? (w.ko || "") : part === "ex" ? (w.ex || "") : (w.en || "");
+  var text = part === "ko" ? (w.ko || "") : part === "ex" ? (w.ex || "")
+    : part === "exko" ? (w.exKo || "") : (w.en || "");
   vocSay(text, part, function (res) {
     if (gen !== VOC.gen || !VOC.on || !VOC.playing || VOC.paused) return;
     var bad = (res === "fail") || (res === "skip" && part === "en" && vocBgNow());
@@ -4540,6 +4834,15 @@ $("#vcReadKo").addEventListener("click", function () {
   this.textContent = VOC.readKo ? (isZH() ? "🇰🇷 连读释义 ON" : "🇰🇷 뜻 함께 읽기 ON") : (isZH() ? "🇰🇷 连读释义 OFF" : "🇰🇷 뜻 함께 읽기 OFF");
   this.classList.toggle("is-on", VOC.readKo);
   this.setAttribute("aria-pressed", VOC.readKo ? "true" : "false");
+});
+$("#vcExKo").addEventListener("click", function () {
+  VOC.readExKo = !VOC.readExKo;
+  this.textContent = VOC.readExKo ? (isZH() ? "📖 例句·释义 ON" : "📖 예문·해석 ON") : (isZH() ? "📖 例句·释义 OFF" : "📖 예문·해석 OFF");
+  this.classList.toggle("is-on", VOC.readExKo);
+  this.setAttribute("aria-pressed", VOC.readExKo ? "true" : "false");
+  toast(VOC.readExKo
+    ? (isZH() ? "单词 → 释义 → 例句 → 例句释义 循环。" : "단어 → 뜻 → 예문 → 예문 해석 순서로 반복합니다.")
+    : (isZH() ? "单词 → 释义 循环。" : "단어 → 뜻 순서로만 반복합니다."), 2400);
 });
 $("#vcZh").addEventListener("click", function () {
   VOC.showZh = !VOC.showZh;
@@ -5078,6 +5381,7 @@ function feedApply(items, src) {
   if (!items || !items.length) return false;
   FEED.items = items;
   lsSet(LS.feed, { date: kstKey(), src: src, at: nowISO(), items: items });
+  newsArchiveSync();         /* v16: 피드를 확인할 때마다 오늘 기사 누적 저장 */
   feedRender();
   return true;
 }
@@ -5115,36 +5419,221 @@ function feedLoad(force) {
     })
     .then(done, done);
 }
+/* =========================================================
+   v16: 📚 날짜별 누적 뉴스 — 오늘 기사를 localStorage 에 쌓고
+   지난 날짜 기사로 질문 연습·전문 읽기·핵심 단어·AI 프리토킹을 이어간다.
+   · 이미 저장된 기사는 학습 완료·학습 시각 메타를 유지한다
+   · 최근 80편·약 2.8M자까지 보관하고 넘치면 오래된 기사부터 정리한다
+   ========================================================= */
+var NEWS = { mode: "today", filter: "all", max: 80, maxChars: 2800000 };
+
+function newsLoad() {
+  var st = lsGet(LS.news, null);
+  if (!st || typeof st !== "object" || !(st.items instanceof Array)) st = { v: 1, items: [], updatedAt: "" };
+  if (!(st.hidden instanceof Array)) st.hidden = [];
+  return st;
+}
+function newsSave(st) {
+  st.updatedAt = nowISO();
+  var ok = lsSet(LS.news, st);
+  while (!ok && st.items.length > 1) { st.items.pop(); ok = lsSet(LS.news, st); }
+  return ok;
+}
+function newsSorted() {
+  var items = newsLoad().items.slice();
+  items.sort(function (a, b) {
+    return String(b.date || "").localeCompare(String(a.date || "")) ||
+      String(b._savedAt || "").localeCompare(String(a._savedAt || ""));
+  });
+  return items;
+}
+function findArticle(id) {
+  var a = KT_DATA.articles.filter(function (x) { return x.id === id; })[0];
+  if (a) return a;
+  var items = newsLoad().items;
+  for (var i = 0; i < items.length; i++) if (items[i].id === id) return items[i];
+  return null;
+}
+function newsLearned(id) {
+  var items = newsLoad().items;
+  for (var i = 0; i < items.length; i++) if (items[i].id === id && items[i]._learnedAt) return true;
+  var h = lsGet(LS.history, []) || [];
+  for (var j = 0; j < h.length; j++) {
+    if (h[j].articleId === id && (h[j].turns || []).length) return true;
+  }
+  return false;
+}
+function newsStats() {
+  var items = newsLoad().items, done = 0;
+  items.forEach(function (a) { if (newsLearned(a.id)) done++; });
+  return { total: items.length, done: done, todo: items.length - done };
+}
+function newsMarkStudied(id, turns) {
+  if (!id) return;
+  var st = newsLoad(), hit = false;
+  st.items.forEach(function (a) {
+    if (a.id !== id) return;
+    a._learnedAt = a._learnedAt || nowISO();
+    a._studiedAt = nowISO();
+    a._turns = Math.max(a._turns || 0, turns || 0);
+    hit = true;
+  });
+  if (hit) {
+    newsSave(st);
+    if (NEWS.mode === "archive") renderHome();
+    else newsCountPaint();
+  }
+}
+/* 오늘 기사(KT_DATA)를 누적 아카이브에 병합 — 중복은 내용만 갱신, 학습 메타는 보존 */
+function newsArchiveSync() {
+  var st = newsLoad(), changed = false, added = 0;
+  (KT_DATA.articles || []).forEach(function (a) {
+    if (!a || !a.id) return;
+    if (st.hidden.indexOf(a.id) >= 0) return;   /* 사용자가 정리한 기사는 다시 넣지 않는다 */
+    var idx = -1;
+    for (var i = 0; i < st.items.length; i++) if (st.items[i].id === a.id) { idx = i; break; }
+    var rec = JSON.parse(JSON.stringify(a));
+    if (idx >= 0) {
+      var old = st.items[idx];
+      rec._savedAt = old._savedAt || nowISO();
+      rec._learnedAt = old._learnedAt || "";
+      rec._studiedAt = old._studiedAt || "";
+      rec._turns = old._turns || 0;
+      st.items[idx] = rec;
+      changed = true;
+    } else {
+      rec._savedAt = nowISO();
+      st.items.unshift(rec);
+      added++;
+      changed = true;
+    }
+    rec._lastSeen = nowISO();
+  });
+  st.items.sort(function (a, b) { return String(b.date || "").localeCompare(String(a.date || "")); });
+  if (st.items.length > NEWS.max) { st.items = st.items.slice(0, NEWS.max); changed = true; }
+  while (st.items.length > 1 && JSON.stringify(st).length > NEWS.maxChars) { st.items.pop(); changed = true; }
+  if (changed || !st.updatedAt) newsSave(st);
+  newsCountPaint();
+  return added;
+}
+function newsCountPaint() {
+  var n = newsLoad().items.length;
+  var el = $("#newsCount");
+  if (el) el.textContent = n;
+  var st = newsStats();
+  var s1 = $("#newsStats");
+  if (s1) s1.textContent = (isZH() ? "累计 " + st.total + " 篇 · 完成 " + st.done + " 篇" : "누적 " + st.total + "편 · 완료 " + st.done + "편");
+  ["all", "todo", "done"].forEach(function (k) {
+    var b = $("#nf" + k.charAt(0).toUpperCase() + k.slice(1));
+    if (b) b.textContent = st[k];
+  });
+}
+function newsDateLabel(d) {
+  if (!d) return isZH() ? "日期不明" : "날짜 없음";
+  var p = String(d).split("-");
+  var label = p.length === 3 ? p[0] + "." + p[1] + "." + p[2] : d;
+  if (kstKey() === d) label += isZH() ? " · 今天" : " · 오늘";
+  return label;
+}
+function newsSection(a) { return (a.section && (a.section[S.lang] || a.section.en)) || ""; }
+function newsLevel(a) { return (a.level && (a.level[S.lang] || a.level.en)) || ""; }
+function newsToWords(a) {
+  return (a.vocab || []).map(function (w, i) {
+    return {
+      key: a.id + "-" + i, en: w.en || "", pos: w.pos || "", ko: w.ko || "",
+      ex: w.ex || "", exKo: w.exKo || "", zh: w.zh || "", pinyin: w.pinyin || "",
+      articleId: a.id, articleKo: a.titleKo || a.titleEn || "", articleEn: a.titleEn || "",
+      tab: a.tabKo || a.tabZh || ""
+    };
+  });
+}
+function newsCard(a, archive) {
+  var learned = archive ? newsLearned(a.id) : studiedToday(a.id);
+  var exps = expList(a).slice(0, 3).map(function (x) { return '<span class="expchip">' + esc(x) + "</span>"; }).join("");
+  var title = articleTitle(a);
+  return '<article class="acard" data-id="' + esc(a.id) + '">' +
+    '<div class="acard-top">' +
+      '<span class="chip">' + esc(newsSection(a)) + "</span>" +
+      (newsLevel(a) ? '<span class="chip lvl">' + esc(newsLevel(a)) + "</span>" : "") +
+      '<span class="chip date" title="' + esc(a.date || "") + '">' + esc(relDay(a.date)) + "</span>" +
+      (learned ? '<span class="chip done">✓ ' + (isZH() ? "已学完" : "학습 완료") + "</span>" : "") +
+      (archive ? '<span class="chip arch">' + (isZH() ? "已保存" : "저장됨") + "</span>" : "") +
+    "</div>" +
+    "<h4>" + esc(title) + "</h4>" +
+    (articleSub(a) ? '<p class="sub">' + esc(articleSub(a)) + "</p>" : "") +
+    '<p class="sum">' + esc((S.lang === "zh" ? a.summaryZh : a.summaryKo) || a.summaryEn || "") + "</p>" +
+    '<div class="exps">' + exps + "</div>" +
+    '<div class="acard-foot">' +
+      (ftParaCount(a) ? '<button type="button" class="btn btn-ft btn-sm" data-fulltext="' + esc(a.id) + '">' + (isZH() ? "📰 看全文" : "📰 기사 전문") + "</button>" : "") +
+      (archive ? '<button type="button" class="btn btn-ghost btn-sm" data-newsact="vocab">' + (isZH() ? "📚 核心单词" : "📚 핵심 단어") + "</button>" +
+                 '<button type="button" class="btn btn-ghost btn-sm" data-newsact="talk">' + (isZH() ? "💬 AI 自由对话" : "💬 AI 프리토킹") + "</button>" : "") +
+      '<a class="btn btn-ghost btn-sm" href="' + esc(a.url || "#") + '" target="_blank" rel="noopener noreferrer">' + (isZH() ? "原文 ↗" : "원문 ↗") + "</a>" +
+      '<button type="button" class="btn btn-brand btn-sm" data-start="' + esc(a.id) + '">' + (isZH() ? "开始练习" : "질문 연습") + "</button>" +
+      (archive ? '<button type="button" class="minibtn danger" data-delnews="' + esc(a.id) + '" aria-label="' + (isZH() ? "删除这篇" : "이 기사 정리") + '">🗑</button>' : "") +
+    "</div></article>";
+}
 function renderHome() {
   var list = $("#articleList");
-  var h = "";
-  KT_DATA.articles.forEach(function (a, i) {
-    var exps = expList(a).slice(0, 3).map(function (x) { return '<span class="expchip">' + esc(x) + "</span>"; }).join("");
-    h += '<article class="acard" data-id="' + esc(a.id) + '">' +
-      '<div class="acard-top">' +
-        '<span class="chip">' + esc((a.section && a.section[S.lang]) || a.section.en) + "</span>" +
-        '<span class="chip lvl">' + esc((a.level && a.level[S.lang]) || a.level.en) + "</span>" +
-        '<span class="chip date" title="' + esc(a.date) + '">' + esc(relDay(a.date)) + "</span>" +
-        (studiedToday(a.id) ? '<span class="chip done">✓ ' + (S.lang === "zh" ? "已学完" : "학습 완료") + "</span>" : "") +
-      "</div>" +
-      "<h4>" + esc(articleTitle(a)) + "</h4>" +
-      (articleSub(a) ? '<p class="sub">' + esc(articleSub(a)) + "</p>" : "") +
-      '<p class="sum">' + esc((S.lang === "zh" ? a.summaryZh : a.summaryKo) || a.summaryEn || "") + "</p>" +
-      '<div class="exps">' + exps + "</div>" +
-      '<div class="acard-foot">' +
-        (ftParaCount(a) ? '<button type="button" class="btn btn-ft btn-sm" data-fulltext="' + esc(a.id) + '">' + (S.lang === "zh" ? "📰 看全文" : "📰 기사 전문 보기") + "</button>" : "") +
-        '<a class="btn btn-ghost btn-sm" href="' + esc(a.url) + '" target="_blank" rel="noopener noreferrer">원문 ↗</a>' +
-        '<button type="button" class="btn btn-brand btn-sm" data-start="' + esc(a.id) + '">' + (S.lang === "zh" ? "开始练习" : "연습 시작") + "</button>" +
-      "</div>" +
-    "</article>";
+  if (!list) return;
+  var arch = NEWS.mode === "archive";
+  $$("#newsTabs [data-news]").forEach(function (b) {
+    var on = b.dataset.news === NEWS.mode;
+    b.classList.toggle("is-on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
   });
+  var tools = $("#newsTools");
+  if (tools) tools.hidden = !arch;
+  var h = "";
+  if (arch) {
+    newsCountPaint();
+    var arts = newsSorted().filter(function (a) {
+      var done = newsLearned(a.id);
+      return NEWS.filter === "todo" ? !done : NEWS.filter === "done" ? done : true;
+    });
+    if (!arts.length) {
+      h = '<div class="vempty">' + (isZH()
+        ? (NEWS.filter === "todo" ? "没有未学习的新闻。" : NEWS.filter === "done" ? "还没有学完的新闻。" : "还没有保存的新闻。")
+        : (NEWS.filter === "todo" ? "미학습 뉴스가 없습니다. 모두 학습했습니다." : NEWS.filter === "done" ? "아직 학습 완료한 뉴스가 없습니다." : "아직 저장된 뉴스가 없습니다.")) + "</div>";
+    } else {
+      var groups = {}, order = [];
+      arts.forEach(function (a) {
+        var d = a.date || "";
+        if (!groups[d]) { groups[d] = []; order.push(d); }
+        groups[d].push(a);
+      });
+      order.sort().reverse();
+      order.forEach(function (d) {
+        h += '<div class="newsday"><b>' + esc(newsDateLabel(d)) + "</b><span>" + groups[d].length + (isZH() ? "篇" : "편") + "</span></div>";
+        h += groups[d].map(function (a) { return newsCard(a, true); }).join("");
+      });
+    }
+    var st = newsStats();
+    $("#top5Title").textContent = isZH() ? "📚 累计新闻" : "📚 누적 뉴스";
+    $("#editionLine").textContent = isZH()
+      ? "累计 " + st.total + " 篇 · 完成 " + st.done + " 篇 · 未学习 " + st.todo + " 篇"
+      : "누적 " + st.total + "편 · 완료 " + st.done + "편 · 미학습 " + st.todo + "편 · 날짜별 최신순";
+  } else {
+    h = KT_DATA.articles.map(function (a) { return newsCard(a, false); }).join("");
+    $("#top5Title").textContent = isZH() ? "今日 Korea Times Top 5" : "오늘의 코리아타임즈 Top 5";
+    $("#editionLine").textContent = editionText();
+  }
   list.innerHTML = h;
-  $("#editionLine").textContent = editionText();
   $$("[data-start]", list).forEach(function (b) {
     b.addEventListener("click", function () { startPractice(b.dataset.start); });
   });
   $$("[data-fulltext]", list).forEach(function (b) {
     b.addEventListener("click", function () { openFullText(b.dataset.fulltext); });
+  });
+  $$("[data-newsact]", list).forEach(function (b) {
+    b.addEventListener("click", function () {
+      var id = b.closest(".acard") && b.closest(".acard").dataset.id;
+      if (!id) return;
+      if (b.dataset.newsact === "vocab") openNewsVocab(id);
+      else if (b.dataset.newsact === "talk") startNewsTalk(id);
+    });
+  });
+  $$("[data-delnews]", list).forEach(function (b) {
+    b.addEventListener("click", function () { newsDelete(b.dataset.delnews); });
   });
   renderStats();
   renderHeroStats();
@@ -5155,6 +5644,131 @@ function renderHome() {
   studiedTodayRefresh();
   if (S.view === "home") feedRender(0);
 }
+/* 누적 기사 1편을 바로 프리토킹으로 */
+function startNewsTalk(id) {
+  startPractice(id);
+  setTimeout(function () { if (S.article && !FTX.on) ftxSetMode(true); }, 260);
+}
+/* 누적 기사 핵심 단어 — 뜻·예문을 보고 바로 반복 청취 */
+function newsSayWord(w) {
+  readStop(true);
+  readEnqueue(w.en, S.rate, isZH() ? "单词" : "단어", false, false, null, false, function () {
+    if (w.ko) readEnqueue(w.ko, S.rate, isZH() ? "释义" : "뜻", false, false, null, true, function () {
+      if (w.ex) readEnqueue(w.ex, S.rate, isZH() ? "例句" : "예문", false, false, null, false);
+    });
+    else if (w.ex) readEnqueue(w.ex, S.rate, isZH() ? "例句" : "예문", false, false, null, false);
+  });
+}
+function openNewsVocab(id) {
+  var a = findArticle(id);
+  if (!a) { toast(isZH() ? "找不到这篇新闻。" : "기사를 찾을 수 없습니다."); return; }
+  var ws = a.vocab || [];
+  if (!ws.length) { toast(isZH() ? "这篇新闻没有核心单词。" : "이 기사에는 핵심 단어가 없습니다.", 2600); return; }
+  var body = '<p class="small muted">' + esc(articleTitle(a)) + " · " + ws.length + (isZH() ? " 个单词" : "개 단어") +
+    " · " + (isZH() ? "🔊 听单词→释义→例句" : "🔊 단어 → 뜻 → 예문") + "</p>" +
+    ws.map(function (w, i) {
+      return '<div class="nvocab" data-nv="' + i + '">' +
+        '<div class="nv-top"><b>' + esc(w.en) + "</b>" + (w.pos ? '<span class="vpos">' + esc(w.pos) + "</span>" : "") + "</div>" +
+        '<div class="nv-ko">' + esc(w.ko || "") + "</div>" +
+        (w.ex ? '<div class="nv-ex">“' + esc(w.ex) + "”</div>" : "") +
+        '<button type="button" class="minibtn brand" data-nvsay="' + i + '">🔊 ' + (isZH() ? "听" : "듣기") + "</button>" +
+      "</div>";
+    }).join("");
+  openSheet("📚 " + (isZH() ? "核心单词" : "핵심 단어"), body, [
+    { label: isZH() ? "🔁 全部听" : "🔁 전체 듣기", cls: "btn btn-brand", keep: true, fn: function () { closeSheet(); vocPlayList(newsToWords(a), 0, false); } },
+    { label: isZH() ? "📝 开始练习" : "📝 질문 연습", cls: "btn btn-ghost", fn: function () { closeSheet(); startPractice(a.id); } },
+    { label: isZH() ? "关闭" : "닫기", cls: "btn btn-ghost" }
+  ], { tall: true });
+  $$("[data-nvsay]", $("#sheetBody")).forEach(function (b) {
+    b.addEventListener("click", function () {
+      var w = ws[parseInt(b.dataset.nvsay, 10) || 0];
+      if (w) newsSayWord(w);
+    });
+  });
+}
+function newsDelete(id) {
+  var a = findArticle(id);
+  var title = a ? articleTitle(a) : id;
+  openSheet(isZH() ? "清理新闻" : "기사 정리",
+    "<p>" + (isZH() ? "要从累计新闻中删除这篇文章吗？学习记录不受影响。" : "누적 뉴스에서 이 기사를 정리할까요? 학습 기록은 그대로 남습니다.") + "</p>" +
+    "<p class='small'><b>" + esc(title) + "</b></p>",
+    [
+      { label: isZH() ? "取消" : "취소", cls: "btn btn-ghost" },
+      { label: isZH() ? "删除" : "정리하기", cls: "btn btn-danger", fn: function () {
+        var st = newsLoad();
+        st.items = st.items.filter(function (x) { return x.id !== id; });
+        if (st.hidden.indexOf(id) < 0) st.hidden.push(id);
+        newsSave(st);
+        renderHome();
+        toast(isZH() ? "已从累计新闻中删除。" : "누적 뉴스에서 정리했습니다.", 2400);
+      } }
+    ]);
+}
+function newsClearAll() {
+  var st = newsStats();
+  openSheet(isZH() ? "清理全部新闻" : "누적 뉴스 전체 정리",
+    "<p>" + (isZH()
+      ? "将删除累计的 " + st.total + " 篇文章。学习记录·单词本不受影响。删除后无法恢复。"
+      : "누적된 기사 " + st.total + "편을 모두 지웁니다. 학습 기록·단어장은 그대로 남습니다. 되돌릴 수 없습니다.") + "</p>",
+    [
+      { label: isZH() ? "取消" : "취소", cls: "btn btn-ghost" },
+      { label: isZH() ? "全部删除" : "전체 정리", cls: "btn btn-danger", fn: function () {
+        var st0 = newsLoad();
+        var hid = (st0.hidden || []).slice();
+        st0.items.forEach(function (x) { if (hid.indexOf(x.id) < 0) hid.push(x.id); });
+        (KT_DATA.articles || []).forEach(function (x) { if (hid.indexOf(x.id) < 0) hid.push(x.id); });
+        newsSave({ v: 1, items: [], hidden: hid, updatedAt: nowISO() });
+        renderHome();
+        toast(isZH() ? "累计新闻已全部清空。" : "누적 뉴스를 모두 정리했습니다.", 2600);
+      } }
+    ]);
+}
+function newsExport() {
+  var st = newsLoad();
+  var payload = { app: "Korea Times English Coach", exportedAt: nowISO(), count: st.items.length, items: st.items };
+  try {
+    var blob = new Blob([JSON.stringify(payload, null, 1)], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "ktc-news-archive-" + kstKey() + ".json";
+    a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { try { URL.revokeObjectURL(url); a.remove(); } catch (e) {} }, 4000);
+    toast(isZH() ? "已导出累计新闻 JSON。" : "누적 뉴스 " + st.items.length + "편을 JSON으로 내려받았습니다.", 3200);
+  } catch (e) {
+    toast(isZH() ? "导出失败。" : "JSON 백업에 실패했습니다.", 3200);
+  }
+}
+/* 🎲 랜덤 복습 추천: 미학습 우선, 모두 학습했으면 가장 오래된 기사 */
+function newsRandom() {
+  var items = newsSorted();
+  if (!items.length) { toast(isZH() ? "累计新闻还没有。明天打开应用时会自动保存。" : "누적 뉴스가 아직 없습니다. 내일 앱을 열면 오늘 기사가 자동 저장됩니다.", 3200); return; }
+  var todo = items.filter(function (a) { return !newsLearned(a.id); });
+  var pool = todo.length ? todo : items.slice().sort(function (a, b) { return String(a.date || "").localeCompare(String(b.date || "")); });
+  var pick = pool[Math.floor(Math.random() * pool.length)];
+  toast((todo.length ? "🎲 미학습 뉴스 추천 · " : "🎲 오래된 뉴스 복습 · ") + articleTitle(pick), 3400);
+  startPractice(pick.id);
+}
+/* ---------- 누적 뉴스 탭·도구 배선 ---------- */
+if ($("#newsTabs")) $("#newsTabs").addEventListener("click", function (e) {
+  var b = e.target.closest ? e.target.closest("[data-news]") : null;
+  if (!b) return;
+  NEWS.mode = b.dataset.news === "archive" ? "archive" : "today";
+  renderHome();
+});
+if ($("#newsFilter")) $("#newsFilter").addEventListener("click", function (e) {
+  var b = e.target.closest ? e.target.closest("[data-nf]") : null;
+  if (!b) return;
+  NEWS.filter = b.dataset.nf;
+  $$("#newsFilter .vfilter").forEach(function (x) { x.classList.toggle("is-on", x === b); });
+  renderHome();
+});
+if ($("#btnNewsRandom")) $("#btnNewsRandom").addEventListener("click", newsRandom);
+if ($("#btnNewsExport")) $("#btnNewsExport").addEventListener("click", newsExport);
+if ($("#btnNewsClear")) $("#btnNewsClear").addEventListener("click", newsClearAll);
+
 function renderHeroStats() {
   var h = lsGet(LS.history, []) || [];
   var rv = lsGet(LS.review, []) || [];
@@ -5500,7 +6114,7 @@ function beginSession(a) {
   setTimeout(askNext, 220);
 }
 function startPractice(id) {
-  var a = KT_DATA.articles.filter(function (x) { return x.id === id; })[0];
+  var a = findArticle(id);
   if (!a) { toast("기사를 찾을 수 없습니다."); return; }
   S.isCustom = false;
   beginSession(a);
@@ -5519,6 +6133,7 @@ function saveSession() {
   var saved = null;
   for (var k = 0; k < back.length; k++) if (back[k].id === S.session.id) saved = back[k];
   var good = ok && saved && (saved.turns || []).length === (S.session.turns || []).length;
+  if (good) newsMarkStudied(S.session.articleId, (S.session.turns || []).length);
   if (!good) {
     toast("저장 공간이 부족합니다. 기록을 JSON으로 내려받아 주세요.", 4200);
   }
@@ -5783,6 +6398,9 @@ function resetRec() {
   S.rec.chunks = [];
   S.rec.blob = null;
   S.rec.done = false;
+  S.rec.auto = false;
+  recSilenceStop();
+  clearTimeout(S.sr.autoTimer); S.sr.autoTimer = null;
   S.sr.text = ""; S.sr.interim = ""; S.sr.failed = false;
   S.sr.stopRequested = false; S.sr.started = false; S.sr.restarts = 0;
   stopSR();
@@ -5800,6 +6418,7 @@ function startRec(mode, target, forceRecord) {
   unlockAudio();
   readStop();   /* TTS·무한 반복이 마이크에 섞이지 않게 */
   S.rec.mode = mode || "answer";
+  S.rec.auto = !!(mode === "ft" && typeof FTL !== "undefined" && FTL.on);
   S.rec.target = target || "";
   S.rec.cancel = false;
   S.rec.mr = null;
@@ -5809,6 +6428,7 @@ function startRec(mode, target, forceRecord) {
   S.rec.done = false;
   S.rec.startedAt = Date.now();
   S.sr.text = ""; S.sr.interim = ""; S.sr.failed = false;
+  clearTimeout(S.sr.autoTimer); S.sr.autoTimer = null;
   S.sr.stopRequested = false; S.sr.started = false; S.sr.restarts = 0;
   var preferSR = !forceRecord && !!SRClass() && !sttReady() && !isStandalonePWA();
   if (!preferSR && !canRecordAudio()) {
@@ -5829,6 +6449,58 @@ function startRec(mode, target, forceRecord) {
   S.rec.timer = setInterval(updateRecClock, 300);
   if (S.rec.engine === "sr") startSR();
   else startRecorder();
+}
+/* v16: 연속 회화용 무음 감지 — 말이 끝나면(1.3초 무음) 자동으로 녹음을 멈춘다.
+   기기 음성인식(SR)이 없는 브라우저에서도 손을 대지 않고 대화가 이어진다. */
+function recSilenceStop() {
+  var s = S.rec.silence;
+  S.rec.silence = null;
+  if (!s) return;
+  try { clearTimeout(s.timer); } catch (e) {}
+  try { if (s.ctx && s.ctx.state !== "closed") s.ctx.close(); } catch (e2) {}
+}
+function recSilenceStart(stream) {
+  recSilenceStop();
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    var ctx = new AC();
+    var src = ctx.createMediaStreamSource(stream);
+    var an = ctx.createAnalyser();
+    an.fftSize = 1024;
+    src.connect(an);
+    var buf = new Uint8Array(an.fftSize);
+    var t0 = Date.now(), spokeAt = 0, quietAt = 0;
+    var st = { ctx: ctx, timer: null };
+    S.rec.silence = st;
+    var tick = function () {
+      if (S.rec.silence !== st || !S.rec.active || !S.rec.auto) { recSilenceStop(); return; }
+      try {
+        an.getByteTimeDomainData(buf);
+        var sum = 0;
+        for (var i = 0; i < buf.length; i++) { var v = (buf[i] - 128) / 128; sum += v * v; }
+        var rms = Math.sqrt(sum / buf.length);
+        var now = Date.now();
+        if (rms > 0.03) { spokeAt = now; quietAt = 0; }
+        else if (spokeAt && !quietAt) quietAt = now;
+        if (spokeAt && now - spokeAt > 450 && quietAt && now - quietAt > 1300) {
+          recSilenceStop();
+          stopRec(false);
+          return;
+        }
+        if (!spokeAt && now - t0 > 9000) {
+          recSilenceStop();
+          stopRec(true);
+          var live = (typeof FTL !== "undefined" && FTL.on);
+          if (live && ftlNoSpeech()) ftlListen(1200);
+          return;
+        }
+        if (now - t0 > 22000) { recSilenceStop(); stopRec(false); return; }
+      } catch (e) {}
+      st.timer = setTimeout(tick, 100);
+    };
+    tick();
+  } catch (e) { recSilenceStop(); }
 }
 function startRecorder() {
   if (!canRecordAudio()) { toast("이 브라우저는 녹음을 지원하지 않습니다. 텍스트로 입력해 주세요.", 3800); resetRec(); recUI(false); return; }
@@ -5869,6 +6541,7 @@ function startRecorder() {
         resetRec(); recUI(false);
       }
     }
+    try { if (S.rec.auto) recSilenceStart(stream); } catch (eS) {}
   }).catch(function (err) {
     var msg = "마이크를 사용할 수 없습니다.";
     var name = err && err.name ? String(err.name) : "";
@@ -5907,6 +6580,8 @@ function updateRecClock() {
 }
 function stopRec(cancel) {
   if (!S.rec.active) return;
+  recSilenceStop();
+  clearTimeout(S.sr.autoTimer); S.sr.autoTimer = null;
   S.rec.cancel = !!cancel;
   clearInterval(S.rec.timer);
   S.rec.active = false;
@@ -5935,6 +6610,11 @@ function finalizeRec() {
   if (S.rec.cancel) return;
   var blob = new Blob(chunks, { type: type });
   if (!blob.size || blob.size < 1200) {
+    /* v16: 연속 회화 — 빈 녹음이면 끝내지 않고 다시 듣는다 */
+    if (S.rec.auto && typeof FTL !== "undefined" && FTL.on) {
+      if (ftlNoSpeech()) ftlListen(1200);
+      return;
+    }
     toast("녹음이 비어 있습니다. 마이크 가까이에서 다시 말해 주세요.", 3800);
     return;
   }
@@ -6099,10 +6779,44 @@ function startSR() {
     S.sr.interim = itm;
     $("#recState").textContent = (S.sr.text + itm).slice(-46);
     updateRecClock();
+    /* v16: 연속 회화 — 말이 끝나면(최종 결과) 자동으로 마이크를 닫고 전송한다.
+       최종 결과 뒤 계속 인식이 재시작되어도 타이머를 다시 걸지 않는다(한 번만). */
+    if (S.rec.auto && S.rec.engine === "sr" && !S.sr.stopRequested && !S.sr.autoTimer) {
+      if (fin) {
+        S.sr.autoTimer = setTimeout(function () {
+          S.sr.autoTimer = null;
+          if (!S.rec.active || S.rec.engine !== "sr" || !S.rec.auto || S.sr.stopRequested) return;
+          if (!((S.sr.text || "") + (S.sr.interim || "")).trim()) return;
+          S.sr.interim = "";
+          stopRec(false);
+        }, 800);
+      } else if ((itm || "").trim()) {
+        S.sr.autoTimer = setTimeout(function () {
+          S.sr.autoTimer = null;
+          if (!S.rec.active || S.rec.engine !== "sr" || !S.rec.auto || S.sr.stopRequested) return;
+          if (!(S.sr.text || "").trim()) S.sr.text = (S.sr.interim || "");
+          S.sr.interim = "";
+          stopRec(false);
+        }, 2600);
+      }
+    }
   };
   r.onerror = function (ev) {
     var code = ev && ev.error ? String(ev.error) : "";
-    if (code === "no-speech" || code === "aborted") return;
+    if (code === "no-speech" || code === "aborted") {
+      /* v16: 연속 회화 — 무음이면 바로 끝내지 않고 다시 듣는다 */
+      if (code === "no-speech" && S.rec.auto && S.rec.engine === "sr" && typeof FTL !== "undefined" && FTL.on) {
+        if (!ftlNoSpeech()) {
+          S.sr.stopRequested = true;
+          S.rec.active = false;
+          clearInterval(S.rec.timer);
+          recUI(false);
+          try { r.abort(); } catch (eA) {}
+          S.sr.r = null;
+        }
+      }
+      return;
+    }
     S.sr.failed = true;
     S.sr.code = code;
     if (S.rec.active && S.rec.engine === "sr") {
@@ -6116,6 +6830,12 @@ function startSR() {
     }
   };
   r.onend = function () {
+    /* v16: 연속 회화 — 최종 발화를 이미 받았으면 다시 켜지 않고 바로 전송한다 */
+    if (S.rec.auto && S.rec.engine === "sr" && !S.sr.stopRequested && !S.sr.failed && (S.sr.text || "").trim()) {
+      clearTimeout(S.sr.autoTimer); S.sr.autoTimer = null;
+      stopRec(false);   /* active=false 까지 정리해야 다음 턴에 마이크가 다시 열린다 */
+      return;
+    }
     if (S.rec.active && S.rec.engine === "sr" && !S.sr.stopRequested && !S.sr.failed) {
       S.sr.restarts = (S.sr.restarts || 0) + 1;
       if (S.sr.restarts <= 12) {
@@ -6123,7 +6843,12 @@ function startSR() {
       }
       /* engine kept ending by itself: keep what we heard */
       if ((S.sr.text || "").trim()) finishSR(false);
-      else {
+      else if (S.rec.auto && typeof FTL !== "undefined" && FTL.on) {
+        S.rec.active = false;
+        clearInterval(S.rec.timer);
+        recUI(false);
+        if (ftlNoSpeech()) ftlListen(1000);
+      } else {
         S.rec.active = false;
         clearInterval(S.rec.timer);
         recUI(false);
@@ -6169,6 +6894,10 @@ function finishSR(cancel) {
       return;
     }
     if (S.sr.failed) return; /* the sheet is already open */
+    if (S.rec.auto && typeof FTL !== "undefined" && FTL.on) {
+      if (ftlNoSpeech()) ftlListen(1100);
+      return;
+    }
     showVoiceHelp("no-speech");
   }, IS_IOS ? 550 : 250);
 }
@@ -7102,6 +7831,10 @@ function syncReadToggles() {
   if (sb) sb.checked = !!S.bgPlay;
   var sf = $("#setDeviceFirst");
   if (sf) sf.checked = !!S.deviceFirst;
+  var sk = $("#setReadKo");
+  if (sk) sk.checked = S.readKo !== false;
+  var sl2 = $("#setFtLive");
+  if (sl2) sl2.checked = S.ftLive !== false;
 }
 function setAutoRead(on) {
   S.autoRead = !!on;
@@ -7165,7 +7898,7 @@ function wipeAll() {
     : "학습 기록, 복습함, 설정, 저장된 키가 이 기기에서 모두 삭제됩니다. 되돌릴 수 없습니다.") + "</p>", [
     { label: "취소", cls: "btn btn-ghost" },
     { label: "모두 삭제", cls: "btn btn-danger", fn: function () {
-      [LS.history, LS.review, LS.settings, LS.key, "ktc.custom.v1"].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+      [LS.history, LS.review, LS.settings, LS.key, LS.news, "ktc.custom.v1"].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
       try { sessionStorage.removeItem("ktc.key"); } catch (e) {}
       S.apiKey = ""; S.session = null; S.article = null;
       renderHome(); renderHistory(); renderReview(); renderSettingsState();
@@ -7314,9 +8047,14 @@ function ftxOpening(a) {
   var ask = q ? qMainText(q) : (isZH() ? "你读完这篇文章有什么想法？" : "What did you think when you read it?");
   return (core ? core + " " : (isZH() ? "我们先从这篇文章聊起。" : "Let's talk about today's article. ")) + ask;
 }
-function ftxRead(text) {
-  if (!FTX.auto || !String(text || "").trim()) return;
-  readNow(text, S.rate, isZH() ? "自由对话" : "프리토킹");
+function ftxRead(text, done) {
+  var t = String(text || "").trim();
+  if (!t) { if (done) done(false); return; }
+  /* v16: 연속 회화 중에는 자동 읽기가 꺼져 있어도 AI 응답을 읽어야 마이크로 넘어간다.
+     응답은 한 번만 읽는다(설정의 무한 반복과 무관) — 끝나면 바로 마이크로 넘어가야 하므로. */
+  if (!FTX.auto && !FTL.on) { if (done) done(false); return; }
+  readStop(true);
+  readEnqueue(t, S.rate, isZH() ? "自由对话" : "프리토킹", false, false, null, false, done);
 }
 function ftxBegin() {
   var a = S.article;
@@ -7339,9 +8077,10 @@ function ftxBegin() {
   var opening = ftxOpening(a);
   FTX.hist.push({ role: "coach", text: opening });
   ftxBubble("coach", opening);
-  ftxRead(opening);
+  ftxRead(opening, function () { if (FTL.on) ftlListen(); });
 }
 function ftxReset() {
+  if (typeof FTL !== "undefined" && FTL.on) ftlStop(true);
   FTX.on = false; FTX.busy = false; FTX.hist = []; FTX.article = null; FTX.greeted = "";
   var v = $("#view-practice");
   if (v) v.classList.remove("ft-mode");
@@ -7362,12 +8101,18 @@ function ftxSetMode(on) {
     if (b) { b.textContent = isZH() ? "❓ 回到问答练习" : "❓ 질문 연습으로"; b.classList.add("is-on"); }
     ftxAutoPaint();
     ftxStatePaint();
-    if (FTX.greeted !== (S.article && S.article.id)) ftxBegin();
-    else ftxScroll();
+    if (FTX.greeted !== (S.article && S.article.id)) {
+      if ((S.ftLive !== false || FTX._wantLive) && typeof FTL !== "undefined") ftlArm();   /* 오프닝부터 연속 회화 */
+      ftxBegin();
+    } else {
+      ftxScroll();
+      if ((S.ftLive !== false || FTX._wantLive) && typeof FTL !== "undefined" && !FTL.on) ftlStart();
+    }
     setTimeout(function () { try { $("#ftInput").focus(); } catch (e) {} }, 180);
     return;
   }
   FTX.on = false;
+  if (typeof FTL !== "undefined" && FTL.on) ftlStop(true);
   var v2 = $("#view-practice");
   if (v2) v2.classList.remove("ft-mode");
   var b2 = $("#btnFreeTalk");
@@ -7432,6 +8177,7 @@ function ftxSubmit(text, mode) {
   if (!text) { toast(isZH() ? "先说一句，或者输入文字。" : "답변을 입력하거나 말해 주세요."); return; }
   if (FTX.busy) return;
   if (!FTX.on) ftxSetMode(true);
+  if (FTL.on) { FTL.tries = 0; ftlPaint("think"); }
   var ta = $("#ftInput");
   if (ta) { ta.value = ""; ta.style.height = ""; }
   FTX.busy = true;
@@ -7446,7 +8192,8 @@ function ftxSubmit(text, mode) {
     if (!reply) reply = ftxLocalReply(text).reply;
     FTX.hist.push({ role: "coach", text: reply });
     ftxBubble("coach", reply, { tip: (r && r.tip) || "", local: !!(r && r.local) });
-    ftxRead(reply);
+    if (FTL.on) ftlPaint("speak");
+    ftxRead(reply, function () { if (FTL.on) ftlListen(); });
   }).catch(function () {
     ftxTyping(false);
     FTX.busy = false;
@@ -7454,7 +8201,8 @@ function ftxSubmit(text, mode) {
     var r = ftxLocalReply(text);
     FTX.hist.push({ role: "coach", text: r.reply });
     ftxBubble("coach", r.reply, { tip: "", local: true });
-    ftxRead(r.reply);
+    if (FTL.on) ftlPaint("speak");
+    ftxRead(r.reply, function () { if (FTL.on) ftlListen(); });
   });
 }
 function ftxKeyGo() {
@@ -7467,6 +8215,112 @@ function ftxKeyGo() {
     try { el.scrollIntoView({ block: "center" }); el.focus(); } catch (e) {}
   }, 260);
 }
+
+/* =========================================================
+   v16: 📞 연속 회화 — 「⏹ 회화 종료」 전까지 자동으로 이어지는 hands-free 루프
+   AI 응답 재생 끝(onended) → 0.4초 뒤 자동 마이크 → 발화 인식 → 자동 전송
+   → AI 응답 → 다시 마이크 … 사용자가 종료를 누르면 즉시 멈춘다.
+   마이크 권한 거절·무음(no-speech)은 1~2회 자동 재시도하고 안내한다.
+   ========================================================= */
+var FTL = { on: false, gen: 0, tries: 0, timer: null };
+function ftlPhaseText(p) {
+  if (p === "speak") return isZH() ? "🤖 AI 正在说话" : "🤖 AI가 말하는 중";
+  if (p === "listen") return isZH() ? "🎙️ 现在请说" : "🎙️ 지금 말씀하세요";
+  if (p === "think") return isZH() ? "💭 正在思考…" : "💭 생각 중…";
+  if (p === "retry") return isZH() ? "🎙️ 重新听…" : "🎙️ 다시 듣는 중…";
+  if (p === "paused") return isZH() ? "🎙️ 按 🎤 继续" : "🎙️ 🎤를 누르면 이어집니다";
+  return isZH() ? "⏸ 待机 · 按 📞 开始连续对话" : "⏸ 대기 · 📞 연속 회화를 누르면 시작합니다";
+}
+function ftlBtn() {
+  var b = $("#ftLiveBtn");
+  if (!b) return;
+  b.textContent = FTL.on ? (isZH() ? "⏹ 结束对话" : "⏹ 회화 종료") : (isZH() ? "📞 开始连续对话" : "📞 연속 회화 시작");
+  b.classList.toggle("is-on", !!FTL.on);
+  b.setAttribute("aria-pressed", FTL.on ? "true" : "false");
+}
+function ftlPaint(phase) {
+  var p = phase || "idle";
+  var wrap = $("#ftPhase");
+  if (wrap) {
+    wrap.className = "ftx-phase p-" + p;
+    wrap.setAttribute("aria-live", "polite");
+  }
+  var txt = $("#ftPhaseTxt");
+  if (txt) txt.textContent = ftlPhaseText(p);
+  var panel = $("#ftPanel");
+  if (panel) panel.classList.toggle("ft-live", !!FTL.on);
+  ftlBtn();
+}
+function ftlArm() {
+  FTL.on = true;
+  FTL.gen++;
+  FTL.tries = 0;
+  ftlBtn();
+  ftlPaint("speak");
+}
+function ftlLast() {
+  for (var i = FTX.hist.length - 1; i >= 0; i--) if (FTX.hist[i].role === "coach") return String(FTX.hist[i].text || "");
+  return "";
+}
+function ftlStart() {
+  if (!S.article) { toast(isZH() ? "先选择一篇文章。" : "먼저 기사를 선택해 주세요.", 2400); return; }
+  if (FTL.on) return;
+  if (!SRClass() && !sttReady()) {
+    toast(isZH() ? "此浏览器无法语音识别，请用文字对话，或在 Safari 标签页打开。" : "이 브라우저에서는 음성인식을 쓸 수 없습니다. 텍스트로 대화하거나 Safari 탭에서 열어 주세요.", 4200);
+    return;
+  }
+  if (!FTX.on) {
+    FTX._wantLive = true;
+    ftxSetMode(true);
+    FTX._wantLive = false;
+    if (FTL.on) return;   /* 진입과 함께 오프닝부터 자동 시작됨 */
+  }
+  ftlArm();
+  var last = ftlLast();
+  if (!last) { ftxBegin(); return; }
+  var gen = FTL.gen;
+  ftlPaint("speak");
+  ftxRead(last, function () { if (gen === FTL.gen && FTL.on) ftlListen(); });
+}
+function ftlStop(silent) {
+  var was = FTL.on;
+  FTL.on = false;
+  FTL.gen++;
+  clearTimeout(FTL.timer); FTL.timer = null;
+  try { if (S.rec.active) stopRec(true); } catch (e) {}
+  try { readStop(); } catch (e2) {}
+  ftlPaint("idle");
+  if (was && !silent) toast(isZH() ? "已结束连续对话。按 📞 可重新开始。" : "연속 회화를 끝냈습니다. 📞 를 누르면 다시 시작합니다.", 2600);
+}
+function ftlListen(delay) {
+  clearTimeout(FTL.timer);
+  FTL.timer = null;
+  if (!FTL.on) return;
+  var gen = FTL.gen;
+  ftlPaint("listen");
+  FTL.timer = setTimeout(function () {
+    FTL.timer = null;
+    if (!FTL.on || gen !== FTL.gen) return;
+    if (S.rec.active) return;
+    startRec("ft");
+  }, delay == null ? 400 : delay);
+}
+/* 무음·권한 문제: 바로 끝내지 않고 재시도. false 를 돌려주면 이번 세션의 마이크를 닫는다. */
+function ftlNoSpeech() {
+  if (!FTL.on) return true;
+  FTL.tries = (FTL.tries || 0) + 1;
+  ftlPaint("retry");
+  if (FTL.tries <= 2) {
+    toast(isZH() ? "没有听到声音。正在重新听…" : "말씀이 들리지 않았어요. 다시 듣는 중…", 1900);
+    return true;
+  }
+  FTL.tries = 0;
+  ftlPaint("paused");
+  toast(isZH() ? "麦克风暂时停下。按 🎤 继续。" : "마이크를 잠시 멈췄습니다. 🎤를 누르면 이어집니다.", 3200);
+  return false;
+}
+if ($("#ftLiveBtn")) $("#ftLiveBtn").addEventListener("click", function () { if (FTL.on) ftlStop(false); else ftlStart(); });
+(function ftlInit() { ftlBtn(); ftlPaint("idle"); })();
 
 /* ---------- prefre-talk wiring ---------- */
 if ($("#btnFreeTalk")) $("#btnFreeTalk").addEventListener("click", function () { ftxSetMode(!FTX.on); });
@@ -7581,6 +8435,15 @@ $("#setBgPlay").addEventListener("change", function () { setBgPlay(this.checked)
 $("#setDeviceFirst").addEventListener("change", function () { setDeviceFirst(this.checked); });
 $("#setAutoRead").addEventListener("change", function () { setAutoRead(this.checked); });
 $("#setLoop").addEventListener("change", function () { setLoop(this.checked); });
+$("#setReadKo").addEventListener("change", function () { ftKoSet(this.checked); });
+$("#setFtLive").addEventListener("change", function () {
+  S.ftLive = !!this.checked;
+  saveSettings();
+  if (!S.ftLive && typeof FTL !== "undefined" && FTL.on) ftlStop(true);
+  toast(S.ftLive
+    ? (isZH() ? "进入自由对话时会自动开始连续对话。" : "프리토킹에 들어가면 연속 회화가 바로 시작됩니다.")
+    : (isZH() ? "连续对话自动开始已关闭。" : "연속 회화 자동 시작을 껐습니다 · 필요할 때 📞 로 시작하세요."), 2400);
+});
 $("#reviewFilter").addEventListener("click", function (e) {
   var b = e.target.closest("button[data-filter]");
   if (!b) return;
@@ -7716,6 +8579,7 @@ $("#accentSeg").addEventListener("click", function (e) {
 /* ---------- init ---------- */
 (function init() {
   wbMerge();                 /* 오늘 단어를 누적 단어장에 병합(중복은 하나로) */
+  newsArchiveSync();         /* v16: 오늘 기사를 날짜별 누적 뉴스에 저장 */
   setLang(S.lang);
   showView("home");
   renderSettingsState();
@@ -7737,8 +8601,8 @@ $("#accentSeg").addEventListener("click", function (e) {
   window.__ktcBoot = true;   /* 부팅 감시 해제 — 배너를 다시 띄우지 않는다 */
 })();
 
-/* ---------- offline app shell (service worker) + 버전 배지 (v15) ---------- */
-var APP_VER = "v15";
+/* ---------- offline app shell (service worker) + 버전 배지 (v16) ---------- */
+var APP_VER = "v16";
 (function stampVer() {
   try {
     var a = document.getElementById("appVer");
