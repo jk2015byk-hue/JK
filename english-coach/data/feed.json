@@ -1,8 +1,8 @@
 {
- "date": "2026-12-12",
- "generatedAt": "2026-12-12T12:37:51+09:00",
+ "date": "2026-12-13",
+ "generatedAt": "2026-12-13T07:05:00+09:00",
  "source": "koreatimes.co.kr",
- "todayCount": 9,
+ "todayCount": 12,
  "items": [
   {
    "title": "[COVER STORY] Can juries fairly judge sexual assault cases?",
@@ -11,10 +11,10 @@
    "section": "southkorea"
   },
   {
-   "title": "Science meets art: Inside classrooms safeguarding Korea's past",
-   "url": "https://www.koreatimes.co.kr/lifestyle/koreanheritage/20261212/science-meets-art-inside-classrooms-safeguarding-koreas-past",
+   "title": "College students rise up against chief justice's impeachment",
+   "url": "https://www.koreatimes.co.kr/southkorea/society/20261212/college-students-rise-up-against-chief-justices-impeachment",
    "date": "2026-12-12",
-   "section": "lifestyle"
+   "section": "southkorea"
   },
   {
    "title": "Over half of Americans back defense of S. Korea in simultaneous conflicts involving Taiwan: survey",
@@ -23,28 +23,10 @@
    "section": "foreignaffairs"
   },
   {
-   "title": "Kyiv car bomb kills general, 25 people dead in 'insane' bus strikes",
-   "url": "https://www.koreatimes.co.kr/world/20261212/kyiv-car-bomb-kills-general-25-people-dead-in-insane-bus-strikes",
-   "date": "2026-12-12",
-   "section": "world"
-  },
-  {
    "title": "Major passport hack appears to hit celebrities, politicians and tech leaders",
    "url": "https://www.koreatimes.co.kr/world/20261212/major-passport-hack-appears-to-hit-celebrities-politicians-and-tech-leaders",
    "date": "2026-12-12",
    "section": "world"
-  },
-  {
-   "title": "USTR accuses Korean automakers of 'laundering' Chinese inputs in defense of targeted tariffs",
-   "url": "https://www.koreatimes.co.kr/world/20261212/ustr-accuses-korean-automakers-of-laundering-chinese-inputs-in-defense-of-targeted-tariffs",
-   "date": "2026-12-12",
-   "section": "world"
-  },
-  {
-   "title": "Top 10 Korean indie EPs of 2026",
-   "url": "https://www.koreatimes.co.kr/entertainment/music/20261212/top-10-korean-indie-eps-of-2026",
-   "date": "2026-12-12",
-   "section": "entertainment"
   },
   {
    "title": "Anthropic CEO Dario Amodei named Time's 'Person of the Year'",
@@ -57,6 +39,42 @@
    "url": "https://www.koreatimes.co.kr/southkorea/20261212/why-is-it-still-so-hard-for-korean-children-to-take-their-mothers-surname",
    "date": "2026-12-12",
    "section": "southkorea"
+  },
+  {
+   "title": "Seoul's animal detectives use forensic science to solve mysterious pet deaths",
+   "url": "https://www.koreatimes.co.kr/southkorea/environment-animals/20261212/seouls-animal-detectives-use-forensic-science-to-solve-mysterious-pet-deaths",
+   "date": "2026-12-12",
+   "section": "southkorea"
+  },
+  {
+   "title": "US defense official makes unannounced visit to S. Korea amid OPCON focus",
+   "url": "https://www.koreatimes.co.kr/southkorea/defense/20261212/us-defense-official-makes-unannounced-visit-to-s-korea-amid-opcon-focus",
+   "date": "2026-12-12",
+   "section": "southkorea"
+  },
+  {
+   "title": "USTR accuses Korean automakers of 'laundering' Chinese inputs in defense of targeted tariffs",
+   "url": "https://www.koreatimes.co.kr/world/20261212/ustr-accuses-korean-automakers-of-laundering-chinese-inputs-in-defense-of-targeted-tariffs",
+   "date": "2026-12-12",
+   "section": "world"
+  },
+  {
+   "title": "Kyiv car bomb kills general, 25 people dead in 'insane' bus strikes",
+   "url": "https://www.koreatimes.co.kr/world/20261212/kyiv-car-bomb-kills-general-25-people-dead-in-insane-bus-strikes",
+   "date": "2026-12-12",
+   "section": "world"
+  },
+  {
+   "title": "Science meets art: Inside classrooms safeguarding Korea's past",
+   "url": "https://www.koreatimes.co.kr/lifestyle/koreanheritage/20261212/science-meets-art-inside-classrooms-safeguarding-koreas-past",
+   "date": "2026-12-12",
+   "section": "lifestyle"
+  },
+  {
+   "title": "Top 10 Korean indie EPs of 2026",
+   "url": "https://www.koreatimes.co.kr/entertainment/music/20261212/top-10-korean-indie-eps-of-2026",
+   "date": "2026-12-12",
+   "section": "entertainment"
   }
  ]
 }
