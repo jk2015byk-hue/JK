@@ -1,0 +1,28 @@
+{
+  "name": "화학제품 기술지원 — ChemTech Support",
+  "short_name": "ChemTech",
+  "description": "공개 기술자료 기반 화학제품·첨가제 기술지원 — 증상 진단, 권장 첨가제 계열, 랩 테스트 체크리스트, 고객 응대 초안",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f2f6f7",
+  "theme_color": "#0b6e7f",
+  "categories": ["productivity", "business", "utilities"],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
