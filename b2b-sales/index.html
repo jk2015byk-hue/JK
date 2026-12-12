@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-k6H1oltxM+b0t/Pd/noILqVkkvISwCTZWwJi9x/mqYo=' 'sha256-bmBQlLrrNKQCRvjcQiZGqRQAmcTbXHTVFWDVhulgdSA='; style-src 'sha256-3vSsaOCuY4LNITQ+x9R0uK7JsW1G0u/d4buk133v6jQ='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.groq.com; media-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-k6H1oltxM+b0t/Pd/noILqVkkvISwCTZWwJi9x/mqYo=' 'sha256-bmBQlLrrNKQCRvjcQiZGqRQAmcTbXHTVFWDVhulgdSA='; style-src 'sha256-zCaskadoKT3R0wzryIgGCw9FS2HxR8fbeAzom4QHyNw='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.groq.com; media-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
 <title>B2B 영업 스튜디오 — 파이프라인·콜드메일</title>
 <meta name="description" content="리드 파이프라인과 AI 맞춤 콜드메일·팔로업·1페이지 제안·반론 대응을 한 화면에서 만드는 B2B 영업 보조 PWA. 데이터는 브라우저에만 저장되고, 자동 발송은 없습니다.">
 <meta name="referrer" content="no-referrer">
@@ -314,9 +314,7 @@ svg{display:block}
   font-family:var(--font);white-space:pre-wrap;
 }
 .actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
-.legal-strip{
-  position:sticky;top:60px;z-index:20;margin-bottom:12px;
-}
+.legal-strip{margin-bottom:12px}
 
 /* ---------- history ---------- */
 .hist{display:grid;gap:9px}
@@ -400,7 +398,7 @@ svg{display:block}
   .seg{grid-template-columns:repeat(2,1fr)}
   .modal{align-items:center;padding:20px}
   .sheet{border-radius:22px;max-height:88vh}
-  .legal-strip{top:0}
+  .legal-strip{position:sticky;top:0;z-index:20}
   .rail{
     position:sticky;top:84px;display:block;
   }
