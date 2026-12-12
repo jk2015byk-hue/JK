@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DollarHub 24H — 글로벌 달러 수익 허브</title>
-<meta name="description" content="방치형 대역폭·GPU, 고단가 설문, AI 데이터 작업, 암호화폐 스테이킹까지 36개 달러 수익 플랫폼의 실제 출금 조건과 현실 수익 범위. 내 지갑·계좌 정산 허브 포함.">
+<meta name="description" content="방치형 대역폭·GPU, 고단가 설문, AI 데이터 작업, 암호화폐 스테이킹까지 38개 달러 수익 플랫폼의 실제 출금 조건과 현실 수익 범위. 내 지갑·계좌 정산 허브 포함.">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dVDDjq1MBCHpsEQphXURgjomyedw7fn/6l4Dec1fooY='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://open.er-api.com https://api.coingecko.com https://api.upbit.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HsMilrq8iFHiNzktsOenjUwsMFoJAo6lYgoc4Dwlgq8='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://open.er-api.com https://api.coingecko.com https://api.upbit.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -529,9 +529,9 @@ footer b{color:var(--ink-2)}
   <section id="view-find" hidden>
     <div class="hero">
       <h1 data-i18n-html="heroH1">24시간 돌아가는 <em>달러 수익</em>을 한 화면에</h1>
-      <p data-i18n="heroP">방치형 대역폭·GPU부터 고단가 설문, AI 데이터 작업, 암호화폐 스테이킹까지 — 2026년 12월 공식 페이지로 확인한 36개 플랫폼의 실제 출금 조건과 현실적인 수익 범위를 비교합니다.</p>
+      <p data-i18n="heroP">방치형 대역폭·GPU부터 고단가 설문, AI 데이터 작업, 암호화폐 스테이킹까지 — 2026년 12월 공식 페이지로 확인한 38개 플랫폼의 실제 출금 조건과 현실적인 수익 범위를 비교합니다.</p>
       <div class="stats">
-        <div class="stat"><b id="statCount">36</b><span data-i18n="stat1">수록 플랫폼</span></div>
+        <div class="stat"><b id="statCount">38</b><span data-i18n="stat1">수록 플랫폼</span></div>
         <div class="stat"><b>5</b><span data-i18n="stat2">수익 카테고리</span></div>
         <div class="stat"><b>$5</b><span data-i18n="stat3">최저 출금 한도</span></div>
         <div class="stat"><b id="statKr">—</b><span data-i18n="stat4">한국 지원 표시</span></div>
@@ -769,7 +769,7 @@ footer b{color:var(--ink-2)}
 <script>
 /* DollarHub 24H — 플랫폼 데이터 / platform data (2026-12-04 조사 기준)
    모든 문구는 [한국어, English] 쌍. monthly/hourly: USD. */
-const UPDATED = "2026-12-10";
+const UPDATED = "2026-12-12";
 
 const CATS = [
   { id: "all", name: ["전체", "All"], icon: "◎" },
@@ -1621,6 +1621,70 @@ const PLATFORMS = [
     ],
     src: ["OpenTrain 공식 payout·국가 목록(2026-11-25, 한국 포함) / 한국어 공고 16건(2026-12-10)", "OpenTrain payout docs and country list (2026-11-25, Korea included) / 16 Korean postings checked 2026-12-10"]
   },
+  {
+    id: "terac", name: "Terac", cat: "ai",
+    sub: ["AI 훈련·전문가 인터뷰", "AI training & expert interviews"],
+    sum: ["마케팅·B2B SaaS 등 실무 전문직 AI 작업 $65~125/시간, 20분 인터뷰 $100~175/건. 출금 지원국에 한국이 포함되고 페이팔·계좌로 $12.50부터 내보낼 수 있습니다.", "Hands-on professional AI work such as marketing and B2B SaaS at $65–125/hr, plus 20-minute interviews at $100–175 each. South Korea is on its payout list and cash-out starts at $12.50 by PayPal or bank."],
+    kr: "yes", cn: "caution", status: "live",
+    url: "https://terac.com/opportunities",
+    min: 12.5, minT: ["$12.50 (ID 확인 후 페이팔·계좌)", "$12.50 (PayPal or bank after ID check)"],
+    pay: [["PayPal (한국 포함 전 국가)", "은행계좌 1~3영업일"], ["PayPal (Korea included)", "Bank transfer, 1–3 business days"]],
+    monthly: [100, 1200], hourly: [65, 125], difficulty: 2,
+    dev: ["PC·스마트폰 — AI 음성 인터뷰(크롬·엣지)", "PC or phone — AI voice interview (Chrome/Edge)"],
+    setup: ["가입·전화 인증 5분 + AI 인터뷰 10분, 이후 공고별 스크리닝", "5 min signup and phone check, 10 min AI interview, then per-listing screening"],
+    pros: [
+      ["공식 지급 공지에 한국 포함(2026-04), 페이팔 전 세계", "Official payout notice lists South Korea; PayPal worldwide"],
+      ["공고마다 단가 표기 — 12-11 기준 46건, 시간당 상위값 중간 $100", "Every listing shows pay — 46 live on Dec 11, $100/hr median top rate"],
+      ["마케팅·B2B SaaS·커뮤니케이션 평가 $65~125/시간", "Marketing, B2B SaaS and communications evaluation $65–125/hr"],
+      ["한국어 PDF 수집형 과제는 건당 $150(재개 시)", "Korean PDF-collection tasks paid $150 each when reopened"]
+    ],
+    cons: [
+      ["공고별 국가·직무 스크리닝에서 어긋나면 지원이 끝남", "A country or role mismatch ends the application"],
+      ["ID 확인(Persona) 전에는 지원 불가", "Cannot apply before ID verification (Persona)"],
+      ["지급 분쟁 사례 있음(트러스트파일럿 4.1/5)", "Some disputed-payment reports (Trustpilot 4.1/5)"],
+      ["한국어 전용 공고는 수시로 닫힘 — 대기 필요", "Korean-specific listings close often; expect waiting"]
+    ],
+    steps: [
+      ["terac.com/opportunities에서 공고 확인", "Browse terac.com/opportunities"],
+      ["LinkedIn·Google 등으로 가입 후 전화 인증", "Sign in with LinkedIn or Google, verify phone"],
+      ["AI 인터뷰(소피아) 10분 — 생략 가능하나 재응시 불가", "10 min AI interview with Sophia — can skip, cannot retake"],
+      ["공고 지원 → 스크리닝 통과 후 과제 수행", "Apply, clear the screening, do the task"],
+      ["$12.50 도달 후 ID 확인 → 페이팔·계좌 출금", "Reach $12.50, verify ID, cash out by PayPal or bank"]
+    ],
+    src: ["Terac 지급 공지(2026-04-02): 한국 포함 90여 개국·페이팔 / 지급 정책: 최소 $12.50·ID 확인 / 공고 피드(2026-12-11): 46건·시간당 상위값 중간 $100", "Terac payout announcement (2026-04-02): 90+ countries including South Korea, PayPal / payout policy: $12.50 minimum, ID check / job feed (2026-12-11): 46 roles, $100/hr median top rate"]
+  },
+  {
+    id: "begun", name: "Begun (구 Ethos)", cat: "ai",
+    sub: ["전문가 AI 훈련·인터뷰", "Expert AI training & calls"],
+    sum: ["전문가 네트워크(구 Ethos). 12-12 기준 942개 공고, 중간 시작단가 $80/시간 — 마케팅·브랜드 매니저 $70, 원어민 언어 과제 $20. Wise·Revolut 계좌로 지급합니다.", "Expert network (formerly Ethos). 942 open listings on Dec 12, median starting rate $80/hr — marketing and brand manager roles at $70, native-language tasks at $20. Paid to a bank account via Wise or Revolut."],
+    kr: "yes", cn: "caution", status: "live",
+    url: "https://begun.com/experts",
+    min: 0, minT: ["최소 금액 비공개 (Wise·Revolut 계좌 지급)", "No published minimum (Wise/Revolut to a bank account)"],
+    pay: [["Wise → 한국 계좌", "Revolut(일부 국가)"], ["Wise → Korean bank", "Revolut (some countries)"]],
+    monthly: [80, 1600], hourly: [20, 80], difficulty: 3,
+    dev: ["PC — AI 음성 인터뷰 약 15분", "PC — about 15 min AI voice interview"],
+    setup: ["지원·AI 인터뷰 15분 + ID 확인, 이후 프로젝트 매칭", "Apply, 15 min AI interview, ID check, then project matching"],
+    pros: [
+      ["942개 공고(12-12), 중간 시작단가 $80/시간", "942 open listings (Dec 12), $80/hr median starting rate"],
+      ["마케팅·브랜드 매니저 공고 $70/시간 — 실무 경력과 맞음", "Marketing and brand manager roles at $70/hr fit a sales-marketing career"],
+      ["원어민 언어 과제 $20/시간 — 5~30분 단위, 최소 시간 없음", "Native-language tasks at $20/hr — 5–30 min each, no minimum hours"],
+      ["a16z 투자, 185개국 55만 명 규모", "Andreessen Horowitz-backed, 550k experts in 185 countries"]
+    ],
+    cons: [
+      ["결제 지원국 목록 비공개 — 한국 수취는 Wise 기준", "Country list not published; Korea depends on Wise payout"],
+      ["경력 4년 이상을 요구하는 공고가 많음", "Many listings ask for 4+ years of professional experience"],
+      ["지급 일정·수수료 미공개(프로젝트별 협의)", "Payout schedule and fees not published (agreed per project)"],
+      ["지원·평가에 쓴 시간은 무급", "Application and assessment time is unpaid"]
+    ],
+    steps: [
+      ["begun.com/experts → app.begun.com 가입", "begun.com/experts → sign up at app.begun.com"],
+      ["AI 음성 인터뷰 약 15분으로 프로필 작성", "Build the profile in a 15 min AI voice interview"],
+      ["ID 확인(Persona)·제재 심사", "ID check (Persona) and sanctions screening"],
+      ["공고 지원 → 서면으로 단가가 확정된 프로젝트 수락", "Apply, then accept a project with the rate confirmed in writing"],
+      ["Wise·Revolut 계좌로 지급", "Get paid through Wise or Revolut"]
+    ],
+    src: ["Begun 전문가 약관(2026-11-25): Wise·Revolut 지급·지원국은 회사 재량 / 공고 집계(2026-12-12): 942건·중간 $80·언어 $20 / 리뷰(2026-12-09): 구 Ethos·a16z", "Begun expert terms (2026-11-25): Wise/Revolut payouts, countries at its discretion / listings (2026-12-12): 942 open, $80 median, languages $20 / review (2026-12-09): formerly Ethos, a16z-backed"]
+  },
 
   /* ───────────── E. 암호화폐 / crypto ───────────── */
   {
@@ -1997,8 +2061,8 @@ const CRYPTO_RULES = [
     tabScam: ["스캠 감별", "Scam check"],
     tabCrypto: ["암호화폐 주의", "Crypto notes"],
     heroH1: ["24시간 돌아가는 <em>달러 수익</em>을 한 화면에", "Every <em>dollar stream</em> that runs while you sleep"],
-    heroP: ["방치형 대역폭·GPU부터 고단가 설문, AI 데이터 작업, 암호화폐 스테이킹까지 — 2026년 12월 공식 페이지로 확인한 36개 플랫폼의 실제 출금 조건과 현실적인 수익 범위를 비교합니다.",
-      "From passive bandwidth and idle GPUs to high-paying surveys, AI data work and crypto staking — 36 platforms checked against official pages in December 2026, with real payout terms and realistic earnings."],
+    heroP: ["방치형 대역폭·GPU부터 고단가 설문, AI 데이터 작업, 암호화폐 스테이킹까지 — 2026년 12월 공식 페이지로 확인한 38개 플랫폼의 실제 출금 조건과 현실적인 수익 범위를 비교합니다.",
+      "From passive bandwidth and idle GPUs to high-paying surveys, AI data work and crypto staking — 38 platforms checked against official pages in December 2026, with real payout terms and realistic earnings."],
     stat1: ["수록 플랫폼", "platforms"],
     stat2: ["수익 카테고리", "categories"],
     stat3: ["최저 출금 한도", "lowest payout"],
