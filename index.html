@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- 보안 정책: 인라인 코드만 허용, 이미지·오디오는 로컬 데이터만, 네트워크는 HTTPS(AI 제공자 엔드포인트·사용자 Webhook)만 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MV+RWhj+0D73wuHxwQK9p4EvlTLwanBSnGyzPigNx8g='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.openai.com https://api.anthropic.com https://api.groq.com https://openrouter.ai https://generativelanguage.googleapis.com https:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4D80P52E9ci8ZzbUqbGpff0a05RtvGUuGMvRxDMeUtQ='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.openai.com https://api.anthropic.com https://api.groq.com https://openrouter.ai https://generativelanguage.googleapis.com https:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="color-scheme" content="light">
 <style>
 /* ============ 1. Design tokens ============ */
@@ -1874,7 +1874,7 @@ select.prio.medium{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 
 <div class="modal-back" id="helpModal">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
     <div class="modal-head">
-      <h2 id="helpTitle">VisitReport 사용 안내</h2>
+      <h2 id="helpTitle">VisitReport 사용 안내 <span class="tag" style="font-size:10px">v4</span></h2>
       <button class="x" data-close="helpModal" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="modal-body">
@@ -5024,6 +5024,31 @@ function updateVoiceMeta(){
   const m = voiceEl('voiceMeta');
   if (ta && m) m.textContent = ta.value.trim().length.toLocaleString('ko-KR') + '자';
 }
+const VOICE_STORE = 'visitreport.stt.v1';
+function voicePersist(){
+  const ta = voiceEl('liveTranscript');
+  if (!ta) return;
+  try {
+    if (!ta.value.trim()) localStorage.removeItem(VOICE_STORE);
+    else localStorage.setItem(VOICE_STORE, JSON.stringify({ text: ta.value, updatedAt: Date.now() }));
+  } catch (e) {}
+}
+function voiceRestore(){
+  const ta = voiceEl('liveTranscript');
+  if (!ta) return;
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(VOICE_STORE) || 'null'); } catch (e) { d = null; }
+  if (!d || !String(d.text || '').trim()) return;
+  if (ta.value.trim()) return;
+  ta.value = d.text;
+  updateVoiceMeta();
+  const note = voiceEl('sttSupportNote');
+  if (note) {
+    note.className = 'voice-note';
+    note.innerHTML = '<b>이 기기에 임시 저장된 음성 인식 텍스트를 불러왔습니다.</b> 새로고침·화면 이탈에도 남아 있던 내용입니다. 지우려면 위 [지우기]를 누르세요.';
+  }
+}
+const voicePersistSoon = (typeof debounce === 'function') ? debounce(voicePersist, 600) : voicePersist;
 function appendTranscript(txt){
   const ta = voiceEl('liveTranscript');
   if (!ta) return;
@@ -5034,6 +5059,7 @@ function appendTranscript(txt){
   ta.value = (cur ? cur + glue : '') + clean;
   ta.scrollTop = ta.scrollHeight;
   updateVoiceMeta();
+  voicePersist();
 }
 function showInterim(txt){
   const el = voiceEl('interimLine');
@@ -6032,8 +6058,9 @@ function initVoice(){
   if (vt) { vt.value = prefs.voiceTarget || 'memo'; }
   const ta = voiceEl('liveTranscript');
   if (ta) {
-    ta.addEventListener('input', updateVoiceMeta);
+    ta.addEventListener('input', () => { updateVoiceMeta(); voicePersistSoon(); });
   }
+  voiceRestore();
   updateVoiceMeta();
   applySTTUI();
   applyAudioUI();
