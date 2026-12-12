@@ -1,0 +1,3203 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-k6H1oltxM+b0t/Pd/noILqVkkvISwCTZWwJi9x/mqYo=' 'sha256-bmBQlLrrNKQCRvjcQiZGqRQAmcTbXHTVFWDVhulgdSA='; style-src 'sha256-3vSsaOCuY4LNITQ+x9R0uK7JsW1G0u/d4buk133v6jQ='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.groq.com; media-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<title>B2B 영업 스튜디오 — 파이프라인·콜드메일</title>
+<meta name="description" content="리드 파이프라인과 AI 맞춤 콜드메일·팔로업·1페이지 제안·반론 대응을 한 화면에서 만드는 B2B 영업 보조 PWA. 데이터는 브라우저에만 저장되고, 자동 발송은 없습니다.">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#2f4bea">
+<meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="B2B 영업">
+<meta name="application-name" content="B2B Sales Studio">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>/* ============================================================
+   B2B 영업 자동화 — Pipeline & Outreach Studio
+   Mobile-first (390×844) + desktop rail
+   ============================================================ */
+:root{
+  --bg:#f4f6fc; --bg2:#eaeefb; --card:#ffffff; --card2:#fbfcff;
+  --ink:#0c1424; --ink2:#2b3852; --muted:#64718c; --faint:#939db3;
+  --line:#e3e8f4; --line2:#eef1f9;
+  --brand:#2f4bea; --brand2:#5b6cff; --brand-ink:#1e33b8; --brand-soft:#ecefff;
+  --teal:#0d9488; --teal-soft:#e4f7f4;
+  --ok:#0d8a5f; --ok-soft:#e5f7ee;
+  --warn:#b8700a; --warn-soft:#fff4e0;
+  --danger:#d02b2b; --danger-soft:#fdeceb;
+  --gray:#5b6a86; --gray-soft:#eef2fa;
+  --r:18px; --r-sm:12px; --r-lg:26px;
+  --shadow:0 1px 2px rgba(14,23,44,.04), 0 12px 28px -18px rgba(14,23,44,.22);
+  --shadow-lg:0 24px 60px -24px rgba(24,34,68,.35);
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  --maxw:1160px;
+  --tabh:64px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(820px 380px at 6% -10%, #e4e9ff 0%, rgba(228,233,255,0) 62%),
+    radial-gradient(680px 380px at 100% -4%, #dff3f0 0%, rgba(223,243,240,0) 60%),
+    var(--bg);
+  color:var(--ink); font-family:var(--font); font-size:15px; line-height:1.55;
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  word-break:keep-all; overflow-wrap:break-word;
+  padding-bottom:calc(var(--tabh) + 18px + env(safe-area-inset-bottom));
+}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
+button:disabled{opacity:.55;cursor:not-allowed}
+a{color:var(--brand);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:6px}
+h1,h2,h3,h4,p{margin:0}
+svg{display:block}
+.sprite{display:none}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.clip-hide{position:fixed;left:-9999px;top:0;opacity:0}
+
+/* ---------- top bar ---------- */
+.top{
+  position:sticky;top:0;z-index:40;
+  backdrop-filter:saturate(160%) blur(14px);
+  background:rgba(255,255,255,.86);
+  border-bottom:1px solid var(--line);
+}
+.top-in{
+  max-width:var(--maxw);margin:0 auto;padding:10px 16px;
+  display:flex;align-items:center;gap:12px;
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.mark{
+  width:38px;height:38px;border-radius:12px;flex:0 0 auto;
+  background:linear-gradient(135deg,var(--brand) 0%,var(--brand2) 58%,#8b7bff 100%);
+  display:grid;place-items:center;color:#fff;
+  box-shadow:0 8px 18px -8px rgba(47,75,234,.7);
+}
+.brand-txt{min-width:0}
+.brand-name{font-size:15px;font-weight:800;letter-spacing:-.02em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-sub{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-sp{flex:1}
+.lang{display:flex;background:var(--gray-soft);border-radius:10px;padding:3px;gap:2px}
+.lang button{
+  font-size:12px;font-weight:800;padding:5px 9px;border-radius:8px;color:var(--muted);
+  letter-spacing:.02em;line-height:1;
+}
+.lang button[aria-pressed="true"]{background:#fff;color:var(--brand-ink);box-shadow:0 1px 4px rgba(16,24,40,.12)}
+.icon-btn{
+  width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--ink2);
+}
+.icon-btn:hover{background:var(--gray-soft)}
+
+/* ---------- layout ---------- */
+.shell{max-width:var(--maxw);margin:0 auto;padding:16px 16px 8px;display:block}
+.view{animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.view{animation:none}}
+.page-head{margin:2px 0 14px}
+.page-title{font-size:22px;font-weight:850;letter-spacing:-.03em;line-height:1.2}
+.page-sub{font-size:13px;color:var(--muted);margin-top:4px}
+
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow);
+}
+.section{margin-top:16px}
+.section-head{display:flex;align-items:center;gap:8px;margin:0 2px 9px}
+.section-title{font-size:14px;font-weight:800;letter-spacing:-.01em}
+.section-title .cnt{color:var(--faint);font-weight:700;margin-left:4px}
+.section-note{font-size:12px;color:var(--muted);margin-left:auto}
+
+/* ---------- KPI ---------- */
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.kpi{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r-sm);
+  padding:12px 13px;box-shadow:var(--shadow);position:relative;overflow:hidden;
+}
+.kpi-k{font-size:11px;font-weight:750;color:var(--muted);letter-spacing:.02em}
+.kpi-v{font-size:26px;font-weight:850;letter-spacing:-.04em;line-height:1.15;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi-x{font-size:11px;color:var(--faint);margin-top:1px}
+.kpi.alert{border-color:#f6d6c8;background:linear-gradient(180deg,#fff8f4,#fff)}
+.kpi.alert .kpi-v{color:var(--danger)}
+.kpi.good .kpi-v{color:var(--ok)}
+
+/* ---------- pipeline steps ---------- */
+.pipe{
+  display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin;
+  -webkit-overflow-scrolling:touch;
+}
+.pipe::-webkit-scrollbar{height:5px}
+.pipe::-webkit-scrollbar-thumb{background:#d3dae9;border-radius:9px}
+.pstep{
+  flex:0 0 auto;min-width:96px;text-align:left;
+  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:10px 12px;box-shadow:var(--shadow);transition:transform .12s ease,border-color .12s ease;
+}
+.pstep:hover{transform:translateY(-1px)}
+.pstep .ps-n{font-size:20px;font-weight:850;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.pstep .ps-l{font-size:11px;font-weight:750;color:var(--muted);margin-top:1px;white-space:nowrap}
+.pstep .ps-bar{height:3px;border-radius:9px;margin-top:8px;background:var(--line)}
+.pstep[aria-pressed="true"]{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft)}
+.dot{width:8px;height:8px;border-radius:99px;display:inline-block;flex:0 0 auto}
+.s-discovery{background:#7c8db5}.s-first_contact{background:#4d7cf3}
+.s-meeting{background:#7a5cf0}.s-proposal{background:#c2760a}
+.s-won{background:#0d8a5f}.s-hold{background:#94a0b8}
+
+/* ---------- toolbar ---------- */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.search{position:relative;flex:1 1 200px;min-width:0}
+.search input{
+  width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;
+  padding:10px 12px 10px 36px;font-size:14px;box-shadow:var(--shadow);
+}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--faint)}
+.sel{
+  border:1px solid var(--line);background:var(--card);border-radius:12px;padding:9px 11px;
+  font-size:13px;font-weight:650;color:var(--ink2);box-shadow:var(--shadow);
+}
+.chip-toggle{
+  border:1px solid var(--line);background:var(--card);border-radius:12px;padding:9px 12px;
+  font-size:13px;font-weight:700;color:var(--ink2);box-shadow:var(--shadow);display:flex;align-items:center;gap:6px;
+}
+.chip-toggle[aria-pressed="true"]{background:var(--danger-soft);border-color:#f3c7c3;color:#a32020}
+
+/* ---------- lead list ---------- */
+.list{display:grid;gap:10px;margin-top:12px}
+.lead{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  padding:13px 14px;box-shadow:var(--shadow);position:relative;
+}
+.lead.is-overdue{border-left:4px solid var(--danger)}
+.lead.is-today{border-left:4px solid var(--warn)}
+.lead-top{display:flex;align-items:flex-start;gap:10px}
+.lead-mk{
+  width:34px;height:34px;border-radius:10px;flex:0 0 auto;display:grid;place-items:center;
+  background:var(--brand-soft);color:var(--brand-ink);font-weight:850;font-size:14px;
+}
+.lead-main{flex:1;min-width:0}
+.lead-name{font-size:15px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.lead-meta{font-size:12px;color:var(--muted);margin-top:1px;display:flex;flex-wrap:wrap;gap:4px 8px}
+.lead-needs{font-size:12.5px;color:var(--ink2);margin-top:7px;line-height:1.5;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.stage-badge{
+  display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:99px;
+  font-size:11px;font-weight:800;letter-spacing:.01em;background:var(--gray-soft);color:var(--ink2);
+  white-space:nowrap;
+}
+.fup{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:750;color:var(--muted)}
+.fup.over{color:var(--danger);background:var(--danger-soft);padding:2px 7px;border-radius:99px}
+.fup.today{color:var(--warn);background:var(--warn-soft);padding:2px 7px;border-radius:99px}
+.lead-acts{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px dashed var(--line2)}
+.lead-acts .sel{padding:6px 9px;font-size:12px;border-radius:9px;box-shadow:none;background:var(--gray-soft);border-color:transparent;font-weight:750}
+.due-row{display:flex;align-items:center;gap:8px;padding:9px 11px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);min-width:0}
+.due-row .nm{font-weight:800;font-size:13.5px;letter-spacing:-.01em;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.due-row .stage-badge{flex:0 0 auto}
+.due-row .fup{flex:0 0 auto}
+@media (max-width:520px){.due-row .stage-badge{display:none}}
+.mini{
+  font-size:12px;font-weight:750;color:var(--ink2);padding:7px 10px;border-radius:9px;
+  background:var(--gray-soft);display:inline-flex;align-items:center;gap:5px;
+}
+.mini:hover{background:#e5eaf7}
+.mini.primary{background:var(--brand);color:#fff}
+.mini.primary:hover{background:var(--brand-ink)}
+.mini.danger{background:var(--danger-soft);color:#a32020}
+.mini.ghost{background:transparent;border:1px solid var(--line)}
+
+/* ---------- empty ---------- */
+.empty{
+  text-align:center;padding:34px 20px;border:1px dashed #d7deee;border-radius:var(--r);
+  background:rgba(255,255,255,.6);color:var(--muted);
+}
+.empty .em-i{width:44px;height:44px;border-radius:14px;background:var(--brand-soft);color:var(--brand);
+  display:grid;place-items:center;margin:0 auto 10px}
+.empty b{color:var(--ink2);display:block;font-size:14px;margin-bottom:3px}
+.empty p{font-size:12.5px;line-height:1.55;max-width:340px;margin:0 auto}
+.empty .btn{margin-top:12px}
+
+/* ---------- buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  border-radius:12px;padding:11px 15px;font-size:14px;font-weight:800;letter-spacing:-.01em;
+  background:var(--gray-soft);color:var(--ink);border:1px solid transparent;
+}
+.btn:hover{background:#e5eaf7}
+.btn-primary{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;
+  box-shadow:0 10px 22px -12px rgba(47,75,234,.85)}
+.btn-primary:hover{background:linear-gradient(135deg,var(--brand-ink),var(--brand))}
+.btn-outline{background:var(--card);border-color:var(--line);box-shadow:var(--shadow)}
+.btn-outline:hover{background:var(--card2);border-color:#cfd8ea}
+.btn-ghost{background:transparent;color:var(--muted)}
+.btn-ghost:hover{background:var(--gray-soft)}
+.btn-danger{background:var(--danger-soft);color:#a32020}
+.btn-block{width:100%}
+.btn-sm{padding:8px 12px;font-size:12.5px;border-radius:10px}
+.btn .spin{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- notice / legal ---------- */
+.notice{
+  display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:11px 13px;
+  font-size:12.5px;line-height:1.5;border:1px solid;
+}
+.notice svg{flex:0 0 auto;margin-top:1px}
+.notice b{font-weight:850}
+.notice-legal{background:#fff8e8;border-color:#f3dfae;color:#7a5205}
+.notice-info{background:var(--brand-soft);border-color:#d8ddff;color:var(--brand-ink)}
+.notice-ok{background:var(--ok-soft);border-color:#c6ecd9;color:#075e42}
+.notice-warn{background:var(--warn-soft);border-color:#f2ddb4;color:#8a5205}
+.notice-danger{background:var(--danger-soft);border-color:#f4cdc9;color:#9d2222}
+
+/* ---------- forms ---------- */
+.field{margin-top:12px}
+.label{display:block;font-size:12px;font-weight:800;color:var(--ink2);margin-bottom:5px;letter-spacing:.01em}
+.label .req{color:var(--danger);margin-left:2px}
+.hint{font-size:11.5px;color:var(--faint);margin-top:5px;line-height:1.5}
+.input,.textarea,.select{
+  width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;
+  padding:11px 12px;font-size:14px;line-height:1.5;transition:border-color .12s ease,box-shadow .12s ease;
+}
+.input:focus,.textarea:focus,.select:focus{outline:none;border-color:var(--brand2);box-shadow:0 0 0 3px var(--brand-soft)}
+.textarea{min-height:96px;resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr;gap:0 12px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.err{color:var(--danger);font-size:11.5px;font-weight:700;margin-top:4px}
+.switch{display:flex;align-items:flex-start;gap:9px;font-size:13px;color:var(--ink2);cursor:pointer;padding:9px 0}
+.switch input{width:18px;height:18px;margin:1px 0 0;flex:0 0 auto;accent-color:var(--brand)}
+.switch b{font-weight:750}
+
+/* ---------- composer ---------- */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.seg button{
+  border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px 10px;
+  font-size:13px;font-weight:750;color:var(--ink2);text-align:left;display:flex;gap:8px;align-items:center;
+  box-shadow:var(--shadow);
+}
+.seg button .ic{width:26px;height:26px;border-radius:8px;background:var(--gray-soft);display:grid;place-items:center;color:var(--ink2);flex:0 0 auto}
+.seg button[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-ink);box-shadow:0 0 0 2px #dfe4ff}
+.seg button[aria-pressed="true"] .ic{background:#fff;color:var(--brand)}
+.seg-sub{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:1px;line-height:1.35}
+
+.pane{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--shadow)}
+.pane + .pane{margin-top:12px}
+.pane-title{font-size:14px;font-weight:850;letter-spacing:-.01em;display:flex;align-items:center;gap:7px;margin-bottom:2px}
+.pane-sub{font-size:12px;color:var(--muted)}
+
+.result-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.badge{
+  font-size:11px;font-weight:850;padding:4px 8px;border-radius:99px;letter-spacing:.02em;
+  background:var(--gray-soft);color:var(--ink2);display:inline-flex;align-items:center;gap:4px;
+}
+.badge.ai{background:var(--teal-soft);color:#06695f}
+.badge.tpl{background:var(--brand-soft);color:var(--brand-ink)}
+.badge.sample{background:#fff1e0;color:#8a5205}
+.subj{
+  display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:11px;
+  padding:8px 10px;background:var(--card2);margin-bottom:8px;
+}
+.subj span{font-size:11px;font-weight:850;color:var(--muted);letter-spacing:.03em;flex:0 0 auto}
+.subj input{border:0;background:transparent;width:100%;font-size:13.5px;font-weight:700;padding:0}
+.subj input:focus{outline:none}
+.doc-out{
+  width:100%;border:1px solid var(--line);border-radius:12px;background:#fcfdff;
+  padding:12px;font-size:13px;line-height:1.65;min-height:300px;resize:vertical;
+  font-family:var(--font);white-space:pre-wrap;
+}
+.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.legal-strip{
+  position:sticky;top:60px;z-index:20;margin-bottom:12px;
+}
+
+/* ---------- history ---------- */
+.hist{display:grid;gap:9px}
+.hitem{
+  background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 13px;box-shadow:var(--shadow);
+}
+.hitem summary{cursor:pointer;list-style:none;display:flex;gap:9px;align-items:center}
+.hitem summary::-webkit-details-marker{display:none}
+.hitem .ht{flex:1;min-width:0}
+.hitem .hname{font-size:13.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hitem .hmeta{font-size:11.5px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;margin-top:1px}
+.hbody{white-space:pre-wrap;font-size:12.5px;line-height:1.6;color:var(--ink2);
+  border-top:1px dashed var(--line2);margin-top:10px;padding-top:10px;max-height:340px;overflow:auto}
+
+/* ---------- key status ---------- */
+.keyrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.keymask{
+  font-family:var(--mono);font-size:13px;font-weight:700;color:var(--ink2);
+  background:var(--gray-soft);padding:6px 10px;border-radius:9px;letter-spacing:.06em;
+}
+.dot-ok{width:8px;height:8px;border-radius:99px;background:var(--ok);display:inline-block}
+.dot-off{width:8px;height:8px;border-radius:99px;background:var(--faint);display:inline-block}
+
+/* ---------- tabs (bottom / rail) ---------- */
+.tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;
+  background:rgba(255,255,255,.94);backdrop-filter:saturate(160%) blur(14px);
+  border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);
+}
+.tabbar-in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+.tab{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  height:var(--tabh);font-size:10.5px;font-weight:750;color:var(--muted);letter-spacing:.01em;
+}
+.tab[aria-current="page"]{color:var(--brand)}
+.tab .tb-dot{width:5px;height:5px;border-radius:99px;background:transparent}
+.tab[aria-current="page"] .tb-dot{background:var(--brand)}
+
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center}
+.modal-bg{position:absolute;inset:0;background:rgba(10,18,36,.45);backdrop-filter:blur(2px)}
+.sheet{
+  position:relative;width:100%;max-width:560px;max-height:92vh;overflow:auto;
+  background:var(--card);border-radius:22px 22px 0 0;box-shadow:var(--shadow-lg);
+  padding:16px 16px calc(18px + env(safe-area-inset-bottom));
+  animation:up .22s ease;
+}
+@keyframes up{from{transform:translateY(18px);opacity:.6}to{transform:none;opacity:1}}
+.sheet-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.sheet-title{font-size:17px;font-weight:850;letter-spacing:-.02em;flex:1}
+.sheet-acts{display:flex;gap:8px;margin-top:16px}
+.sheet-acts .btn{flex:1}
+
+/* ---------- toast ---------- */
+.toasts{position:fixed;left:0;right:0;bottom:calc(var(--tabh) + 16px + env(safe-area-inset-bottom));z-index:90;
+  display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:none;padding:0 14px}
+.toast{
+  background:#101a2e;color:#fff;border-radius:12px;padding:10px 14px;font-size:12.5px;font-weight:700;
+  box-shadow:0 14px 34px -14px rgba(0,0,0,.6);max-width:420px;text-align:center;
+  animation:tin .2s ease;
+}
+.toast.ok{background:#0b6b4e}.toast.err{background:#a32020}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- footer ---------- */
+.foot{margin:22px 2px 8px;font-size:11.5px;color:var(--faint);line-height:1.6}
+.foot b{color:var(--muted)}
+.foot .sep{margin:0 6px;color:#c8d0e2}
+
+/* ---------- desktop ---------- */
+@media (min-width:900px){
+  body{padding-bottom:24px}
+  .tabbar{
+    position:sticky;top:0;bottom:auto;border-top:0;background:transparent;backdrop-filter:none;
+    order:-1;display:none;
+  }
+  .shell{display:grid;grid-template-columns:220px minmax(0,1fr);gap:26px;padding:22px 24px 40px;align-items:start}
+  .page-head{margin-bottom:16px}
+  .grid-body{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;align-items:start}
+  .kpis{grid-template-columns:repeat(4,1fr)}
+  .seg{grid-template-columns:repeat(2,1fr)}
+  .modal{align-items:center;padding:20px}
+  .sheet{border-radius:22px;max-height:88vh}
+  .legal-strip{top:0}
+  .rail{
+    position:sticky;top:84px;display:block;
+  }
+  .rail-in{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px;box-shadow:var(--shadow)}
+  .rail-btn{
+    display:flex;align-items:center;gap:9px;width:100%;padding:10px 11px;border-radius:11px;
+    font-size:13.5px;font-weight:750;color:var(--ink2);text-align:left;
+  }
+  .rail-btn:hover{background:var(--gray-soft)}
+  .rail-btn[aria-current="page"]{background:var(--brand-soft);color:var(--brand-ink)}
+  .rail-btn .rc{margin-left:auto;font-size:11px;font-weight:800;color:var(--faint)}
+  .rail-h{font-size:10.5px;font-weight:850;color:var(--faint);letter-spacing:.08em;padding:8px 11px 4px;text-transform:uppercase}
+  .mob-only{display:none !important}
+  .rail-stages{display:grid;gap:1px;padding:0 4px 6px}
+  .rail-stage{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:650;color:var(--muted);padding:4px 7px}
+  .rc{margin-left:auto;font-size:11px;font-weight:800;color:var(--faint)}
+  .lawlist{margin:8px 0 0;padding-left:18px;font-size:12.5px;line-height:1.62;color:var(--ink2)}
+  .lawlist li{margin-bottom:7px}
+}
+@media (max-width:899px){
+  .desk-only{display:none !important}
+  .rail{display:none}
+}
+@media (min-width:640px) and (max-width:899px){
+  .kpis{grid-template-columns:repeat(4,1fr)}
+  .seg{grid-template-columns:repeat(4,1fr)}
+  .form-row{grid-template-columns:1fr 1fr}
+}</style>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-logo" viewBox="0 0 24 24"><path fill="currentColor" d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v2.2a1.2 1.2 0 0 1-1.2 1.2h-.6a1.2 1.2 0 0 1-1.2-1.2V6.6H7v11h4.1v2.2H5.5A1.5 1.5 0 0 1 4 18.3V5.5Z"/><path fill="currentColor" d="M15.2 10.4h2.6v2.6l3.2 3.2a1.4 1.4 0 0 1 0 2l-1.4 1.4a1.4 1.4 0 0 1-2 0l-3.2-3.2h-2.6v-2.6h3.4v-3.4Z"/></symbol>
+  <symbol id="i-pipe" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3.5 6h17M5.8 6v4.2h12.4V6M8.4 10.2V14h7.2v-3.8M10.6 14v3.6h2.8V14"/></symbol>
+  <symbol id="i-compose" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M20 12.5V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6.3"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m17.2 3.6 3.2 3.2-8.1 8.1-3.9.7.7-3.9 8.1-8.1Z"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3.6 12a8.4 8.4 0 1 0 2.7-6.2"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3.4 4.6v4.2h4.2M12 7.8V12l2.9 1.8"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M19.4 14.6a1.6 1.6 0 0 0 .3 1.8l.1.1a1.9 1.9 0 1 1-2.7 2.7l-.1-.1a1.6 1.6 0 0 0-2.7 1.1v.3a1.9 1.9 0 1 1-3.8 0v-.2a1.6 1.6 0 0 0-2.8-1.1l-.1.1a1.9 1.9 0 1 1-2.7-2.7l.1-.1a1.6 1.6 0 0 0-1.1-2.7h-.3a1.9 1.9 0 1 1 0-3.8h.2a1.6 1.6 0 0 0 1.1-2.8l-.1-.1a1.9 1.9 0 1 1 2.7-2.7l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5v-.3a1.9 1.9 0 1 1 3.8 0v.2a1.6 1.6 0 0 0 2.7 1.1l.1-.1a1.9 1.9 0 1 1 2.7 2.7l-.1.1a1.6 1.6 0 0 0 1.1 2.7h.3a1.9 1.9 0 1 1 0 3.8h-.2a1.6 1.6 0 0 0-1.5 1Z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m16 16 4 4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 5.6A2.1 2.1 0 0 0 13.4 3.5H6.1A2.1 2.1 0 0 0 4 5.6v7.3c0 1.1.9 2 2 2.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m3.6 7 8.4 6 8.4-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m0 0 4.2-4.2M12 15l-4.2-4.2M4.5 19.5h15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 6.8h15M9.4 6.8V4.9c0-.8.6-1.4 1.4-1.4h2.4c.8 0 1.4.6 1.4 1.4v1.9M6.4 6.8l.9 12.1c.1.9.8 1.6 1.7 1.6h6c.9 0 1.6-.7 1.7-1.6l.9-12.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4.5 19.5h4l10-10a2.2 2.2 0 0 0-3.1-3.1l-10 10v3.1ZM14.2 7.2l2.6 2.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.2l1.7 4.6 4.6 1.7-4.6 1.7L12 15.8l-1.7-4.6L5.7 9.5l4.6-1.7L12 3.2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M18.4 15.4l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8.8-2.1Z" fill="currentColor"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.2 5 5.8v5.3c0 4.3 2.9 8.2 7 9.4 4.1-1.2 7-5.1 7-9.4V5.8L12 3.2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.8 11.8 2.2 2.2 4.2-4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.4V12l3 1.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.6" y="5.4" width="16.8" height="15" rx="2.3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.6 9.6h16.8M8.2 3.6v3.4M15.8 3.6v3.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11.6 12H20m-3.2 0v3m-3-3v2.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="6.2" rx="7.4" ry="2.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.6 6.2v11.6c0 1.5 3.3 2.8 7.4 2.8s7.4-1.3 7.4-2.8V6.2M4.6 12c0 1.5 3.3 2.8 7.4 2.8s7.4-1.3 7.4-2.8" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="3.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.8 20c.6-3.7 3.5-5.9 7.2-5.9s6.6 2.2 7.2 5.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4.2 21 19.4H3L12 4.2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.6v4.2M12 16.6v.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.8 4.4 4.4L19 7.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.2 6.2l11.6 11.6M17.8 6.2 6.2 17.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-open" viewBox="0 0 24 24"><path d="M13.6 4.6h5.8v5.8M19.4 4.6l-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.2 14.2v4.2a1.9 1.9 0 0 1-1.9 1.9H5.6a1.9 1.9 0 0 1-1.9-1.9V7.7c0-1 .9-1.9 1.9-1.9h4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16.4V4.8m0 0L7.6 9.2M12 4.8l4.4 4.4M4.5 19.5h15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.6" y="10.2" width="14.8" height="10.2" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.2 10.2V7.8a3.8 3.8 0 0 1 7.6 0v2.4M12 14.2v2.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <div class="mark"><svg width="22" height="22" aria-hidden="true"><use href="#i-logo"/></svg></div>
+      <div class="brand-txt">
+        <div class="brand-name" data-i18n="app.name">B2B 영업 스튜디오</div>
+        <div class="brand-sub" data-i18n="app.tag">파이프라인 · 콜드메일 · 팔로업 · 제안</div>
+      </div>
+    </div>
+    <div class="top-sp"></div>
+    <div class="lang" role="group" aria-label="Language / 언어">
+      <button type="button" data-act="lang" data-lang="ko" aria-pressed="true">KO</button>
+      <button type="button" data-act="lang" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="rail" aria-label="Main">
+    <div class="rail-in">
+      <div class="rail-h" data-i18n="nav.workspace">워크스페이스</div>
+      <button type="button" class="rail-btn" data-nav="dashboard" aria-current="page">
+        <svg width="18" height="18" aria-hidden="true"><use href="#i-pipe"/></svg>
+        <span data-i18n="nav.dashboard">파이프라인</span><span class="rc" id="railCount">0</span>
+      </button>
+      <button type="button" class="rail-btn" data-nav="composer">
+        <svg width="18" height="18" aria-hidden="true"><use href="#i-compose"/></svg>
+        <span data-i18n="nav.composer">영업 문서</span>
+      </button>
+      <button type="button" class="rail-btn" data-nav="history">
+        <svg width="18" height="18" aria-hidden="true"><use href="#i-history"/></svg>
+        <span data-i18n="nav.history">생성 이력</span><span class="rc" id="railHist">0</span>
+      </button>
+      <button type="button" class="rail-btn" data-nav="settings">
+        <svg width="18" height="18" aria-hidden="true"><use href="#i-settings"/></svg>
+        <span data-i18n="nav.settings">설정·보안</span>
+      </button>
+      <div class="rail-h" data-i18n="nav.legend">단계</div>
+      <div id="railStages" class="rail-stages"></div>
+    </div>
+  </aside>
+
+  <div class="main-col">
+    <!-- ============ PIPELINE ============ -->
+    <section class="view" id="view-dashboard" aria-labelledby="dashTitle">
+      <div class="page-head">
+        <h1 class="page-title" id="dashTitle" data-i18n="dash.title">영업 파이프라인</h1>
+        <p class="page-sub" data-i18n="dash.sub">리드를 등록하고 다음 팔로업을 놓치지 않게 관리합니다.</p>
+      </div>
+
+      <div class="kpis" id="kpis"></div>
+
+      <div class="section">
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="dash.pipeTitle">단계별 현황</h2>
+          <span class="section-note" data-i18n="dash.pipeNote">카드를 누르면 필터됩니다</span>
+        </div>
+        <div class="pipe" id="pipe"></div>
+      </div>
+
+      <div class="section" id="dueSection">
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="dash.dueTitle">오늘 · 지연 팔로업</h2>
+          <span class="section-note" id="dueNote"></span>
+        </div>
+        <div id="dueBox"></div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search">
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-search"/></svg>
+          <input type="search" id="q" autocomplete="off" data-i18n-ph="dash.searchPh" aria-label="search">
+        </div>
+        <select class="sel" id="stageFilter" aria-label="stage filter"></select>
+        <select class="sel" id="sortBy" aria-label="sort"></select>
+        <button type="button" class="btn btn-primary btn-sm" data-act="new-lead">
+          <svg width="15" height="15" aria-hidden="true"><use href="#i-plus"/></svg>
+          <span data-i18n="dash.add">리드 추가</span>
+        </button>
+        <button type="button" class="btn btn-outline btn-sm" data-act="export-ics" title="ics">
+          <svg width="15" height="15" aria-hidden="true"><use href="#i-cal"/></svg>
+          <span data-i18n="act.ics">팔로업 .ics</span>
+        </button>
+      </div>
+
+      <div class="list" id="leadList"></div>
+      <div class="foot" id="dashFoot"></div>
+    </section>
+
+    <!-- ============ COMPOSER ============ -->
+    <section class="view" id="view-composer" hidden aria-labelledby="compTitle">
+      <div class="page-head">
+        <h1 class="page-title" id="compTitle" data-i18n="comp.title">영업 문서 생성</h1>
+        <p class="page-sub" data-i18n="comp.sub">리드를 고르고 유형을 선택하면 콜드메일·팔로업·제안·반론 대응 초안이 만들어집니다.</p>
+      </div>
+
+      <div class="legal-strip">
+        <div class="notice notice-legal" role="note">
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-alert"/></svg>
+          <div>
+            <b data-i18n="legal.bannerTitle">승인 안내</b>
+            <span data-i18n="legal.bannerBody">견적·가격·외부 발송 전 담당자 최종 검토·승인이 필요합니다. 이 앱은 자동 대량 발송 기능을 제공하지 않으며, 모든 문서는 사람이 확인한 뒤 보냅니다.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pane">
+        <div class="pane-title"><svg width="16" height="16" aria-hidden="true"><use href="#i-user"/></svg><span data-i18n="comp.pickTitle">대상 리드</span></div>
+        <div class="field">
+          <label class="label" for="cLead" data-i18n="comp.leadLabel">리드 선택</label>
+          <select class="select" id="cLead"></select>
+          <div class="hint" id="cLeadHint"></div>
+        </div>
+
+        <div class="field">
+          <span class="label" data-i18n="comp.typeLabel">생성 유형</span>
+          <div class="seg" id="cTypes" role="group"></div>
+        </div>
+
+        <div class="field">
+          <label class="switch" for="cOptOut">
+            <input type="checkbox" id="cOptOut" checked>
+            <span>
+              <b data-i18n="comp.optOut">수신거부 안내 문구 포함</b>
+              <span class="hint" data-i18n="comp.optOutHint">정보통신망법·CAN-SPAM 대응. 메일 초안 끝에 수신거부·연락 중단 안내를 넣습니다.</span>
+            </span>
+          </label>
+          <label class="switch" for="cSign">
+            <input type="checkbox" id="cSign" checked>
+            <span>
+              <b data-i18n="comp.sign">서명 포함</b>
+              <span class="hint" data-i18n="comp.signHint">설정에 저장한 보내는 사람 정보로 서명을 붙입니다.</span>
+            </span>
+          </label>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-block" id="genBtn" data-act="generate">
+          <svg width="17" height="17" aria-hidden="true"><use href="#i-spark"/></svg>
+          <span data-i18n="comp.generate">초안 생성</span>
+        </button>
+        <div class="hint" id="genHint"></div>
+      </div>
+
+      <div class="pane" id="resultPane" hidden>
+        <div class="result-head">
+          <span class="badge" id="srcBadge"></span>
+          <span class="badge" id="typeBadge"></span>
+          <span class="badge" id="langBadge"></span>
+        </div>
+        <div class="subj" id="subjRow">
+          <span data-i18n="comp.subject">제목</span>
+          <input type="text" id="outSubject" autocomplete="off" aria-label="subject">
+        </div>
+        <textarea class="doc-out" id="outBody" spellcheck="false" aria-label="generated document"></textarea>
+        <div class="notice notice-warn" role="note">
+          <svg width="15" height="15" aria-hidden="true"><use href="#i-shield"/></svg>
+          <div data-i18n="legal.docNote">이 초안은 출발점입니다. 가격·일정·수치를 임의로 채우지 않았는지 확인하고, 발송 전 담당자 승인을 받으세요.</div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-outline btn-sm" data-act="copy">
+            <svg width="15" height="15" aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="act.copy">복사</span>
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" data-act="mailto">
+            <svg width="15" height="15" aria-hidden="true"><use href="#i-mail"/></svg><span data-i18n="act.mailto">메일 초안</span>
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" data-act="dl-md"><span data-i18n="act.md">.md</span></button>
+          <button type="button" class="btn btn-outline btn-sm" data-act="dl-doc"><span data-i18n="act.doc">.doc</span></button>
+          <button type="button" class="btn btn-ghost btn-sm" data-act="save-hist"><span data-i18n="act.saveHist">이력에 저장</span></button>
+        </div>
+        <div class="hint" id="genMeta"></div>
+      </div>
+
+      <div class="foot" id="compFoot"></div>
+    </section>
+
+    <!-- ============ HISTORY ============ -->
+    <section class="view" id="view-history" hidden aria-labelledby="histTitle">
+      <div class="page-head">
+        <h1 class="page-title" id="histTitle" data-i18n="hist.title">생성 이력</h1>
+        <p class="page-sub" data-i18n="hist.sub">생성한 문서는 이 기기에 누적 저장됩니다. 최근 200건까지 보관합니다.</p>
+      </div>
+      <div class="toolbar">
+        <select class="sel" id="histFilter" aria-label="history filter"></select>
+        <button type="button" class="btn btn-outline btn-sm" data-act="export-hist-md"><span data-i18n="act.allMd">전체 .md</span></button>
+        <button type="button" class="btn btn-danger btn-sm" data-act="clear-hist"><svg width="14" height="14" aria-hidden="true"><use href="#i-trash"/></svg><span data-i18n="act.clearAll">전체 삭제</span></button>
+      </div>
+      <div class="hist" id="histList"></div>
+    </section>
+
+    <!-- ============ SETTINGS ============ -->
+    <section class="view" id="view-settings" hidden aria-labelledby="setTitle">
+      <div class="page-head">
+        <h1 class="page-title" id="setTitle" data-i18n="set.title">설정 · 보안</h1>
+        <p class="page-sub" data-i18n="set.sub">데이터는 이 브라우저(localStorage)에만 저장되며 서버로 전송되지 않습니다.</p>
+      </div>
+
+      <div class="pane">
+        <div class="pane-title"><svg width="16" height="16" aria-hidden="true"><use href="#i-key"/></svg><span data-i18n="set.aiTitle">AI 키 (Groq, 무료)</span></div>
+        <div class="pane-sub" data-i18n="set.aiSub">키를 넣으면 맞춤 생성, 없으면 내장 템플릿 엔진이 즉시 동작합니다.</div>
+        <div class="keyrow">
+          <span id="keyDot" class="dot-off"></span>
+          <span class="keymask" id="keyMask">—</span>
+          <span class="hint" id="keyState"></span>
+        </div>
+        <div class="field">
+          <label class="label" for="keyInput" data-i18n="set.keyLabel">Groq API 키</label>
+          <input type="password" class="input" id="keyInput" autocomplete="off" spellcheck="false"
+                 placeholder="gsk_..." data-i18n-ph="set.keyPh">
+          <div class="hint" data-i18n="set.keyHint">무료 키 발급: console.groq.com/keys · 저장 시 이 기기에만 가림(난독화) 저장되고 화면에는 끝 4자리만 표시됩니다.</div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-primary btn-sm" data-act="save-key"><svg width="14" height="14" aria-hidden="true"><use href="#i-lock"/></svg><span data-i18n="act.saveKey">저장(잠금)</span></button>
+          <button type="button" class="btn btn-outline btn-sm" data-act="test-key"><span data-i18n="act.testKey">연결 테스트</span></button>
+          <button type="button" class="btn btn-danger btn-sm" data-act="del-key"><span data-i18n="act.delKey">키 삭제</span></button>
+        </div>
+        <div class="hint" id="keyTestOut"></div>
+        <div class="field">
+          <span class="label" data-i18n="set.model">사용 모델</span>
+          <div class="keymask">openai/gpt-oss-20b</div>
+        </div>
+      </div>
+
+      <div class="pane">
+        <div class="pane-title"><svg width="16" height="16" aria-hidden="true"><use href="#i-user"/></svg><span data-i18n="set.senderTitle">보내는 사람 (서명)</span></div>
+        <div class="form-row">
+          <div class="field"><label class="label" for="sName" data-i18n="set.sName">이름</label><input class="input" id="sName" autocomplete="off"></div>
+          <div class="field"><label class="label" for="sTitle" data-i18n="set.sTitle">직함</label><input class="input" id="sTitle" autocomplete="off"></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label class="label" for="sCompany" data-i18n="set.sCompany">회사</label><input class="input" id="sCompany" autocomplete="off"></div>
+          <div class="field"><label class="label" for="sPhone" data-i18n="set.sPhone">연락처</label><input class="input" id="sPhone" autocomplete="off"></div>
+        </div>
+        <div class="field"><label class="label" for="sEmail" data-i18n="set.sEmail">보내는 이메일</label><input class="input" id="sEmail" type="email" autocomplete="off" inputmode="email"></div>
+        <div class="actions"><button type="button" class="btn btn-primary btn-sm" data-act="save-profile"><span data-i18n="act.save">저장</span></button></div>
+        <div class="hint" id="profOut"></div>
+      </div>
+
+      <div class="pane">
+        <div class="pane-title"><svg width="16" height="16" aria-hidden="true"><use href="#i-db"/></svg><span data-i18n="set.dataTitle">데이터 백업</span></div>
+        <div class="pane-sub" data-i18n="set.dataSub">기기 변경·초기화 전에 JSON으로 내보내 두세요. (API 키는 백업에 포함하지 않습니다)</div>
+        <div class="actions">
+          <button type="button" class="btn btn-outline btn-sm" data-act="backup"><svg width="14" height="14" aria-hidden="true"><use href="#i-down"/></svg><span data-i18n="act.backup">백업 내보내기</span></button>
+          <label class="btn btn-outline btn-sm" for="importFile"><svg width="14" height="14" aria-hidden="true"><use href="#i-upload"/></svg><span data-i18n="act.restore">백업 가져오기</span></label>
+          <input type="file" id="importFile" accept="application/json,.json" class="visually-hidden">
+          <button type="button" class="btn btn-outline btn-sm" data-act="export-csv"><span data-i18n="act.csv">파이프라인 .csv</span></button>
+          <button type="button" class="btn btn-outline btn-sm" data-act="export-ics"><svg width="14" height="14" aria-hidden="true"><use href="#i-cal"/></svg><span data-i18n="act.ics">팔로업 .ics</span></button>
+          <button type="button" class="btn btn-danger btn-sm" data-act="wipe"><span data-i18n="act.wipe">전체 데이터 삭제</span></button>
+        </div>
+        <div class="hint" id="dataOut"></div>
+      </div>
+
+      <div class="pane">
+        <div class="pane-title"><svg width="16" height="16" aria-hidden="true"><use href="#i-shield"/></svg><span data-i18n="set.lawTitle">법률·운영 원칙</span></div>
+        <ul class="lawlist" id="lawList"></ul>
+      </div>
+
+      <div class="foot" id="setFoot"></div>
+    </section>
+  </div>
+</div>
+
+<nav class="tabbar" aria-label="Main navigation">
+  <div class="tabbar-in">
+    <button type="button" class="tab" data-nav="dashboard" aria-current="page">
+      <svg width="21" height="21" aria-hidden="true"><use href="#i-pipe"/></svg>
+      <span data-i18n="nav.dashboard">파이프라인</span><i class="tb-dot"></i>
+    </button>
+    <button type="button" class="tab" data-nav="composer">
+      <svg width="21" height="21" aria-hidden="true"><use href="#i-compose"/></svg>
+      <span data-i18n="nav.composer">영업 문서</span><i class="tb-dot"></i>
+    </button>
+    <button type="button" class="tab" data-nav="history">
+      <svg width="21" height="21" aria-hidden="true"><use href="#i-history"/></svg>
+      <span data-i18n="nav.history">생성 이력</span><i class="tb-dot"></i>
+    </button>
+    <button type="button" class="tab" data-nav="settings">
+      <svg width="21" height="21" aria-hidden="true"><use href="#i-settings"/></svg>
+      <span data-i18n="nav.settings">설정·보안</span><i class="tb-dot"></i>
+    </button>
+  </div>
+</nav>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<div class="modal" id="leadModal" hidden>
+  <div class="modal-bg" data-act="close-lead"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="leadModalTitle">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="leadModalTitle">리드</h2>
+      <button type="button" class="icon-btn" data-act="close-lead" aria-label="close"><svg width="18" height="18" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <form id="leadForm" novalidate>
+      <div class="field">
+        <label class="label" for="fCompany"><span data-i18n="form.company">고객사명</span><span class="req">*</span></label>
+        <input class="input" id="fCompany" maxlength="80" autocomplete="off" required>
+        <div class="err" id="errCompany" hidden></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label class="label" for="fIndustry" data-i18n="form.industry">업종</label><input class="input" id="fIndustry" maxlength="60" autocomplete="off"></div>
+        <div class="field"><label class="label" for="fStage" data-i18n="form.stage">단계</label><select class="select" id="fStage"></select></div>
+      </div>
+      <div class="field"><label class="label" for="fProduct" data-i18n="form.product">제안 제품·솔루션</label><input class="input" id="fProduct" maxlength="80" autocomplete="off"></div>
+      <div class="form-row">
+        <div class="field"><label class="label" for="fContact" data-i18n="form.contact">담당자</label><input class="input" id="fContact" maxlength="40" autocomplete="off"></div>
+        <div class="field"><label class="label" for="fEmail" data-i18n="form.email">이메일</label><input class="input" id="fEmail" type="email" maxlength="120" autocomplete="off" inputmode="email"></div>
+      </div>
+      <div class="field"><label class="label" for="fFollow" data-i18n="form.follow">다음 팔로업 날짜</label><input class="input" id="fFollow" type="date"></div>
+      <div class="field"><label class="label" for="fNeeds" data-i18n="form.needs">핵심 니즈 · 메모</label><textarea class="textarea" id="fNeeds" maxlength="600"></textarea></div>
+      <div class="notice notice-info" role="note">
+        <svg width="15" height="15" aria-hidden="true"><use href="#i-shield"/></svg>
+        <div data-i18n="form.privacy">실제 고객의 개인정보(연락처 등)를 입력할 때는 사내 개인정보 취급 방침을 따르세요. 이 기기의 브라우저 저장소에만 보관됩니다.</div>
+      </div>
+      <div class="sheet-acts">
+        <button type="button" class="btn btn-ghost" data-act="close-lead" data-i18n="act.cancel">취소</button>
+        <button type="submit" class="btn btn-primary"><span data-i18n="act.saveLead">저장</span></button>
+      </div>
+    </form>
+  </div>
+</div>
+<script>/* ============================================================
+   B2B Sales Studio — core.js
+   i18n · storage · template engine · AI (Groq) · exporters
+   No external network except api.groq.com (only when a key is set).
+   ============================================================ */
+'use strict';
+
+var B2B = (function () {
+  var LS = {
+    leads: 'b2bsales.v1.leads',
+    hist: 'b2bsales.v1.history',
+    set: 'b2bsales.v1.settings',
+    lang: 'b2bsales.v1.lang',
+    view: 'b2bsales.v1.view'
+  };
+  var STAGES = ['discovery', 'first_contact', 'meeting', 'proposal', 'won', 'hold'];
+  var TYPES = ['cold', 'followup', 'proposal', 'objection'];
+  var MODEL = 'openai/gpt-oss-20b';
+  var HISTORY_MAX = 200;
+  var KEY_SALT = 'b2bsales::v1::local::store';
+
+  /* ---------------- i18n ---------------- */
+  var I18N = {
+    ko: {
+      'app.name': 'B2B 영업 스튜디오',
+      'app.tag': '파이프라인 · 콜드메일 · 팔로업 · 제안',
+      'nav.workspace': '워크스페이스',
+      'nav.dashboard': '파이프라인',
+      'nav.composer': '영업 문서',
+      'nav.history': '생성 이력',
+      'nav.settings': '설정·보안',
+      'nav.legend': '단계',
+      'dash.title': '영업 파이프라인',
+      'dash.sub': '리드를 등록하고 다음 팔로업을 놓치지 않게 관리합니다.',
+      'dash.pipeTitle': '단계별 현황',
+      'dash.pipeNote': '카드를 누르면 필터됩니다',
+      'dash.dueTitle': '오늘 · 지연 팔로업',
+      'dash.dueNone': '오늘 처리할 팔로업이 없습니다.',
+      'dash.dueNoteToday': '오늘 {n}건',
+      'dash.dueNoteOver': '지연 {n}건',
+      'dash.add': '리드 추가',
+      'dash.searchPh': '회사·업종·제품·담당자·메모 검색',
+      'dash.listTitle': '리드',
+      'dash.emptyTitle': '아직 등록된 리드가 없습니다',
+      'dash.emptyBody': '첫 리드를 추가하거나, 가상 예시 데이터로 화면을 먼저 확인해 보세요.',
+      'dash.sample': '가상 예시 데이터 넣기',
+      'dash.filterAll': '전체 단계',
+      'dash.sortRecent': '최근 수정순',
+      'dash.sortCompany': '회사명순',
+      'dash.sortDue': '팔로업 임박순',
+      'dash.sortStage': '단계순',
+      'dash.noneFiltered': '조건에 맞는 리드가 없습니다.',
+      'dash.foot': '데이터는 이 브라우저에만 저장됩니다. 외부 서버 전송·자동 발송 기능은 없습니다.',
+      'kpi.total': '전체 리드',
+      'kpi.active': '진행 중',
+      'kpi.won': '성사',
+      'kpi.overdue': '지연 팔로업',
+      'kpi.totalX': '누적 등록',
+      'kpi.activeX': '발굴~제안·견적',
+      'kpi.wonX': '계약·성사',
+      'kpi.overdueX': '오늘 이전 예정',
+      'comp.title': '영업 문서 생성',
+      'comp.sub': '리드를 고르고 유형을 선택하면 콜드메일·팔로업·제안·반론 대응 초안이 만들어집니다.',
+      'comp.pickTitle': '대상 리드',
+      'comp.leadLabel': '리드 선택',
+      'comp.typeLabel': '생성 유형',
+      'comp.optOut': '수신거부 안내 문구 포함',
+      'comp.optOutHint': '정보통신망법·CAN-SPAM 대응. 메일 초안 끝에 수신거부·연락 중단 안내를 넣습니다.',
+      'comp.sign': '서명 포함',
+      'comp.signHint': '설정에 저장한 보내는 사람 정보로 서명을 붙입니다.',
+      'comp.generate': '초안 생성',
+      'comp.generating': '생성 중…',
+      'comp.subject': '제목',
+      'comp.noLeads': '등록된 리드가 없습니다. 먼저 리드를 추가하세요.',
+      'comp.addLead': '리드 추가하기',
+      'comp.hintAI': 'Groq 키가 설정되어 있어 AI 맞춤 생성이 우선 적용됩니다. 실패하면 템플릿으로 자동 전환됩니다.',
+      'comp.hintTpl': 'AI 키가 없어 내장 템플릿 엔진으로 생성합니다. 설정에서 무료 Groq 키를 넣으면 더 맞춤화된 문장이 나옵니다.',
+      'comp.needLead': '대상 리드를 먼저 선택하세요.',
+      'comp.edited': '수정한 내용은 “이력에 저장”으로 보관할 수 있습니다.',
+      'comp.savedAuto': '생성본이 이력에 자동 저장되었습니다.',
+      'comp.metaAI': 'AI 생성 · {model} · {sec}초',
+      'comp.metaTpl': '내장 템플릿 · 즉시 생성 (API 호출 없음)',
+      'comp.metaFallback': 'AI 호출 실패({why}) → 템플릿으로 대체 생성',
+      'legal.bannerTitle': '승인 안내',
+      'legal.bannerBody': '견적·가격·외부 발송 전 담당자 최종 검토·승인이 필요합니다. 이 앱은 자동 대량 발송 기능을 제공하지 않으며, 모든 문서는 사람이 확인한 뒤 보냅니다.',
+      'legal.docNote': '이 초안은 출발점입니다. 가격·일정·수치를 임의로 채우지 않았는지 확인하고, 발송 전 담당자 승인을 받으세요.',
+      'act.copy': '복사',
+      'act.mailto': '메일 초안',
+      'act.md': '.md',
+      'act.doc': '.doc',
+      'act.saveHist': '이력에 저장',
+      'act.allMd': '전체 .md',
+      'act.clearAll': '전체 삭제',
+      'act.copied': '복사되었습니다.',
+      'act.copyFail': '복사에 실패했습니다. 본문을 길게 눌러 직접 선택하세요.',
+      'act.mailtoFail': '받는 사람 이메일이 없어 메일 초안을 열 수 없습니다. 리드에 이메일을 추가하세요.',
+      'act.mailtoLong': '본문이 너무 길어 일부만 메일 초안에 담겼습니다. 나머지는 복사해 붙여넣으세요.',
+      'act.saved': '저장되었습니다.',
+      'act.deleted': '삭제되었습니다.',
+      'act.downloaded': '{name} 다운로드',
+      'set.title': '설정 · 보안',
+      'set.sub': '데이터는 이 브라우저(localStorage)에만 저장되며 서버로 전송되지 않습니다.',
+      'set.aiTitle': 'AI 키 (Groq, 무료)',
+      'set.aiSub': '키를 넣으면 맞춤 생성, 없으면 내장 템플릿 엔진이 즉시 동작합니다.',
+      'set.keyLabel': 'Groq API 키',
+      'set.keyPh': 'gsk_...',
+      'set.keyHint': '무료 키 발급: console.groq.com/keys · 저장 시 이 기기에만 가림(난독화) 저장되고 화면에는 끝 4자리만 표시됩니다.',
+      'set.keyNone': '저장된 키가 없습니다.',
+      'set.keySet': '저장됨 · 이 기기에서만 사용',
+      'set.keyInvalid': 'gsk_ 로 시작하는 키를 입력하세요.',
+      'set.keySaved': '키를 저장했습니다. 화면에는 끝 4자리만 표시됩니다.',
+      'set.keyCleared': '키를 삭제했습니다.',
+      'set.keyAskDelete': '저장된 Groq 키를 삭제할까요?',
+      'set.testing': '연결 확인 중…',
+      'set.testOk': '연결 성공 · {ms}ms',
+      'set.testFail': '연결 실패: {why}',
+      'set.testNoKey': '먼저 키를 저장하세요.',
+      'set.model': '사용 모델',
+      'set.senderTitle': '보내는 사람 (서명)',
+      'set.sName': '이름',
+      'set.sTitle': '직함',
+      'set.sCompany': '회사',
+      'set.sPhone': '연락처',
+      'set.sEmail': '보내는 이메일',
+      'set.dataTitle': '데이터 백업',
+      'set.dataSub': '기기 변경·초기화 전에 JSON으로 내보내 두세요. (API 키는 백업에 포함하지 않습니다)',
+      'set.lawTitle': '법률·운영 원칙',
+      'set.wipeAsk': '리드·이력·설정을 모두 삭제합니다. 되돌릴 수 없습니다. 계속할까요?',
+      'set.importAsk': '백업 파일로 현재 데이터를 교체합니다. 계속할까요?',
+      'set.importOk': '백업을 불러왔습니다: 리드 {l}건 · 이력 {h}건',
+      'set.importFail': '백업 파일을 읽을 수 없습니다.',
+      'set.exported': '내보냈습니다.',
+      'set.profileSaved': '보내는 사람 정보를 저장했습니다.',
+      'hist.title': '생성 이력',
+      'hist.sub': '생성한 문서는 이 기기에 누적 저장됩니다. 최근 200건까지 보관합니다.',
+      'hist.empty': '아직 생성한 문서가 없습니다.',
+      'hist.emptyBody': '“영업 문서”에서 콜드메일·팔로업·제안·반론 대응을 만들어 보세요.',
+      'hist.all': '전체 유형',
+      'hist.items': '{n}건',
+      'hist.open': '열기',
+      'hist.copy': '복사',
+      'hist.dl': '다운로드',
+      'hist.del': '삭제',
+      'hist.delAsk': '이 이력 항목을 삭제할까요?',
+      'hist.cleared': '이력을 모두 삭제했습니다.',
+      'hist.clearAsk': '생성 이력 {n}건을 모두 삭제할까요? 되돌릴 수 없습니다.',
+      'form.titleNew': '리드 추가',
+      'form.titleEdit': '리드 수정',
+      'form.company': '고객사명',
+      'form.industry': '업종',
+      'form.stage': '단계',
+      'form.product': '제안 제품·솔루션',
+      'form.contact': '담당자',
+      'form.email': '이메일',
+      'form.follow': '다음 팔로업 날짜',
+      'form.needs': '핵심 니즈 · 메모',
+      'form.needsPh': '예: 신규 리드 후속 연락이 밀림, 견적 요청 3건 미처리 …',
+      'form.privacy': '실제 고객의 개인정보(연락처 등)를 입력할 때는 사내 개인정보 취급 방침을 따르세요. 이 기기의 브라우저 저장소에만 보관됩니다.',
+      'form.errCompany': '고객사명을 입력하세요.',
+      'form.errCompanyDup': '같은 이름의 리드가 이미 있습니다.',
+      'form.errEmail': '이메일 형식을 확인하세요.',
+      'act.cancel': '취소',
+      'act.saveLead': '저장',
+      'act.save': '저장',
+      'act.backup': '백업 내보내기',
+      'act.restore': '백업 가져오기',
+      'act.csv': '파이프라인 .csv',
+      'act.ics': '팔로업 .ics',
+      'act.wipe': '전체 데이터 삭제',
+      'act.saveKey': '저장(잠금)',
+      'act.testKey': '연결 테스트',
+      'act.delKey': '키 삭제',
+      'consent.company': '회사',
+      'consent.contact': '담당자',
+      'lead.edit': '수정',
+      'lead.compose': '문서 작성',
+      'lead.stage': '단계',
+      'lead.due': '팔로업',
+      'lead.noDue': '팔로업 날짜 없음',
+      'lead.dueToday': '오늘',
+      'lead.dueOver': '지연 {d}일',
+      'lead.delete': '삭제',
+      'lead.delAsk': '“{name}” 리드를 삭제할까요?',
+      'lead.sampleBadge': '예시',
+      'lead.stageChanged': '단계를 “{stage}”로 옮겼습니다.',
+      'lead.deleted': '리드를 삭제했습니다.',
+      'lead.saved': '리드를 저장했습니다.',
+      'lead.exportedIcs': '팔로업 {n}건을 캘린더 파일로 내보냈습니다.',
+      'lead.exportedCsv': '리드 {n}건을 CSV로 내보냈습니다.',
+      'lead.exportedNone': '내보낼 팔로업 날짜가 없습니다. 리드에 팔로업 날짜를 먼저 넣으세요.',
+      'lead.icsOnlyWon': '성사·보류 리드는 캘린더에서 제외했습니다.',
+      'due.title': '팔로업',
+      'stage.discovery': '발굴',
+      'stage.first_contact': '1차 접촉',
+      'stage.meeting': '미팅·데모',
+      'stage.proposal': '제안·견적',
+      'stage.won': '성사',
+      'stage.hold': '보류',
+      'type.cold': '첫 접촉 콜드메일',
+      'type.coldSub': '도입 제안 첫 메일',
+      'type.followup': '미팅 후 팔로업',
+      'type.followupSub': '정리·다음 단계 확인',
+      'type.proposal': '1페이지 제안 요약',
+      'type.proposalSub': '과제→범위→일정',
+      'type.objection': '반론 대응 가이드',
+      'type.objectionSub': '예산·경쟁사·기간',
+      'src.ai': 'AI',
+      'src.tpl': '템플릿',
+      'lang.ko': '한국어',
+      'lang.en': 'English',
+      'badge.sample': '가상 예시',
+      'save.none': '저장할 내용이 없습니다.',
+      'common.close': '닫기'
+    },
+    en: {
+      'app.name': 'B2B Sales Studio',
+      'app.tag': 'Pipeline · Cold email · Follow-up · Proposal',
+      'nav.workspace': 'Workspace',
+      'nav.dashboard': 'Pipeline',
+      'nav.composer': 'Documents',
+      'nav.history': 'History',
+      'nav.settings': 'Settings',
+      'nav.legend': 'Stages',
+      'dash.title': 'Sales pipeline',
+      'dash.sub': 'Add leads and keep every next follow-up in sight.',
+      'dash.pipeTitle': 'By stage',
+      'dash.pipeNote': 'Tap a card to filter',
+      'dash.dueTitle': 'Due today · Overdue',
+      'dash.dueNone': 'Nothing due today.',
+      'dash.dueNoteToday': '{n} due today',
+      'dash.dueNoteOver': '{n} overdue',
+      'dash.add': 'Add lead',
+      'dash.searchPh': 'Search company, industry, product, contact, notes',
+      'dash.listTitle': 'Leads',
+      'dash.emptyTitle': 'No leads yet',
+      'dash.emptyBody': 'Add your first lead, or load clearly fictional sample data to see the screen in action.',
+      'dash.sample': 'Load fictional samples',
+      'dash.filterAll': 'All stages',
+      'dash.sortRecent': 'Recently updated',
+      'dash.sortCompany': 'Company A–Z',
+      'dash.sortDue': 'Follow-up soonest',
+      'dash.sortStage': 'Stage order',
+      'dash.noneFiltered': 'No leads match this filter.',
+      'dash.foot': 'Everything stays in this browser. No server upload, no automatic sending.',
+      'kpi.total': 'Total leads',
+      'kpi.active': 'In progress',
+      'kpi.won': 'Won',
+      'kpi.overdue': 'Overdue',
+      'kpi.totalX': 'All time',
+      'kpi.activeX': 'Discovery to proposal',
+      'kpi.wonX': 'Closed won',
+      'kpi.overdueX': 'Past due date',
+      'comp.title': 'Sales document generator',
+      'comp.sub': 'Pick a lead and a type to draft a cold email, follow-up, one-page proposal, or objection guide.',
+      'comp.pickTitle': 'Target lead',
+      'comp.leadLabel': 'Lead',
+      'comp.typeLabel': 'Document type',
+      'comp.optOut': 'Include opt-out line',
+      'comp.optOutHint': 'For CAN-SPAM and Korean network act: adds an unsubscribe / stop-contact line at the end.',
+      'comp.sign': 'Include signature',
+      'comp.signHint': 'Appends the sender details saved in Settings.',
+      'comp.generate': 'Generate draft',
+      'comp.generating': 'Generating…',
+      'comp.subject': 'Subject',
+      'comp.noLeads': 'No leads yet. Add one first.',
+      'comp.addLead': 'Add a lead',
+      'comp.hintAI': 'A Groq key is saved, so AI generation is tried first; on failure the template engine takes over.',
+      'comp.hintTpl': 'No AI key, so the built-in template engine writes this. Add a free Groq key in Settings for more tailored copy.',
+      'comp.needLead': 'Choose a lead first.',
+      'comp.edited': 'Edits can be kept with “Save to history”.',
+      'comp.savedAuto': 'Draft saved to history.',
+      'comp.metaAI': 'AI · {model} · {sec}s',
+      'comp.metaTpl': 'Built-in templates · instant (no API call)',
+      'comp.metaFallback': 'AI call failed ({why}) → template used instead',
+      'legal.bannerTitle': 'Approval reminder',
+      'legal.bannerBody': 'Quotes, prices, and any external send need a final human review and approval. This app has no bulk or automated sending; every message is sent by a person.',
+      'legal.docNote': 'This draft is a starting point. Check that no price, date, or figure was invented, and get approval before sending.',
+      'act.copy': 'Copy',
+      'act.mailto': 'Mail draft',
+      'act.md': '.md',
+      'act.doc': '.doc',
+      'act.saveHist': 'Save to history',
+      'act.allMd': 'All .md',
+      'act.clearAll': 'Clear all',
+      'act.copied': 'Copied.',
+      'act.copyFail': 'Copy failed. Select the text and copy it manually.',
+      'act.mailtoFail': 'This lead has no email address, so a mail draft cannot be opened.',
+      'act.mailtoLong': 'The body was too long for a mail link; only part was included. Copy the rest.',
+      'act.saved': 'Saved.',
+      'act.deleted': 'Deleted.',
+      'act.downloaded': '{name} downloaded',
+      'set.title': 'Settings & privacy',
+      'set.sub': 'All data stays in this browser (localStorage) and is never sent to a server.',
+      'set.aiTitle': 'AI key (Groq, free)',
+      'set.aiSub': 'With a key you get tailored copy; without one, the built-in template engine works immediately.',
+      'set.keyLabel': 'Groq API key',
+      'set.keyPh': 'gsk_...',
+      'set.keyHint': 'Free key: console.groq.com/keys · Stored only on this device, masked, and shown as the last 4 characters.',
+      'set.keyNone': 'No key saved.',
+      'set.keySet': 'Saved · used on this device only',
+      'set.keyInvalid': 'Enter a key that starts with gsk_.',
+      'set.keySaved': 'Key saved. Only its last 4 characters are shown.',
+      'set.keyCleared': 'Key deleted.',
+      'set.keyAskDelete': 'Delete the saved Groq key?',
+      'set.testing': 'Checking connection…',
+      'set.testOk': 'Connected · {ms}ms',
+      'set.testFail': 'Connection failed: {why}',
+      'set.testNoKey': 'Save a key first.',
+      'set.model': 'Model',
+      'set.senderTitle': 'Sender (signature)',
+      'set.sName': 'Name',
+      'set.sTitle': 'Title',
+      'set.sCompany': 'Company',
+      'set.sPhone': 'Phone',
+      'set.sEmail': 'From email',
+      'set.dataTitle': 'Backup',
+      'set.dataSub': 'Export JSON before switching or resetting devices. (API keys are not included.)',
+      'set.lawTitle': 'Legal & operating rules',
+      'set.wipeAsk': 'This deletes all leads, history, and settings. It cannot be undone. Continue?',
+      'set.importAsk': 'This replaces current data with the backup file. Continue?',
+      'set.importOk': 'Backup loaded: {l} leads · {h} history items',
+      'set.importFail': 'That file could not be read as a backup.',
+      'set.exported': 'Exported.',
+      'set.profileSaved': 'Sender details saved.',
+      'hist.title': 'Generation history',
+      'hist.sub': 'Generated documents accumulate on this device, up to the latest 200.',
+      'hist.empty': 'No documents generated yet.',
+      'hist.emptyBody': 'Create a cold email, follow-up, proposal, or objection guide under Documents.',
+      'hist.all': 'All types',
+      'hist.items': '{n} items',
+      'hist.open': 'Open',
+      'hist.copy': 'Copy',
+      'hist.dl': 'Download',
+      'hist.del': 'Delete',
+      'hist.delAsk': 'Delete this history item?',
+      'hist.cleared': 'History cleared.',
+      'hist.clearAsk': 'Delete all {n} history items? This cannot be undone.',
+      'form.titleNew': 'Add lead',
+      'form.titleEdit': 'Edit lead',
+      'form.company': 'Company',
+      'form.industry': 'Industry',
+      'form.stage': 'Stage',
+      'form.product': 'Product / solution offered',
+      'form.contact': 'Contact',
+      'form.email': 'Email',
+      'form.follow': 'Next follow-up',
+      'form.needs': 'Key needs · notes',
+      'form.needsPh': 'e.g. new leads piling up, 3 quote requests unanswered …',
+      'form.privacy': 'When entering real customer contact details, follow your company privacy policy. They stay in this browser only.',
+      'form.errCompany': 'Enter a company name.',
+      'form.errCompanyDup': 'A lead with this name already exists.',
+      'form.errEmail': 'Check the email format.',
+      'act.cancel': 'Cancel',
+      'act.saveLead': 'Save',
+      'act.save': 'Save',
+      'act.backup': 'Export backup',
+      'act.restore': 'Import backup',
+      'act.csv': 'Pipeline .csv',
+      'act.ics': 'Follow-ups .ics',
+      'act.wipe': 'Delete all data',
+      'act.saveKey': 'Save (lock)',
+      'act.testKey': 'Test connection',
+      'act.delKey': 'Delete key',
+      'consent.company': 'Company',
+      'consent.contact': 'Contact',
+      'lead.edit': 'Edit',
+      'lead.compose': 'Write',
+      'lead.stage': 'Stage',
+      'lead.due': 'Follow-up',
+      'lead.noDue': 'No follow-up date',
+      'lead.dueToday': 'Today',
+      'lead.dueOver': '{d}d overdue',
+      'lead.delete': 'Delete',
+      'lead.delAsk': 'Delete the lead “{name}”?',
+      'lead.sampleBadge': 'Sample',
+      'lead.stageChanged': 'Moved to “{stage}”.',
+      'lead.deleted': 'Lead deleted.',
+      'lead.saved': 'Lead saved.',
+      'lead.exportedIcs': 'Exported {n} follow-ups to a calendar file.',
+      'lead.exportedCsv': 'Exported {n} leads to CSV.',
+      'lead.exportedNone': 'No follow-up dates to export. Add one to a lead first.',
+      'lead.icsOnlyWon': 'Won and on-hold leads were left out of the calendar.',
+      'due.title': 'Follow-up',
+      'stage.discovery': 'Discovery',
+      'stage.first_contact': 'First contact',
+      'stage.meeting': 'Meeting·demo',
+      'stage.proposal': 'Proposal·quote',
+      'stage.won': 'Won',
+      'stage.hold': 'On hold',
+      'type.cold': 'Cold outreach email',
+      'type.coldSub': 'First contact',
+      'type.followup': 'Post-meeting follow-up',
+      'type.followupSub': 'Recap & next step',
+      'type.proposal': 'One-page proposal',
+      'type.proposalSub': 'Problem → scope → plan',
+      'type.objection': 'Objection guide',
+      'type.objectionSub': 'Budget · rival · timing',
+      'src.ai': 'AI',
+      'src.tpl': 'Template',
+      'lang.ko': '한국어',
+      'lang.en': 'English',
+      'badge.sample': 'Sample data',
+      'save.none': 'Nothing to save.',
+      'common.close': 'Close'
+    }
+  };
+
+  function t(key, vars) {
+    var lang = state.lang || 'ko';
+    var s = (I18N[lang] && I18N[lang][key]) || (I18N.ko[key]) || key;
+    if (vars) {
+      for (var k in vars) {
+        if (Object.prototype.hasOwnProperty.call(vars, k)) s = s.split('{' + k + '}').join(String(vars[k]));
+      }
+    }
+    return s;
+  }
+
+  /* ---------------- utils ---------------- */
+  function uid(p) {
+    var s = 'xxxxxxxxxxxxxxxx'.replace(/x/g, function () {
+      return Math.floor(Math.random() * 16).toString(16);
+    });
+    return (p || 'id') + '-' + Date.now().toString(36) + '-' + s.slice(0, 8);
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function todayISO(d) {
+    var x = d ? new Date(d) : new Date();
+    return x.getFullYear() + '-' + pad2(x.getMonth() + 1) + '-' + pad2(x.getDate());
+  }
+  function parseISO(s) {
+    if (!s || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+    var p = s.split('-');
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]), 12, 0, 0, 0);
+    if (isNaN(d.getTime())) return null;
+    return d;
+  }
+  function daysBetween(aISO, bISO) {
+    var a = parseISO(aISO), b = parseISO(bISO);
+    if (!a || !b) return 0;
+    return Math.round((b.getTime() - a.getTime()) / 86400000);
+  }
+  function fmtDate(iso, lang) {
+    var d = parseISO(iso);
+    if (!d) return '';
+    if ((lang || state.lang) === 'en') {
+      return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+    return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate());
+  }
+  function fmtDateTime(ms, lang) {
+    var d = new Date(ms);
+    if (isNaN(d.getTime())) return '';
+    if ((lang || state.lang) === 'en') {
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' ' +
+        pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    }
+    return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function trim(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+  function clip(s, n) {
+    s = trim(s);
+    return s.length > n ? s.slice(0, n - 1).trim() + '…' : s;
+  }
+  function safeParse(raw, fallback) {
+    try {
+      var v = JSON.parse(raw);
+      return v == null ? fallback : v;
+    } catch (e) { return fallback; }
+  }
+  function saveFile(filename, mime, text) {
+    try {
+      var blob = new Blob([text], { type: mime + ';charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        try { document.body.removeChild(a); } catch (e) { /* ignore */ }
+        URL.revokeObjectURL(url);
+      }, 400);
+      return true;
+    } catch (e) { return false; }
+  }
+  function ymdStamp() {
+    var d = new Date();
+    return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate());
+  }
+
+  /* ---------------- state & storage ---------------- */
+  var state = {
+    lang: 'ko',
+    view: 'dashboard',
+    leads: [],
+    history: [],
+    settings: { name: '', title: '', company: '', phone: '', email: '' },
+    key: null, // {enc, tail}
+    filters: { q: '', stage: '', sort: 'recent' },
+    histFilter: '',
+    composer: { leadId: '', type: 'cold', optOut: true, sign: true, subject: '', body: '', source: '', meta: '', histId: '' }
+  };
+
+  function load() {
+    try {
+      var l = localStorage.getItem(LS.leads);
+      var parsed = l ? safeParse(l, []) : [];
+      state.leads = Array.isArray(parsed) ? parsed.filter(validLeadShape) : [];
+    } catch (e) { state.leads = []; }
+    try {
+      var h = localStorage.getItem(LS.hist);
+      var hp = h ? safeParse(h, []) : [];
+      state.history = Array.isArray(hp) ? hp.filter(function (x) { return x && x.id && x.body; }) : [];
+    } catch (e) { state.history = []; }
+    try {
+      var s = localStorage.getItem(LS.set);
+      var sp = s ? safeParse(s, {}) : {};
+      state.settings = {
+        name: str(sp.name), title: str(sp.title), company: str(sp.company),
+        phone: str(sp.phone), email: str(sp.email)
+      };
+      if (sp.keyEnc && typeof sp.keyEnc === 'string') {
+        state.key = { enc: sp.keyEnc, tail: str(sp.keyTail) };
+      }
+    } catch (e) { /* defaults */ }
+    try {
+      var lg = localStorage.getItem(LS.lang);
+      if (lg === 'en' || lg === 'ko') state.lang = lg;
+      var vw = localStorage.getItem(LS.view);
+      if (vw === 'dashboard' || vw === 'composer' || vw === 'history' || vw === 'settings') state.view = vw;
+    } catch (e) { /* defaults */ }
+  }
+  function str(v) { return typeof v === 'string' ? v : (v == null ? '' : String(v)); }
+  function validLeadShape(x) {
+    return x && typeof x === 'object' && x.id && typeof x.company === 'string' && x.company.length > 0;
+  }
+
+  function persistLeads() {
+    try { localStorage.setItem(LS.leads, JSON.stringify(state.leads)); } catch (e) { /* quota */ }
+  }
+  function persistHistory() {
+    if (state.history.length > HISTORY_MAX) state.history = state.history.slice(0, HISTORY_MAX);
+    try { localStorage.setItem(LS.hist, JSON.stringify(state.history)); } catch (e) { /* quota */ }
+  }
+  function persistSettings() {
+    var out = {
+      name: state.settings.name, title: state.settings.title, company: state.settings.company,
+      phone: state.settings.phone, email: state.settings.email
+    };
+    if (state.key && state.key.enc) { out.keyEnc = state.key.enc; out.keyTail = state.key.tail; }
+    try { localStorage.setItem(LS.set, JSON.stringify(out)); } catch (e) { /* quota */ }
+  }
+  function persistLang() {
+    try { localStorage.setItem(LS.lang, state.lang); } catch (e) { /* ignore */ }
+  }
+  function persistView() {
+    try { localStorage.setItem(LS.view, state.view); } catch (e) { /* ignore */ }
+  }
+
+  /* key obfuscation (local masking, not a substitute for device security) */
+  function obfuscate(plain) {
+    var out = '';
+    for (var i = 0; i < plain.length; i++) {
+      out += String.fromCharCode(plain.charCodeAt(i) ^ KEY_SALT.charCodeAt(i % KEY_SALT.length));
+    }
+    try { return btoa(unescape(encodeURIComponent(out))); } catch (e) { return ''; }
+  }
+  function deobfuscate(enc) {
+    try {
+      var raw = decodeURIComponent(escape(atob(enc)));
+      var out = '';
+      for (var i = 0; i < raw.length; i++) {
+        out += String.fromCharCode(raw.charCodeAt(i) ^ KEY_SALT.charCodeAt(i % KEY_SALT.length));
+      }
+      return out;
+    } catch (e) { return ''; }
+  }
+  function setKey(plain) { state.key = { enc: obfuscate(plain), tail: plain.slice(-4) }; persistSettings(); }
+  function clearKey() { state.key = null; persistSettings(); }
+  function getKey() { return state.key && state.key.enc ? deobfuscate(state.key.enc) : ''; }
+  function maskKey() {
+    if (!state.key || !state.key.enc) return '—';
+    return 'gsk_••••••••••••' + (state.key.tail || '');
+  }
+
+  /* ---------------- lead operations ---------------- */
+  function stageLabel(s) { return t('stage.' + s); }
+  function leadById(id) {
+    for (var i = 0; i < state.leads.length; i++) if (state.leads[i].id === id) return state.leads[i];
+    return null;
+  }
+  function normLead(input, existing) {
+    var now = Date.now();
+    var lead = {
+      id: (existing && existing.id) || uid('lead'),
+      company: trim(input.company),
+      industry: trim(input.industry),
+      product: trim(input.product),
+      contact: trim(input.contact),
+      email: trim(input.email),
+      stage: STAGES.indexOf(input.stage) >= 0 ? input.stage : 'discovery',
+      followUp: /^\d{4}-\d{2}-\d{2}$/.test(input.followUp || '') ? input.followUp : '',
+      needs: String(input.needs || '').trim().slice(0, 600),
+      sample: !!(existing && existing.sample),
+      createdAt: (existing && existing.createdAt) || now,
+      updatedAt: now
+    };
+    return lead;
+  }
+  function upsertLead(input, id) {
+    var existing = id ? leadById(id) : null;
+    var lead = normLead(input, existing);
+    if (existing) {
+      var idx = state.leads.indexOf(existing);
+      state.leads[idx] = lead;
+    } else {
+      state.leads.unshift(lead);
+    }
+    persistLeads();
+    return lead;
+  }
+  function deleteLead(id) {
+    state.leads = state.leads.filter(function (l) { return l.id !== id; });
+    persistLeads();
+  }
+  function moveStage(id, stage) {
+    var l = leadById(id);
+    if (!l || STAGES.indexOf(stage) < 0) return null;
+    l.stage = stage;
+    l.updatedAt = Date.now();
+    persistLeads();
+    return l;
+  }
+
+  function dueInfo(lead) {
+    var today = todayISO();
+    if (!lead.followUp) return { kind: 'none', days: 0 };
+    if (lead.stage === 'won' || lead.stage === 'hold') return { kind: 'closed', days: 0 };
+    var d = daysBetween(today, lead.followUp);
+    if (d < 0) return { kind: 'over', days: -d };
+    if (d === 0) return { kind: 'today', days: 0 };
+    return { kind: 'soon', days: d };
+  }
+
+  function summary() {
+    var by = {}, total = state.leads.length, overdue = 0, active = 0, won = 0;
+    STAGES.forEach(function (s) { by[s] = 0; });
+    state.leads.forEach(function (l) {
+      by[l.stage] = (by[l.stage] || 0) + 1;
+      if (l.stage === 'won') won++;
+      if (l.stage !== 'won' && l.stage !== 'hold') active++;
+      if (dueInfo(l).kind === 'over') overdue++;
+    });
+    return { by: by, total: total, overdue: overdue, active: active, won: won };
+  }
+  function dueLeads() {
+    return state.leads.filter(function (l) {
+      var d = dueInfo(l);
+      return d.kind === 'over' || d.kind === 'today';
+    }).sort(function (a, b) { return a.followUp < b.followUp ? -1 : 1; });
+  }
+  function filteredLeads() {
+    var q = state.filters.q.toLowerCase();
+    var stage = state.filters.stage;
+    var out = state.leads.filter(function (l) {
+      if (stage && l.stage !== stage) return false;
+      if (!q) return true;
+      var hay = [l.company, l.industry, l.product, l.contact, l.email, l.needs].join(' ').toLowerCase();
+      return hay.indexOf(q) >= 0;
+    });
+    var sort = state.filters.sort;
+    out.sort(function (a, b) {
+      if (sort === 'company') return a.company.localeCompare(b.company);
+      if (sort === 'due') {
+        if (!a.followUp && !b.followUp) return 0;
+        if (!a.followUp) return 1;
+        if (!b.followUp) return -1;
+        return a.followUp < b.followUp ? -1 : 1;
+      }
+      if (sort === 'stage') return STAGES.indexOf(a.stage) - STAGES.indexOf(b.stage);
+      return (b.updatedAt || 0) - (a.updatedAt || 0);
+    });
+    return out;
+  }
+
+  function hasLeadName(name, exceptId) {
+    var n = trim(name).toLowerCase();
+    return state.leads.some(function (l) { return l.id !== exceptId && trim(l.company).toLowerCase() === n; });
+  }
+
+  function sampleLeads() {
+    var today = todayISO();
+    function shift(days) {
+      var d = new Date();
+      d.setDate(d.getDate() + days);
+      return todayISO(d);
+    }
+    return [
+      {
+        company: '샘플상사(주)', industry: 'B2B 물류', product: '경비정산 자동화', contact: '김샘플 과장',
+        email: 'sample1@example.com', stage: 'first_contact', followUp: shift(0),
+        needs: '[가상 예시] 월말 경비 정산에 담당자 3일이 소요되고, 증빙 누락이 반복된다는 니즈. 예산 확정 전 파일럿 희망.'
+      },
+      {
+        company: '예시테크', industry: 'SaaS', product: '리드 파이프라인 관리', contact: '이예시 팀장',
+        email: 'sample2@example.com', stage: 'meeting', followUp: shift(-3),
+        needs: '[가상 예시] 영업 담당 2명이 리드 후속을 개인 메모로 관리. 미팅에서 대시보드와 알림을 우선 보고 싶다고 언급.'
+      },
+      {
+        company: '가상유통', industry: '리테일', product: '리뷰·평판 모니터링', contact: '박가상 실장',
+        email: 'sample3@example.com', stage: 'proposal', followUp: shift(2),
+        needs: '[가상 예시] 악성 리뷰 대응이 늦어 신규 문의가 줄었다는 판단. 견적은 내부 승인 후 전달 예정.'
+      },
+      {
+        company: '데모랩', industry: '교육', product: '콘텐츠 예약 발행', contact: '최데모 대리',
+        email: 'sample4@example.com', stage: 'discovery', followUp: '',
+        needs: '[가상 예시] 주 2회 숏폼 업로드를 자동화하고 싶다는 문의. 담당자 부재로 아직 통화 전.'
+      },
+      {
+        company: '예제물산', industry: '제조', product: '현장 체크리스트 앱', contact: '정예제 차장',
+        email: 'sample5@example.com', stage: 'won', followUp: shift(7),
+        needs: '[가상 예시] 1차 도입 계약 완료. 2개 라인 추가 확장을 4주 뒤 검토.'
+      }
+    ].map(function (x) {
+      var lead = normLead(x);
+      lead.sample = true;
+      return lead;
+    });
+  }
+  function loadSamples() {
+    var existing = {};
+    state.leads.forEach(function (l) { existing[trim(l.company).toLowerCase()] = true; });
+    var added = 0;
+    sampleLeads().forEach(function (l) {
+      if (!existing[trim(l.company).toLowerCase()]) { state.leads.push(l); added++; }
+    });
+    persistLeads();
+    return added;
+  }
+
+  /* ---------------- signature & helpers ---------------- */
+  function signature(lang) {
+    var s = state.settings;
+    var lines = [];
+    var nameLine = [s.name, s.title].filter(Boolean).join(' · ');
+    if (nameLine) lines.push(nameLine);
+    if (s.company) lines.push(s.company);
+    var contact = [s.phone, s.email].filter(Boolean).join(' · ');
+    if (contact) lines.push(contact);
+    if (!lines.length) return lang === 'en' ? '[Your name · title]\n[Company]\n[Phone · email]' : '[보내는 사람 이름 · 직함]\n[회사]\n[연락처 · 이메일]';
+    return lines.join('\n');
+  }
+  function optOutLine(lang) {
+    if (lang === 'en') {
+      return '—\nYou are receiving this one-time business inquiry. Reply “unsubscribe” and we will remove you from our contact list immediately.';
+    }
+    return '—\n본 메일은 B2B 제안 목적으로 1회 발송되었습니다. 더 이상 받지 않으시려면 “수신거부”로 회신해 주세요. 즉시 연락을 중단하겠습니다.';
+  }
+  function greeting(lead, lang) {
+    var who = lead.contact ? lead.contact : '';
+    if (lang === 'en') return who ? 'Hello ' + who + ',' : 'Hello,';
+    return who ? who + ' 님, 안녕하세요.' : '안녕하세요, 담당자님.';
+  }
+  function industryPhrase(lead, lang) {
+    var ind = lead.industry || (lang === 'en' ? 'your industry' : '귀사 업종');
+    var co = lead.company;
+    if (lang === 'en') return 'I am reaching out to ' + co + ' (' + ind + ') because what we do may fit a problem your team is likely handling.';
+    return co + '(' + ind + ')에서 다루실 법한 문제라 판단되어 짧게 연락드렸습니다.';
+  }
+  function productPhrase(lead, lang) {
+    var p = lead.product || (lang === 'en' ? 'our solution' : '저희 솔루션');
+    return p;
+  }
+  function needsPhrase(lead, lang) {
+    if (lead.needs) return clip(lead.needs.replace(/\[가상 예시\]|\[Sample\]/g, '').trim(), 160);
+    if (lang === 'en') return 'the team is tracking follow-ups by hand, so warm leads go cold between touches';
+    return '후속 연락이 담당자 개인 기억에 의존해, 반응이 좋았던 리드도 연락이 끊기는 경우가 있다는 점';
+  }
+
+  /* ---------------- template engine ---------------- */
+  function buildTemplate(type, lead, lang, opts) {
+    opts = opts || {};
+    var L = lang === 'en' ? 'en' : 'ko';
+    var subject = '', body = '';
+    var p = productPhrase(lead, L);
+    var co = lead.company;
+    var sig = opts.sign ? signature(L) : '';
+    var out = opts.optOut ? optOutLine(L) : '';
+
+    if (type === 'cold') {
+      if (L === 'en') {
+        subject = 'Quick question about ' + p + ' at ' + co;
+        body = [
+          greeting(lead, L),
+          '',
+          industryPhrase(lead, L),
+          '',
+          'In one line: we help teams put ' + p + ' to work without adding process. The usual starting point is small.',
+          '',
+          '· What we hear most: ' + needsPhrase(lead, L) + '.',
+          '· Suggested first step: a 15-minute call to look at the current flow — no commitment to buy.',
+          '· What you would get: a one-page summary of scope, timeline, and open questions after the call.',
+          '',
+          'Would a 15-minute call this week or next work? Send me two windows and I will set up the invite.',
+          '',
+          'Thank you,'
+        ].join('\n');
+      } else {
+        subject = co + ' ' + p + ' 도입, 15분만 가능하실까요?';
+        body = [
+          greeting(lead, L),
+          '',
+          industryPhrase(lead, L),
+          '',
+          '한 줄로 말씀드리면, ' + p + '를 새 프로세스 없이 바로 쓸 수 있게 정리해 드립니다. 시작 범위는 작게 잡습니다.',
+          '',
+          '· 자주 듣는 상황: ' + needsPhrase(lead, L) + '.',
+          '· 제안하는 첫 단계: 현재 흐름을 보는 15분 통화 — 도입을 약속하실 필요는 없습니다.',
+          '· 통화 후 받으실 것: 범위·일정·남은 질문을 정리한 1페이지 요약.',
+          '',
+          '이번 주나 다음 주에 15분 통화가 가능할까요? 가능한 시간 두 개만 알려주시면 초대를 보내드리겠습니다.',
+          '',
+          '감사합니다.'
+        ].join('\n');
+      }
+      if (sig) body += '\n' + sig;
+    }
+
+    if (type === 'followup') {
+      if (L === 'en') {
+        subject = 'Re: ' + co + ' — recap and next step';
+        body = [
+          greeting(lead, L),
+          '',
+          'Thank you for the time today. Here is a short recap so nothing is left to memory.',
+          '',
+          'What we discussed',
+          '· Current situation: ' + needsPhrase(lead, L) + '.',
+          '· Interest: ' + p + '.',
+          '· Open point: internal review and budget timing (to be confirmed on your side).',
+          '',
+          'Next step (proposed)',
+          '1. I send a one-page scope summary — by [date to confirm].',
+          '2. You check it with the people who would use it.',
+          '3. 30-minute review to decide on a small pilot.',
+          '',
+          'If any of this is off, reply with a correction and I will adjust. Is [day/time] still workable for the review?',
+          '',
+          'Best,'
+        ].join('\n');
+      } else {
+        subject = 'Re: ' + co + ' 미팅 후속 — 정리와 다음 단계';
+        body = [
+          greeting(lead, L),
+          '',
+          '오늘 시간 내주셔서 감사합니다. 기억에 의존하지 않도록 짧게 정리해 둡니다.',
+          '',
+          '논의한 내용',
+          '· 현재 상황: ' + needsPhrase(lead, L) + '.',
+          '· 관심 범위: ' + p + '.',
+          '· 남은 확인: 내부 검토와 예산 시점 (귀사 확인 필요).',
+          '',
+          '다음 단계 (제안)',
+          '1. 범위를 정리한 1페이지 요약을 보내드립니다 — [날짜 확인 필요].',
+          '2. 실제 사용하실 분들과 함께 검토해 주세요.',
+          '3. 30분 리뷰에서 소규모 파일럿 여부를 결정합니다.',
+          '',
+          '내용 중 틀린 부분이 있으면 회신으로 알려주세요. 리뷰 일정은 [요일/시간] 그대로 괜찮으실까요?',
+          '',
+          '감사합니다.'
+        ].join('\n');
+      }
+      if (sig) body += '\n' + sig;
+    }
+
+    if (type === 'proposal') {
+      if (L === 'en') {
+        subject = co + ' — one-page proposal: ' + p;
+        body = [
+          'ONE-PAGE PROPOSAL',
+          'Client: ' + co + (lead.industry ? ' (' + lead.industry + ')' : ''),
+          'Contact: ' + (lead.contact || '—'),
+          'Proposal: ' + p,
+          'Prepared by: ' + (state.settings.name || '[sender]') + (state.settings.company ? ' · ' + state.settings.company : ''),
+          '',
+          '1. Situation',
+          '· ' + needsPhrase(lead, L) + '.',
+          '· What this costs today: time lost on manual follow-up and unclear ownership (to be quantified with you).',
+          '',
+          '2. Proposed scope',
+          '1) Set up ' + p + ' with the fields and stages your team actually uses.',
+          '2) Agree on one owner and one weekly rhythm for follow-ups.',
+          '3) Two-week pilot on a single team, with a simple before/after check.',
+          '',
+          '3. Expected outcome (to be verified in the pilot)',
+          '· Fewer missed follow-ups and a visible pipeline.',
+          '· No claim is made here about specific savings; we measure them together.',
+          '',
+          '4. Timeline (draft)',
+          '· Week 1 — kickoff, current-state review',
+          '· Weeks 2–3 — pilot',
+          '· Week 4 — results review, decision on expansion',
+          '',
+          '5. Investment',
+          '· Quote: to be confirmed separately after the scope review. No price is fixed in this document.',
+          '',
+          '6. Next step',
+          '· 30-minute review of this scope. Please reply with a window that works.'
+        ].join('\n');
+      } else {
+        subject = co + ' 제안 요약 — ' + p + ' (1페이지)';
+        body = [
+          '1페이지 제안 요약',
+          '고객사: ' + co + (lead.industry ? ' (' + lead.industry + ')' : ''),
+          '담당: ' + (lead.contact || '—'),
+          '제안: ' + p,
+          '작성: ' + (state.settings.name || '[보내는 사람]') + (state.settings.company ? ' · ' + state.settings.company : ''),
+          '',
+          '1. 현재 상황',
+          '· ' + needsPhrase(lead, L) + '.',
+          '· 지금 비용으로 나타나는 것: 수동 후속 연락에 드는 시간, 담당 불명확 (귀사와 함께 수치화 예정).',
+          '',
+          '2. 제안 범위',
+          '1) 실제로 쓰는 항목·단계에 맞춰 ' + p + ' 세팅.',
+          '2) 후속 연락의 담당자 1명과 주 1회 리듬 합의.',
+          '3) 한 팀 대상 2주 파일럿 + 적용 전/후 간단 비교.',
+          '',
+          '3. 기대 효과 (파일럿에서 검증)',
+          '· 팔로업 누락 감소, 파이프라인 가시화.',
+          '· 구체적 절감액은 이 문서에서 주장하지 않으며, 함께 측정합니다.',
+          '',
+          '4. 일정 (안)',
+          '· 1주차 — 킥오프, 현황 정리',
+          '· 2~3주차 — 파일럿',
+          '· 4주차 — 결과 리뷰, 확장 여부 결정',
+          '',
+          '5. 투자 비용',
+          '· 견적: 범위 리뷰 후 별도 안내. 이 문서에는 금액을 확정하지 않습니다.',
+          '',
+          '6. 다음 단계',
+          '· 위 범위로 30분 리뷰. 가능한 시간대를 회신해 주세요.'
+        ].join('\n');
+      }
+      if (sig) body += '\n\n' + sig;
+    }
+
+    if (type === 'objection') {
+      if (L === 'en') {
+        subject = 'Objection guide — ' + co + ' / ' + p;
+        body = [
+          'OBJECTION HANDLING GUIDE',
+          'Account: ' + co + ' · ' + p,
+          '',
+          'A. “No budget right now”',
+          '· What it usually means: value is not proven yet, or the budget owner is not in the room.',
+          '· Response: shrink to a pilot with a defined success measure, so the cost is small and reversible.',
+          '· Ask: “What range could be approved this quarter without a new budget line?”',
+          '· Avoid: promising a discount, or citing savings you have not measured.',
+          '',
+          'B. “We already use a competitor”',
+          '· What it usually means: switching cost is the real concern, not features.',
+          '· Response: do not attack the incumbent. Compare on one workflow your contact owns, and offer a side-by-side on that flow only.',
+          '· Ask: “Which part of the current tool do you work around, and who owns that workaround?”',
+          '· Avoid: unverified superiority claims or competitor pricing guesses.',
+          '',
+          'C. “Implementation will take too long”',
+          '· What it usually means: they were burned before, or the team has no bandwidth.',
+          '· Response: show the smallest first step (one team, two weeks) and name exactly what you need from them.',
+          '· Ask: “What would have to be true for a two-week pilot to be acceptable?”',
+          '· Avoid: fixed go-live dates before a scope review; every date here is a proposal.',
+          '',
+          'Common rules',
+          '· Price and figures: confirmed by the account owner, in writing, after approval.',
+          '· Claims: only what can be shown; mark assumptions as assumptions.',
+          '· Every send: reviewed by a person before it leaves.'
+        ].join('\n');
+      } else {
+        subject = '반론 대응 가이드 — ' + co + ' / ' + p;
+        body = [
+          '반론 대응 가이드',
+          '대상: ' + co + ' · ' + p,
+          '',
+          'A. “지금은 예산이 없다”',
+          '· 실제 의미: 가치가 아직 증명되지 않았거나, 예산 결정권자가 자리에 없음.',
+          '· 대응: 성공 지표를 정한 파일럿으로 범위를 줄여 비용을 작고 되돌릴 수 있게 만든다.',
+          '· 물어볼 것: “새 예산 항목 없이 이번 분기에 승인 가능한 범위는 어느 정도인가요?”',
+          '· 피할 것: 즉시 할인 약속, 측정하지 않은 절감액 인용.',
+          '',
+          'B. “이미 경쟁사 제품을 쓰고 있다”',
+          '· 실제 의미: 진짜 우려는 기능이 아니라 전환 비용.',
+          '· 대응: 기존 도구를 비판하지 않는다. 담당자가 직접 쓰는 워크플로 하나만 골라 그 흐름에서만 비교한다.',
+          '· 물어볼 것: “지금 도구에서 우회해서 처리하는 부분은 어디이고, 그 일은 누가 하나요?”',
+          '· 피할 것: 검증되지 않은 우위 주장, 경쟁사 가격 추측.',
+          '',
+          'C. “도입 기간이 너무 길다”',
+          '· 실제 의미: 이전에 실패한 경험이 있거나, 팀에 여력이 없음.',
+          '· 대응: 가장 작은 첫 단계(한 팀, 2주)를 제시하고, 귀사에서 필요한 것을 명확히 적는다.',
+          '· 물어볼 것: “2주 파일럿이 받아들여지려면 무엇이 충족되어야 하나요?”',
+          '· 피할 것: 범위 리뷰 전 확정 일정 약속. 여기 적힌 날짜는 모두 제안일 뿐이다.',
+          '',
+          '공통 원칙',
+          '· 가격·수치: 담당자 승인 후 서면으로 확정.',
+          '· 주장: 보여줄 수 있는 것만. 가정은 가정이라고 표시.',
+          '· 발송: 모든 메일은 사람이 검토한 뒤 발송.'
+        ].join('\n');
+      }
+      if (sig) body += '\n\n' + sig;
+    }
+
+    if (out) body += '\n\n' + out;
+    return { subject: subject, body: body };
+  }
+
+  /* ---------------- AI (Groq) ---------------- */
+  function aiInstructions(type, lang) {
+    var ko = {
+      cold: '첫 접촉 콜드메일을 쓴다. 150~220단어. 인사 → 왜 연락했는지 1문장 → 상대가 겪을 법한 문제 1가지 → 제안 접근 2~3줄 → 15분 통화 제안 → 마무리. 과장·허위 수치·확정 가격 금지.',
+      followup: '미팅 후 팔로업 메일을 쓴다. 120~200단어. 감사 → 논의 내용 3개 불릿 → 다음 단계 3개 번호 목록 → 일정 확인 질문. 확정되지 않은 날짜는 [확인 필요]로 표시.',
+      proposal: '1페이지 제안 요약을 쓴다. 섹션: 현재 상황 / 제안 범위 / 기대 효과(검증 필요 표시) / 일정(안) / 투자 비용(금액 확정 금지, "견적은 담당자 확인 후 별도 안내") / 다음 단계. 표 대신 줄글·불릿. 350~500단어.',
+      objection: '반론 대응 가이드를 쓴다. 예산·경쟁사·도입 기간 3가지 각각에 대해 [우려의 본질 / 대응 / 물어볼 질문 / 피해야 할 말] 4줄씩, 마지막에 공통 원칙 3줄. 가격·절감액 단정 금지.'
+    };
+    var en = {
+      cold: 'Write a first-touch cold email, 150-220 words: greeting, one sentence on why you are writing, one likely problem, 2-3 lines on the approach, a 15-minute call ask, sign-off. No hype, no invented metrics, no fixed prices.',
+      followup: 'Write a post-meeting follow-up email, 120-200 words: thanks, 3 bullets of what was discussed, 3 numbered next steps, a scheduling question. Mark unconfirmed dates as [to confirm].',
+      proposal: 'Write a one-page proposal: Situation / Proposed scope / Expected outcome (mark as to verify) / Timeline (draft) / Investment (no amount; note the quote follows approval) / Next step. Bullets, 350-500 words.',
+      objection: 'Write an objection-handling guide covering budget, incumbent competitor, and implementation time. For each: what the objection really means / response / question to ask / what to avoid. End with 3 common rules. No fixed prices or savings claims.'
+    };
+    return (lang === 'en' ? en : ko)[type];
+  }
+
+  function aiPrompt(type, lead, lang, opts) {
+    opts = opts || { optOut: true, sign: true };
+    var L = lang === 'en' ? 'English' : 'Korean';
+    var lines = [
+      'Write in ' + L + ' only.',
+      'Return exactly this format, nothing else:',
+      '제목: <one line subject>',
+      '본문:',
+      '<body text>',
+      '',
+      'Account data (use only what is here; do not invent facts):',
+      '- Company: ' + lead.company,
+      '- Industry: ' + (lead.industry || '(not given)'),
+      '- Product/solution offered: ' + (lead.product || '(not given)'),
+      '- Contact: ' + (lead.contact || '(not given)'),
+      '- Stage: ' + stageLabelEn(lead.stage),
+      '- Needs/notes: ' + (lead.needs || '(not given)'),
+      '- Approved price information: NONE. Never state a price or a discount.',
+      ''
+    ];
+    if (opts.sign) {
+      lines.push('Sender signature:');
+      lines.push(signature(lang === 'en' ? 'en' : 'ko'));
+      lines.push('');
+    } else {
+      lines.push('Do not add a signature block.');
+      lines.push('');
+    }
+    lines.push('Task: ' + aiInstructions(type, lang));
+    if ((type === 'cold' || type === 'followup') && opts.optOut) {
+      lines.push('End the email with this opt-out line exactly as written: ' + optOutLine(lang === 'en' ? 'en' : 'ko'));
+    }
+    return lines.join('\n');
+  }
+  function stageLabelEn(s) {
+    var m = { discovery: 'Discovery', first_contact: 'First contact', meeting: 'Meeting/demo', proposal: 'Proposal/quote', won: 'Won', hold: 'On hold' };
+    return m[s] || s;
+  }
+
+  function parseAI(text) {
+    var s = String(text || '').trim();
+    var subject = '';
+    var body = s;
+    var m = s.match(/^\s*(?:제목|Subject)\s*[:：]\s*(.+)\s*$/im);
+    if (m) {
+      subject = m[1].trim();
+      var after = s.slice(m.index + m[0].length);
+      var bm = after.match(/^\s*(?:본문|Body)\s*[:：]\s*([\s\S]*)$/im);
+      body = bm ? bm[1] : after;
+    }
+    body = body.replace(/^\s*(?:본문|Body)\s*[:：]\s*/i, '').trim();
+    return { subject: subject, body: body };
+  }
+
+  function groqError(status, payload) {
+    var msg = '';
+    try {
+      if (payload && payload.error && payload.error.message) msg = String(payload.error.message);
+    } catch (e) { /* ignore */ }
+    if (status === 401 || status === 403) return 'auth';
+    if (status === 429) return 'rate-limit';
+    if (status >= 500) return 'server';
+    return msg ? ('http-' + status + ': ' + msg.slice(0, 90)) : ('http-' + status);
+  }
+
+  function callGroq(messages, maxTokens, timeoutMs) {
+    var key = getKey();
+    if (!key) return Promise.reject(new Error('no-key'));
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = null;
+    if (ctrl) timer = setTimeout(function () { ctrl.abort(); }, timeoutMs || 45000);
+    return fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + key
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        messages: messages,
+        temperature: 0.4,
+        max_tokens: maxTokens || 1400
+      }),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (json) {
+        if (!res.ok) {
+          var err = new Error(groqError(res.status, json));
+          err.code = groqError(res.status, json);
+          throw err;
+        }
+        var txt = '';
+        try { txt = json.choices[0].message.content; } catch (e) { txt = ''; }
+        if (!txt) throw new Error('empty');
+        return txt;
+      });
+    }).then(function (txt) {
+      if (timer) clearTimeout(timer);
+      return txt;
+    }, function (e) {
+      if (timer) clearTimeout(timer);
+      throw e;
+    });
+  }
+
+  function generateAI(type, lead, lang, opts) {
+    opts = opts || { optOut: true, sign: true };
+    var sys = lang === 'en'
+      ? 'You are a careful B2B sales writer. You never invent prices, discounts, metrics, or customer names. You write plainly, in short paragraphs, and you mark anything unconfirmed.'
+      : '당신은 신중한 B2B 영업 문서 작성자입니다. 가격·할인·수치·고객사 실적을 절대 지어내지 않습니다. 짧은 문단으로 명확하게 쓰고, 확인되지 않은 값은 확인 필요로 표시합니다.';
+    return callGroq([
+      { role: 'system', content: sys },
+      { role: 'user', content: aiPrompt(type, lead, lang, opts) }
+    ], 1500, 45000).then(function (txt) {
+      var parsed = parseAI(txt);
+      if (!parsed.body) throw new Error('empty');
+      if (!parsed.subject) parsed.subject = buildTemplate(type, lead, lang, {}).subject;
+      return parsed;
+    });
+  }
+
+  function testKey() {
+    var started = Date.now();
+    return callGroq([
+      { role: 'system', content: 'Reply with the single word: ok' },
+      { role: 'user', content: 'ping' }
+    ], 8, 20000).then(function () {
+      return { ok: true, ms: Date.now() - started };
+    });
+  }
+
+  /* ---------------- exporters ---------------- */
+  function icsEscape(s) {
+    return String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+  }
+  function icsFold(line) { // fold at 73 octets without splitting a UTF-8 character
+    var out = [];
+    var cur = '';
+    var used = 0;
+    var limit = 73;
+    for (var i = 0; i < line.length; i++) {
+      var ch = line.charAt(i);
+      var bytes = 1;
+      var code = line.charCodeAt(i);
+      if (code > 0x7f) bytes = code > 0x7ff ? 3 : 2;
+      if (used + bytes > limit) {
+        out.push(cur);
+        cur = ' ';
+        used = 1;
+        limit = 74;
+      }
+      cur += ch;
+      used += bytes;
+    }
+    out.push(cur);
+    return out.join('\r\n');
+  }
+  function utcStamp(ms) {
+    var d = new Date(ms || Date.now());
+    return d.getUTCFullYear() + pad2(d.getUTCMonth() + 1) + pad2(d.getUTCDate()) + 'T' +
+      pad2(d.getUTCHours()) + pad2(d.getUTCMinutes()) + pad2(d.getUTCSeconds()) + 'Z';
+  }
+  function buildICS(lang) {
+    var L = lang || state.lang;
+    var list = state.leads.filter(function (l) {
+      return l.followUp && l.stage !== 'won' && l.stage !== 'hold';
+    });
+    var lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//B2B Sales Studio//Follow-ups//' + (L === 'en' ? 'EN' : 'KO'),
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+      'X-WR-CALNAME:' + (L === 'en' ? 'B2B follow-ups' : 'B2B 팔로업')
+    ];
+    list.forEach(function (l) {
+      var d = parseISO(l.followUp);
+      if (!d) return;
+      var d2 = new Date(d.getTime() + 86400000);
+      var summary = (L === 'en' ? 'Follow up: ' : '팔로업: ') + l.company;
+      var desc = [
+        (L === 'en' ? 'Stage: ' : '단계: ') + t('stage.' + l.stage),
+        (L === 'en' ? 'Product: ' : '제안: ') + (l.product || '-'),
+        (L === 'en' ? 'Contact: ' : '담당: ') + (l.contact || '-'),
+        (L === 'en' ? 'Notes: ' : '메모: ') + (l.needs || '-')
+      ].join('\n');
+      lines.push('BEGIN:VEVENT');
+      lines.push('UID:' + l.id + '@b2b-sales.local');
+      lines.push('DTSTAMP:' + utcStamp());
+      lines.push('DTSTART;VALUE=DATE:' + l.followUp.replace(/-/g, ''));
+      lines.push('DTEND;VALUE=DATE:' + todayISO(d2).replace(/-/g, ''));
+      lines.push(icsFold('SUMMARY:' + icsEscape(summary)));
+      lines.push(icsFold('DESCRIPTION:' + icsEscape(desc)));
+      lines.push('CATEGORIES:' + (L === 'en' ? 'Sales' : '영업'));
+      lines.push('STATUS:CONFIRMED');
+      lines.push('TRANSP:TRANSPARENT');
+      lines.push('BEGIN:VALARM');
+      lines.push('ACTION:DISPLAY');
+      lines.push(icsFold('DESCRIPTION:' + icsEscape(summary)));
+      lines.push('TRIGGER;RELATED=START:PT9H');
+      lines.push('END:VALARM');
+      lines.push('END:VEVENT');
+    });
+    lines.push('END:VCALENDAR');
+    return lines.join('\r\n') + '\r\n';
+  }
+
+  function csvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+  function buildCSV(lang) {
+    var L = lang || state.lang;
+    var head = L === 'en'
+      ? ['Company', 'Industry', 'Product', 'Contact', 'Email', 'Stage', 'Next follow-up', 'Needs', 'Sample', 'Created', 'Updated']
+      : ['고객사명', '업종', '제안 제품', '담당자', '이메일', '단계', '다음 팔로업', '니즈·메모', '예시여부', '등록일', '수정일'];
+    var rows = [head.map(csvCell).join(',')];
+    state.leads.forEach(function (l) {
+      rows.push([
+        l.company, l.industry, l.product, l.contact, l.email, t('stage.' + l.stage), l.followUp,
+        l.needs, l.sample ? 'Y' : 'N',
+        l.createdAt ? new Date(l.createdAt).toISOString().slice(0, 10) : '',
+        l.updatedAt ? new Date(l.updatedAt).toISOString().slice(0, 10) : ''
+      ].map(csvCell).join(','));
+    });
+    return '\ufeff' + rows.join('\r\n') + '\r\n';
+  }
+
+  function docHeader() {
+    var L = state.lang;
+    return {
+      subject: L === 'en' ? 'Subject' : '제목',
+      generated: L === 'en' ? 'Generated' : '생성',
+      type: L === 'en' ? 'Type' : '유형',
+      account: L === 'en' ? 'Account' : '대상',
+      source: L === 'en' ? 'Source' : '생성 방식',
+      notice: L === 'en'
+        ? 'Draft for internal review. Quotes, prices and external sends require final approval by the account owner.'
+        : '내부 검토용 초안입니다. 견적·가격·외부 발송은 담당자 최종 승인 후 진행하세요.'
+    };
+  }
+  function buildMD(doc) {
+    var h = docHeader();
+    var lines = [
+      '# ' + doc.subject,
+      '',
+      '- ' + h.account + ': ' + (doc.leadCompany || ''),
+      '- ' + h.type + ': ' + t('type.' + doc.type),
+      '- ' + h.generated + ': ' + (doc.createdAt ? new Date(doc.createdAt).toISOString().replace('T', ' ').slice(0, 16) + ' UTC' : ''),
+      '- ' + h.source + ': ' + (doc.source === 'ai' ? 'Groq ' + MODEL : t('src.tpl')),
+      '',
+      '---',
+      '',
+      doc.body,
+      '',
+      '---',
+      '> ' + h.notice
+    ];
+    return lines.join('\n');
+  }
+  function buildDOC(doc) {
+    var h = docHeader();
+    var bodyHtml = esc(doc.body).replace(/\n/g, '<br>');
+    return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" ' +
+      'xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8">' +
+      '<title>' + esc(doc.subject) + '</title>' +
+      '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->' +
+      '<style>@page{size:A4;margin:22mm}body{font-family:"Malgun Gothic","Apple SD Gothic Neo",Arial,sans-serif;font-size:11pt;line-height:1.6;color:#111}' +
+      'h1{font-size:15pt;margin:0 0 8pt}.meta{color:#555;font-size:9pt;margin-bottom:14pt;border-bottom:1px solid #ccc;padding-bottom:8pt}' +
+      '.note{margin-top:18pt;padding:8pt;border:1px solid #e6d3a3;background:#fffaf0;color:#6b4e0a;font-size:9pt}</style></head><body>' +
+      '<h1>' + esc(doc.subject) + '</h1>' +
+      '<div class="meta">' + esc(h.account) + ': ' + esc(doc.leadCompany || '') + ' · ' + esc(t('type.' + doc.type)) +
+      ' · ' + esc(h.generated) + ' ' + esc(doc.createdAt ? new Date(doc.createdAt).toISOString().slice(0, 16).replace('T', ' ') + ' UTC' : '') +
+      ' · ' + esc(doc.source === 'ai' ? 'Groq ' + MODEL : t('src.tpl')) + '</div>' +
+      '<div>' + bodyHtml + '</div>' +
+      '<div class="note">' + esc(h.notice) + '</div>' +
+      '</body></html>';
+  }
+
+  /* ---------------- history ---------------- */
+  function pushHistory(entry) {
+    var item = {
+      id: uid('h'),
+      type: entry.type,
+      lang: entry.lang,
+      leadId: entry.leadId || '',
+      leadCompany: entry.leadCompany || '',
+      subject: entry.subject || '',
+      body: entry.body || '',
+      source: entry.source || 'template',
+      meta: entry.meta || '',
+      createdAt: Date.now()
+    };
+    state.history.unshift(item);
+    persistHistory();
+    return item;
+  }
+  function deleteHistory(id) {
+    state.history = state.history.filter(function (x) { return x.id !== id; });
+    persistHistory();
+  }
+
+  /* ---------------- backup ---------------- */
+  function buildBackup() {
+    return JSON.stringify({
+      app: 'b2b-sales',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      leads: state.leads,
+      history: state.history,
+      settings: state.settings
+    }, null, 2);
+  }
+  function applyBackup(obj) {
+    if (!obj || obj.app !== 'b2b-sales' || !Array.isArray(obj.leads)) return null;
+    var leads = obj.leads.filter(validLeadShape).map(function (l) {
+      return normLead(l, l);
+    });
+    var hist = Array.isArray(obj.history) ? obj.history.filter(function (x) { return x && x.id && x.body; }) : [];
+    state.leads = leads;
+    state.history = hist.slice(0, HISTORY_MAX);
+    if (obj.settings && typeof obj.settings === 'object') {
+      state.settings = {
+        name: str(obj.settings.name), title: str(obj.settings.title), company: str(obj.settings.company),
+        phone: str(obj.settings.phone), email: str(obj.settings.email)
+      };
+    }
+    persistLeads(); persistHistory(); persistSettings();
+    return { leads: leads.length, history: state.history.length };
+  }
+
+  return {
+    LS: LS, STAGES: STAGES, TYPES: TYPES, MODEL: MODEL, HISTORY_MAX: HISTORY_MAX,
+    state: state, t: t,
+    load: load, persistLang: persistLang, persistView: persistView, persistSettings: persistSettings,
+    uid: uid, todayISO: todayISO, parseISO: parseISO, daysBetween: daysBetween,
+    fmtDate: fmtDate, fmtDateTime: fmtDateTime, esc: esc, trim: trim, clip: clip, safeParse: safeParse,
+    saveFile: saveFile, ymdStamp: ymdStamp,
+    setKey: setKey, clearKey: clearKey, getKey: getKey, maskKey: maskKey,
+    stageLabel: stageLabel, leadById: leadById, upsertLead: upsertLead, deleteLead: deleteLead,
+    moveStage: moveStage, dueInfo: dueInfo, summary: summary, dueLeads: dueLeads,
+    filteredLeads: filteredLeads, hasLeadName: hasLeadName, loadSamples: loadSamples, sampleLeads: sampleLeads,
+    normLead: normLead, signature: signature, optOutLine: optOutLine,
+    buildTemplate: buildTemplate, generateAI: generateAI, testKey: testKey, parseAI: parseAI,
+    buildICS: buildICS, buildCSV: buildCSV, buildMD: buildMD, buildDOC: buildDOC,
+    pushHistory: pushHistory, deleteHistory: deleteHistory,
+    buildBackup: buildBackup, applyBackup: applyBackup
+  };
+})();</script>
+<script>/* ============================================================
+   B2B Sales Studio — ui.js
+   Rendering, navigation, forms, generation flow, events.
+   All user data is written with textContent (no innerHTML).
+   ============================================================ */
+'use strict';
+
+(function () {
+  var S = B2B.state;
+  var $ = function (id) { return document.getElementById(id); };
+  var el = function (tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  };
+  var svg = function (name, size) {
+    var ns = 'http://www.w3.org/2000/svg';
+    var s = document.createElementNS(ns, 'svg');
+    s.setAttribute('width', String(size || 16));
+    s.setAttribute('height', String(size || 16));
+    s.setAttribute('aria-hidden', 'true');
+    var u = document.createElementNS(ns, 'use');
+    u.setAttribute('href', '#i-' + name);
+    s.appendChild(u);
+    return s;
+  };
+  var TYPE_ICON = { cold: 'mail', followup: 'history', proposal: 'compose', objection: 'shield' };
+  var STAGE_ORDER = B2B.STAGES;
+
+  /* ---------------- toast ---------------- */
+  var toastTimer = null;
+  function toast(msg, kind) {
+    var box = $('toasts');
+    if (!box) return;
+    var n = el('div', 'toast' + (kind ? ' ' + kind : ''), msg);
+    box.appendChild(n);
+    setTimeout(function () {
+      if (n.parentNode) n.parentNode.removeChild(n);
+    }, 3200);
+    while (box.children.length > 3) box.removeChild(box.firstChild);
+    if (toastTimer) clearTimeout(toastTimer);
+  }
+
+  /* ---------------- i18n on static nodes ---------------- */
+  function applyI18n() {
+    var nodes = document.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < nodes.length; i++) {
+      var key = nodes[i].getAttribute('data-i18n');
+      nodes[i].textContent = B2B.t(key);
+    }
+    var phs = document.querySelectorAll('[data-i18n-ph]');
+    for (var j = 0; j < phs.length; j++) {
+      phs[j].setAttribute('placeholder', B2B.t(phs[j].getAttribute('data-i18n-ph')));
+    }
+    document.documentElement.setAttribute('lang', S.lang);
+    document.title = S.lang === 'en' ? 'B2B Sales Studio — Pipeline & Outreach' : 'B2B 영업 스튜디오 — 파이프라인·콜드메일';
+    var langBtns = document.querySelectorAll('[data-act="lang"]');
+    for (var k = 0; k < langBtns.length; k++) {
+      langBtns[k].setAttribute('aria-pressed', langBtns[k].getAttribute('data-lang') === S.lang ? 'true' : 'false');
+    }
+    var title = $('dashTitle');
+    if (title) title.setAttribute('data-i18n', 'dash.title');
+  }
+
+  /* ---------------- navigation ---------------- */
+  function go(view) {
+    if (['dashboard', 'composer', 'history', 'settings'].indexOf(view) < 0) view = 'dashboard';
+    S.view = view;
+    B2B.persistView();
+    ['dashboard', 'composer', 'history', 'settings'].forEach(function (v) {
+      var sec = $('view-' + v);
+      if (sec) sec.hidden = v !== view;
+    });
+    var navs = document.querySelectorAll('[data-nav]');
+    for (var i = 0; i < navs.length; i++) {
+      if (navs[i].getAttribute('data-nav') === view) navs[i].setAttribute('aria-current', 'page');
+      else navs[i].removeAttribute('aria-current');
+    }
+    renderAll();
+    try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) { window.scrollTo(0, 0); }
+  }
+
+  function renderAll() {
+    renderKpis();
+    renderPipe();
+    renderDue();
+    renderStageFilter();
+    renderLeadList();
+    renderRail();
+    renderComposer();
+    renderHistory();
+    renderSettings();
+    applyI18n();
+    var df = $('dashFoot'); if (df) df.textContent = B2B.t('dash.foot');
+    var cf = $('compFoot'); if (cf) cf.textContent = B2B.t('dash.foot');
+    var sf = $('setFoot'); if (sf) sf.textContent = B2B.t('dash.foot');
+  }
+
+  function renderRail() {
+    var s = B2B.summary();
+    var rc = $('railCount'); if (rc) rc.textContent = String(s.total);
+    var rh = $('railHist'); if (rh) rh.textContent = String(S.history.length);
+    var box = $('railStages');
+    if (!box) return;
+    box.textContent = '';
+    STAGE_ORDER.forEach(function (st) {
+      var row = el('div', 'rail-stage');
+      var dot = el('i', 'dot s-' + st);
+      row.appendChild(dot);
+      row.appendChild(el('span', null, B2B.t('stage.' + st)));
+      var c = el('span', 'rc', String(s.by[st] || 0));
+      c.className = 'rc';
+      row.appendChild(c);
+      box.appendChild(row);
+    });
+  }
+
+  /* ---------------- dashboard ---------------- */
+  function renderKpis() {
+    var box = $('kpis');
+    if (!box) return;
+    var s = B2B.summary();
+    box.textContent = '';
+    var defs = [
+      { k: 'kpi.total', v: s.total, x: 'kpi.totalX', cls: '' },
+      { k: 'kpi.active', v: s.active, x: 'kpi.activeX', cls: '' },
+      { k: 'kpi.won', v: s.won, x: 'kpi.wonX', cls: s.won > 0 ? 'good' : '' },
+      { k: 'kpi.overdue', v: s.overdue, x: 'kpi.overdueX', cls: s.overdue > 0 ? 'alert' : '' }
+    ];
+    defs.forEach(function (d) {
+      var c = el('div', 'kpi' + (d.cls ? ' ' + d.cls : ''));
+      c.appendChild(el('div', 'kpi-k', B2B.t(d.k)));
+      c.appendChild(el('div', 'kpi-v', String(d.v)));
+      c.appendChild(el('div', 'kpi-x', B2B.t(d.x)));
+      box.appendChild(c);
+    });
+  }
+
+  function renderPipe() {
+    var box = $('pipe');
+    if (!box) return;
+    var s = B2B.summary();
+    box.textContent = '';
+    STAGE_ORDER.forEach(function (st) {
+      var b = el('button', 'pstep');
+      b.type = 'button';
+      b.setAttribute('data-act', 'filter-stage');
+      b.setAttribute('data-stage', st);
+      b.setAttribute('aria-pressed', S.filters.stage === st ? 'true' : 'false');
+      b.appendChild(el('div', 'ps-n', String(s.by[st] || 0)));
+      var l = el('div', 'ps-l');
+      var dot = el('i', 'dot s-' + st);
+      l.appendChild(dot);
+      l.appendChild(document.createTextNode(' ' + B2B.t('stage.' + st)));
+      b.appendChild(l);
+      var bar = el('div', 'ps-bar');
+      var fill = el('div', 'ps-bar-fill s-' + st);
+      var pct = s.total ? Math.round((s.by[st] || 0) / s.total * 100) : 0;
+      fill.style.width = Math.max(pct, s.by[st] ? 8 : 0) + '%';
+      fill.style.height = '100%';
+      fill.style.borderRadius = '9px';
+      bar.appendChild(fill);
+      b.appendChild(bar);
+      box.appendChild(b);
+    });
+  }
+
+  function dueChip(lead, compact) {
+    var d = B2B.dueInfo(lead);
+    if (d.kind === 'none') return el('span', 'fup', B2B.t('lead.noDue'));
+    if (d.kind === 'today') return el('span', 'fup today', '⏰ ' + B2B.t('lead.dueToday'));
+    if (d.kind === 'over') return el('span', 'fup over', '⚠ ' + B2B.t('lead.dueOver', { d: d.days }));
+    return el('span', 'fup', '🗓 ' + B2B.fmtDate(lead.followUp) + (d.kind === 'closed' ? ' · ' + B2B.t('stage.' + lead.stage) : ''));
+  }
+
+  function renderDue() {
+    var box = $('dueBox');
+    if (!box) return;
+    var list = B2B.dueLeads();
+    var note = $('dueNote');
+    if (note) {
+      var todayN = list.filter(function (l) { return B2B.dueInfo(l).kind === 'today'; }).length;
+      var overN = list.length - todayN;
+      var parts = [];
+      if (todayN) parts.push(B2B.t('dash.dueNoteToday', { n: todayN }));
+      if (overN) parts.push(B2B.t('dash.dueNoteOver', { n: overN }));
+      note.textContent = parts.join(' · ');
+    }
+    box.textContent = '';
+    if (!list.length) {
+      var n = el('div', 'notice notice-info');
+      n.appendChild(svg('check', 16));
+      n.appendChild(el('div', null, B2B.t('dash.dueNone')));
+      box.appendChild(n);
+      return;
+    }
+    var wrap = el('div', 'list');
+    list.forEach(function (l) {
+      var row = el('div', 'due-row');
+      row.appendChild(el('i', 'dot s-' + l.stage));
+      row.appendChild(el('span', 'nm', l.company));
+      var st = el('span', 'stage-badge');
+      st.appendChild(document.createTextNode(B2B.t('stage.' + l.stage)));
+      row.appendChild(st);
+      row.appendChild(dueChip(l));
+      var goB = el('button', 'mini primary');
+      goB.type = 'button';
+      goB.appendChild(svg('compose', 13));
+      goB.appendChild(document.createTextNode(B2B.t('lead.compose')));
+      goB.addEventListener('click', function () { composeFor(l.id); });
+      row.appendChild(goB);
+      wrap.appendChild(row);
+    });
+    box.appendChild(wrap);
+  }
+
+  function miniBtn(icon, labelKey, cls, fn) {
+    var b = el('button', 'mini' + (cls ? ' ' + cls : ''));
+    b.type = 'button';
+    if (icon) b.appendChild(svg(icon, 14));
+    b.appendChild(document.createTextNode(B2B.t(labelKey)));
+    b.addEventListener('click', fn);
+    return b;
+  }
+
+  function renderLeadList() {
+    var box = $('leadList');
+    if (!box) return;
+    box.textContent = '';
+    var list = B2B.filteredLeads();
+    if (!S.leads.length) {
+      var e = el('div', 'empty');
+      var ic = el('div', 'em-i');
+      ic.appendChild(svg('pipe', 22));
+      e.appendChild(ic);
+      e.appendChild(el('b', null, B2B.t('dash.emptyTitle')));
+      e.appendChild(el('p', null, B2B.t('dash.emptyBody')));
+      var btnRow = el('div', 'actions');
+      btnRow.style.justifyContent = 'center';
+      var add = el('button', 'btn btn-primary btn-sm');
+      add.type = 'button';
+      add.appendChild(svg('plus', 15));
+      add.appendChild(document.createTextNode(B2B.t('dash.add')));
+      add.addEventListener('click', function () { openLeadModal(null); });
+      btnRow.appendChild(add);
+      var sample = el('button', 'btn btn-outline btn-sm');
+      sample.type = 'button';
+      sample.appendChild(document.createTextNode(B2B.t('dash.sample')));
+      sample.addEventListener('click', function () {
+        var n = B2B.loadSamples();
+        renderAll();
+        toast(n ? B2B.t('lead.saved') : B2B.t('dash.emptyTitle'));
+      });
+      btnRow.appendChild(sample);
+      e.appendChild(btnRow);
+      box.appendChild(e);
+      return;
+    }
+    if (!list.length) {
+      var nf = el('div', 'empty');
+      nf.appendChild(el('p', null, B2B.t('dash.noneFiltered')));
+      box.appendChild(nf);
+      return;
+    }
+    list.forEach(function (l) {
+      var card = el('article', 'lead' + (B2B.dueInfo(l).kind === 'over' ? ' is-overdue' : (B2B.dueInfo(l).kind === 'today' ? ' is-today' : '')));
+      var top = el('div', 'lead-top');
+      top.appendChild(el('div', 'lead-mk', (l.company || '?').slice(0, 1)));
+      var main = el('div', 'lead-main');
+      var nm = el('div', 'lead-name');
+      nm.appendChild(document.createTextNode(l.company));
+      var st = el('span', 'stage-badge');
+      st.appendChild(el('i', 'dot s-' + l.stage));
+      st.appendChild(document.createTextNode(' ' + B2B.t('stage.' + l.stage)));
+      nm.appendChild(st);
+      if (l.sample) {
+        var sb = el('span', 'badge sample', B2B.t('lead.sampleBadge'));
+        nm.appendChild(sb);
+      }
+      main.appendChild(nm);
+      var meta = el('div', 'lead-meta');
+      var bits = [];
+      if (l.industry) bits.push(l.industry);
+      if (l.product) bits.push(l.product);
+      if (l.contact) bits.push(l.contact);
+      if (l.email) bits.push(l.email);
+      bits.forEach(function (b) { meta.appendChild(el('span', null, b)); });
+      main.appendChild(meta);
+      var meta2 = el('div', 'lead-meta');
+      meta2.appendChild(dueChip(l));
+      main.appendChild(meta2);
+      if (l.needs) main.appendChild(el('div', 'lead-needs', l.needs));
+      top.appendChild(main);
+      card.appendChild(top);
+
+      var acts = el('div', 'lead-acts');
+      var sel = el('select', 'sel');
+      sel.setAttribute('aria-label', B2B.t('lead.stage'));
+      sel.setAttribute('data-stage-select', l.id);
+      STAGE_ORDER.forEach(function (x) {
+        var o = el('option', null, B2B.t('stage.' + x));
+        o.value = x;
+        if (x === l.stage) o.selected = true;
+        sel.appendChild(o);
+      });
+      sel.addEventListener('change', function () {
+        B2B.moveStage(l.id, sel.value);
+        toast(B2B.t('lead.stageChanged', { stage: B2B.t('stage.' + sel.value) }), 'ok');
+        renderAll();
+      });
+      acts.appendChild(sel);
+      acts.appendChild(miniBtn('compose', 'lead.compose', 'primary', function () { composeFor(l.id); }));
+      acts.appendChild(miniBtn('edit', 'lead.edit', '', function () { openLeadModal(l.id); }));
+      acts.appendChild(miniBtn('trash', 'lead.delete', 'danger', function () {
+        if (!window.confirm(B2B.t('lead.delAsk', { name: l.company }))) return;
+        B2B.deleteLead(l.id);
+        if (S.composer.leadId === l.id) S.composer.leadId = '';
+        toast(B2B.t('lead.deleted'));
+        renderAll();
+      }));
+      card.appendChild(acts);
+      box.appendChild(card);
+    });
+  }
+
+  function renderStageFilter() {
+    var sel = $('stageFilter');
+    if (!sel) return;
+    var cur = S.filters.stage;
+    sel.textContent = '';
+    var all = el('option', null, B2B.t('dash.filterAll'));
+    all.value = '';
+    sel.appendChild(all);
+    STAGE_ORDER.forEach(function (st) {
+      var o = el('option', null, B2B.t('stage.' + st));
+      o.value = st;
+      sel.appendChild(o);
+    });
+    sel.value = cur;
+
+    var sort = $('sortBy');
+    if (sort) {
+      var curS = S.filters.sort;
+      sort.textContent = '';
+      [['recent', 'dash.sortRecent'], ['company', 'dash.sortCompany'], ['due', 'dash.sortDue'], ['stage', 'dash.sortStage']].forEach(function (p) {
+        var o = el('option', null, B2B.t(p[1]));
+        o.value = p[0];
+        sort.appendChild(o);
+      });
+      sort.value = curS;
+    }
+  }
+
+  /* ---------------- composer ---------------- */
+  function composeFor(id) {
+    S.composer.leadId = id;
+    S.composer.subject = '';
+    S.composer.body = '';
+    S.composer.histId = '';
+    go('composer');
+  }
+
+  function renderComposer() {
+    var leadSel = $('cLead');
+    if (!leadSel) return;
+    var cur = S.composer.leadId;
+    leadSel.textContent = '';
+    var ph = el('option', null, S.lang === 'en' ? '— Select a lead —' : '— 리드 선택 —');
+    ph.value = '';
+    leadSel.appendChild(ph);
+    S.leads.forEach(function (l) {
+      var o = el('option', null, l.company + (l.stage ? ' · ' + B2B.t('stage.' + l.stage) : ''));
+      o.value = l.id;
+      leadSel.appendChild(o);
+    });
+    if (cur && B2B.leadById(cur)) leadSel.value = cur;
+    else if (!cur && S.leads.length === 1) { S.composer.leadId = S.leads[0].id; leadSel.value = S.leads[0].id; }
+    else leadSel.value = '';
+
+    var hint = $('cLeadHint');
+    if (hint) {
+      hint.textContent = '';
+      var lead = B2B.leadById(S.composer.leadId);
+      if (!S.leads.length) {
+        hint.appendChild(document.createTextNode(B2B.t('comp.noLeads') + ' '));
+        var b = el('button', 'mini', B2B.t('comp.addLead'));
+        b.type = 'button';
+        b.addEventListener('click', function () { openLeadModal(null); });
+        hint.appendChild(b);
+      } else if (lead) {
+        var parts = [];
+        if (lead.product) parts.push(lead.product);
+        if (lead.industry) parts.push(lead.industry);
+        if (lead.contact) parts.push(lead.contact);
+        hint.textContent = parts.join(' · ');
+      }
+    }
+
+    var types = $('cTypes');
+    if (types) {
+      types.textContent = '';
+      B2B.TYPES.forEach(function (tp) {
+        var b = el('button');
+        b.type = 'button';
+        b.setAttribute('data-act', 'type');
+        b.setAttribute('data-type', tp);
+        b.setAttribute('aria-pressed', S.composer.type === tp ? 'true' : 'false');
+        var ic = el('span', 'ic');
+        ic.appendChild(svg(TYPE_ICON[tp], 15));
+        b.appendChild(ic);
+        var tx = el('span');
+        tx.appendChild(el('span', null, B2B.t('type.' + tp)));
+        tx.appendChild(el('span', 'seg-sub', B2B.t('type.' + tp + 'Sub')));
+        b.appendChild(tx);
+        b.addEventListener('click', function () {
+          S.composer.type = tp;
+          var all = types.querySelectorAll('button');
+          for (var i = 0; i < all.length; i++) all[i].setAttribute('aria-pressed', all[i].getAttribute('data-type') === tp ? 'true' : 'false');
+          updateGenHint();
+        });
+        types.appendChild(b);
+      });
+    }
+
+    var genBtn = $('genBtn');
+    if (genBtn) genBtn.disabled = !S.leads.length || !S.composer.leadId;
+
+    updateGenHint();
+    renderResult();
+  }
+
+  function updateGenHint() {
+    var h = $('genHint');
+    if (!h) return;
+    h.textContent = B2B.getKey() ? B2B.t('comp.hintAI') : B2B.t('comp.hintTpl');
+  }
+
+  function renderResult() {
+    var pane = $('resultPane');
+    if (!pane) return;
+    var c = S.composer;
+    var has = !!(c.body || c.subject);
+    pane.hidden = !has;
+    if (!has) return;
+    $('outSubject').value = c.subject || '';
+    $('outBody').value = c.body || '';
+    var sb = $('srcBadge');
+    sb.className = 'badge ' + (c.source === 'ai' ? 'ai' : 'tpl');
+    sb.textContent = (c.source === 'ai' ? '⚡ ' : '📄 ') + B2B.t(c.source === 'ai' ? 'src.ai' : 'src.tpl');
+    var tb = $('typeBadge');
+    tb.className = 'badge';
+    tb.textContent = B2B.t('type.' + c.type);
+    var lb = $('langBadge');
+    lb.className = 'badge';
+    lb.textContent = c.lang === 'en' ? 'EN' : 'KO';
+    var meta = $('genMeta');
+    meta.textContent = (c.meta || '') + (c.histId ? ' · ' + B2B.t('comp.savedAuto') : '');
+  }
+
+  function currentDoc() {
+    return {
+      type: S.composer.type,
+      lang: S.composer.lang || S.lang,
+      subject: $('outSubject').value,
+      body: $('outBody').value,
+      leadCompany: (B2B.leadById(S.composer.leadId) || {}).company || '',
+      source: S.composer.source,
+      createdAt: Date.now()
+    };
+  }
+
+  /* ---------------- generation ---------------- */
+  var busy = false;
+  function setBusy(on) {
+    busy = on;
+    var b = $('genBtn');
+    if (!b) return;
+    b.disabled = on || !S.composer.leadId || !S.leads.length;
+    var span = b.querySelector('span');
+    if (span) span.textContent = on ? B2B.t('comp.generating') : B2B.t('comp.generate');
+  }
+
+  function errWhy(e) {
+    var code = (e && (e.code || e.message)) || 'error';
+    if (code === 'no-key') return 'no key';
+    if (code === 'auth') return 'auth 401';
+    if (code === 'rate-limit') return 'rate limit 429';
+    if (code === 'server') return 'server 5xx';
+    if (code === 'AbortError' || (e && e.name === 'AbortError')) return 'timeout';
+    if (code === 'empty') return 'empty response';
+    if (String(code).indexOf('Failed to fetch') >= 0 || (e && e.name === 'TypeError')) return 'network';
+    return String(code).slice(0, 40);
+  }
+
+  function generate() {
+    if (busy) return;
+    var lead = B2B.leadById(S.composer.leadId);
+    if (!lead) { toast(B2B.t('comp.needLead'), 'err'); return; }
+    var type = S.composer.type;
+    var lang = S.lang;
+    var opts = { optOut: $('cOptOut').checked, sign: $('cSign').checked };
+    setBusy(true);
+    var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+
+    function finish(result, source, meta) {
+      S.composer.subject = result.subject;
+      S.composer.body = result.body;
+      S.composer.source = source;
+      S.composer.lang = lang;
+      S.composer.meta = meta;
+      S.composer.leadId = lead.id;
+      var item = B2B.pushHistory({
+        type: type, lang: lang, leadId: lead.id, leadCompany: lead.company,
+        subject: result.subject, body: result.body, source: source, meta: meta
+      });
+      S.composer.histId = item.id;
+      setBusy(false);
+      renderComposer();
+      renderHistory();
+      renderRail();
+      toast(B2B.t('comp.savedAuto'), 'ok');
+      var pane = $('resultPane');
+      if (pane) pane.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function useTemplate(reason) {
+      var res = B2B.buildTemplate(type, lead, lang, opts);
+      var meta = reason
+        ? B2B.t('comp.metaFallback', { why: reason })
+        : B2B.t('comp.metaTpl');
+      if (reason) toast(B2B.t('comp.metaFallback', { why: reason }), 'err');
+      finish(res, 'template', meta);
+    }
+
+    if (!B2B.getKey()) { useTemplate(''); return; }
+
+    B2B.generateAI(type, lead, lang, opts).then(function (res) {
+      var sec = (((window.performance && performance.now) ? performance.now() : Date.now()) - t0) / 1000;
+      finish(res, 'ai', B2B.t('comp.metaAI', { model: B2B.MODEL, sec: sec.toFixed(1) }));
+    }).catch(function (e) {
+      useTemplate(errWhy(e));
+    });
+  }
+
+  /* ---------------- copy / mailto / downloads ---------------- */
+  function copyText(text) {
+    if (!text) return Promise.resolve(false);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () {
+        return Promise.resolve(fallbackCopy(text));
+      });
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', 'readonly');
+      ta.className = 'clip-hide';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (e) { return false; }
+  }
+  function safeName(s) {
+    return String(s || 'lead').replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, '-').slice(0, 40);
+  }
+  function subjectOrType(doc) {
+    return doc.subject || B2B.t('type.' + doc.type);
+  }
+  function docBaseName(doc) {
+    var d = new Date();
+    var st = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+    return 'b2b-' + doc.type + '-' + safeName(doc.leadCompany) + '-' + st;
+  }
+  function downloadDoc(doc, kind) {
+    if (kind === 'md') return B2B.saveFile(docBaseName(doc) + '.md', 'text/markdown', B2B.buildMD(doc));
+    return B2B.saveFile(docBaseName(doc) + '.doc', 'application/msword', B2B.buildDOC(doc));
+  }
+
+  function openMailto() {
+    var lead = B2B.leadById(S.composer.leadId);
+    var to = lead && lead.email ? lead.email : '';
+    if (!to) { toast(B2B.t('act.mailtoFail'), 'err'); return; }
+    var doc = currentDoc();
+    var body = doc.body;
+    if (body.length > 1700) {
+      body = body.slice(0, 1700) + '\n…';
+      toast(B2B.t('act.mailtoLong'), 'err');
+    }
+    var href = 'mailto:' + encodeURIComponent(to) + '?subject=' + encodeURIComponent(doc.subject || '') + '&body=' + encodeURIComponent(body);
+    var a = document.createElement('a');
+    a.href = href;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 300);
+  }
+
+  /* ---------------- history ---------------- */
+  function renderHistory() {
+    var box = $('histList');
+    if (!box) return;
+    var filter = $('histFilter');
+    if (filter) {
+      var cur = S.histFilter;
+      filter.textContent = '';
+      var all = el('option', null, B2B.t('hist.all'));
+      all.value = '';
+      filter.appendChild(all);
+      B2B.TYPES.forEach(function (tp) {
+        var o = el('option', null, B2B.t('type.' + tp));
+        o.value = tp;
+        filter.appendChild(o);
+      });
+      filter.value = cur;
+    }
+    box.textContent = '';
+    var items = S.history.filter(function (h) { return !S.histFilter || h.type === S.histFilter; });
+    if (!S.history.length) {
+      var e = el('div', 'empty');
+      var ic = el('div', 'em-i');
+      ic.appendChild(svg('history', 22));
+      e.appendChild(ic);
+      e.appendChild(el('b', null, B2B.t('hist.empty')));
+      e.appendChild(el('p', null, B2B.t('hist.emptyBody')));
+      var goBtn = el('button', 'btn btn-primary btn-sm');
+      goBtn.type = 'button';
+      goBtn.textContent = B2B.t('nav.composer');
+      goBtn.addEventListener('click', function () { go('composer'); });
+      e.appendChild(goBtn);
+      box.appendChild(e);
+      return;
+    }
+    items.forEach(function (item) {
+      var d = el('details', 'hitem');
+      var sm = el('summary');
+      var badge = el('span', 'badge ' + (item.source === 'ai' ? 'ai' : 'tpl'), item.source === 'ai' ? 'AI' : 'TPL');
+      sm.appendChild(badge);
+      var tx = el('div', 'ht');
+      tx.appendChild(el('div', 'hname', item.leadCompany + ' · ' + (item.subject || B2B.t('type.' + item.type))));
+      var meta = el('div', 'hmeta');
+      meta.appendChild(el('span', null, B2B.t('type.' + item.type)));
+      meta.appendChild(el('span', null, B2B.fmtDateTime(item.createdAt, S.lang)));
+      meta.appendChild(el('span', null, item.lang === 'en' ? 'EN' : 'KO'));
+      tx.appendChild(meta);
+      sm.appendChild(tx);
+      d.appendChild(sm);
+      var bodyEl = el('div', 'hbody', item.body);
+      d.appendChild(bodyEl);
+      var acts = el('div', 'actions');
+      var openB = el('button', 'mini', B2B.t('hist.open'));
+      openB.type = 'button';
+      openB.addEventListener('click', function () {
+        S.composer.type = item.type;
+        S.composer.subject = item.subject;
+        S.composer.body = item.body;
+        S.composer.source = item.source;
+        S.composer.lang = item.lang;
+        S.composer.leadId = item.leadId || '';
+        S.composer.meta = item.meta || '';
+        S.composer.histId = item.id;
+        go('composer');
+      });
+      acts.appendChild(openB);
+      var cpB = el('button', 'mini', B2B.t('hist.copy'));
+      cpB.type = 'button';
+      cpB.addEventListener('click', function () {
+        copyText(item.body).then(function (ok) { toast(ok ? B2B.t('act.copied') : B2B.t('act.copyFail'), ok ? 'ok' : 'err'); });
+      });
+      acts.appendChild(cpB);
+      var dlB = el('button', 'mini', B2B.t('hist.dl'));
+      dlB.type = 'button';
+      dlB.addEventListener('click', function () {
+        var ok = downloadDoc(item, 'md');
+        toast(ok ? B2B.t('act.downloaded', { name: docBaseName(item) + '.md' }) : B2B.t('act.copyFail'), ok ? 'ok' : 'err');
+      });
+      acts.appendChild(dlB);
+      var delB = el('button', 'mini danger', B2B.t('hist.del'));
+      delB.type = 'button';
+      delB.addEventListener('click', function () {
+        if (!window.confirm(B2B.t('hist.delAsk'))) return;
+        B2B.deleteHistory(item.id);
+        renderHistory();
+        renderRail();
+      });
+      acts.appendChild(delB);
+      d.appendChild(acts);
+      box.appendChild(d);
+    });
+  }
+
+  /* ---------------- settings ---------------- */
+  function renderSettings() {
+    var mask = $('keyMask');
+    if (mask) mask.textContent = B2B.maskKey();
+    var dot = $('keyDot');
+    if (dot) dot.className = B2B.getKey() ? 'dot-ok' : 'dot-off';
+    var st = $('keyState');
+    if (st) st.textContent = B2B.getKey() ? B2B.t('set.keySet') : B2B.t('set.keyNone');
+
+    var fields = [['sName', 'name'], ['sTitle', 'title'], ['sCompany', 'company'], ['sPhone', 'phone'], ['sEmail', 'email']];
+    fields.forEach(function (f) {
+      var input = $(f[0]);
+      if (input && document.activeElement !== input) input.value = S.settings[f[1]] || '';
+    });
+
+    var law = $('lawList');
+    if (law) {
+      law.textContent = '';
+      var rules = S.lang === 'en' ? [
+        'No real customer lists, price sheets, or API keys are stored in the code or the repository. Sample data is clearly marked and fictional.',
+        'No bulk or automated sending. Every email is sent by a person after review.',
+        'Quotes and prices require approval from the account owner before they leave the company (quote/purchase approval rule).',
+        'Korean Network Act and CAN-SPAM: commercial email needs prior consent or a lawful basis, a clear sender identity, and a working opt-out. The opt-out line is on by default.',
+        'Advertising claims: no unverified savings, discounts, or competitor comparisons. Mark assumptions as assumptions.',
+        'Personal data stays in this browser. Do not paste customer personal data into public tools.'
+      ] : [
+        '실제 사내 고객 명단·단가표·API 키 원문은 코드와 저장소에 넣지 않습니다. 예시 데이터는 가상임을 표시합니다.',
+        '자동·대량 발송 기능이 없습니다. 모든 메일은 사람이 검토한 뒤 발송합니다.',
+        '견적·가격은 담당자 최종 승인 후 외부로 나갑니다(견적·구매 승인 원칙).',
+        '정보통신망법·CAN-SPAM: 광고성 메일은 사전 동의 또는 적법 근거, 명확한 발신자 표시, 작동하는 수신거부가 필요합니다. 수신거부 문구는 기본 포함입니다.',
+        '표시광고: 검증되지 않은 절감액·할인·경쟁사 비교를 쓰지 않습니다. 가정은 가정으로 표시합니다.',
+        '개인정보는 이 브라우저에만 저장됩니다. 고객 개인정보를 외부 도구에 붙여넣지 마세요.'
+      ];
+      rules.forEach(function (r) { law.appendChild(el('li', null, r)); });
+    }
+  }
+
+  /* ---------------- lead modal ---------------- */
+  var editingId = null;
+  function openLeadModal(id) {
+    editingId = id || null;
+    var lead = id ? B2B.leadById(id) : null;
+    $('leadModalTitle').textContent = B2B.t(lead ? 'form.titleEdit' : 'form.titleNew');
+    $('fCompany').value = lead ? lead.company : '';
+    $('fIndustry').value = lead ? lead.industry : '';
+    $('fProduct').value = lead ? lead.product : '';
+    $('fContact').value = lead ? lead.contact : '';
+    $('fEmail').value = lead ? lead.email : '';
+    $('fFollow').value = lead ? lead.followUp : '';
+    $('fNeeds').value = lead ? lead.needs : '';
+    var stage = $('fStage');
+    stage.textContent = '';
+    STAGE_ORDER.forEach(function (s) {
+      var o = el('option', null, B2B.t('stage.' + s));
+      o.value = s;
+      if (lead ? lead.stage === s : s === 'discovery') o.selected = true;
+      stage.appendChild(o);
+    });
+    $('errCompany').hidden = true;
+    $('leadModal').hidden = false;
+    setTimeout(function () { try { $('fCompany').focus(); } catch (e) { /* ignore */ } }, 30);
+  }
+  function closeLeadModal() {
+    $('leadModal').hidden = true;
+    editingId = null;
+  }
+  function saveLead(ev) {
+    if (ev) ev.preventDefault();
+    var input = {
+      company: $('fCompany').value,
+      industry: $('fIndustry').value,
+      product: $('fProduct').value,
+      contact: $('fContact').value,
+      email: $('fEmail').value,
+      stage: $('fStage').value,
+      followUp: $('fFollow').value,
+      needs: $('fNeeds').value
+    };
+    var err = $('errCompany');
+    if (!B2B.trim(input.company)) {
+      err.textContent = B2B.t('form.errCompany');
+      err.hidden = false;
+      $('fCompany').focus();
+      return;
+    }
+    if (B2B.hasLeadName(input.company, editingId)) {
+      err.textContent = B2B.t('form.errCompanyDup');
+      err.hidden = false;
+      $('fCompany').focus();
+      return;
+    }
+    if (input.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(B2B.trim(input.email))) {
+      toast(B2B.t('form.errEmail'), 'err');
+      $('fEmail').focus();
+      return;
+    }
+    var lead = B2B.upsertLead(input, editingId);
+    if (!S.composer.leadId) S.composer.leadId = lead.id;
+    closeLeadModal();
+    toast(B2B.t('lead.saved'), 'ok');
+    renderAll();
+  }
+
+  /* ---------------- actions ---------------- */
+  function onAction(act, target) {
+    switch (act) {
+      case 'lang':
+        S.lang = target.getAttribute('data-lang') === 'en' ? 'en' : 'ko';
+        B2B.persistLang();
+        renderAll();
+        break;
+      case 'filter-stage': {
+        var st = target.getAttribute('data-stage');
+        S.filters.stage = S.filters.stage === st ? '' : st;
+        renderPipe();
+        renderLeadList();
+        var sf = $('stageFilter');
+        if (sf) sf.value = S.filters.stage;
+        break;
+      }
+      case 'new-lead': openLeadModal(null); break;
+      case 'close-lead': closeLeadModal(); break;
+      case 'generate': generate(); break;
+      case 'copy':
+        copyText(currentDoc().body).then(function (ok) {
+          toast(ok ? B2B.t('act.copied') : B2B.t('act.copyFail'), ok ? 'ok' : 'err');
+        });
+        break;
+      case 'mailto': openMailto(); break;
+      case 'dl-md': {
+        var okMd = B2B.saveFile(docBaseName(currentDoc()) + '.md', 'text/markdown', B2B.buildMD(currentDoc()));
+        toast(okMd ? B2B.t('act.downloaded', { name: docBaseName(currentDoc()) + '.md' }) : B2B.t('act.copyFail'), okMd ? 'ok' : 'err');
+        break;
+      }
+      case 'dl-doc': {
+        var okDoc = B2B.saveFile(docBaseName(currentDoc()) + '.doc', 'application/msword', B2B.buildDOC(currentDoc()));
+        toast(okDoc ? B2B.t('act.downloaded', { name: docBaseName(currentDoc()) + '.doc' }) : B2B.t('act.copyFail'), okDoc ? 'ok' : 'err');
+        break;
+      }
+      case 'save-hist': {
+        var doc = currentDoc();
+        if (!doc.body) { toast(B2B.t('save.none'), 'err'); break; }
+        var item = B2B.pushHistory({
+          type: doc.type, lang: doc.lang, leadId: S.composer.leadId, leadCompany: doc.leadCompany,
+          subject: doc.subject, body: doc.body, source: doc.source, meta: S.composer.meta
+        });
+        S.composer.histId = item.id;
+        renderHistory(); renderRail();
+        toast(B2B.t('act.saved'), 'ok');
+        break;
+      }
+      case 'clear-hist':
+        if (!S.history.length) break;
+        if (!window.confirm(B2B.t('hist.clearAsk', { n: S.history.length }))) break;
+        S.history = [];
+        try { localStorage.setItem(B2B.LS.hist, '[]'); } catch (e) { /* ignore */ }
+        renderHistory(); renderRail();
+        toast(B2B.t('hist.cleared'));
+        break;
+      case 'save-key': {
+        var v = B2B.trim($('keyInput').value);
+        if (!/^gsk_[A-Za-z0-9_\-]{10,}$/.test(v)) { toast(B2B.t('set.keyInvalid'), 'err'); break; }
+        B2B.setKey(v);
+        $('keyInput').value = '';
+        renderSettings(); updateGenHint();
+        toast(B2B.t('set.keySaved'), 'ok');
+        break;
+      }
+      case 'del-key':
+        if (!B2B.getKey()) break;
+        if (!window.confirm(B2B.t('set.keyAskDelete'))) break;
+        B2B.clearKey();
+        renderSettings(); updateGenHint();
+        toast(B2B.t('set.keyCleared'));
+        break;
+      case 'test-key': {
+        var out = $('keyTestOut');
+        if (!B2B.getKey()) { out.textContent = B2B.t('set.testNoKey'); break; }
+        out.textContent = B2B.t('set.testing');
+        B2B.testKey().then(function (r) {
+          out.textContent = B2B.t('set.testOk', { ms: r.ms });
+        }).catch(function (e) {
+          out.textContent = B2B.t('set.testFail', { why: errWhy(e) });
+        });
+        break;
+      }
+      case 'save-profile': {
+        S.settings.name = B2B.trim($('sName').value);
+        S.settings.title = B2B.trim($('sTitle').value);
+        S.settings.company = B2B.trim($('sCompany').value);
+        S.settings.phone = B2B.trim($('sPhone').value);
+        S.settings.email = B2B.trim($('sEmail').value);
+        B2B.persistSettings();
+        $('profOut').textContent = B2B.t('set.profileSaved');
+        toast(B2B.t('set.profileSaved'), 'ok');
+        break;
+      }
+      case 'backup': {
+        var okB = B2B.saveFile('b2b-sales-backup-' + B2B.ymdStamp() + '.json', 'application/json', B2B.buildBackup());
+        $('dataOut').textContent = okB ? B2B.t('set.exported') : '';
+        break;
+      }
+      case 'export-csv': {
+        var okC = B2B.saveFile('b2b-pipeline-' + B2B.ymdStamp() + '.csv', 'text/csv', B2B.buildCSV());
+        $('dataOut').textContent = okC ? B2B.t('lead.exportedCsv', { n: S.leads.length }) : '';
+        toast(B2B.t('lead.exportedCsv', { n: S.leads.length }), 'ok');
+        break;
+      }
+      case 'export-ics': {
+        var count = S.leads.filter(function (l) { return l.followUp && l.stage !== 'won' && l.stage !== 'hold'; }).length;
+        if (!count) { toast(B2B.t('lead.exportedNone'), 'err'); break; }
+        var okI = B2B.saveFile('b2b-followups-' + B2B.ymdStamp() + '.ics', 'text/calendar', B2B.buildICS());
+        $('dataOut').textContent = okI ? B2B.t('lead.exportedIcs', { n: count }) : '';
+        toast(B2B.t('lead.exportedIcs', { n: count }), 'ok');
+        break;
+      }
+      case 'export-hist-md': {
+        if (!S.history.length) { toast(B2B.t('save.none'), 'err'); break; }
+        var all = S.history.map(function (h) { return B2B.buildMD(h); }).join('\n\n\n---\n\n');
+        var okH = B2B.saveFile('b2b-history-' + B2B.ymdStamp() + '.md', 'text/markdown', '# B2B Sales Studio — History\n\n' + all);
+        toast(okH ? B2B.t('act.downloaded', { name: 'b2b-history.md' }) : B2B.t('act.copyFail'), okH ? 'ok' : 'err');
+        break;
+      }
+      case 'wipe':
+        if (!window.confirm(B2B.t('set.wipeAsk'))) break;
+        try {
+          Object.keys(B2B.LS).forEach(function (k) { localStorage.removeItem(B2B.LS[k]); });
+        } catch (e) { /* ignore */ }
+        S.leads = []; S.history = []; S.composer = { leadId: '', type: 'cold', optOut: true, sign: true, subject: '', body: '', source: '', meta: '', histId: '' };
+        S.settings = { name: '', title: '', company: '', phone: '', email: '' };
+        S.key = null;
+        renderAll();
+        go('dashboard');
+        toast(B2B.t('act.deleted'));
+        break;
+      default: break;
+    }
+  }
+
+  /* ---------------- wiring ---------------- */
+  function wire() {
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var nav = t.closest('[data-nav]');
+      if (nav) { go(nav.getAttribute('data-nav')); return; }
+      var actEl = t.closest('[data-act]');
+      if (actEl) {
+        var act = actEl.getAttribute('data-act');
+        if (act === 'close-lead' && t.classList && t.classList.contains('modal-bg')) {
+          closeLeadModal();
+          return;
+        }
+        onAction(act, actEl);
+      }
+    });
+
+    var q = $('q');
+    if (q) q.addEventListener('input', function () {
+      S.filters.q = q.value;
+      renderLeadList();
+    });
+    var sf = $('stageFilter');
+    if (sf) sf.addEventListener('change', function () {
+      S.filters.stage = sf.value;
+      renderPipe();
+      renderLeadList();
+    });
+    var sort = $('sortBy');
+    if (sort) sort.addEventListener('change', function () {
+      S.filters.sort = sort.value || 'recent';
+      renderLeadList();
+    });
+    var hf = $('histFilter');
+    if (hf) hf.addEventListener('change', function () {
+      S.histFilter = hf.value;
+      renderHistory();
+    });
+    var leadSel = $('cLead');
+    if (leadSel) leadSel.addEventListener('change', function () {
+      S.composer.leadId = leadSel.value;
+      S.composer.histId = '';
+      renderComposer();
+    });
+    var form = $('leadForm');
+    if (form) form.addEventListener('submit', saveLead);
+
+    var imp = $('importFile');
+    if (imp) imp.addEventListener('change', function () {
+      var f = imp.files && imp.files[0];
+      if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        var obj = B2B.safeParse(String(reader.result || ''), null);
+        if (!obj) { toast(B2B.t('set.importFail'), 'err'); imp.value = ''; return; }
+        if (!window.confirm(B2B.t('set.importAsk'))) { imp.value = ''; return; }
+        var r = B2B.applyBackup(obj);
+        imp.value = '';
+        if (!r) { toast(B2B.t('set.importFail'), 'err'); return; }
+        renderAll();
+        toast(B2B.t('set.importOk', { l: r.leads, h: r.history }), 'ok');
+      };
+      reader.onerror = function () { toast(B2B.t('set.importFail'), 'err'); };
+      reader.readAsText(f, 'utf-8');
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !$('leadModal').hidden) closeLeadModal();
+    });
+  }
+
+  function registerSW() {
+    if (!('serviceWorker' in navigator)) return;
+    if (!/^https?:$/.test(location.protocol)) return;
+    try {
+      navigator.serviceWorker.register('./sw.js').catch(function () { /* offline cache is optional */ });
+    } catch (e) { /* ignore */ }
+  }
+
+  function boot() {
+    B2B.load();
+    wire();
+    renderStageFilter();
+    go(S.view || 'dashboard');
+    registerSW();
+    window.__b2bReady = true;
+    window.__b2b = {
+      t: B2B.t, buildICS: B2B.buildICS, buildCSV: B2B.buildCSV, buildMD: B2B.buildMD,
+      buildDOC: B2B.buildDOC, buildTemplate: B2B.buildTemplate, state: S,
+      parseAI: B2B.parseAI, summary: B2B.summary, filteredLeads: B2B.filteredLeads,
+      dueLeads: B2B.dueLeads, buildBackup: B2B.buildBackup, maskKey: B2B.maskKey, loadSamples: B2B.loadSamples, normLead: B2B.normLead, moveStage: B2B.moveStage
+    };
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();</script>
+</body>
+</html>
