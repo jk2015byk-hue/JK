@@ -2,7 +2,7 @@
    Cache only the VisitReport shell; every other path under /JK/ is left to the browser
    so this worker cannot affect the other apps in the same repository.
    Shell = network-first (a deployed update shows immediately, cache is the offline fallback). */
-const CACHE = 'visitreport-shell-v3';
+const CACHE = 'visitreport-shell-v4';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {

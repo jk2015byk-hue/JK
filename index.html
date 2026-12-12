@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- 보안 정책: 인라인 코드만 허용, 이미지·오디오는 로컬 데이터만, 네트워크는 HTTPS(AI 제공자 엔드포인트·사용자 Webhook)만 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-I01VGPNiilp6ztcwVIEsyzmZkAnGt1pK7ao3cRFt3OA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.openai.com https://api.anthropic.com https://api.groq.com https://openrouter.ai https://generativelanguage.googleapis.com https:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MV+RWhj+0D73wuHxwQK9p4EvlTLwanBSnGyzPigNx8g='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.openai.com https://api.anthropic.com https://api.groq.com https://openrouter.ai https://generativelanguage.googleapis.com https:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="color-scheme" content="light">
 <style>
 /* ============ 1. Design tokens ============ */
@@ -939,6 +939,58 @@ select.prio.medium{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 
   a{color:inherit;text-decoration:none}
   .doc-foot{position:static}
 }
+
+/* ============ v4. 실시간 녹음 받아쓰기 · 한/영 요약 · 미팅 기록 ============ */
+.ac-live{display:block;margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:11px;background:var(--panel-2)}
+.ac-live-head{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;color:var(--muted);margin-bottom:6px;flex-wrap:wrap}
+.ac-live-head b{font-variant-numeric:tabular-nums;color:var(--ink);font-size:12.5px}
+.ac-live-dot{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none}
+.ac-live-dot.rec{background:var(--danger);animation:pulse 1.1s infinite}
+.ac-live-count{margin-left:auto;font-weight:700}
+.ac-live textarea{width:100%;min-height:104px;font-size:12.5px;line-height:1.65}
+.ac-live-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.ac-live-hint{margin:7px 0 0;font-size:10.5px;line-height:1.55;color:var(--muted)}
+.ac-live-hint.warn{color:var(--warn)}
+.ac-summary{display:grid;gap:8px;margin-top:10px}
+.ac-sum-card{border:1px solid var(--line);border-radius:11px;padding:10px 11px;background:var(--panel)}
+.ac-sum-card h5{margin:0 0 7px;font-size:11.5px;font-weight:800;letter-spacing:.2px;display:flex;align-items:center;gap:6px}
+.ac-sum-card h6{margin:8px 0 3px;font-size:10.5px;font-weight:800;color:var(--brand);letter-spacing:.3px}
+.ac-sum-card h6:first-of-type{margin-top:2px}
+.ac-sum-card ul{margin:0;padding-left:16px;font-size:12px;line-height:1.65;color:var(--ink-2)}
+.ac-sum-card li{margin:2px 0}
+.ac-sum-empty{font-size:11px;color:var(--muted)}
+.ac-sum-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.ac-sum-actions .btn{padding:6px 10px;font-size:11.5px}
+.ac-sum-flag{font-size:9.5px;font-weight:800;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+.ac-sum-flag.ai{color:var(--brand);border-color:color-mix(in srgb,var(--brand) 30%,transparent);background:var(--brand-soft)}
+.modal.wide{width:min(880px,100%)}
+.meet-tools{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px}
+.meet-tools .search-box{flex:1 1 190px;min-width:150px}
+.meet-tools select{flex:0 1 158px;font-size:12px;padding:7px 9px}
+.mfolder{border:1px solid var(--line);border-radius:11px;margin-bottom:8px;overflow:hidden;background:var(--panel)}
+.mfolder-head{display:flex;align-items:center;gap:6px 8px;padding:9px 10px;background:var(--panel-2);flex-wrap:wrap}
+.mfolder-title{display:flex;align-items:baseline;gap:7px;flex:1 1 100%;min-width:0}
+.mfolder-btns{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.mfolder-name{font-size:12.5px;font-weight:800;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mfolder-meta{font-size:10px;color:var(--muted);white-space:nowrap;flex:none}
+.mfolder-head .btn{padding:5px 9px;font-size:10.5px}
+.mrec{border-top:1px solid var(--line-2)}
+.mrec:first-child{border-top:0}
+.mrec>summary{list-style:none;display:flex;align-items:center;gap:7px;padding:9px 10px;cursor:pointer;font-size:11.5px}
+.mrec>summary::-webkit-details-marker{display:none}
+.mrec>summary:hover{background:var(--panel-2)}
+.mrec-date{font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.mrec-time{color:var(--muted);font-variant-numeric:tabular-nums}
+.mrec-badge{font-size:9.5px;font-weight:800;border-radius:5px;padding:1px 5px;border:1px solid var(--line);color:var(--muted)}
+.mrec-badge.ai{color:var(--brand);border-color:color-mix(in srgb,var(--brand) 30%,transparent);background:var(--brand-soft)}
+.mrec-preview{margin-left:auto;color:var(--muted);font-size:10.5px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:54%}
+.mrec-body{padding:2px 10px 12px;background:var(--panel)}
+.mrec-edit{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.mrec-edit input{flex:1 1 130px;font-size:12px;padding:6px 8px}
+.mrec-edit input[type="date"]{flex:0 1 142px}
+.mrec-tr{margin-top:6px;border:1px solid var(--line-2);border-radius:9px;padding:9px;background:var(--panel-2);font-size:11.5px;line-height:1.7;white-space:pre-wrap;max-height:260px;overflow:auto}
+.meet-note{font-size:10.5px;line-height:1.6;color:var(--muted);margin:10px 0 0}
+.meet-empty{border:1px dashed var(--line);border-radius:11px;padding:16px;text-align:center;font-size:12px;color:var(--muted);line-height:1.7}
 </style>
 </head>
 <body>
@@ -1038,7 +1090,7 @@ select.prio.medium{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 
     <div class="auto-head">
       <div>
         <h2>🎙️ 녹음 → 한·영 보고서 자동 작성</h2>
-        <p>음성 메모를 올리거나 그 자리에서 녹음하면 Groq Whisper가 전사하고, 이어서 AI가 한국어·English 보고서를 함께 만듭니다.</p>
+        <p>녹음하면 말하는 대로 실시간으로 텍스트가 쌓이고, 끝나면 <b>한국어·English 요약</b>이 <b>업체별·일자별</b> 기록으로 저장됩니다. AI 키가 없어도 작동하고, 키가 있으면 Whisper 전사 보정 + AI 요약으로 더 정확해집니다.</p>
       </div>
       <span class="ac-badge">Groq 무료</span>
     </div>
@@ -1048,19 +1100,34 @@ select.prio.medium{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 
         녹음 시작
       </button>
       <button class="btn ghost tiny" id="autoAudioBtn" type="button">📎 음성 파일 올리기</button>
+      <button class="btn soft tiny" id="meetOpenBtn" type="button">🎧 미팅 기록 <span class="count-badge" id="meetCount">0</span></button>
       <input type="file" id="autoAudioFile" class="hidden" accept="audio/*,.m4a,.mp3,.wav,.webm,.ogg,.aac,.amr,.caf,.mp4">
     </div>
     <div class="ac-steps" id="autoSteps">
       <span class="ac-step" data-step="1">① 전사</span>
-      <span class="ac-step" data-step="2">② 한·영 보고서</span>
-      <span class="ac-step" data-step="3">③ 저장·대시보드</span>
+      <span class="ac-step" data-step="2">② 한·영 요약</span>
+      <span class="ac-step" data-step="3">③ 기록 저장</span>
     </div>
     <div class="ai-status" id="autoStatus"></div>
-    <div class="ac-transcript hidden" id="autoTranscriptWrap">
-      <textarea id="autoTranscript" rows="3" placeholder="전사된 텍스트가 여기에 표시됩니다. 고친 뒤 다시 생성할 수 있습니다."></textarea>
-      <button class="btn ghost tiny" id="autoRegenBtn" type="button" style="align-self:flex-start">한·영 보고서 다시 생성</button>
+    <div class="ac-transcript ac-live hidden" id="autoTranscriptWrap">
+      <div class="ac-live-head">
+        <span class="ac-live-dot" id="autoLiveDot"></span>
+        <b id="autoLiveTimer">00:00</b>
+        <span id="autoLiveState">녹음 준비</span>
+        <span class="ac-live-count" id="autoLiveCount">0자</span>
+      </div>
+      <textarea id="autoTranscript" rows="5" placeholder="말하는 대로 여기에 실시간으로 쌓입니다. 받아쓰기가 틀린 단어는 직접 고칠 수 있고, 입력하는 동안 이 기기에 자동 임시 저장됩니다."></textarea>
+      <div class="interim-line" id="autoInterim"></div>
+      <div class="ac-live-actions">
+        <button class="btn danger tiny" id="autoStopBtn" type="button" disabled>⏹ 녹음 끝내고 한·영 요약</button>
+        <button class="btn ghost tiny" id="autoTextSummaryBtn" type="button">이 텍스트로 한·영 요약</button>
+        <button class="btn ghost tiny" id="autoRegenBtn" type="button">한·영 요약 다시 만들기</button>
+        <button class="btn ghost tiny" id="autoLiveClearBtn" type="button">지우기</button>
+      </div>
+      <p class="ac-live-hint" id="autoLiveHint"></p>
     </div>
-    <p class="ac-note">오디오는 Groq Whisper로만 전송됩니다(25MB 이하). API 키는 AI 설정에 저장되어 있습니다.</p>
+    <div class="ac-summary hidden" id="meetSummary"></div>
+    <p class="ac-note">녹음·받아쓰기는 AI 키 없이도 작동합니다. 키가 있으면 녹음 종료 시 Groq Whisper(whisper-large-v3-turbo)로 전사 보정하고 오디오는 25MB 이하만 전송합니다. 정리한 기록은 <b>업체별 · 일자별</b>로 이 기기에 쌓이고 [🎧 미팅 기록]에서 파일로 내려받을 수 있습니다.</p>
   </div>
 </div>
 
@@ -1500,7 +1567,36 @@ select.prio.medium{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 
   </div>
 </aside>
 
-<!-- business card modal -->
+<!-- meeting records modal (v4) -->
+<div class="modal-back" id="meetModal">
+  <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="meetTitle">
+    <div class="modal-head">
+      <h2 id="meetTitle">🎧 미팅 기록 · 업체별 · 일자별</h2>
+      <span class="count-badge" id="meetModalCount">0</span>
+      <button class="x" data-close="meetModal" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="meet-tools">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input type="text" id="meetSearch" placeholder="업체명 · 날짜 · 전사 내용 검색" autocomplete="off">
+        </div>
+        <select id="meetCompany" aria-label="업체 필터"><option value="">전체 업체</option></select>
+        <select id="meetGroup" aria-label="묶는 기준">
+          <option value="company">업체별로 보기</option>
+          <option value="date">일자별로 보기</option>
+        </select>
+      </div>
+      <div class="mini-row" style="margin:0 0 10px">
+        <button class="btn ghost tiny" id="meetExportAll" type="button">⬇ 전체 ZIP</button>
+        <button class="btn ghost tiny" id="meetExportIndex" type="button">⬇ 전체 목록 .md</button>
+        <button class="btn primary tiny" id="meetNewRec" type="button">🎙️ 새 녹음</button>
+      </div>
+      <div id="meetBody"></div>
+      <p class="meet-note">녹음 원문 · 한국어 요약 · English 요약을 <b>업체 × 일자</b>로 이 기기에 쌓아 둡니다. 파일명 <code>업체명_YYYY-MM-DD</code>로 <b>.md</b>(메모장·옵시디언·노션), <b>Word(.doc)</b>, <b>.txt</b>를 내려받고, 업체별·일자별로 묶어 ZIP으로 받을 수 있습니다. [📝 방문 보고서에 반영]을 누르면 녹취·논의·액션이 방문 보고서 폼에 그대로 채워집니다.</p>
+    </div>
+  </div>
+</div>
 <div class="modal-back" id="cardModal">
   <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
     <div class="modal-head">
@@ -1783,7 +1879,10 @@ select.prio.medium{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 
     </div>
     <div class="modal-body">
       <h3>0. 녹음·음성 파일 → 한·영 보고서 자동 작성</h3>      <ul>
-        <li>상단 <b>🎙️ 녹음 → 한·영 보고서 자동 작성</b>에서 [녹음 시작] → [녹음 종료]를 누르면 Groq Whisper가 전사하고, 이어서 AI가 🇰🇷 한국어 + 🇺🇸 English 보고서를 만들어 저장합니다.</li>
+        <li><b>🎙️ 녹음 시작 → 실시간 받아쓰기 (v4)</b> — 회의 중 [녹음 시작]을 누르면 말하는 대로 화면에 텍스트가 실시간으로 쌓이고, 입력하는 동안 이 기기에 자동 임시 저장됩니다(새로고침·화면 이탈에도 복구). <b>AI 키 없이도 녹음·받아쓰기·자동 요약이 모두 작동</b>합니다.</li>
+        <li><b>녹음 종료 → 한·영 요약 + 기록 저장 (v4)</b> — 키가 있으면 Groq Whisper(whisper-large-v3-turbo)로 전사 보정하고 AI가 🇰🇷 한국어 + 🇺🇸 English 요약(논의 핵심 · 결정 사항 · 액션 아이템)을 만듭니다. 키가 없거나 전사가 실패하면 실시간 텍스트와 규칙 기반 한·영 요약으로 그대로 기록합니다. 이어서 [🇰🇷🇺🇸 AI 보고서 만들기]로 방문 보고서까지 만들 수 있습니다.</li>
+        <li><b>🎧 미팅 기록 · 업체별 / 일자별 (v4)</b> — 정리된 기록은 <b>업체 × 일자</b>로 따로 쌓입니다. 업체명·날짜·본문 검색, 업체 필터, 업체별/일자별 보기, 업체명·날짜 수정, [📝 방문 보고서에 반영]을 지원합니다.</li>
+        <li><b>파일 다운로드 (v4)</b> — 개별 기록을 <b>.md · Word(.doc) · .txt</b>로(파일명 <code>업체명_YYYY-MM-DD_미팅기록</code>), 업체별 전체를 ZIP 또는 한 개 .md로, 날짜별 전체를 ZIP으로, 전체 기록을 ZIP + 목록 .md로 내려받습니다.</li>
         <li>iPhone 음성 메모(.m4a)·mp3·wav·webm 파일을 [음성 파일 올리기]로 올려도 전사 → 보고서 작성이 자동으로 이어집니다(25MB 이하).</li>
         <li>전사 텍스트를 고친 뒤 [한·영 보고서 다시 생성]으로 다시 만들 수 있습니다. 완료되면 [🔀 한·영]으로 두 보고서를 나란히 확인하세요.</li>
         <li>보고서가 저장되면 상단 <b>고객 미팅 대시보드</b>에 방문 수·고객사·미완료 액션·기한 임박/긴급 후속 조치가 자동 집계됩니다. 체크박스로 완료 처리하면 즉시 반영됩니다.</li>
@@ -5466,60 +5565,8 @@ function stopAutoRecUI(){
   }
 }
 async function autoToggleRec(){
-  if (AUTO.rec && AUTO.rec.state === 'recording') { try { AUTO.rec.stop(); } catch (e) {} return; }
-  if (!recSupported()) {
-    autoStatusSet('이 브라우저는 앱 내 녹음을 지원하지 않습니다. [음성 파일 올리기]로 휴대폰 음성 메모를 올려 주세요.', 'err');
-    return;
-  }
-  if (!aiReady()) {
-    autoStatusSet('AI 설정에 API 키가 없습니다. 연결 링크(#groq_key=…)로 열거나 [AI 설정]에서 Groq 키를 넣어 주세요.', 'err');
-    openMode('ai');
-    return;
-  }
-  let stream;
-  try { stream = await ensureMicStream(); }
-  catch (e) { autoStatusSet(micErrorText(e), 'err'); return; }
-
-  let rec = null;
-  for (const t of recMimeCandidates()) {
-    try {
-      if (window.MediaRecorder.isTypeSupported && !MediaRecorder.isTypeSupported(t)) continue;
-      rec = new MediaRecorder(stream, { mimeType: t });
-      break;
-    } catch (e) {}
-  }
-  if (!rec) { try { rec = new MediaRecorder(stream); } catch (e) { autoStatusSet('이 브라우저에서 녹음 형식을 지원하지 않습니다. [음성 파일 올리기]를 이용하세요.', 'err'); return; } }
-
-  AUTO.chunks = []; AUTO.blob = null;
-  rec.ondataavailable = e => { if (e.data && e.data.size) AUTO.chunks.push(e.data); };
-  rec.onerror = ev => {
-    const n = ev && ev.error && ev.error.name;
-    stopAutoRecUI();
-    autoStep(1, 'err');
-    autoStatusSet('녹음 오류' + (n ? ' (' + n + ')' : '') + ' · 다시 시도하거나 [음성 파일 올리기]를 쓰세요.', 'err');
-  };
-  rec.onstop = () => {
-    clearInterval(AUTO.tick); AUTO.tick = null;
-    const type = rec.mimeType || (AUTO.chunks[0] && AUTO.chunks[0].type) || 'audio/mp4';
-    const blob = new Blob(AUTO.chunks, { type: type });
-    AUTO.blob = blob; AUTO.rec = null;
-    stopAutoRecUI();
-    if (blob.size < 1200) {
-      autoStep(1, 'err');
-      autoStatusSet('녹음된 소리가 거의 없습니다. 마이크 권한을 확인하고 다시 시도하세요.', 'err');
-      return;
-    }
-    autoTranscribeAndReport(blob);
-  };
-  AUTO.rec = rec; AUTO.startedAt = Date.now();
-  try { rec.start(1000); } catch (e) { AUTO.rec = null; autoStatusSet('녹음을 시작하지 못했습니다: ' + (e.message || e.name || ''), 'err'); return; }
-  autoResetSteps(); autoStep(1, 'run');
-  const btn = document.getElementById('autoRecBtn');
-  if (btn) { btn.classList.remove('primary'); btn.classList.add('danger'); btn.textContent = '⏹ 녹음 종료 (00:00)'; }
-  autoStatusSet('녹음 중… 말씀이 끝나면 [녹음 종료]를 누르면 전사·보고서까지 자동으로 진행됩니다.', 'run');
-  AUTO.tick = setInterval(() => {
-    if (btn) btn.textContent = '⏹ 녹음 종료 (' + fmtClock(Date.now() - AUTO.startedAt) + ')';
-  }, 500);
+  /* v4: 상단 [녹음 시작]은 AI 키와 무관하게 실시간 받아쓰기 + MediaRecorder를 함께 켠다. */
+  return liveToggle();
 }
 
 /* ---------- 업로드/녹음 → 전사 → 보고서 ---------- */
@@ -5527,8 +5574,7 @@ async function autoTranscribeAndReport(blob){
   if (AUTO.busy) return;
   if (!blob || !blob.size) { autoStatusSet('오디오가 비어 있습니다.', 'err'); return; }
   if (!aiReady()) {
-    autoStatusSet('AI 설정에 API 키가 없습니다. 연결 링크(#groq_key=…)로 열거나 [AI 설정]에서 Groq 키를 넣어 주세요.', 'err');
-    openMode('ai');
+    autoStatusSet('음성 파일 전사(Whisper)는 AI 키가 필요합니다. 키 없이 녹음하려면 위 [녹음 시작](실시간 받아쓰기)을 쓰거나, 자유 메모에 직접 입력하세요. Groq 키를 넣으려면 [AI 설정]을 여세요.', 'err');
     return;
   }
   const cfg = providerCfg(aiCfg.provider);
@@ -7784,6 +7830,1047 @@ function syncHeaderHeight(){
   if (h > 0) document.documentElement.style.setProperty('--tb-h', h + 'px');
 }
 
+/* =====================================================================
+   VisitReport v4 — 실시간 녹음 받아쓰기 · 한/영 요약 · 업체별·일자별 미팅 기록
+   ===================================================================== */
+
+const MEET_STORE = 'visitreport.meetings.v1';
+const LIVE_STORE = 'visitreport.live.v1';
+const LIVE = { rec:null, chunks:[], startedAt:0, tick:null, sr:null, listening:false, interim:'', busy:false, finalizing:false, blob:null, source:'realtime' };
+let meetView = 'company';
+
+/* ---------- 저장소 ---------- */
+function meetAll(){
+  const a = lsGet(MEET_STORE, []);
+  return Array.isArray(a) ? a.filter(r => r && r.id) : [];
+}
+function meetSaveAll(list){ return lsSet(MEET_STORE, list.slice(0, 600)); }
+function meetUpsert(rec){
+  const list = meetAll();
+  const i = list.findIndex(r => r.id === rec.id);
+  if (i > -1) list[i] = rec; else list.unshift(rec);
+  meetSaveAll(list);
+  renderMeetCount();
+  return rec;
+}
+function meetById(id){ return meetAll().find(r => r.id === id) || null; }
+function meetDeleteRecord(id){ meetSaveAll(meetAll().filter(r => r.id !== id)); renderMeetCount(); renderMeetings(); }
+function meetKeyOf(name){ return normCompany(name) || 'unknown'; }
+function meetCompany(rec){ return String((rec && rec.company) || '').trim(); }
+function meetDateOf(rec){
+  const d = String((rec && (rec.date || rec.startedAt || rec.savedAt)) || '').slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : todayISO();
+}
+function meetTimeOf(rec){
+  const d = new Date((rec && (rec.startedAt || rec.savedAt)) || 0);
+  if (!d || isNaN(d.getTime())) return '';
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+function meetDuration(ms){
+  const s = Math.max(0, Math.round((Number(ms) || 0) / 1000));
+  if (!s) return '—';
+  if (s < 60) return s + '초';
+  return Math.floor(s / 60) + '분' + (s % 60 ? ' ' + (s % 60) + '초' : '');
+}
+function renderMeetCount(){
+  const n = meetAll().length;
+  ['meetCount', 'meetModalCount'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = n; });
+}
+
+/* ---------- 규칙 기반 한/영 요약 (AI 키가 없어도 동작) ---------- */
+const MEET_TERMS = [
+  [/(습윤\s*분산제|습윤제|분산제)/g, 'wetting and dispersing additive'],
+  [/(소포제)/g, 'defoamer'],
+  [/(레벨링제|평활제)/g, 'leveling agent'],
+  [/(수성\s*코팅|수성)/g, 'waterborne coating'],
+  [/(용제형|용제)/g, 'solventborne'],
+  [/(분산\s*안정성|안정성)/g, 'dispersion stability'],
+  [/(잔류\s*기포|기포)/g, 'residual foam'],
+  [/(점도)/g, 'viscosity'],
+  [/(보관\s*안정성)/g, 'storage stability'],
+  [/(동절기)/g, 'winter storage'],
+  [/(배합|포뮬레이션)/g, 'formulation'],
+  [/(샘플)/g, 'sample'],
+  [/(견적|단가|가격)/g, 'quotation'],
+  [/(테스트|시험|평가)/g, 'test'],
+  [/(데이터|자료)/g, 'data'],
+  [/(경쟁사|경쟁)/g, 'competitor'],
+  [/(품질)/g, 'quality'],
+  [/(개선)/g, 'improvement'],
+  [/(문제|이슈)/g, 'issue'],
+  [/(요청)/g, 'request'],
+  [/(발송|보내|송부)/g, 'dispatch'],
+  [/(확인)/g, 'confirmation'],
+  [/(검토)/g, 'review'],
+  [/(방문)/g, 'visit'],
+  [/(미팅|회의)/g, 'meeting'],
+  [/(일정)/g, 'schedule'],
+  [/(결정)/g, 'decision'],
+  [/(합의)/g, 'agreement'],
+  [/(승인)/g, 'approval'],
+  [/(필요)/g, 'needed']
+];
+const MEET_DECI = /(결정|하기로|합의|확정|채택|승인|진행하기로|decided|agreed|approved|confirmed)/i;
+const MEET_ACT = /(요청|발송|보내|송부|전달|공유|확인|검토|테스트|시험|샘플|견적|연락|회신|답변|준비|제출|정리|보고|일정|조치|부탁|send|share|prepare|provide|request|follow)/i;
+const MEET_DONE = /(했습니다|했음|했습니다\.|드렸습니다|받았습니다|방문했습니다|미팅했습니다|논의했습니다|설명했습니다|확인했습니다)/;
+
+function meetSentences(text){
+  const out = [];
+  String(text || '').replace(/\r/g, '\n').split(/\n+/).forEach(line => {
+    const l = line.replace(/^[\s\-•·*]+/, '').trim();
+    if (!l) return;
+    l.split(/(?<=[.!?。！？])\s*/).forEach(p => {
+      let t = p.trim();
+      while (t.length > 170) {
+        let cut = t.lastIndexOf(' ', 170);
+        if (cut < 60) cut = 170;
+        out.push(t.slice(0, cut));
+        t = t.slice(cut).trim();
+      }
+      if (t) out.push(t);
+    });
+  });
+  return out;
+}
+function meetTopicWords(text){
+  const found = [];
+  MEET_TERMS.forEach(pair => {
+    if (pair[0].test(String(text)) && found.indexOf(pair[1]) === -1) found.push(pair[1]);
+    pair[0].lastIndex = 0;
+  });
+  return found.slice(0, 6);
+}
+function meetCodes(text){
+  const codes = String(text).match(/\b[A-Z][A-Za-z]*[-\s]?\d{2,4}[A-Za-z0-9-]*\b/g) || [];
+  const nums = String(text).match(/\b\d+(?:[.,]\d+)?\s?(?:kg|g|t|%|℃|°C|분|시간|일|개|L|ml|리터)\b/g) || [];
+  return codes.concat(nums).filter((v, i, a) => a.indexOf(v) === i).slice(0, 5);
+}
+function meetEnLine(sentence, kind){
+  const topics = meetTopicWords(sentence);
+  const codes = meetCodes(sentence);
+  let lead = 'Discussion';
+  if (kind === 'decision') lead = 'Decision';
+  else if (kind === 'action') {
+    if (/요청/.test(sentence)) lead = 'Request';
+    else if (/(발송|보내|송부)/.test(sentence)) lead = 'Send';
+    else if (/확인/.test(sentence)) lead = 'Confirm';
+    else if (/검토/.test(sentence)) lead = 'Review';
+    else if (/(테스트|시험|평가)/.test(sentence)) lead = 'Test';
+    else if (/(견적|단가|가격)/.test(sentence)) lead = 'Quotation';
+    else if (/(공유|전달)/.test(sentence)) lead = 'Share';
+    else if (/(준비|제출)/.test(sentence)) lead = 'Prepare';
+    else if (/(방문|미팅|일정)/.test(sentence)) lead = 'Schedule';
+    else lead = 'Follow-up';
+  }
+  const body = [topics.join(', '), codes.join(' ')].filter(Boolean).join(' · ');
+  return body ? lead + ': ' + body : '';
+}
+function meetDedupe(arr){
+  const seen = {};
+  return arr.filter(x => {
+    const k = String(x || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    if (!k || seen[k]) return false;
+    seen[k] = 1;
+    return true;
+  });
+}
+function meetRuleSummary(text){
+  const sents = meetSentences(text);
+  const core = [], decisions = [], actions = [];
+  sents.forEach(s => {
+    if (MEET_DECI.test(s)) { if (decisions.length < 8) decisions.push(s); return; }
+    if (MEET_ACT.test(s) && !MEET_DONE.test(s)) { if (actions.length < 10) actions.push(s); return; }
+    if (core.length < 10) core.push(s);
+  });
+  if (!core.length && sents.length) core.push(sents[0]);
+  const topics = meetTopicWords(text);
+  const enCore = meetDedupe(core.slice(0, 8).map(s => meetEnLine(s, 'core')).concat(
+    topics.length ? ['Discussion: ' + topics.join(', ')] : []
+  )).slice(0, 6);
+  const enDecisions = meetDedupe(decisions.map(s => meetEnLine(s, 'decision')));
+  const enActions = meetDedupe(actions.map(s => meetEnLine(s, 'action')));
+  return {
+    ko: { core: meetDedupe(core).slice(0, 10), decisions: meetDedupe(decisions), actions: meetDedupe(actions) },
+    en: { core: enCore, decisions: enDecisions, actions: enActions },
+    ai: false, model: ''
+  };
+}
+
+/* ---------- AI 한/영 요약 (키가 있을 때) ---------- */
+async function meetAiSummary(text, company){
+  const src = prefs.aiMask ? maskSensitive(String(text)) : String(text);
+  const prompt =
+    'You summarize an internal B2B customer visit meeting for BYK Additives (ALTANA Korea).\n' +
+    dateRefHint() + '\n' +
+    'Return ONLY minified JSON, no code fence, exactly this shape:\n' +
+    '{"ko":{"core":[""],"decisions":[""],"actions":[""]},"en":{"core":[""],"decisions":[""],"actions":[""]}}\n' +
+    'Rules:\n' +
+    '- Use ONLY facts in the transcript. Never invent names, numbers, products, dates, grades or commitments.\n' +
+    '- ko: formal business Korean (합니다체). en: concise B2B technical English that mirrors ko, not a literal translation.\n' +
+    '- core: 3-6 key discussion points (논의 핵심).\n' +
+    '- decisions: only what was actually decided or agreed (결정 사항). Use [] when nothing was decided.\n' +
+    '- actions: concrete follow-ups (액션 아이템); put owner and due date inside the sentence when the transcript states them. Use [] when none.\n' +
+    '- Keep company names, product codes, numbers and units identical in ko and en. Never translate or transliterate brand names.\n' +
+    '- One short sentence per item, no bullet characters, no markdown.\n' +
+    (company ? 'Customer company: ' + company + '\n' : '') +
+    'TRANSCRIPT:\n' + src.slice(0, 12000);
+  const raw = await callAI(prompt, { json:true, maxTokens:1600, temperature:0.15 });
+  const j = parseAIJson(raw);
+  if (!j || !j.ko) throw new Error('AI 요약 응답을 읽지 못했습니다.');
+  const norm = list => (Array.isArray(list) ? list : [])
+    .map(x => String(x || '').replace(/^[\s\-•·*]+/, '').trim())
+    .filter(Boolean).slice(0, 10);
+  return {
+    ko: { core: norm(j.ko.core), decisions: norm(j.ko.decisions), actions: norm(j.ko.actions) },
+    en: { core: norm((j.en || {}).core), decisions: norm((j.en || {}).decisions), actions: norm((j.en || {}).actions) },
+    ai: true, model: aiCfg.model || ''
+  };
+}
+async function meetSummarize(text, company){
+  if (aiReady()) {
+    try {
+      const s = await meetAiSummary(text, company);
+      if (s && (s.ko.core.length || s.ko.decisions.length || s.ko.actions.length)) {
+        if (!s.en.core.length && !s.en.decisions.length && !s.en.actions.length) {
+          const r = meetRuleSummary(text);
+          s.en = r.en;
+        }
+        return s;
+      }
+    } catch (e) { /* 키 오류·한도 초과 → 규칙 기반으로 */ }
+  }
+  return meetRuleSummary(text);
+}
+function meetSumBlock(sum, lang){
+  const s = (sum && sum[lang]) || {};
+  return { core: s.core || [], decisions: s.decisions || [], actions: s.actions || [] };
+}
+
+/* ---------- 문서 만들기 (md · txt · Word HTML) ---------- */
+function meetSourceLabel(rec){
+  if (rec.source === 'whisper') return 'Whisper 전사 보정';
+  if (rec.source === 'file') return '음성 파일 전사';
+  return '실시간 받아쓰기';
+}
+function meetingMarkdown(rec){
+  const co = meetCompany(rec) || '(업체 미지정)';
+  const ko = meetSumBlock(rec.summary, 'ko'), en = meetSumBlock(rec.summary, 'en');
+  const L = [];
+  L.push('# 미팅 기록 · ' + co + ' · ' + meetDateOf(rec));
+  L.push('');
+  L.push('| 항목 | 내용 |');
+  L.push('| --- | --- |');
+  L.push('| 업체 | ' + co + ' |');
+  L.push('| 일자 | ' + meetDateOf(rec) + (meetTimeOf(rec) ? ' ' + meetTimeOf(rec) : '') + ' |');
+  L.push('| 길이 | ' + meetDuration(rec.durationMs) + ' |');
+  L.push('| 전사 | ' + meetSourceLabel(rec) + ' · ' + String(rec.transcript || '').length + '자 |');
+  L.push('| 요약 | ' + (rec.ai ? 'AI 한·영 요약' + (rec.model ? ' (' + rec.model + ')' : '') : '자동 요약 (규칙 기반)') + ' |');
+  L.push('| 기록 ID | ' + rec.id + ' |');
+  L.push('');
+  L.push('## 🇰🇷 한국어 요약');
+  L.push('');
+  [['논의 핵심', ko.core], ['결정 사항', ko.decisions], ['액션 아이템', ko.actions]].forEach(pair => {
+    L.push('### ' + pair[0]);
+    if (pair[1].length) pair[1].forEach(x => L.push('- ' + x));
+    else L.push('- (기록 없음)');
+    L.push('');
+  });
+  L.push('## 🇺🇸 English Summary');
+  L.push('');
+  [['Key Discussion', en.core], ['Decisions', en.decisions], ['Action Items', en.actions]].forEach(pair => {
+    L.push('### ' + pair[0]);
+    if (pair[1].length) pair[1].forEach(x => L.push('- ' + x));
+    else L.push('- (none recorded)');
+    L.push('');
+  });
+  L.push('---');
+  L.push('');
+  L.push('## 전사 원문 (Transcript)');
+  L.push('');
+  L.push(String(rec.transcript || '').trim() || '(전사 원문 없음)');
+  L.push('');
+  L.push('---');
+  L.push('_VisitReport · ' + new Date(rec.savedAt || Date.now()).toLocaleString('ko-KR')
+    + (rec.ai ? '' : ' · AI 키 없이 규칙 기반으로 정리한 요약입니다. AI 설정에서 Groq 키를 넣으면 더 정확한 한·영 요약을 만들 수 있습니다.') + '_');
+  return L.join('\n');
+}
+function meetListHTML(arr, empty){
+  return (arr && arr.length)
+    ? '<ul>' + arr.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>'
+    : '<p style="color:#68758c;margin:2px 0 6px">' + esc(empty) + '</p>';
+}
+function meetingDocHTML(rec){
+  const co = meetCompany(rec) || '(업체 미지정)';
+  const ko = meetSumBlock(rec.summary, 'ko'), en = meetSumBlock(rec.summary, 'en');
+  return '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>' + esc(co + ' 미팅 기록 ' + meetDateOf(rec)) + '</title>'
+    + '<style>@page{size:A4;margin:15mm 14mm}body{font-family:"Malgun Gothic",Arial,sans-serif;font-size:10.5pt;color:#0f1b33;line-height:1.65}'
+    + 'h1{font-size:16pt;margin:0 0 4px}h2{font-size:12.5pt;margin:18px 0 5px;border-bottom:1px solid #d8dee9;padding-bottom:3px}'
+    + 'h3{font-size:10.5pt;margin:10px 0 2px;color:#3550d8}table{border-collapse:collapse;width:100%;font-size:9.5pt;margin:8px 0 12px}'
+    + 'th,td{border:1px solid #d8dee9;padding:5px 7px;text-align:left}th{background:#f4f6fa;width:22%}'
+    + '.tr{white-space:pre-wrap;font-size:9.5pt;background:#f7f9fc;border:1px solid #e3e8f0;padding:9px;border-radius:5px}'
+    + '.meta{color:#68758c;font-size:9pt}</style></head><body>'
+    + '<h1>미팅 기록 · ' + esc(co) + '</h1>'
+    + '<div class="meta">' + esc(meetDateOf(rec)) + (meetTimeOf(rec) ? ' ' + meetTimeOf(rec) : '') + ' · ' + esc(meetDuration(rec.durationMs)) + '</div>'
+    + '<table><tr><th>업체</th><td>' + esc(co) + '</td></tr>'
+    + '<tr><th>일자</th><td>' + esc(meetDateOf(rec)) + (meetTimeOf(rec) ? ' ' + esc(meetTimeOf(rec)) : '') + '</td></tr>'
+    + '<tr><th>길이</th><td>' + esc(meetDuration(rec.durationMs)) + '</td></tr>'
+    + '<tr><th>전사</th><td>' + esc(meetSourceLabel(rec)) + ' · ' + String(rec.transcript || '').length + '자</td></tr>'
+    + '<tr><th>요약</th><td>' + esc(rec.ai ? 'AI 한·영 요약' + (rec.model ? ' (' + rec.model + ')' : '') : '자동 요약 (규칙 기반)') + '</td></tr>'
+    + '<tr><th>기록 ID</th><td>' + esc(rec.id) + '</td></tr></table>'
+    + '<h2>🇰🇷 한국어 요약</h2>'
+    + '<h3>논의 핵심</h3>' + meetListHTML(ko.core, '기록 없음')
+    + '<h3>결정 사항</h3>' + meetListHTML(ko.decisions, '기록 없음')
+    + '<h3>액션 아이템</h3>' + meetListHTML(ko.actions, '기록 없음')
+    + '<h2>🇺🇸 English Summary</h2>'
+    + '<h3>Key Discussion</h3>' + meetListHTML(en.core, 'none recorded')
+    + '<h3>Decisions</h3>' + meetListHTML(en.decisions, 'none recorded')
+    + '<h3>Action Items</h3>' + meetListHTML(en.actions, 'none recorded')
+    + '<h2>전사 원문 (Transcript)</h2>'
+    + '<div class="tr">' + esc(String(rec.transcript || '').trim() || '(전사 원문 없음)') + '</div>'
+    + '<p class="meta">VisitReport · ' + esc(new Date(rec.savedAt || Date.now()).toLocaleString('ko-KR')) + '</p>'
+    + '</body></html>';
+}
+function meetFileBase(rec){
+  return safeName(meetCompany(rec) || '업체미지정') + '_' + meetDateOf(rec);
+}
+async function meetDownloadOne(id, ext){
+  const rec = meetById(id);
+  if (!rec) { toast('기록을 찾지 못했습니다.', 'err'); return false; }
+  ext = ext || 'md';
+  const base = meetFileBase(rec);
+  try {
+    if (ext === 'doc') {
+      await saveBinaryFile(base + '_미팅기록.doc', new Blob(['\ufeff' + meetingDocHTML(rec)], { type:'application/msword;charset=utf-8' }), 'application/msword');
+    } else if (ext === 'txt') {
+      await saveBinaryFile(base + '_미팅기록.txt', new Blob([meetingMarkdown(rec)], { type:'text/plain;charset=utf-8' }), 'text/plain');
+    } else {
+      await saveBinaryFile(base + '_미팅기록.md', new Blob([meetingMarkdown(rec)], { type:'text/markdown;charset=utf-8' }), 'text/markdown');
+    }
+    toast('내려받았습니다 · ' + base + '_미팅기록.' + ext, 'ok');
+    return true;
+  } catch (e) {
+    toast('파일을 만들지 못했습니다: ' + (e && e.message ? e.message : e), 'err');
+    return false;
+  }
+}
+function meetSort(list){
+  return list.slice().sort((a, b) => (meetDateOf(b) + meetTimeOf(b)).localeCompare(meetDateOf(a) + meetTimeOf(a))
+    || String(b.savedAt || '').localeCompare(String(a.savedAt || '')));
+}
+function meetCompanyDigest(recs){
+  const co = meetCompany(recs[0]) || '(업체 미지정)';
+  const L = ['# ' + co + ' · 미팅 기록 모음 (' + recs.length + '건)', '',
+    '| 일자 | 시간 | 길이 | 요약 방식 |', '| --- | --- | --- | --- |'];
+  recs.forEach(r => L.push('| ' + meetDateOf(r) + ' | ' + meetTimeOf(r) + ' | ' + meetDuration(r.durationMs) + ' | ' + (r.ai ? 'AI' : '자동') + ' |'));
+  L.push('', '---', '');
+  recs.forEach(r => { L.push(meetingMarkdown(r)); L.push('', '---', ''); });
+  return L.join('\n');
+}
+async function meetDownloadCompany(key){
+  const recs = meetSort(meetAll().filter(r => meetKeyOf(r.company) === key));
+  if (!recs.length) { toast('내려받을 기록이 없습니다.', 'err'); return; }
+  const co = safeName(meetCompany(recs[0]) || '업체미지정');
+  const files = recs.map(r => ({ path: co + '/' + meetDateOf(r) + '_미팅기록.md', content: meetingMarkdown(r) }));
+  files.push({ path: co + '/전체_미팅기록.md', content: meetCompanyDigest(recs) });
+  try {
+    await saveBinaryFile(co + '_미팅기록_' + recs.length + '건.zip', zipStore(files), 'application/zip');
+    toast('업체 전체 기록을 ZIP으로 내보냈습니다 · ' + co + ' ' + recs.length + '건', 'ok');
+  } catch (e) { toast('ZIP을 만들지 못했습니다: ' + (e && e.message ? e.message : e), 'err'); }
+}
+async function meetDownloadCompanyMd(key){
+  const recs = meetSort(meetAll().filter(r => meetKeyOf(r.company) === key));
+  if (!recs.length) { toast('내려받을 기록이 없습니다.', 'err'); return; }
+  const co = safeName(meetCompany(recs[0]) || '업체미지정');
+  try {
+    await saveBinaryFile(co + '_전체_미팅기록_' + recs.length + '건.md', new Blob([meetCompanyDigest(recs)], { type:'text/markdown;charset=utf-8' }), 'text/markdown');
+    toast('업체 전체 기록을 한 파일로 내보냈습니다 · ' + recs.length + '건', 'ok');
+  } catch (e) { toast('파일을 만들지 못했습니다.', 'err'); }
+}
+async function meetDownloadDate(dateStr){
+  const recs = meetSort(meetAll().filter(r => meetDateOf(r) === dateStr));
+  if (!recs.length) { toast('내려받을 기록이 없습니다.', 'err'); return; }
+  const files = recs.map(r => ({ path: safeName(meetCompany(r) || '업체미지정') + '/' + meetDateOf(r) + '_미팅기록.md', content: meetingMarkdown(r) }));
+  files.push({ path: dateStr + '_미팅기록_목록.md', content: ['# ' + dateStr + ' 미팅 기록 (' + recs.length + '건)', ''].concat(recs.map(r => '- ' + (meetCompany(r) || '업체 미지정') + ' · ' + meetTimeOf(r) + ' · ' + meetDuration(r.durationMs))).join('\n') });
+  try {
+    await saveBinaryFile(dateStr + '_미팅기록_' + recs.length + '건.zip', zipStore(files), 'application/zip');
+    toast('날짜별 기록을 ZIP으로 내보냈습니다 · ' + dateStr + ' ' + recs.length + '건', 'ok');
+  } catch (e) { toast('ZIP을 만들지 못했습니다.', 'err'); }
+}
+async function meetExportAllZip(){
+  const recs = meetSort(meetAll());
+  if (!recs.length) { toast('내보낼 미팅 기록이 없습니다.', 'err'); return; }
+  const files = [];
+  const index = ['# 미팅 기록 목록', '', '| 업체 | 일자 | 시간 | 길이 | 요약 |', '| --- | --- | --- | --- | --- |'];
+  recs.forEach(r => {
+    const co = safeName(meetCompany(r) || '업체미지정');
+    files.push({ path: co + '/' + meetDateOf(r) + '_미팅기록.md', content: meetingMarkdown(r) });
+    index.push('| ' + (meetCompany(r) || '업체 미지정') + ' | ' + meetDateOf(r) + ' | ' + meetTimeOf(r) + ' | ' + meetDuration(r.durationMs) + ' | ' + (r.ai ? 'AI' : '자동') + ' |');
+  });
+  files.push({ path: '미팅기록_목록.md', content: index.join('\n') + '\n' });
+  files.push({ path: 'README.txt', content: 'VisitReport 미팅 기록\n\n업체명 폴더 안에 YYYY-MM-DD_미팅기록.md 파일이 있습니다.\n생성일: ' + new Date().toLocaleString('ko-KR') + '\n' });
+  try {
+    await saveBinaryFile('VisitReport_미팅기록_' + recs.length + '건_' + todayISO() + '.zip', zipStore(files), 'application/zip');
+    toast('미팅 기록 ZIP을 내보냈습니다 (' + recs.length + '건).', 'ok');
+  } catch (e) { toast('ZIP을 만들지 못했습니다.', 'err'); }
+}
+async function meetExportIndexMd(){
+  const recs = meetSort(meetAll());
+  if (!recs.length) { toast('내보낼 미팅 기록이 없습니다.', 'err'); return; }
+  const L = ['# 미팅 기록 목록 · ' + todayISO(), '', '| 업체 | 일자 | 시간 | 길이 | 요약 |', '| --- | --- | --- | --- | --- |'];
+  recs.forEach(r => L.push('| ' + (meetCompany(r) || '업체 미지정') + ' | ' + meetDateOf(r) + ' | ' + meetTimeOf(r) + ' | ' + meetDuration(r.durationMs) + ' | ' + (r.ai ? 'AI' : '자동') + ' |'));
+  try {
+    await saveBinaryFile('미팅기록_목록_' + todayISO() + '.md', new Blob([L.join('\n') + '\n'], { type:'text/markdown;charset=utf-8' }), 'text/markdown');
+    toast('미팅 기록 목록을 내보냈습니다 (' + recs.length + '건).', 'ok');
+  } catch (e) { toast('파일을 만들지 못했습니다.', 'err'); }
+}
+
+/* ---------- 보고서 폼에 1클릭 반영 ---------- */
+function meetApplyToReport(id){
+  const rec = meetById(id);
+  if (!rec) { toast('기록을 찾지 못했습니다.', 'err'); return; }
+  const ko = meetSumBlock(rec.summary, 'ko');
+  const co = meetCompany(rec);
+  if (co) { state.meta.company = co; state.meta.customerKey = resolveCustomerKey(co); }
+  state.meta.date = meetDateOf(rec);
+  if (!state.meta.docNo || /^VR-\d{8}-\d{2}$/.test(state.meta.docNo)) state.meta.docNo = autoDocNo(state.meta.date);
+  state.memo = String(rec.transcript || '');
+  const disc = ko.core.concat(ko.decisions);
+  if (disc.length) state.discussions = disc.join('\n');
+  if (ko.actions.length) {
+    const existing = (state.actions || []).filter(a => String(a.task || '').trim());
+    ko.actions.forEach(t => {
+      if (!existing.some(a => String(a.task).trim() === t)) existing.push({ task:t, owner:'', due:'', priority:'', status:'planned' });
+    });
+    state.actions = existing.slice(0, 40);
+  }
+  syncFormFromState();
+  renderSampleRows();
+  renderActionRows();
+  updateMatchHint();
+  renderReport();
+  saveDraftDebounced();
+  closeModal('meetModal');
+  openMode('form');
+  setView('input');
+  toast('미팅 기록을 방문 보고서에 반영했습니다 · ' + (co || '고객사 확인') + ' / ' + meetDateOf(rec), 'ok');
+}
+
+/* ---------- 미팅 기록 화면 ---------- */
+function meetFiltered(){
+  const q = String((document.getElementById('meetSearch') || {}).value || '').trim().toLowerCase();
+  const coFilter = String((document.getElementById('meetCompany') || {}).value || '');
+  const list = meetAll().filter(r => {
+    if (coFilter && meetKeyOf(r.company) !== coFilter) return false;
+    if (!q) return true;
+    const ko = meetSumBlock(r.summary, 'ko');
+    const hay = [r.company, meetDateOf(r), r.transcript, ko.core.join(' '), ko.decisions.join(' '), ko.actions.join(' ')].join(' ').toLowerCase();
+    return hay.indexOf(q) > -1;
+  });
+  return meetSort(list);
+}
+function meetSumCardsHTML(rec){
+  const ko = meetSumBlock(rec.summary, 'ko'), en = meetSumBlock(rec.summary, 'en');
+  return '<div class="ac-sum-card"><h5>🇰🇷 한국어 요약</h5>'
+    + '<h6>논의 핵심</h6>' + meetListHTML.call(null, ko.core, '기록 없음').replace(/<ul>/g, '<ul>')
+    + '<h6>결정 사항</h6>' + meetListHTML(ko.decisions, '기록 없음')
+    + '<h6>액션 아이템</h6>' + meetListHTML(ko.actions, '기록 없음')
+    + '</div>'
+    + '<div class="ac-sum-card"><h5>🇺🇸 English Summary</h5>'
+    + '<h6>Key Discussion</h6>' + meetListHTML(en.core, 'none recorded')
+    + '<h6>Decisions</h6>' + meetListHTML(en.decisions, 'none recorded')
+    + '<h6>Action Items</h6>' + meetListHTML(en.actions, 'none recorded')
+    + '</div>';
+}
+function meetRowHTML(rec){
+  const ko = meetSumBlock(rec.summary, 'ko');
+  const counts = [ko.core.length ? '핵심 ' + ko.core.length : '', ko.decisions.length ? '결정 ' + ko.decisions.length : '', ko.actions.length ? '액션 ' + ko.actions.length : ''].filter(Boolean).join(' · ');
+  return '<details class="mrec" data-meet="' + esc(rec.id) + '">'
+    + '<summary><span class="mrec-date">' + esc(meetDateOf(rec)) + '</span>'
+    + '<span class="mrec-time">' + esc(meetTimeOf(rec)) + '</span>'
+    + '<span class="mrec-time">' + esc(meetDuration(rec.durationMs)) + '</span>'
+    + '<span class="mrec-badge ' + (rec.ai ? 'ai' : '') + '">' + (rec.ai ? 'AI 요약' : '자동 요약') + '</span>'
+    + '<span class="mrec-preview">' + esc(counts || (String(rec.transcript || '').length + '자')) + '</span></summary>'
+    + '<div class="mrec-body">'
+    + '<div class="mrec-edit">'
+    + '<input type="text" data-meet-co-input="' + esc(rec.id) + '" value="' + esc(meetCompany(rec)) + '" placeholder="업체명 (예: 한국코팅산업(주))" autocomplete="off">'
+    + '<input type="date" data-meet-date-input="' + esc(rec.id) + '" value="' + esc(meetDateOf(rec)) + '">'
+    + '<button class="btn ghost tiny" type="button" data-meet-save="' + esc(rec.id) + '">저장</button>'
+    + '</div>'
+    + '<div class="ac-summary">' + meetSumCardsHTML(rec) + '</div>'
+    + '<details style="margin-top:8px"><summary style="cursor:pointer;font-size:11px;color:var(--muted);font-weight:700">전사 원문 ' + String(rec.transcript || '').length + '자</summary>'
+    + '<div class="mrec-tr">' + esc(String(rec.transcript || '').trim() || '전사 원문 없음') + '</div></details>'
+    + '<div class="ac-sum-actions">'
+    + '<button class="btn soft tiny" type="button" data-meet-dl="md" data-id="' + esc(rec.id) + '">⬇ .md</button>'
+    + '<button class="btn ghost tiny" type="button" data-meet-dl="doc" data-id="' + esc(rec.id) + '">⬇ Word(.doc)</button>'
+    + '<button class="btn ghost tiny" type="button" data-meet-dl="txt" data-id="' + esc(rec.id) + '">⬇ .txt</button>'
+    + '<button class="btn ghost tiny" type="button" data-meet-apply="' + esc(rec.id) + '">📝 방문 보고서에 반영</button>'
+    + '<button class="btn ghost tiny" type="button" data-meet-del="' + esc(rec.id) + '">삭제</button>'
+    + '</div></div></details>';
+}
+function renderMeetings(){
+  renderMeetCount();
+  const body = document.getElementById('meetBody');
+  if (!body) return;
+  const all = meetAll();
+  const sel = document.getElementById('meetCompany');
+  if (sel) {
+    const cur = sel.value;
+    const map = new Map();
+    all.forEach(r => {
+      const k = meetKeyOf(r.company);
+      if (!map.has(k)) map.set(k, { key:k, name: meetCompany(r) || '(업체 미지정)', n:0 });
+      map.get(k).n++;
+    });
+    const opts = ['<option value="">전체 업체 (' + all.length + '건)</option>']
+      .concat(Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name, 'ko'))
+        .map(c => '<option value="' + esc(c.key) + '">' + esc(c.name) + ' (' + c.n + ')</option>'));
+    sel.innerHTML = opts.join('');
+    sel.value = map.has(cur) ? cur : '';
+  }
+  const list = meetFiltered();
+  if (!list.length) {
+    body.innerHTML = '<div class="meet-empty">' + (all.length
+      ? '조건에 맞는 기록이 없습니다.<br>검색어나 업체 필터를 바꿔 보세요.'
+      : '아직 녹음으로 정리한 미팅 기록이 없습니다.<br>위 <b>🎙️ 새 녹음</b>을 누르면 회의 중 말한 내용이 실시간으로 쌓이고, 끝나면 <b>한국어 · English 요약</b>이 이곳에 업체별·일자별로 저장됩니다.<br>AI 키가 없어도 자동(규칙 기반) 요약으로 바로 만들 수 있습니다.') + '</div>';
+    return;
+  }
+  const groups = [];
+  const map = new Map();
+  if (meetView === 'date') {
+    list.forEach(r => {
+      const d = meetDateOf(r);
+      if (!map.has(d)) map.set(d, { key:d, name:d, head:d, items:[] });
+      map.get(d).items.push(r);
+    });
+    groups.push.apply(groups, Array.from(map.values()).sort((a, b) => b.key.localeCompare(a.key)));
+  } else {
+    list.forEach(r => {
+      const k = meetKeyOf(r.company);
+      if (!map.has(k)) map.set(k, { key:k, name: meetCompany(r) || '(업체 미지정)', items:[] });
+      map.get(k).items.push(r);
+    });
+    groups.push.apply(groups, Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name, 'ko')));
+  }
+  body.innerHTML = groups.map(g => {
+    const latest = meetDateOf(g.items[0]);
+    const head = meetView === 'date'
+      ? '<button class="btn ghost tiny" type="button" data-meet-date="' + esc(g.key) + '">⬇ 이 날짜 ZIP</button>'
+      : '<button class="btn ghost tiny" type="button" data-meet-co="' + esc(g.key) + '">⬇ 업체 ZIP</button>'
+        + '<button class="btn ghost tiny" type="button" data-meet-co-md="' + esc(g.key) + '">⬇ 업체 .md</button>';
+    return '<div class="mfolder">'
+      + '<div class="mfolder-head">'
+      + '<div class="mfolder-title">'
+      + '<span class="mfolder-name">' + (meetView === 'date' ? '📅 ' : '🏢 ') + esc(g.name) + '</span>'
+      + '<span class="mfolder-meta">' + g.items.length + '건 · 최근 ' + esc(shortDate(latest)) + '</span>'
+      + '</div>'
+      + '<div class="mfolder-btns">' + head + '</div>'
+      + '</div>'
+      + g.items.map(meetRowHTML).join('')
+      + '</div>';
+  }).join('');
+}
+function openMeetModal(){
+  renderMeetings();
+  openModal('meetModal');
+}
+
+/* ---------- 실시간 녹음 · 받아쓰기 ---------- */
+function liveHint(msg, kind){
+  const el = document.getElementById('autoLiveHint');
+  if (!el) return;
+  el.textContent = msg || '';
+  el.className = 'ac-live-hint' + (kind === 'warn' ? ' warn' : '');
+}
+function liveSetState(text, recOn){
+  const st = document.getElementById('autoLiveState');
+  if (st) st.textContent = text;
+  const dot = document.getElementById('autoLiveDot');
+  if (dot) dot.classList.toggle('rec', !!recOn);
+}
+function liveCountRefresh(){
+  const ta = document.getElementById('autoTranscript');
+  const c = document.getElementById('autoLiveCount');
+  if (c && ta) c.textContent = String(ta.value.trim().length).toLocaleString('ko-KR') + '자';
+}
+function liveClearStore(){
+  try { localStorage.removeItem(LIVE_STORE); } catch (e) {}
+}
+function livePersist(){
+  const ta = document.getElementById('autoTranscript');
+  if (!ta) return;
+  if (!ta.value.trim() && !(LIVE.rec && LIVE.rec.state === 'recording')) { liveClearStore(); return; }
+  lsSet(LIVE_STORE, {
+    text: ta.value,
+    startedAt: LIVE.startedAt || 0,
+    company: (state && state.meta && state.meta.company) || '',
+    updatedAt: Date.now()
+  });
+}
+const livePersistSoon = debounce(livePersist, 700);
+function liveAppend(txt){
+  const ta = document.getElementById('autoTranscript');
+  if (!ta) return;
+  const clean = String(txt || '').replace(/\s+/g, ' ').trim();
+  if (!clean) return;
+  const head = ta.value.replace(/\s+$/, '');
+  ta.value = (head ? head + ' ' : '') + clean;
+  ta.scrollTop = ta.scrollHeight;
+  liveCountRefresh();
+  livePersist();
+}
+function liveBtnState(recording){
+  const btn = document.getElementById('autoRecBtn');
+  if (btn) {
+    btn.classList.toggle('primary', !recording);
+    btn.classList.toggle('danger', !!recording);
+    btn.innerHTML = recording
+      ? '⏹ 녹음 종료'
+      : '<svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg> 녹음 시작';
+  }
+  const stop = document.getElementById('autoStopBtn');
+  if (stop) stop.disabled = !recording;
+  const st = document.getElementById('autoStopBtn');
+  if (st) st.innerHTML = '⏹ 녹음 끝내고 한·영 요약';
+}
+function liveTickUI(){
+  const el = document.getElementById('autoLiveTimer');
+  if (el) el.textContent = fmtClock(LIVE.startedAt ? Date.now() - LIVE.startedAt : 0);
+}
+function liveSTTOnce(){
+  if (!LIVE.listening) return;
+  const Ctor = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Ctor) return;
+  try { if (LIVE.sr) { LIVE.sr.onend = null; LIVE.sr.onerror = null; LIVE.sr.abort(); } } catch (e) {}
+  const rec = new Ctor();
+  rec.lang = (voiceEl('sttLang') || {}).value || prefs.voiceLang || 'ko-KR';
+  rec.continuous = true;
+  rec.interimResults = true;
+  rec.maxAlternatives = 1;
+  rec.onstart = () => { liveSetState('듣는 중 · 말씀하세요', true); };
+  rec.onresult = e => {
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const r = e.results[i];
+      const t = (r[0] && r[0].transcript) || '';
+      if (r.isFinal) liveAppend(t);
+      else interim += t;
+    }
+    LIVE.interim = interim;
+    const line = document.getElementById('autoInterim');
+    if (line) line.textContent = interim ? '… ' + interim : '';
+  };
+  rec.onerror = e => {
+    const c = (e && e.error) || '';
+    if (c === 'no-speech' || c === 'aborted') return;
+    if (c === 'not-allowed' || c === 'service-not-allowed') {
+      LIVE.listening = false;
+      liveHint('마이크 권한이 차단되어 실시간 받아쓰기를 멈췄습니다. 주소창의 자물쇠(또는 설정 > Chrome > 마이크)에서 허용한 뒤 다시 시도하세요. 녹음된 오디오는 그대로 남아 Whisper로 전사할 수 있습니다.', 'warn');
+      return;
+    }
+    if (c === 'network') { liveHint('실시간 받아쓰기 서버에 연결하지 못했습니다. 녹음은 계속되며, 끝나면 Whisper 전사(키 필요)로 보정합니다.', 'warn'); return; }
+    if (c === 'audio-capture') { liveHint('마이크를 찾지 못했습니다. 기기 마이크와 권한을 확인하세요.', 'warn'); return; }
+    if (c === 'language-not-supported') { liveHint('선택한 언어는 이 브라우저에서 지원하지 않습니다. 음성 입력 탭에서 언어를 바꿔 보세요.', 'warn'); return; }
+    liveHint('실시간 받아쓰기 오류(' + c + ') · 녹음은 계속됩니다.', 'warn');
+  };
+  rec.onend = () => {
+    if (!LIVE.listening) return;
+    setTimeout(() => { if (LIVE.listening) { try { liveSTTOnce(); } catch (e) {} } }, 300);
+  };
+  LIVE.sr = rec;
+  try { rec.start(); } catch (e) { /* 이미 시작됨 */ }
+}
+function liveStartSTT(){
+  if (!sttSupported()) {
+    liveHint('이 브라우저는 실시간 받아쓰기를 지원하지 않습니다. 녹음을 마치면 AI 키가 있을 때 Whisper로 전사합니다. (Chrome·Edge 모바일, Safari 최신 버전에서 지원)', 'warn');
+    return;
+  }
+  LIVE.listening = true;
+  liveSTTOnce();
+}
+function liveStopSTT(){
+  LIVE.listening = false;
+  try { if (LIVE.sr) { LIVE.sr.onend = null; LIVE.sr.onerror = null; LIVE.sr.stop(); } } catch (e) {}
+  LIVE.sr = null;
+  const line = document.getElementById('autoInterim');
+  if (line) line.textContent = '';
+}
+async function liveStart(){
+  if (LIVE.busy) return;
+  if (LIVE.rec && LIVE.rec.state === 'recording') return;
+  if (LIVE.listening) return;
+  const canRec = recSupported(), canStt = sttSupported();
+  if (!canRec && !canStt) {
+    autoStatusSet('이 브라우저는 녹음과 음성인식을 모두 지원하지 않습니다. [음성 파일 올리기]로 휴대폰 음성 메모를 올리거나, 자유 메모에 직접 입력하세요.', 'err');
+    liveHint('Chrome·Safari 최신 버전에서 https 주소(https://jk2015byk-hue.github.io/JK/)로 직접 열어 주세요. 메일·카카오톡 인앱 미리보기에서는 마이크가 막힙니다.', 'warn');
+    return;
+  }
+  const wrap = document.getElementById('autoTranscriptWrap');
+  if (wrap) wrap.classList.remove('hidden');
+  let stream = null;
+  let micMsg = '';
+  if (canRec) {
+    try { stream = await ensureMicStream(); }
+    catch (e) {
+      micMsg = micErrorText(e);
+      if (!canStt) {
+        autoStatusSet(micMsg, 'err');
+        liveHint('녹음도 받아쓰기도 시작하지 못했습니다. 아래 [음성 파일 올리기]로 통화 녹음 파일을 올리거나 자유 메모에 직접 입력하세요.', 'warn');
+        return;
+      }
+    }
+  }
+  LIVE.chunks = []; LIVE.blob = null; LIVE.source = 'realtime'; LIVE.finalizing = false;
+  LIVE.rec = null;
+  if (stream) {
+    let rec = null;
+    for (const t of recMimeCandidates()) {
+      try {
+        if (window.MediaRecorder && MediaRecorder.isTypeSupported && !MediaRecorder.isTypeSupported(t)) continue;
+        rec = new MediaRecorder(stream, { mimeType: t });
+        break;
+      } catch (e) {}
+    }
+    if (!rec) { try { rec = new MediaRecorder(stream); } catch (e) { rec = null; } }
+    if (rec) {
+      rec.ondataavailable = e => { if (e.data && e.data.size) LIVE.chunks.push(e.data); };
+      rec.onerror = ev => {
+        const n = ev && ev.error && ev.error.name;
+        autoStatusSet('녹음 오류' + (n ? ' (' + n + ')' : '') + ' · 실시간 텍스트는 그대로 유지됩니다.', 'err');
+      };
+      rec.onstop = () => liveRecStopped(rec);
+      try { rec.start(1000); } catch (e) { rec = null; }
+    }
+    LIVE.rec = rec || null;
+  }
+  LIVE.startedAt = Date.now();
+  liveStartSTT();
+  if (LIVE.tick) clearInterval(LIVE.tick);
+  LIVE.tick = setInterval(() => { liveTickUI(); livePersistSoon(); }, 1000);
+  liveTickUI(); liveCountRefresh(); liveBtnState(true);
+  liveSetState(LIVE.rec ? '녹음 중' : '받아쓰기 중', true);
+  autoResetSteps(); autoStep(1, 'run');
+  if (micMsg) {
+    autoStatusSet('실시간 받아쓰기만 켰습니다 · ' + micMsg, 'err');
+    liveHint(micMsg + ' 지금은 받아쓰기 텍스트로 기록합니다. 마이크를 허용하면 다음 녹음부터 소리도 함께 저장되어 Whisper로 보정할 수 있습니다.', 'warn');
+    toast(micMsg, 'err');
+  } else {
+    autoStatusSet(LIVE.rec
+      ? '녹음 중입니다. 말하는 대로 아래에 실시간으로 쌓이고 몇 초마다 이 기기에 임시 저장됩니다. 끝나면 [녹음 끝내고 한·영 요약]을 누르세요.'
+      : '실시간 받아쓰기 중입니다(이 브라우저는 오디오 녹음 미지원). 끝나면 [녹음 끝내고 한·영 요약]을 누르세요.', 'run');
+    liveHint(aiReady()
+      ? '녹음을 마치면 Whisper로 전사 보정하고 AI로 한국어·English 요약을 만듭니다.'
+      : 'AI 키가 없어도 괜찮습니다. 실시간 텍스트와 자동(규칙 기반) 한·영 요약이 바로 만들어집니다. AI 키를 넣으면 Whisper 전사 보정과 더 정확한 요약이 됩니다.');
+  }
+  livePersist();
+}
+function liveStop(){
+  if (LIVE.busy) return;
+  if (!LIVE.rec && !LIVE.listening) {
+    if (LIVE.startedAt) { liveRecStopped(null); }
+    return;
+  }
+  LIVE.busy = true;
+  if (LIVE.tick) { clearInterval(LIVE.tick); LIVE.tick = null; }
+  livePersistSoon.cancel();
+  liveStopSTT();
+  liveBtnState(false);
+  liveSetState('마무리 중', false);
+  const rec = LIVE.rec;
+  if (rec && rec.state !== 'inactive') {
+    try { rec.stop(); } catch (e) { LIVE.rec = null; liveRecStopped(null); }
+  } else {
+    LIVE.rec = null;
+    liveRecStopped(null);
+  }
+}
+function liveToggle(){
+  if (LIVE.rec && LIVE.rec.state === 'recording') { liveStop(); return; }
+  if (LIVE.listening) { liveStop(); return; }
+  liveStart();
+}
+function liveRecStopped(rec){
+  if (LIVE.finalizing) return;
+  LIVE.finalizing = true;
+  let blob = null;
+  if (LIVE.chunks && LIVE.chunks.length) {
+    const type = (rec && rec.mimeType) || (LIVE.chunks[0] && LIVE.chunks[0].type) || 'audio/webm';
+    try { blob = new Blob(LIVE.chunks, { type: type }); } catch (e) { blob = null; }
+    if (blob && blob.size < 1200) blob = null;
+  }
+  LIVE.rec = null;
+  LIVE.chunks = [];
+  LIVE.blob = blob;
+  if (blob) {
+    const meta = document.getElementById('audioMeta');
+    if (meta) meta.textContent = '녹음 ' + fmtClock(Date.now() - (LIVE.startedAt || Date.now())) + ' · ' + (blob.size / 1024).toFixed(0) + ' KB';
+  }
+  const ta = document.getElementById('autoTranscript');
+  const text = ta ? ta.value : '';
+  liveFinalize(blob, text);
+}
+async function liveFinalize(blob, liveText){
+  const started = LIVE.startedAt || 0;
+  const durationMs = started ? Math.max(0, Date.now() - started) : 0;
+  LIVE.startedAt = 0;
+  let text = String(liveText || '').trim();
+  let source = 'realtime';
+  if (blob && aiReady() && providerCfg(aiCfg.provider).stt) {
+    autoStatusSet('① Whisper로 전사 보정하는 중… (오디오 ' + (blob.size / 1024).toFixed(0) + ' KB)', 'run');
+    try {
+      const w = String((await sttFetch(blob, 'auto')) || '').trim();
+      if (w) {
+        text = w;
+        source = 'whisper';
+        const ta = document.getElementById('autoTranscript');
+        if (ta) ta.value = w;
+        liveCountRefresh();
+      }
+    } catch (e) {
+      liveHint('Whisper 전사 보정에 실패해 실시간 텍스트를 그대로 씁니다: ' + friendlyAIError(e), 'warn');
+    }
+  } else if (blob) {
+    liveHint('AI 키가 없어 실시간 받아쓰기 텍스트를 그대로 씁니다. AI 설정에서 Groq 키를 넣으면 녹음 파일을 Whisper로 다시 전사해 보정할 수 있습니다.');
+  }
+  if (!text) {
+    autoStep(1, 'err');
+    autoStatusSet('녹음에서 텍스트를 얻지 못했습니다. 마이크 권한·음량을 확인하고 다시 시도하거나, 자유 메모에 직접 입력하세요.', 'err');
+    liveBtnState(false);
+    liveSetState('대기', false);
+    LIVE.busy = false;
+    return;
+  }
+  autoStep(1, 'ok');
+  await liveSummarizeAndSave(text, { blob: blob, source: source, durationMs: durationMs });
+  liveBtnState(false);
+  liveSetState('저장됨', false);
+  LIVE.busy = false;
+}
+/* 녹취문에서 업체명 찾기: ① 이미 아는 고객(저장 폴더·고객 마스터) 이름이 본문에 있으면 그 이름
+   ② 본문 패턴(법인격 표기가 있는 후보 우선) ③ 직함·조사로 끝나는 오인 후보는 버린다 */
+function meetGuessCompany(text){
+  const t = String(text || '');
+  if (!t.trim()) return '';
+  const tt = normCompany(t);
+  let best = '';
+  const consider = (name) => {
+    const k = normCompany(name);
+    if (k.length < 3 || tt.indexOf(k) === -1) return;
+    if (!best || k.length > normCompany(best).length) best = String(name).trim();
+  };
+  try {
+    buildFolders().forEach(f => { consider(f.name); f.aliases.forEach(consider); });
+  } catch (e) {}
+  try {
+    const customers = loadCustomers();
+    const names = Array.isArray(customers)
+      ? customers.map(c => String((c && (c.company || c.name)) || ''))
+      : Object.keys(customers || {}).map(k => String((customers[k] && (customers[k].name || customers[k].company)) || k));
+    names.forEach(consider);
+  } catch (e) {}
+  if (best) return best;
+  let cands = [];
+  try { cands = detectCompanyCandidates(t) || []; } catch (e) { cands = []; }
+  const JUNK = /(선임|대리|과장|차장|부장|팀장|사원|연구원|실장|이사|상무|전무|대표|님|과|와|랑|은|는|이|가|을|를|에서|으로|로|도|만)$/;
+  const legal = /(주식회사|\(주\)|㈜|Co\.|Inc|Ltd|LLC|GmbH|Corp)/i;
+  cands = cands.map(c => String(c || '').trim()).filter(c => c.length >= 2 && c.length <= 40 && !JUNK.test(c));
+  const withLegal = cands.find(c => legal.test(c));
+  return withLegal || cands[0] || '';
+}
+
+async function liveSummarizeAndSave(text, opts){
+  opts = opts || {};
+  const useAI = aiReady();
+  autoStep(2, 'run');
+  autoStatusSet('② ' + (useAI ? 'AI로 한국어·English 요약을 만드는 중…' : '자동(규칙 기반)으로 한국어·English 요약을 정리하는 중…'), 'run');
+  let sum = null;
+  try { sum = await meetSummarize(text, String(state.meta.company || '').trim()); } catch (e) { sum = meetRuleSummary(text); }
+  if (!sum) sum = meetRuleSummary(text);
+  const known = String(state.meta.company || '').trim();
+  let company = known;
+  if (!company) company = meetGuessCompany(text);
+  const rec = {
+    id: uid(),
+    savedAt: new Date().toISOString(),
+    startedAt: new Date(Date.now() - (opts.durationMs || 0)).toISOString(),
+    date: todayISO(),
+    company: company,
+    customerKey: meetKeyOf(company),
+    durationMs: opts.durationMs || 0,
+    transcript: text,
+    source: opts.source || 'realtime',
+    summary: { ko: sum.ko || { core:[], decisions:[], actions:[] }, en: sum.en || { core:[], decisions:[], actions:[] } },
+    ai: !!sum.ai,
+    model: sum.model || '',
+    audioBytes: opts.blob ? opts.blob.size : 0
+  };
+  meetUpsert(rec);
+  livePersistSoon.cancel();
+  liveClearStore();
+  renderMeetSummary(rec);
+  renderMeetings();
+  autoStep(2, 'ok'); autoStep(3, 'ok');
+  const where = company ? '「' + company + '」' : '업체 미지정';
+  autoStatusSet('완료 · ' + (rec.ai ? 'AI' : '자동') + ' 한·영 요약을 ' + where + ' · ' + meetDateOf(rec) + ' 기록으로 저장했습니다. [🎧 미팅 기록]에서 업체별·일자별로 보고 파일로 내려받을 수 있습니다.', 'ok');
+  toast('미팅 기록 저장 · ' + where + ' ' + meetDateOf(rec), 'ok');
+  if (!company) {
+    const prev = (document.getElementById('autoLiveHint') || {}).textContent || '';
+    liveHint((prev ? prev + ' ' : '') + '업체명이 비어 있습니다. [🎧 미팅 기록]에서 업체명을 넣으면 업체별로 묶이고 업체 전체 다운로드도 쓸 수 있습니다.', 'warn');
+  }
+  return rec;
+}
+function renderMeetSummary(rec){
+  const box = document.getElementById('meetSummary');
+  if (!box) return;
+  if (!rec) { box.innerHTML = ''; box.classList.add('hidden'); return; }
+  const ko = meetSumBlock(rec.summary, 'ko'), en = meetSumBlock(rec.summary, 'en');
+  box.innerHTML =
+    '<div class="ac-sum-card"><h5>🇰🇷 한국어 요약 <span class="ac-sum-flag ' + (rec.ai ? 'ai' : '') + '">' + (rec.ai ? 'AI' : '자동·규칙 기반') + '</span>'
+    + '<span style="margin-left:auto;font-size:10.5px;font-weight:700;color:var(--muted)">' + esc((meetCompany(rec) || '업체 미지정') + ' · ' + meetDateOf(rec)) + '</span></h5>'
+    + '<h6>논의 핵심</h6>' + meetListHTML(ko.core, '기록 없음')
+    + '<h6>결정 사항</h6>' + meetListHTML(ko.decisions, '기록 없음')
+    + '<h6>액션 아이템</h6>' + meetListHTML(ko.actions, '기록 없음')
+    + '</div>'
+    + '<div class="ac-sum-card"><h5>🇺🇸 English Summary <span class="ac-sum-flag ' + (rec.ai ? 'ai' : '') + '">' + (rec.ai ? 'AI' : 'auto') + '</span></h5>'
+    + '<h6>Key Discussion</h6>' + meetListHTML(en.core, 'none recorded')
+    + '<h6>Decisions</h6>' + meetListHTML(en.decisions, 'none recorded')
+    + '<h6>Action Items</h6>' + meetListHTML(en.actions, 'none recorded')
+    + '</div>'
+    + '<div class="ac-sum-actions">'
+    + '<button class="btn soft tiny" type="button" data-live-dl="md">⬇ .md</button>'
+    + '<button class="btn ghost tiny" type="button" data-live-dl="doc">⬇ Word(.doc)</button>'
+    + '<button class="btn ghost tiny" type="button" data-live-dl="txt">⬇ .txt</button>'
+    + '<button class="btn ghost tiny" type="button" data-live-apply="' + esc(rec.id) + '">📝 보고서에 반영</button>'
+    + '<button class="btn ghost tiny" type="button" data-live-open="1">🎧 미팅 기록</button>'
+    + (aiReady() ? '<button class="btn ghost tiny" type="button" data-live-aireport="1">🇰🇷🇺🇸 AI 보고서 만들기</button>' : '')
+    + '</div>';
+  box.dataset.rec = rec.id;
+  box.classList.remove('hidden');
+}
+function liveRestoreCheck(){
+  const d = lsGet(LIVE_STORE, null);
+  if (!d || !d.text || !String(d.text).trim()) return;
+  const wrap = document.getElementById('autoTranscriptWrap');
+  if (wrap) wrap.classList.remove('hidden');
+  const ta = document.getElementById('autoTranscript');
+  if (ta) ta.value = d.text;
+  liveCountRefresh();
+  const when = d.updatedAt ? new Date(d.updatedAt).toLocaleString('ko-KR', { month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' }) : '';
+  autoStatusSet('이 기기에 임시 저장된 녹음 텍스트가 있습니다 (' + String(d.text).trim().length + '자' + (when ? ' · ' + when : '') + '). 이어서 쓰거나 [이 텍스트로 한·영 요약]을 누르세요.', 'run');
+  liveHint('새로고침·화면 이탈에도 남아 있던 텍스트입니다. [지우기]로 비울 수 있습니다.');
+}
+
+/* ---------- v4 버튼 연결 ---------- */
+(function bindV4(){
+  const on = (id, ev, fn) => { const el = document.getElementById(id); if (el) el.addEventListener(ev, fn); };
+  on('meetOpenBtn', 'click', openMeetModal);
+  on('autoStopBtn', 'click', liveStop);
+  on('autoTextSummaryBtn', 'click', () => {
+    const ta = document.getElementById('autoTranscript');
+    const t = ta ? ta.value.trim() : '';
+    if (!t) { autoStatusSet('먼저 녹음하거나 텍스트를 입력하세요.', 'err'); return; }
+    if (LIVE.busy) return;
+    LIVE.busy = true;
+    liveSummarizeAndSave(t, { source:'realtime', durationMs: 0 })
+      .then(() => { liveBtnState(false); liveSetState('저장됨', false); })
+      .catch(e => autoStatusSet('요약을 만들지 못했습니다: ' + (e && e.message ? e.message : e), 'err'))
+      .finally(() => { LIVE.busy = false; });
+  });
+  on('autoRegenBtn', 'click', () => {
+    const ta = document.getElementById('autoTranscript');
+    const t = ta ? ta.value.trim() : '';
+    if (!t) { autoStatusSet('먼저 녹음하거나 텍스트를 입력하세요.', 'err'); return; }
+    if (LIVE.busy) return;
+    LIVE.busy = true;
+    liveSummarizeAndSave(t, { source:'realtime', durationMs: 0 })
+      .then(() => { liveBtnState(false); liveSetState('저장됨', false); })
+      .catch(() => {})
+      .finally(() => { LIVE.busy = false; });
+  });
+  on('autoLiveClearBtn', 'click', () => {
+    const ta = document.getElementById('autoTranscript');
+    if (ta) ta.value = '';
+    liveClearStore();
+    liveCountRefresh();
+    autoStatusSet('', '');
+    liveHint('');
+    const box = document.getElementById('meetSummary');
+    if (box) { box.innerHTML = ''; box.classList.add('hidden'); }
+    const wrap = document.getElementById('autoTranscriptWrap');
+    if (wrap && !(LIVE.rec && LIVE.rec.state === 'recording')) wrap.classList.add('hidden');
+  });
+  const ta = document.getElementById('autoTranscript');
+  if (ta) {
+    ta.addEventListener('input', () => { liveCountRefresh(); livePersistSoon(); });
+    ta.addEventListener('blur', livePersist);
+  }
+  on('meetSearch', 'input', debounce(renderMeetings, 160));
+  on('meetCompany', 'change', renderMeetings);
+  on('meetGroup', 'change', e => { meetView = e.target.value === 'date' ? 'date' : 'company'; renderMeetings(); });
+  on('meetExportAll', 'click', meetExportAllZip);
+  on('meetExportIndex', 'click', meetExportIndexMd);
+  on('meetNewRec', 'click', () => { closeModal('meetModal'); setView('input'); openMode('form'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  const body = document.getElementById('meetBody');
+  if (body) {
+    body.addEventListener('click', e => {
+      const dl = e.target.closest('[data-meet-dl]');
+      if (dl) { e.preventDefault(); meetDownloadOne(dl.getAttribute('data-id'), dl.getAttribute('data-meet-dl')); return; }
+      const ap = e.target.closest('[data-meet-apply]');
+      if (ap) { e.preventDefault(); meetApplyToReport(ap.dataset.meetApply); return; }
+      const del = e.target.closest('[data-meet-del]');
+      if (del) {
+        e.preventDefault();
+        const rec = meetById(del.dataset.meetDel);
+        if (!rec) return;
+        choiceDialog({
+          title: '미팅 기록 삭제',
+          message: '「' + (meetCompany(rec) || '업체 미지정') + ' · ' + meetDateOf(rec) + '」 기록을 삭제합니다. 녹음 원문과 한·영 요약이 함께 지워지며 되돌릴 수 없습니다.',
+          primary: '삭제', secondary: '취소'
+        }).then(res => { if (res === 'primary') { meetDeleteRecord(del.dataset.meetDel); toast('미팅 기록을 삭제했습니다.', 'ok'); } });
+        return;
+      }
+      const sv = e.target.closest('[data-meet-save]');
+      if (sv) {
+        e.preventDefault();
+        const id = sv.dataset.meetSave;
+        const rec = meetById(id);
+        if (!rec) return;
+        const coEl = body.querySelector('[data-meet-co-input="' + id + '"]');
+        const dtEl = body.querySelector('[data-meet-date-input="' + id + '"]');
+        rec.company = String((coEl && coEl.value) || '').trim();
+        rec.customerKey = meetKeyOf(rec.company);
+        if (dtEl && /^\d{4}-\d{2}-\d{2}$/.test(dtEl.value)) rec.date = dtEl.value;
+        meetUpsert(rec);
+        renderMeetings();
+        toast('기록을 저장했습니다 · ' + (rec.company || '업체 미지정') + ' ' + meetDateOf(rec), 'ok');
+        return;
+      }
+      const co = e.target.closest('[data-meet-co]');
+      if (co) { e.preventDefault(); meetDownloadCompany(co.dataset.meetCo); return; }
+      const comd = e.target.closest('[data-meet-co-md]');
+      if (comd) { e.preventDefault(); meetDownloadCompanyMd(comd.dataset.meetCoMd); return; }
+      const dt = e.target.closest('[data-meet-date]');
+      if (dt) { e.preventDefault(); meetDownloadDate(dt.dataset.meetDate); return; }
+    });
+  }
+  const sum = document.getElementById('meetSummary');
+  if (sum) {
+    sum.addEventListener('click', e => {
+      const id = sum.dataset.rec;
+      const dl = e.target.closest('[data-live-dl]');
+      if (dl) { if (id) meetDownloadOne(id, dl.dataset.liveDl); return; }
+      const ap = e.target.closest('[data-live-apply]');
+      if (ap) { meetApplyToReport(ap.dataset.liveApply); return; }
+      if (e.target.closest('[data-live-open]')) { openMeetModal(); return; }
+      if (e.target.closest('[data-live-aireport]')) {
+        const rec = meetById(id);
+        if (!rec) return;
+        autoGenerateFromText(rec.transcript, 'regen');
+        return;
+      }
+    });
+  }
+})();
+
 function init(){
   storageProbe();
   idbInitArchive();
@@ -7810,6 +8897,9 @@ function init(){
   renderArchive();
   renderDashboard();
   initVoice();
+  renderMeetCount();
+  renderMeetings();
+  liveRestoreCheck();
   fillWebhookUI();
   updateTodayHint();
   syncHeaderHeight();
