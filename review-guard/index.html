@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dcMXDUf0ucD5AlI2Q/Rb05t9HawJrHlRWkESvlFhy60=' 'sha256-RhqMd9Exos0DQru7kQc8vtPW63IhgF5v1UdJpfd2pCo='; style-src 'sha256-eoAoqE81E2Zxj6uE6XoEJgB2aSsyABcIiBMaMewzUXk='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.groq.com https://script.google.com https://script.googleusercontent.com; media-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dcMXDUf0ucD5AlI2Q/Rb05t9HawJrHlRWkESvlFhy60=' 'sha256-b648KxpYvTVWPDH1WN93m9mjEeMEaaVDz0hTDhhczLw='; style-src 'sha256-dLnXWg/E/UrDpbwEoJJoDFxv+SSR9eLcR0Do5O7jHMk='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.groq.com https://script.google.com https://script.googleusercontent.com; media-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
 <title>ReviewGuard — 리뷰·평판 방어 SaaS</title>
 <meta name="description" content="가짜 리뷰·브랜드 사칭 신호를 0~100 위험도로 진단하고 대응 초안과 플랫폼 신고 사유서를 만드는 리뷰·평판 방어 SaaS. 규칙 진단은 무료, AI 분석은 계정으로.">
 <meta name="referrer" content="no-referrer">
@@ -296,7 +296,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
 @media(min-width:860px){.plans{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}}
 .plan{position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
 .plan.best{border:1.5px solid #8b5cf6;box-shadow:0 20px 46px -22px rgba(109,40,217,.55)}
-.plan .rec{position:absolute;top:-11px;left:18px;background:linear-gradient(135deg,#6d28d9,#8b5cf6);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.03em;padding:4px 10px;border-radius:999px}
+.plan .rec{position:absolute;top:-11px;left:18px;background:linear-gradient(135deg,#6d28d9,#8b5cf6);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.01em;padding:4px 10px;border-radius:999px;white-space:nowrap;line-height:1.35}
 .plan h3{font-size:15px;font-weight:800}
 .plan .desc{font-size:12px;color:var(--muted);margin-top:3px;min-height:34px}
 .plan .price{display:flex;align-items:baseline;gap:5px;margin:12px 0 2px}
@@ -2023,7 +2023,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
     'plan.s1': '1 location · 1 user', 'plan.s2': '100 reply drafts a month (EN·ES·KO·VI)', 'plan.s3': 'Fake-review checks &amp; evidence packs (200 checks/mo)',
     'plan.s4': 'Campaign guard and copy lint', 'plan.s5': 'Impersonation watch',
     'plan.cta1': 'Start Starter · $79/mo', 'plan.ctaNote1': 'PayPal · 30 days · no auto-renewal',
-    'plan.best': 'Recommended', 'plan.growthD': '2–5 locations turning reviews into revenue',
+    'plan.best': 'Best fit', 'plan.growthD': '2–5 locations turning reviews into revenue',
     'plan.g1': '3 locations · 3 users', 'plan.g2': '400 reply drafts a month · four languages', 'plan.g3': 'Impersonation watch (100 checks/mo)',
     'plan.g4': 'Weekly reputation report (planned)', 'plan.g5': 'Campaign guard + evidence pack PDF (planned)', 'plan.g6': 'Agency client invites (planned)',
     'plan.cta2': 'Ask for a Pro quote', 'plan.ctaNote2': 'Invoiced payment · 14-day pilot available',
