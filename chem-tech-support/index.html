@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- 홈 화면에 추가(PWA) -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ChemTech Support">
+<meta name="application-name" content="ChemTech Support">
+<meta name="theme-color" content="#0b6e7f">
+<meta name="description" content="공개 기술자료 기반 화학제품·첨가제 기술지원 PWA — 증상 진단, 권장 첨가제 계열, 랩 테스트 체크리스트, 고객 응대 초안">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zPrpBgPPSIj7Krqs47HuaTliLybmcy4oG4Q/59+8vbg='; style-src 'sha256-wBH7uec0OI5m8N92my4mImRsJFsn0AJOqpTicnThizQ='; img-src 'self'; font-src 'none'; connect-src https://api.groq.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>ChemTech Support — 화학제품 기술지원</title>
+<style>
+:root{
+  --navy:#0a2430;
+  --teal:#0b6e7f;
+  --teal-dark:#075260;
+  --teal-soft:#e6f4f6;
+  --accent:#c2410c;
+  --accent-soft:#fff1e8;
+  --ink:#14252c;
+  --ink-2:#40565f;
+  --ink-3:#6d828b;
+  --line:#dbe5e9;
+  --bg:#f2f6f7;
+  --card:#ffffff;
+  --ok:#0f766e;
+  --warn:#a16207;
+  --radius:14px;
+  --shadow:0 1px 2px rgba(10,36,48,.06),0 8px 24px rgba(10,36,48,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg);color:var(--ink);line-height:1.55;-webkit-text-size-adjust:100%;
+  font-size:15px;
+}
+img{max-width:100%}
+button{font-family:inherit;font-size:inherit;color:inherit}
+a{color:var(--teal-dark)}
+.wrap{max-width:860px;margin:0 auto;padding:0 14px 40px}
+header.bar{
+  background:linear-gradient(135deg,#0a2430 0%,#0b5566 55%,#0b6e7f 100%);
+  color:#eaf6f8;padding:14px 0 13px;position:relative;overflow:hidden;
+}
+header.bar .wrap{display:flex;align-items:center;gap:12px;padding-bottom:0;position:relative;z-index:1}
+header.bar:after{content:"";position:absolute;right:-60px;top:-70px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.05);pointer-events:none}
+.brand{display:flex;align-items:center;gap:11px;min-width:0;flex:1}
+.brand img{width:40px;height:40px;border-radius:10px;flex:0 0 auto;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.brand h1{font-size:17px;margin:0;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand p{margin:1px 0 0;font-size:11.5px;color:#a9d3db;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.langsw{display:flex;background:rgba(255,255,255,.13);border-radius:999px;padding:3px;flex:0 0 auto}
+.langsw button{background:none;border:0;color:#cfe7eb;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;letter-spacing:.03em}
+.langsw button.on{background:#fff;color:var(--teal-dark)}
+nav.tabs{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+nav.tabs .wrap{display:flex;gap:2px;padding:0 8px;overflow-x:auto}
+.tab{background:none;border:0;border-bottom:3px solid transparent;padding:12px 14px 10px;font-size:13.5px;font-weight:600;color:var(--ink-3);cursor:pointer;white-space:nowrap}
+.tab.on{color:var(--teal-dark);border-bottom-color:var(--teal)}
+main{padding-top:16px}
+.panel{display:none}
+.panel.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+.card h2{font-size:13px;margin:0 0 10px;color:var(--teal-dark);letter-spacing:.02em;text-transform:uppercase;display:flex;align-items:center;gap:7px}
+.card h2 .num{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:6px;background:var(--teal-soft);color:var(--teal-dark);font-size:11px;font-weight:800}
+.hint{font-size:12px;color:var(--ink-3);margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13px;font-weight:600;
+  color:var(--ink-2);cursor:pointer;transition:background .12s,border-color .12s,color .12s;text-align:left;line-height:1.3;
+}
+.chip:hover{border-color:#b9cfd6}
+.chip:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.chip.on{background:var(--teal-soft);border-color:var(--teal);color:var(--teal-dark)}
+.chip.sym{flex:1 1 46%;min-width:150px}
+.chip.sym small{display:block;font-weight:500;font-size:11px;color:var(--ink-3);margin-top:2px}
+.chip.on.sym small{color:#2c7a86}
+textarea,input[type=password],input[type=text]{
+  width:100%;border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;font-family:inherit;font-size:14px;
+  color:var(--ink);background:#fcfefe;resize:vertical;
+}
+textarea:focus,input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(11,110,127,.12)}
+.counter{font-size:11px;color:var(--ink-3);text-align:right;margin-top:4px}
+.row{display:flex;gap:9px;flex-wrap:wrap}
+.btn{
+  border:1.5px solid transparent;border-radius:11px;padding:12px 16px;font-size:14px;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:filter .12s,background .12s;
+}
+.btn:active{filter:brightness(.96)}
+.btn:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.btn-primary{background:var(--teal);color:#fff;flex:1;min-width:160px;box-shadow:0 2px 10px rgba(11,110,127,.25)}
+.btn-primary:hover{background:var(--teal-dark)}
+.btn-ghost{background:#fff;border-color:var(--line);color:var(--ink-2)}
+.btn-ghost:hover{border-color:#b9cfd6}
+.btn-sm{padding:8px 12px;font-size:12.5px;border-radius:9px}
+.btn[disabled]{opacity:.55;cursor:default}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--teal-soft);color:var(--teal-dark)}
+.badge.ai{background:#eef2ff;color:#3730a3}
+.badge .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.err{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:10px 12px;border-radius:10px;font-size:13px;margin-bottom:12px}
+.note{background:var(--accent-soft);border:1px solid #fbd5bd;color:#8a3a12;padding:10px 12px;border-radius:10px;font-size:12.5px;margin-top:10px}
+.note.info{background:#f0f7f9;border-color:#cfe3e8;color:#245a66}
+ul.causes{margin:0;padding-left:20px}
+ul.causes li{margin:0 0 7px;font-size:13.5px;color:var(--ink-2)}
+ul.causes li:last-child{margin-bottom:0}
+.rec{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:9px;background:#fbfdfd}
+.rec-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.rec-name{font-weight:800;font-size:14.5px;color:var(--navy);letter-spacing:.01em}
+.rec-fam{font-size:11.5px;color:var(--teal-dark);background:var(--teal-soft);padding:2px 7px;border-radius:6px;font-weight:600}
+.rec-why{font-size:12.8px;color:var(--ink-2);margin:6px 0 7px}
+.rec-meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:11.8px;color:var(--ink-3)}
+.rec-meta b{color:var(--ink-2);font-weight:700}
+.rec a{font-size:11.8px;font-weight:700;text-decoration:none;border-bottom:1px solid rgba(7,82,96,.3)}
+.families{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
+.families a{font-size:12px;font-weight:600;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 11px;color:var(--teal-dark)}
+.families a:hover{border-color:var(--teal)}
+ol.proc{margin:0;padding-left:20px}
+ol.proc li{font-size:13.2px;color:var(--ink-2);margin-bottom:6px}
+.checklist{list-style:none;margin:0;padding:0}
+.checklist li{display:flex;gap:9px;align-items:flex-start;font-size:13.2px;color:var(--ink-2);padding:7px 0;border-bottom:1px dashed var(--line)}
+.checklist li:last-child{border-bottom:0}
+.checklist input{margin:3px 0 0;width:16px;height:16px;accent-color:var(--teal);flex:0 0 auto}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+.dlgroup{display:flex;gap:6px;flex-wrap:wrap}
+.draftbox{margin-top:12px}
+.draftbox textarea{font-size:12.8px;line-height:1.6;min-height:260px;background:#fbfdfd}
+.aiout{white-space:pre-wrap;font-size:13.2px;color:var(--ink-2);background:#fbfdfd;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px;word-break:break-word}
+.hist-item{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:9px;background:#fbfdfd}
+.hist-when{font-size:11.5px;color:var(--ink-3);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hist-title{font-weight:700;font-size:13.8px;margin:4px 0 6px;color:var(--navy)}
+.hist-sub{font-size:12px;color:var(--ink-3);margin-bottom:9px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12.5px;font-weight:700;color:var(--ink-2);margin-bottom:6px}
+.status{font-size:12.5px;padding:9px 11px;border-radius:9px;background:#f6f9fa;border:1px solid var(--line);color:var(--ink-2);margin:10px 0}
+.status.ok{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
+.status.warn{background:#fffbeb;border-color:#fde68a;color:#92400e}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.kv:last-child{border-bottom:0}
+.kv span:first-child{color:var(--ink-3)}
+.kv span:last-child{font-weight:600;color:var(--ink-2);text-align:right}
+.info p{font-size:13.2px;color:var(--ink-2);margin:0 0 10px}
+.info h3{font-size:13px;margin:16px 0 6px;color:var(--teal-dark)}
+.info ul{margin:0 0 10px;padding-left:20px;font-size:13px;color:var(--ink-2)}
+.info li{margin-bottom:5px}
+footer{max-width:860px;margin:8px auto 0;padding:0 14px 30px;font-size:11.5px;color:var(--ink-3);line-height:1.6}
+footer .disc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--ink-2)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.mb14{margin-bottom:14px}
+.mb12{margin-bottom:12px}
+.mt12{margin-top:12px}
+.mt8{margin-top:8px}
+.res-title{font-weight:800;font-size:16.5px;margin-top:10px;color:#0a2430;line-height:1.35}
+.quote{margin:8px 0 0;color:#40565f;font-size:12.5px;background:#f6f9fa;border-left:3px solid #cfe3e8;padding:7px 10px;border-radius:0 8px 8px 0;word-break:break-word}
+.group-head{margin:14px 0 6px;font-size:11.5px;font-weight:800;color:#0b6e7f;letter-spacing:.04em;text-transform:uppercase}
+.checklist label{cursor:pointer}
+.dl-label{align-self:center;margin:0}
+@media (max-width:520px){
+  body{font-size:14.5px}
+  .brand h1{font-size:15.5px}
+  .card{padding:14px;border-radius:13px}
+  .chip.sym{flex:1 1 46%;min-width:0;padding:8px 10px;font-size:12.5px}
+  .chip.sym small{font-size:10.5px}
+  .btn-primary{width:100%}
+  .rec-name{font-size:14px}
+  header.bar .wrap{gap:8px}
+}
+@media (prefers-color-scheme:dark){
+  /* 라이트 테마 고정: 인쇄·현장 사용 대비 */
+}
+@media print{
+  nav.tabs,.actions,header.bar .langsw,footer{display:none}
+  body{background:#fff}
+  .card{box-shadow:none;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <div class="brand">
+      <img src="icon-192.png" alt="ChemTech Support">
+      <div>
+        <h1 id="appTitle">화학제품 기술지원</h1>
+        <p id="appSub">공개 기술자료 기반 첨가제 트러블슈팅 보조</p>
+      </div>
+    </div>
+    <div class="langsw" role="group" aria-label="Language / 언어">
+      <button type="button" id="langKo" class="on" aria-pressed="true">KO</button>
+      <button type="button" id="langEn" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Main">
+  <div class="wrap">
+    <button type="button" class="tab on" role="tab" id="tab-diag" data-tab="diag" aria-selected="true">진단</button>
+    <button type="button" class="tab" role="tab" id="tab-hist" data-tab="hist" aria-selected="false">이력</button>
+    <button type="button" class="tab" role="tab" id="tab-set" data-tab="set" aria-selected="false">설정</button>
+    <button type="button" class="tab" role="tab" id="tab-info" data-tab="info" aria-selected="false">안내</button>
+  </div>
+</nav>
+
+<main class="wrap">
+  <!-- 진단 -->
+  <section class="panel on" id="panel-diag" role="tabpanel" aria-labelledby="tab-diag">
+    <div class="card">
+      <h2><span class="num">1</span><span id="lblSystem">시스템 구분</span></h2>
+      <div class="chips" id="sysChips" role="group" aria-labelledby="lblSystem"></div>
+    </div>
+    <div class="card">
+      <h2><span class="num">2</span><span id="lblApp">적용 분야</span></h2>
+      <div class="chips" id="appChips" role="group" aria-labelledby="lblApp"></div>
+    </div>
+    <div class="card">
+      <h2><span class="num">3</span><span id="lblSym">문제 증상 (최대 3개)</span></h2>
+      <p class="hint" id="lblSymHint">증상을 선택하면 원인·권장 첨가제·랩 테스트가 생성됩니다.</p>
+      <div class="chips" id="symChips" role="group" aria-labelledby="lblSym"></div>
+    </div>
+    <div class="card">
+      <h2><span class="num">4</span><span id="lblFree">증상 자유 입력 (선택)</span></h2>
+      <textarea id="freeText" rows="3" maxlength="600" aria-labelledby="lblFree"></textarea>
+      <div class="counter"><span id="cnt">0</span>/600</div>
+    </div>
+    <div class="row mb14">
+      <button type="button" class="btn btn-primary" id="btnRun">진단 실행</button>
+      <button type="button" class="btn btn-ghost" id="btnReset">초기화</button>
+    </div>
+    <div id="errBox" class="sr" role="alert"></div>
+    <div id="result" aria-live="polite"></div>
+  </section>
+
+  <!-- 이력 -->
+  <section class="panel" id="panel-hist" role="tabpanel" aria-labelledby="tab-hist">
+    <div class="card">
+      <h2><span class="num">H</span><span id="lblHist">상담 이력</span></h2>
+      <p class="hint" id="lblHistHint">저장한 진단은 이 기기의 localStorage에 남습니다. .md / .doc / .txt로 내려받을 수 있습니다.</p>
+      <div class="row mb12">
+        <button type="button" class="btn btn-ghost btn-sm" id="btnHistExport">전체 내보내기 (.md)</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnHistClear">전체 삭제</button>
+      </div>
+      <div id="histList"></div>
+    </div>
+  </section>
+
+  <!-- 설정 -->
+  <section class="panel" id="panel-set" role="tabpanel" aria-labelledby="tab-set">
+    <div class="card">
+      <h2><span class="num">AI</span><span id="lblAiSet">AI 정밀 분석 (Groq)</span></h2>
+      <p class="hint" id="lblAiSetHint">무료 Groq API 키를 이 기기에 저장하면 AI 심층 상담을 쓸 수 있습니다. 키가 없어도 내장 규칙 엔진이 즉시 동작합니다.</p>
+      <div class="field">
+        <label for="apiKey" id="lblKey">Groq API 키</label>
+        <input type="password" id="apiKey" placeholder="gsk_..." autocomplete="off" spellcheck="false">
+      </div>
+      <div class="row mb12">
+        <button type="button" class="btn btn-primary btn-sm" id="btnKeySave">저장</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnKeyTest">연결 테스트</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnKeyDel">키 삭제</button>
+      </div>
+      <div class="status" id="keyStatus"></div>
+      <div class="kv"><span id="lblModel">모델</span><span>openai/gpt-oss-20b</span></div>
+      <div class="kv"><span id="lblEnd">엔드포인트</span><span>api.groq.com</span></div>
+      <p class="note info" id="lblKeyNote">키는 이 기기의 localStorage에만 저장되며, AI 분석을 실행할 때만 Groq API로 전송됩니다. 저장 후 앱은 키를 다시 화면에 표시하지 않습니다.</p>
+    </div>
+    <div class="card">
+      <h2><span class="num">D</span><span id="lblData">데이터·언어</span></h2>
+      <div class="kv"><span id="lblLangNow">표시 언어</span><span id="langNow">KO</span></div>
+      <div class="kv"><span id="lblHistCount">저장된 이력</span><span id="histCount">0</span></div>
+      <div class="row mt12">
+        <button type="button" class="btn btn-ghost btn-sm" id="btnWipeAll">이 기기의 데이터 모두 삭제</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 안내 -->
+  <section class="panel info" id="panel-info" role="tabpanel" aria-labelledby="tab-info">
+    <div class="card">
+      <h2><span class="num">i</span><span id="lblAbout">앱 정보</span></h2>
+      <p id="about1">공개된 코팅·잉크·플라스틱·접착제 첨가제 공학 지식과 BYK 공개 제품군 소개를 바탕으로, 현장 기술지원의 1차 정리를 돕는 실무 보조 앱입니다.</p>
+      <h3 id="lblScope">다루는 범위</h3>
+      <ul id="scopeList">
+        <li>시스템(수계 / 용제계 / 무용제·UV / 플라스틱·복합소재)별 증상 진단</li>
+        <li>추정 원인 → 권장 첨가제 계열 → 공식 byk.com 링크</li>
+        <li>권장 투입량 범위·투입 순서 주의사항</li>
+        <li>랩 테스트 체크리스트, 고객 응대 초안, 상담 이력</li>
+      </ul>
+      <h3 id="lblDataPolicy">데이터 원칙</h3>
+      <ul id="dataPolicyList">
+        <li>공개 정보만 사용합니다. 사내 비공개 자료, 내부 TDS/SDS 원문, 고객사 정보, 가격 정보는 포함하지 않습니다.</li>
+        <li>진단 이력은 이 기기의 localStorage에만 남고 서버로 보내지 않습니다.</li>
+        <li>AI 분석은 입력한 요약 내용만 Groq API로 전송합니다.</li>
+      </ul>
+      <h3 id="lblDisclaimer">면책 고지</h3>
+      <p id="discText">본 앱은 공개 기술정보 기반의 참고 가이드이며, 실제 적용 전 공식 TDS/SDS 확인 및 배합 적합성 테스트가 필요합니다.</p>
+      <h3 id="lblLinks">공식 참고 링크</h3>
+      <ul id="linkList">
+        <li><a href="https://www.byk.com/en/product" target="_blank" rel="noopener">BYK — Product groups</a></li>
+        <li><a href="https://www.byk.com/en/product/wetting-and-dispersing-additives" target="_blank" rel="noopener">Wetting and dispersing additives</a></li>
+        <li><a href="https://www.byk.com/en/product/surface-additives" target="_blank" rel="noopener">Surface additives</a></li>
+        <li><a href="https://www.byk.com/en/product/defoamers-and-air-release-additives" target="_blank" rel="noopener">Defoamers and air release additives</a></li>
+        <li><a href="https://www.byk.com/en/product/rheology-additives" target="_blank" rel="noopener">Rheology additives</a></li>
+        <li><a href="https://www.byk.com/en/product/wax-additives" target="_blank" rel="noopener">Wax additives</a></li>
+        <li><a href="https://www.byk.com/en/product/adhesion-promoters-and-coupling-agents" target="_blank" rel="noopener">Adhesion promoters and coupling agents</a></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="disc" id="footDisc">본 앱은 공개 기술정보 기반의 참고 가이드이며, 실제 적용 전 공식 TDS/SDS 확인 및 배합 적합성 테스트가 필요합니다. 제품 정보·상표는 각 권리자에게 있습니다.</div>
+</footer>
+
+<script>
+/* ChemTech Support — 공개 기술정보 기반 첨가제 기술지원 PWA */
+(function () {
+  'use strict';
+
+  /* ---------- 국제화 ---------- */
+  var I18N = {
+    ko: {
+      appTitle: '화학제품 기술지원',
+      appSub: '공개 기술자료 기반 첨가제 트러블슈팅 보조',
+      tabDiag: '진단', tabHist: '이력', tabSet: '설정', tabInfo: '안내',
+      lblSystem: '시스템 구분', lblApp: '적용 분야', lblSym: '문제 증상 (최대 3개)',
+      lblSymHint: '증상을 선택하면 원인·권장 첨가제·랩 테스트가 생성됩니다. 최대 3개까지 함께 진단합니다.',
+      lblFree: '증상 자유 입력 (선택)',
+      freePh: '예: 수계 아크릴 에멀전 도료를 롤로 도포하면 건조 후 미세 기포가 다량 남고 핀홀이 생깁니다.',
+      run: '진단 실행', reset: '초기화',
+      errNeed: '시스템을 선택하고 증상(또는 자유 입력)을 하나 이상 지정해 주세요.',
+      resTitle: '진단 결과',
+      engineRule: '내장 규칙 엔진', engineAi: 'AI 분석 (Groq)',
+      c1: '추정 원인', c2: '권장 첨가제 계열', c3: '투입량·투입 순서 주의사항', c4: '랩 테스트 체크리스트',
+      c5: '제품군 공식 페이지',
+      dose: '권장 시작 투입량', view: 'byk.com에서 보기',
+      btnDraft: '고객 응대 초안 생성', btnSave: '이력에 저장', btnDl: '다운로드', btnAi: 'AI 정밀 분석',
+      draftTitle: '고객 응대 초안', copy: '복사', copied: '복사됨',
+      aiTitle: 'AI 심층 기술상담', aiNoKey: '설정에서 Groq API 키를 저장하면 AI 정밀 분석을 사용할 수 있습니다. 현재 결과는 내장 규칙 엔진이 생성했습니다.',
+      aiRunning: '분석 중…', aiFail: 'AI 분석에 실패해 내장 규칙 엔진 결과를 유지합니다.',
+      aiHint: '키가 없어도 아래 결과는 그대로 사용할 수 있습니다.',
+      suffixInfer: '자유 입력에서 증상을 추정했습니다',
+      hist: '상담 이력', histHint: '저장한 진단은 이 기기의 localStorage에 남습니다.',
+      histEmpty: '저장된 상담 이력이 없습니다. 진단 결과에서 “이력에 저장”을 눌러 주세요.',
+      histOpen: '열기', histDel: '삭제',
+      histExport: '전체 내보내기 (.md)', histClear: '전체 삭제',
+      histClearAsk: '저장된 상담 이력을 모두 삭제할까요? 되돌릴 수 없습니다.',
+      saved: '이력에 저장했습니다.',
+      aiSet: 'AI 정밀 분석 (Groq)', aiSetHint: '무료 Groq API 키를 이 기기에 저장하면 AI 심층 상담을 쓸 수 있습니다.',
+      key: 'Groq API 키', save: '저장', del: '키 삭제', test: '연결 테스트',
+      statusNo: '키가 없습니다 — 내장 규칙 엔진으로 동작합니다.', statusOk: '키 저장됨(잠김) · 끝 4자리 ',
+      statusBad: '키 형식이 올바르지 않습니다. gsk_ 로 시작하는 키를 넣어 주세요.',
+      testing: '연결 확인 중…', testOk: '연결 정상 — 모델 응답을 받았습니다.', testFail: '연결 실패: ',
+      keySaved: '키를 저장했습니다(잠금 상태).', keyDeleted: '키를 삭제했습니다.',
+      model: '모델', end: '엔드포인트',
+      keyNote: '키는 이 기기의 localStorage에만 저장되며, AI 분석을 실행할 때만 Groq API로 전송됩니다. 저장 후 앱은 키를 다시 화면에 표시하지 않습니다.',
+      data: '데이터·언어', langNow: '표시 언어', histCount: '저장된 이력',
+      wipe: '이 기기의 데이터 모두 삭제', wipeAsk: '이 기기에 저장된 이력과 키를 모두 삭제할까요?',
+      about: '앱 정보',
+      about1: '공개된 코팅·잉크·플라스틱·접착제 첨가제 공학 지식과 BYK 공개 제품군 소개를 바탕으로, 현장 기술지원의 1차 정리를 돕는 실무 보조 앱입니다.',
+      scope: '다루는 범위', dataPolicy: '데이터 원칙', disclaimer: '면책 고지', links: '공식 참고 링크',
+      disc: '본 앱은 공개 기술정보 기반의 참고 가이드이며, 실제 적용 전 공식 TDS/SDS 확인 및 배합 적합성 테스트가 필요합니다.',
+      draftSubject: '제목', draftOpen: '초안을 생성했습니다. 내용을 확인하고 필요하면 수정해 보내세요.',
+      dlMd: '.md', dlDoc: '.doc', dlTxt: '.txt',
+      histTitle: '저장된 진단', none: '선택 없음',
+      aiNotice: 'AI 결과는 참고용입니다. 제품 선정·투입량은 공식 TDS와 자체 랩 테스트로 확인하세요.',
+      noMatch: '자유 입력에서 증상을 특정하지 못했습니다. 위에서 증상을 직접 선택한 뒤 다시 진단해 주세요.'
+    },
+    en: {
+      appTitle: 'ChemTech Support',
+      appSub: 'Additive troubleshooting guide from public technical data',
+      tabDiag: 'Diagnose', tabHist: 'History', tabSet: 'Settings', tabInfo: 'About',
+      lblSystem: 'System', lblApp: 'Application', lblSym: 'Symptom (up to 3)',
+      lblSymHint: 'Pick symptoms to generate causes, additive families and a lab checklist. Up to three at once.',
+      lblFree: 'Describe the issue (optional)',
+      freePh: 'e.g. Microfoam and pinholes remain after roll-applying a waterborne acrylic emulsion paint.',
+      run: 'Run diagnosis', reset: 'Reset',
+      errNeed: 'Select a system and at least one symptom (or describe the issue).',
+      resTitle: 'Diagnosis result',
+      engineRule: 'Built-in rule engine', engineAi: 'AI analysis (Groq)',
+      c1: 'Likely causes', c2: 'Recommended additive families', c3: 'Dosage and addition order', c4: 'Lab test checklist',
+      c5: 'Official product group pages',
+      dose: 'Suggested starting dosage', view: 'View on byk.com',
+      btnDraft: 'Generate customer reply', btnSave: 'Save to history', btnDl: 'Download', btnAi: 'AI deep analysis',
+      draftTitle: 'Customer reply draft', copy: 'Copy', copied: 'Copied',
+      aiTitle: 'AI technical consult', aiNoKey: 'Save a Groq API key in Settings to use AI analysis. The result below comes from the built-in rule engine.',
+      aiRunning: 'Analyzing…', aiFail: 'AI analysis failed; the rule engine result is kept.',
+      aiHint: 'The result below works without a key.',
+      suffixInfer: 'Symptoms inferred from your description',
+      hist: 'Consultation history', histHint: 'Saved diagnoses stay in this device localStorage.',
+      histEmpty: 'No saved consultations yet. Use "Save to history" on a result.',
+      histOpen: 'Open', histDel: 'Delete',
+      histExport: 'Export all (.md)', histClear: 'Clear all',
+      histClearAsk: 'Delete every saved consultation? This cannot be undone.',
+      saved: 'Saved to history.',
+      aiSet: 'AI analysis (Groq)', aiSetHint: 'Store a free Groq API key on this device to use the AI consult.',
+      key: 'Groq API key', save: 'Save', del: 'Delete key', test: 'Test connection',
+      statusNo: 'No key — running on the built-in rule engine.', statusOk: 'Key saved (locked) · last 4 ',
+      statusBad: 'Invalid key format. It must start with gsk_.',
+      testing: 'Checking connection…', testOk: 'Connection OK — model responded.', testFail: 'Connection failed: ',
+      keySaved: 'Key saved (locked).', keyDeleted: 'Key deleted.',
+      model: 'Model', end: 'Endpoint',
+      keyNote: 'The key is stored only in this device localStorage and sent only to the Groq API when you run an analysis. The app never displays the key again.',
+      data: 'Data & language', langNow: 'Display language', histCount: 'Saved consultations',
+      wipe: 'Delete all data on this device', wipeAsk: 'Delete all saved history and the key on this device?',
+      about: 'About',
+      about1: 'A field companion that helps prepare first-pass technical support, built on public coatings, inks, plastics and adhesives additive knowledge and BYK public product group pages.',
+      scope: 'What it covers', dataPolicy: 'Data principles', disclaimer: 'Disclaimer', links: 'Official references',
+      disc: 'This app is a reference guide based on public technical information. Confirm the official TDS/SDS and run formulation compatibility tests before actual use.',
+      draftSubject: 'Subject', draftOpen: 'Draft generated. Review and edit before sending.',
+      dlMd: '.md', dlDoc: '.doc', dlTxt: '.txt',
+      histTitle: 'Saved diagnosis', none: 'none',
+      aiNotice: 'AI output is a reference. Confirm product selection and dosage against the official TDS and your own lab tests.',
+      noMatch: 'No symptom could be identified from your description. Select a symptom above and run the diagnosis again.'
+    }
+  };
+
+  /* ---------- 지식 베이스: 시스템·분야 ---------- */
+  var SYS = [
+    { id: 'wb', ko: '수계', en: 'Waterborne', koFull: '수계 (Waterborne)', enFull: 'Waterborne' },
+    { id: 'sb', ko: '용제계', en: 'Solventborne', koFull: '용제계 (Solventborne)', enFull: 'Solventborne' },
+    { id: 'sf', ko: '무용제·UV', en: 'Solvent-free / UV', koFull: '무용제·UV (100% solid)', enFull: 'Solvent-free / UV' },
+    { id: 'pl', ko: '플라스틱·복합', en: 'Plastics', koFull: '플라스틱·복합소재', enFull: 'Plastics & composites' }
+  ];
+  var APPS = [
+    { id: 'arch', ko: '건축·공업용 도료', en: 'Architectural & industrial' },
+    { id: 'auto', ko: '자동차·목공', en: 'Automotive & wood' },
+    { id: 'ink', ko: '잉크', en: 'Printing inks' },
+    { id: 'adh', ko: '접착제·실란트', en: 'Adhesives & sealants' },
+    { id: 'powder', ko: '분체도료', en: 'Powder coatings' },
+    { id: 'plast', ko: '플라스틱·복합소재', en: 'Plastics & composites' }
+  ];
+
+  /* ---------- 지식 베이스: 제품 (검증된 byk.com 공개 페이지) ---------- */
+  var GROUP = {
+    wd: { url: 'https://www.byk.com/en/product/wetting-and-dispersing-additives', ko: '습윤·분산제 전체', en: 'Wetting & dispersing additives' },
+    df: { url: 'https://www.byk.com/en/product/defoamers-and-air-release-additives', ko: '소포제·탈포제 전체', en: 'Defoamers & air release' },
+    sa: { url: 'https://www.byk.com/en/product/surface-additives', ko: '표면조절제 전체', en: 'Surface additives' },
+    rh: { url: 'https://www.byk.com/en/product/rheology-additives', ko: '레올로지 조절제 전체', en: 'Rheology additives' },
+    wx: { url: 'https://www.byk.com/en/product/wax-additives', ko: '왁스 첨가제 전체', en: 'Wax additives' },
+    ad: { url: 'https://www.byk.com/en/product/adhesion-promoters-and-coupling-agents', ko: '밀착촉진제·커플링제 전체', en: 'Adhesion promoters & coupling agents' },
+    pa: { url: 'https://www.byk.com/en/product/processing-additives', ko: '가공조제(플라스틱) 전체', en: 'Processing additives (plastics)' }
+  };
+
+  var P = {
+    byk024: { name: 'BYK-024', g: 'df', sys: ['wb'], fam: { ko: '소포제 · 실리콘 · 수계', en: 'Defoamer · silicone · aqueous' },
+      why: { ko: '수계 안료 분산 도료·에멀전 페인트에서 기포 파괴력이 좋고 VOC-free입니다.', en: 'Strong foam knock-down in aqueous pigmented dispersion paints; VOC-free.' },
+      dose: { ko: '총 배합 대비 0.1–0.5%', en: '0.1–0.5% on total formulation' } },
+    byk022: { name: 'BYK-022', g: 'df', sys: ['wb'], fam: { ko: '소포제 · 실리콘 · 수계', en: 'Defoamer · silicone · aqueous' },
+      why: { ko: '수계 산업·건축·목공 도료와 잉크·접착제용 VOC-free 실리콘 소포제입니다.', en: 'VOC-free silicone defoamer for aqueous industrial, architectural and wood coatings, inks and adhesives.' },
+      dose: { ko: '총 배합 대비 0.1–0.5%', en: '0.1–0.5% on total formulation' } },
+    byk028: { name: 'BYK-028', g: 'df', sys: ['wb'], fam: { ko: '소포제 · 실리콘 · 수계', en: 'Defoamer · silicone · aqueous' },
+      why: { ko: '무안료 분산 도료·목공 도료·접착제에서 기포를 억제합니다.', en: 'Controls foam in unpigmented dispersion coatings, wood coatings and adhesives.' },
+      dose: { ko: '총 배합 대비 0.1–0.5%', en: '0.1–0.5% on total formulation' } },
+    byk044: { name: 'BYK-044', g: 'df', sys: ['wb'], fam: { ko: '소포제 · 실리콘 · 수계', en: 'Defoamer · silicone · aqueous' },
+      why: { ko: '수계 안료 농축물·종이 코팅처럼 안료 함량이 높은 시스템에 적합합니다.', en: 'Suited to high-pigment systems such as aqueous pigment concentrates and paper coatings.' },
+      dose: { ko: '총 배합 대비 0.1–0.6%', en: '0.1–0.6% on total formulation' } },
+    byk1742: { name: 'BYK-1742', g: 'df', sys: ['wb'], fam: { ko: '소포제 · 바이오 기반 · 수계', en: 'Defoamer · bio-based · aqueous' },
+      why: { ko: '바이오 기반 원료 함량이 높은 수계용 소포제로 지속가능성 요구에 맞춥니다.', en: 'Aqueous defoamer with a high bio-based content for sustainability targets.' },
+      dose: { ko: '총 배합 대비 0.1–0.5%', en: '0.1–0.5% on total formulation' } },
+    byk054: { name: 'BYK-054', g: 'df', sys: ['sb', 'sf', 'pl'], fam: { ko: '소포제 · 무실리콘 폴리머 · 용제계/무용제', en: 'Defoamer · silicone-free polymer · SB/SF' },
+      why: { ko: '폴리우레탄·에폭시 등 용제계·무용제 시스템의 기포와 공기 갇힘에 쓰며, 고점도·무용제(플라스티졸 포함)에서는 TDS 범위 내에서 검토합니다.', en: 'For foam and air entrapment in solvent-borne and solvent-free PU and epoxy systems; in high-solids solvent-free systems such as plastisols review it within the TDS range.' },
+      dose: { ko: '총 배합 대비 0.1–0.8%', en: '0.1–0.8% on total formulation' } },
+    byk057: { name: 'BYK-057', g: 'df', sys: ['sf', 'sb'], fam: { ko: '소포제 · 무실리콘 · 무용제', en: 'Defoamer · silicone-free · solvent-free' },
+      why: { ko: '무용제 도료·잉크처럼 점도가 높아 기포가 빠지기 어려운 시스템에 적합합니다.', en: 'For solvent-free coatings and inks where high viscosity traps air.' },
+      dose: { ko: '총 배합 대비 0.1–0.8%', en: '0.1–0.8% on total formulation' } },
+    byk1790: { name: 'BYK-1790', g: 'df', sys: ['sf'], fam: { ko: '소포제 · 무실리콘 · UV/무용제', en: 'Defoamer · silicone-free · UV/SF' },
+      why: { ko: '방사선 경화 목공·산업 도료와 잉크에서 기포를 제거합니다.', en: 'Removes foam in radiation-curable wood and industrial coatings and inks.' },
+      dose: { ko: '총 배합 대비 0.1–0.6%', en: '0.1–0.6% on total formulation' } },
+    byk306: { name: 'BYK-306', g: 'sa', sys: ['sb'], fam: { ko: '표면조절제 · 실리콘 · 용제계', en: 'Surface additive · silicone · SB' },
+      why: { ko: '용제계에서 표면장력을 크게 낮춰 기재 습윤과 레벨링을 돕습니다.', en: 'Strongly lowers surface tension in solvent-borne systems to improve wetting and leveling.' },
+      dose: { ko: '총 배합 대비 0.05–0.3%', en: '0.05–0.3% on total formulation' } },
+    byk333: { name: 'BYK-333', g: 'sa', sys: ['sb', 'wb', 'sf'], fam: { ko: '표면조절제 · 실리콘 · 범용', en: 'Surface additive · silicone · multi-purpose' },
+      why: { ko: '용제계·수계·무용제 전반에 쓸 수 있어 크레이터·레벨링·슬립 개선의 1차 후보입니다.', en: 'Usable across SB, WB and SF systems, a first candidate for cratering, leveling and slip.' },
+      dose: { ko: '총 배합 대비 0.05–0.3%', en: '0.05–0.3% on total formulation' } },
+    byk342: { name: 'BYK-342', g: 'sa', sys: ['sb', 'wb'], fam: { ko: '표면조절제 · 강한 표면장력 저하', en: 'Surface additive · strong surface tension reduction' },
+      why: { ko: '표면장력 저하가 커서 어안·크레이터와 기재 습윤 불량에 우선 검토합니다.', en: 'Very strong surface tension reduction for fish eyes, cratering and poor substrate wetting.' },
+      dose: { ko: '총 배합 대비 0.05–0.3%', en: '0.05–0.3% on total formulation' } },
+    byk346: { name: 'BYK-346', g: 'sa', sys: ['wb'], fam: { ko: '표면조절제 · 실리콘 계면활성 · 수계', en: 'Surface additive · silicone surfactant · aqueous' },
+      why: { ko: '수계 도료·잉크·종이 코팅의 기재 습윤과 레벨링에 사용합니다.', en: 'For substrate wetting and leveling in aqueous coatings, inks and paper coatings.' },
+      dose: { ko: '총 배합 대비 0.05–0.4%', en: '0.05–0.4% on total formulation' } },
+    byk348: { name: 'BYK-348', g: 'sa', sys: ['wb'], fam: { ko: '표면조절제 · 실리콘 계면활성 · 수계', en: 'Surface additive · silicone surfactant · aqueous' },
+      why: { ko: '수계 시스템에서 습윤을 높이고 흐름 자국을 줄입니다.', en: 'Improves wetting and reduces flow marks in aqueous systems.' },
+      dose: { ko: '총 배합 대비 0.05–0.4%', en: '0.05–0.4% on total formulation' } },
+    byk3908p: { name: 'BYK-3908 P', g: 'sa', sys: ['sf'], apps: ['powder'], fam: { ko: '표면조절제 · 분체 · 크레이터/레벨링', en: 'Surface additive · powder · anti-crater/leveling' },
+      why: { ko: '투명 분체도료의 크레이터 방지와 레벨링에 쓰는 분말형 표면조절제입니다.', en: 'Powder-form anti-crater and leveling additive for clear powder coatings.' },
+      dose: { ko: '총 배합 대비 0.1–0.5%', en: '0.1–0.5% on total formulation' } },
+    byk3935p: { name: 'BYK-3935 P', g: 'sa', sys: ['sf'], apps: ['powder'], fam: { ko: '표면조절제 · 분체 · 텍스처', en: 'Surface additive · powder · texture' },
+      why: { ko: 'PTFE-free로 반광~심무광 미세 텍스처를 만드는 분체용 표면조절제입니다.', en: 'PTFE-free additive for semi-gloss to deep-mat fine textures in powder coatings.' },
+      dose: { ko: '총 배합 대비 0.2–1.0%', en: '0.2–1.0% on total formulation' } },
+    disperbyk110: { name: 'DISPERBYK-110', g: 'wd', sys: ['sb'], fam: { ko: '습윤·분산제 · 용제계', en: 'Wetting & dispersing · SB' },
+      why: { ko: '용제계 도료·잉크의 안료 분산 안정화와 점도 안정에 사용합니다.', en: 'Stabilises pigment dispersions and viscosity in solvent-borne coatings and inks.' },
+      dose: { ko: '안료·충전재 고형분 대비 0.5–2.0%', en: '0.5–2.0% on pigment/filler solids' } },
+    disperbyk190: { name: 'DISPERBYK-190', g: 'wd', sys: ['wb'], fam: { ko: '습윤·분산제 · 수계 · VOC-free', en: 'Wetting & dispersing · aqueous · VOC-free' },
+      why: { ko: '수계 도료·잉크·접착제의 무용제·VOC-free 분산제로 응집과 점도 상승을 억제합니다.', en: 'VOC-free, solvent-free dispersant for aqueous coatings, inks and adhesives; limits flocculation and viscosity rise.' },
+      dose: { ko: '안료·충전재 고형분 대비 0.5–2.0%', en: '0.5–2.0% on pigment/filler solids' } },
+    disperbyk2155: { name: 'DISPERBYK-2155', g: 'wd', sys: ['sb', 'sf'], fam: { ko: '습윤·분산제 · 무용제 · 안료농축물', en: 'Wetting & dispersing · solvent-free · concentrates' },
+      why: { ko: '용제계·무용제 코팅과 안료 농축물용 무용제 분산제입니다.', en: 'Solvent-free dispersant for SB/SF coatings and pigment concentrates.' },
+      dose: { ko: '안료 고형분 대비 0.5–2.5%', en: '0.5–2.5% on pigment solids' } },
+    disperbyk2163: { name: 'DISPERBYK-2163', g: 'wd', sys: ['sb'], fam: { ko: '습윤·분산제 · 용제계 · 안료농축물', en: 'Wetting & dispersing · SB · concentrates' },
+      why: { ko: '용제계 도료·잉크와 안료 농축물에서 색분리·응집을 줄입니다.', en: 'Reduces flooding and flocculation in solvent-borne coatings, inks and pigment concentrates.' },
+      dose: { ko: '안료 고형분 대비 0.5–2.0%', en: '0.5–2.0% on pigment solids' } },
+    byk220sn: { name: 'BYK-220 SN', g: 'wd', sys: ['sb'], fam: { ko: '습윤·분산제 · 열경화/용제계', en: 'Wetting & dispersing · thermoset/SB' },
+      why: { ko: '열경화 수지·용제계에서 안료 안정화와 플러딩·플로팅 저감에 쓰입니다.', en: 'Stabilises pigments and reduces flooding and floating in thermosets and solvent-borne coatings.' },
+      dose: { ko: '안료 고형분 대비 0.5–2.0%', en: '0.5–2.0% on pigment solids' } },
+    byk9076: { name: 'BYK-9076', g: 'wd', sys: ['sb', 'sf', 'pl'], fam: { ko: '습윤·분산제 · 무용제 · 플라스티졸/열가소성', en: 'Wetting & dispersing · solvent-free · plastisol/thermoplastic' },
+      why: { ko: 'PVC 플라스티졸·열가소성 수지·접착제의 무용제 분산·습윤에 사용합니다.', en: 'Solvent-free wetting and dispersing for PVC plastisols, thermoplastics and adhesives.' },
+      dose: { ko: '충전재·안료 고형분 대비 0.5–2.0%', en: '0.5–2.0% on filler/pigment solids' } },
+    byk1165: { name: 'BYK-1165', g: 'wd', sys: ['pl'], fam: { ko: '분산·점도 저하 · PVC 플라스티졸', en: 'Dispersing & viscosity depressant · PVC plastisol' },
+      why: { ko: 'PVC 플라스티졸의 점도를 낮추고 충전재 분산을 돕습니다.', en: 'Depresses viscosity and aids filler dispersion in PVC plastisols.' },
+      dose: { ko: '충전재 고형분 대비 0.5–2.0%', en: '0.5–2.0% on filler solids' } },
+    rheobyk7580: { name: 'RHEOBYK-7580', g: 'rh', sys: ['sb'], fam: { ko: '레올로지 · 액상 · 침강/처짐 방지', en: 'Rheology · liquid · anti-settling/anti-sag' },
+      why: { ko: '용제계에서 침강과 처짐을 함께 억제하는 액상 레올로지 조절제입니다.', en: 'Liquid anti-settling and anti-sagging additive for solvent-borne systems.' },
+      dose: { ko: '총 배합 대비 0.2–1.0%', en: '0.2–1.0% on total formulation' } },
+    rheobyk7590: { name: 'RHEOBYK-7590', g: 'rh', sys: ['sb'], apps: ['adh', 'powder'], fam: { ko: '레올로지 · 분말 · 비극성/접착제', en: 'Rheology · powder · non-polar/adhesives' },
+      why: { ko: '비극성 용제계·분체도료·접착제·실란트에 쓰는 분말형 레올로지 조절제입니다.', en: 'Powder rheology additive for non-polar solvent-borne systems, powder coatings, adhesives and sealants.' },
+      dose: { ko: '총 배합 대비 0.3–1.5%', en: '0.3–1.5% on total formulation' } },
+    garamite1958: { name: 'GARAMITE-1958', g: 'rh', sys: ['sb', 'sf'], fam: { ko: '레올로지 · 분말 · 광범위', en: 'Rheology · powder · broad range' },
+      why: { ko: '용제계·무용제 시스템 전반에 적용되는 분말형 레올로지 조절제입니다.', en: 'Powder rheology additive for a broad range of solvent-based and solvent-free systems.' },
+      dose: { ko: '총 배합 대비 0.3–1.5%', en: '0.3–1.5% on total formulation' } },
+    optigelwx: { name: 'OPTIGEL-WX', g: 'rh', sys: ['wb'], fam: { ko: '레올로지 · 수계 · 필로실리케이트', en: 'Rheology · aqueous · phyllosilicate' },
+      why: { ko: '수계에서 요변성 흐름을 만들어 침강과 처짐을 줄입니다.', en: 'Creates thixotropic flow in aqueous systems to reduce settling and sagging.' },
+      dose: { ko: '총 배합 대비 0.3–1.0%', en: '0.3–1.0% on total formulation' } },
+    aquagel7100: { name: 'BYK-AQUAGEL 7100', g: 'rh', sys: ['wb'], fam: { ko: '레올로지 · 수계 · 정제 필로실리케이트', en: 'Rheology · aqueous · purified phyllosilicate' },
+      why: { ko: '고순도 천연 필로실리케이트 기반으로 수계 요변성을 조정합니다.', en: 'Natural high-purity phyllosilicate for aqueous thixotropy.' },
+      dose: { ko: '총 배합 대비 0.3–1.0%', en: '0.3–1.0% on total formulation' } },
+    claytone40: { name: 'CLAYTONE-40', g: 'rh', sys: ['sb'], fam: { ko: '레올로지 · 유기필로실리케이트 · 비극성', en: 'Rheology · organophilic phyllosilicate · non-polar' },
+      why: { ko: '비극성~중간극성 용제계에서 요변성과 침강 방지를 만듭니다.', en: 'Thixotropy and anti-settling in non-polar to medium-polar solvent systems.' },
+      dose: { ko: '총 배합 대비 0.3–1.5%', en: '0.3–1.5% on total formulation' } },
+    ceraflour1001n: { name: 'CERAFLOUR 1001 N', g: 'wx', sys: ['wb', 'sb', 'sf'], fam: { ko: '왁스 · 마이크로니즈 · 재생원료', en: 'Wax · micronised · renewable' },
+      why: { ko: '수계·용제계·무용제·UV 전반에서 슬립과 내스크래치를 개선합니다.', en: 'Improves slip and scratch resistance across aqueous, solvent-borne, solvent-free and UV systems.' },
+      dose: { ko: '총 배합 대비 0.5–2.0%', en: '0.5–2.0% on total formulation' } },
+    ceratix8561: { name: 'CERATIX 8561', g: 'wx', sys: ['sb'], fam: { ko: '왁스 분산 · 용제계 · 이펙트 코팅', en: 'Wax dispersion · SB · effect coatings' },
+      why: { ko: '용제계 이펙트 코팅에서 안료 배향과 슬립·내스크래치를 돕습니다.', en: 'Supports pigment orientation, slip and scratch resistance in solvent-borne effect coatings.' },
+      dose: { ko: '총 배합 대비 0.5–2.0%', en: '0.5–2.0% on total formulation' } },
+    aquatix8421: { name: 'AQUATIX 8421', g: 'wx', sys: ['wb'], fam: { ko: '왁스 에멀전 · 수계 · 자동차/공업', en: 'Wax emulsion · aqueous · automotive/industrial' },
+      why: { ko: '수계 자동차·프리미엄 공업 도료의 슬립·내마모 개선에 사용합니다.', en: 'For slip and abrasion improvement in aqueous automotive and premium industrial coatings.' },
+      dose: { ko: '총 배합 대비 0.5–2.0%', en: '0.5–2.0% on total formulation' } }
+  };
+  var P_ORDER = ['byk024','byk022','byk028','byk044','byk1742','byk054','byk057','byk1790','byk306','byk333','byk342','byk346','byk348','byk3908p','byk3935p','disperbyk110','disperbyk190','disperbyk2155','disperbyk2163','byk220sn','byk9076','byk1165','rheobyk7580','rheobyk7590','garamite1958','optigelwx','aquagel7100','claytone40','ceraflour1001n','ceratix8561','aquatix8421'];
+
+  function purl(id) {
+    var n = P[id].name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9\-]/g, '');
+    return 'https://www.byk.com/en/products/additive-guide/' + n;
+  }
+
+  /* ---------- 지식 베이스: 증상 ---------- */
+  var SYM = [
+    {
+      id: 'foam', ko: '기포·마이크로폼', en: 'Foam & microfoam', tag: { ko: '도막·액상', en: 'wet film' },
+      causes: [
+        { ko: '계면활성제(유화제·습윤제)가 과량이거나 소포제가 없어 기포가 안정화됨', en: 'Excess surfactant (emulsifier/wetting agent) or no defoamer stabilises the foam', sys: ['wb'] },
+        { ko: '고전단 분산·교반 중 공기 혼입 — 임펠러 위치·주변속도 부적절', en: 'Air entrainment during high-shear dispersion — poor impeller position or tip speed', sys: ['wb','sb','sf'] },
+        { ko: '소포제가 시스템과 비상용이어서 표면 분리되거나 기포 파괴에 실패함', en: 'Defoamer incompatible with the system — separates or fails to break foam', sys: ['wb','sb','sf','pl'] },
+        { ko: '점도가 높아 기포가 상승하지 못함 (무용제·UV, 고충전 시스템)', en: 'High viscosity keeps bubbles from rising (solvent-free/UV, highly filled systems)', sys: ['sf','pl'] },
+        { ko: '컴파운딩 중 수분·휘발분 기화로 내부 공극이 생김', en: 'Moisture or volatiles vaporise during compounding and leave voids', sys: ['pl'] }
+      ],
+      recs: ['byk024','byk022','byk028','byk044','byk1742','byk054','byk057','byk1790'],
+      families: ['df'],
+      checks: [
+        { ko: '소포제 무첨가 배합과 대조해 기포 높이·소멸 시간 비교', en: 'Compare foam height and collapse time against a no-defoamer control' },
+        { ko: '투입 시점 2분할(분산 전 1/2·저속 후첨 1/2) A/B 테스트', en: 'A/B the split addition (half before dispersion, half post-added under low shear)' },
+        { ko: '교반 조건 기록(주변속도 3–5 m/s) 및 기포 유입 경로 확인', en: 'Record mixing conditions (3–5 m/s tip speed) and locate air ingress' },
+        { ko: '습도막 50·100·150 µm에서 핀홀·크레이터 동반 여부 확인', en: 'Check for pinholes and craters at 50/100/150 µm wet film' },
+        { ko: '40°C 7일 저장 후 소포제 분리·부상(floating) 확인', en: 'After 7 days at 40°C check defoamer separation or floating' }
+      ]
+    },
+    {
+      id: 'pinhole', ko: '핀홀', en: 'Pinholes', tag: { ko: '도막 결함', en: 'film defect' },
+      causes: [
+        { ko: '기포·용제 트랩이 건조 중 파열하며 남은 흔적', en: 'Trapped bubbles or solvent rupture during drying and leave marks', sys: ['wb','sb','sf'] },
+        { ko: '피도체 표면 오염(오일·실리콘·수분) 또는 과도한 흡수성', en: 'Substrate contamination (oil, silicone, moisture) or excessive absorbency', sys: ['wb','sb','sf','pl'] },
+        { ko: '급속 건조로 표면 피막이 먼저 형성되어 내부 용제·수분이 빠져나옴', en: 'Fast drying skins the surface while solvent or water escapes', sys: ['wb','sb'] },
+        { ko: '소포·탈포 부족, 점도 과다로 기포 상승 저해', en: 'Insufficient deaeration; high viscosity blocks bubble rise', sys: ['sf','pl'] },
+        { ko: '분체도료의 경우 피도체 탈지 불충분·분말 오염', en: 'For powder coatings: poor degreasing or contaminated powder', sys: ['sf'] }
+      ],
+      recs: ['byk024','byk028','byk054','byk057','byk1790','byk333','byk346'],
+      families: ['df','sa'],
+      checks: [
+        { ko: '습도막 두께별(50·100·150 µm) 핀홀 발생 밀도 비교', en: 'Compare pinhole density at 50/100/150 µm wet film' },
+        { ko: '탈포 후(진공·정치) 재도포 비교', en: 'Re-coat after deaeration (vacuum or hold) and compare' },
+        { ko: '피도체 세정(IPA·탈이온수) 전후 비교', en: 'Compare before and after substrate cleaning (IPA / DI water)' },
+        { ko: '건조 프로파일(온도·풍속) 조정 비교', en: 'Vary the drying profile (temperature, airflow)' },
+        { ko: '소포제 2분할 투입과 단일 투입 비교', en: 'Split versus single defoamer addition' }
+      ]
+    },
+    {
+      id: 'crater', ko: '크레이터·어안', en: 'Cratering & fish eyes', tag: { ko: '표면 결함', en: 'surface defect' },
+      causes: [
+        { ko: '표면장력 구배(오염·실리콘·오일 미스트)로 국부 유동이 생겨 크레이터 형성', en: 'Surface tension gradients (contamination, silicone, oil mist) drive local flow into craters', sys: ['wb','sb','sf'] },
+        { ko: '표면조절제 부족으로 기재 습윤이 불충분', en: 'Insufficient surface additive leaves poor substrate wetting', sys: ['wb','sb','sf'] },
+        { ko: '소포제·이형제 등 비상용 성분의 표면 이동', en: 'Incompatible defoamer or release agent migrates to the surface', sys: ['wb','sb','sf','pl'] },
+        { ko: '분사 압축공기 중 오일·수분 혼입', en: 'Oil or water in the compressed air line', sys: ['sb','wb'] },
+        { ko: '분체도료의 경우 피도체 오염·입자 대전 불균일', en: 'For powder: substrate contamination or uneven charging', sys: ['sf'] },
+        { ko: '성형품 이형제·오일 잔류 또는 게이트 부근 흐름 자국이 크레이터처럼 보임', en: 'Release agent or oil residue on moulded parts, or gate flow marks that read as craters', sys: ['pl'] }
+      ],
+      recs: ['byk333','byk342','byk346','byk348','byk306','byk3908p'],
+      families: ['sa'],
+      checks: [
+        { ko: '오염원 점검 — 압축공기 필터, 작업장 실리콘 미스트', en: 'Check contamination sources — air line filters, silicone mist in the shop' },
+        { ko: '표면조절제 0.05·0.1·0.2% 사다리 비교', en: 'Ladder the surface additive at 0.05/0.1/0.2%' },
+        { ko: '기재 세정 후 재도포 비교', en: 'Re-coat after substrate cleaning' },
+        { ko: '습도막 두께·건조 조건 변화 비교', en: 'Vary wet film thickness and drying conditions' },
+        { ko: '크레이터 직경·개수(단위면적)를 측정해 기록', en: 'Measure crater diameter and count per unit area' }
+      ]
+    },
+    {
+      id: 'flocculation', ko: '안료 응집·점도 상승', en: 'Pigment flocculation', tag: { ko: '분산', en: 'dispersion' },
+      causes: [
+        { ko: '습윤·분산제 부족 또는 안료 표면 대비 흡착량 부족', en: 'Not enough wetting/dispersing additive for the pigment surface', sys: ['wb','sb','sf','pl'] },
+        { ko: '분산제와 수지의 경쟁 흡착으로 분산 안정성 저하', en: 'Competitive adsorption between dispersant and binder destabilises the dispersion', sys: ['wb','sb','sf'] },
+        { ko: '분산 에너지 부족 — 분산 시간·비즈밀 충전율·온도 관리 미흡', en: 'Insufficient dispersion energy — time, bead loading or temperature control', sys: ['wb','sb','sf','pl'] },
+        { ko: '수계에서 pH·증점제와의 상호작용으로 재응집', en: 'In aqueous systems, pH or thickener interaction causes re-flocculation', sys: ['wb'] },
+        { ko: '분산제 작용기와 안료 표면 처리의 불일치', en: 'Dispersant chemistry does not match the pigment surface treatment', sys: ['wb','sb','sf','pl'] }
+      ],
+      recs: ['disperbyk110','disperbyk190','disperbyk2155','disperbyk2163','byk220sn','byk9076','byk1165'],
+      families: ['wd'],
+      checks: [
+        { ko: '분산제 증량(0.5→1.0→1.5→2.0%) 단계별 점도·입도 비교', en: 'Ladder dispersant level (0.5/1.0/1.5/2.0%) and compare viscosity and particle size' },
+        { ko: '그라인도게이지·헤그만 분산도 측정', en: 'Grind gauge and Hegman fineness readings' },
+        { ko: '50°C 7일 가속 저장 후 점도 변화', en: 'Accelerated storage 7 days at 50°C, then viscosity' },
+        { ko: '분산 시간 연장 시 온도 상승과 재응집 여부', en: 'Extend dispersion time; watch temperature rise and re-flocculation' },
+        { ko: '안료 고형분 대비 분산제 고형분 계산 확인', en: 'Verify dispersant solids on pigment solids calculation' }
+      ]
+    },
+    {
+      id: 'settling', ko: '침강·경화', en: 'Settling & hard sediment', tag: { ko: '저장안정성', en: 'storage' },
+      causes: [
+        { ko: '저전단 점도·항복응력이 부족해 입자가 가라앉음', en: 'Low shear viscosity or yield stress too low to hold particles', sys: ['wb','sb','sf'] },
+        { ko: '안료·충전재의 밀도·입도 대비 분산 안정성 부족', en: 'Dispersion stability inadequate for the pigment density and particle size', sys: ['wb','sb','sf','pl'] },
+        { ko: '분산제 과량으로 입자 재배열·상분리', en: 'Excess dispersant lets particles re-arrange and separate', sys: ['wb','sb','sf'] },
+        { ko: '저장 온도 상승·진동으로 점도 프로파일 붕괴', en: 'Storage heat and vibration break down the viscosity profile', sys: ['wb','sb','sf','pl'] },
+        { ko: '레올로지 조절제가 시스템 극성과 맞지 않음', en: 'Rheology additive polarity does not match the system', sys: ['wb','sb','sf'] }
+      ],
+      recs: ['rheobyk7580','rheobyk7590','garamite1958','optigelwx','aquagel7100','claytone40'],
+      families: ['rh','wd'],
+      checks: [
+        { ko: '저전단 점도(0.1–1 s⁻¹)와 항복응력 측정', en: 'Measure low-shear viscosity (0.1–1 s⁻¹) and yield stress' },
+        { ko: '40°C 4주 저장 후 침강층 재분산성 평가', en: 'After 4 weeks at 40°C, rate sediment re-dispersibility' },
+        { ko: '레올로지 조절제 0.3·0.5·1.0% 비교', en: 'Compare rheology additive at 0.3/0.5/1.0%' },
+        { ko: '프리겔 투입과 분말 투입 방식 비교', en: 'Pre-gel versus powder incorporation' },
+        { ko: '점도 상승에 따른 유동·레벨링 저하 부작용 확인', en: 'Check flow and leveling loss from the higher viscosity' }
+      ]
+    },
+    {
+      id: 'flooding', ko: '색분리·부유', en: 'Flooding & floating', tag: { ko: '색상', en: 'color' },
+      causes: [
+        { ko: '안료 간 이동도 차이(입도·밀도)로 분리', en: 'Different pigment mobilities (size, density) separate', sys: ['wb','sb','sf'] },
+        { ko: '습윤·분산 불충분으로 안료가 응집해 이동', en: 'Poor wetting/dispersion lets pigment flocculate and migrate', sys: ['wb','sb','sf','pl'] },
+        { ko: '표면장력 구배에 의한 대류(Bénard 세포)', en: 'Surface tension driven convection (Bénard cells)', sys: ['wb','sb','sf'] },
+        { ko: '건조 중 용제·수분 증발 구배', en: 'Solvent or water evaporation gradient while drying', sys: ['wb','sb'] },
+        { ko: '안료별 분산제 선택이 다르게 적용됨', en: 'Different dispersants used per pigment without compatibility check', sys: ['wb','sb','sf','pl'] }
+      ],
+      recs: ['byk220sn','disperbyk110','disperbyk190','disperbyk2163','byk333','byk342','byk346'],
+      families: ['wd','sa'],
+      checks: [
+        { ko: '대비 안료 배합에서 육안·색차(ΔE) 비교', en: 'Compare visually and by ΔE in a let-down panel' },
+        { ko: '표면조절제 유·무 비교', en: 'With and without surface additive' },
+        { ko: '안료별 분산제 변경 테스트', en: 'Swap dispersant per pigment' },
+        { ko: '습도막 두께 변화 시 색분리 비교', en: 'Vary wet film thickness and watch color separation' },
+        { ko: '건조 속도 조정(송풍·온도) 비교', en: 'Adjust drying speed (airflow, temperature)' }
+      ]
+    },
+    {
+      id: 'leveling', ko: '레벨링·오렌지필', en: 'Poor leveling & orange peel', tag: { ko: '외관', en: 'appearance' },
+      causes: [
+        { ko: '점도 과다·고전단 점도 부적합으로 흐름이 멈춤', en: 'Too high viscosity or high-shear viscosity stops flow-out', sys: ['wb','sb','sf'] },
+        { ko: '표면장력 불균일과 기재 습윤 부족', en: 'Uneven surface tension and poor substrate wetting', sys: ['wb','sb','sf'] },
+        { ko: '건조 과속으로 용제·수분 증발 구배가 큼', en: 'Fast drying creates a steep solvent/water gradient', sys: ['wb','sb'] },
+        { ko: '분사 조건(입자 크기·점도·거리) 부적절', en: 'Spray parameters (droplet size, viscosity, distance) off target', sys: ['wb','sb'] },
+        { ko: '분체도료의 경우 입자 크기·소결 조건 부적합', en: 'For powder: particle size or curing profile unsuitable', sys: ['sf'] },
+        { ko: '용융 점도가 높아 금형·압출에서 흐름이 부족함', en: 'Melt viscosity too high for flow in moulding or extrusion', sys: ['pl'] },
+        { ko: '금형·이형 표면 조도가 제품 표면에 전사됨', en: 'Tool or release surface roughness transfers to the part', sys: ['pl'] }
+      ],
+      recs: ['byk333','byk342','byk346','byk348','byk306','byk3908p'],
+      families: ['sa','rh'],
+      checks: [
+        { ko: '표면조절제 0.05–0.3% 사다리 비교', en: 'Ladder the surface additive 0.05–0.3%' },
+        { ko: '점도 측정(스톰커·KU)과 희석 비교', en: 'Measure viscosity (Stormer/KU) and compare dilution' },
+        { ko: '건조 조건별(실온/가열) 오렌지필 비교', en: 'Compare orange peel at RT and forced drying' },
+        { ko: '분사 조건 기록 및 조정', en: 'Record and adjust spray parameters' },
+        { ko: '최소 습도막 두께에서 외관 확인', en: 'Inspect appearance at minimum wet film thickness' }
+      ]
+    },
+    {
+      id: 'sagging', ko: '처짐·흐름', en: 'Sagging & flow', tag: { ko: '도포', en: 'application' },
+      causes: [
+        { ko: '저전단 점도·항복응력 부족', en: 'Low shear viscosity or yield stress too low', sys: ['wb','sb','sf'] },
+        { ko: '도막 두께 과다, 희석 과다', en: 'Excessive film thickness or over-thinning', sys: ['wb','sb','sf'] },
+        { ko: '레올로지 조절제 미투입 또는 시스템에 맞지 않는 타입', en: 'No rheology additive or the wrong polarity type', sys: ['wb','sb','sf'] },
+        { ko: '수직면·경사면 도포 조건과 건조 속도', en: 'Vertical or inclined substrate combined with drying speed', sys: ['wb','sb','sf'] },
+        { ko: '플라스티졸의 경우 점도 저하제 과량', en: 'For plastisols: excess viscosity depressant', sys: ['pl'] },
+        { ko: '압출·사출 시 용융 강도 부족으로 흐름 자국·늘어짐 발생', en: 'Insufficient melt strength in extrusion or injection leaves flow marks and draw-down', sys: ['pl'] }
+      ],
+      recs: ['rheobyk7580','rheobyk7590','garamite1958','optigelwx','aquagel7100','claytone40'],
+      families: ['rh'],
+      checks: [
+        { ko: '수직면 처짐 시험 — 습도막 100·150·200 µm 한계 두께 측정', en: 'Vertical sag test — find the critical thickness at 100/150/200 µm' },
+        { ko: '항복응력·저전단 점도 측정', en: 'Measure yield stress and low-shear viscosity' },
+        { ko: '레올로지 조절제 종류별 비교', en: 'Compare rheology additive types' },
+        { ko: '희석비 조정 비교', en: 'Vary the thinning ratio' },
+        { ko: '경화 후 도막 두께 편차 측정', en: 'Measure dry film thickness spread after cure' }
+      ]
+    },
+    {
+      id: 'slip', ko: '슬립·내스크래치', en: 'Slip & scratch resistance', tag: { ko: '기능성', en: 'performance' },
+      causes: [
+        { ko: '표면 마찰계수가 높아 왁스·실리콘 슬립제 부족', en: 'High coefficient of friction — not enough wax or silicone slip additive', sys: ['wb','sb','sf','pl'] },
+        { ko: '가교 밀도 부족·경화 불충분', en: 'Low crosslink density or under-cure', sys: ['wb','sb','sf'] },
+        { ko: '표면조절제 과량으로 재도포성·오버코트 밀착 저하', en: 'Excess surface additive hurts recoatability and intercoat adhesion', sys: ['wb','sb','sf'] },
+        { ko: '필러·매트제가 표면 조도를 높여 마모 촉진', en: 'Fillers or matting agents roughen the surface and accelerate wear', sys: ['wb','sb','sf','pl'] },
+        { ko: '플라스틱 성형 시 이형제·슬립제 마이그레이션 불균일', en: 'Uneven migration of release or slip agents in plastics', sys: ['pl'] }
+      ],
+      recs: ['ceraflour1001n','ceratix8561','aquatix8421','byk333','byk3935p'],
+      families: ['wx','sa'],
+      checks: [
+        { ko: '마찰계수(COF) 측정', en: 'Measure coefficient of friction' },
+        { ko: '스틸울·종이 스크래치 시험', en: 'Steel wool and paper scratch tests' },
+        { ko: '왁스 첨가량 0.5·1·2·3% 사다리 비교', en: 'Ladder wax level at 0.5/1/2/3%' },
+        { ko: '광택·헤이즈 변화 측정', en: 'Measure gloss and haze change' },
+        { ko: '재도포 밀착 영향 확인', en: 'Check the effect on recoat adhesion' }
+      ]
+    },
+    {
+      id: 'adhesion', ko: '밀착 불량', en: 'Poor adhesion', tag: { ko: '계면', en: 'interface' },
+      causes: [
+        { ko: '기재 습윤 부족 — 도료 표면장력이 기재 표면에너지보다 큼', en: 'Poor wetting — coating surface tension above substrate energy', sys: ['wb','sb','sf'] },
+        { ko: '기재 오염·잔류 이형제·수분', en: 'Substrate contamination, release agent residue or moisture', sys: ['wb','sb','sf','pl'] },
+        { ko: '경화 수축·내부 응력으로 계면 박리', en: 'Cure shrinkage and internal stress peel the interface', sys: ['wb','sb','sf'] },
+        { ko: '소포제·슬립제 과량이 계면으로 이동', en: 'Excess defoamer or slip additive migrates to the interface', sys: ['wb','sb','sf'] },
+        { ko: '플라스틱의 경우 저표면에너지 소재(PP·PE) 대응 부족', en: 'For plastics: low surface energy substrates (PP/PE) not addressed', sys: ['pl'] }
+      ],
+      recs: [],
+      families: ['ad','sa','wd'],
+      checks: [
+        { ko: '크로스컷·테이프 시험(ASTM D3359) 등급 기록', en: 'Cross-cut tape test (ASTM D3359) rating' },
+        { ko: '기재 전처리(코로나·프라이머·세정) 비교', en: 'Compare pre-treatment (corona, primer, cleaning)' },
+        { ko: '습윤제 증량 비교', en: 'Ladder the wetting additive' },
+        { ko: '비등수 2시간·습열 시험', en: '2 h boiling water and humid heat test' },
+        { ko: '소포제·슬립제 저감 비교', en: 'Reduce defoamer or slip additive and compare' }
+      ]
+    },
+    {
+      id: 'gloss', ko: '광택 저하·헤이즈', en: 'Gloss loss & haze', tag: { ko: '외관', en: 'appearance' },
+      causes: [
+        { ko: '안료 분산 불충분으로 조대 입자가 남아 빛을 산란', en: 'Coarse particles left by poor dispersion scatter light', sys: ['wb','sb','sf','pl'] },
+        { ko: '기포·크레이터 등 도막 결함이 광택을 떨어뜨림', en: 'Film defects such as bubbles and craters lower gloss', sys: ['wb','sb','sf'] },
+        { ko: '왁스·매트제 과량 투입', en: 'Excess wax or matting agent', sys: ['wb','sb','sf','pl'] },
+        { ko: '레벨링 불량으로 표면 거칠기 증가', en: 'Poor leveling raises surface roughness', sys: ['wb','sb','sf'] },
+        { ko: '오버코트 후 용제 침식(리코팅 어택)', en: 'Solvent attack from the recoat layer', sys: ['sb'] }
+      ],
+      recs: ['disperbyk110','disperbyk190','byk333','byk346','byk024','byk054'],
+      families: ['wd','sa','df'],
+      checks: [
+        { ko: '60° 광택계로 광택·헤이즈 측정', en: 'Measure gloss and haze at 60°' },
+        { ko: '분산도(입도)와 광택 상관 확인', en: 'Correlate fineness of grind with gloss' },
+        { ko: '왁스·매트제 첨가량 저감 비교', en: 'Reduce wax or matting agent and compare' },
+        { ko: '도막 두께별 광택 비교', en: 'Compare gloss at different film thicknesses' },
+        { ko: '오버코트 후 광택·백화 확인', en: 'Check gloss and blushing after overcoat' }
+      ]
+    }
+  ];
+
+  var SYM_BY_ID = {};
+  for (var i = 0; i < SYM.length; i++) { SYM_BY_ID[SYM[i].id] = SYM[i]; }
+
+  /* ---------- 자유 입력 키워드 ---------- */
+  var KW = [
+    { id: 'foam', w: ['기포', '거품', '포말', '미세기포', 'air entrap', 'foam', 'microfoam', 'bubble', '버블'] },
+    { id: 'pinhole', w: ['핀홀', '구멍', 'pinhole', 'pin hole', 'pin-hole'] },
+    { id: 'crater', w: ['크레이터', '어안', '움푹', 'crater', 'fish eye', 'fisheye', 'dewet', 'cissing'] },
+    { id: 'flocculation', w: ['응집', '점도 상승', '점도상승', '덩어리', 'floccul', 'agglomer', 'viscosity rise', 'seed'] },
+    { id: 'settling', w: ['침강', '가라앉', '경화', 'settle', 'sediment', 'hard cake', '안정성'] },
+    { id: 'flooding', w: ['색분리', '부유', '플러딩', '플로팅', 'flooding', 'floating', 'color separation', 'mottl'] },
+    { id: 'leveling', w: ['레벨링', '오렌지필', '오렌지 필', '흐름 자국', 'leveling', 'levelling', 'orange peel', 'brush mark'] },
+    { id: 'sagging', w: ['처짐', '흘러', 'sag', 'curtain', '흐름'] },
+    { id: 'slip', w: ['슬립', '미끄럼', '스크래치', '마모', 'slip', 'scratch', 'abrasion', 'friction', '마찰'] },
+    { id: 'adhesion', w: ['밀착', '박리', '들뜸', 'adhesion', 'peel', 'delamin', '프라이머'] },
+    { id: 'gloss', w: ['광택', '헤이즈', '흐림', 'gloss', 'haze', 'blush', '백화'] }
+  ];
+
+  /* ---------- 유틸 ---------- */
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, cls, txt) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (txt !== undefined && txt !== null) n.textContent = txt;
+    return n;
+  }
+  function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function t(key) { return (I18N[state.lang] && I18N[state.lang][key]) || I18N.ko[key] || key; }
+  function nm(o) { return o[state.lang] || o.ko; }
+  function sysName(id) { for (var i = 0; i < SYS.length; i++) { if (SYS[i].id === id) return state.lang === 'en' ? SYS[i].en : SYS[i].ko; } return id; }
+  function sysFull(id) { for (var i = 0; i < SYS.length; i++) { if (SYS[i].id === id) return state.lang === 'en' ? SYS[i].enFull : SYS[i].koFull; } return id; }
+  function appName(id) { for (var i = 0; i < APPS.length; i++) { if (APPS[i].id === id) return state.lang === 'en' ? APPS[i].en : APPS[i].ko; } return id; }
+  function symName(id) { return SYM_BY_ID[id] ? nm(SYM_BY_ID[id]) : id; }
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+  function fmtDate(ts) {
+    var d = new Date(ts);
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
+  /* ---------- 상태 ---------- */
+  var state = {
+    lang: 'ko',
+    system: '',
+    app: '',
+    symptoms: [],
+    free: '',
+    last: null,       /* 마지막 진단 입력 */
+    draft: '',        /* 생성된 초안 */
+    draftOpen: false,
+    aiText: '',
+    aiError: ''
+  };
+
+  /* ---------- 저장소 ---------- */
+  var LS_LANG = 'cts.lang', LS_CFG = 'cts.cfg', LS_HIST = 'cts.history';
+  function storeGet(k, d) { try { var v = window.localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
+  function storeSet(k, v) { try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function storeDel(k) { try { window.localStorage.removeItem(k); return true; } catch (e) { return false; } }
+  function xorStr(s) {
+    var key = 'cts-2026-key', out = '';
+    for (var i = 0; i < s.length; i++) out += String.fromCharCode(s.charCodeAt(i) ^ key.charCodeAt(i % key.length));
+    return out;
+  }
+  function b64enc(s) { try { return window.btoa(unescape(encodeURIComponent(s))); } catch (e) { return ''; } }
+  function b64dec(s) { try { return decodeURIComponent(escape(window.atob(s))); } catch (e) { return ''; } }
+  function getKey() {
+    var raw = storeGet(LS_CFG, '');
+    if (!raw) return '';
+    try { var o = JSON.parse(b64dec(raw)); return (o && o.k) ? b64dec(xorStr(o.k)) : ''; } catch (e) { return ''; }
+  }
+  function setKey(k) {
+    var o = { k: b64enc(xorStr(k)), t: Date.now() };
+    return storeSet(LS_CFG, b64enc(JSON.stringify(o)));
+  }
+  function delKey() { storeDel(LS_CFG); }
+  function getHist() {
+    var raw = storeGet(LS_HIST, '[]');
+    try { var a = JSON.parse(raw); return Object.prototype.toString.call(a) === '[object Array]' ? a : []; } catch (e) { return []; }
+  }
+  function setHist(a) { return storeSet(LS_HIST, JSON.stringify(a.slice(0, 60))); }
+
+  /* ---------- 진단 엔진 ---------- */
+  function inferSymptoms(text) {
+    var out = [], low = String(text || '').toLowerCase();
+    for (var i = 0; i < KW.length; i++) {
+      for (var j = 0; j < KW[i].w.length; j++) {
+        if (low.indexOf(KW[i].w[j].toLowerCase()) >= 0) { out.push(KW[i].id); break; }
+      }
+    }
+    return out;
+  }
+
+  function analyze(inp) {
+    var sys = inp.system || 'wb';
+    var app = inp.app || '';
+    var symIds = [];
+    var k;
+    var inSyms = (inp.symptoms || []).slice(0, 3);
+    for (k = 0; k < inSyms.length; k++) {
+      if (SYM_BY_ID[inSyms[k]] && symIds.indexOf(inSyms[k]) < 0) symIds.push(inSyms[k]);
+    }
+    var inferred = [];
+    if (symIds.length === 0 && inp.free) {
+      inferred = inferSymptoms(inp.free);
+      for (k = 0; k < inferred.length && symIds.length < 3; k++) {
+        if (symIds.indexOf(inferred[k]) < 0) symIds.push(inferred[k]);
+      }
+    }
+    if (symIds.length === 0) {
+      return {
+        unmatched: true, sys: sys, app: app, symIds: [], inferred: [], symptomNames: [],
+        causes: [], recs: [], families: [], checks: []
+      };
+    }
+    var causes = [], seen = {};
+    for (k = 0; k < symIds.length; k++) {
+      var s = SYM_BY_ID[symIds[k]];
+      for (var c = 0; c < s.causes.length; c++) {
+        var cause = s.causes[c];
+        if (cause.sys && cause.sys.indexOf(sys) < 0) continue;
+        var key = nm(cause);
+        if (seen[key]) continue;
+        seen[key] = 1;
+        causes.push({ text: nm(cause), sym: s.id });
+      }
+    }
+    if (causes.length > 7) causes = causes.slice(0, 7);
+
+    /* 제품 추천: 시스템 일치 → 분야 일치 순으로 점수화 */
+    var scored = [], added = {};
+    for (k = 0; k < symIds.length; k++) {
+      var sy = SYM_BY_ID[symIds[k]];
+      for (var r = 0; r < sy.recs.length; r++) {
+        var pid = sy.recs[r];
+        if (added[pid]) continue;
+        var p = P[pid];
+        if (!p) continue;
+        if (p.sys.indexOf(sys) < 0) continue;
+        var score = 100 - r * 4;
+        if (p.apps && app && p.apps.indexOf(app) >= 0) score += 12;
+        if (p.apps && app && p.apps.indexOf(app) < 0) score -= 8;
+        if (app === 'powder' && !(p.apps && p.apps.indexOf('powder') >= 0)) score -= 10;
+        scored.push({ id: pid, score: score });
+        added[pid] = 1;
+      }
+    }
+    scored.sort(function (a, b) { return b.score - a.score; });
+    var recs = [];
+    for (k = 0; k < scored.length && recs.length < 5; k++) {
+      var pp = P[scored[k].id];
+      recs.push({ id: scored[k].id, name: pp.name, fam: nm(pp.fam), why: nm(pp.why), dose: nm(pp.dose), url: purl(scored[k].id), group: pp.g });
+    }
+
+    /* 제품이 부족하면 제품군 단위 제안을 보강 */
+    var famSet = [], f;
+    for (k = 0; k < symIds.length; k++) {
+      var fs = SYM_BY_ID[symIds[k]].families;
+      for (f = 0; f < fs.length; f++) if (famSet.indexOf(fs[f]) < 0) famSet.push(fs[f]);
+    }
+    if (sys === 'pl' && famSet.indexOf('pa') < 0) famSet.push('pa');
+    var families = [];
+    for (k = 0; k < famSet.length; k++) {
+      var g = GROUP[famSet[k]];
+      if (!g) continue;
+      families.push({ id: famSet[k], name: nm(g), url: g.url });
+    }
+
+    var checks = [], cs = {};
+    for (k = 0; k < symIds.length; k++) {
+      var ck = SYM_BY_ID[symIds[k]].checks;
+      for (var q = 0; q < ck.length; q++) {
+        var txt = nm(ck[q]);
+        if (cs[txt]) continue;
+        cs[txt] = 1;
+        checks.push({ text: txt, sym: symIds[k] });
+      }
+    }
+    if (checks.length > 7) checks = checks.slice(0, 7);
+
+    return {
+      sys: sys, app: app, symIds: symIds, inferred: inferred,
+      symptomNames: symIds.map(symName),
+      causes: causes, recs: recs, families: families, checks: checks
+    };
+  }
+
+  /* ---------- 투입 순서·주의 (시스템별) ---------- */
+  var PROC = {
+    wb: [
+      { ko: '습윤·분산제는 안료 투입 전 수상에 먼저 넣고 균일하게 분산시킨 뒤 안료를 넣습니다.', en: 'Add the wetting/dispersing additive to the aqueous phase before pigment, mix evenly, then add pigment.' },
+      { ko: '소포제는 분산 전 1/2, 분산 후 저속(500 rpm 이하) 교반에서 1/2을 후첨합니다.', en: 'Add half the defoamer before dispersion and half post-addition under low shear (below 500 rpm).' },
+      { ko: '레올로지 조절제는 pH 8–9로 조정한 뒤 고전단 교반하면서 서서히 넣습니다.', en: 'Adjust pH to 8–9, then add the rheology additive slowly under high shear.' },
+      { ko: '표면조절제는 최종 저속 혼합 단계에서 후첨하고 과량 투입을 피합니다.', en: 'Post-add the surface additive in the final low-shear step and avoid overdosing.' }
+    ],
+    sb: [
+      { ko: '습윤·분산제를 선첨가한 뒤 안료를 분산합니다.', en: 'Pre-add the wetting/dispersing additive, then disperse the pigment.' },
+      { ko: '소포제는 점도가 높은 분산 단계에서 투입해 공기 배출을 돕습니다.', en: 'Add the defoamer during the high-viscosity dispersion step to help air release.' },
+      { ko: '레올로지 조절제는 프리겔 또는 분말을 서서히 분산시키고 충분한 전단을 줍니다.', en: 'Disperse the rheology additive as a pre-gel or powder slowly, with enough shear.' },
+      { ko: '표면조절제는 최종 저속 혼합에서 후첨하며, 과량은 재도포 밀착을 떨어뜨립니다.', en: 'Post-add the surface additive in the final low-shear mix; overdosing hurts recoat adhesion.' }
+    ],
+    sf: [
+      { ko: '무용제·UV는 점도가 높아 기포가 빠지기 어려우므로 소포제는 소량부터, 진공 탈포를 병행합니다.', en: 'Solvent-free/UV systems trap air: start with low defoamer levels and use vacuum deaeration.' },
+      { ko: '표면조절제는 0.05–0.2%에서 시작해 슬립·레벨링을 확인합니다.', en: 'Start the surface additive at 0.05–0.2% and check slip and leveling.' },
+      { ko: 'UV 시스템은 첨가제가 경화(산소 억제·흡수)를 방해하지 않는지 확인합니다.', en: 'In UV systems verify the additive does not interfere with cure (oxygen inhibition, absorption).' },
+      { ko: '온도 상승에 따른 점도 프로파일 변화를 측정해 투입량을 정합니다.', en: 'Measure the viscosity profile versus temperature before fixing the dosage.' }
+    ],
+    pl: [
+      { ko: '필러 고충전 시스템은 필러 고형분 대비로 분산제를 증량합니다.', en: 'In highly filled systems, raise the dispersant on filler solids.' },
+      { ko: '컴파운딩 용융 구간에서 분산 상태를 확인하고 압출 2회로 재현성을 봅니다.', en: 'Check dispersion in the melt zone and confirm repeatability with a second extrusion pass.' },
+      { ko: '슬립·이형 성분은 마스터배치로 희석해 투입해 분산 불균일을 줄입니다.', en: 'Feed slip or release agents as a masterbatch to avoid uneven dispersion.' },
+      { ko: '사출·압출 전단 조건에 따른 분산 불균일과 마이그레이션을 확인합니다.', en: 'Check dispersion uniformity and migration against injection or extrusion shear.' }
+    ]
+  };
+  var SYSCAUTION = {
+    wb: { ko: '수계는 pH·소포제 상용성·동결 안정성을 함께 확인하세요.', en: 'For aqueous systems also check pH, defoamer compatibility and freeze-thaw stability.' },
+    sb: { ko: '용제계는 수지 상용성(용해도 파라미터)과 재도포 밀착을 확인하세요.', en: 'For solvent-borne systems check binder compatibility (solubility parameters) and recoat adhesion.' },
+    sf: { ko: '무용제·UV는 점도와 경화 저해 여부를 먼저 확인하세요.', en: 'For solvent-free/UV check viscosity and cure inhibition first.' },
+    pl: { ko: '플라스틱은 컴파운딩 전단과 마이그레이션(이형·슬립)을 확인하세요.', en: 'For plastics check compounding shear and migration of release/slip agents.' }
+  };
+
+  /* ---------- 렌더: 칩 ---------- */
+  function renderChips() {
+    var i, b;
+    var sysBox = $('sysChips'); clear(sysBox);
+    for (i = 0; i < SYS.length; i++) {
+      b = el('button', 'chip' + (state.system === SYS[i].id ? ' on' : ''), state.lang === 'en' ? SYS[i].enFull : SYS[i].koFull);
+      b.type = 'button';
+      b.setAttribute('data-v', SYS[i].id);
+      b.setAttribute('aria-pressed', state.system === SYS[i].id ? 'true' : 'false');
+      sysBox.appendChild(b);
+    }
+    var appBox = $('appChips'); clear(appBox);
+    for (i = 0; i < APPS.length; i++) {
+      b = el('button', 'chip' + (state.app === APPS[i].id ? ' on' : ''), state.lang === 'en' ? APPS[i].en : APPS[i].ko);
+      b.type = 'button';
+      b.setAttribute('data-v', APPS[i].id);
+      b.setAttribute('aria-pressed', state.app === APPS[i].id ? 'true' : 'false');
+      appBox.appendChild(b);
+    }
+    var symBox = $('symChips'); clear(symBox);
+    for (i = 0; i < SYM.length; i++) {
+      var on = state.symptoms.indexOf(SYM[i].id) >= 0;
+      b = el('button', 'chip sym' + (on ? ' on' : ''));
+      b.type = 'button';
+      b.setAttribute('data-v', SYM[i].id);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.appendChild(document.createTextNode(nm(SYM[i])));
+      var small = el('small', null, nm(SYM[i].tag));
+      b.appendChild(small);
+      symBox.appendChild(b);
+    }
+  }
+
+  /* ---------- 렌더: 결과 ---------- */
+  function sectionCard(num, title) {
+    var card = el('div', 'card');
+    var h = el('h2');
+    var n = el('span', 'num', num);
+    var s = el('span', null, title);
+    h.appendChild(n); h.appendChild(s);
+    card.appendChild(h);
+    return card;
+  }
+
+  function renderResult() {
+    var box = $('result'); clear(box);
+    var res = state.last;
+    if (!res) return;
+    var a = analyze(res);
+
+    var head = el('div', 'card');
+    var top = el('div', 'row');
+    var badge = el('span', 'badge' + (state.aiText ? ' ai' : ''));
+    badge.appendChild(el('span', 'dot'));
+    badge.appendChild(document.createTextNode(state.aiText ? t('engineAi') : t('engineRule')));
+    top.appendChild(badge);
+    var meta = el('span', 'badge', sysFull(a.sys) + (a.app ? ' · ' + appName(a.app) : ''));
+    top.appendChild(meta);
+    head.appendChild(top);
+    var title = el('div', 'res-title', a.symptomNames.join(' · '));
+    head.appendChild(title);
+    if (a.inferred.length && res.symptoms.length === 0) {
+      var inf = el('p', 'hint', t('suffixInfer') + ': ' + a.inferred.map(symName).join(', '));
+      head.appendChild(inf);
+    }
+    if (res.free) {
+      var fq = el('p', 'quote', '“' + res.free + '”');
+      head.appendChild(fq);
+    }
+    box.appendChild(head);
+
+    if (a.unmatched) {
+      var uc = sectionCard('!', t('resTitle'));
+      uc.appendChild(el('p', 'note', t('noMatch')));
+      box.appendChild(uc);
+      bindResultButtons();
+      return;
+    }
+
+    /* 원인 */
+    var c1 = sectionCard('1', t('c1'));
+    var ul = el('ul', 'causes');
+    for (var i = 0; i < a.causes.length; i++) ul.appendChild(el('li', null, a.causes[i].text));
+    c1.appendChild(ul);
+    box.appendChild(c1);
+
+    /* 추천 */
+    var c2 = sectionCard('2', t('c2'));
+    if (!a.recs.length) {
+      c2.appendChild(el('p', 'hint', state.lang === 'en'
+        ? 'No single product is proposed for this combination; see the product group pages below and confirm with the official TDS.'
+        : '이 조합에 단정할 제품은 제시하지 않습니다. 아래 제품군 페이지와 공식 TDS로 확인하세요.'));
+    }
+    for (var r = 0; r < a.recs.length; r++) {
+      var rec = a.recs[r];
+      var d = el('div', 'rec');
+      var tp = el('div', 'rec-top');
+      tp.appendChild(el('span', 'rec-name', rec.name));
+      tp.appendChild(el('span', 'rec-fam', rec.fam));
+      d.appendChild(tp);
+      d.appendChild(el('div', 'rec-why', rec.why));
+      var mt = el('div', 'rec-meta');
+      var dsp = el('span');
+      dsp.appendChild(el('b', null, t('dose') + ': '));
+      dsp.appendChild(document.createTextNode(rec.dose));
+      mt.appendChild(dsp);
+      var lk = el('a', null, t('view') + ' ↗');
+      lk.href = rec.url;
+      lk.target = '_blank';
+      lk.rel = 'noopener noreferrer';
+      mt.appendChild(lk);
+      d.appendChild(mt);
+      c2.appendChild(d);
+    }
+    if (a.families.length) {
+      var fh = el('div', 'group-head', t('c5'));
+      c2.appendChild(fh);
+      var fams = el('div', 'families');
+      for (var f = 0; f < a.families.length; f++) {
+        var fa = el('a', null, a.families[f].name + ' ↗');
+        fa.href = a.families[f].url;
+        fa.target = '_blank';
+        fa.rel = 'noopener noreferrer';
+        fams.appendChild(fa);
+      }
+      c2.appendChild(fams);
+    }
+    box.appendChild(c2);
+
+    /* 투입·순서 */
+    var c3 = sectionCard('3', t('c3'));
+    var ol = el('ol', 'proc');
+    var proc = PROC[a.sys] || PROC.wb;
+    for (var p = 0; p < proc.length; p++) ol.appendChild(el('li', null, nm(proc[p])));
+    c3.appendChild(ol);
+    var cau = el('p', 'note', nm(SYSCAUTION[a.sys] || SYSCAUTION.wb));
+    c3.appendChild(cau);
+    box.appendChild(c3);
+
+    /* 체크리스트 */
+    var c4 = sectionCard('4', t('c4'));
+    var cl = el('ul', 'checklist');
+    for (var c = 0; c < a.checks.length; c++) {
+      var li = el('li');
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.id = 'chk' + c;
+      var lab = el('label', null, a.checks[c].text);
+      lab.setAttribute('for', 'chk' + c);
+      li.appendChild(cb); li.appendChild(lab);
+      cl.appendChild(li);
+    }
+    c4.appendChild(cl);
+    box.appendChild(c4);
+
+    /* AI 섹션 */
+    var c5 = sectionCard('AI', t('aiTitle'));
+    c5.appendChild(el('p', 'hint', aiHintText()));
+    if (state.aiText) {
+      var out = el('div', 'aiout', state.aiText);
+      c5.appendChild(out);
+      c5.appendChild(el('p', 'note', t('aiNotice')));
+    }
+    if (state.aiError) c5.appendChild(el('p', 'note', state.aiError));
+    box.appendChild(c5);
+
+    /* 액션 */
+    var act = el('div', 'card');
+    var row1 = el('div', 'actions');
+    var bDraft = el('button', 'btn btn-primary btn-sm', t('btnDraft'));
+    bDraft.type = 'button'; bDraft.id = 'btnDraft';
+    row1.appendChild(bDraft);
+    var bSave = el('button', 'btn btn-ghost btn-sm', t('btnSave'));
+    bSave.type = 'button'; bSave.id = 'btnSave';
+    row1.appendChild(bSave);
+    var bAi = el('button', 'btn btn-ghost btn-sm', t('btnAi'));
+    bAi.type = 'button'; bAi.id = 'btnAi';
+    row1.appendChild(bAi);
+    act.appendChild(row1);
+
+    var row2 = el('div', 'actions mt8');
+    var dlLabel = el('span', 'hint dl-label', t('btnDl'));
+    row2.appendChild(dlLabel);
+    var dg = el('div', 'dlgroup');
+    var exts = ['md', 'doc', 'txt'];
+    for (var e = 0; e < exts.length; e++) {
+      var bd = el('button', 'btn btn-ghost btn-sm', exts[e] === 'md' ? '.md' : (exts[e] === 'doc' ? '.doc' : '.txt'));
+      bd.type = 'button';
+      bd.setAttribute('data-dl', exts[e]);
+      dg.appendChild(bd);
+    }
+    row2.appendChild(dg);
+    act.appendChild(row2);
+    box.appendChild(act);
+
+    /* 초안 */
+    if (state.draftOpen) {
+      var dc = sectionCard('D', t('draftTitle'));
+      dc.appendChild(el('p', 'hint', t('draftOpen')));
+      var ta = document.createElement('textarea');
+      ta.id = 'draftText';
+      ta.rows = 14;
+      ta.value = state.draft;
+      ta.setAttribute('readonly', 'readonly');
+      ta.setAttribute('spellcheck', 'false');
+      var dw = el('div', 'draftbox');
+      dw.appendChild(ta);
+      dc.appendChild(dw);
+      var drow = el('div', 'actions mt8');
+      var bc = el('button', 'btn btn-ghost btn-sm', t('copy'));
+      bc.type = 'button'; bc.id = 'btnCopy';
+      drow.appendChild(bc);
+      dc.appendChild(drow);
+      box.appendChild(dc);
+    }
+
+    bindResultButtons();
+    var status = $('statusMsg');
+    if (status) status.textContent = '';
+  }
+
+  function aiHintText() {
+    if (getKey()) return state.lang === 'en' ? 'Your saved key is used only when you press AI deep analysis. The rule engine result above always stays available.' : '저장된 키는 “AI 정밀 분석”을 누를 때만 사용됩니다. 위 규칙 엔진 결과는 항상 그대로 사용할 수 있습니다.';
+    return t('aiNoKey');
+  }
+
+  /* ---------- 고객 응대 초안 ---------- */
+  function buildDraft(inp) {
+    var a = analyze(inp);
+    var ko = state.lang !== 'en';
+    var L = [];
+    var subj = ko
+      ? '[기술지원] ' + a.symptomNames.join('·') + ' 원인 분석 및 첨가제 제안 (' + sysName(a.sys) + (a.app ? '/' + appName(a.app) : '') + ')'
+      : '[Technical support] ' + a.symptomNames.join(' / ') + ' — cause analysis and additive proposal (' + sysName(a.sys) + (a.app ? '/' + appName(a.app) : '') + ')';
+    L.push((ko ? '제목: ' : 'Subject: ') + subj);
+    L.push('');
+    L.push(ko ? '안녕하세요, 담당자님.' : 'Hello,');
+    L.push('');
+    if (ko) {
+      L.push('문의하신 ' + a.symptomNames.join('·') + ' 건에 대해 공개 기술자료와 일반 첨가제 공학 기준으로 정리한 1차 분석을 아래와 같이 전달드립니다.');
+    } else {
+      L.push('Below is a first-pass analysis of the ' + a.symptomNames.join(' / ') + ' issue you raised, based on public technical information and general additive technology.');
+    }
+    L.push('');
+    L.push(ko ? '1. 추정 원인' : '1. Likely causes');
+    for (var i = 0; i < a.causes.length; i++) L.push('- ' + a.causes[i].text);
+    L.push('');
+    L.push(ko ? '2. 권장 첨가제 계열' : '2. Recommended additive families');
+    if (a.recs.length) {
+      for (var r = 0; r < a.recs.length; r++) {
+        var rec = a.recs[r];
+        L.push('- ' + rec.name + ' (' + rec.fam + ') — ' + rec.why);
+        L.push('  ' + (ko ? '권장 시작 투입량' : 'Suggested starting dosage') + ': ' + rec.dose);
+        L.push('  ' + rec.url);
+      }
+    } else {
+      L.push(ko ? '- 시스템 조건을 확인한 뒤 제품군 페이지에서 선정하는 것을 권장드립니다.' : '- We recommend selecting from the product group pages after confirming system conditions.');
+      for (var f0 = 0; f0 < a.families.length; f0++) L.push('  ' + a.families[f0].name + ': ' + a.families[f0].url);
+    }
+    L.push('');
+    L.push(ko ? '3. 투입 순서·주의사항' : '3. Addition order and precautions');
+    var proc = PROC[a.sys] || PROC.wb;
+    for (var p = 0; p < proc.length; p++) L.push('- ' + nm(proc[p]));
+    L.push('- ' + nm(SYSCAUTION[a.sys] || SYSCAUTION.wb));
+    L.push('');
+    L.push(ko ? '4. 제안하는 랩 테스트' : '4. Proposed lab tests');
+    for (var c = 0; c < a.checks.length; c++) L.push('[ ] ' + a.checks[c].text);
+    L.push('');
+    L.push(ko ? '5. 참고 사항' : '5. Notes');
+    L.push(ko
+      ? '본 내용은 공개 기술정보 기반의 참고 가이드입니다. 실제 적용 전 공식 TDS/SDS를 확인하고, 귀사 시스템에서 배합 적합성 테스트를 진행해 주시기 바랍니다. 최종 제품 선정과 투입량은 수지·안료·공정 조건에 따라 달라질 수 있습니다.'
+      : 'This content is a reference guide based on public technical information. Please confirm the official TDS/SDS and run formulation compatibility tests in your system before use. Final product selection and dosage depend on binder, pigment and process conditions.');
+    L.push('');
+    L.push(ko ? '필요하시면 위 테스트 항목을 함께 조정해 샘플 평가를 진행하겠습니다. 감사합니다.' : 'If helpful, we can adjust these test items together and run a sample evaluation. Thank you.');
+    L.push('');
+    L.push(ko ? '[담당자명]' : '[Your name]');
+    L.push(ko ? '[회사 / 연락처]' : '[Company / contact]');
+    return L.join('\n');
+  }
+
+  /* ---------- 문서 내보내기 ---------- */
+  function buildMarkdown(inp, withDraft) {
+    var a = analyze(inp);
+    var ko = state.lang !== 'en';
+    var L = [];
+    L.push('# ' + (ko ? '화학제품 기술지원 진단' : 'ChemTech Support diagnosis'));
+    L.push('');
+    L.push('- ' + (ko ? '일시' : 'Date') + ': ' + fmtDate(inp.ts || Date.now()));
+    L.push('- ' + (ko ? '시스템' : 'System') + ': ' + sysFull(a.sys));
+    L.push('- ' + (ko ? '적용 분야' : 'Application') + ': ' + (a.app ? appName(a.app) : (ko ? '미지정' : 'not set')));
+    L.push('- ' + (ko ? '증상' : 'Symptoms') + ': ' + a.symptomNames.join(', '));
+    if (inp.free) L.push('- ' + (ko ? '자유 입력' : 'Description') + ': ' + inp.free);
+    L.push('');
+    L.push('## ' + t('c1'));
+    for (var i = 0; i < a.causes.length; i++) L.push('- ' + a.causes[i].text);
+    L.push('');
+    L.push('## ' + t('c2'));
+    for (var r = 0; r < a.recs.length; r++) {
+      L.push('### ' + a.recs[r].name + ' — ' + a.recs[r].fam);
+      L.push(a.recs[r].why);
+      L.push('- ' + t('dose') + ': ' + a.recs[r].dose);
+      L.push('- ' + a.recs[r].url);
+      L.push('');
+    }
+    if (a.families.length) {
+      L.push('## ' + t('c5'));
+      for (var f = 0; f < a.families.length; f++) L.push('- ' + a.families[f].name + ': ' + a.families[f].url);
+      L.push('');
+    }
+    L.push('## ' + t('c3'));
+    var proc = PROC[a.sys] || PROC.wb;
+    for (var p = 0; p < proc.length; p++) L.push((p + 1) + '. ' + nm(proc[p]));
+    L.push('');
+    L.push('## ' + t('c4'));
+    for (var c = 0; c < a.checks.length; c++) L.push('- [ ] ' + a.checks[c].text);
+    L.push('');
+    if (withDraft && state.draft) {
+      L.push('## ' + t('draftTitle'));
+      L.push('');
+      L.push('```');
+      L.push(state.draft);
+      L.push('```');
+      L.push('');
+    }
+    L.push('---');
+    L.push(t('disc'));
+    return L.join('\n');
+  }
+
+  function buildDocHtml(inp) {
+    var md = buildMarkdown(inp, true);
+    var lines = md.split('\n'), html = [];
+    html.push('<!DOCTYPE html><html><head><meta charset="utf-8"><title>ChemTech Support</title>');
+    html.push('<style>body{font-family:"Malgun Gothic",sans-serif;font-size:11pt;line-height:1.6;color:#14252c}h1{font-size:16pt}h2{font-size:12.5pt;color:#075260;margin-top:18px}h3{font-size:11.5pt;margin-bottom:4px}p{margin:4px 0}li{margin:3px 0}pre{white-space:pre-wrap;font-family:inherit;background:#f5f8f9;padding:10px;border:1px solid #dbe5e9}</style>');
+    html.push('</head><body>');
+    var inPre = false;
+    for (var i = 0; i < lines.length; i++) {
+      var ln = lines[i];
+      if (ln.indexOf('```') === 0) {
+        html.push(inPre ? '</pre>' : '<pre>');
+        inPre = !inPre;
+        continue;
+      }
+      if (inPre) { html.push(esc(ln)); continue; }
+      if (ln.indexOf('### ') === 0) html.push('<h3>' + esc(ln.slice(4)) + '</h3>');
+      else if (ln.indexOf('## ') === 0) html.push('<h2>' + esc(ln.slice(3)) + '</h2>');
+      else if (ln.indexOf('# ') === 0) html.push('<h1>' + esc(ln.slice(2)) + '</h1>');
+      else if (ln.indexOf('- ') === 0) html.push('<div>• ' + esc(ln.slice(2)) + '</div>');
+      else if (/^\d+\.\s/.test(ln)) html.push('<div>' + esc(ln) + '</div>');
+      else if (ln === '---') html.push('<hr>');
+      else if (ln === '') html.push('<p></p>');
+      else html.push('<div>' + esc(ln) + '</div>');
+    }
+    if (inPre) html.push('</pre>');
+    html.push('</body></html>');
+    return html.join('\n');
+  }
+
+  function download(name, text, mime) {
+    try {
+      var blob = new Blob([text], { type: mime + ';charset=utf-8' });
+      if (!window.URL || !window.URL.createObjectURL) return false;
+      var url = window.URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { document.body.removeChild(a); window.URL.revokeObjectURL(url); }, 1200);
+      return true;
+    } catch (e) { return false; }
+  }
+  function stamp() {
+    var d = new Date();
+    return '' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '-' + pad2(d.getHours()) + pad2(d.getMinutes());
+  }
+  function fileName(ext) {
+    var a = state.last ? analyze(state.last) : null;
+    var base = 'chemtech-' + (a ? a.symIds[0] : 'diagnosis') + '-' + stamp();
+    return base + '.' + ext;
+  }
+
+  /* ---------- AI (Groq) ---------- */
+  var AI_SYS = 'You are a senior technical support engineer for coatings, inks, plastics and adhesives additives. Answer only from public technical knowledge. You may reference BYK public product groups and product names, but never invent product names, prices or customer data. Be concrete and cautious: state assumptions and mark uncertainty. Keep it under 450 words, no markdown tables.';
+
+  window.groqCall = function (key, prompt, cb) {
+    if (typeof window.fetch !== 'function') { cb(new Error('no fetch')); return; }
+    window.fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+      body: JSON.stringify({
+        model: 'openai/gpt-oss-20b',
+        temperature: 0.3,
+        max_completion_tokens: 1400,
+        messages: [
+          { role: 'system', content: AI_SYS },
+          { role: 'user', content: prompt }
+        ]
+      })
+    }).then(function (res) {
+      if (!res.ok) {
+        return res.text().then(function (txt) { throw new Error('HTTP ' + res.status + ' ' + String(txt).slice(0, 160)); });
+      }
+      return res.json();
+    }).then(function (j) {
+      var txt = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+      if (!txt) throw new Error('empty response');
+      cb(null, txt);
+    }).catch(function (e) { cb(e); });
+  };
+
+  function buildAiPrompt(inp) {
+    var a = analyze(inp);
+    var ko = state.lang !== 'en';
+    var L = [];
+    L.push(ko ? '다음 현장 문의에 대해 심층 기술 상담을 작성해 주세요.' : 'Write a deep technical consultation for the following field inquiry.');
+    L.push((ko ? '시스템: ' : 'System: ') + sysFull(a.sys));
+    L.push((ko ? '적용 분야: ' : 'Application: ') + (a.app ? appName(a.app) : '-'));
+    L.push((ko ? '증상: ' : 'Symptoms: ') + a.symptomNames.join(', '));
+    if (inp.free) L.push((ko ? '현장 설명: ' : 'Field description: ') + inp.free);
+    L.push('');
+    L.push(ko
+      ? '아래 형식으로 간결하게 정리해 주세요:\n1) 핵심 원인 가설 3–5개 (가능성 순)\n2) 권장 첨가제 계열 2–4개와 각각의 작용 기구, 시작 투입량 범위\n3) 투입 순서·공정 주의사항\n4) 확인해야 할 랩 테스트 4–6개\n5) 놓치기 쉬운 리스크'
+      : 'Use this structure:\n1) Three to five cause hypotheses, most likely first\n2) Two to four additive families with mechanism and starting dosage range\n3) Addition order and process precautions\n4) Four to six confirmatory lab tests\n5) Risks easy to miss');
+    L.push(ko ? '공개 정보 범위에서만 답하고, 확실하지 않으면 불확실하다고 명시하세요. 마지막에 공식 TDS/SDS 확인 필요 문구를 넣으세요.' : 'Stay within public information, flag uncertainty explicitly, and close with a note to confirm the official TDS/SDS.');
+    return L.join('\n');
+  }
+
+  function runAi() {
+    if (!state.last) return;
+    var key = getKey();
+    if (!key) {
+      state.aiError = t('aiNoKey');
+      renderResult();
+      return;
+    }
+    state.aiError = '';
+    var btn = $('btnAi');
+    if (btn) { btn.disabled = true; btn.textContent = t('aiRunning'); }
+    window.groqCall(key, buildAiPrompt(state.last), function (err, txt) {
+      if (err) {
+        state.aiError = t('aiFail') + ' (' + String(err.message || err) + ')';
+        state.aiText = '';
+      } else {
+        state.aiText = txt;
+        state.aiError = '';
+      }
+      renderResult();
+    });
+  }
+
+  /* ---------- 이력 ---------- */
+  function saveHistory() {
+    if (!state.last) return false;
+    var a = analyze(state.last);
+    if (a.unmatched) return false;
+    var arr = getHist();
+    var item = {
+      id: 'h' + Date.now() + Math.floor(Math.random() * 1000),
+      ts: Date.now(),
+      system: state.last.system,
+      app: state.last.app,
+      symptoms: state.last.symptoms.slice(0),
+      free: state.last.free,
+      engine: state.aiText ? 'ai' : 'rule',
+      label: a.symptomNames.join(' · ')
+    };
+    arr.unshift(item);
+    setHist(arr);
+    renderHist();
+    var box = $('result');
+    if (box) {
+      var msg = el('p', 'note info', t('saved'));
+      msg.id = 'statusMsg';
+      box.appendChild(msg);
+      if (msg.scrollIntoView) msg.scrollIntoView({ block: 'nearest' });
+    }
+    return true;
+  }
+
+  function renderHist() {
+    var box = $('histList');
+    if (!box) return;
+    clear(box);
+    var arr = getHist();
+    var cnt = $('histCount');
+    if (cnt) cnt.textContent = String(arr.length);
+    if (!arr.length) { box.appendChild(el('p', 'hint', t('histEmpty'))); return; }
+    for (var i = 0; i < arr.length; i++) {
+      var it = arr[i];
+      var d = el('div', 'hist-item');
+      var when = el('div', 'hist-when');
+      when.appendChild(el('span', null, fmtDate(it.ts)));
+      var bd = el('span', 'badge', it.engine === 'ai' ? t('engineAi') : t('engineRule'));
+      when.appendChild(bd);
+      d.appendChild(when);
+      d.appendChild(el('div', 'hist-title', it.label || t('histTitle')));
+      d.appendChild(el('div', 'hist-sub', sysName(it.system) + (it.app ? ' · ' + appName(it.app) : '') + (it.free ? ' · ' + it.free.slice(0, 40) + (it.free.length > 40 ? '…' : '') : '')));
+      var row = el('div', 'actions');
+      var bo = el('button', 'btn btn-ghost btn-sm', t('histOpen'));
+      bo.type = 'button'; bo.setAttribute('data-open', it.id);
+      row.appendChild(bo);
+      var bdel = el('button', 'btn btn-ghost btn-sm', t('histDel'));
+      bdel.type = 'button'; bdel.setAttribute('data-del', it.id);
+      row.appendChild(bdel);
+      d.appendChild(row);
+      box.appendChild(d);
+    }
+  }
+
+  function openHistItem(id) {
+    var arr = getHist(), target = null;
+    for (var i = 0; i < arr.length; i++) if (arr[i].id === id) target = arr[i];
+    if (!target) return;
+    state.system = target.system || '';
+    state.app = target.app || '';
+    state.symptoms = (target.symptoms || []).slice(0);
+    state.free = target.free || '';
+    state.last = { system: state.system, app: state.app, symptoms: state.symptoms.slice(0), free: state.free, ts: target.ts };
+    state.aiText = '';
+    state.draftOpen = false;
+    state.draft = '';
+    state.aiError = '';
+    $('freeText').value = state.free;
+    $('cnt').textContent = String(state.free.length);
+    renderChips();
+    renderResult();
+    switchTab('diag');
+    var box = $('result');
+    if (box && box.scrollIntoView) box.scrollIntoView({ block: 'start' });
+  }
+
+  /* ---------- 탭 ---------- */
+  function switchTab(name) {
+    var tabs = document.querySelectorAll('.tab');
+    for (var i = 0; i < tabs.length; i++) {
+      var on = tabs[i].getAttribute('data-tab') === name;
+      tabs[i].className = 'tab' + (on ? ' on' : '');
+      tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+    var panels = document.querySelectorAll('.panel');
+    for (var p = 0; p < panels.length; p++) {
+      panels[p].className = panels[p].className.replace(/\s*on\b/g, '');
+      if (panels[p].id === 'panel-' + name) panels[p].className += ' on';
+    }
+    if (name === 'hist') renderHist();
+    if (name === 'set') renderSettings();
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- 설정 ---------- */
+  function renderSettings() {
+    var key = getKey();
+    var st = $('keyStatus');
+    if (!st) return;
+    st.className = 'status' + (key ? ' ok' : '');
+    if (key) {
+      st.textContent = t('statusOk') + key.slice(-4);
+    } else {
+      st.textContent = t('statusNo');
+    }
+    var langNow = $('langNow');
+    if (langNow) langNow.textContent = state.lang.toUpperCase();
+    var hc = $('histCount');
+    if (hc) hc.textContent = String(getHist().length);
+  }
+
+  /* ---------- 언어 ---------- */
+  function applyLang(lang) {
+    state.lang = lang === 'en' ? 'en' : 'ko';
+    document.documentElement.setAttribute('lang', state.lang);
+    var koBtn = $('langKo'), enBtn = $('langEn');
+    if (koBtn) { koBtn.className = state.lang === 'ko' ? 'on' : ''; koBtn.setAttribute('aria-pressed', state.lang === 'ko' ? 'true' : 'false'); }
+    if (enBtn) { enBtn.className = state.lang === 'en' ? 'on' : ''; enBtn.setAttribute('aria-pressed', state.lang === 'en' ? 'true' : 'false'); }
+
+    $('appTitle').textContent = t('appTitle');
+    $('appSub').textContent = t('appSub');
+    $('tab-diag').textContent = t('tabDiag');
+    $('tab-hist').textContent = t('tabHist');
+    $('tab-set').textContent = t('tabSet');
+    $('tab-info').textContent = t('tabInfo');
+    $('lblSystem').textContent = t('lblSystem');
+    $('lblApp').textContent = t('lblApp');
+    $('lblSym').textContent = t('lblSym');
+    $('lblSymHint').textContent = t('lblSymHint');
+    $('lblFree').textContent = t('lblFree');
+    $('freeText').setAttribute('placeholder', t('freePh'));
+    $('btnRun').textContent = t('run');
+    $('btnReset').textContent = t('reset');
+    $('lblHist').textContent = t('hist');
+    $('lblHistHint').textContent = t('histHint');
+    $('btnHistExport').textContent = t('histExport');
+    $('btnHistClear').textContent = t('histClear');
+    $('lblAiSet').textContent = t('aiSet');
+    $('lblAiSetHint').textContent = t('aiSetHint');
+    $('lblKey').textContent = t('key');
+    $('btnKeySave').textContent = t('save');
+    $('btnKeyTest').textContent = t('test');
+    $('btnKeyDel').textContent = t('del');
+    $('lblModel').textContent = t('model');
+    $('lblEnd').textContent = t('end');
+    $('lblKeyNote').textContent = t('keyNote');
+    $('lblData').textContent = t('data');
+    $('lblLangNow').textContent = t('langNow');
+    $('lblHistCount').textContent = t('histCount');
+    $('btnWipeAll').textContent = t('wipe');
+    $('lblAbout').textContent = t('about');
+    $('about1').textContent = t('about1');
+    $('lblScope').textContent = t('scope');
+    $('lblDataPolicy').textContent = t('dataPolicy');
+    $('lblDisclaimer').textContent = t('disclaimer');
+    $('lblLinks').textContent = t('links');
+    $('discText').textContent = t('disc');
+    $('footDisc').textContent = t('disc');
+    renderChips();
+    renderHist();
+    renderSettings();
+    if (state.last) renderResult();
+  }
+
+  /* ---------- 폼 동작 ---------- */
+  function showError(msg) {
+    var box = $('errBox');
+    clear(box);
+    box.className = 'err';
+    box.textContent = msg;
+    if (box.scrollIntoView) box.scrollIntoView({ block: 'nearest' });
+    setTimeout(function () { box.className = 'sr'; }, 4000);
+  }
+  function hideError() { var box = $('errBox'); if (box) { box.className = 'sr'; clear(box); } }
+
+  function runDiagnosis() {
+    hideError();
+    var free = $('freeText').value.replace(/^\s+|\s+$/g, '');
+    state.free = free;
+    if (!state.system) { showError(t('errNeed')); return false; }
+    if (!state.symptoms.length && !free) { showError(t('errNeed')); return false; }
+    state.last = { system: state.system, app: state.app, symptoms: state.symptoms.slice(0), free: free, ts: Date.now() };
+    state.draftOpen = false;
+    state.draft = '';
+    state.aiText = '';
+    state.aiError = '';
+    renderResult();
+    var box = $('result');
+    if (box && box.scrollIntoView) box.scrollIntoView({ block: 'start' });
+    return true;
+  }
+
+  function bindResultButtons() {
+    var bDraft = $('btnDraft');
+    if (bDraft) bDraft.onclick = function () {
+      if (!state.last) return;
+      state.draft = buildDraft(state.last);
+      state.draftOpen = true;
+      renderResult();
+      var ta = $('draftText');
+      if (ta && ta.scrollIntoView) ta.scrollIntoView({ block: 'center' });
+    };
+    var bSave = $('btnSave');
+    if (bSave) bSave.onclick = function () { saveHistory(); };
+    var bAi = $('btnAi');
+    if (bAi) bAi.onclick = function () { runAi(); };
+    var bCopy = $('btnCopy');
+    if (bCopy) bCopy.onclick = function () { copyDraft(bCopy); };
+    var dls = document.querySelectorAll('#result [data-dl]');
+    for (var i = 0; i < dls.length; i++) {
+      dls[i].onclick = function () {
+        if (!state.last) return;
+        var ext = this.getAttribute('data-dl');
+        if (ext === 'md') download(fileName('md'), buildMarkdown(state.last, true), 'text/markdown');
+        else if (ext === 'doc') download(fileName('doc'), buildDocHtml(state.last), 'application/msword');
+        else download(fileName('txt'), buildMarkdown(state.last, true), 'text/plain');
+      };
+    }
+  }
+
+  function copyDraft(btn) {
+    var ta = $('draftText');
+    if (!ta) return;
+    var txt = ta.value;
+    var done = function () {
+      var old = btn.textContent;
+      btn.textContent = t('copied');
+      setTimeout(function () { btn.textContent = old; }, 1600);
+    };
+    if (window.navigator && window.navigator.clipboard && window.navigator.clipboard.writeText) {
+      window.navigator.clipboard.writeText(txt).then(done, function () { legacyCopy(ta); done(); });
+    } else { legacyCopy(ta); done(); }
+  }
+  function legacyCopy(ta) {
+    try { ta.removeAttribute('readonly'); ta.select(); document.execCommand('copy'); ta.setAttribute('readonly', 'readonly'); } catch (e) { /* 무시 */ }
+  }
+
+  /* ---------- 초기화 ---------- */
+  function bind() {
+    $('sysChips').addEventListener('click', function (ev) {
+      var b = ev.target;
+      while (b && b !== this && b.tagName !== 'BUTTON') b = b.parentNode;
+      if (!b || b.tagName !== 'BUTTON') return;
+      state.system = b.getAttribute('data-v');
+      renderChips();
+    });
+    $('appChips').addEventListener('click', function (ev) {
+      var b = ev.target;
+      while (b && b !== this && b.tagName !== 'BUTTON') b = b.parentNode;
+      if (!b || b.tagName !== 'BUTTON') return;
+      var v = b.getAttribute('data-v');
+      state.app = state.app === v ? '' : v;
+      renderChips();
+    });
+    $('symChips').addEventListener('click', function (ev) {
+      var b = ev.target;
+      while (b && b !== this && b.tagName !== 'BUTTON') b = b.parentNode;
+      if (!b || b.tagName !== 'BUTTON') return;
+      var v = b.getAttribute('data-v');
+      var i = state.symptoms.indexOf(v);
+      if (i >= 0) state.symptoms.splice(i, 1);
+      else {
+        if (state.symptoms.length >= 3) state.symptoms.shift();
+        state.symptoms.push(v);
+      }
+      renderChips();
+    });
+    $('freeText').addEventListener('input', function () {
+      $('cnt').textContent = String(this.value.length);
+    });
+    $('btnRun').onclick = runDiagnosis;
+    $('btnReset').onclick = function () {
+      state.system = ''; state.app = ''; state.symptoms = []; state.free = '';
+      state.last = null; state.draft = ''; state.draftOpen = false; state.aiText = ''; state.aiError = '';
+      $('freeText').value = '';
+      $('cnt').textContent = '0';
+      renderChips(); clear($('result')); hideError();
+    };
+    var tabs = document.querySelectorAll('.tab');
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].onclick = function () { switchTab(this.getAttribute('data-tab')); };
+    }
+    $('langKo').onclick = function () { state.lang = 'ko'; storeSet(LS_LANG, 'ko'); applyLang('ko'); };
+    $('langEn').onclick = function () { state.lang = 'en'; storeSet(LS_LANG, 'en'); applyLang('en'); };
+
+    $('btnKeySave').onclick = function () {
+      var v = ($('apiKey').value || '').replace(/^\s+|\s+$/g, '');
+      if (!/^gsk_[A-Za-z0-9_\-]{10,}$/.test(v)) {
+        var st = $('keyStatus'); st.className = 'status warn'; st.textContent = t('statusBad');
+        return;
+      }
+      setKey(v);
+      $('apiKey').value = '';
+      renderSettings();
+      var st2 = $('keyStatus');
+      st2.className = 'status ok';
+      st2.textContent = t('keySaved') + ' ' + t('statusOk') + v.slice(-4);
+    };
+    $('btnKeyDel').onclick = function () {
+      delKey();
+      $('apiKey').value = '';
+      renderSettings();
+      var st = $('keyStatus'); st.className = 'status'; st.textContent = t('keyDeleted');
+    };
+    $('btnKeyTest').onclick = function () {
+      var key = getKey();
+      var st = $('keyStatus');
+      if (!key) { st.className = 'status warn'; st.textContent = t('statusNo'); return; }
+      st.className = 'status'; st.textContent = t('testing');
+      window.groqCall(key, 'Reply with the single word OK.', function (err) {
+        if (err) { st.className = 'status warn'; st.textContent = t('testFail') + String(err.message || err); }
+        else { st.className = 'status ok'; st.textContent = t('testOk'); }
+      });
+    };
+    $('btnHistExport').onclick = function () {
+      var arr = getHist();
+      if (!arr.length) return;
+      var L = ['# ' + t('hist'), ''];
+      for (var i = 0; i < arr.length; i++) {
+        L.push(buildMarkdown({ system: arr[i].system, app: arr[i].app, symptoms: arr[i].symptoms, free: arr[i].free, ts: arr[i].ts }, false));
+        L.push('');
+        L.push('---');
+        L.push('');
+      }
+      download('chemtech-history-' + stamp() + '.md', L.join('\n'), 'text/markdown');
+    };
+    $('btnHistClear').onclick = function () {
+      if (!window.confirm(t('histClearAsk'))) return;
+      setHist([]);
+      renderHist();
+    };
+    $('btnWipeAll').onclick = function () {
+      if (!window.confirm(t('wipeAsk'))) return;
+      setHist([]); delKey(); storeDel(LS_LANG);
+      renderHist(); renderSettings();
+    };
+    $('histList').addEventListener('click', function (ev) {
+      var b = ev.target;
+      while (b && b !== this && b.tagName !== 'BUTTON') b = b.parentNode;
+      if (!b || b.tagName !== 'BUTTON') return;
+      var oid = b.getAttribute('data-open');
+      if (oid) { openHistItem(oid); return; }
+      var did = b.getAttribute('data-del');
+      if (did) {
+        var arr = getHist(), out = [];
+        for (var i = 0; i < arr.length; i++) if (arr[i].id !== did) out.push(arr[i]);
+        setHist(out); renderHist();
+      }
+    });
+  }
+
+  function boot() {
+    var saved = storeGet(LS_LANG, '');
+    state.lang = saved === 'en' ? 'en' : 'ko';
+    bind();
+    applyLang(state.lang);
+    renderHist();
+    renderSettings();
+    if ('serviceWorker' in window.navigator) {
+      window.addEventListener('load', function () {
+        window.navigator.serviceWorker.register('sw.js').catch(function () { /* 오프라인 캐시는 부가 기능 */ });
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  /* 테스트 훅 (브라우저 도구에서는 사용하지 않음) */
+  window.__CTS__ = {
+    analyze: analyze,
+    buildDraft: buildDraft,
+    buildMarkdown: buildMarkdown,
+    buildDocHtml: buildDocHtml,
+    inferSymptoms: inferSymptoms,
+    state: state,
+    setLang: function (l) { storeSet(LS_LANG, l); applyLang(l); },
+    SYM: SYM, SYS: SYS, APPS: APPS, P: P, P_ORDER: P_ORDER, purl: purl,
+    getKey: getKey, setKey: setKey, delKey: delKey, getHist: getHist, setHist: setHist,
+    run: function () { return runDiagnosis(); }
+  };
+})();
+</script>
+</body>
+</html>
