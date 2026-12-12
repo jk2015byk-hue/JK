@@ -15,7 +15,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-mpr2026v01'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; connect-src https://api.gdeltproject.org https://www.federalregister.gov https://api.openalex.org https://api.crossref.org https://www.ebi.ac.uk https://api.groq.com https://openrouter.ai https://api.openai.com https://api.anthropic.com https://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
-<title>Microplastics RegMonitor — 글로벌 미세플라스틱 규제 모니터</title>
+<title>Microplastics RegMonitor v1.1 — 글로벌 미세플라스틱 규제 모니터 · BYK 제품 영향</title>
 <style nonce="mpr2026v01">
   :root{
     --navy:#11314F; --navy-2:#1B4468; --ink:#16202B; --muted:#5C6B7A;
@@ -349,6 +349,28 @@
   .diff-grid .dg.a .v{color:#2F7D5B}.diff-grid .dg.m .v{color:#B26A00}.diff-grid .dg.r .v{color:#B42318}
   .diff-old{color:#B42318;text-decoration:line-through}.diff-new{color:#2F7D5B;font-weight:700}
   @media (max-width:620px){.diff-grid{grid-template-columns:1fr 1fr}}
+  /* ---------- v1.1: 기준일·주간 갱신 스트립 + BYK 제품 영향 ---------- */
+  .upstrip{display:flex;align-items:center;gap:7px 14px;flex-wrap:wrap;border:1px solid var(--line);background:#FBFCFE;border-radius:10px;padding:7px 11px;margin:0 0 12px;font-size:11px;color:#4A5A69}
+  .upstrip .lab{color:#7A8896;font-weight:600}
+  .upstrip b{color:var(--ink);font-weight:700}
+  .upbadge{border:1px solid #CFE3E8;background:#F1FAF9;color:#0B6A73;border-radius:999px;padding:3px 10px;font-size:10.5px;font-weight:700;cursor:pointer}
+  .upbadge.warn{border-color:#F0D9B8;background:#FDF6E7;color:#8A5B10}
+  .bykbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 12px}
+  .bykbar .hint{font-size:10.5px;color:#7A8896}
+  .btn.byk{background:#F3F0FE;border:1px solid #DDD4FB;color:#5B3FD1}
+  .btn.byk:hover{background:#ECE7FD}
+  .bykp{font-size:12px;color:#2C3E4F;line-height:1.62}
+  .bykp h4{margin:14px 0 6px;font-size:12.5px;color:var(--ink)}
+  .bykp h4:first-child{margin-top:0}
+  .bykp ul{margin:0;padding-left:17px}
+  .bykp li{margin:0 0 5px}
+  .bykp .bl{display:inline-block;border-radius:999px;padding:1px 8px;font-size:10px;font-weight:700;background:#EEF3F8;color:#4A5B6A;margin-right:5px}
+  .bykp .bl.d{background:#FDECEA;color:#B42318}
+  .bykp .bl.i{background:#FFF4E0;color:#8A5300}
+  .bykp .src-small{font-size:10.5px;color:#7A8896}
+  .bykp a{color:#0B6A73;text-decoration:none;border-bottom:1px dotted #9CC7CD}
+  .bykp .evd{border-left:3px solid #DDD4FB;padding:2px 0 2px 10px;margin:8px 0}
+  #mBody.byk-html{padding:14px 16px;max-height:66vh;overflow:auto;font-size:12px}
 </style>
 </head>
 <body>
@@ -358,7 +380,7 @@
       <div class="logo">🌊</div>
       <div>
         <h1>Microplastics<br>RegMonitor</h1>
-        <small>GLOBAL MP REGULATION · v1.0</small>
+        <small>GLOBAL MP REGULATION · v1.1 · GROQ AI · WEEKLY</small>
       </div>
     </div>
 
@@ -382,14 +404,14 @@
       <div class="filter" id="sideStatus"></div>
     </div>
 
-    <p class="note"><b data-en="Data as of 2026-12-04">기준일 2026-12-04</b><br><span data-en="Entries were compiled from official national documents and notices checked online up to 4 December 2026. Always check the latest version at the source link before relying on it legally.">수록 규제는 각국 공식 문서·공고를 2026년 12월 4일까지 웹으로 확인해 정리한 것입니다. 법적 판단 전에는 반드시 원문 링크의 최신본을 확인하세요.</span></p>
+    <p class="note"><b><span data-en="As of">기준일</span> <span id="asOfDate">—</span></b><br><span data-en="Entries were compiled from official national documents and notices checked online up to the built-in DB date shown above. Always check the latest version at the source link before relying on it legally.">수록 규제는 각국 공식 문서·공고를 위 내장 DB 확인일까지 웹으로 확인해 정리한 것입니다. 법적 판단 전에는 반드시 원문 링크의 최신본을 확인하세요.</span></p>
   </aside>
 
   <main class="main">
     <div class="topbar">
       <div class="ttl">
         <b id="viewTitle">글로벌 미세플라스틱 규제 레이더</b>
-        <span id="viewSub">EU·미국·중국·한국·일본 규제 <b id="subCount">0</b>건 · 기준일 2026-12-04</span>
+        <span id="viewSub">—</span>
       </div>
       <div class="tools">
         <div class="langseg" id="langSeg" role="group" aria-label="Language" data-en-aria="Language">
@@ -404,6 +426,14 @@
       </div>
     </div>
 
+    <div class="upstrip" id="upStrip">
+      <span><span class="lab" data-en="As of">기준일</span> <b id="upToday">—</b></span>
+      <span><span class="lab" data-en="Built-in DB checked">내장 DB 확인일</span> <b id="upDb">—</b></span>
+      <span><span class="lab" data-en="Last live sync">마지막 실시간 동기화</span> <b id="upLast">—</b></span>
+      <span><span class="lab" data-en="Next weekly refresh">다음 주간 갱신</span> <b id="upNext">—</b></span>
+      <button type="button" class="upbadge" id="upBadge">—</button>
+    </div>
+
     <!-- ================= RADAR ================= -->
     <section class="view on" id="view-radar">
       <div class="kpis">
@@ -411,6 +441,11 @@
         <div class="kpi"><div class="k"><span class="dot u"></span><span data-en="Due within 180 days">D-180 이내 마감</span></div><div class="v" id="kSoon">0<small> 건</small></div><div class="sub" id="kSoonSub">가장 가까운 마감</div></div>
         <div class="kpi"><div class="k"><span class="dot w"></span><span data-en="Pending / in legislation">확정 대기·입법 진행</span></div><div class="v" id="kPend">0<small> 건</small></div><div class="sub" data-en="Bills · notices · strategies">법안·고시·전략</div></div>
         <div class="kpi"><div class="k" data-en="Next deadline D-Day">다음 마감 D-Day</div><div class="v" id="kNext">—</div><div class="sub" id="kNextSub">—</div></div>
+      </div>
+
+      <div class="bykbar">
+        <button type="button" class="btn sm byk" id="bykSummaryBtn">🧪 <span data-en="BYK product impact">BYK 제품 영향</span></button>
+        <span class="hint" data-en="See which BYK product lines each regulation touches, with the clause, dates and official byk.com links.">표시 중인 규제가 어떤 BYK 제품군에 걸리는지 조항·일정·byk.com 공식 링크와 함께 확인합니다.</span>
       </div>
 
       <div class="ctrybar">
@@ -563,8 +598,8 @@
             </div>
             <div class="field">
               <label for="aiKey" data-en="API key">API 키</label>
-              <input id="aiKey" type="password" placeholder="gsk_… / sk-… / AIza…" autocomplete="off" spellcheck="false">
-              <span class="hint" data-en="The key stays in this tab’s sessionStorage only and disappears on reload.">키는 이 탭의 sessionStorage에만 남고 새로고침 시 사라집니다.</span>
+              <input id="aiKey" type="password" placeholder="gsk_… (무료 Groq) / sk-… / AIza…" autocomplete="off" spellcheck="false">
+              <span class="hint" data-en="A free Groq key is enough. It is kept in this browser (localStorage) and never sent anywhere except to the provider when you press AI summary.">무료 Groq 키로 충분합니다. 키는 이 브라우저(localStorage)에만 남고, AI 요약을 누를 때 해당 제공자 외에는 전송되지 않습니다.</span>
             </div>
             <div class="field">
               <label data-en="Key management">키 관리</label>
@@ -576,6 +611,10 @@
             </div>
           </div>
           <p style="font-size:10.5px;color:#8A99A6;margin:11px 0 0" data-en="Press AI summary on any live feed item to summarise that article or document and analyse its impact from a coatings, paints, inks and cosmetics perspective. Only that item’s title, source and summary text are sent to the external AI.">실시간 피드의 각 항목에서 <b>AI 요약</b>을 누르면 해당 기사·문서를 한국어로 요약하고 코팅·도료·잉크·화장품 관점의 영향을 분석합니다. 외부 AI에 전달되는 것은 그 항목의 제목·출처·요약문뿐입니다.</p>
+          <p style="font-size:10.5px;color:#8A99A6;margin:7px 0 0">
+            <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">🔑 <span data-en="Get a free Groq API key (1 minute)">무료 Groq API 키 발급(1분)</span></a>
+            · <span data-en="Or open this page with #groq_key=YOUR_KEY appended — it is pinned once.">주소 끝에 <b>#groq_key=키</b>를 붙여 열면 한 번에 고정됩니다.</span>
+          </p>
         </div>
       </div>
     </section>
@@ -692,8 +731,8 @@ AQUACER 513,폴리에틸렌 왁스,9002-88-4,3,수성 왁스"></textarea>
 <script nonce="mpr2026v01">
 'use strict';
 /* ==================================================================
-   Microplastics RegMonitor v1.0 — single-file prototype
-   Curated regulation DB (verified to 2026-12-04) + live public APIs.
+   Microplastics RegMonitor v1.1 — single-file prototype
+   Curated regulation DB + live public APIs. 기준일은 KST 실시간, D-Day 표기는 ChemReg Radar와 동일 규칙.
    All rendering escapes untrusted text. No inline event handlers.
 ================================================================== */
 
@@ -718,7 +757,18 @@ window.fetch = function (input, init) {
 </script>
 <script nonce="mpr2026v01">
 /* ---------------- 2. constants & curated regulation DB ---------------- */
-const AS_OF = '2026-12-04';
+const AS_OF = '2026-12-04';            /* 내장 규제 DB 최종 확인일(데이터 기준) — 화면의 '기준일'은 KST 오늘 */
+/* PPWR — Regulation (EU) 2025/40 정본 일정 (ChemReg Radar와 동일).
+   검증: OJ 2025-01-22 공포 · 2025-02-11 발효 · 2026-08-12 일반 적용 · Art.5(2) 집행위·ECHA 우려물질 보고 2026-12-31 · 2030-01-01 재활용성·재생원료. */
+const PPWR = {
+  celex: 'Regulation (EU) 2025/40',
+  oj: '2025-01-22',
+  inforce: '2025-02-11',
+  applies: '2026-08-12',
+  socReport: '2026-12-31',
+  nextDate: '2026-12-31',
+  url: 'https://eur-lex.europa.eu/eli/reg/2025/40/oj'
+};
 const CTRY = {
   EU: { name: '유럽연합', flag: '🇪🇺', short: 'EU', cls: 'eu', note: 'REACH · ECHA · PPWR' },
   US: { name: '미국', flag: '🇺🇸', short: 'US', cls: 'us', note: 'EPA · FDA · 州法' },
@@ -986,15 +1036,16 @@ const REGS = [
     title: '포장·포장재 규정 PPWR (EU) 2025/40 — 2026-08-12 적용, 유해물질 보고 2026-12-31',
     short: 'PPWR 적용 · 유해물질 보고',
     authority: 'European Commission', instrument: 'Regulation (EU) 2025/40',
-    published: '2025-01-22 OJ · 2025-02-11 발효', effective: '2026-08-12 적용 (단계적)',
-    nextDate: '2026-12-31',
+    published: '2025-01-22 OJ 공포 · 2025-02-11 발효', effective: '2026-08-12 일반 적용 (단계적)',
+    nextDate: PPWR.nextDate,
     scope: 'EU 시장에 유통되는 모든 포장재(식품접촉 포장 포함)',
     limit: '식품접촉 포장 PFAS 한도 즉시 적용 · 2030년까지 전 포장 재활용 가능·재생원료 목표',
     exempt: '일부 단일사용 포장은 2030년부터 제한, 재사용 목표는 단계적',
     report: '2026-12-31까지 포장 내 유해물질 존재 보고서(Art.5(2)) · 2028년부터 조정 라벨',
     tags: ['packaging', 'ink', 'coating', 'adhesive'],
     summary: [
-      'PPWR이 2026년 8월 12일 적용을 시작했습니다. 같은 날 식품접촉 포장의 PFAS 한도가 발효돼, 한도를 넘는 포장은 EU 시장에 더 이상 나올 수 없습니다.',
+      'PPWR 공식 일정: 2025-01-22 관보 공포 · 2025-02-11 발효 · 2026-08-12 일반 적용 · 2026-12-31 Art.5(2) 집행위·ECHA 우려물질 보고서 · 2030-01-01 재활용성·재생원료 목표.',
+      'PPWR은 2026년 8월 12일부터 EU 전역에 적용 중입니다. 같은 날 식품접촉 포장의 PFAS 한도(개별 25 ppb · 합계 250 ppb · 50 ppm)가 시행돼, 한도를 넘는 포장은 EU 시장에 더 이상 나올 수 없습니다.',
       '미세플라스틱은 PPWR에서 직접 금지 대상은 아니지만, “포장 내 유해물질” 검토와 2026년 12월 31일 유해물질 보고서(Art.5(2))에 미세플라스틱 방출 가능성이 검토 항목으로 들어갑니다. 재활용성·재생원료 요건은 잉크·코팅·접착제의 설계(탈잉크성, 재펄프성)에 직접 영향을 줍니다.',
       '잉크·코팅 원료사는 “재활용 가능 포장 설계” 가이드(deinking, barrier 감소, 모노머터리얼)를 고객사에 제공하는 것이 곧 영업 기회입니다.'
     ],
@@ -2015,14 +2066,15 @@ const EN_REG = {
     short: 'PPWR application · hazardous substances report',
     authority: 'European Commission',
     instrument: 'Regulation (EU) 2025/40',
-    published: 'OJ 2025-01-22 · in force 2025-02-11',
-    effective: 'Applies from 2026-08-12 (staged)',
+    published: 'OJ 22 Jan 2025 · in force 11 Feb 2025',
+    effective: 'General application 12 Aug 2026 (staged)',
     scope: 'All packaging placed on the EU market, including food-contact packaging',
     limit: 'PFAS limits for food-contact packaging apply immediately · all packaging recyclable and recycled-content targets by 2030',
     exempt: 'Some single-use packaging restricted from 2030; reuse targets phased in',
     report: 'Report on hazardous substances in packaging (Art. 5(2)) by 2026-12-31 · harmonised labelling from 2028',
     summary: [
-      'PPWR has applied since 12 August 2026. PFAS limits for food-contact packaging took effect the same day, so packaging above the limits can no longer be placed on the EU market.',
+      'PPWR official timeline: OJ 22 Jan 2025 · in force 11 Feb 2025 · general application 12 Aug 2026 · Art. 5(2) Commission/ECHA substances-of-concern report 31 Dec 2026 · recyclability and recycled-content targets 1 Jan 2030.',
+      'PPWR has applied since 12 August 2026. PFAS limits for food-contact packaging (25 ppb each, 250 ppb sum, 50 ppm) took effect the same day, so packaging above the limits can no longer be placed on the EU market.',
       'Microplastics are not directly banned by PPWR, but the review of hazardous substances in packaging and the report due 31 December 2026 (Art. 5(2)) include the potential release of microplastics as an item to assess. Recyclability and recycled-content requirements directly affect ink, coating and adhesive design, including de-inkability and repulpability.',
       'For ink and coating suppliers, giving customers recyclable packaging design guidance (deinking, lower barrier, mono-material) is itself a sales opportunity.'
     ],
@@ -2814,8 +2866,18 @@ const esc = function (s) {
 };
 const pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
 function todayISO() {
-  const d = new Date();
+  const d = kstNow();
   return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
+function todayLong() {
+  const d = kstNow();
+  return isEn()
+    ? d.getDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()] + ' ' + d.getFullYear() + ' (' + WD_EN[d.getDay()] + ')'
+    : d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + WD[d.getDay()] + '요일';
+}
+function fmtStamp(d) {
+  return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()) +
+    ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
 }
 function parseISO(s) {
   if (!s) return null;
@@ -2823,11 +2885,17 @@ function parseISO(s) {
   if (p.length < 3) return null;
   return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]), 12, 0, 0);
 }
+/* 기준일은 KST(UTC+9) 기준으로 매번 새로 계산 — ChemReg Radar와 같은 규칙입니다. */
+function kstNow() {
+  const now = new Date();
+  return new Date(now.getTime() + (now.getTimezoneOffset() + 540) * 60000);
+}
 function daysFrom(iso) {
   const t = parseISO(iso);
   if (!t) return null;
-  const n = parseISO(todayISO());
-  return Math.round((t - n) / 86400000);
+  const n = kstNow();
+  return Math.round((Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) -
+    Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())) / 86400000);
 }
 const WD = ['일', '월', '화', '수', '목', '금', '토'];
 const WD_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -2842,12 +2910,12 @@ function fmtShort(iso) {
   if (!d) return iso || '';
   return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate());
 }
+/* D-Day 표기 — ChemReg Radar와 완전히 같은 규칙: D-N / 오늘(Today) / D+N */
 function dlabel(iso) {
   const n = daysFrom(iso);
   if (n === null) return L('일정 미정', 'No date');
-  if (n === 0) return 'D-DAY';
-  if (n > 0) return 'D-' + n;
-  return 'D+' + Math.abs(n);
+  if (n === 0) return L('오늘', 'Today');
+  return (n > 0 ? 'D-' : 'D+') + Math.abs(n);
 }
 function ddayLong(iso) {
   const n = daysFrom(iso);
@@ -2919,7 +2987,7 @@ function clip(s, n) {
 function applyStaticLang() {
   const en = isEn();
   document.documentElement.lang = en ? 'en' : 'ko';
-  document.title = en ? 'Microplastics RegMonitor — Global microplastics regulation monitor' : 'Microplastics RegMonitor — 글로벌 미세플라스틱 규제 모니터';
+  document.title = en ? 'Microplastics RegMonitor v1.1 — Global microplastics regulation monitor · BYK product impact' : 'Microplastics RegMonitor v1.1 — 글로벌 미세플라스틱 규제 모니터 · BYK 제품 영향';
   $$('[data-en]').forEach(function (el) {
     if (!el.hasAttribute('data-ko')) el.setAttribute('data-ko', el.innerHTML);
     el.innerHTML = en ? el.getAttribute('data-en') : el.getAttribute('data-ko');
@@ -2953,6 +3021,7 @@ const IND_ORDER = ['coating', 'ink', 'cosmetic', 'adhesive', 'agri', 'packaging'
 const STATUS_ORDER = ['inforce', 'upcoming', 'pending', 'strategy'];
 const SS_STATE = 'mpr.v01.state';
 const SS_KEY = 'mpr.v01.key';
+const LS_KEY = 'mpr.v01.key';      /* 이 기기에 고정(무료 Groq 키) */
 const LS_PREF = 'mpr.v01.prefs';
 
 const state = {
@@ -2967,8 +3036,58 @@ const state = {
   liveType: 'all',
   liveCtry: 'ALL',
   refresh: 0,
-  live: { items: [], src: {}, last: null, lastTs: 0, busy: false, err: '' }
+  live: { items: [], src: {}, last: null, lastTs: 0, busy: false, err: '', rawCount: 0, dropped: 0 }
 };
+
+/* ---------------- 4b. 주간 갱신 ---------------- */
+const APP_VER = 'v1.1';
+const LS_LAST_SYNC = 'mpr.lastSync.v1';
+const WEEKLY_DAY = 1;              /* 매주 월요일 */
+const WEEKLY_HOUR = 8;             /* 08:00 KST */
+function lastSyncAt() {
+  let v = 0;
+  try { v = Number(localStorage.getItem(LS_LAST_SYNC) || 0); } catch (e) { v = 0; }
+  return v || state.live.lastTs || 0;
+}
+function markSyncNow() {
+  try { localStorage.setItem(LS_LAST_SYNC, String(Date.now())); } catch (e) { }
+}
+function nextWeeklySlot() {
+  const now = kstNow();
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), WEEKLY_HOUR, 0, 0);
+  d.setDate(d.getDate() + ((WEEKLY_DAY - d.getDay() + 7) % 7));
+  if (d.getTime() <= now.getTime()) d.setDate(d.getDate() + 7);
+  return d;
+}
+function weeklyStale() {
+  const t = lastSyncAt();
+  return !t || (Date.now() - t) > 7 * 86400000;
+}
+function renderUpdateStrip() {
+  const el = $('#upToday');
+  if (!el) return;
+  el.textContent = todayLong();
+  if ($('#upDb')) $('#upDb').textContent = AS_OF + ' · ' + APP_VER + ' · ' + L('규제 ' + REGS.length + '건', REGS.length + ' items');
+  const last = lastSyncAt();
+  if ($('#upLast')) $('#upLast').textContent = last ? fmtStamp(new Date(last)) : L('없음', 'none');
+  const nx = nextWeeklySlot();
+  if ($('#upNext')) $('#upNext').textContent = L('매주 월요일 08:00 KST · ' + (nx.getMonth() + 1) + '/' + nx.getDate() + '(' + WD[nx.getDay()] + ')',
+    'Mondays 08:00 KST · ' + (nx.getMonth() + 1) + '/' + nx.getDate());
+  const badge = $('#upBadge');
+  if (badge) {
+    const stale = weeklyStale();
+    badge.className = 'upbadge' + (stale ? ' warn' : '');
+    badge.textContent = stale ? L('주간 갱신 필요 — 여기를 눌러 지금 동기화', 'Weekly refresh due — tap to sync now') : L('7일 이내 갱신됨', 'Refreshed within 7 days');
+  }
+  const asOf = $('#asOfDate');
+  if (asOf) asOf.textContent = todayISO();
+}
+function wireWeekly() {
+  const badge = $('#upBadge');
+  if (badge) badge.addEventListener('click', function () { syncLive(); setTimeout(renderUpdateStrip, 900); });
+  setInterval(renderUpdateStrip, 60000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) renderUpdateStrip(); });
+}
 
 function saveState() {
   try {
@@ -3027,6 +3146,21 @@ function matchQ(r, q) {
     (e.summary || []).join(' '), (e.actions || []).join(' ')].join(' ').toLowerCase();
   return q.toLowerCase().split(/\s+/).filter(Boolean).every(function (w) { return hay.indexOf(w) >= 0; });
 }
+/* filters = 관할·산업·상태·빠른필터 (검색어와 분리). 검색어는 목록에만, 요약·브리핑·비교에는 쓰지 않습니다. */
+function scopedRegs(quick) {
+  return REGS.filter(function (r) {
+    if (state.ctry.indexOf(r.ctry) < 0) return false;
+    if (!(r.tags || []).some(function (t) { return state.ind.indexOf(t) >= 0; })) return false;
+    if (state.status.indexOf(r.status) < 0) return false;
+    const qk = quick || state.quick;
+    if (qk === 'soon') {
+      const n = r.nextDate ? daysFrom(r.nextDate) : null;
+      if (n === null || n < 0 || n > 365) return false;
+    }
+    if (qk === 'new' && String(r.published).indexOf('2026') < 0 && r.status !== 'pending') return false;
+    return true;
+  });
+}
 function visibleRegs() {
   return REGS.filter(function (r) {
     if (state.ctry.indexOf(r.ctry) < 0) return false;
@@ -3075,8 +3209,8 @@ function renderKpis(list) {
     .sort(function (a, b) { return daysFrom(a.nextDate) - daysFrom(b.nextDate); });
   if (upcoming.length) {
     const n = daysFrom(upcoming[0].nextDate);
-    $('#kNext').textContent = 'D-' + n;
-    $('#kNext').innerHTML = 'D-' + n + '<small style="font-size:10px;color:#8A99A6"> · ' + esc(CTRY[upcoming[0].ctry].short) + '</small>';
+    $('#kNext').textContent = dlabel(upcoming[0].nextDate);
+    $('#kNext').innerHTML = esc(dlabel(upcoming[0].nextDate)) + '<small style="font-size:10px;color:#8A99A6"> · ' + esc(CTRY[upcoming[0].ctry].short) + '</small>';
     $('#kNextSub').textContent = R(upcoming[0], 'short');
   } else {
     $('#kNext').textContent = '—';
@@ -3085,7 +3219,7 @@ function renderKpis(list) {
 }
 function renderFeed() {
   const list = visibleRegs();
-  renderKpis(list);
+  renderKpis(scopedRegs());      /* 요약(KPI)은 검색어와 무관하게 범위 기준으로 계산 — 검색이 요약까지 새지 않게 분리 */
   if ($('#subCount')) $('#subCount').textContent = list.length;
   $('#feedSub').textContent = list.length + L('건 · ', ' items · ') + (state.q ? L('검색 “', 'Search “') + state.q + '”' : L('전체', 'All'));
   const feed = $('#feed');
@@ -3107,7 +3241,8 @@ function renderFeed() {
       '<p>' + esc(clip(RList(r, 'summary')[0] || '', 112)) + '</p>' +
       '<div class="row">' + (n !== null && n >= 0 && n <= 365 ? '<span class="badge ghost">' + esc(ddayLong(r.nextDate)) + '</span>' : '') +
       '<span class="badge ghost">' + esc(String(R(r, 'authority')).split(/[·/]/)[0].trim()) + '</span></div>' +
-      '</div><div class="right">' + right + '</div></article>';
+      '</div><div class="right">' + right +
+      '<button type="button" class="btn sm byk" data-byk="' + esc(r.id) + '" style="margin-top:6px">🧪 ' + L('BYK 영향', 'BYK impact') + '</button></div></article>';
   }).join('');
   $$('#feed .item').forEach(function (el) {
     el.addEventListener('click', function () { selectReg(el.dataset.id); });
@@ -3160,6 +3295,7 @@ function renderDetail() {
       return '<li><a href="' + esc(l.u) + '" target="_blank" rel="noopener noreferrer">' + esc(linkText(r, i)) + ' ↗</a></li>';
     }).join('') + '</ul></div>' +
     '<div class="acts">' +
+    '<button class="btn sm byk" data-act="byk">🧪 ' + L('BYK 제품 영향', 'BYK product impact') + '</button>' +
     '<button class="btn sm teal" data-act="ics">' + L('.ics 일정', 'Add .ics') + '</button>' +
     '<button class="btn sm" data-act="copy">' + L('카드 복사', 'Copy card') + '</button>' +
     '<button class="btn sm" data-act="news">' + L('관련 뉴스 검색', 'Search news') + '</button>' +
@@ -3168,6 +3304,7 @@ function renderDetail() {
   $$('#detail [data-act]').forEach(function (b) {
     b.addEventListener('click', function () {
       const act = b.dataset.act;
+      if (act === 'byk') openBykPanel(r.id);
       if (act === 'ics') downloadIcs([r], 'mp_' + r.id + '.ics');
       if (act === 'copy') { copyText(regToText(r)); }
       if (act === 'news') {
@@ -3209,7 +3346,7 @@ function regToText(r) {
   lines.push(L('원문', 'Sources'));
   r.links.forEach(function (l, i) { lines.push('- ' + linkText(r, i) + ': ' + l.u); });
   lines.push('');
-  lines.push(L('※ ' + AS_OF + ' 확인 기준. 법적 판단 전 원문 확인 필요.', 'Note: checked as of ' + AS_OF + '. Verify the source text before any legal decision.'));
+  lines.push(L('※ 내장 DB 확인일 ' + AS_OF + ' 기준. 기준일(오늘) ' + todayISO() + '. 법적 판단 전 원문 확인 필요.', 'Note: built-in DB checked up to ' + AS_OF + ', as of ' + todayISO() + '. Verify the source text before any legal decision.'));
   return lines.join('\n');
 }
 
@@ -3411,7 +3548,7 @@ function renderCompare() {
   $('#cmpTable').innerHTML = html;
 }
 function cmpToText() {
-  const lines = [L('5개 관할 미세플라스틱 규제 비교 (' + AS_OF + ' 기준)', 'Microplastics regulation compared across 5 jurisdictions (as of ' + AS_OF + ')')];
+  const lines = [L('5개 관할 미세플라스틱 규제 비교 (내장 DB 확인일 ' + AS_OF + ' · 기준일 ' + todayISO() + ')', 'Microplastics regulation compared across 5 jurisdictions (DB checked to ' + AS_OF + ', as of ' + todayISO() + ')')];
   cmpRows().forEach(function (row) {
     lines.push('');
     lines.push('■ ' + row.k);
@@ -3742,7 +3879,7 @@ function weeklyMarkdown() {
   out.push('# Microplastics RegMonitor — 주간 요약');
   out.push('');
   out.push('- 생성일: ' + todayISO());
-  out.push('- 내장 DB 기준일: ' + AS_OF + ' · ' + REGS.length + '건 · 관할 ' + CTRY_ORDER.length + '개');
+  out.push('- 내장 DB 확인일: ' + AS_OF + ' · ' + REGS.length + '건 · 관할 ' + CTRY_ORDER.length + '개 (기준일 ' + todayISO() + ')');
   out.push('- 기준선: ' + String(d.snap.savedAt || '').slice(0, 10) + ' · 신규 ' + d.added.length + ' / 변경 ' + d.changed.length + ' / 삭제 ' + d.removed.length);
   out.push('');
   out.push('## 1. 마감 D-30 (' + soon.length + '건)');
@@ -3847,7 +3984,7 @@ function briefText() {
     .sort(function (a, b) { return daysFrom(a.nextDate) - daysFrom(b.nextDate); });
   const pend = REGS.filter(function (r) { return r.status === 'pending'; });
   const lines = [];
-  lines.push(L('글로벌 미세플라스틱 규제 브리핑 (' + AS_OF + ' 기준)', 'Global microplastics regulation briefing (as of ' + AS_OF + ')'));
+  lines.push(L('글로벌 미세플라스틱 규제 브리핑 (기준일 ' + todayISO() + ' · 내장 DB 확인일 ' + AS_OF + ')', 'Global microplastics regulation briefing (as of ' + todayISO() + ', DB checked to ' + AS_OF + ')'));
   lines.push('');
   lines.push(L('1) 1년 내 마감 ' + soon.length + '건', '1) ' + soon.length + ' deadlines within a year'));
   soon.forEach(function (r) {
@@ -3872,12 +4009,37 @@ let modalKind = '';
 function showModal(title, body, hint, kind) {
   modalKind = kind || '';
   $('#mTitle').textContent = title;
-  $('#mBody').textContent = body;
+  const bodyEl = $('#mBody');
+  bodyEl.className = '';
+  bodyEl.textContent = body;
+  $('#mDownload').style.display = '';
   const hintEl = $('#mHint');
   hintEl.textContent = hint || hintEl.getAttribute(isEn() ? 'data-en' : 'data-ko') || '';
   $('#modal').classList.add('on');
 }
 function closeModal() { $('#modal').classList.remove('on'); modalKind = ''; }
+/* #groq_key=... / #gemini_key=... / #openai_key=... / #key=... 로 키를 한 번에 고정 */
+function applyHashKey() {
+  const h = String(location.hash || '').replace(/^#/, '');
+  if (!h) return false;
+  const m = h.match(/^(?:([a-zA-Z]+)_)?key=(.+)$/);
+  if (!m) return false;
+  let raw = m[2];
+  try { raw = decodeURIComponent(raw); } catch (e) { }
+  raw = String(raw).trim();
+  if (raw.length < 12) return false;
+  const prov = m[1] ? m[1].toLowerCase() : keyProvider(raw);
+  try {
+    sessionStorage.setItem(SS_KEY, raw);
+    localStorage.setItem(LS_KEY, raw);
+  } catch (e) { }
+  if ($('#aiProvider') && AI_MODELS[prov]) { $('#aiProvider').value = prov; $('#aiModel').value = AI_MODELS[prov]; }
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; }
+  renderKeyStatus();
+  toast(L('AI 키를 이 기기에 고정했습니다 · ' + provLabel(prov), 'AI key pinned on this device · ' + provLabel(prov)));
+  return true;
+}
+window.addEventListener('hashchange', applyHashKey);
 </script>
 <script nonce="mpr2026v01">
 /* ---------------- 14. live sources ---------------- */
@@ -4013,7 +4175,10 @@ function renderLiveSources() {
   else if (state.live.last) txt.textContent = 'LIVE · ' + okCnt + '/' + LIVE_SRC.length;
   else txt.textContent = L('대기', 'Idle');
   $('#liveLast').textContent = L('마지막 동기화: ', 'Last sync: ') + (state.live.last ? state.live.last : '—');
-  $('#liveCount').textContent = L('소스 ' + okCnt + '/' + LIVE_SRC.length + ' 정상 · 항목 ' + state.live.items.length + '건', 'Sources ' + okCnt + '/' + LIVE_SRC.length + ' OK · ' + state.live.items.length + ' items');
+  $('#liveCount').textContent = L('소스 ' + okCnt + '/' + LIVE_SRC.length + ' 정상 · 항목 ' + state.live.items.length + '건' +
+    (state.live.dropped ? ' · 무관·중복 ' + state.live.dropped + '건 제외' : ''),
+    'Sources ' + okCnt + '/' + LIVE_SRC.length + ' OK · ' + state.live.items.length + ' items' +
+    (state.live.dropped ? ' · ' + state.live.dropped + ' irrelevant/duplicate dropped' : ''));
 }
 function renderLiveItems() {
   const box = $('#liveItems');
@@ -4056,6 +4221,41 @@ function currentLiveList() {
   if (state.liveType !== 'all') list = list.filter(function (x) { return x.type === state.liveType; });
   if (state.liveCtry !== 'ALL') list = list.filter(function (x) { return (x.ctry || []).indexOf(state.liveCtry) >= 0; });
   return list.slice(0, 120);
+}
+/* 관련성 필터 + 중복 제거 — 미세플라스틱 도메인 밖 기사, 같은 기사의 재게시를 걸러냅니다. */
+const LIVE_KEEP = /(microplastic|microbead|microfiber|microfibre|micro fibre|nanoplastic|plastic pellet|nurdle|polymer|plastics?\b|recycl|packaging|ppwr|echa|reach annex|svhc|tyre|tire wear|granulate|biodegrad|single-use|deposit return|water framework|drinking water|waste framework)/i;
+const LIVE_KEEP_LOCAL = /(미세플라스틱|플라스틱|나노플라스틱|펠릿|재활용|포장|환경부|식약처|해양|상수도|水质|微塑料|塑料|包装|生态环境|海洋|化学物质|マイクロプラスチック|プラスチック|海洋|包装|水道)/;
+const LIVE_DROP = /(football|soccer|basketball|baseball|olympic|celebrity|movie|film review|box office|netflix|recipe|horoscope|casino|lottery|stock price|share price|crypto|bitcoin|real estate|dating|weight loss|diet pill|cheap flight|travel deal|obituary|election poll|music album|k-pop|video game|streaming series)/i;
+function liveRelevant(x) {
+  const t = String(x.title || '').trim();
+  if (!t || t.length < 12) return false;
+  const hay = t + ' ' + (x.source || '') + ' ' + (x.abstract || '');
+  if (LIVE_DROP.test(hay)) return false;
+  if (x.type === 'reg') return true;                /* 연방관보는 도메인 검색어로 이미 좁혀진 원문 */
+  return LIVE_KEEP.test(hay) || LIVE_KEEP_LOCAL.test(hay);
+}
+function liveNormUrl(u) {
+  return String(u || '').toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '')
+    .replace(/[?#].*$/, '').replace(/\/+$/, '');
+}
+function liveNormTitle(t) {
+  return String(t || '').toLowerCase().replace(/<[^>]+>/g, ' ')
+    .replace(/[\s\-|–—·:,.!?'"“”‘’()\[\]]+/g, ' ')
+    .replace(/\b(the|a|an|and|of|for|to|in|on|with|by|from|is|are|new|news|update|reuters|says|said)\b/g, ' ')
+    .replace(/\s+/g, '').slice(0, 70);
+}
+function liveDedupe(list) {
+  const seenU = {}, seenT = {}, out = [];
+  list.forEach(function (x) {
+    const u = liveNormUrl(x.url);
+    const t = liveNormTitle(x.title);
+    if (!u || seenU[u]) return;
+    if (t && seenT[t]) return;
+    seenU[u] = 1;
+    if (t) seenT[t] = 1;
+    out.push(x);
+  });
+  return out;
 }
 function setSrcResult(id, res) {
   state.live.src[id] = res;
@@ -4105,22 +4305,24 @@ async function syncLive() {
   renderLiveSources();
   renderLiveItems();
   const results = await Promise.all(LIVE_SRC.map(function (s) { return fetchSource(s); }));
-  const seen = {};
-  const merged = [];
+  const raw = [];
   results.forEach(function (arr) {
-    arr.forEach(function (x) {
-      const key = (x.url || '').replace(/[?#].*$/, '');
-      if (!key || seen[key]) return;
-      seen[key] = 1;
+    (arr || []).forEach(function (x) {
+      if (!x || !x.title || !x.url) return;
       if (!x.ctry || !x.ctry.length) x.ctry = ['GL'];
-      merged.push(x);
+      raw.push(x);
     });
   });
-  merged.sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
+  raw.sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
+  const merged = liveDedupe(raw.filter(liveRelevant));
+  state.live.rawCount = raw.length;
+  state.live.dropped = raw.length - merged.length;
   state.live.items = merged;
   state.live.busy = false;
-  state.live.last = new Date().toISOString().slice(11, 19);
+  state.live.last = fmtStamp(kstNow()).slice(11);
   state.live.lastTs = Date.now();
+  markSyncNow();
+  renderUpdateStrip();
   const failed = LIVE_SRC.filter(function (s) { const r = state.live.src[s.id]; return r && !r.ok; });
   state.live.err = failed.length === LIVE_SRC.length ? 'all' : '';
   renderLiveSources();
@@ -4132,12 +4334,33 @@ async function syncLive() {
 }
 
 /* ---------------- 15. AI ---------------- */
-function keyValue() { try { return sessionStorage.getItem(SS_KEY) || ''; } catch (e) { return ''; } }
+function keyValue() { try { return sessionStorage.getItem(SS_KEY) || localStorage.getItem(LS_KEY) || ''; } catch (e) { return ''; } }
+/* 키 접두사로 제공자를 자동 판별 — gsk_ = Groq 무료, AIza = Gemini, sk- = OpenAI. */
+const AI_MODELS = { groq: 'llama-3.3-70b-versatile', openrouter: 'meta-llama/llama-3.3-70b-instruct:free', gemini: 'gemini-2.0-flash', openai: 'gpt-4o-mini', anthropic: 'claude-sonnet-4-5' };
+function keyProvider(k) {
+  const s = String(k || '');
+  if (/^gsk_/.test(s)) return 'groq';
+  if (/^AIza/.test(s)) return 'gemini';
+  if (/^sk-/.test(s)) return 'openai';
+  return '';
+}
+function provLabel(p) { return p === 'groq' ? 'Groq' : p === 'gemini' ? 'Gemini' : p === 'openai' ? 'OpenAI' : p === 'openrouter' ? 'OpenRouter' : p === 'anthropic' ? 'Claude' : ''; }
+function activeProvider() { return keyProvider(keyValue()) || ($('#aiProvider') ? $('#aiProvider').value : 'groq'); }
+function activeModel() {
+  const p = activeProvider();
+  const v = ($('#aiModel') && $('#aiModel').value || '').trim();
+  return v || AI_MODELS[p] || 'llama-3.3-70b-versatile';
+}
 function renderKeyStatus() {
   const el = $('#aiKeyStatus');
   const has = !!keyValue();
+  if (!el) return;
   el.className = 'statusline' + (has ? ' ok' : '');
-  el.innerHTML = '<span class="dot"></span>' + (has ? L('키 저장됨 · sessionStorage(이 탭) · 요청 시에만 전송', 'Key saved · sessionStorage (this tab) · sent only on request') : L('키 없음 — 로컬 모드', 'No key — local mode'));
+  const where = (function () { try { return localStorage.getItem(LS_KEY) ? L('이 기기(localStorage)', 'this device (localStorage)') : L('이 탭(sessionStorage)', 'this tab (sessionStorage)'); } catch (e) { return ''; } })();
+  el.innerHTML = '<span class="dot"></span>' + (has
+    ? L('키 저장됨 · ' + esc(provLabel(activeProvider())) + ' · ' + esc(activeModel()) + ' · ' + esc(where) + ' · 요청 시에만 전송',
+      'Key saved · ' + esc(provLabel(activeProvider())) + ' · ' + esc(activeModel()) + ' · ' + esc(where) + ' · sent only on request')
+    : L('키 없음 — 로컬 모드 (무료 Groq 키를 넣으면 AI 요약)', 'No key — local mode (add a free Groq key for AI summaries)'));
 }
 const AI_SYSTEM_KO = 'You are a regulatory affairs analyst at a specialty chemical additives company (BYK Additives: coatings, printing inks, cosmetics, adhesives). Answer in Korean. Use only the supplied information and mark uncertainty. Structure: ① 핵심 요약 (2~3문장) ② 규제·시장 의미 ③ BYK·코팅·잉크·화장품 관점 영향 ④ 확인해야 할 사항. No legal advice, no invented dates or numbers.';
 const AI_SYSTEM_EN = 'You are a regulatory affairs analyst at a specialty chemical additives company (BYK Additives: coatings, printing inks, cosmetics, adhesives). Answer in English. Use only the supplied information and mark uncertainty. Structure: (1) key summary in 2–3 sentences (2) regulatory and market significance (3) impact from a BYK, coatings, inks and cosmetics perspective (4) points that need verification. No legal advice, no invented dates or numbers.';
@@ -4152,8 +4375,8 @@ function aiPrompt(item) {
 async function callAi(payload) {
   const key = keyValue();
   if (!key) { toast(L('먼저 API 키를 저장하세요', 'Save an API key first')); return null; }
-  const provider = $('#aiProvider').value;
-  const modelInput = $('#aiModel').value.trim();
+  const provider = activeProvider();
+  const modelInput = activeModel();
   const ctrl = new AbortController();
   const timer = setTimeout(function () { ctrl.abort(); }, 60000);
   try {
@@ -4243,6 +4466,252 @@ async function aiSummarize(item, btn) {
   }
 }
 
+/* ---------------- 18. BYK 제품 영향 (byk.com 공개 정보만 근거로) ----------------
+   비공개 회사 문서·고객사 기밀은 넣지 않습니다. 공개 저장소에 그대로 배포되는 화면입니다. */
+const BYK_BASE = 'https://www.byk.com';
+const BYK_LINKS = {
+  home: { path: '', koT: 'BYK 공식 홈페이지', enT: 'BYK official website' },
+  wax: { path: '/product/wax-additives', koT: 'BYK 왁스 첨가제 (CERAFLOUR · AQUACER · CERACOL)', enT: 'BYK wax additives (CERAFLOUR · AQUACER · CERACOL)' },
+  ceraflour: { path: '/product/additive-guide/ceraflour', koT: 'CERAFLOUR 마이크로니즈 왁스', enT: 'CERAFLOUR micronized waxes' },
+  aquacer: { path: '/product/additive-guide/aquacer', koT: 'AQUACER 왁스 에멀전', enT: 'AQUACER wax emulsions' },
+  surface: { path: '/product/surface-additives', koT: 'BYK 표면 첨가제 (실리콘 계열 포함)', enT: 'BYK surface additives (incl. silicone)' },
+  defoamer: { path: '/product/defoamers-and-air-release-additives', koT: 'BYK 소포·탈포제', enT: 'BYK defoamers and air release additives' },
+  wd: { path: '/product/wetting-and-dispersing-additives', koT: 'DISPERBYK 습윤·분산제', enT: 'DISPERBYK wetting and dispersing additives' },
+  rheo: { path: '/product/rheology-additives', koT: 'BYK 레올로지 첨가제', enT: 'BYK rheology additives' },
+  processing: { path: '/product/processing-additives', koT: 'BYK 가공 첨가제', enT: 'BYK processing additives' },
+  pfasFree: { path: '/product/highlights/pfas-free-additive-solutions', koT: 'BYK PFAS-free 첨가제 솔루션', enT: 'BYK PFAS-free additive solutions' },
+  pfasNews: { path: '/company-news/news/detail/byk-to-end-production-of-additives-containing-pfas', koT: 'BYK PFAS 함유 첨가제 생산 종료 발표 (2024-08-13)', enT: 'BYK to end production of additives containing PFAS (13 Aug 2024)' },
+  pfasProc: { path: '/product/highlights/pfas-free-additive-solutions/processing-additives', koT: 'PFAS-free 가공 첨가제 (BYK-MAX P 4109·4110)', enT: 'PFAS-free processing additives (BYK-MAX P 4109/4110)' },
+  siloxane: { path: '/company-news/news/detail/cyclic-and-linear-siloxanes-in-silicone-based-surface-additives-09025', koT: 'BYK 실리콘 표면 첨가제의 D4·D5·D6·선형 실록산 안내 (2025-09-17)', enT: 'Cyclic and linear siloxanes in silicone-based surface additives (17 Sep 2025)' },
+  ptfeFree: { path: '/company-news/press-media/articles/ptfe-free-wax-additives-for-scratch-free-surfaces', koT: 'PTFE-free 왁스 첨가제 (CERAFLOUR 1050·1051·1052)', enT: 'PTFE-free wax additives (CERAFLOUR 1050/1051/1052)' },
+  aq585: { path: '/products/additive-guide/aquacer-585', koT: 'AQUACER 585 — 미세플라스틱 무함유 왁스 에멀전', enT: 'AQUACER 585 — microplastic-free wax emulsion' },
+  cf1000: { path: '/products/additive-guide/ceraflour-1000', koT: 'CERAFLOUR 1000 — 생분해성 마이크로니즈 폴리머', enT: 'CERAFLOUR 1000 — biodegradable micronized polymer' },
+  aq492: { path: '/sustainability/water-repellent-textile-finishing-without-pfas-and-silicones', koT: 'AQUACER 492 — PFAS·실리콘 무함유 발수', enT: 'AQUACER 492 — PFAS- and silicone-free water repellency' },
+  food: { path: '/service/regulatory-affairs/food-contact', koT: 'BYK 식품접촉 규제 지원', enT: 'BYK food-contact regulatory support' },
+  byk306: { path: '/products/additive-guide/byk-306', koT: 'BYK-306 제품 페이지', enT: 'BYK-306 product page' },
+  byk024: { path: '/products/additive-guide/byk-024', koT: 'BYK-024 제품 페이지', enT: 'BYK-024 product page' },
+  byk1748: { path: '/products/additive-guide/byk-1748', koT: 'BYK-1748 (실리콘·VOC 무첨가 소포제) 제품 페이지', enT: 'BYK-1748 (silicone- and VOC-free defoamer) product page' }
+};
+function bykHref(key) {
+  const l = BYK_LINKS[key] || BYK_LINKS.home;
+  return BYK_BASE + (isEn() ? '/en' : '/ko') + l.path;
+}
+function bykLinkText(key) {
+  const l = BYK_LINKS[key] || BYK_LINKS.home;
+  return isEn() ? l.enT : l.koT;
+}
+const BYK_LINES = {
+  wax: { ko: '마이크로니즈 왁스·왁스 에멀전 (CERAFLOUR · AQUACER · CERACOL, PE/PTFE 왁스)', en: 'Micronized waxes and wax emulsions (CERAFLOUR, AQUACER, CERACOL; PE/PTFE waxes)', src: ['wax', 'ceraflour', 'aquacer'] },
+  process: { ko: '가공 첨가제 (BYK-MAX P 4109·4110 등 PFAS-free)', en: 'Processing additives (BYK-MAX P 4109/4110 and other PFAS-free types)', src: ['processing', 'pfasProc'] },
+  silicone: { ko: '실리콘 표면 첨가제 (BYK-300 계열 · BYK-306 등)', en: 'Silicone surface additives (BYK-300 series, BYK-306 and similar)', src: ['siloxane', 'surface', 'byk306'] },
+  surface: { ko: '표면 첨가제 (수성·무용제 시스템용)', en: 'Surface additives for aqueous and solvent-free systems', src: ['surface'] },
+  defoamer: { ko: '소포·탈포제 (BYK-024 실리콘계 · BYK-1748 실리콘·VOC 무첨가)', en: 'Defoamers (BYK-024 silicone type, BYK-1748 silicone/VOC-free)', src: ['defoamer', 'byk024', 'byk1748'] },
+  wd: { ko: '습윤·분산제 (DISPERBYK)', en: 'Wetting and dispersing additives (DISPERBYK)', src: ['wd'] },
+  rheo: { ko: '레올로지·증점 첨가제 (OPTIGEL · LAPONITE · GARAMITE 계열)', en: 'Rheology additives (OPTIGEL, LAPONITE, GARAMITE)', src: ['rheo'] },
+  food: { ko: '식품접촉 포장용 잉크·코팅 첨가제', en: 'Additives for food-contact packaging inks and coatings', src: ['food'] }
+};
+const BYK_MP_BY_ID = {
+  'eu-entry78-base': 'micro', 'eu-report-2027': 'micro', 'eu-rinseoff-2027': 'micro', 'eu-detergent-2028': 'micro',
+  'eu-leaveon-2029': 'micro', 'eu-2031': 'micro', 'eu-2035': 'micro', 'eu-2026-1168': 'micro',
+  'eu-pellet-2027': 'pellet', 'eu-ppwr-2026': 'ppwr', 'eu-paint-emissions': 'voc', 'eu-euro7-tyre': 'tyre',
+  'us-microbead': 'micro', 'us-ca-sb1422': 'micro', 'us-ca-dtsc': 'micro', 'us-epa-strategy': 'micro',
+  'us-state-fiber': 'fiber', 'us-ccl6-ucmr6': 'water', 'us-epa-decision': 'water',
+  'cn-microbead': 'micro', 'cn-15fyp': 'micro', 'cn-new-pollutant': 'micro', 'cn-marine-monitoring': 'water', 'cn-soil-standard': 'water',
+  'kr-mfds-cosmetic': 'micro', 'kr-roadmap': 'micro', 'kr-water-law': 'water', 'kr-drinking-water': 'water',
+  'kr-special-act': 'water', 'kr-bottled-water': 'water', 'kr-sewage': 'water',
+  'jp-resource-circ': 'micro', 'jp-jcia': 'micro', 'jp-microfiber': 'fiber', 'jp-pellet': 'pellet',
+  'jp-river-guideline': 'water', 'jp-marine-guideline': 'water',
+  'gl-treaty': 'micro', 'gl-iso': 'micro'
+};
+const BYK_MP = {
+  micro: {
+    lines: [{ id: 'wax', lv: 'd' }, { id: 'process', lv: 'i' }, { id: 'silicone', lv: 'i' }],
+    why: {
+      ko: '의도적 첨가 폴리머 미립자(SPM) 규제는 0.1% 이상 첨가된 고분자 미립자를 대상으로 합니다. 마이크로니즈 왁스·PE/PTFE 왁스 계열이 직접 검토 대상이고, 가공 첨가제·실리콘 유화물도 입자 크기와 고분자 여부를 확인해야 합니다.',
+      en: 'Intentional polymer microparticle (SPM) rules cover polymer microparticles added at 0.1% or more. Micronized and PE/PTFE waxes are the direct review target; processing aids and silicone emulsions also need particle-size and polymer checks.'
+    },
+    facts: [
+      { ko: 'BYK는 AQUACER 585를 "미세플라스틱 무함유(microplastic-free)" 생물기반 왁스 에멀전으로 공개하고 있습니다.', en: 'BYK presents AQUACER 585 as a microplastic-free, bio-based wax emulsion.', src: 'aq585' },
+      { ko: 'CERAFLOUR 1000은 재생원료 기반 생분해성 마이크로니즈 폴리머로 소개됩니다.', en: 'CERAFLOUR 1000 is described as a biodegradable micronized polymer from renewable raw materials.', src: 'cf1000' },
+      { ko: 'PTFE 왁스 대체로 PTFE-free PE 왁스 계열 CERAFLOUR 1050·1051·1052를 공개했습니다.', en: 'BYK published the PTFE-free PE-wax line CERAFLOUR 1050/1051/1052.', src: 'ptfeFree' }
+    ],
+    actions: {
+      ko: ['입자 크기·고분자 여부로 0.1% 기준 SPM 해당성을 용도별로 판정', '해당 시 AQUACER 585·CERAFLOUR 1000 등 무함유·생분해 등급을 대체안으로 제시', 'PTFE 왁스 사용 등급은 PTFE-free 라인으로 대체 검토'],
+      en: ['Assess SPM scope at 0.1% by particle size and polymer nature, per application', 'Offer AQUACER 585 / CERAFLOUR 1000 type microplastic-free or biodegradable grades', 'For PTFE waxes, evaluate the PTFE-free line']
+    }
+  },
+  pellet: {
+    lines: [{ id: 'wax', lv: 'i' }],
+    why: {
+      ko: '펠릿 손실 규제는 플라스틱 원료·컴파운딩 사업자의 취급·운송 관리가 대상입니다. BYK 제품은 액상·분말·에멀전 첨가제로 펠릿 원료 자체가 아니므로 직접 대상은 아니지만, 고객사(컴파운더)의 관리 체계 문의에 자료로 대응해야 합니다.',
+      en: 'Pellet-loss rules target handling and transport by plastic producers and compounders. BYK supplies liquid, powder and emulsion additives rather than pellet feedstock, so it is not a direct addressee, but customer (compounder) questions need documentary answers.'
+    },
+    facts: [
+      { ko: '제품 형태(액상·분말·에멀전)와 포장 단위는 각 제품 페이지에서 확인할 수 있습니다.', en: 'Delivery form (liquid, powder, emulsion) and packaging are shown on each product page.', src: 'home' },
+      { ko: '왁스 계열은 마이크로니즈 분말 또는 수성 에멀전으로 공급됩니다.', en: 'Wax lines are supplied as micronized powders or aqueous emulsions.', src: 'wax' }
+    ],
+    actions: {
+      ko: ['제품 형태가 펠릿이 아님을 확인하는 소명 자료(제품 페이지·SDS) 준비', '고객사 ISO 14001·Operation Clean Sweep 문의에 대응 창구 지정'],
+      en: ['Prepare documentation (product page, SDS) showing the delivery form is not pellets', 'Name a contact for customer Operation Clean Sweep / ISO 14001 questions']
+    }
+  },
+  fiber: {
+    lines: [{ id: 'wax', lv: 'd' }, { id: 'silicone', lv: 'i' }],
+    why: {
+      ko: '섬유 미세플라스틱 규제는 직물·의류의 세탁 중 미세섬유 배출을 겨냥합니다. 섬유 코팅·발수·촉감용 왁스·실리콘 첨가제가 배합에 포함되므로, 배출 저감·PFAS-free 요구가 함께 옵니다.',
+      en: 'Textile microfiber rules target fibre release during washing. Wax and silicone additives used for textile coating, water repellency and hand feel sit in those formulations, so release-reduction and PFAS-free requests arrive together.'
+    },
+    facts: [
+      { ko: 'AQUACER 492는 PFAS·실리콘을 쓰지 않는 발수 왁스 에멀전으로, 미세플라스틱 저감을 함께 언급합니다.', en: 'AQUACER 492 is a PFAS- and silicone-free water-repellent wax emulsion, presented with microplastic reduction.', src: 'aq492' },
+      { ko: 'AQUACER 585는 미세플라스틱 무함유 왁스 에멀전으로 공개돼 있습니다.', en: 'AQUACER 585 is published as a microplastic-free wax emulsion.', src: 'aq585' }
+    ],
+    actions: {
+      ko: ['발수·촉감용 왁스·실리콘 등급을 PFAS-free·실리콘 무함유 대안과 함께 제안', '고객사 세탁 배출 시험 자료 요구에 대응할 시험 항목 정리'],
+      en: ['Propose wax/silicone grades together with PFAS-free and silicone-free alternatives', 'Define the test items needed for customer washing-release tests']
+    }
+  },
+  water: {
+    lines: [{ id: 'wax', lv: 'i' }, { id: 'process', lv: 'i' }],
+    why: {
+      ko: '먹는물·해양·하천 모니터링 기준은 물 시료와 배출수를 대상으로 하며, 첨가제를 직접 규제하지는 않습니다. 다만 고객사 제품의 미세플라스틱 배출 자료 요구가 늘어 대체 등급·자료 준비가 필요합니다.',
+      en: 'Drinking-water, marine and river monitoring rules address water samples and effluents rather than additives directly. Customer requests for microplastic-release data are rising, so alternatives and documentation still matter.'
+    },
+    facts: [
+      { ko: '미세플라스틱 무함유·생분해 등급(AQUACER 585·CERAFLOUR 1000)을 공개하고 있습니다.', en: 'Microplastic-free and biodegradable grades (AQUACER 585, CERAFLOUR 1000) are published.', src: 'aq585' }
+    ],
+    actions: {
+      ko: ['고객사 배출·모니터링 자료 요구에 대응할 제품 정보(입자 크기·고분자 여부) 정리', '직접 규제 대상이 아님을 설명하는 문구를 문의 대응에 사용'],
+      en: ['Prepare product information (particle size, polymer nature) for customer effluent/monitoring requests', 'Use a clear statement that additives are not the direct addressee of the rule']
+    }
+  },
+  voc: {
+    lines: [{ id: 'defoamer', lv: 'd' }, { id: 'surface', lv: 'i' }, { id: 'wd', lv: 'i' }],
+    why: {
+      ko: '도료·잉크 VOC 배출 기준은 수성·무용제 배합으로의 전환을 요구합니다. BYK는 VOC 무첨가·실리콘 무첨가 소포제와 수성용 표면·분산 첨가제로 대응합니다.',
+      en: 'Paint and ink VOC limits push formulations to water-borne and solvent-free systems. BYK answers with VOC-free and silicone-free defoamers plus surface and dispersing additives for aqueous systems.'
+    },
+    facts: [
+      { ko: 'BYK-1748은 실리콘·VOC 무첨가 100% 고분자계 소포제로 소개됩니다.', en: 'BYK-1748 is presented as a silicone- and VOC-free, 100% polymeric defoamer.', src: 'byk1748' },
+      { ko: '수성 시스템용 소포·표면 첨가제 제품군을 공개하고 있습니다.', en: 'BYK publishes defoamer and surface additive groups for aqueous systems.', src: 'defoamer' }
+    ],
+    actions: {
+      ko: ['수성·무용제 배합용 VOC 무첨가 등급으로 포트폴리오 정리', '용제형 등급 사용 고객사에는 전환 배합 샘플과 물성 비교 자료 제공'],
+      en: ['Map the portfolio to VOC-free grades for water-borne and solvent-free systems', 'For customers on solvent-borne grades, offer conversion samples and property comparisons']
+    }
+  },
+  tyre: {
+    lines: [{ id: 'wax', lv: 'i' }],
+    why: {
+      ko: '타이어 마모 미세플라스틱 규제(UNECE Euro 7 등)는 타이어 자체의 마모 성능을 대상으로 합니다. BYK 첨가제는 타이어 고무 배합에 쓰일 수 있으나 규제의 직접 대상은 아닙니다.',
+      en: 'Tyre-abrasion rules (UNECE, Euro 7) address tyre wear performance itself. BYK additives may be used in rubber compounds but are not the direct addressee.'
+    },
+    facts: [
+      { ko: '제품군·응용 정보는 BYK 공식 제품 페이지에서 확인할 수 있습니다.', en: 'Product groups and applications are listed on the official BYK product pages.', src: 'home' }
+    ],
+    actions: {
+      ko: ['타이어·고무 고객사 문의 시 규제 대상(타이어)과 공급 범위(첨가제)를 구분해 설명', '마모 저감 관련 공개 자료가 있는 제품군만 근거로 제시'],
+      en: ['Explain the split between the regulated article (tyre) and what we supply (additives)', 'Cite only published wear-related information for the relevant lines']
+    }
+  },
+  ppwr: {
+    lines: [{ id: 'wax', lv: 'd' }, { id: 'food', lv: 'd' }, { id: 'wd', lv: 'i' }],
+    why: {
+      ko: 'PPWR은 포장 단위 전체(잉크·코팅·접착제 포함)에 유해물질 최소화·중금속·PFAS 한도를 적용하고, Art.5(1)에서 미세플라스틱으로 인한 환경 영향도 명시합니다. 포장용 왁스·잉크·코팅 첨가제가 검토 대상입니다.',
+      en: 'PPWR applies substance-minimisation, heavy-metal and PFAS limits to the whole packaging unit (inks, coatings, adhesives), and Art. 5(1) names the environmental impact from microplastics. Wax, ink and coating additives for packaging are in scope.'
+    },
+    facts: [
+      { ko: 'BYK 식품접촉 규제 지원 페이지에서 포장·식품접촉 응용 규제 현황을 안내합니다.', en: 'BYK keeps a food-contact regulatory support page for packaging applications.', src: 'food' },
+      { ko: 'AQUACER 585(미세플라스틱 무함유)·CERAFLOUR 1000(생분해)을 포장용 대안으로 제시할 수 있습니다.', en: 'AQUACER 585 (microplastic-free) and CERAFLOUR 1000 (biodegradable) can be offered as packaging alternatives.', src: 'aq585' },
+      { ko: 'PFAS-free 페이지에서 포장·식품접촉용 대체 기술을 안내합니다.', en: 'The PFAS-free hub lists alternatives for packaging and food-contact uses.', src: 'pfasFree' }
+    ],
+    actions: {
+      ko: ['포장 단위 기준 중금속·PFAS·미세플라스틱 자료 패키지 준비', '2026-12-31 Art.5(2) 보고서 전에 원료 성적서를 정비', '재활용성·재생원료 요건은 왁스·코팅 설계(탈잉크성·재펄프성)와 함께 검토'],
+      en: ['Build a heavy-metal, PFAS and microplastics data package scoped to the packaging unit', 'Refresh raw-material certificates before the 31 Dec 2026 Art. 5(2) report', 'Review recyclability and recycled-content requirements together with wax/coating design (de-inkability, repulpability)']
+    }
+  }
+};
+function bykKeyOf(reg) {
+  return (reg && BYK_MP_BY_ID[reg.id]) || 'micro';
+}
+function bykPanelHtml(reg) {
+  const en = isEn();
+  const imp = BYK_MP[bykKeyOf(reg)];
+  const lineRows = imp.lines.map(function (x) {
+    const line = BYK_LINES[x.id];
+    const src = (line.src || []).map(function (k) {
+      return '<a href="' + esc(bykHref(k)) + '" target="_blank" rel="noopener noreferrer">' + esc(bykLinkText(k)) + ' ↗</a>';
+    }).join(' · ');
+    return '<li><span class="bl ' + (x.lv === 'd' ? 'd' : 'i') + '">' + (x.lv === 'd' ? L('직접', 'Direct') : L('검토', 'Review')) + '</span><b>' +
+      esc(en ? line.en : line.ko) + '</b>' + (src ? '<div class="src-small">' + src + '</div>' : '') + '</li>';
+  }).join('');
+  const basis = [
+    L('시행·적용: ', 'Applies: ') + esc(R(reg, 'effective')),
+    L('공포·발효: ', 'Adopted / in force: ') + esc(R(reg, 'published')),
+    reg.nextDate ? L('다음 마감: ', 'Next deadline: ') + esc(fmtShort(reg.nextDate)) + ' (' + esc(dlabel(reg.nextDate)) + ')' : L('확정된 마감 없음', 'No confirmed deadline')
+  ].map(function (s) { return '<li>' + s + '</li>'; }).join('');
+  const links = (reg.links || []).map(function (l, i) {
+    return '<li><a href="' + esc(l.u) + '" target="_blank" rel="noopener noreferrer">' + esc(linkText(reg, i)) + ' ↗</a></li>';
+  }).join('');
+  const facts = imp.facts.map(function (f) {
+    return '<li>' + esc(en ? f.en : f.ko) + (f.src ? ' <span class="src-small"><a href="' + esc(bykHref(f.src)) + '" target="_blank" rel="noopener noreferrer">' +
+      esc(bykLinkText(f.src)) + ' ↗</a></span>' : '') + '</li>';
+  }).join('');
+  const acts = (en ? imp.actions.en : imp.actions.ko).map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('');
+  return '<div class="bykp">' +
+    '<p style="margin:0 0 10px">' + esc(en ? imp.why.en : imp.why.ko) + '</p>' +
+    '<h4>' + L('영향 받는 BYK 제품군', 'BYK product lines affected') + '</h4><ul>' + lineRows + '</ul>' +
+    '<h4>' + L('근거 — 규제 조항·일정', 'Basis — clause and dates') + '</h4><div class="evd"><ul>' + basis + '</ul>' +
+    (links ? '<ul style="margin-top:6px">' + links + '</ul>' : '') + '</div>' +
+    '<h4>' + L('근거 자료 — BYK 공식 발표', 'Evidence — official BYK statements') + '</h4><ul>' + facts + '</ul>' +
+    '<h4>' + L('대응 포인트', 'What to do') + '</h4><ul>' + acts + '</ul>' +
+    '<p class="src-small" style="margin-top:12px">' + L('※ BYK 공식 홈페이지(byk.com)에 공개된 제품군·발표문과 규제 원문 링크만 근거로 표시합니다. 실제 적용 등급·성적서·잔류량은 제품 담당자와 확인하세요. 이 화면은 법률 자문이 아닙니다.',
+      '※ Only public byk.com product-group pages and statements plus the regulation sources are used here. Confirm actual grades, certificates and residual levels with the product owner. Not legal advice.') + '</p></div>';
+}
+let bykMode = 'item';
+function openBykPanel(regId) {
+  const reg = REGS.find(function (x) { return x.id === regId; }) || REGS.find(function (x) { return x.id === state.active; });
+  if (!reg) { toast(L('규제 항목을 먼저 선택하세요', 'Select a regulation first')); return; }
+  bykMode = 'item';
+  showHtmlModal('🧪 ' + L('BYK 제품 영향', 'BYK product impact') + ' — ' + R(reg, 'short'),
+    bykPanelHtml(reg),
+    L('byk.com 공개 정보 · 규제 원문 기준', 'Public byk.com information and regulation sources'), 'byk');
+}
+function openBykSummary() {
+  const en = isEn();
+  const list = scopedRegs();
+  const groups = {};
+  list.forEach(function (r) { const k = bykKeyOf(r); (groups[k] = groups[k] || []).push(r); });
+  const rows = Object.keys(groups).map(function (k) {
+    const imp = BYK_MP[k];
+    const regs = groups[k];
+    const lines = imp.lines.map(function (x) {
+      const line = BYK_LINES[x.id];
+      return '<a href="' + esc(bykHref((line.src || ['home'])[0])) + '" target="_blank" rel="noopener noreferrer">' + esc(en ? line.en : line.ko) + ' ↗</a>';
+    }).join('<br>');
+    return '<tr><td style="white-space:nowrap"><b>' + regs.length + L('건', '') + '</b></td><td>' + lines + '</td><td style="font-size:11px">' +
+      regs.slice(0, 5).map(function (r) {
+        return '<button type="button" class="btn sm ghost" data-byk="' + esc(r.id) + '" style="margin:0 3px 3px 0">' + esc(R(r, 'short').slice(0, 26)) + '</button>';
+      }).join('') + '</td></tr>';
+  }).join('');
+  bykMode = 'summary';
+  showHtmlModal('🧪 ' + L('BYK 제품 영향 요약', 'BYK product impact summary'),
+    '<div class="bykp"><p style="margin:0 0 10px">' + L('표시 범위의 규제를 주제별로 묶어, 어떤 BYK 제품군이 걸리는지 보여줍니다. 항목 버튼을 누르면 근거·공식 링크가 있는 상세로 이동합니다.',
+      'The regulations in scope are grouped by topic with the BYK product lines they touch. Press an item for the detail with sources.') + '</p>' +
+    '<table class="bom-table"><thead><tr><th>' + L('항목', 'Items') + '</th><th>' + L('영향 BYK 제품군', 'BYK lines') + '</th><th>' + L('항목 열기', 'Open') + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+    '<p class="src-small" style="margin-top:10px">' + L('※ byk.com 공개 정보와 규제 원문만 근거로 합니다.', '※ Based only on public byk.com information and the regulation sources.') + '</p></div>',
+    L('총 ' + list.length + '건 기준', 'based on ' + list.length + ' items'), 'byk');
+}
+function showHtmlModal(title, html, hint, kind) {
+  modalKind = kind || '';
+  $('#mTitle').textContent = title;
+  const body = $('#mBody');
+  body.className = 'byk-html';
+  body.innerHTML = html;
+  $('#mHint').textContent = hint || '';
+  $('#mDownload').style.display = kind === 'byk' ? 'none' : '';
+  $('#modal').classList.add('on');
+}
+
 /* ---------------- 16. security view ---------------- */
 function countInlineHandlers() {
   let n = 0;
@@ -4283,7 +4752,7 @@ function renderSecurity() {
 
 /* ---------------- 17. views ---------------- */
 const VIEW_META = {
-  radar: ['글로벌 미세플라스틱 규제 레이더', 'EU·미국·중국·한국·일본 규제 · 기준일 2026-12-04'],
+  radar: ['글로벌 미세플라스틱 규제 레이더', 'EU·미국·중국·한국·일본 규제 · 기준일 '],
   compare: ['5개 관할 규제 비교', '시행일·대상·입자 기준·면제·보고 의무를 한 장으로'],
   timeline: ['규제 마감 타임라인', '2026-12 ~ 2036 분기별 · .ics로 캘린더 등록'],
   live: ['실시간 규제·뉴스·연구 피드', 'GDELT · US Federal Register · OpenAlex · CrossRef 직접 호출'],
@@ -4291,7 +4760,7 @@ const VIEW_META = {
   settings: ['설정·내보내기·보안', 'CSV·JSON·ICS · CSP · 네트워크 기록 · 초기화']
 };
 const VIEW_META_EN = {
-  radar: ['Global microplastics regulation radar', 'EU, US, China, Korea and Japan · data as of 2026-12-04'],
+  radar: ['Global microplastics regulation radar', 'EU, US, China, Korea and Japan · as of '],
   compare: ['Regulation comparison across 5 jurisdictions', 'Effective dates, scope, particle criteria, exemptions and reporting on one page'],
   timeline: ['Regulatory deadline timeline', 'Dec 2026 – 2036 by quarter · add to your calendar as .ics'],
   live: ['Live regulation, news and research feed', 'Direct calls to GDELT, US Federal Register, OpenAlex and CrossRef'],
@@ -4306,7 +4775,9 @@ function switchView(v) {
   $$('.view').forEach(function (s) { s.classList.toggle('on', s.id === 'view-' + v); });
   $$('#nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.view === v); });
   $('#viewTitle').textContent = viewMeta(v)[0];
-  $('#viewSub').innerHTML = viewMeta(v)[1] + (v === 'radar' ? ' · <b id="subCount">' + visibleRegs().length + '</b>' + L('건', ' items') : '');
+  const vm = viewMeta(v);
+  $('#viewSub').innerHTML = (v === 'radar' ? vm[1] + todayLong() : vm[1]) +
+    (v === 'radar' ? ' · <b id="subCount">' + visibleRegs().length + '</b>' + L('건', ' items') : '');
   if (v === 'compare') { renderCompare(); renderHeat(); renderDiff(); }
   if (v === 'timeline') renderTimeline();
   if (v === 'impact') { renderImpact(); }
@@ -4359,6 +4830,12 @@ function wire() {
     qt = setTimeout(function () { state.q = v; renderFeed(); }, 180);
   });
   $('#netBadge').addEventListener('click', function () { switchView('settings'); });
+  const bykSumBtn = $('#bykSummaryBtn');
+  if (bykSumBtn) bykSumBtn.addEventListener('click', openBykSummary);
+  document.addEventListener('click', function (e) {
+    const b = e.target.closest('[data-byk]');
+    if (b) { e.preventDefault(); e.stopPropagation(); openBykPanel(b.dataset.byk); }
+  }, true);
   $('#mClose').addEventListener('click', closeModal);
   $('#mCancel').addEventListener('click', closeModal);
   $('#modal').addEventListener('click', function (e) { if (e.target.id === 'modal') closeModal(); });
@@ -4425,20 +4902,27 @@ function wire() {
   $('#aiSave').addEventListener('click', function () {
     const v = $('#aiKey').value.trim();
     if (!v) { toast(L('키를 입력하세요', 'Enter a key')); return; }
-    try { sessionStorage.setItem(SS_KEY, v); } catch (e) { toast(L('세션 저장 실패', 'Session storage failed')); return; }
+    const prov = keyProvider(v);
+    try {
+      sessionStorage.setItem(SS_KEY, v);
+      localStorage.setItem(LS_KEY, v);
+    } catch (e) { toast(L('키 저장 실패(브라우저 저장 공간)', 'Could not store the key (browser storage)')); return; }
+    if (prov && AI_MODELS[prov] && $('#aiProvider')) { $('#aiProvider').value = prov; $('#aiModel').value = AI_MODELS[prov]; }
     $('#aiKey').value = '';
     renderKeyStatus(); savePrefs();
-    toast(L('키를 이 탭에만 저장했습니다', 'Key saved in this tab only'));
+    toast(L('키를 이 기기에 고정했습니다 · ' + provLabel(activeProvider()) + ' · ' + activeModel(), 'Key pinned on this device · ' + provLabel(activeProvider()) + ' · ' + activeModel()), 3000);
   });
   $('#aiClear').addEventListener('click', function () {
-    try { sessionStorage.removeItem(SS_KEY); } catch (e) { }
+    try { sessionStorage.removeItem(SS_KEY); localStorage.removeItem(LS_KEY); } catch (e) { }
     $('#aiKey').value = '';
     renderKeyStatus(); toast(L('키를 삭제했습니다', 'Key deleted'));
   });
   $('#aiProvider').addEventListener('change', function () {
-    const ph = { groq: 'llama-3.3-70b-versatile', openrouter: 'meta-llama/llama-3.3-70b-instruct:free', gemini: 'gemini-2.0-flash', openai: 'gpt-4o-mini', anthropic: 'claude-sonnet-4-5' }[$('#aiProvider').value];
+    const ph = AI_MODELS[$('#aiProvider').value] || '';
+    $('#aiModel').value = ph;
     $('#aiModel').placeholder = L('예: ', 'e.g. ') + ph;
     savePrefs();
+    renderKeyStatus();
   });
   $('#aiModel').addEventListener('change', savePrefs);
 
@@ -4524,6 +5008,13 @@ function renderAll() {
   renderCtryButtons(); renderIndChips(); renderFeed(); renderDetail();
   renderCompare(); renderHeat(); renderTimeline(); renderImpact();
   renderLiveSources(); renderLiveItems(); renderKeyStatus(); renderNetBadge();
+  applyHashKey(); wireWeekly(); renderUpdateStrip();
+  /* 7일(주간 주기)이 지났으면 접속 시 실시간 피드를 한 번 자동 재조회 */
+  setTimeout(function () {
+    if (!weeklyStale() || state.live.busy) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+    syncLive();
+  }, 2600);
   $$('#refreshSeg button').forEach(function (x) { x.classList.toggle('on', Number(x.dataset.r) === state.refresh); });
   $$('#liveType button').forEach(function (x) { x.classList.toggle('on', x.dataset.t === state.liveType); });
   $$('#liveCtry button').forEach(function (x) { x.classList.toggle('on', x.dataset.lc === state.liveCtry); });
