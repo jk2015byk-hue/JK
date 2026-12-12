@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zH5KE2WRxhRb16e4uuS7XOAtn0jAr89N+C6mpL21ZTY='; style-src 'sha256-UbJF6a0tEilFD2tQVyVOkWmKkRVZpAI2Uz8ne62l/2w='; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.openai.com https://api.groq.com https://generativelanguage.googleapis.com https://r.jina.ai; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VHn7xbz6L1GOoLWqT7gBzo560BI+bInFBqWsGn0OSuQ='; style-src 'sha256-bHJT9AJG9b62ZnAL3XK1muFt5PwvAnSVBhh4LkKTD1c='; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.openai.com https://api.groq.com https://generativelanguage.googleapis.com https://r.jina.ai; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>코리아타임즈 회화 코치 — English · 中文</title>
 <meta name="description" content="코리아타임즈 Top 5 기사로 영어·중국어 회화를 연습하고, 문법·억양·발음을 교정받는 AI 말하기 코치. 녹음·음성인식·텍스트·파일 지원.">
 <meta name="referrer" content="no-referrer">
@@ -314,6 +314,34 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#a5b4fc;box-sh
 }
 .tts-stop:active{transform:scale(.985)}
 
+/* ===== v14: 어디서든 보이는 이전 · 일시정지 · 다음 · 정지 재생 바 ===== */
+.ttsbar{display:block;padding:6px 10px 8px}
+.tts-head{display:flex;align-items:center;gap:6px;min-height:18px}
+.tts-head .tts-label{flex:1 1 auto}
+.pbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
+.pbar .pb{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  min-height:44px;min-width:0;padding:4px 2px;border-radius:10px;
+  border:1px solid #d9dcff;background:#fff;color:#3730a3;
+  font-size:11px;font-weight:800;line-height:1.15;white-space:nowrap;overflow:hidden;
+}
+.pbar .pb b{font-size:14px;font-weight:800;line-height:1}
+.pbar .pb:active{background:#eef0ff}
+.pbar .pb.is-on{background:#4338ca;border-color:#4338ca;color:#fff}
+.pbar .pb-stop{background:var(--danger);border-color:var(--danger);color:#fff}
+.pbar .pb-stop:active{background:#c22f2f}
+.vctrl .pbar{flex:1 1 100%;margin-top:0}
+.ftbar{position:sticky;top:0;z-index:3;background:#fff;padding:6px 0 7px;margin:0 0 8px;border-bottom:1px solid var(--line-2)}
+.ftbar .pbar{margin-top:0;grid-template-columns:repeat(4,minmax(0,1fr))}
+.ftbar-note{font-size:10.5px;color:var(--muted);margin:5px 0 0}
+.ver-badge{
+  flex:none;align-self:center;font-size:10px;font-weight:800;letter-spacing:.02em;
+  padding:3px 7px;border-radius:999px;white-space:nowrap;
+  background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.34);color:#fff;
+}
+.ver-badge.dark{background:#4338ca;border-color:#4338ca;color:#fff}
+.ver-badge.inline{font-size:9px;padding:1px 5px;margin-right:4px;vertical-align:1px;background:rgba(255,255,255,.24);border-color:rgba(255,255,255,.42)}
+
 .chat{
   flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
   padding:14px 12px 8px;display:flex;flex-direction:column;gap:10px;
@@ -594,7 +622,10 @@ select{min-height:44px}
 
 /* ---------- small screens ---------- */
 @media (max-width:380px){
-  .brand-text p{display:none}
+  .brand-text p{display:block;margin-top:3px}
+  #brandSubTxt{display:none}
+  .brand{gap:7px}
+  .brand-text h1{letter-spacing:-.04em}
   .hero-title{font-size:19px}
   .langbtn{font-size:11px;padding:7px 8px}
   .main{padding:12px 10px 8px}
@@ -669,7 +700,7 @@ select{min-height:44px}
         <div class="brand-mark" aria-hidden="true">KT</div>
         <div class="brand-text">
           <h1>코리아타임즈 회화 코치</h1>
-          <p id="brandSub">English · 中文 AI Speaking Coach</p>
+          <p id="brandSub"><span class="ver-badge inline" id="appVer" title="앱 버전">v14</span><span id="brandSubTxt">English · 中文 AI Speaking Coach</span></p>
         </div>
       </div>
       <div class="langswitch" role="group" aria-label="학습 언어 선택">
@@ -781,13 +812,18 @@ select{min-height:44px}
       </div>
       <p class="bg-note" id="bgNote"><span id="wlState" hidden>🖥 화면 유지 중 · </span><span id="bgState">🔒 백그라운드 재생 준비</span> <span id="bgNoteText">· 잠금 화면·알림창에서 ⏯ ⏮ ⏭ 조작 · 오디오는 화면이 꺼져도 계속</span></p>
 
-      <div class="ttsbar" id="ttsBar" role="status" aria-live="polite" hidden>
-        <span class="tts-state" id="ttsState">🔊 읽는 중</span>
-        <span class="tts-label" id="ttsLabel"></span>
-        <span class="tts-bg" id="ttsBg" hidden>🔒 BG</span>
-        <button type="button" class="tts-nav" id="btnTtsPrev" aria-label="이전 문장">⏮</button>
-        <button type="button" class="tts-nav" id="btnTtsNext" aria-label="다음 문장">⏭</button>
-        <button type="button" class="tts-stop" id="btnTtsStop">⏹ 정지</button>
+      <div class="ttsbar" id="ttsBar" role="group" aria-label="재생 조작">
+        <div class="tts-head">
+          <span class="tts-state" id="ttsState">▶ 대기</span>
+          <span class="tts-label" id="ttsLabel">문장을 누르거나 🔊로 시작하세요</span>
+          <span class="tts-bg" id="ttsBg" hidden>🔒 BG</span>
+        </div>
+        <div class="pbar">
+          <button type="button" class="pb" id="btnTtsPrev" aria-label="이전 문장"><b aria-hidden="true">⏮</b><span>이전</span></button>
+          <button type="button" class="pb" id="btnTtsPause" aria-label="일시정지" aria-pressed="false"><b aria-hidden="true">⏸</b><span>일시정지</span></button>
+          <button type="button" class="pb" id="btnTtsNext" aria-label="다음 문장"><b aria-hidden="true">⏭</b><span>다음</span></button>
+          <button type="button" class="pb pb-stop" id="btnTtsStop" aria-label="정지"><b aria-hidden="true">⏹</b><span>정지</span></button>
+        </div>
       </div>
 
       <div id="chat" class="chat" aria-live="polite"></div>
@@ -851,8 +887,12 @@ select{min-height:44px}
         </div>
         <div class="vctrl">
           <button type="button" class="btn btn-brand" id="vcPlay">▶ 무한반복 시작</button>
-          <button type="button" class="btn btn-ghost" id="vcPause" aria-pressed="false">⏸ 일시정지</button>
-          <button type="button" class="btn btn-ghost" id="vcStop">⏹ 정지</button>
+          <div class="pbar" role="group" aria-label="단어 재생 조작">
+            <button type="button" class="pb" id="vcPrev" aria-label="이전 단어"><b aria-hidden="true">⏮</b><span>이전</span></button>
+            <button type="button" class="pb" id="vcPause" aria-label="일시정지" aria-pressed="false"><b aria-hidden="true">⏸</b><span>일시정지</span></button>
+            <button type="button" class="pb" id="vcNext" aria-label="다음 단어"><b aria-hidden="true">⏭</b><span>다음</span></button>
+            <button type="button" class="pb pb-stop" id="vcStop" aria-label="정지"><b aria-hidden="true">⏹</b><span>정지</span></button>
+          </div>
         </div>
         <div class="vopts">
           <span class="vopt-label">속도</span>
@@ -957,6 +997,7 @@ select{min-height:44px}
         <input id="pitchRange" type="range" min="0.8" max="1.2" step="0.05" value="1">
         <label class="check"><input type="checkbox" id="setAutoRead"> 🔊 자동으로 읽어주기 (질문 · 원어민 문장)</label>
         <label class="check"><input type="checkbox" id="setLoop"> 🔁 무한 반복 재생 (⏹ 정지 전까지)</label>
+        <label class="check"><input type="checkbox" id="setDeviceFirst"> 🎙 기기 음성 우선 — 영국식 등 기기 목소리로 읽기 (잠금 화면 제어가 안 될 수 있음)</label>
         <p class="tiny muted"><b>내장 원어민 음성</b> — 오늘 기사 문단 82 · 단어 50 · 표현 25 · 질문 20 · 모범답변은 인터넷 없이도 원어민 mp3(영어 Aria · 중국어 Xiaoxiao)로 재생됩니다. 키가 없어도 브라우저 기계음보다 이 음성이 먼저 납니다.</p>
         <p class="tiny muted">iOS는 첫 탭에서 음성 엔진이 열립니다. 소리가 안 나면 질문 옆 🔊를 한 번 눌러 주세요. Safari 공유 → <b>홈 화면에 추가</b>를 하면 전체화면 앱처럼 열립니다.</p>
         <p class="tiny muted">읽는 동안에는 화면이 자동으로 꺼지지 않게 <b>화면 유지</b>가 켜집니다. <b>백그라운드·잠금 화면 재생</b>은 아래 「백그라운드 재생」 패널에서 켜고 끄며, 현재 방식(오디오 · 기기 음성)도 그곳에 표시됩니다.</p>
@@ -998,7 +1039,11 @@ select{min-height:44px}
 
       <div class="panel">
         <h3>앱 정보</h3>
-        <p class="small">코리아타임즈 회화 코치 · 기사 스냅샷 <span id="edition2"></span></p>
+        <p class="small">코리아타임즈 회화 코치 · 기사 스냅샷 <span id="edition2"></span> · <span class="ver-badge dark" id="appVer2">v14</span></p>
+        <div class="row gap wrap mt8">
+          <button type="button" class="btn btn-ghost btn-sm" id="btnAppUpdate">🔄 새 버전 받기</button>
+        </div>
+        <p class="tiny muted">지금 화면이 <b>v14</b>보다 오래되었다면 이 버튼을 누르세요 — 캐시를 비우고 새 화면(⏮ 이전 · ⏭ 다음 버튼 포함)을 받습니다.</p>
         <p class="small muted">질문·교정은 학습용입니다. 기사 내용의 정확한 판단은 원문을 확인하세요.</p>
       </div>
     </section>
@@ -2424,6 +2469,15 @@ function openFullText(id) {
       ? "后台·锁屏播放：音频熄屏也继续；系统语音请保持屏幕常亮，回来后接着听。锁屏 ⏮ ⏭ 可换段。"
       : "백그라운드·잠금 화면 재생: 오디오는 화면이 꺼져도 계속되고, 기기 음성은 화면 유지 + 복귀 시 이어듣기로 동작합니다. 잠금 화면 ⏮ ⏭ 로 문단을 넘길 수 있습니다.") + "</p>" +
     "</div>" +
+    '<div class="ftbar" role="group" aria-label="기사 전문 재생 조작">' +
+      '<div class="pbar">' +
+        '<button type="button" class="pb" data-ft-act="prev" aria-label="' + esc(isZH() ? "上一段" : "이전 문단") + '"><b aria-hidden="true">⏮</b><span>' + esc(isZH() ? "上一段" : "이전") + "</span></button>" +
+        '<button type="button" class="pb" data-ft-act="pause" aria-label="' + esc(isZH() ? "暂停" : "일시정지") + '" aria-pressed="false"><b aria-hidden="true">⏸</b><span>' + esc(isZH() ? "暂停" : "일시정지") + "</span></button>" +
+        '<button type="button" class="pb" data-ft-act="next" aria-label="' + esc(isZH() ? "下一段" : "다음 문단") + '"><b aria-hidden="true">⏭</b><span>' + esc(isZH() ? "下一段" : "다음") + "</span></button>" +
+        '<button type="button" class="pb pb-stop" data-ft-act="stop" aria-label="' + esc(isZH() ? "停止" : "정지") + '"><b aria-hidden="true">⏹</b><span>' + esc(isZH() ? "停止" : "정지") + "</span></button>" +
+      "</div>" +
+      '<p class="ftbar-note">' + esc(isZH() ? "⏮ ⏭ 按段落移动 · 未播放时按一次开始朗读" : "⏮ ⏭ 는 문단 단위로 이동 · 재생 전이라면 누르면 전문 읽기가 시작됩니다") + "</p>" +
+    "</div>" +
     '<div class="ft-body">' + a.bodyEn.map(function (p, i) {
       return '<div class="ft-p">' +
         '<button type="button" class="ft-spk" data-ft-para="' + i + '" aria-label="' +
@@ -2447,6 +2501,34 @@ function openFullText(id) {
     });
   });
 }
+
+/* 기사 전문 시트의 ⏮ ⏯ ⏭ ⏹ — 본문을 스크롤해도 따라오는 고정 바 */
+function ftNav(dir) {
+  var a = FT.article;
+  if (!a) return;
+  if (!FT.reading && !READ.cur && !READ.queue.length) { readFullText(a, !!FT.loop); return; }
+  READ.paused = false;
+  readSkip(dir);
+}
+function ftPauseToggle() {
+  var a = FT.article;
+  if (READ.paused) { readResume(); return; }
+  if (READ.cur || READ.queue.length) { readPause(); return; }
+  if (a) readFullText(a, !!FT.loop);
+}
+(function ftBarWiring() {
+  var box = $("#sheetBody");
+  if (!box) return;
+  box.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("[data-ft-act]") : null;
+    if (!b) return;
+    var act = b.dataset.ftAct;
+    if (act === "prev") ftNav(-1);
+    else if (act === "next") ftNav(1);
+    else if (act === "pause") ftPauseToggle();
+    else if (act === "stop") stopFullText();
+  });
+})();
 
 function ftLabel(i, n, loop) {
   var s = (isZH() ? "全文 " : "전문 ") + i + "/" + n;
@@ -2495,6 +2577,7 @@ function ftControls() {
       ? (isZH() ? "🔊 朗读中…" : "🔊 읽는 중…")
       : (isZH() ? "🔊 朗读全文" : "🔊 전문 읽기");
   }
+  setPauseBtn(document.querySelector('#sheetBody [data-ft-act="pause"]'), !!READ.paused);
 }
 $("#sheet").addEventListener("click", function (e) { if (e.target.id === "sheet") closeSheet(); });
 document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("#sheet").hidden) closeSheet(); });
@@ -2533,6 +2616,7 @@ var S = {
   remember: true,
   pinned: true,
   accent: "en-GB",
+  deviceFirst: false,   /* v14: 기본은 내장 mp3(실제 오디오) 우선 — 잠금 화면 제어 */
   bgPlay: true,
   model: "gpt-4o-mini",
   rate: 1,
@@ -2560,6 +2644,7 @@ var S = {
   S.remember = st.remember !== false;
   S.pinned = st.pinned !== false;
   S.accent = st.accent === "en-US" ? "en-US" : "en-GB";
+  S.deviceFirst = !!st.deviceFirst;
   S.bgPlay = st.bgPlay !== false;
 })();
 (function loadKey() {
@@ -2571,7 +2656,7 @@ function saveSettings() {
   lsSet(LS.settings, {
     lang: S.lang, model: S.model, rate: S.rate, autoRead: S.autoRead, loop: S.loop,
     voiceURI: S.voiceURI, pitch: S.pitch, remember: S.remember, pinned: S.pinned, accent: S.accent,
-    bgPlay: S.bgPlay
+    bgPlay: S.bgPlay, deviceFirst: S.deviceFirst
   });
 }
 
@@ -2715,6 +2800,13 @@ function ensureAudioEl() {
     S.audio.setAttribute("playsinline", "");
     S.audio.setAttribute("webkit-playsinline", "");
     S.audio.preload = "auto";
+    /* 문서에 붙여 둔다 — 붙어 있지 않은 미디어 요소는 일부 모바일 브라우저가
+       잠금 화면·알림창 미디어 컨트롤의 대상으로 잡지 않는다. */
+    try {
+      S.audio.style.display = "none";
+      S.audio.setAttribute("data-ktc", "tts");
+      if (document.body) document.body.appendChild(S.audio);
+    } catch (eApp) {}
   }
   return S.audio;
 }
@@ -3181,8 +3273,10 @@ function speakOnce(text, rateOverride, done, langTag) {
     }, estimateMs(text, rate));
   };
   armWatch();
-  /* 영국식 모드: 기기에 en-GB 음성이 있으면 내장 음성(미국식 mp3)보다 기기 음성을 먼저 쓴다 */
-  var preferDevice = !isZH() && !langTag && S.accent !== "en-US" && gbAvailable();
+  /* 영국식 모드: 사용자가 '기기 음성 우선'을 켰을 때만 기기 음성(en-GB)을 먼저 쓴다.
+     v14 기본은 내장 mp3(실제 오디오) — 그래야 모바일 OS 가 잠금 화면·알림창
+     미디어 컨트롤을 띄운다. speechSynthesis 만 쓰면 그 컨트롤이 드러나지 않는다. */
+  var preferDevice = !isZH() && !langTag && S.deviceFirst && gbAvailable();
   /* 1순위: 미리 만든 원어민 mp3 (키 불필요 · 즉시 재생 · iOS 탭 안에서 바로 play()) */
   var naUrl = preferDevice ? "" : nativeAudioUrl(text);
   if (naUrl) { playAudioUrl(naUrl, text, rate, fin, null, rate); return; }
@@ -3419,7 +3513,8 @@ function msMeta(title, sub, album) {
         album: album || ("The Korea Times · " + app),
         artwork: [
           { src: "icon-192.png", sizes: "192x192", type: "image/png" },
-          { src: "icon-512.png", sizes: "512x512", type: "image/png" }
+          { src: "icon-512.png", sizes: "512x512", type: "image/png" },
+          { src: "icon-maskable-512.png", sizes: "512x512", type: "image/png" }
         ]
       });
     }
@@ -3484,17 +3579,23 @@ function bgPaint() {
   var chk = document.getElementById("setBgPlay");
   if (chk) chk.checked = !!S.bgPlay;
 }
-/* 1초 무음 WAV — 소리는 없지만 '재생 중인 오디오'로 인식되어 오디오 세션을 유지한다 */
+/* 6초·174Hz 초저음 WAV — 들리지는 않지만 '재생 중인 실제 오디오'로 인식되어
+   기기 음성(speechSynthesis)만 읽는 동안에도 오디오 세션(잠금 화면·알림창 미디어
+   컨트롤)이 유지된다. 1초짜리 '무음' WAV 는 모바일 Chrome/Safari 가 빈 오디오로
+   보고 미디어 컨트롤을 감추는 경우가 있어, 충분한 길이 + 아주 작은 진폭을 준다. */
 function keepWavURL() {
   if (KEEP.url) return KEEP.url;
   try {
-    var rate = 8000, n = rate;
+    var rate = 8000, secs = 6, n = rate * secs;
     var buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
     var str = function (off, s) { for (var i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i) & 0xff); };
     str(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); str(8, "WAVE");
     str(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
     v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
     str(36, "data"); v.setUint32(40, n * 2, true);
+    for (var i2 = 0; i2 < n; i2++) {
+      v.setInt16(44 + i2 * 2, Math.sin(2 * Math.PI * 174 * i2 / rate) * 60, true);
+    }
     KEEP.url = URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
   } catch (e) { KEEP.url = ""; }
   return KEEP.url;
@@ -3508,6 +3609,11 @@ function keepEl() {
       el.setAttribute("data-ktc", "keepalive");
       el.preload = "auto";
       el.loop = true;
+      try { el.volume = 0.01; } catch (eV) {}
+      try {
+        el.style.display = "none";
+        if (document.body) document.body.appendChild(el);
+      } catch (eApp) {}
       KEEP.el = el;
     } catch (e) { KEEP.el = null; }
   }
@@ -3522,6 +3628,7 @@ function keepOn() {
     if (el.getAttribute("src") !== url) el.setAttribute("src", url);
     el.muted = false;
     el.loop = true;
+    try { el.volume = 0.01; } catch (eV) {}
     var p = el.play();
     if (p && p.then) p.then(function () { KEEP.on = true; KEEP.pending = false; },
                             function () { KEEP.on = false; KEEP.pending = true; });
@@ -3537,8 +3644,24 @@ function playModeSet(m) {
   if (PLAY.mode !== m) {
     PLAY.mode = m;
     if (m === "synth") keepOn(); else keepOff();
+    if (m === "audio") msAudioHooks();
   }
   bgPaint();
+}
+/* <audio> 의 실제 play/pause 를 MediaSession 상태와 맞춘다 —
+   잠금 화면·알림창의 ⏯ 가 실제 재생 상태와 어긋나지 않게 한다. */
+function msAudioHooks() {
+  try {
+    var el = ensureAudioEl();
+    if (!el || el.__ktcMsHook) return;
+    el.__ktcMsHook = true;
+    el.addEventListener("play", function () {
+      if (PLAY.mode === "audio") msState(READ.paused ? "paused" : "playing");
+    });
+    el.addEventListener("pause", function () {
+      if (PLAY.mode === "audio") msState("paused");
+    });
+  } catch (e) {}
 }
 /* 첫 제스처에서 킵얼라이브 재생이 거부되면 다음 탭에서 한 번 더 시도 */
 document.addEventListener("pointerdown", function () {
@@ -3592,22 +3715,83 @@ function nowTitle() {
   return a ? articleTitle(a) : (isZH() ? "Korea Times 会话教练" : "코리아타임즈 회화 코치");
 }
 
+/* ---------- v14: 이전 · 일시정지 · 다음 · 정지 ----------
+   연습 화면 · 기사 전문 시트 · 단어장의 세 재생 바가 모두 이 함수들을 쓴다. */
+function setPauseBtn(btn, paused) {
+  if (!btn) return;
+  var b = btn.querySelector("b"), s = btn.querySelector("span");
+  var icon = paused ? "▶" : "⏸";
+  var txt = paused ? (isZH() ? "继续" : "재개") : (isZH() ? "暂停" : "일시정지");
+  if (b) b.textContent = icon;
+  if (s) s.textContent = txt;
+  if (!b && !s) btn.textContent = icon + " " + txt;
+  btn.setAttribute("aria-pressed", paused ? "true" : "false");
+  btn.setAttribute("aria-label", txt);
+  btn.classList.toggle("is-on", !!paused);
+}
+function paintPauseAll(paused) {
+  setPauseBtn($("#btnTtsPause"), paused);
+  setPauseBtn($("#vcPause"), paused);
+  setPauseBtn(document.querySelector('#sheetBody [data-ft-act="pause"]'), paused);
+}
+/* 문장(문단) 목록에서 지금 읽는 텍스트의 위치 — 연습 화면의 ⏮ ⏭ 가 기사 문단을 따라간다 */
+function articleParaIndexOf(text) {
+  var a = (FT.open && FT.article) || S.article;
+  if (!a || !a.bodyEn) return -1;
+  var t = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
+  if (!t) return -1;
+  for (var i = 0; i < a.bodyEn.length; i++) {
+    if (String(a.bodyEn[i]).replace(/\s+/g, " ").trim() === t) return i;
+  }
+  return -1;
+}
+/* 어디서든 같은 동작: 단어 반복 중이면 단어, 아니면 문장/문단 */
+function navSkip(dir) {
+  if (typeof VOC !== "undefined" && VOC.on) {
+    if (VOC.paused || !VOC.playing) { VOC.playing = true; VOC.paused = false; }
+    vocSkip(dir);
+    return true;
+  }
+  if (READ.cur || READ.queue.length) { READ.paused = false; readSkip(dir); return true; }
+  var cur = READ.last;
+  if (cur) {
+    var a = (FT.open && FT.article) || S.article;
+    var idx = articleParaIndexOf(cur.text);
+    if (a && idx >= 0) {
+      var n = ftParaCount(a), j = ((idx + dir) % n + n) % n;
+      readNow(a.bodyEn[j], S.rate, ftLabel(j + 1, n));
+      return true;
+    }
+    if (dir < 0) { readNow(cur.text, S.rate, cur.label); return true; }
+  }
+  var a2 = (FT.open && FT.article) || S.article;
+  if (a2 && ftParaCount(a2)) { readFullText(a2, false); return true; }
+  toast(isZH() ? "先播放句子，再按 ⏮ ⏭。" : "먼저 문장을 재생하면 ⏮ ⏭ 로 옮길 수 있습니다.", 2400);
+  return false;
+}
+function navPause() {
+  if (typeof VOC !== "undefined" && VOC.on) { if (VOC.paused) vocResume(); else vocPause(); return; }
+  if (READ.paused) { readResume(); return; }
+  if (READ.cur || READ.queue.length) { readPause(); return; }
+  var a = (FT.open && FT.article) || S.article;
+  if (a && ftParaCount(a)) { readFullText(a, false); return; }
+  toast(isZH() ? "先播放句子，再按 ⏸。" : "먼저 문장을 재생하면 일시정지·재개할 수 있습니다.", 2400);
+}
+
 function readBar(kind, label) {
   var bar = $("#ttsBar");
   if (bar) {
-    if (!kind) {
-      bar.hidden = true;
-      bar.classList.remove("is-loop", "is-pause");
-      $("#ttsState").textContent = "";
-      $("#ttsLabel").textContent = "";
-    } else {
-      bar.hidden = false;
-      bar.classList.toggle("is-loop", kind === "loop");
-      bar.classList.toggle("is-pause", kind === "pause");
-      $("#ttsState").textContent = kind === "loop" ? "🔁 반복 재생 중" : kind === "pause" ? "⏸ 일시정지" : "🔊 읽는 중";
-      $("#ttsLabel").textContent = label || "";
-    }
+    /* v14: 재생 바는 대기 중에도 계속 보인다(버튼이 사라지지 않게) */
+    bar.classList.toggle("is-loop", kind === "loop");
+    bar.classList.toggle("is-pause", kind === "pause");
+    var st = $("#ttsState"), lb = $("#ttsLabel");
+    if (st) st.textContent = !kind ? (isZH() ? "▶ 待机" : "▶ 대기")
+      : kind === "loop" ? (isZH() ? "🔁 循环播放中" : "🔁 반복 재생 중")
+      : kind === "pause" ? (isZH() ? "⏸ 暂停" : "⏸ 일시정지")
+      : (isZH() ? "🔊 朗读中" : "🔊 읽는 중");
+    if (lb) lb.textContent = kind ? (label || "") : (isZH() ? "点句子或按 🔊 开始" : "문장을 누르거나 🔊로 시작하세요");
   }
+  paintPauseAll(kind === "pause");
   if (kind) {
     wakeOn();
     /* 잠금 화면: 제목=기사, 아티스트=지금 읽는 문장(전문 3/80 · Q2 등) */
@@ -3959,24 +4143,20 @@ function vocUi() {
   if (p) {
     p.textContent = VOC.on && VOC.playing && !VOC.paused
       ? (isZH() ? "🔁 循环中" : "🔁 반복 중")
-      : (isZH() ? "▶ 开始循环" : "▶ 무한반복 시작");
+      : (VOC.on && VOC.paused ? (isZH() ? "▶ 继续循环" : "▶ 이어서 반복") : (isZH() ? "▶ 开始循环" : "▶ 무한반복 시작"));
     p.classList.toggle("is-on", VOC.on && VOC.playing && !VOC.paused);
   }
-  if (pa) {
-    pa.textContent = VOC.paused ? (isZH() ? "▶ 继续" : "▶ 이어서") : (isZH() ? "⏸ 暂停" : "⏸ 일시정지");
-    pa.setAttribute("aria-pressed", VOC.paused ? "true" : "false");
-    pa.classList.toggle("is-on", VOC.paused);
-  }
+  setPauseBtn(pa, !!VOC.paused);
   var wl = $("#vcWl");
   if (wl) wl.hidden = !WAKE.lock;
 }
 /* ---- 재생 시작 ---- */
-function vocPlay(filter) {
+function vocPlay(filter, startIdx) {
   readStop(true);   /* soft stop: keep cancel() out of the same tick as speak() */
   var list = vocabWords(filter || vocabFilterValue());
   if (!list.length) { toast(isZH() ? "没有单词。" : "단어가 없습니다.", 2600); return; }
   VOC.list = list;
-  VOC.idx = 0; VOC.step = 0; VOC.fails = 0; VOC.single = false;
+  VOC.idx = Math.max(0, Math.min(list.length - 1, Math.round(startIdx || 0))); VOC.step = 0; VOC.fails = 0; VOC.single = false;
   VOC.rate = vocRate();
   VOC.readKo = $("#vcReadKo") ? $("#vcReadKo").getAttribute("aria-pressed") !== "false" : true;
   VOC.on = true; VOC.playing = true; VOC.paused = false;
@@ -4120,6 +4300,16 @@ $("#vcPause").addEventListener("click", function () {
   if (VOC.paused) vocResume(); else vocPause();
 });
 $("#vcStop").addEventListener("click", function () { vocStop(false); });
+$("#vcPrev").addEventListener("click", function () {
+  if (typeof VOC !== "undefined" && VOC.on && VOC.list.length) { vocSkip(-1); return; }
+  var list = vocabWords(vocabFilterValue());
+  if (!list.length) { toast(isZH() ? "没有单词。" : "단어가 없습니다.", 2400); return; }
+  vocPlay(vocabFilterValue(), list.length - 1);
+});
+$("#vcNext").addEventListener("click", function () {
+  if (typeof VOC !== "undefined" && VOC.on && VOC.list.length) { vocSkip(1); return; }
+  vocPlay(vocabFilterValue(), 0);
+});
 $("#vcSpeed").addEventListener("click", function (e) {
   var b = e.target.closest("button[data-rate]");
   if (!b) return;
@@ -4527,7 +4717,7 @@ function setLang(lang) {
     b.classList.toggle("is-on", on);
     b.setAttribute("aria-pressed", on ? "true" : "false");
   });
-  $("#brandSub").textContent = S.lang === "zh"
+  $("#brandSubTxt").textContent = S.lang === "zh"
     ? "中文 · English AI 말하기 코치"
     : "English · 中文 AI Speaking Coach";
   $("#heroKicker").textContent = S.lang === "zh" ? "THE KOREA TIMES · 今日 Top 5" : "THE KOREA TIMES · 오늘의 Top 5";
@@ -6670,6 +6860,8 @@ function syncReadToggles() {
   if (sl) sl.checked = !!S.loop;
   var sb = $("#setBgPlay");
   if (sb) sb.checked = !!S.bgPlay;
+  var sf = $("#setDeviceFirst");
+  if (sf) sf.checked = !!S.deviceFirst;
 }
 function setAutoRead(on) {
   S.autoRead = !!on;
@@ -6717,6 +6909,15 @@ function setBgPlay(on) {
   toast(S.bgPlay
     ? (isZH() ? "已开启后台播放 · 锁屏也会继续。" : "백그라운드 재생을 켰습니다 · 잠금 화면에서도 이어집니다.")
     : (isZH() ? "已关闭后台播放。" : "백그라운드 재생을 껐습니다."), 2200);
+}
+function setDeviceFirst(on) {
+  S.deviceFirst = !!on;
+  saveSettings();
+  syncReadToggles();
+  syncAccent();
+  toast(S.deviceFirst
+    ? (isZH() ? "设备语音优先 · 锁屏控制可能不显示。" : "기기 음성 우선 · 잠금 화면 제어는 안 될 수 있습니다.")
+    : (isZH() ? "使用内置真人音频 · 锁屏控制可用。" : "내장 원어민 음성(오디오)로 재생합니다 · 잠금 화면 제어가 동작합니다."), 3400);
 }
 function wipeAll() {
   openSheet(isZH() ? "删除全部数据" : "모든 데이터 삭제", "<p>" + (isZH()
@@ -6806,9 +7007,11 @@ $("#speedSeg").addEventListener("click", function (e) {
 $("#btnAutoRead").addEventListener("click", function () { setAutoRead(!S.autoRead); });
 $("#btnLoop").addEventListener("click", function () { setLoop(!S.loop); });
 $("#btnTtsStop").addEventListener("click", function () { readStop(); toast(isZH() ? "已停止朗读。" : "읽기를 멈추었습니다.", 1600); });
-$("#btnTtsPrev").addEventListener("click", function () { bgPrev(); });
-$("#btnTtsNext").addEventListener("click", function () { bgNext(); });
+$("#btnTtsPause").addEventListener("click", function () { navPause(); });
+$("#btnTtsPrev").addEventListener("click", function () { navSkip(-1); });
+$("#btnTtsNext").addEventListener("click", function () { navSkip(1); });
 $("#setBgPlay").addEventListener("change", function () { setBgPlay(this.checked); });
+$("#setDeviceFirst").addEventListener("change", function () { setDeviceFirst(this.checked); });
 $("#setAutoRead").addEventListener("change", function () { setAutoRead(this.checked); });
 $("#setLoop").addEventListener("change", function () { setLoop(this.checked); });
 $("#reviewFilter").addEventListener("click", function (e) {
@@ -6913,13 +7116,19 @@ function applyHashKey() {
 function syncAccent() {
   var cur = S.accent === "en-US" ? "en-US" : "en-GB";
   $$("#accentSeg button").forEach(function (b) { b.classList.toggle("is-on", b.dataset.accent === cur); });
+  var gb = gbAvailable() ? voiceForAccent("en-GB") : null;
   var note = $("#accentNote");
   if (!note) return;
   if (isZH()) { note.textContent = "中文使用普通话语音；英语设置仍适用于英文句子。"; return; }
-  if (cur === "en-US") { note.textContent = "미국식 원어민 음성과 내장 미국식 음성을 먼저 씁니다."; return; }
-  if (gbAvailable()) {
-    var v = voiceForAccent("en-GB");
-    note.textContent = "영국식 음성: " + (v ? v.name + " (" + v.lang + ")" : "") + " · 문장 단위로 끊고 쉼표에서 숨을 고르며 읽습니다.";
+  if (!S.deviceFirst) {
+    note.textContent = (cur === "en-GB" ? "영국식" : "미국식") +
+      " 설정 · 기본은 내장 원어민 mp3(실제 오디오)로 재생해 잠금 화면·알림창의 ⏯ ⏮ ⏭ 가 동작합니다." +
+      (gb ? " 기기 목소리(" + gb.name + ")로 읽으려면 아래 「기기 음성 우선」을 켜세요." : "");
+    note.classList.remove("warn");
+    return;
+  }
+  if (gb) {
+    note.textContent = "기기 음성 우선 · 영국식 음성: " + gb.name + " (" + gb.lang + ") · 문장 단위로 끊고 쉼표에서 숨을 고르며 읽습니다. 이 모드에서는 잠금 화면 제어가 안 될 수 있습니다.";
     note.classList.remove("warn");
   } else {
     note.textContent = "⚠ " + accentFallbackNote() + " 지금은 " + (ttsAvailable() ? "미국식/기본 음성" : "내장 미국식 음성") + "으로 읽습니다.";
@@ -6961,10 +7170,70 @@ $("#accentSeg").addEventListener("click", function (e) {
   window.__ktcBoot = true;   /* 부팅 감시 해제 — 배너를 다시 띄우지 않는다 */
 })();
 
-/* ---------- offline app shell (service worker) ---------- */
+/* ---------- offline app shell (service worker) + 버전 배지 (v14) ---------- */
+var APP_VER = "v14";
+(function stampVer() {
+  try {
+    var a = document.getElementById("appVer");
+    if (a) a.textContent = APP_VER;
+    var b = document.getElementById("appVer2");
+    if (b) b.textContent = APP_VER;
+  } catch (e) {}
+})();
+function hardRefreshApp() {
+  var go = function () { try { location.reload(); } catch (e) {} };
+  try {
+    if ("caches" in window) {
+      caches.keys().then(function (keys) {
+        return Promise.all(keys.filter(function (k) { return k.indexOf("ktcoach-") === 0; })
+          .map(function (k) { return caches.delete(k); }));
+      }).then(go, go);
+    } else { go(); }
+  } catch (e) { go(); }
+}
+try {
+  var updBtn = document.getElementById("btnAppUpdate");
+  if (updBtn) updBtn.addEventListener("click", function () {
+    toast("새 버전 " + APP_VER + "을 받는 중…", 1600);
+    try {
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.getRegistrations().then(function (rs) {
+          rs.forEach(function (r) { try { r.update(); } catch (e) {} });
+        }).catch(function () {});
+      }
+    } catch (e) {}
+    setTimeout(hardRefreshApp, 400);
+  });
+} catch (e) {}
+/* 앱을 다시 열었을 때 새 버전이 있는지 조용히 확인한다 */
+try {
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) return;
+    try {
+      if ("serviceWorker" in navigator && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.getRegistration().then(function (r) { if (r && r.update) r.update(); }).catch(function () {});
+      }
+    } catch (e) {}
+  });
+} catch (e) {}
 try {
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
-    navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () {});
+    var hadCtrl = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register("sw.js", { scope: "./" }).then(function (reg) {
+      try { if (reg && reg.update) reg.update(); } catch (e) {}
+    }).catch(function () {});
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (!hadCtrl) { hadCtrl = true; return; }   /* 첫 설치: 새로고침하지 않는다 */
+      var busy = !!(READ.cur || (typeof VOC !== "undefined" && VOC.on));
+      if (busy) {
+        toast("새 버전이 준비되었습니다 · 재생을 멈춘 뒤 설정 → 앱 정보의 「새 버전 받기」를 눌러 주세요.", 5200);
+        return;
+      }
+      var flag = "ktc.reload." + APP_VER;
+      if (sessionGet(flag)) return;
+      sessionSet(flag, "1");
+      location.reload();
+    });
   }
 } catch (e) {}
 </script>
