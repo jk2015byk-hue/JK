@@ -1,17 +1,14 @@
-/* BizExpense Pro service worker — app shell cache (v8)
-   v8: 엑셀(.xlsx) 자동 입력(jszip·excel.js), PIN 잠금(암호화 저장) — 원본 양식은 캐시·번들하지 않는다.
+/* BizExpense Pro service worker — app shell cache (v6)
    v6: 작성대기 개별/전체 삭제, Entertainment 월별 누적 대시보드, 전체 Reset, 월마감·아카이브(IndexedDB v2).
    v5: 인쇄 요약서·영수증 시트를 17개 항목별 묶음 → 일자별로 바꾼 코드.
    v4: 코드·HTML은 네트워크 우선으로 받아 아이폰 Safari가 옛 JS를 계속 쓰지 않게 함.
    캐시는 오프라인 폴백용으로만 쓰고, 새 워커는 skipWaiting + clients.claim으로 바로 교체된다. */
-const VERSION = 'bizexpense-v8';
+const VERSION = 'bizexpense-v6';
 const CACHE = VERSION;
 const SHELL = [
   './',
   './index.html',
-  './js/jszip.min.js',
   './js/core.js',
-  './js/excel.js',
   './js/app.js',
   './manifest.json',
   './icon-192.png',
