@@ -3024,9 +3024,9 @@ function renderResults(){
 /* ---------- multi-scan (works with no key) ---------- */
 const MS_ORDER=['skyscanner','google','kayak','trip','naver','momondo','kiwi','expedia','wego'];
 function multiList(){
- const byk={}; PLATFORMS.forEach(p=>{byk[p.k]=p});
+ const platByCode={}; PLATFORMS.forEach(p=>{platByCode[p.k]=p});
  const out=[];
- MS_ORDER.forEach(k=>{ if(byk[k]) out.push({n:byk[k].n,kind:'METASEARCH',u:dlUrl(k),serve:true}); });
+ MS_ORDER.forEach(k=>{ if(platByCode[k]) out.push({n:platByCode[k].n,kind:'METASEARCH',u:dlUrl(k),serve:true}); });
  PLATFORMS.forEach(p=>{ if(MS_ORDER.indexOf(p.k)<0) out.push({n:p.n,kind:'METASEARCH',u:dlUrl(p.k),serve:true}); });
  const serve=airlinesFor(state.from,state.to).map(a=>a.k);
  const all=Object.keys(AIRLINES).map(k=>Object.assign({k:k},AIRLINES[k]));

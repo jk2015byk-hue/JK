@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- 보안 정책: 인라인 코드만 허용, 이미지·오디오는 로컬 데이터만, 네트워크는 HTTPS(AI 제공자 엔드포인트·사용자 Webhook)만 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4D80P52E9ci8ZzbUqbGpff0a05RtvGUuGMvRxDMeUtQ='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.openai.com https://api.anthropic.com https://api.groq.com https://openrouter.ai https://generativelanguage.googleapis.com https:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L8Su58mviPpx3xVcY8Ofoc0lQ3NaEluT9hzTub1/MbA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.openai.com https://api.anthropic.com https://api.groq.com https://openrouter.ai https://generativelanguage.googleapis.com https:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="color-scheme" content="light">
 <style>
 /* ============ 1. Design tokens ============ */
@@ -1244,7 +1244,7 @@ select.prio.medium{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 
           <div class="fs">
             <div class="fs-head"><span class="num">4</span><h3>주요 논의 사항</h3><span class="hint">한 줄에 한 항목</span></div>
             <div class="field">
-              <textarea id="f-disc" data-key="discussions" rows="5" placeholder="• 현재 사용 중인 경쟁사 제품 대비 분산 안정성 개선 필요&#10;• DISPERBYK-190 적용 시 분산 시간 20% 단축 가능성 확인&#10;• 잔류 기포 문제로 소포제 병용 테스트 요청"></textarea>
+              <textarea id="f-disc" data-key="discussions" rows="5" placeholder="• 현재 사용 중인 경쟁사 제품 대비 분산 안정성 개선 필요&#10;• DISPER-190 적용 시 분산 시간 20% 단축 가능성 확인&#10;• 잔류 기포 문제로 소포제 병용 테스트 요청"></textarea>
             </div>
           </div>
 
@@ -1304,9 +1304,9 @@ select.prio.medium{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 
 목적: 수성 코팅용 습윤분산제·소포제 샘플 테스트 결과 확인 및 후속 배합 협의
 논의:
 - 경쟁사 A사 제품 대비 분산 안정성 개선 필요, 분산 시간 20% 단축 확인
-- 잔류 기포 문제로 BYK-024 병용 테스트 요청
+- 잔류 기포 문제로 DEFOAMER-024 병용 테스트 요청
 - 동절기 보관 안정성 데이터 요청
-샘플: DISPERBYK-190 2kg, BYK-024 1kg
+샘플: DISPER-190 2kg, DEFOAMER-024 1kg
 경쟁사: A사 가격 8% 낮으나 저장 안정성 약함, 중국 B사 신규 진입 시도
 액션: 배합 3종 샘플 발송 - 담당 JK Jung, 기한 12/9"></textarea>
             </div>
@@ -2341,8 +2341,8 @@ function autoDocNo(iso){
 }
 function fixProductCodes(s){
   return String(s == null ? '' : s)
-    .replace(/\bDISPER\s*-?\s*BYK\s*-?\s*(\d{2,4})\b/gi, 'DISPERBYK-$1')
-    .replace(/\b(DISPER|BYK|ADDITOL|AQUACER|CERAFLOUR|CERAMAT|SILCLEAN|NANOBYK)\s*-?\s*(\d{2,4})\b/gi, function(m, a, b){ return a.toUpperCase() + '-' + b; });
+    .replace(/\bDISPER\s*-?\s*(\d{2,4})\b/gi, 'DISPER-$1')
+    .replace(/\b(DISPER|ADDITOL|AQUACER|CERAFLOUR|CERAMAT|SILCLEAN)\s*-?\s*(\d{2,4})\b/gi, function(m, a, b){ return a.toUpperCase() + '-' + b; });
 }
 function normalizeAiLangReport(o){
   o = (o && typeof o === 'object') ? o : {};
@@ -3006,7 +3006,7 @@ function parseSampleLine(line){
   const qm = /(\d+(?:[.,]\d+)?)\s*(kg|g|mg|ml|l|ea|pcs|병|캔|개|포|box|boxes|톤|t)\b/i.exec(rest);
   if (qm) { qty = (qm[1] + ' ' + qm[2]).replace(/\s+/g,' '); }
   let product = '';
-  const pm = /\b((?:DISPERBYK|BYK|CERAFLOUR|CERAMAT|AQUACER|AQUATIX|SILCLEAN|BYKETOL|BYKOPLAST|MINERPOL|PURABYK|NANOBYK|CERACOL)[\s-]?[A-Z0-9]{1,6}(?:[\s-][A-Z0-9]{1,4})?)\b/i.exec(rest);
+  const pm = /\b((?:DISPER|CERAFLOUR|CERAMAT|AQUACER|AQUATIX|SILCLEAN|MINERPOL|CERACOL)[\s-]?[A-Z0-9]{1,6}(?:[\s-][A-Z0-9]{1,4})?)\b/i.exec(rest);
   if (pm) product = pm[1].replace(/\s+/g, '');
   if (!product) {
     const pm2 = /\b([A-Z][A-Z0-9]{1,}(?:-[A-Z0-9]{1,6})+)\b/.exec(rest);
@@ -5656,7 +5656,7 @@ function bilingualPrompt(srcText){
     purpose: state.purpose || '', attendeesCustomer: linesOf(state.attendees.customer),
     attendeesOurs: linesOf(state.attendees.ours)
   };
-  return 'You are a B2B technical sales assistant for BYK Additives (ALTANA Korea). Write an internal customer visit report from the note/transcript below.\n' +
+  return 'You are a B2B technical sales assistant for a specialty additives company. Write an internal customer visit report from the note/transcript below.\n' +
     dateRefHint() + ' Resolve relative dates such as "next Tuesday" against today.\n' +
     'Terminology: 수성 코팅 = waterborne coating, 용제형 코팅 = solventborne coating, 분산 안정성 = dispersion stability, 습윤분산제 = wetting and dispersing additive, 소포제 = defoamer, 레벨링제 = leveling agent, 점도 = viscosity, 잔류 기포 = residual foam, 샘플 = sample, TDS = technical data sheet.\n' +
     'Return ONLY minified JSON, no code fence, with exactly this shape:\n' +
@@ -5665,13 +5665,13 @@ function bilingualPrompt(srcText){
     '"en":{"purpose":"","summary":"","technicalIssues":[""],"samples":[{"product":"","grade":"","qty":"","note":""}],"actions":[{"task":"","owner":"","due":"YYYY-MM-DD","priority":"high|medium|low"}],"nextSteps":[""],"competitors":"","customerAttendees":["Name / company & title"],"ourAttendees":["Name / title"]}}\n' +
     'Rules:\n' +
     '- Use ONLY facts in the note. Never invent names, numbers, products, dates, grades, concentrations, test results or promises. Unknown fields stay "" or [].\n' +
-    '- Samples: fill only product, grade, qty, note that the note actually states. If the note says only "2kg sample of DISPERBYK-190", then grade and note must be "".\n' +
+    '- Samples: fill only product, grade, qty, note that the note actually states. If the note says only "2kg sample of DISPER-190", then grade and note must be "".\n' +
     '- summary: 3-5 sentence executive summary of the meeting (핵심 요약). Do not add plans or commitments that were not discussed.\n' +
     '- technicalIssues: technical issues, test results and sample/test requests discussed (기술 이슈·샘플 요청). One item per line of thought.\n' +
     '- actions: concrete follow-ups with owner, due date and priority. If owner or due is not stated, use "". A bare weekday or "next <weekday>" means the nearest upcoming date with that weekday in the list above; "next week <weekday>" means the same weekday in the following week.\n' +
     '- Never translate or transliterate company names or brand names; keep them exactly as in the note in both languages.\n' +
     '- nextSteps: 1-3 next steps or the next meeting. Only restate follow-ups already in the note; do not add new commitments. Do NOT include dates in nextSteps; due dates belong only in actions.\n' +
-    '- products: additive/product names mentioned (e.g. DISPERBYK-190). Write product codes in the standard joined form (DISPERBYK-190, BYK-024) when the note splits or spaces them.\n' +
+    '- products: additive/product names mentioned (e.g. DISPER-190). Write product codes in the standard joined form (DISPER-190, DEFOAMER-024) when the note splits or spaces them.\n' +
     '- Korean uses formal business Korean (합니다체). English is concise B2B technical-sales English and a faithful counterpart of the Korean version, not a literal translation of the transcript.\n' +
     '- Company names, product codes, numbers and units must be identical across ko and en.\n' +
     'KNOWN FORM VALUES (prefer these when non-empty):\n' + JSON.stringify(known) + '\n' +
@@ -6193,7 +6193,7 @@ function renderSampleRows(){
         '<button class="del" type="button" data-del-sample="' + i + '" title="삭제" aria-label="샘플 삭제">' +
         '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button></div>' +
       '<div class="grid3" style="grid-template-columns:1.25fr 1fr .72fr">' +
-        '<div class="cell"><span>제품명</span><input type="text" data-rep="samples" data-i="' + i + '" data-f="product" value="' + esc(s.product) + '" placeholder="DISPERBYK-190"></div>' +
+        '<div class="cell"><span>제품명</span><input type="text" data-rep="samples" data-i="' + i + '" data-f="product" value="' + esc(s.product) + '" placeholder="DISPER-190"></div>' +
         '<div class="cell"><span>규격/등급</span><input type="text" data-rep="samples" data-i="' + i + '" data-f="grade" value="' + esc(s.grade) + '" placeholder="25% 수용액"></div>' +
         '<div class="cell"><span>수량</span><input type="text" data-rep="samples" data-i="' + i + '" data-f="qty" value="' + esc(s.qty) + '" placeholder="2 kg"></div>' +
       '</div>' +
@@ -6291,7 +6291,7 @@ function loadPreset(kind){
   if (kind === 'coating') {
     st.meta.company = '한국코팅산업(주)';
     st.meta.site = '경기도 화성시 마도면 소재 공장 · 기술연구소 2층 회의실';
-    st.meta.author = 'JK Jung / Sales & Marketing Specialist, BYK Additives Korea';
+    st.meta.author = 'JK Jung / Sales & Marketing Specialist';
     st.meta.customerKey = basePerson(st.meta.company);
     st.purposeCat = 'tech';
     st.purpose = '수성 산업용 코팅용 습윤분산제·소포제 성능 비교 및 적용성 평가';
@@ -6299,19 +6299,19 @@ function loadPreset(kind){
     st.attendees.ours = 'JK Jung / Sales & Marketing Specialist\n이준호 / Technical Service Manager';
     st.discussions = [
       '현재 사용 중인 경쟁사 A사 습윤분산제 대비 안료 분산 안정성과 점도 안정성 개선이 필요하다는 요청',
-      'DISPERBYK-190 적용 시 분산 시간 20% 단축 가능성을 확인했고, 입도(D50)는 0.9µm에서 0.6µm로 개선됨',
-      '수성 코팅의 잔류 기포 문제로 BYK-024 소포제 병용 테스트를 요청받음',
+      'DISPER-190 적용 시 분산 시간 20% 단축 가능성을 확인했고, 입도(D50)는 0.9µm에서 0.6µm로 개선됨',
+      '수성 코팅의 잔류 기포 문제로 DEFOAMER-024 소포제 병용 테스트를 요청받음',
       'VOC 규제 대응을 위한 무용제 시스템 전환 계획을 공유받음 — 2027년 상반기 라인 전환 예정',
       '동절기 보관 안정성(5℃ 이하) 및 동결-해동 반복 조건 데이터를 요청받음'
     ].join('\n');
     st.samples = [
-      { product:'DISPERBYK-190', grade:'25% 수용액 / 활성 40%', qty:'2 kg', note:'안료 분산 안정성·점도 재측정용' },
-      { product:'BYK-024', grade:'무실리콘 소포제', qty:'1 kg', note:'기포 억제력 비교 평가용' },
-      { product:'BYK-348', grade:'실리콘 계면활성제', qty:'0.5 kg', note:'도포성·레벨링 개선 비교용' }
+      { product:'DISPER-190', grade:'25% 수용액 / 활성 40%', qty:'2 kg', note:'안료 분산 안정성·점도 재측정용' },
+      { product:'DEFOAMER-024', grade:'무실리콘 소포제', qty:'1 kg', note:'기포 억제력 비교 평가용' },
+      { product:'LEVELING-348', grade:'실리콘 계면활성제', qty:'0.5 kg', note:'도포성·레벨링 개선 비교용' }
     ];
     st.competitors = '경쟁사 A(독일계) 습윤분산제가 현재 사용 중이며 가격은 당사 대비 8~10% 낮음. 다만 분산 안정성과 저장 안정성이 약하다는 평가를 받고 있음. 중국계 B사 제품이 단가 우위로 신규 진입을 시도 중이나 TDS·규제 서류 대응이 미흡하다는 의견.';
     st.actions = [
-      { task:'DISPERBYK-190·BYK-024 병용 배합 3종(1:0.5, 1:1, 1:1.5) 샘플 발송 및 TDS 전달', owner:'JK Jung', due:addDaysISO(today, 7), status:'planned' },
+      { task:'DISPER-190·DEFOAMER-024 병용 배합 3종(1:0.5, 1:1, 1:1.5) 샘플 발송 및 TDS 전달', owner:'JK Jung', due:addDaysISO(today, 7), status:'planned' },
       { task:'고객사 라인 조건(온도·교반속도) 기준 분산 안정성 재현 테스트 결과 회신', owner:'이준호', due:addDaysISO(today, 14), status:'planned' },
       { task:'동절기 보관 안정성 데이터(5℃, 동결-해동 3회) 요약본 제공', owner:'이준호', due:addDaysISO(today, 16), status:'planned' },
       { task:'2027년 라인 전환 일정 확정 후 현장 방문 재실시', owner:'JK Jung', due:addDaysISO(today, 44), status:'planned' }
@@ -6319,7 +6319,7 @@ function loadPreset(kind){
   } else if (kind === 'buyer') {
     st.meta.company = 'Gulf Coatings Trading LLC';
     st.meta.site = 'UAE 두바이 · Al Quoz 산업단지, 본사 미팅룸';
-    st.meta.author = 'JK Jung / Sales & Marketing Specialist, BYK Additives Korea';
+    st.meta.author = 'JK Jung / Sales & Marketing Specialist';
     st.meta.customerKey = basePerson(st.meta.company);
     st.purposeCat = 'commercial';
     st.purpose = '2027년 연간 공급 계약 조건 협의 및 신규 수성 코팅용 분산제 라인 소개';
@@ -6333,8 +6333,8 @@ function loadPreset(kind){
       '경쟁사 C사(터키계) 견적이 당사 대비 5% 저렴하나 납기 불안정 이력이 있음'
     ].join('\n');
     st.samples = [
-      { product:'DISPERBYK-2015', grade:'100% 액상', qty:'5 kg', note:'수성 코팅 적용성 테스트' },
-      { product:'BYK-022', grade:'소포제', qty:'2 kg', note:'기포 억제 성능 평가' }
+      { product:'DISPER-2015', grade:'100% 액상', qty:'5 kg', note:'수성 코팅 적용성 테스트' },
+      { product:'DEFOAMER-022', grade:'소포제', qty:'2 kg', note:'기포 억제 성능 평가' }
     ];
     st.competitors = '터키계 C사가 가격 5% 우위로 접근 중이나 납기 지연 이력이 있음. 현지 유통상을 통한 재고 판매를 확대하고 있으며, 기술 지원 인력이 부족하다는 피드백.';
     st.actions = [
@@ -6450,8 +6450,8 @@ const MEMO_EXAMPLE = '12월 2일 한국코팅산업(주) 화성 공장 방문. �
 '목적: 수성 코팅용 습윤분산제·소포제 샘플 테스트 결과 확인 및 후속 배합 협의\n' +
 '논의:\n' +
 '- 경쟁사 A사 제품 대비 분산 안정성 개선 필요, 분산 시간 20% 단축 확인\n' +
-'- 잔류 기포 문제로 BYK-024 병용 테스트 요청\n' +
-'샘플: DISPERBYK-190 2kg, BYK-024 1kg\n' +
+'- 잔류 기포 문제로 DEFOAMER-024 병용 테스트 요청\n' +
+'샘플: DISPER-190 2kg, DEFOAMER-024 1kg\n' +
 '경쟁사: A사 가격 8% 낮으나 저장 안정성 약함, 중국 B사 신규 진입 시도\n' +
 '액션: 배합 3종 샘플 발송\n' +
 '- 담당: JK Jung / 기한: 12/9\n' +
@@ -8027,7 +8027,7 @@ function meetRuleSummary(text){
 async function meetAiSummary(text, company){
   const src = prefs.aiMask ? maskSensitive(String(text)) : String(text);
   const prompt =
-    'You summarize an internal B2B customer visit meeting for BYK Additives (ALTANA Korea).\n' +
+    'You summarize an internal B2B customer visit meeting for a specialty additives company.\n' +
     dateRefHint() + '\n' +
     'Return ONLY minified JSON, no code fence, exactly this shape:\n' +
     '{"ko":{"core":[""],"decisions":[""],"actions":[""]},"en":{"core":[""],"decisions":[""],"actions":[""]}}\n' +
