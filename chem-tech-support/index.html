@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Sc/LnvQMJyOlhxFUp+R79M7HfRt+idrKegAefcTtKxA='; style-src 'sha256-dStR7SjDiM3AKuB9FI0X2PPOtxQdzTRATkJgC2rB8pY='; img-src 'self'; font-src 'none'; connect-src https://api.groq.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+XYXCSHobYcjw6knqkIBtrPSjEzDiki5BLfnxhiS4Pc='; style-src 'sha256-dStR7SjDiM3AKuB9FI0X2PPOtxQdzTRATkJgC2rB8pY='; img-src 'self'; font-src 'none'; connect-src https://api.groq.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>ChemTech Support — 화학제품 기술지원</title>
 <style>
 :root{
@@ -586,7 +586,8 @@ footer .disc{background:#fff;border:1px solid var(--line);border-radius:12px;pad
     if (p.sys.indexOf(sysId) >= 0) out.push(sysName(sysId));
     for (var i = 0; i < apps.length; i++) if (p.apps.indexOf(apps[i]) >= 0) out.push(appName(apps[i]));
     for (var j = 0; j < resins.length; j++) if (p.resins.indexOf(resins[j]) >= 0) out.push(resName(resins[j]));
-    for (var k = 0; k < fclasses.length; k++) if (p.fillers.indexOf(fclasses[k]) >= 0) {
+    var fillerRelevant = (p.g === 'wd' || p.g === 'rh' || p.g === 'wx' || p.g === 'ad');
+    for (var k = 0; fillerRelevant && k < fclasses.length; k++) if (p.fillers.indexOf(fclasses[k]) >= 0) {
       var fo = findIn(FILLERS, fclasses[k]);
       var lab = fo ? nm(fo) : (fclasses[k] === 'inorganic' ? t('fillerInorganic') : fclasses[k]);
       if (out.indexOf(lab) < 0) out.push(lab);
@@ -874,7 +875,7 @@ footer .disc{background:#fff;border:1px solid var(--line);border-radius:12px;pad
           for (var rj = 0; rj < blk.recs.length; rj++) {
             var r = blk.recs[rj];
             var trr = el('tr');
-            var c1 = el('td', 'n', r.name); c1.appendChild(el('span', 'sub', r.feat));
+            var c1 = el('td', 'n', r.name);
             trr.appendChild(c1);
             var c2 = el('td', null, r.fam); c2.appendChild(el('span', 'sub', r.chem));
             trr.appendChild(c2);
@@ -882,7 +883,9 @@ footer .disc{background:#fff;border:1px solid var(--line);border-radius:12px;pad
             trr.appendChild(el('td', null, r.form));
             trr.appendChild(el('td', null, r.dose));
             var c6 = el('td');
+            c6.appendChild(el('span', null, r.feat));
             var lk2 = el('a', null, t('view') + ' ↗'); lk2.href = r.url; lk2.target = '_blank'; lk2.rel = 'noopener noreferrer';
+            c6.appendChild(document.createElement('br'));
             c6.appendChild(lk2);
             trr.appendChild(c6);
             tbody.appendChild(trr);
