@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DollarHub 24H — 글로벌 달러 수익 허브</title>
-<meta name="description" content="방치형 대역폭·GPU, 고단가 설문, AI 데이터 작업, 암호화폐 스테이킹까지 38개 달러 수익 플랫폼의 실제 출금 조건과 현실 수익 범위. 내 지갑·계좌 정산 허브 포함.">
+<meta name="description" content="방치형 대역폭·GPU, 고단가 설문, AI 데이터 작업, 암호화폐 스테이킹까지 41개 달러 수익 플랫폼의 실제 출금 조건과 현실 수익 범위. 내 지갑·계좌 정산 허브 포함.">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HsMilrq8iFHiNzktsOenjUwsMFoJAo6lYgoc4Dwlgq8='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://open.er-api.com https://api.coingecko.com https://api.upbit.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-t9/jwCORu43JxPsQR2K14IeEmGVWuQQY4SrUDZY1M98='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://open.er-api.com https://api.coingecko.com https://api.upbit.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -529,7 +529,7 @@ footer b{color:var(--ink-2)}
   <section id="view-find" hidden>
     <div class="hero">
       <h1 data-i18n-html="heroH1">24시간 돌아가는 <em>달러 수익</em>을 한 화면에</h1>
-      <p data-i18n="heroP">방치형 대역폭·GPU부터 고단가 설문, AI 데이터 작업, 암호화폐 스테이킹까지 — 2026년 12월 공식 페이지로 확인한 38개 플랫폼의 실제 출금 조건과 현실적인 수익 범위를 비교합니다.</p>
+      <p data-i18n="heroP">방치형 대역폭·GPU부터 고단가 설문, AI 데이터 작업, 암호화폐 스테이킹까지 — 2026년 12월 공식 페이지로 확인한 41개 플랫폼의 실제 출금 조건과 현실적인 수익 범위를 비교합니다.</p>
       <div class="stats">
         <div class="stat"><b id="statCount">38</b><span data-i18n="stat1">수록 플랫폼</span></div>
         <div class="stat"><b>5</b><span data-i18n="stat2">수익 카테고리</span></div>
@@ -769,7 +769,7 @@ footer b{color:var(--ink-2)}
 <script>
 /* DollarHub 24H — 플랫폼 데이터 / platform data (2026-12-04 조사 기준)
    모든 문구는 [한국어, English] 쌍. monthly/hourly: USD. */
-const UPDATED = "2026-12-12";
+const UPDATED = "2026-12-13";
 
 const CATS = [
   { id: "all", name: ["전체", "All"], icon: "◎" },
@@ -1685,6 +1685,102 @@ const PLATFORMS = [
     ],
     src: ["Begun 전문가 약관(2026-11-25): Wise·Revolut 지급·지원국은 회사 재량 / 공고 집계(2026-12-12): 942건·중간 $80·언어 $20 / 리뷰(2026-12-09): 구 Ethos·a16z", "Begun expert terms (2026-11-25): Wise/Revolut payouts, countries at its discretion / listings (2026-12-12): 942 open, $80 median, languages $20 / review (2026-12-09): formerly Ethos, a16z-backed"]
   },
+  {
+    id: "welodata", name: "Welo Data (Welocalize)", cat: "ai",
+    sub: ["AI 데이터 평가·주석", "AI data evaluation"],
+    sum: ["웰로컬라이즈 계열 AI 데이터 회사. 12-13 기준 한국 거주자 대상 공고 13건 — 일반 평가 $13/시간부터 Project Chiron $42/시간(주 10시간), MSR 문화 전문가 $51~58/시간(주 20시간)까지. Hyperwallet으로 원화 계좌이체 수수료 0.", "Welocalize's AI data arm. 13 listings for Korea residents on Dec 13 — from $13/hr general evaluation to Project Chiron at $42/hr (10 h/week) and MSR Korean Culture Expert at $51–58/hr (20 h/week). Hyperwallet pays to a KRW bank account with no fee."],
+    kr: "yes", cn: "caution", status: "live",
+    url: "https://jobs.lever.co/weloglobal/?location=South+Korea",
+    min: 0, minT: ["최소 금액 비공개 (원화 계좌이체 수수료 0)", "No published minimum (KRW transfer, no fee)"],
+    pay: [["Hyperwallet → 한국 원화 계좌이체(수수료 0)", "USD 송금 2%($10~30)·MoneyGram $8"], ["Hyperwallet → KRW bank (no fee)", "USD wire 2% ($10–30) / MoneyGram $8"]],
+    monthly: [150, 3000], hourly: [13, 58], difficulty: 2,
+    dev: ["PC — 문서·텍스트 검토(평가 중 창 이탈 금지)", "PC — document and text review (leaving the test window submits it)"],
+    setup: ["레버 지원 10분, 평가 판정 30분~1주", "10 min Lever application, assessment scored in 30 min to 1 week"],
+    pros: [
+      ["한국 거주자 대상 원격 공고 13건(12-13)", "13 remote listings for Korea residents (Dec 13)"],
+      ["고단가 과제: Project Chiron $42/시간(주 10시간·장기), MSR 한국 문화 전문가 $51~58/시간(주 20시간)", "Top tasks: Project Chiron $42/hr (10 h/week, long-term), MSR Korean Culture Expert $51–58/hr (20 h/week)"],
+      ["원화 계좌이체 수수료 0, 인보이스 후 14일 지급", "KRW bank transfer with no fee; invoices paid in 14 days"],
+      ["웰로컬라이즈(글로벌 번역·데이터 기업) 계열 — 선입금·시드구문 요구 없음", "Part of Welocalize — no deposit or seed-phrase request"]
+    ],
+    cons: [
+      ["평가는 타이머 — 창 이탈·듀얼스크린 사용 시 즉시 제출, 재응시는 6개월 후", "Timed assessment — leaving the window or a second screen submits it; retake after 6 months"],
+      ["VPN·위치 위장 금지, 공고별 거주지 확인", "No VPN or location masking; residency checked per listing"],
+      ["공고별 영어 수준(C1)과 경력 조건", "Each listing sets its own English level (often C1) and experience"],
+      ["지원·평가에 쓴 시간은 무급", "Application and assessment time is unpaid"]
+    ],
+    steps: [
+      ["jobs.lever.co/weloglobal 에서 South Korea 필터", "Filter jobs.lever.co/weloglobal by South Korea"],
+      ["레버로 지원(이력서·경력)", "Apply on Lever with your CV"],
+      ["타이머 평가 응시 — 한 번에 끝내기", "Take the timed assessment in one sitting"],
+      ["배정되면 Workday PO 발급·인보이스", "Get the Workday PO and invoice it"],
+      ["14일 내 Hyperwallet → 원화 계좌이체", "Paid to Hyperwallet in 14 days, then KRW transfer"]
+    ],
+    src: ["Welo Data 고객센터(2026-09-30): 한국 원화 송금 수수료 0·USD 2%($10~30)·MoneyGram $8 / 지급 조건: 인보이스 후 14일 / 공고 집계(2026-12-13): 한국 13건, $13·$42·$51~58 / 평가 규정: 타이머·6개월 재응시", "Welo Data help center (2026-09-30): Korea KRW transfer free, USD wire 2% ($10–30), MoneyGram $8 / terms: 14 days after invoice / listings (2026-12-13): 13 in Korea at $13, $42, $51–58 / assessment: timed, retake after 6 months"]
+  },
+  {
+    id: "oneforma", name: "OneForma (Centific)", cat: "ai",
+    sub: ["AI 데이터 수집·평가", "AI data collection & evaluation"],
+    sum: ["Centific의 크라우드 플랫폼. 한국 포함 과제 4건(12-13) — 배송 문자 수집 건당 $0.20~$2.00, 쇼핑 메일 수집 등 소액 데이터 수집부터 번역·평가까지. Payoneer·PayPal·Tipalti로 주 1~2회, 최소 $10.", "Centific's crowd platform. Four Korea listings on Dec 13 — delivery SMS collection at $0.20–$2.00 per accepted message, shopping email collection, up to translation and evaluation. Paid via Payoneer, PayPal or Tipalti weekly or biweekly, $10 minimum."],
+    kr: "yes", cn: "caution", status: "live",
+    url: "https://www.oneforma.com/",
+    min: 10, minT: ["$10 (Payoneer·PayPal·Tipalti)", "$10 (Payoneer / PayPal / Tipalti)"],
+    pay: [["PayPal", "Payoneer", "Tipalti"], ["PayPal", "Payoneer", "Tipalti"]],
+    monthly: [5, 300], hourly: [2, 20], difficulty: 1,
+    dev: ["스마트폰·PC — 과제별 상이", "Phone or PC — varies by project"],
+    setup: ["가입·프로필 5분, 과제별 인증·교육", "5 min signup and profile, then per-project certification"],
+    pros: [
+      ["한국 포함 과제 4건(12-13): 배송 문자 수집 건당 $0.20~$2.00(한국 19세 이상), 쇼핑 메일 수집", "Four Korea listings (Dec 13): delivery SMS at $0.20–$2.00 per message (19+ in Korea), shopping email collection"],
+      ["Payoneer·PayPal·Tipalti, 최소 $10, 정산 후 2~3영업일", "Payoneer, PayPal or Tipalti; $10 minimum; 2–3 business days after each cycle"],
+      ["Centific 계열 — 월 $3.75M 지급 실적 공개", "Centific company — says it pays out $3.75M a month"],
+      ["선입금·시드구문 요구 없음", "No deposit or seed-phrase request"]
+    ],
+    cons: [
+      ["한국 과제는 아직 소액 데이터 수집 위주", "Korea listings are mostly small data-collection work"],
+      ["고객센터는 최소 $10, 홈페이지는 '최소 없음' — 표기 불일치", "Help center says $10 minimum, homepage says none — inconsistent"],
+      ["과제별 인증·교육은 무급", "Per-project certification and training are unpaid"],
+      ["일부 과제는 애플 ID·개인 Mac 요구", "Some projects require an Apple ID or a personal Mac"]
+    ],
+    steps: [
+      ["oneforma.com 가입·프로필 작성", "Sign up at oneforma.com and build a profile"],
+      ["과제별 자격 인증 통과", "Pass the project certification"],
+      ["과제 수행 후 제출", "Do the tasks and submit"],
+      ["프로필 → Payment Method 'Connected' 상태 만들기", "Set the payout method to 'Connected' in your profile"],
+      ["$10 이상이면 주 1~2회 정산", "Get paid weekly or biweekly once past $10"]
+    ],
+    src: ["OneForma 고객센터 'How Payments Work': Payoneer·PayPal·Tipalti, 최소 $10, 주/격주 정산 후 2~3영업일 / oneforma.com: Centific 계열·월 $3.75M 지급 / 공고(2026-12-13): 한국 배송 문자 수집 건당 $0.20~$2.00", "OneForma help center 'How Payments Work': Payoneer/PayPal/Tipalti, $10 minimum, weekly or biweekly plus 2–3 days / oneforma.com: Centific company, $3.75M paid monthly / listings (2026-12-13): Korea delivery SMS $0.20–$2.00 each"]
+  },
+  {
+    id: "telus", name: "TELUS Digital AI", cat: "ai",
+    sub: ["검색·미디어 평가", "Search & media rating"],
+    sum: ["전 Lionbridge AI 인력 풀. 12-11 한국어 Media Search Analyst(한국 1년 이상 거주·애플 ID) 재개. 과제당 단가제이며 Hyperwallet으로 PayPal·계좌 출금, 월 인보이스 후 최대 30영업일.", "Former Lionbridge AI contributor pool. A Korean Media Search Analyst role reopened on Dec 11 (1+ year in Korea, Apple ID). Paid per task, withdrawn via Hyperwallet to PayPal or a bank, up to 30 business days after the monthly invoice."],
+    kr: "yes", cn: "caution", status: "live",
+    url: "https://www.telusinternational.ai/",
+    min: 0, minT: ["최소 금액 비공개 (Hyperwallet → PayPal·계좌)", "No published minimum (Hyperwallet → PayPal or bank)"],
+    pay: [["PayPal (Hyperwallet 경유)", "한국 계좌이체"], ["PayPal via Hyperwallet", "Korean bank transfer"]],
+    monthly: [30, 500], hourly: [3.5, 19], difficulty: 2,
+    dev: ["PC — 크롬, 애플 ID 필요", "PC with Chrome; Apple ID required"],
+    setup: ["가입 + 오픈북 자격시험·ID 확인, 과제별 교육", "Sign up, open-book qualification exam, ID check, then training"],
+    pros: [
+      ["한국어 Media Search Analyst(12-11) — 한국 1년 이상 거주, 애플 ID·영어 가능", "Korean Media Search Analyst (Dec 11) — 1+ year in Korea, Apple ID, English"],
+      ["Hyperwallet → PayPal·계좌, 한국은 지원국(터키·러시아 등만 예외)", "Hyperwallet to PayPal or bank; Korea supported (only Turkey, Russia etc. excluded)"],
+      ["상시 70~80개 공고, 37개국", "70–80 open roles across 37 countries"],
+      ["지원·평가 외 비용 없음", "No cost beyond application and assessment"]
+    ],
+    cons: [
+      ["공고에 단가 미표기 — 과제당 단가제라 실수입 변동", "Most postings show no rate; per-task pay varies"],
+      ["월 인보이스 후 최대 30영업일(느림)", "Up to 30 business days after the monthly invoice"],
+      ["과제 물량 부족 가능성을 공식 언급", "It warns from time to time there may be a task shortage"],
+      ["오픈북 시험·ID 확인에서 탈락 가능", "You can fail the open-book exam or ID check"]
+    ],
+    steps: [
+      ["telusinternational.ai AI Community 가입", "Join the AI Community at telusinternational.ai"],
+      ["한국어 공고 확인(Media Search Analyst 등)", "Find Korean roles such as Media Search Analyst"],
+      ["오픈북 자격시험 + ID 확인", "Take the open-book exam and ID check"],
+      ["대시보드의 과제 수행", "Work the tasks in your dashboard"],
+      ["월 인보이스 → Hyperwallet → PayPal·계좌", "Monthly invoice, then Hyperwallet to PayPal or bank"]
+    ],
+    src: ["TELUS Digital FAQ·Hyperwallet 안내: 월 인보이스·최대 30영업일·PayPal/계좌 / 공고(2026-12-11): Media Search Analyst - Korean(Korea), 한국 1년 거주·애플 ID / 단가(2026-11-21 집계): 국가별 추정 $3.50~$18.60", "TELUS Digital FAQ/Hyperwallet: monthly invoice, up to 30 business days, PayPal or bank / listing (2026-12-11): Media Search Analyst - Korean (Korea), 1-year residency, Apple ID / rates (2026-11-21 roundup): $3.50–$18.60 estimated by country"]
+  },
 
   /* ───────────── E. 암호화폐 / crypto ───────────── */
   {
@@ -2061,8 +2157,8 @@ const CRYPTO_RULES = [
     tabScam: ["스캠 감별", "Scam check"],
     tabCrypto: ["암호화폐 주의", "Crypto notes"],
     heroH1: ["24시간 돌아가는 <em>달러 수익</em>을 한 화면에", "Every <em>dollar stream</em> that runs while you sleep"],
-    heroP: ["방치형 대역폭·GPU부터 고단가 설문, AI 데이터 작업, 암호화폐 스테이킹까지 — 2026년 12월 공식 페이지로 확인한 38개 플랫폼의 실제 출금 조건과 현실적인 수익 범위를 비교합니다.",
-      "From passive bandwidth and idle GPUs to high-paying surveys, AI data work and crypto staking — 38 platforms checked against official pages in December 2026, with real payout terms and realistic earnings."],
+    heroP: ["방치형 대역폭·GPU부터 고단가 설문, AI 데이터 작업, 암호화폐 스테이킹까지 — 2026년 12월 공식 페이지로 확인한 41개 플랫폼의 실제 출금 조건과 현실적인 수익 범위를 비교합니다.",
+      "From passive bandwidth and idle GPUs to high-paying surveys, AI data work and crypto staking — 41 platforms checked against official pages in December 2026, with real payout terms and realistic earnings."],
     stat1: ["수록 플랫폼", "platforms"],
     stat2: ["수익 카테고리", "categories"],
     stat3: ["최저 출금 한도", "lowest payout"],
