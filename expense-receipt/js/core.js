@@ -224,7 +224,7 @@
     return {
       lang: 'ko',
       author: 'Chongkook Jung',
-      company: 'BYK Additives',
+      company: '',
       dept: '',
       pay: 'corp',
       currency: 'KRW',
