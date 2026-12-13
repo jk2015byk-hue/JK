@@ -15,7 +15,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-mpr2026v01'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; connect-src https://api.gdeltproject.org https://www.federalregister.gov https://api.openalex.org https://api.crossref.org https://www.ebi.ac.uk https://api.groq.com https://openrouter.ai https://api.openai.com https://api.anthropic.com https://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
-<title>Microplastics RegMonitor v1.1 — 글로벌 미세플라스틱 규제 모니터 · BYK 제품 영향</title>
+<title>Microplastics RegMonitor v1.2 — 글로벌 미세플라스틱 규제 모니터 · BYK 제품 영향</title>
 <style nonce="mpr2026v01">
   :root{
     --navy:#11314F; --navy-2:#1B4468; --ink:#16202B; --muted:#5C6B7A;
@@ -380,7 +380,7 @@
       <div class="logo">🌊</div>
       <div>
         <h1>Microplastics<br>RegMonitor</h1>
-        <small>GLOBAL MP REGULATION · v1.1 · GROQ AI · WEEKLY</small>
+        <small>GLOBAL MP REGULATION · v1.2 · GROQ AI · WEEKLY</small>
       </div>
     </div>
 
@@ -509,7 +509,7 @@
         </div>
         <div class="pad">
           <div class="scroll-x"><table class="ctable" id="cmpTable"></table></div>
-          <p style="font-size:10.5px;color:#8A99A6;margin:9px 0 0" data-en="Based on checks as of 2026-12-04. Bold dates are confirmed effective dates; “(draft) / pending” items are still in the legislative process.">※ 2026-12-04 확인 기준. 굵게 표시된 날짜는 확정 시행일, ‘(안)·계류’는 입법 진행 중인 사항입니다.</p>
+          <p style="font-size:10.5px;color:#8A99A6;margin:9px 0 0" data-en="Based on checks as of 2026-12-14. Bold dates are confirmed effective dates; “(draft) / pending” items are still in the legislative process.">※ 2026-12-14 확인 기준. 굵게 표시된 날짜는 확정 시행일, ‘(안)·계류’는 입법 진행 중인 사항입니다.</p>
         </div>
       </div>
       <div class="panel">
@@ -646,7 +646,7 @@ AQUACER 513,폴리에틸렌 왁스,9002-88-4,3,수성 왁스"></textarea>
       <div class="panel">
         <div class="panel-h">
           <h3><span data-en="Impact from a BYK business perspective">BYK 사업 관점 영향</span> <span class="sub" data-en="Regulations, deadlines and action points by industry tag">적용 산업 태그별 규제·마감·대응 포인트</span></h3>
-          <div class="right"><span class="badge ghost" data-en="Data as of 2026-12-04">기준일 2026-12-04</span></div>
+          <div class="right"><span class="badge ghost" data-en="Data as of 2026-12-14">기준일 2026-12-14</span></div>
         </div>
         <div class="pad">
           <div id="impactCards"></div>
@@ -757,7 +757,7 @@ window.fetch = function (input, init) {
 </script>
 <script nonce="mpr2026v01">
 /* ---------------- 2. constants & curated regulation DB ---------------- */
-const AS_OF = '2026-12-04';            /* 내장 규제 DB 최종 확인일(데이터 기준) — 화면의 '기준일'은 KST 오늘 */
+const AS_OF = '2026-12-14';            /* 내장 규제 DB 최종 확인일(데이터 기준) — 화면의 '기준일'은 KST 오늘 */
 /* PPWR — Regulation (EU) 2025/40 정본 일정 (ChemReg Radar와 동일).
    검증: OJ 2025-01-22 공포 · 2025-02-11 발효 · 2026-08-12 일반 적용 · Art.5(2) 집행위·ECHA 우려물질 보고 2026-12-31 · 2030-01-01 재활용성·재생원료. */
 const PPWR = {
@@ -993,7 +993,8 @@ const REGS = [
     summary: [
       '2026년 6월 개정으로 ① 의약품 면제 문구가 명확해지고 ② 연 1톤 이하 PPORD(제품·공정 지향 연구개발) 면제가 신설되고 ③ 고체 기질 면제가 “1년 이상 지속되는 고체 기질에 영구 고정”으로 정리됐습니다.',
       '코팅·잉크·접착제는 대부분 고체 기질 면제(5(c))에 해당하지만, 이 조항의 개정 적용일이 2028년 6월 22일이라는 점이 중요합니다. 그 전까지는 기존 문언으로 해석해야 하므로, “경화 후 고정”을 입증하는 자료(경화 조건·용출 시험)를 준비하는 편이 안전합니다.',
-      '고객사·규제 컨설턴트가 2026년 이후 자료를 요구하는 경우가 있으니, 사내 규제 검토 메모를 최신 개정에 맞춰 갱신해야 합니다.'
+      '고객사·규제 컨설턴트가 2026년 이후 자료를 요구하는 경우가 있으니, 사내 규제 검토 메모를 최신 개정에 맞춰 갱신해야 합니다.',
+      'ECHA는 2026-12-02 제78항 설명서(Explanatory Guide) 2.0판을 냈습니다. 개정 규정을 반영해 의약품 면제가 임상시험까지 확대되고, PPORD(연 1톤 이하) 면제에는 IFUD·보고 의무가 없으며, 공급할 때마다 IFUD를 제공하고 SDS로 갈음할 경우 종이 SDS를 함께 보내야 합니다. 다음 연례 배출 보고는 2027-05-31(2026년 자료)입니다.'
     ],
     actions: [
       '코팅·잉크·접착제의 고체기질 면제 근거를 “1년 이상 지속” 조건으로 재검토',
@@ -1001,6 +1002,7 @@ const REGS = [
       '2028-06-22 적용일 전후 문언 차이를 정리한 사내 Q&A 작성'
     ],
     links: [
+      { t: 'EUR-Lex 원문 (2026/1168)', u: 'https://eur-lex.europa.eu/eli/reg/2026/1168/oj' },
       { t: '개정 내용 정리', u: 'https://www.piercompliance.com/en/blog/eu-reach-microplastics-restriction-echa-reporting-iuclid' }
     ]
   },
@@ -1045,6 +1047,7 @@ const REGS = [
     tags: ['packaging', 'ink', 'coating', 'adhesive'],
     summary: [
       'PPWR 공식 일정: 2025-01-22 관보 공포 · 2025-02-11 발효 · 2026-08-12 일반 적용 · 2026-12-31 Art.5(2) 집행위·ECHA 우려물질 보고서 · 2030-01-01 재활용성·재생원료 목표.',
+      'ECHA는 2026-12-09 Art.5(2)에 따른 포장 내 우려물질(SoC) 보고서를 공개했습니다. 최종 목록·우선순위는 아직 확정되지 않았고(향후 REACH 제한이나 재활용 설계 기준으로 이어질 수 있음), 집행위가 유럽의회·이사회에 제출하는 보고서는 2026-12-31이 법정 기한입니다.',
       'PPWR은 2026년 8월 12일부터 EU 전역에 적용 중입니다. 같은 날 식품접촉 포장의 PFAS 한도(개별 25 ppb · 합계 250 ppb · 50 ppm)가 시행돼, 한도를 넘는 포장은 EU 시장에 더 이상 나올 수 없습니다.',
       '미세플라스틱은 PPWR에서 직접 금지 대상은 아니지만, “포장 내 유해물질” 검토와 2026년 12월 31일 유해물질 보고서(Art.5(2))에 미세플라스틱 방출 가능성이 검토 항목으로 들어갑니다. 재활용성·재생원료 요건은 잉크·코팅·접착제의 설계(탈잉크성, 재펄프성)에 직접 영향을 줍니다.',
       '잉크·코팅 원료사는 “재활용 가능 포장 설계” 가이드(deinking, barrier 감소, 모노머터리얼)를 고객사에 제공하는 것이 곧 영업 기회입니다.'
@@ -2029,14 +2032,15 @@ const EN_REG = {
     summary: [
       'The June 2026 amendment (1) clarifies the medicinal product exemption, (2) adds an exemption for PPORD (product and process oriented research and development) up to 1 tonne per year and (3) restates the solid-matrix exemption as "permanently bound to a solid matrix that persists for at least one year".',
       'Coatings, inks and adhesives mostly fall under the solid-matrix exemption (5(c)), but the amended provision only applies from 22 June 2028. Until then the earlier wording governs, so it is safer to hold evidence of "fixed after curing" such as cure conditions and migration testing.',
-      'Customers and regulatory consultants increasingly ask for post-2026 material, so internal regulatory review notes should be kept aligned with the latest amendment.'
+      'Customers and regulatory consultants increasingly ask for post-2026 material, so internal regulatory review notes should be kept aligned with the latest amendment.',
+      'ECHA published version 2.0 of its explanatory guide on entry 78 on 2 December 2026. It implements the amendment: the medicinal-products derogation covers clinical trials, the PPORD exemption (up to 1 t/y) carries no IFUD or reporting duty, IFUD must accompany every supply (a paper SDS where the SDS carries it), and the next annual emissions report is due 31 May 2027 for 2026 data.'
     ],
     actions: [
       'Re-review the solid-matrix basis for coatings, inks and adhesives against the "persists at least one year" condition',
       'Check whether PPORD projects up to 1 t/y can use the new exemption',
       'Write an internal Q&A on the wording differences before and after 2028-06-22'
     ],
-    links: ['Summary of the amendment']
+    links: ['EUR-Lex full text (2026/1168)', 'Summary of the amendment']
   },
   'eu-pellet-2027': {
     title: 'Plastic pellet loss prevention Regulation (EU) 2025/2365 — applies from 17 December 2027',
@@ -2074,6 +2078,7 @@ const EN_REG = {
     report: 'Report on hazardous substances in packaging (Art. 5(2)) by 2026-12-31 · harmonised labelling from 2028',
     summary: [
       'PPWR official timeline: OJ 22 Jan 2025 · in force 11 Feb 2025 · general application 12 Aug 2026 · Art. 5(2) Commission/ECHA substances-of-concern report 31 Dec 2026 · recyclability and recycled-content targets 1 Jan 2030.',
+      'ECHA published its Article 5(2) report on substances of concern (SoC) in packaging on 9 December 2026. No final list or priority ranking is fixed yet (it may feed future REACH restrictions or design-for-recycling criteria), and the Commission’s report to the European Parliament and Council is legally due on 31 December 2026.',
       'PPWR has applied since 12 August 2026. PFAS limits for food-contact packaging (25 ppb each, 250 ppb sum, 50 ppm) took effect the same day, so packaging above the limits can no longer be placed on the EU market.',
       'Microplastics are not directly banned by PPWR, but the review of hazardous substances in packaging and the report due 31 December 2026 (Art. 5(2)) include the potential release of microplastics as an item to assess. Recyclability and recycled-content requirements directly affect ink, coating and adhesive design, including de-inkability and repulpability.',
       'For ink and coating suppliers, giving customers recyclable packaging design guidance (deinking, lower barrier, mono-material) is itself a sales opportunity.'
@@ -2987,7 +2992,7 @@ function clip(s, n) {
 function applyStaticLang() {
   const en = isEn();
   document.documentElement.lang = en ? 'en' : 'ko';
-  document.title = en ? 'Microplastics RegMonitor v1.1 — Global microplastics regulation monitor · BYK product impact' : 'Microplastics RegMonitor v1.1 — 글로벌 미세플라스틱 규제 모니터 · BYK 제품 영향';
+  document.title = en ? 'Microplastics RegMonitor v1.2 — Global microplastics regulation monitor · BYK product impact' : 'Microplastics RegMonitor v1.2 — 글로벌 미세플라스틱 규제 모니터 · BYK 제품 영향';
   $$('[data-en]').forEach(function (el) {
     if (!el.hasAttribute('data-ko')) el.setAttribute('data-ko', el.innerHTML);
     el.innerHTML = en ? el.getAttribute('data-en') : el.getAttribute('data-ko');
@@ -3040,7 +3045,7 @@ const state = {
 };
 
 /* ---------------- 4b. 주간 갱신 ---------------- */
-const APP_VER = 'v1.1';
+const APP_VER = 'v1.2';
 const LS_LAST_SYNC = 'mpr.lastSync.v1';
 const WEEKLY_DAY = 1;              /* 매주 월요일 */
 const WEEKLY_HOUR = 8;             /* 08:00 KST */
