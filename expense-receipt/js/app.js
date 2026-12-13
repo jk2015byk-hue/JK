@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var BE = window.BE;
-  var APP_VERSION = '4.0.0';
+  var APP_VERSION = '3.3.0';
   var S = {
     receipts: [],
     urls: {},          // imgId -> objectURL
@@ -74,187 +74,56 @@
     return BE.dayLabel(g.date) + ' ' + BE.groupTimeLabel(g);
   }
 
-  /* ───────── 부팅 · 잠금 ───────── */
-  var PIN_MIN = 6;
-  var pinFails = 0;
-  var activityAt = Date.now();
-  var lockTimer = null;
-  var bound = false;
-
-  function lockMode() { return $('lockPin2').style.display === 'block' ? 'setup' : 'unlock'; }
-  function lockShow(mode) {
-    var sc = $('lockScreen');
-    if (!sc) return;
-    sc.hidden = false;
-    document.body.classList.add('locked');
-    $('lockTitle').textContent = mode === 'setup' ? t('lockSetupTtl') : t('lockTtl');
-    $('lockLead').textContent = mode === 'setup' ? t('lockSetupLead') : t('lockLead');
-    $('lockPin2').style.display = mode === 'setup' ? 'block' : 'none';
-    $('lockGo').textContent = mode === 'setup' ? (ko() ? 'PIN 설정하고 시작' : 'Set PIN & start') : t('lockOpen');
-    $('lockWipe').classList.toggle('hidden', mode === 'setup');
-    $('lockErr').textContent = '';
-    $('lockPin').value = ''; $('lockPin2').value = '';
-    $('lockPin').setAttribute('autocomplete', mode === 'setup' ? 'new-password' : 'current-password');
-    $('lockSub').textContent = mode === 'setup' ? (ko() ? '이 기기에만 저장' : 'Stored on this device only') : (ko() ? 'PIN으로 잠김' : 'Locked with PIN');
-    setTimeout(function () { try { $('lockPin').focus(); } catch (e) { } }, 80);
-  }
-  function lockHide() {
-    $('lockScreen').hidden = true;
-    document.body.classList.remove('locked');
-    $('lockPin').value = ''; $('lockPin2').value = '';
-    $('lockErr').textContent = '';
-  }
-  async function lockSubmit() {
-    var pin = String($('lockPin').value || '').trim();
-    var mode = lockMode();
-    var err = $('lockErr');
-    var hold = 0;
-    err.textContent = '';
-    if (!/^\d{6,}$/.test(pin)) { err.textContent = t('lockPinShort'); return; }
-    $('lockGo').disabled = true;
-    try {
-      if (mode === 'setup') {
-        if (pin !== String($('lockPin2').value || '').trim()) { err.textContent = t('lockPinDiff'); return; }
-        await BE.setupPIN(pin);
-      } else {
-        await BE.unlockVault(pin);
-      }
-      pinFails = 0;
-      await afterUnlock();
-      lockHide();
-    } catch (e) {
-      var bad = e && e.message === 'badpin';
-      if (bad) pinFails++;
-      err.textContent = bad ? t('lockBadPin') + (pinFails > 2 ? ' · ' + t('lockWait') : '') : ((e && e.message) || 'error');
-      if (bad) {
-        /* 무차별 대입을 늦춘다: 실패할수록 잠시 입력을 막는다(최대 6초) */
-        hold = Math.min(6000, 400 * pinFails);
-        $('lockGo').disabled = true;
-        setTimeout(function () { $('lockGo').disabled = false; }, hold);
-      }
-    } finally {
-      if (!hold) $('lockGo').disabled = false;
-      $('lockPin').value = '';
-    }
-  }
-  async function afterUnlock() {
-    await BE.loadSettings();
-    try { await BE.migratePlaintext(); } catch (e) { }
-    await BE.loadSettings();
-    if (pendingGroq) {
-      BE.settings.api = BE.settings.api || {};
-      BE.settings.api.groq = pendingGroq;
-      BE.settings.api.provider = 'groq';
-      if (BE.settings.api.models) delete BE.settings.api.models['groq:vision'];
-      pendingGroq = '';
-      BE.saveSettings();
-    }
-    try { S.receipts = await BE.loadReceipts(); } catch (e) { S.receipts = []; }
-    S.receipts.sort(cmpDesc);
-    try { S.archives = await BE.loadArchives(); } catch (e) { S.archives = []; }
-    S.archives.sort(function (a, b) { return a.month < b.month ? 1 : a.month > b.month ? -1 : 0; });
-    await preloadImages();
-    applyI18n();
-    initSettingsForm();
-    initReportRange();
-    if (!bound) { bindEvents(); bound = true; }
-    refreshGroups();
-    renderAll();
-    initCloseMonth();
-    activityAt = Date.now();
-    startAutoLock();
-    registerSW();
-  }
-  async function lockNow() {
-    if (!BE.vaultReady()) return;
-    try { closeEditor(); } catch (e) { }
-    try { closeMf(); } catch (e) { }
-    S.edit = null; S.newBlob = null; S.override = null;
-    S.receipts = []; S.archives = []; S.groups = []; S.groupOf = {}; S.urls = {};
-    ['prevPage', 'listBody', 'kpis', 'catSummary', 'recentList', 'warnList', 'archiveList', 'draftList', 'entMonths', 'groupSummary', 'bundleSummary', 'monthSummary', 'catPick', 'itemFields', 'edImg', 'aiKeyBox', 'tplBox', 'limitTable', 'bundleList', 'archiveSub', 'closeSummary'].forEach(function (id) {
-      var el = $(id); if (el) el.innerHTML = '';
-    });
-    ['setAuthor', 'setCompany', 'setDept', 'fPurpose', 'fAttendees', 'fNote', 'fAmount', 'newBundle', 'newPin', 'aiNoKeyInput', 'search'].forEach(function (id) {
-      var el = $(id); if (el && el.value !== undefined) el.value = '';
-    });
-    try { await BE.flushSettings(); } catch (e) { }
-    BE.lockVault();
-    hideAIError();
-    lockShow('unlock');
-  }
-  function startAutoLock() {
-    if (!lockTimer) {
-      ['pointerdown', 'keydown', 'touchstart', 'input', 'change'].forEach(function (ev) {
-        document.addEventListener(ev, function () { activityAt = Date.now(); }, { passive: true });
-      });
-      document.addEventListener('visibilitychange', function () {
-        if (!document.hidden) return;
-        var m = BE.n(BE.settings.autoLockMin);
-        if (m > 0 && Date.now() - activityAt > m * 60000) lockNow();
-      });
-      lockTimer = setInterval(function () {
-        if (!BE.vaultReady() || !$('lockScreen').hidden) return;
-        var m = BE.n(BE.settings.autoLockMin);
-        if (m > 0 && Date.now() - activityAt > m * 60000) lockNow();
-      }, 15000);
-    }
-  }
-
-  function registerSW() {
-    if (!('serviceWorker' in navigator)) return;
-    var hadController = !!navigator.serviceWorker.controller;
-    var reloaded = false;
-    navigator.serviceWorker.addEventListener('controllerchange', function () {
-      if (!hadController) { hadController = true; return; }
-      if (reloaded) return;
-      reloaded = true;
-      try { location.reload(); } catch (e) { }
-    });
-    var regSW = function () {
-      navigator.serviceWorker.register('sw.js').then(function (reg) {
-        try { reg.update(); } catch (e) { }
-        if (reg.waiting) { try { reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (e) { } }
-        reg.addEventListener('updatefound', function () {
-          var nw = reg.installing;
-          if (!nw) return;
-          nw.addEventListener('statechange', function () {
-            if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-              try { nw.postMessage({ type: 'SKIP_WAITING' }); } catch (e) { }
-            }
-          });
-        });
-      }).catch(function () { });
-    };
-    if (document.readyState === 'complete') regSW();
-    else window.addEventListener('load', regSW);
-  }
-
+  /* ───────── 부팅 ───────── */
   async function boot() {
+    /* 키 해시는 가장 먼저 처리한다 — IndexedDB·이미지 로딩이 늦거나 실패해도 키는 저장되어야 한다 */
     hashKey();
     window.addEventListener('hashchange', hashKey);
     try {
       await BE.openDB();
+      S.receipts = await BE.dbAll('receipts');
+      S.receipts.sort(cmpDesc);
+      try { S.archives = await BE.dbAll('archives'); } catch (e2) { S.archives = []; }
+      S.archives.sort(function (a, b) { return a.month < b.month ? 1 : a.month > b.month ? -1 : 0; });
     } catch (e) {
       toast('저장소를 열 수 없습니다: ' + (e && e.message ? e.message : e));
     }
-    var has = false;
-    try { has = await BE.hasVault(); } catch (e) { }
-    lockShow(has ? 'unlock' : 'setup');
-    $('lockGo').addEventListener('click', lockSubmit);
-    $('lockPin').addEventListener('keydown', function (e) {
-      if (e.key !== 'Enter') return;
-      e.preventDefault();
-      if (lockMode() === 'setup') { try { $('lockPin2').focus(); } catch (er) { } } else lockSubmit();
-    });
-    $('lockPin2').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); lockSubmit(); } });
-    $('lockWipe').addEventListener('click', async function () {
-      var msg = ko() ? '이 기기의 영수증·엑셀 양식·설정을 모두 지우고 처음부터 시작할까요? 되돌릴 수 없습니다.' : 'Erase every receipt, template and setting on this device? This cannot be undone.';
-      if (!window.confirm(msg)) return;
-      if (!window.confirm(ko() ? '정말 삭제합니다.' : 'Really erase?')) return;
-      await BE.wipeVault();
-      S.receipts = []; S.archives = []; S.urls = {};
-      lockShow('setup');
-    });
+    await preloadImages();
+    applyI18n();
+    initSettingsForm();
+    initReportRange();
+    bindEvents();
+    refreshGroups();
+    renderAll();
+    initCloseMonth();
+    if ('serviceWorker' in navigator) {
+      var hadController = !!navigator.serviceWorker.controller;
+      var reloaded = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        /* 새 버전 워커가 제어를 잡으면 한 번만 새로 고쳐 최신 코드로 바꾼다 (첫 설치는 새로고침 없음) */
+        if (!hadController) { hadController = true; return; }
+        if (reloaded) return;
+        reloaded = true;
+        try { location.reload(); } catch (e) { }
+      });
+      var regSW = function () {
+        navigator.serviceWorker.register('sw.js').then(function (reg) {
+          try { reg.update(); } catch (e) { }
+          if (reg.waiting) { try { reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (e) { } }
+          reg.addEventListener('updatefound', function () {
+            var nw = reg.installing;
+            if (!nw) return;
+            nw.addEventListener('statechange', function () {
+              if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                try { nw.postMessage({ type: 'SKIP_WAITING' }); } catch (e) { }
+              }
+            });
+          });
+        }).catch(function () { });
+      };
+      if (document.readyState === 'complete') regSW();
+      else window.addEventListener('load', regSW);
+    }
   }
 
   /* ───────── 탭 ───────── */
@@ -292,14 +161,14 @@
     $('aiNoKeyMsg').textContent = t('aiNoKeyHint');
     if ($('aiNoKeyInput')) $('aiNoKeyInput').placeholder = ko() ? 'Groq 키(gsk_...) 붙여넣기' : 'Paste a Groq key (gsk_...)';
     $('repHint').textContent = ko()
-      ? "출력 기본은 '항목별(" + BE.CATN + "개) 묶음 → 일자별'입니다. 요약서는 항목마다 개별 블록(항목명·건수·소계)으로 묶이고 블록 안은 오래된 날짜순이며, 영수증 사진도 같은 항목끼리 4장/페이지로 인쇄됩니다. '전체 일자별'로 바꾸면 예전처럼 날짜순 한 장 요약서로 나갑니다. iPhone·Android는 인쇄 대화상자에서 'PDF로 저장'을 고르세요."
-      : "The default is 'By category (" + BE.CATN + ") → date': each category is its own block (name · count · subtotal), oldest date first, and photos print 4 per page within the same category. Switch to 'All by date' for the previous single-page date-ordered summary. On iPhone/Android choose 'Save as PDF'.";
+      ? "출력 기본은 '항목별(17개) 묶음 → 일자별'입니다. 요약서는 항목마다 개별 블록(항목명·건수·소계)으로 묶이고 블록 안은 오래된 날짜순이며, 영수증 사진도 같은 항목끼리 4장/페이지로 인쇄됩니다. '전체 일자별'로 바꾸면 예전처럼 날짜순 한 장 요약서로 나갑니다. iPhone·Android는 인쇄 대화상자에서 'PDF로 저장'을 고르세요."
+      : "The default is 'By category (17) → date': each category is its own block (name · count · subtotal), oldest date first, and photos print 4 per page within the same category. Switch to 'All by date' for the previous single-page date-ordered summary. On iPhone/Android choose 'Save as PDF'.";
     $('capHint').textContent = ko()
       ? '사진은 이 기기(IndexedDB)에만 저장되고, 자동으로 최대 1400px·JPEG 78%로 줄여 보관합니다.'
       : 'Photos stay on this device (IndexedDB), auto-resized to max 1400px at JPEG 78%.';
     $('aiHint').textContent = ko()
-      ? '키를 넣지 않아도 수동 입력은 그대로 동작합니다. 키는 PIN으로 암호화해 이 기기에만 저장되고, 사진은 선택한 제공자에게만 전송됩니다.'
-      : 'Manual entry works without a key. Keys are PIN-encrypted on this device; photos go only to the chosen provider.';
+      ? '키를 넣지 않아도 수동 입력은 그대로 동작합니다. 키는 이 브라우저(localStorage)에만 저장되고, 사진은 선택한 제공자에게만 전송됩니다.'
+      : 'Manual entry works without a key. Keys are stored only in this browser (localStorage) and photos go only to the chosen provider.';
     $('draftSub').textContent = t('draftSub');
   }
 
@@ -320,7 +189,6 @@
 
   /* #groq_key=... 로 전달된 무료 키를 이 브라우저에만 저장하고 주소창에서 지운다.
      #, #/, ?, ?& 어느 형태로 와도 읽고, 저장이 끝나면 해시를 지워 남지 않게 한다. */
-  var pendingGroq = '';   /* 잠금 상태에서 키 링크로 들어온 키 — 해제 후 저장 */
   function hashKey() {
     var h = String(location.hash || '');
     var q = String(location.search || '');
@@ -330,7 +198,6 @@
     if (!m) return;
     var key = '';
     try { key = decodeURIComponent(m[1]).trim(); } catch (e) { key = m[1].trim(); }
-    if (key && !BE.vaultReady()) { pendingGroq = key; try { history.replaceState(null, '', location.pathname); } catch (e) { } return; }
     if (key) {
       BE.settings.api = BE.settings.api || {};
       BE.settings.api.groq = key;
@@ -420,7 +287,7 @@
       byCat[k].krw += BE.toKRW(r.amount, r.cur, r.rate);
     });
     var rows = BE.CATS.map(function (c) { return { c: c, v: byCat[c.id] }; }).filter(function (x) { return x.v; });
-    rows.sort(function (a, b) { return BE.catIndex(a.c.id) - BE.catIndex(b.c.id); });   /* 엑셀 순서 */
+    rows.sort(function (a, b) { return b.v.krw - a.v.krw; });
     var max = rows.length ? rows[0].v.krw : 1;
     $('catSummary').innerHTML = rows.length ? rows.map(function (x) {
       var pct = Math.max(2, Math.round(x.v.krw / max * 100));
@@ -535,7 +402,7 @@
     }).sort(cmpAsc);
 
     var nums = {};
-    var allSorted = BE.sortBySheet(S.receipts.filter(function (r) { return !r.draft; }));
+    var allSorted = S.receipts.filter(function (r) { return !r.draft; }).sort(cmpAsc);
     allSorted.forEach(function (r, i) { nums[r.id] = i + 1; });
 
     $('groupChips').innerHTML = groups.map(function (g) {
@@ -546,34 +413,32 @@
         esc(BE.lab(g)) + '<span class="n">' + n + '</span></button>';
     }).join('');
 
-    /* 엑셀 시트·열 순서대로 항목을 먼저 묶고, 그 안에서 일자·시간순 (요구사항 ②) */
-    var usedCats = {};
-    base.forEach(function (r) { usedCats[r.cat] = 1; });
-    var catOrder = BE.CATS.filter(function (c) { return usedCats[c.id]; });
-    var byCat = {};
-    base.forEach(function (r) { (byCat[r.cat] = byCat[r.cat] || []).push(r); });
+    var byDay = {};
+    base.forEach(function (r) {
+      var k = r.date || '-';
+      (byDay[k] = byDay[k] || []).push(r);
+    });
+    var days = Object.keys(byDay).sort().reverse();
 
-    $('listBody').innerHTML = catOrder.length ? catOrder.map(function (c) {
-      var rr = byCat[c.id].slice().sort(cmpAsc);
+    $('listBody').innerHTML = days.length ? days.map(function (d) {
+      var rr = byDay[d];
       var sum = totalKRW(rr);
       var seen = {};
-      var g = BE.GROUPS.filter(function (x) { return x.id === c.g; })[0];
-      var body = rr.map(function (r) {
-        var grp = S.groupOf[r.id];
+      var body = rr.sort(cmpAsc).map(function (r) {
+        var g = S.groupOf[r.id];
         var head = '';
-        if (grp && grp.n >= 2) {
-          var gk = BE.groupKeyOf(grp);
+        if (g && g.n >= 2) {
+          var gk = BE.groupKeyOf(g);
           if (!seen[gk]) {
             seen[gk] = 1;
-            head = '<div class="grphead"><span class="badge grp">🔗 ' + t('groupBadge') + ' ' + grp.n + (ko() ? '건' : '') + '</span>' +
-              '<span class="gtt">' + esc(BE.groupTimeLabel(grp)) + ' · ' + esc(grp.purpose || (ko() ? '목적 미입력' : 'No purpose')) + '</span>' +
-              '<span class="gsum">' + BE.money(grp.total) + '</span></div>';
+            head = '<div class="grphead"><span class="badge grp">🔗 ' + t('groupBadge') + ' ' + g.n + (ko() ? '건' : '') + '</span>' +
+              '<span class="gtt">' + esc(BE.groupTimeLabel(g)) + ' · ' + esc(g.purpose || (ko() ? '목적 미입력' : 'No purpose')) + '</span>' +
+              '<span class="gsum">' + BE.money(g.total) + '</span></div>';
           }
         }
         return head + itemHTML(r, nums[r.id]);
       }).join('');
-      return '<div class="daygroup"><div class="dayhead"><span class="dt">' + c.em + ' ' + esc(BE.lab(c)) +
-        '<span class="tiny" style="margin-left:6px">' + esc(g ? BE.lab(g) : '') + (c.sheet ? ' · ' + esc(c.sheet) : '') + '</span></span>' +
+      return '<div class="daygroup"><div class="dayhead"><span class="dt">' + esc(BE.dayLabel(d)) + '</span>' +
         '<span class="badge">' + rr.length + '</span><span class="sum">' + BE.money(sum) + '</span></div>' +
         body + '</div>';
     }).join('') : '<div class="card"><div class="empty"><span class="e">🧾</span>' +
@@ -645,12 +510,12 @@
         await BE.putImage(id + '-img', blob);
         try { S.urls[id + '-img'] = URL.createObjectURL(blob); } catch (e) { }
         var rec = {
-          id: id, draft: true, date: BE.today(), time: BE.nowHM(), cat: 'lt-lunch',
-          amount: '', cur: 'KRW', rate: 1,
+          id: id, draft: true, date: BE.today(), time: BE.nowHM(), cat: 'trip-lunch',
+          amount: '', cur: BE.settings.currency, rate: BE.rateOf(BE.settings.currency),
           pay: BE.settings.pay, purpose: '', attendees: '', note: '', bundle: '',
           img: id + '-img', created: Date.now(), updated: Date.now()
         };
-        await BE.putReceipt(rec);
+        await BE.dbPut('receipts', rec);
         S.receipts.push(rec);
         made.push(rec);
       } catch (e) {
@@ -666,13 +531,13 @@
 
   function newManual() {
     var rec = {
-      id: BE.uid(), draft: true, date: BE.today(), time: BE.nowHM(), cat: 'lt-lunch',
-      amount: '', cur: 'KRW', rate: 1,
+      id: BE.uid(), draft: true, date: BE.today(), time: BE.nowHM(), cat: 'trip-lunch',
+      amount: '', cur: BE.settings.currency, rate: BE.rateOf(BE.settings.currency),
       pay: BE.settings.pay, purpose: '', attendees: '', note: '', bundle: '',
       img: '', created: Date.now(), updated: Date.now()
     };
     S.receipts.push(rec);
-    BE.putReceipt(rec);
+    BE.dbPut('receipts', rec);
     openEditor(rec);
   }
 
@@ -687,6 +552,9 @@
     $('fDate').value = rec.date || BE.today();
     $('fTime').value = rec.time || BE.nowHM();
 
+    $('fCur').innerHTML = BE.CUR_ORDER.map(function (c) {
+      return '<option value="' + c + '"' + (rec.cur === c ? ' selected' : '') + '>' + c + '</option>';
+    }).join('');
     $('fPay').innerHTML = BE.PAYS.map(function (p) {
       return '<option value="' + p.id + '"' + (rec.pay === p.id ? ' selected' : '') + '>' + p.em + ' ' + esc(BE.lab(p)) + '</option>';
     }).join('');
@@ -700,7 +568,6 @@
     $('fNote').value = rec.note || '';
     $('delBtn').classList.toggle('hidden', S.editIsNew);
     renderCatPick(rec.cat);
-    renderItemFields(rec.cat, rec);
     renderEditorImage();
     updateKRW();
     updateChecks();
@@ -791,106 +658,12 @@
   function renderCatPick(sel) {
     var html = '';
     BE.GROUPS.forEach(function (g) {
-      var sheet = g.sheet ? ' · ' + g.sheet : '';
-      html += '<div class="grp">' + esc(BE.lab(g)) + '<span style="font-weight:600;opacity:.6">' + esc(sheet) + '</span></div>';
+      html += '<div class="grp">' + esc(BE.lab(g)) + '</div>';
       BE.CATS.filter(function (c) { return c.g === g.id; }).forEach(function (c) {
         html += '<button type="button" class="catbtn" data-cat="' + c.id + '" aria-pressed="' + (c.id === sel) + '"><span>' + c.em + ' ' + esc(BE.lab(c)) + '</span></button>';
       });
     });
     $('catPick').innerHTML = html;
-  }
-
-  /* 항목별 보조 필드 — 엑셀의 열(마일리지·명단·Share·Host·1a 상세)을 그대로 입력받는다 */
-  function renderItemFields(catId, rec) {
-    var c = BE.cat(catId);
-    rec = rec || {};
-    var k = ko();
-    var h = '';
-    var v = function (x) { return x == null ? '' : String(x); };
-    if (c.kind === 'os' || c.kind === 'osent') {
-      var cur = rec.cur || 'KRW';
-      var rate = BE.n(rec.rate) || BE.rateOf(cur);
-      h += '<div class="grid2">' +
-        '<label class="field"><span>' + (k ? '통화 (Travel C열)' : 'Currency') + '</span><select id="ifCur">' +
-        BE.CUR_ORDER.map(function (x) { return '<option value="' + x + '"' + (x === cur ? ' selected' : '') + '>' + x + ' · ' + esc(BE.lab(BE.CURS[x])) + '</option>'; }).join('') +
-        '</select></label>' +
-        '<label class="field"><span>' + (k ? '환율 (1 단위 → KRW)' : 'Rate to KRW') + '</span><input id="ifRate" inputmode="decimal" value="' + (rate || '') + '"></label></div>';
-      if (c.kind === 'os') h += '<p class="hint">' + (k ? '해외출장 Others에는 회사 규정에 따른 출장수당을 넣습니다.' : 'Overseas Others: per diem per your company policy.') + '</p>';
-    }
-    if (c.kind === 'mileage') {
-      h += '<div class="grid2">' +
-        '<label class="field"><span>' + (k ? '출발지 (From)' : 'From') + '</span><input id="ifFrom" value="' + esc(v(rec.mFrom)) + '"></label>' +
-        '<label class="field"><span>' + (k ? '도착지 (To)' : 'To') + '</span><input id="ifTo" value="' + esc(v(rec.mTo)) + '"></label></div>' +
-        '<div class="grid2">' +
-        '<label class="field"><span>' + (k ? '시작 km (Start)' : 'Start km') + '</span><input id="ifKmStart" type="number" inputmode="decimal" value="' + (BE.n(rec.kmStart) || '') + '"></label>' +
-        '<label class="field"><span>' + (k ? '종료 km (End)' : 'End km') + '</span><input id="ifKmEnd" type="number" inputmode="decimal" value="' + (BE.n(rec.kmEnd) || '') + '"></label></div>' +
-        '<p class="hint" id="ifMileHint">' + (k ? '엑셀 1c.Mileage와 같게 (종료−시작) × 500원으로 자동 계산됩니다.' : '(End − Start) × 500 KRW, same as 1c.Mileage.') + '</p>';
-    }
-    if (c.kind === 'lunch') {
-      var roster = BE.settings.roster || [];
-      var picked = {};
-      (rec.lunchNames || []).forEach(function (n) { picked[n] = 1; });
-      h += '<div class="field"><span>' + (k ? '함께 식사한 직원 (1b.Lunch 명단)' : 'Staff who joined (1b.Lunch)') + '</span>';
-      if (!roster.length) {
-        h += '<p class="hint">' + (k ? '엑셀 양식의 1b.Lunch 명단을 먼저 등록하면 여기에 이름이 나옵니다 (설정 → 엑셀 양식).' : 'Register your Excel form first to load the staff names.') + '</p>';
-      } else {
-        h += '<div class="catgrid" id="ifNames">' + roster.map(function (n) {
-          return '<button type="button" class="catbtn" data-name="' + esc(n) + '" aria-pressed="' + !!picked[n] + '"><span>' + esc(n) + '</span></button>';
-        }).join('') + '</div>';
-      }
-      h += '<p class="hint" id="ifLunchHint"></p></div>';
-    }
-    if (c.share) {
-      h += '<label class="field"><span>' + (k ? '당사부담분 Share % (기본 100)' : 'Share % (default 100)') + '</span><input id="ifShare" type="number" inputmode="decimal" min="0" max="100" value="' + (BE.n(rec.share) || 100) + '"></label>';
-    }
-    if (c.golf) {
-      h += '<label class="switch"><input type="checkbox" id="ifHost"' + (rec.host ? ' checked' : '') + '><span>' + (k ? 'Host — Host 혹은 홀로 접대 시 Y (엑셀 O열)' : 'Host — Y when hosting alone (col O)') + '</span></label>';
-    }
-    if (c.g === 'local') {
-      h += '<div class="grid2">' +
-        '<label class="field"><span>' + (k ? '고객사 (1a Customer)' : 'Customer (1a)') + '</span><input id="ifCustomer" value="' + esc(v(rec.customer)) + '"></label>' +
-        '<label class="field"><span>' + (k ? '담당자 (1a Contact Person)' : 'Contact person (1a)') + '</span><input id="ifContact" value="' + esc(v(rec.contact)) + '"></label></div>';
-      h += '<label class="switch"><input type="checkbox" id="ifMultiDay"' + (rec.multiDay ? ' checked' : '') + '><span>' + (k ? '1일 초과 출장 Days = Y' : 'Trip over 1 day (Days = Y)') + '</span></label>';
-    }
-    if (c.g === 'ent' || c.g === 'osent') {
-      h += '<div class="grid2">' +
-        '<label class="field"><span>' + (k ? '고객사 (1a Customer)' : 'Customer (1a)') + '</span><input id="ifCustomer" value="' + esc(v(rec.customer)) + '"></label>' +
-        '<label class="field"><span>' + (k ? '주제 (1a Topic)' : 'Topic (1a)') + '</span><input id="ifTopic" value="' + esc(v(rec.topic)) + '"></label></div>';
-    }
-    if (c.haveDetail) {
-      h += '<label class="field"><span>' + (k ? 'Details 메모 (엑셀 Details 열)' : 'Details memo') + '</span><input id="ifMemo" value="' + esc(v(rec.memo)) + '"></label>';
-    }
-    if (catId === 'lunch') {
-      h += '<label class="field"><span>' + (k ? '총 금액 안에서 1인당' : 'Per person') + '</span><div class="tiny" id="ifPer"></div></label>';
-    }
-    $('itemFields').innerHTML = h;
-    updateItemHint();
-  }
-
-  function updateItemHint() {
-    var rec = S.edit || {};
-    var c = BE.cat(rec.cat);
-    try {
-      if (c.kind === 'mileage') {
-        var km = BE.kmOf({
-          kmStart: BE.n($('ifKmStart') && $('ifKmStart').value),
-          kmEnd: BE.n($('ifKmEnd') && $('ifKmEnd').value)
-        });
-        var amt = km * BE.MILEAGE_RATE;
-        if ($('fAmount')) $('fAmount').value = amt || '';
-        if ($('ifMileHint')) $('ifMileHint').textContent = (ko() ? '주행 ' : 'Distance ') + BE.fmtNum(km, 0) + ' km × 500 = ' + BE.money(amt);
-      }
-      if (c.kind === 'lunch') {
-        var n = document.querySelectorAll('#ifNames [aria-pressed="true"]').length;
-        var total = BE.n($('fAmount') && $('fAmount').value);
-        var per = n > 0 ? Math.round(total / n) : 0;
-        var limp = BE.n(BE.settings.limits['lunch']);
-        if ($('ifLunchHint')) $('ifLunchHint').textContent = (ko()
-          ? n + '명 · 1인당 ' + BE.money(per) + (limp > 0 ? ' (한도 ' + BE.money(limp) + (per > limp ? ' — 초과' : '') + ')' : '')
-          : n + ' people · ' + BE.money(per));
-        if ($('ifPer')) $('ifPer').textContent = n ? n + (ko() ? '명 · 1인당 ' : ' people · ') + BE.money(per) : (ko() ? '인원을 체크하면 자동 계산됩니다.' : 'Tick people to compute.');
-      }
-    } catch (e) { }
   }
 
   function renderEditorImage() {
@@ -907,29 +680,18 @@
   function readEditor() {
     var rec = S.edit;
     if (!rec) return null;
+    var cur = $('fCur').value || 'KRW';
+    var amount = BE.n($('fAmount').value);
     var sel = document.querySelector('#catPick [aria-pressed="true"]');
-    var cat = sel ? sel.getAttribute('data-cat') : rec.cat;
-    var c = BE.cat(cat);
-    var val = function (id) { var el = $(id); return el ? String(el.value || '') : ''; };
-    var chk = function (id) { var el = $(id); return !!(el && el.checked); };
-    var foreign = (c.kind === 'os' || c.kind === 'osent');
-    var cur = foreign ? (val('ifCur') || 'KRW') : 'KRW';
-    var rate = foreign ? (BE.n(val('ifRate')) || BE.rateOf(cur)) : 1;
-    var names = [];
-    if (c.kind === 'lunch') {
-      Array.prototype.forEach.call(document.querySelectorAll('#ifNames [aria-pressed="true"]'), function (b) {
-        names.push(b.getAttribute('data-name'));
-      });
-    }
-    var out = {
+    return {
       id: rec.id,
       draft: rec.draft,
       date: $('fDate').value || '',
       time: $('fTime').value || '',
-      cat: cat,
-      amount: BE.n($('fAmount').value),
+      cat: sel ? sel.getAttribute('data-cat') : rec.cat,
+      amount: amount,
       cur: cur,
-      rate: rate,
+      rate: cur === 'KRW' ? 1 : BE.rateOf(cur),
       pay: $('fPay').value,
       purpose: $('fPurpose').value.trim(),
       attendees: $('fAttendees').value.trim(),
@@ -939,38 +701,15 @@
       aiRead: rec.aiRead || false,
       sample: rec.sample || false,
       created: rec.created || Date.now(),
-      updated: Date.now(),
-      customer: val('ifCustomer').trim(),
-      contact: val('ifContact').trim(),
-      topic: val('ifTopic').trim(),
-      memo: val('ifMemo').trim(),
-      share: c.share ? (BE.n(val('ifShare')) || 100) : 0,
-      host: c.golf ? chk('ifHost') : false,
-      multiDay: c.g === 'local' ? chk('ifMultiDay') : false,
-      mFrom: val('ifFrom').trim(),
-      mTo: val('ifTo').trim(),
-      kmStart: BE.n(val('ifKmStart')),
-      kmEnd: BE.n(val('ifKmEnd')),
-      lunchNames: names
+      updated: Date.now()
     };
-    if (c.kind === 'mileage') out.amount = BE.kmOf(out) * BE.MILEAGE_RATE;
-    return out;
   }
 
   function updateKRW() {
-    var sel = document.querySelector('#catPick [aria-pressed="true"]');
-    var catId = sel ? sel.getAttribute('data-cat') : (S.edit && S.edit.cat);
-    var c = BE.cat(catId);
-    var curEl = $('ifCur');
-    var cur = curEl ? curEl.value : 'KRW';
+    var cur = $('fCur').value;
     var amount = BE.n($('fAmount').value);
-    var rateEl = $('ifRate');
-    var rate = cur === 'KRW' ? 1 : (BE.n(rateEl && rateEl.value) || BE.rateOf(cur));
+    var rate = cur === 'KRW' ? 1 : BE.rateOf(cur);
     var krw = BE.toKRW(amount, cur, rate);
-    if (c.kind === 'mileage') {
-      $('krwHint').textContent = BE.money(krw) + (ko() ? ' · 마일리지는 자동 계산됩니다' : ' · mileage is computed');
-      return;
-    }
     $('krwHint').textContent = cur !== 'KRW'
       ? BE.curMoney(amount, cur) + ' × ' + BE.fmtNum(rate, 2) + ' = ' + BE.money(krw)
       : BE.money(krw);
@@ -1022,7 +761,7 @@
       r.img = imgId;
     }
     r.draft = false;
-    await BE.putReceipt(r);
+    await BE.dbPut('receipts', r);
     var i = S.receipts.findIndex(function (x) { return x.id === r.id; });
     if (i >= 0) S.receipts[i] = r; else S.receipts.push(r);
     S.receipts.sort(cmpDesc);
@@ -1226,15 +965,18 @@
   }
   function catRowsHTML(agg) {
     var rows = BE.CATS.map(function (c) { return { c: c, v: agg[c.id] }; }).filter(function (x) { return x.v; });
-    rows.sort(function (a, b) { return BE.catIndex(a.c.id) - BE.catIndex(b.c.id); });   /* 엑셀 순서 */
+    rows.sort(function (a, b) { return b.v.krw - a.v.krw; });
     return rows.length ? '<div class="tw"><table><thead><tr><th>' + (ko() ? '항목' : 'Category') + '</th><th class="r">' + (ko() ? '건수' : 'Items') + '</th><th class="r">' + (ko() ? '금액' : 'Amount') + '</th></tr></thead><tbody>' +
       rows.map(function (x) {
         return '<tr><td>' + x.c.em + ' ' + esc(BE.lab(x.c)) + '</td><td class="r num">' + x.v.n + '</td><td class="r num">' + BE.money(x.v.krw) + '</td></tr>';
       }).join('') + '</tbody></table></div>' : '<div class="tiny">—</div>';
   }
-  /* 아카이브 목록은 암호화된 IndexedDB에만 둔다 — 예전 버전이 남긴 평문 사본은 지운다 */
   function saveArchiveIndex() {
-    try { localStorage.removeItem(AR_LSKEY); } catch (e) { }
+    try {
+      localStorage.setItem(AR_LSKEY, JSON.stringify(S.archives.map(function (a) {
+        return { month: a.month, count: a.count, total: a.total, ent: a.ent ? a.ent.total : 0, savedAt: a.savedAt };
+      })));
+    } catch (e) { }
   }
   function renderArchive() {
     if (!$('archiveList')) return;
@@ -1256,8 +998,8 @@
     S.mfMonth = month;
     var ar = S.archives.filter(function (a) { return a.month === month; })[0];
     var body = '<div class="danger">📦 <b>' + esc(month) + '</b> ' + (ko()
-      ? '마감본을 아카이브에 영구 저장합니다. 전체 영수증·' + BE.CATN + '개 항목 요약·Entertainment 합계가 담기고, 저장 후 이 달 영수증과 작성대기를 비울 수 있습니다.'
-      : 'will be stored permanently in the archive (all receipts, ' + BE.CATN + '-category summary, Entertainment total); afterwards this month\'s receipts and drafts can be cleared.') + '</div>' +
+      ? '마감본을 아카이브에 영구 저장합니다. 전체 영수증·17개 항목 요약·Entertainment 합계가 담기고, 저장 후 이 달 영수증과 작성대기를 비울 수 있습니다.'
+      : 'will be stored permanently in the archive (all receipts, 17-category summary, Entertainment total); afterwards this month\'s receipts and drafts can be cleared.') + '</div>' +
       '<div class="mfsum">' +
       '<div class="b"><b>' + st.n + '</b><span>' + (ko() ? '영수증' : 'Receipts') + '</span></div>' +
       '<div class="b"><b>' + BE.money(st.total) + '</b><span>' + (ko() ? '합계' : 'Total') + '</span></div>' +
@@ -1298,7 +1040,7 @@
       app: 'BizExpense Pro', v: 3
     };
     try {
-      await BE.putArchive(entry);
+      await BE.dbPut('archives', entry);
     } catch (e) {
       toast((ko() ? '아카이브 저장 실패: ' : 'Could not save the archive: ') + (e.message || e));
       return;
@@ -1473,15 +1215,9 @@
     var withData = S.receipts.filter(function (r) { return !r.draft && r.date; }).sort(cmpAsc);
     var today = BE.today();
     var first = today.slice(0, 8) + '01';
-    if (withData.length) {
-      /* 엑셀 0.Report A7은 보고서 시작일 = 해당 월 1일로 맞춘다 */
-      $('repFrom').value = BE.monthKey(withData[0].date) + '-01';
-      var last = withData[withData.length - 1].date;
-      $('repTo').value = last > today ? last : today;
-    } else {
-      $('repFrom').value = first < today ? first : today;
-      $('repTo').value = today;
-    }
+    $('repFrom').value = withData.length ? withData[0].date : (first < today ? first : today);
+    $('repTo').value = withData.length ? withData[withData.length - 1].date : today;
+    if (withData.length && withData[withData.length - 1].date < today) $('repTo').value = today;
     $('repImgs').checked = !!BE.settings.includeImages;
     if ($('repGroup')) $('repGroup').value = BE.settings.reportMode === 'date' ? 'date' : 'cat';
     renderBundleSelects();
@@ -1699,7 +1435,7 @@
     return pages;
   }
 
-  /* ═════════ 항목별(22개) 묶음 → 일자별 (기본 출력) ═════════
+  /* ═════════ 항목별(17개) 묶음 → 일자별 (기본 출력) ═════════
      각 항목을 개별 블록으로 묶고, 블록 안은 오래된 날짜→최신 날짜·시간순으로 정리한다.
      한 장에 다 들어가지 않으면 실제 렌더 높이를 재서 다음 장으로 넘긴다(A4 넘침 방지). */
   var PAGE_CAP = 978;            /* A4 한 장 본문 높이(px, 760px 폭) */
@@ -1851,12 +1587,12 @@
         '<div><b>' + (k ? '건수' : 'Items') + '</b> ' + st.tot.n + (k ? '건' : '') + '</div>' +
         '<div><b>' + (k ? '합계' : 'Total') + '</b> ' + BE.money(st.tot.krw) + '</div>' +
         (bundle ? '<div><b>' + (k ? '묶음' : 'Bundle') + '</b> ' + esc(bundle === '__none' ? (k ? '묶음 없음' : 'No bundle') : bundle) + '</div>' : '') +
-        '<div><b>' + (k ? '정리' : 'Grouping') + '</b> ' + esc(k ? BE.CATN + '개 항목별 묶음 → 일자별' : 'By category (' + BE.CATN + ') → date') + '</div>' +
+        '<div><b>' + (k ? '정리' : 'Grouping') + '</b> ' + esc(k ? '17개 항목별 묶음 → 일자별' : 'By category (17) → date') + '</div>' +
         '</div>'
     });
 
     var used = BE.CATS.filter(function (c) { return st.agg[c.id]; });
-    var ov = '<h2>' + esc(k ? '1. 항목별 요약 (' + BE.CATN + '개 항목)' : '1. Totals by category (' + BE.CATN + ')') + '</h2>' +
+    var ov = '<h2>' + esc(k ? '1. 항목별 요약 (17개 항목)' : '1. Totals by category (17)') + '</h2>' +
       '<table><colgroup><col style="width:56%"><col style="width:14%"><col style="width:30%"></colgroup>' +
       '<thead><tr><th>' + (k ? '항목' : 'Category') + '</th><th class="r">' + (k ? '건수' : 'Items') + '</th>' +
       '<th class="r">' + (k ? '합산 금액' : 'Total') + '</th></tr></thead><tbody>';
@@ -1864,15 +1600,15 @@
       var a = st.agg[c.id];
       ov += '<tr><td>' + c.em + ' ' + esc(BE.lab(c)) + '</td><td class="r">' + a.n + '</td><td class="r">' + BE.fmtNum(a.krw, 0) + '</td></tr>';
     });
-    ov += '<tr class="tot"><td>' + esc(k ? '합계 · ' + BE.CATN + '개 항목 중 ' + used.length + '개 사용' : 'Total · ' + used.length + ' of ' + BE.CATN + ' categories used') +
+    ov += '<tr class="tot"><td>' + esc(k ? '합계 · 17개 항목 중 ' + used.length + '개 사용' : 'Total · ' + used.length + ' of 17 categories used') +
       '</td><td class="r">' + st.tot.n + '</td><td class="r">' + BE.fmtNum(st.tot.krw, 0) + '</td></tr></tbody></table>';
     frags.push({ html: ov });
 
 
     frags.push({
       html: '<h2>' + esc(k ? '2. 항목별 상세 (일자순)' : '2. Category detail (by date)') + '</h2><div class="catnote">' +
-        esc(k ? BE.CATN + '개 항목마다 개별 블록으로 묶고, 블록 안은 오래된 날짜 → 최신 날짜·시간순입니다. 같은 날짜가 2건 이상이면 일자 소계를 표시하며, 영수증이 없는 항목은 표시하지 않습니다.'
-          : 'Each of the ' + BE.CATN + ' categories is its own block, oldest date first (time order within a day). Date subtotals appear when a day has 2+ receipts; empty categories are omitted.') +
+        esc(k ? '17개 항목마다 개별 블록으로 묶고, 블록 안은 오래된 날짜 → 최신 날짜·시간순입니다. 같은 날짜가 2건 이상이면 일자 소계를 표시하며, 영수증이 없는 항목은 표시하지 않습니다.'
+          : 'Each of the 17 categories is its own block, oldest date first (time order within a day). Date subtotals appear when a day has 2+ receipts; empty categories are omitted.') +
         '</div>'
     });
 
@@ -1922,7 +1658,7 @@
     });
   }
 
-  /* 영수증 사진 시트 — 항목(22개) 단위 섹션으로 묶고, 항목 안은 일자순.
+  /* 영수증 사진 시트 — 항목(17개) 단위 섹션으로 묶고, 항목 안은 일자순.
      한 장에는 사진 4장까지(섹션은 항목 머리말로 구분) 채우고, 넘치면 다음 장으로 보낸다. */
   var SHEET_SEC_MM = 10, SHEET_ROW_MM = 95, SHEET_PAGE_MM = 254;
 
@@ -1977,7 +1713,7 @@
       var n = 0;
       secs.forEach(function (s) { n += s.items.length; });
       var head = '<div class="ph2"><span>' + (k ? '영수증 첨부' : 'Receipt photos') + '</span>' +
-        '<span class="sub">' + (k ? BE.CATN + '개 항목별 묶음 · 일자순' : 'By category · date order') + ' · ' +
+        '<span class="sub">' + (k ? '17개 항목별 묶음 · 일자순' : 'By category · date order') + ' · ' +
         (k ? '이 페이지 ' + n + '건' : n + ' items') + ' · p.' + pn + ' / ' + total + '</span></div>';
       var body = secs.map(function (s) {
         var secHead;
@@ -2032,13 +1768,6 @@
     var withImg = $('repImgs').checked;
     var st = reportStats(list);
     if ($('ovClearBtn')) $('ovClearBtn').classList.toggle('hidden', !S.override);
-    if ($('xlNote')) {
-      $('xlNote').textContent = BE.settings.template
-        ? (ko() ? '엑셀 양식 ' + (BE.settings.template.name || '') + ' · 0.Report A7 = ' + excelStart(list)
-          : 'Form ' + (BE.settings.template.name || '') + ' · A7 = ' + excelStart(list))
-        : t('excelNoTpl');
-    }
-    if ($('xlBtn')) $('xlBtn').disabled = !BE.settings.template || !list.length;
     $('prevNote').textContent = list.length
       ? ((S.override ? S.override.note + ' · ' : '') + list.length + (ko() ? '건 · ' : ' items · ') + BE.money(st.tot.krw))
       : '';
@@ -2072,30 +1801,26 @@
     return s;
   }
   function buildCSV(list) {
-    var head = ['No', 'Date', 'Time', 'Sheet', 'Category', 'Currency', 'Amount', 'KRW', 'Payment', 'Purpose', 'Customer', 'Contact/Topic', 'Attendees', 'Details', 'Bundle', 'Note'];
+    var head = ['No', 'Date', 'Time', 'Category', 'Currency', 'Amount', 'KRW', 'Payment', 'Purpose', 'Attendees', 'Group', 'Bundle', 'Note'];
     var rows = [head.join(',')];
-    var sorted = BE.sortBySheet(list);
-    var groups = BE.groupReceipts(sorted);
+    var groups = BE.groupReceipts(list);
     var gmap = {};
     groups.forEach(function (g, i) {
       g.items.forEach(function (r) { gmap[r.id] = { id: 'G' + (i + 1), g: g }; });
     });
-    sorted.forEach(function (r, i) {
+    list.forEach(function (r, i) {
       var krw = BE.toKRW(r.amount, r.cur, r.rate);
-      var c = BE.cat(r.cat);
-      var det = [];
-      if (c.kind === 'mileage') det.push((r.mFrom || '') + '→' + (r.mTo || '') + ' ' + BE.n(r.kmStart) + '→' + BE.n(r.kmEnd) + 'km');
-      if (r.memo) det.push(r.memo);
-      if (c.kind === 'lunch' && (r.lunchNames || []).length) det.push(r.lunchNames.join('/'));
-      if (c.share && BE.n(r.share) && BE.n(r.share) !== 100) det.push('Share ' + BE.n(r.share) + '%');
-      if (c.golf && r.host) det.push('Host Y');
+      var gm = gmap[r.id];
+      var gcell = (gm && gm.g.n >= 2)
+        ? gm.id + ' ' + BE.groupTimeLabel(gm.g) + ' (' + gm.g.n + '건 ' + BE.money(gm.g.total) + ')'
+        : '';
       rows.push([
-        i + 1, r.date || '', r.time || '', c.sheet || '', BE.lab(c), r.cur, r.amount,
-        krw, BE.lab(BE.pay(r.pay)), r.purpose || '', r.customer || '', [r.contact, r.topic].filter(function (v) { return v; }).join(' / '), r.attendees || '', det.join(' · '), r.bundle || '', r.note || ''
+        i + 1, r.date || '', r.time || '', BE.lab(BE.cat(r.cat)), r.cur, r.amount,
+        krw, BE.lab(BE.pay(r.pay)), r.purpose || '', r.attendees || '', gcell, r.bundle || '', r.note || ''
       ].map(csvCell).join(','));
     });
     var tot = totalKRW(list);
-    rows.push(['', '', '', '', '', '', '', tot, '', '', '', '', '', '', '', ''].map(csvCell).join(','));
+    rows.push(['', '', '', '', '', '', tot, '', '', '', '', '', ''].map(csvCell).join(','));
     return '\uFEFF' + rows.join('\r\n');
   }
 
@@ -2251,7 +1976,11 @@
   function mailLink(list) {
     var subject = (ko() ? '[비용처리] ' : '[Expense] ') + (BE.settings.author || '') + ' · ' + (list.length ? list[0].date + '~' + list[list.length - 1].date : '');
     var body = summaryText(list);
-    var to = BE.settings.mailTo || '';
+    var to = '';
+    try {
+      var last = localStorage.getItem('be_mail_to');
+      if (last) to = last;
+    } catch (e) { }
     return 'mailto:' + encodeURIComponent(to) + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body.slice(0, 1800));
   }
 
@@ -2276,25 +2005,25 @@
     var B = '2026-12 주하이 출장';
     var P1 = '주하이 OO사 미팅 후 점심 — 구매팀 3명';
     var P2 = '주하이 OO사 저녁 접대 — 구매팀 3명·영업팀 1명';
-    var P3 = '주하이 출장 숙박';
+    var P3 = '주하이 출장 숙박·주차 정산';
     var A2 = '김철수 부장(OO사), 이영희 과장, 박민수 대리';
     return [
       { date: '2026-11-28', time: '08:20', cat: 'fuel', amount: 72000, cur: 'KRW', purpose: '판교 사무소 출근 주유 — 법인차량', attendees: '', pay: 'corp', bundle: '', note: '샘플' },
-      { date: '2026-12-01', time: '12:30', cat: 'lunch', amount: 45000, cur: 'KRW', purpose: '사무실 점심 — 영업팀 3명', attendees: '', pay: 'corp', bundle: '', note: '샘플 · 3명' },
-      { date: '2026-12-01', time: '15:10', cat: 'ops1-supplies', amount: 26400, cur: 'KRW', purpose: '프린터 토너·A4용지', memo: '프린터 토너, A4용지 2박스', attendees: '', pay: 'corp', bundle: '', note: '샘플' },
-      { date: '2026-12-02', time: '11:55', cat: 'lt-lunch', amount: 28000, cur: 'KRW', purpose: P1, attendees: '구매팀 3명', customer: '주하이 OO사', contact: '리웨이 구매과장', pay: 'corp', bundle: B, note: '샘플 · 팀 3명 각자 결제' },
-      { date: '2026-12-02', time: '12:35', cat: 'lt-lunch', amount: 26500, cur: 'KRW', purpose: P1, attendees: '구매팀 3명', customer: '주하이 OO사', contact: '리웨이 구매과장', pay: 'personal', bundle: B, note: '샘플 · 팀 3명 각자 결제' },
-      { date: '2026-12-02', time: '13:15', cat: 'lt-lunch', amount: 29000, cur: 'KRW', purpose: P1, attendees: '구매팀 3명', customer: '주하이 OO사', contact: '리웨이 구매과장', pay: 'corp', bundle: B, note: '샘플 · 팀 3명 각자 결제' },
-      { date: '2026-12-03', time: '07:40', cat: 'lt-trans', amount: 17000, cur: 'KRW', purpose: '인천공항 → 김포 출장 이동', attendees: '', customer: '주하이 OO사', contact: '리웨이 구매과장', multiDay: true, pay: 'corp', bundle: B, note: '샘플' },
+      { date: '2026-12-01', time: '12:30', cat: 'company-lunch', amount: 12000, cur: 'KRW', purpose: '사내 점심 — 영업팀 2명', attendees: '', pay: 'corp', bundle: '', note: '샘플' },
+      { date: '2026-12-02', time: '11:55', cat: 'trip-lunch', amount: 28000, cur: 'KRW', purpose: P1, attendees: '구매팀 3명', pay: 'corp', bundle: B, note: '샘플 · 팀 3명 각자 결제' },
+      { date: '2026-12-02', time: '12:35', cat: 'trip-lunch', amount: 26500, cur: 'KRW', purpose: P1, attendees: '구매팀 3명', pay: 'personal', bundle: B, note: '샘플 · 팀 3명 각자 결제' },
+      { date: '2026-12-02', time: '13:15', cat: 'trip-lunch', amount: 29000, cur: 'KRW', purpose: P1, attendees: '구매팀 3명', pay: 'corp', bundle: B, note: '샘플 · 팀 3명 각자 결제' },
+      { date: '2026-12-03', time: '07:40', cat: 'trip-transport', amount: 17000, cur: 'KRW', purpose: '인천공항 → 김포 출장 이동', attendees: '', pay: 'corp', bundle: B, note: '샘플' },
       { date: '2026-12-03', time: '15:20', cat: 'bf', amount: 8500, cur: 'KRW', purpose: '출장 대기 중 커피 — 고객사 미팅 전', attendees: '', pay: 'personal', bundle: B, note: '샘플' },
-      { date: '2026-12-03', time: '18:00', cat: 'lt-mileage', amount: 0, cur: 'KRW', purpose: '사무소 → 주하이 고객사 왕복', mFrom: '판교 사무소', mTo: '주하이 OO사', kmStart: 42150, kmEnd: 42185, pay: 'corp', bundle: B, note: '샘플' },
-      { date: '2026-12-04', time: '18:10', cat: 'ent-dinner', amount: 168000, cur: 'KRW', purpose: P2, attendees: A2, customer: '주하이 OO사', topic: '2027년 공급 협의', share: 100, pay: 'corp', bundle: B, note: '샘플' },
-      { date: '2026-12-04', time: '18:40', cat: 'ent-drink', amount: 62000, cur: 'KRW', purpose: P2, attendees: A2, customer: '주하이 OO사', topic: '2027년 공급 협의', pay: 'corp', bundle: B, note: '샘플' },
-      { date: '2026-12-04', time: '19:05', cat: 'golf-caddie', amount: 120000, cur: 'KRW', purpose: P2 + ' — 골프', attendees: A2, customer: '주하이 OO사', topic: '라운드', host: true, pay: 'corp', bundle: B, note: '샘플' },
+      { date: '2026-12-04', time: '18:10', cat: 'ent-dinner', amount: 168000, cur: 'KRW', purpose: P2, attendees: A2, pay: 'corp', bundle: B, note: '샘플' },
+      { date: '2026-12-04', time: '18:40', cat: 'ent-drink', amount: 62000, cur: 'KRW', purpose: P2, attendees: A2, pay: 'corp', bundle: B, note: '샘플' },
+      { date: '2026-12-04', time: '19:05', cat: 'ent-dinner', amount: 84000, cur: 'KRW', purpose: P2, attendees: A2, pay: 'corp', bundle: B, note: '샘플' },
+      { date: '2026-12-04', time: '19:35', cat: 'ent-drink', amount: 120000, cur: 'KRW', purpose: P2, attendees: A2, pay: 'corp', bundle: B, note: '샘플' },
+      { date: '2026-12-04', time: '20:00', cat: 'daeri', amount: 35000, cur: 'KRW', purpose: P2, attendees: A2, pay: 'cash', bundle: B, note: '샘플' },
       { date: '2026-12-04', time: '22:40', cat: 'carwash', amount: 15000, cur: 'KRW', purpose: '출장 복귀 후 세차 — 법인차량', attendees: '', pay: 'corp', bundle: '', note: '샘플' },
-      { date: '2026-12-05', time: '09:05', cat: 'os-stay', amount: 780, cur: 'CNY', purpose: P3, attendees: '', pay: 'corp', bundle: B, note: '샘플 · 2박' },
-      { date: '2026-12-05', time: '10:05', cat: 'os-breakfast', amount: 88, cur: 'CNY', purpose: P3, attendees: '', pay: 'corp', bundle: B, note: '샘플' },
-      { date: '2026-12-05', time: '20:30', cat: 'os-ent', amount: 640, cur: 'CNY', purpose: '주하이 OO사 최종 협의 저녁', attendees: A2, customer: '주하이 OO사', topic: '계약 최종 협의', pay: 'corp', bundle: B, note: '샘플' }
+      { date: '2026-12-05', time: '09:05', cat: 'trip-stay', amount: 780, cur: 'CNY', purpose: P3, attendees: '', pay: 'corp', bundle: B, note: '샘플 · 2박' },
+      { date: '2026-12-05', time: '09:30', cat: 'parking', amount: 60, cur: 'CNY', purpose: P3, attendees: '', pay: 'corp', bundle: B, note: '샘플' },
+      { date: '2026-12-05', time: '10:05', cat: 'trip-breakfast', amount: 88, cur: 'CNY', purpose: P3, attendees: '', pay: 'corp', bundle: B, note: '샘플' }
     ];
   }
 
@@ -2386,17 +2115,13 @@
           pay: d.pay, purpose: d.purpose, attendees: d.attendees, note: d.note,
           bundle: d.bundle, img: '', created: Date.now() + i, updated: Date.now(), sample: true
         };
-        ['customer', 'contact', 'topic', 'memo', 'share', 'host', 'multiDay', 'mFrom', 'mTo', 'kmStart', 'kmEnd', 'lunchNames'].forEach(function (k) {
-          if (d[k] !== undefined) rec[k] = d[k];
-        });
-        if (BE.cat(d.cat).kind === 'mileage') rec.amount = BE.kmOf(rec) * BE.MILEAGE_RATE;
         try {
           var blob = await sampleImage(rec);
           rec.img = id + '-img';
           await BE.putImage(rec.img, blob);
           try { S.urls[rec.img] = URL.createObjectURL(blob); } catch (e) { }
         } catch (e) { }
-        await BE.putReceipt(rec);
+        await BE.dbPut('receipts', rec);
         S.receipts.push(rec);
       }
       S.receipts.sort(cmpDesc);
@@ -2618,15 +2343,10 @@
     if (b64.length > 6.5 * 1024 * 1024) {
       throw aiErr('image', 413, 'too_large', 'image ' + (b64.length / 1048576).toFixed(1) + 'MB too large');
     }
-    var catIds = BE.CATS.map(function (c) { return c.id; }).join(',');
-    var catGuide = BE.CATS.map(function (c) { return c.id + '=' + c.en + (c.sheet ? ' [' + c.sheet + ']' : ''); }).join('; ');
     var prompt = 'Read this company expense receipt. Reply with JSON only: ' +
-      '{"date":"YYYY-MM-DD","time":"HH:MM","total":12345.67,"currency":"KRW|USD|CNY|EUR|JPY|SGD|THB|MYR|IDR|VND|PHP|GBP|HKD|TWD","category":"one of ' + catIds + '",' +
-      '"purpose":"short Korean purpose: client/venue + reason + with whom","customer":"client company if printed, else \"\"","attendees":"names of client people if printed, else \"\""}. ' +
+      '{"date":"YYYY-MM-DD","time":"HH:MM","total":12345.67,"currency":"KRW|USD|CNY|EUR|JPY","category":"one of trip-breakfast,trip-lunch,trip-dinner,trip-drink,trip-stay,trip-transport,ent-lunch,ent-dinner,ent-drink,company-lunch,bf,fuel,daeri,carwash,parking,golf,etc","purpose":"short Korean purpose: client/venue + reason + attendees"}. ' +
       'total is the final amount paid (tax included). time is 24h HH:MM, use "" if not printed. Use KRW if the currency is unclear or the receipt is Korean. ' +
-      'Pick category from what was bought and the time of day: domestic trip meals = lt-breakfast/lt-lunch/lt-dinner, entertainment meals = ent-*, staff lunch = lunch, fuel/toll/parking etc. = their own item, and a receipt paid in a foreign currency on a business trip abroad is an os-* item (os-ent for client entertainment). ' +
-      'Category guide: ' + catGuide + '. ' +
-      'Write purpose as a short Korean phrase a manager can read in an expense report (where, why, with whom). If a field is unreadable use "" or 0.';
+      'Pick category from what was bought and the time of day. Write purpose as a short Korean phrase a manager can read in an expense report (where, why, with whom). If a field is unreadable use "" or 0.';
     var txt = await aiGenerate([{ text: prompt }, { image: b64, mime: mime }]);
     return parseJSONLoose(txt);
   }
@@ -2701,21 +2421,13 @@
         $('fTime').value = pad2(+hm[1]) + ':' + hm[2];
       }
       if (o.total) $('fAmount').value = o.total;
-      var cid = o.category ? String(o.category).toLowerCase() : '';
-      if (!cid || !document.querySelector('#catPick [data-cat="' + cid + '"]')) cid = 'lt-lunch';
-      renderCatPick(cid);
-      renderItemFields(cid, S.edit || {});
-      var ac = BE.cat(cid);
-      if (ac.kind === 'os' || ac.kind === 'osent') {
-        var cur = (o.currency && BE.CURS[o.currency]) ? o.currency : 'KRW';
-        if ($('ifCur')) $('ifCur').value = cur;
-        if ($('ifRate')) $('ifRate').value = BE.rateOf(cur);
+      if (o.currency && BE.CURS[o.currency]) { $('fCur').value = o.currency; }
+      if (o.category) {
+        var cid = String(o.category).toLowerCase();
+        if (!document.querySelector('#catPick [data-cat="' + cid + '"]')) cid = 'etc';
+        renderCatPick(cid);
       }
       if (o.purpose && !$('fPurpose').value.trim()) $('fPurpose').value = o.purpose;
-      if (o.customer && $('ifCustomer') && !$('ifCustomer').value) $('ifCustomer').value = o.customer;
-      if (o.attendees && !$('fAttendees').value.trim()) $('fAttendees').value = o.attendees;
-      if (o.purpose && ac.haveDetail && $('ifMemo') && !$('ifMemo').value) $('ifMemo').value = o.purpose;
-      updateItemHint();
       updateKRW(); updateChecks();
       rec.aiRead = true;
       rec.reading = false;
@@ -2820,7 +2532,7 @@
           pend.push(r);
         });
       });
-      for (var i = 0; i < pend.length; i++) await BE.putReceipt(pend[i]);
+      for (var i = 0; i < pend.length; i++) await BE.dbPut('receipts', pend[i]);
       refreshGroups(); renderAll();
       toast(ko() ? 'AI가 ' + planned.length + '개 그룹(' + nItems + '건)으로 묶었습니다.' : 'AI grouped ' + nItems + ' items into ' + planned.length + ' groups.');
     } catch (e) {
@@ -2839,7 +2551,7 @@
       var r = marked[i];
       delete r.aiGid; delete r.aiPurpose;
       if (r.aiCatBefore) { r.cat = r.aiCatBefore; delete r.aiCatBefore; }
-      try { await BE.putReceipt(r); } catch (e) { }
+      try { await BE.dbPut('receipts', r); } catch (e) { }
     }
     renderAll();
     toast(t('aiUndone'));
@@ -2862,7 +2574,6 @@
     $('aiAuto').checked = !!s.autoAI;
     renderAIKeys();
     renderRates();
-    try { renderTemplate(); renderSecurity(); } catch (e) { }
   }
 
   function renderAIKeys() {
@@ -2944,109 +2655,6 @@
     }).join('') : '<div class="tiny">' + (ko() ? '묶음이 없습니다.' : 'No bundles.') + '</div>';
 
     $('sampleDelBtn').classList.toggle('hidden', !S.receipts.some(function (r) { return r.sample; }));
-    renderTemplate();
-    renderSecurity();
-  }
-
-  /* ───────── 엑셀 양식 (사용자 파일 — 기기에만 암호화 저장) ───────── */
-  function fmtSize(n) {
-    n = BE.n(n);
-    if (!n) return '—';
-    if (n > 1048576) return (n / 1048576).toFixed(1) + ' MB';
-    return Math.max(1, Math.round(n / 1024)) + ' KB';
-  }
-  function renderTemplate() {
-    var s = BE.settings, tp = s.template;
-    var box = $('tplBox');
-    if (!box) return;
-    if (!tp) {
-      box.innerHTML = '<div class="tiny">' + esc(t('tplNone')) + '</div>';
-    } else {
-      var roster = s.roster || [];
-      var h = '<div class="mfrow"><span class="k">' + (ko() ? '파일' : 'File') + '</span><span class="v">' + esc(tp.name || '—') + '</span></div>' +
-        '<div class="mfrow"><span class="k">' + (ko() ? '시트' : 'Sheets') + '</span><span class="v">' + (tp.sheets || []).length + '</span></div>' +
-        '<div class="mfrow"><span class="k">' + esc(t('tplStaff')) + '</span><span class="v">' + roster.length + (ko() ? '명' : '') + '</span></div>' +
-        '<div class="mfrow"><span class="k">' + (ko() ? '등록일' : 'Registered') + '</span><span class="v">' + esc(tp.savedAt || '') + '</span></div>';
-      if (roster.length) {
-        h += '<details style="margin-top:6px"><summary class="tiny">' + esc(t('tplStaff')) + ' (' + roster.length + ')</summary>' +
-          '<div class="tiny" style="margin-top:4px;line-height:1.6;word-break:keep-all">' + roster.map(esc).join(' · ') + '</div></details>';
-      }
-      box.innerHTML = h;
-    }
-    if ($('tplDel')) $('tplDel').classList.toggle('hidden', !tp);
-    if ($('tplPick')) $('tplPick').innerHTML = '📂 ' + (tp ? esc(t('tplReplace')) : esc(t('tplPick')));
-    if ($('tplState')) $('tplState').textContent = tp ? t('tplLoaded') : '';
-  }
-  async function importTemplate(file) {
-    if (!file) return;
-    if (!/\.xlsx$/i.test(file.name || '')) { toast(ko() ? '.xlsx 파일만 등록할 수 있습니다.' : 'Only .xlsx files.'); return; }
-    toast(ko() ? '엑셀 양식을 읽는 중…' : 'Reading the workbook…');
-    try {
-      var buf = await file.arrayBuffer();
-      var meta = await BE.xlsx.parseMeta(buf);
-      if (!meta || (meta.missing && meta.missing.length)) {
-        toast(t('tplBad') + (meta && meta.missing && meta.missing.length ? ' (' + meta.missing.join(', ') + ')' : ''));
-        return;
-      }
-      await BE.saveTemplate(file.name, buf, meta);
-      renderTemplate(); renderSettings();
-      toast(ko() ? '양식을 등록했습니다. 직원 명단 ' + meta.roster.length + '명을 읽었습니다.' : 'Form registered (' + meta.roster.length + ' staff names).');
-    } catch (e) {
-      toast((ko() ? '양식을 읽지 못했습니다: ' : 'Could not read the form: ') + ((e && e.message) || e));
-    }
-  }
-
-  /* ───────── 보안 (PIN · 자동 잠금) ───────── */
-  function renderSecurity() {
-    var sel = $('lockAuto');
-    if (sel) {
-      var cur = BE.n(BE.settings.autoLockMin);
-      var opts = [0, 1, 3, 5, 10, 30, 60];
-      sel.innerHTML = opts.map(function (m) {
-        return '<option value="' + m + '"' + (m === cur ? ' selected' : '') + '>' + (m === 0 ? esc(t('secAutoOff')) : m + (ko() ? '분' : ' min')) + '</option>';
-      }).join('');
-    }
-  }
-
-  /* ───────── 엑셀(.xlsx) 내려받기 ───────── */
-  function excelStart(list) {
-    var from = $('repFrom') ? $('repFrom').value : '';
-    if (from && /^\d{4}-\d{2}-\d{2}$/.test(from)) return from;
-    var d = (list && list.length && list[0].date) ? list[0].date : BE.today();
-    return BE.monthKey(d) + '-01';
-  }
-  async function doExcel() {
-    var list = BE.sortBySheet(reportSet());
-    if (!list.length) { toast(ko() ? '내보낼 영수증이 없습니다.' : 'Nothing to export.'); return; }
-    if (!BE.settings.template) { toast(t('tplNeed')); go('settings'); return; }
-    var btn = $('xlBtn');
-    if (btn) btn.disabled = true;
-    try {
-      var tpl = await BE.getTemplateBytes();
-      if (!tpl) { toast(t('tplNeed')); return; }
-      var start = excelStart(list);
-      var opts = { startDate: start, author: BE.settings.author, dept: BE.settings.dept, roster: BE.settings.roster || [] };
-      var plan = BE.xlsx.plan(list, opts);
-      var blob = await BE.xlsx.build(tpl, list, opts);
-      var nm = 'expense_report_' + start.replace(/-/g, '') + '_' + BE.today().replace(/-/g, '') + '.xlsx';
-      download(nm, blob);
-      var warn = (plan.warnings || []);
-      var msg = ko() ? '엑셀 파일을 내려받았습니다. 0.Report A7 = ' + start + ' · 해외 ' + plan.counts.osT + '건/' + plan.counts.osE + '건'
-        : 'Excel downloaded. A7 = ' + start;
-      if (warn.length) {
-        msg += ko() ? ' · 확인 ' + warn.length + '건' : ' · ' + warn.length + ' warnings';
-        var w1 = warn[0];
-        if (w1.why === 'out-of-range') msg += ko() ? ' (A7부터 40일 밖: ' + w1.date + ')' : ' (outside 40 days: ' + w1.date + ')';
-        else if (w1.why === 'staff-not-in-form') msg += ko() ? ' (양식 명단에 없음: ' + w1.name + ')' : ' (staff not in form: ' + w1.name + ')';
-        else if (w1.why === 'travel-overflow' || w1.why === 'ent-overflow') msg += ko() ? ' (해외 행 초과)' : ' (overseas rows overflow)';
-      }
-      toast(msg);
-      if ($('xlNote')) $('xlNote').textContent = ko() ? '원본 수식·서식을 유지한 채 값만 채웁니다.' : 'Fills values only; formulas and formatting are kept.';
-    } catch (e) {
-      toast((ko() ? '엑셀 생성 실패: ' : 'Excel failed: ') + ((e && e.message) || e));
-    } finally {
-      if (btn) btn.disabled = false;
-    }
   }
 
   /* ───────── 백업/복원 ───────── */
@@ -3093,7 +2701,7 @@
       if (!o || !Array.isArray(o.receipts)) throw new Error('형식이 올바르지 않습니다');
       var ok = window.confirm(ko() ? '백업의 영수증 ' + o.receipts.length + '건으로 복원할까요? 지금 자료에 추가됩니다.' : 'Restore ' + o.receipts.length + ' receipts? They are added to current data.');
       if (!ok) return;
-      if (o.settings) { BE.settings = BE.ensureLimits(Object.assign(BE.defaultSettings(), o.settings)); BE.saveSettings(); initSettingsForm(); }
+      if (o.settings) { BE.settings = Object.assign(BE.defaultSettings(), o.settings); BE.saveSettings(); initSettingsForm(); }
       for (var i = 0; i < (o.images || []).length; i++) {
         try { await BE.putImage(o.images[i].id, dataURLtoBlob(o.images[i].data)); } catch (e) { }
       }
@@ -3103,18 +2711,18 @@
         var r = o.receipts[j];
         if (!r.id || ids[r.id]) r.id = BE.uid() + j;
         delete r.vat;
-        await BE.putReceipt(r);
+        await BE.dbPut('receipts', r);
       }
       if (Array.isArray(o.archives)) {
         for (var a = 0; a < o.archives.length; a++) {
-          try { await BE.putArchive(o.archives[a]); } catch (e) { }
+          try { await BE.dbPut('archives', o.archives[a]); } catch (e) { }
         }
-        S.archives = await BE.loadArchives();
+        S.archives = await BE.dbAll('archives');
         S.archives.sort(function (x, y) { return x.month < y.month ? 1 : x.month > y.month ? -1 : 0; });
         saveArchiveIndex();
         initCloseMonth();
       }
-      S.receipts = await BE.loadReceipts();
+      S.receipts = await BE.dbAll('receipts');
       S.receipts.sort(cmpDesc);
       await preloadImages();
       renderAll(); applyI18n();
@@ -3150,17 +2758,7 @@
       if (cb) { closeEditor(); return; }
       var cpick = ev.target.closest('[data-cat]');
       if (cpick) {
-        var cid = cpick.getAttribute('data-cat');
-        renderCatPick(cid);
-        renderItemFields(cid, S.edit || {});
-        updateKRW();
-        updateChecks();
-        return;
-      }
-      var nmBtn = ev.target.closest('#ifNames [data-name]');
-      if (nmBtn) {
-        nmBtn.setAttribute('aria-pressed', nmBtn.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
-        updateItemHint();
+        renderCatPick(cpick.getAttribute('data-cat'));
         updateChecks();
         return;
       }
@@ -3202,6 +2800,7 @@
       $(id).addEventListener('input', function () { updateKRW(); updateChecks(); });
       $(id).addEventListener('change', function () { updateChecks(); });
     });
+    $('fCur').addEventListener('change', function () { updateKRW(); updateChecks(); });
     $('fPay').addEventListener('change', updateChecks);
 
     $('search').addEventListener('input', function (e) { S.q = e.target.value; renderList(); });
@@ -3246,55 +2845,6 @@
       }
     });
     $('printBtn').addEventListener('click', doPrint);
-    if ($('xlBtn')) $('xlBtn').addEventListener('click', doExcel);
-    if ($('tplPick')) $('tplPick').addEventListener('click', function () { $('tplFile').click(); });
-    if ($('tplFile')) $('tplFile').addEventListener('change', function (e) {
-      var f = e.target.files && e.target.files[0];
-      e.target.value = '';
-      if (f) importTemplate(f);
-    });
-    if ($('tplDel')) $('tplDel').addEventListener('click', async function () {
-      if (!BE.settings.template) return;
-      if (!window.confirm(ko() ? '등록한 엑셀 양식을 이 기기에서 지울까요? (영수증 데이터는 그대로)' : 'Remove the registered Excel form from this device?')) return;
-      await BE.deleteTemplate();
-      renderTemplate(); renderSettings(); renderReport();
-      toast(ko() ? '양식을 지웠습니다.' : 'Form removed.');
-    });
-    if ($('lockAuto')) $('lockAuto').addEventListener('change', function () {
-      BE.settings.autoLockMin = BE.n(this.value);
-      BE.saveSettings();
-      activityAt = Date.now();
-    });
-    if ($('lockNowBtn')) $('lockNowBtn').addEventListener('click', lockNow);
-    if ($('pinChangeBtn')) $('pinChangeBtn').addEventListener('click', async function () {
-      var np = window.prompt(ko() ? '새 PIN (숫자 6자리 이상)을 입력하세요.' : 'New PIN (6+ digits):');
-      if (!np) return;
-      if (!/^\d{6,}$/.test(String(np).trim())) { toast(t('lockPinShort')); return; }
-      var np2 = window.prompt(ko() ? '새 PIN을 한 번 더 입력하세요.' : 'Repeat the new PIN:');
-      if (String(np).trim() !== String(np2 || '').trim()) { toast(t('lockPinDiff')); return; }
-      try {
-        await BE.rekey(String(np).trim());
-        toast(ko() ? 'PIN을 바꿨습니다. (모든 자료를 새 키로 다시 암호화)' : 'PIN changed and data re-encrypted.');
-      } catch (e) {
-        toast((ko() ? 'PIN 변경 실패: ' : 'PIN change failed: ') + ((e && e.message) || e));
-      }
-    });
-    if ($('itemFields')) $('itemFields').addEventListener('input', function (e) {
-      var id = e.target && e.target.id;
-      if (id === 'ifKmStart' || id === 'ifKmEnd') { updateItemHint(); updateKRW(); updateChecks(); return; }
-      if (id === 'ifRate') { updateKRW(); updateChecks(); return; }
-      if (e.target && e.target.closest && e.target.closest('#ifNames')) { updateItemHint(); return; }
-    });
-    if ($('itemFields')) $('itemFields').addEventListener('change', function (e) {
-      var id = e.target && e.target.id;
-      if (id === 'ifCur') {
-        var cur = e.target.value;
-        if ($('ifRate')) $('ifRate').value = BE.rateOf(cur);
-        updateKRW(); updateChecks();
-        return;
-      }
-      if (id === 'ifShare' || id === 'ifHost' || id === 'ifMultiDay') updateChecks();
-    });
     $('shareBtn').addEventListener('click', doShare);
     $('mailtoBtn').addEventListener('click', function () {
       var list = reportSet();
