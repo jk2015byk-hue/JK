@@ -1,0 +1,29 @@
+# 회사 원본 양식·개인 데이터는 절대 커밋하지 않는다.
+# 이 저장소에는 앱 코드(index.html, js/, 아이콘, manifest.json, sw.js)만 올린다.
+
+# 원본/회사 엑셀 양식
+template/
+*.xlsx
+*.xls
+*.xlsm
+*.xlsb
+*.csv
+
+# 기기에서 내보낸 데이터·백업
+backup/
+bizexpense_backup_*.json
+expense_report_*.html
+expense_report_*.pdf
+
+# 테스트 산출물(원본 양식이 채워진 파일 포함)
+test/
+tests/
+samples/
+fixtures/
+*.sample.xlsx
+
+# OS/에디터
+.DS_Store
+Thumbs.db
+*.swp
+node_modules/
