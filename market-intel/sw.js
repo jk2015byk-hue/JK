@@ -1,5 +1,5 @@
 /* Market Intel service worker — app shell cache, network-first */
-var CACHE = 'mi-v1.0.0';
+var CACHE = 'mi-v1.0.2';
 var SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'terms.html', 'privacy.html'];
 
 self.addEventListener('install', function (e) {
