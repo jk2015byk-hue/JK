@@ -1,0 +1,19 @@
+{
+  "name": "Market Intel — AI 시장조사·경쟁사 분석",
+  "short_name": "Market Intel",
+  "lang": "ko",
+  "dir": "ltr",
+  "description": "AI market research and competitor analysis: market size, competitor comparison, SWOT, monetization and GTM. 한/영 지원.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070b16",
+  "theme_color": "#070b16",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
