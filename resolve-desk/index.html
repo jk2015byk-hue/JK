@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-foN+qNEB7ZP6Z+Xb7sn9xmrlmcVk+AZz1am7v21CnQc='; style-src 'sha256-fl/LNToCW3znmW92ug0jOY05TKrTmfcnJPV36bWOXxE='; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; media-src 'none'; font-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zUc1lUZVge3XXNHSZ/vHkzVHzzaaxxYDVVghUZWC2YI='; style-src 'sha256-sFnrxTUHgT4ho06eEAwOyTVeO2P+qVeMLCn+28BM8kY='; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; media-src 'none'; font-src 'self'">
 <title>ResolveDesk — 성과형 글로벌 CS 에이전트</title>
 <meta name="description" content="ResolveDesk is a local-first, outcome-based customer support agent: PII masking, intent triage, safe multilingual reply drafts, and per-resolution billing. All processing stays in your browser.">
 <meta name="referrer" content="no-referrer">
@@ -148,6 +148,12 @@ details.masked pre{margin:8px 0 0;white-space:pre-wrap;word-break:break-word;fon
 .fbrow input{flex:1;min-width:160px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fbfdff}
 .btn.is-on{border-color:var(--brand-3);background:var(--brand-soft);color:var(--brand-2);font-weight:700}
 .bill-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
+.payrow{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:14px;padding:14px 16px;border:1px solid #cfe0f0;border-radius:14px;background:linear-gradient(180deg,#f5fafe,#eaf3fb)}
+.paytext{display:flex;flex-direction:column;gap:3px;min-width:190px;flex:1 1 220px}
+.paytext b{font-size:.95rem;color:var(--brand)}
+.paytext span{font-size:.79rem;color:var(--muted)}
+.paybtn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.paynote{font-size:.76rem;color:var(--muted);margin-top:6px;line-height:1.55}
 .planpick{display:inline-flex;background:#eef1f5;border-radius:12px;padding:4px;gap:4px}
 .planpick button{border:0;background:transparent;padding:9px 14px;border-radius:9px;font-size:.84rem;color:var(--muted);cursor:pointer}
 .planpick button.is-on{background:#fff;color:var(--brand);font-weight:700;box-shadow:0 1px 3px rgba(15,33,55,.12)}
@@ -348,6 +354,14 @@ details.masked pre{margin:8px 0 0;white-space:pre-wrap;word-break:break-word;fon
           <p class="legend" data-i18n="dash.fx">환산 환율은 참고용 가정값입니다. 실제 청구는 통화별로 이루어집니다.</p>
         </div>
       </div>
+      <div class="payrow">
+        <div class="paytext">
+          <b data-i18n="pay.title">Growth 플랜 구독 (월 $29)</b>
+          <span data-i18n="pay.sub">무인 해결 30건 포함 · 초과분 $0.99/건 · 언제든 해지 · 결제 후 30일 내 환불</span>
+        </div>
+        <a class="btn primary paybtn" id="payLink" href="https://jkstudio2026.gumroad.com/l/resolve-desk-growth" target="_blank" rel="noopener noreferrer" data-i18n="pay.cta">Gumroad에서 구독하기</a>
+      </div>
+      <p class="paynote" data-i18n="pay.note">결제·세금·환불은 Gumroad가 처리합니다. 이 앱은 카드 정보를 받지 않으며, 누르면 Gumroad 결제 페이지가 새 창에서 열립니다.</p>
       <p class="note" data-i18n="dash.note">Fin·Intercom은 $0.99/아웃컴, Zendesk는 $1.50~2.00/자동해결을 공개하고 있습니다. ResolveDesk는 기본료와 건당 과금을 분리해 소규모 상점도 시작할 수 있게 설계했습니다.</p>
     </section>
 
@@ -526,6 +540,10 @@ details.masked pre{margin:8px 0 0;white-space:pre-wrap;word-break:break-word;fon
       "dash.best": "현재 건수에서는 {plan}이 {amt} 더 저렴합니다.",
       "dash.same": "현재 건수에서는 두 요금제가 같습니다.",
       "dash.break": "손익분기: 월 {n}건. 그 아래에서는 건당 과금, 위에서는 정액제가 저렴합니다.",
+      "pay.title": "Growth 플랜 구독 (월 $29)",
+      "pay.sub": "무인 해결 30건 포함 · 초과분 $0.99/건 · 언제든 해지 · 결제 후 30일 내 환불",
+      "pay.cta": "Gumroad에서 구독하기",
+      "pay.note": "결제·세금·환불은 Gumroad가 처리합니다. 이 앱은 카드 정보를 받지 않으며, 누르면 Gumroad 결제 페이지가 새 창에서 열립니다.",
       "hist.title": "최근 문의",
       "hist.sub": "이 기기에만 저장됩니다. 최대 300건.",
       "hist.summary": "에스컬레이션 요약 복사",
@@ -669,6 +687,10 @@ details.masked pre{margin:8px 0 0;white-space:pre-wrap;word-break:break-word;fon
       "dash.best": "At this volume, {plan} is cheaper by {amt}.",
       "dash.same": "At this volume both plans cost the same.",
       "dash.break": "Break-even: {n} resolutions per month. Below that, per-resolution is cheaper; above it, flat is cheaper.",
+      "pay.title": "Subscribe to Growth — $29/month",
+      "pay.sub": "30 auto-resolutions included · $0.99 per extra · cancel anytime · 30-day refund",
+      "pay.cta": "Subscribe on Gumroad",
+      "pay.note": "Billing, tax and refunds are handled by Gumroad. This app never receives card details; the button opens the Gumroad checkout in a new tab.",
       "hist.title": "Recent messages",
       "hist.sub": "Stored on this device only. Up to 300.",
       "hist.summary": "Copy escalation summary",
@@ -812,6 +834,10 @@ details.masked pre{margin:8px 0 0;white-space:pre-wrap;word-break:break-word;fon
       "dash.best": "現在の件数では{plan}が{amt}安いです。",
       "dash.same": "現在の件数では両プランは同額です。",
       "dash.break": "損益分岐: 月{n}件。それ未満は従量、以上は定額が安くなります。",
+      "pay.title": "Growthプランを購読(月$29)",
+      "pay.sub": "自動解決30件込み · 超過分$0.99/件 · いつでも解約 · 30日以内返金",
+      "pay.cta": "Gumroadで購読する",
+      "pay.note": "決済・税金・返金はGumroadが処理します。このアプリはカード情報を受け取らず、ボタンを押すとGumroadの決済ページが新しいタブで開きます。",
       "hist.title": "最近の問い合わせ",
       "hist.sub": "この端末にのみ保存されます。最大300件。",
       "hist.summary": "引き継ぎサマリーをコピー",
