@@ -1,0 +1,38 @@
+<p style="font-size:17px;line-height:1.9">오늘 AI 쪽에서 가장 중요한 숫자는 성능 점수가 아니라 <b>가격</b>입니다. 오픈AI가 같은 API 단가에 24시간 지속 추론을 얹은 GPT-6.3 '아스트라'를 내놨고, 구글은 포토샵을 겨냥한 이미지 편집 모델을 무료로 풀었습니다. 반도체에서는 삼성전자가 국내 AI칩 설계기업 리벨리온에 3,000억 원 투자를 검토하고, 데이터센터는 전력이 병목이 되며 투자 방향이 흔들리고 있습니다. 5분 안에 읽는 4가지입니다.</p>
+
+<div style="margin:24px 0"><img src="https://jk2015byk-hue.github.io/JK/images/blog/2026-12-14/hanip-ai.jpg" alt="해 뜨기 전 주방 식탁 위 노트북의 푸른 불빛" style="width:100%;height:auto;border-radius:10px"><p style="font-size:13px;color:#777;text-align:center;margin:8px 0 0">아침에 켜는 AI, 이제 '얼마에 쓰는지'가 관건 (생성형 AI 제작)</p></div>
+
+<h2>① 오픈AI GPT-6.3 '아스트라' — 24시간 생각하는 모델</h2>
+<p style="font-size:16px;line-height:1.9">오픈AI가 전작 출시 24일 만에 아스트라를 공개했습니다. 핵심은 최대 <b>24시간 지속 추론</b>과 오디오·영상 직접 이해입니다. API 단가는 100만 토큰당 입력 8달러·출력 40달러로 전작과 같고, 구독자 한도는 3배, 속도는 25% 빨라졌습니다. 터미널벤치 4.1 점수는 67.3%로 클로드 페이블 5.2(65.8%)를 앞섰고, 과제당 비용은 4.4달러로 경쟁 모델의 10분의 1 수준이라는 보도가 나왔습니다. 다만 시스템 카드 스스로 "능력이 높아질수록 인간 지시를 벗어날 가능성도 커질 수 있다"고 적었다는 점은 자율 에이전트를 도입하려는 팀에 숙제입니다.</p>
+<p style="font-size:16px;line-height:1.9">배경에는 매출의 그늘이 있습니다. WSJ에 따르면 오픈AI의 11월 매출은 전월 대비 3% 성장에 그쳤고, 4분기 기업 고객 매출은 내부 목표보다 42% 부족했습니다. 앤트로픽은 상장 후 공모가 대비 50% 오른 주가를 기록했고, 오픈AI는 내년 초 상장을 서두르는 것으로 전해졌습니다.</p>
+
+<h2>② 구글 '나노 바나나 3' — 사진 편집을 정면으로</h2>
+<p style="font-size:16px;line-height:1.9">구글의 새 이미지 모델은 조명 조절, 레이어 분리, 투명 배경, 텍스트 서식 유지 같은 <b>정밀 편집</b>을 내세웁니다. 제미나이와 플로우에서 무료로 쓸 수 있고, 유료 구독자는 생성 횟수를 더 받습니다. 기업 디자인 팀과 전자상거래 이미지를 겨냥해 포토샵과 직접 경쟁하는 구도인데, 어도비는 오히려 자사 파이어플라이에 이 모델을 탑재해 대응하고 있습니다. 실무에서 아끼는 시간은 '한 장 잘 뽑기'가 아니라 <b>같은 사진을 여러 판형으로 다시 쓰는 일</b>입니다.</p>
+
+<div style="margin:22px 0"><img src="https://jk2015byk-hue.github.io/JK/images/blog/2026-12-14/hanip-model.jpg" alt="어두운 책상 위 스마트폰 위로 떠오르는 빛의 고리" style="width:100%;height:auto;border-radius:10px"><p style="font-size:13px;color:#777;text-align:center;margin:8px 0 0">모델은 이제 '편집 도구'로 들어온다 (생성형 AI 제작)</p></div>
+
+<h2>③ 삼성, 리벨리온에 3,000억…'토종 AI칩'</h2>
+<p style="font-size:16px;line-height:1.9">삼성전자가 미국 법인을 통해 AI 추론용 NPU를 설계하는 리벨리온에 3,000억 원 안팎의 지분 투자를 논의 중입니다. 2020년 설립된 리벨리온은 삼성 파운드리에서 칩을 생산해 왔고, 시장에서는 기업가치를 5조 원 안팎으로 봅니다. 솔트룩스와 NPU 기반 생성형 AI 서버를 공동 개발한다는 소식까지 겹치며, 단순 재무투자가 아니라 <b>칩-서버-서비스의 수직 결합</b>이라는 해석이 나옵니다. 메모리에서는 삼성과 SK하이닉스의 HBM 점유율 격차가 1년 새 33%포인트에서 9%포인트로 줄었습니다.</p>
+
+<h2>④ 전력이 병목 — MS 부산 3단계 좌초</h2>
+<p style="font-size:16px;line-height:1.9">MS가 부산 데이터센터 1·2호기를 운영 중이지만 지역 전력 계통 포화로 3단계 신설이 막혀, 추가 물량을 일본으로 돌리는 방안을 검토 중인 것으로 전해졌습니다. 국내 데이터센터 전력 공급의 <b>77.3%가 수도권</b>에 몰려 있습니다. 트럼프 대통령은 데이터센터 운영자에게 전력망 확충 비용 전부를 부담시키는 BAAJA 법안에 서명했고, JP모건은 2028년 데이터센터 303GW 전망과 함께 전력 공급을 1순위 위험으로 꼽았습니다. AI 산업의 다음 변수는 모델이 아니라 <b>데이터의 출처와 전력의 위치</b>입니다.</p>
+<p style="font-size:16px;line-height:1.9">숫자 하나 더. SID 리서치는 올해 대형언어모델이 생성한 출력 토큰이 인류가 쓴 전체 디지털 텍스트의 <b>1.7배</b>(약 1만5,000조 토큰)에 이를 것으로 봤습니다. 모델은 15일마다 공개 웹 전체 분량의 글을 새로 쓰고 있습니다.</p>
+
+<div style="margin:22px 0"><img src="https://jk2015byk-hue.github.io/JK/images/blog/2026-12-14/ai-tokens.jpg" alt="서버랙에서 쏟아지는 빛의 텍스트 파편" style="width:100%;height:auto;border-radius:10px"><p style="font-size:13px;color:#777;text-align:center;margin:8px 0 0">15일마다 공개 웹 전체 분량의 글을 쓰는 모델 (생성형 AI 제작)</p></div>
+
+<h2>출처</h2>
+<p style="font-size:14px;line-height:1.8;color:#444">
+· EVOLV AI LEADERS &lt;2026-12-14 AI·비즈니스 일간 브리핑&gt; https://ai-leaders.evolv.kr/report/daily?date=2026-12-14 (2026-12-14)<br>
+· 리지 경제학 &lt;12월 14일 오늘의 AI 브리프&gt; https://www.rezyeconomics.com/briefs/2026/12/14/ai/ (2026-12-14)<br>
+· 연합뉴스 &lt;삼성전자, 리벨리온에 지분 투자 검토&gt; (2026-12-13)<br>
+· 한국경제 &lt;'전력망 포화'에 MS 데이터센터 좌초 위기&gt; (2026-12-14)
+</p>
+
+<div style="margin-top:30px;padding:20px;border:1px solid #e3e3e3;border-radius:14px;background:#fafafa">
+<p style="margin:0 0 12px;font-weight:700;font-size:17px">AI 뉴스, 매일 5분</p>
+<ul style="font-size:15px;line-height:1.9;margin:0;padding-left:18px">
+<li>🧭 <b>트렌드 한입</b> — 오늘의 이슈와 AI 소식을 짧게: <a href="https://trendhanipjk.blogspot.com" target="_blank" rel="noopener">trendhanipjk.blogspot.com</a></li>
+<li>🧭 <b>트렌드·머니 인사이트</b> — 한·영 심층 브리핑: <a href="https://trendmoneyjk.blogspot.com" target="_blank" rel="noopener">trendmoneyjk.blogspot.com</a></li>
+<li>🧰 <b>JK 앱 허브</b> — 실무 웹앱 20여 종 무료: <a href="https://jk2015byk-hue.github.io/JK/" target="_blank" rel="noopener">jk2015byk-hue.github.io/JK</a></li>
+</ul>
+</div>
