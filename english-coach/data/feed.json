@@ -1,80 +1,68 @@
 {
- "date": "2026-12-14",
- "generatedAt": "2026-12-14T06:56:00+09:00",
+ "date": "2026-12-15",
+ "generatedAt": "2026-12-15T06:55:00+09:00",
  "source": "koreatimes.co.kr",
- "todayCount": 12,
+ "todayCount": 10,
  "items": [
   {
-   "title": "[COVER STORY] Korea's financial groups could have foreign independent directors",
-   "url": "https://www.koreatimes.co.kr/business/banking-finance/20261213/cover-story-koreas-financial-groups-could-have-foreign-independent-directors",
-   "date": "2026-12-13",
-   "section": "business"
-  },
-  {
-   "title": "Lee leaves for Miami to attend G20 summit",
-   "url": "https://www.koreatimes.co.kr/southkorea/politics/20261213/lee-leaves-for-miami-to-attend-g20-summit",
-   "date": "2026-12-13",
+   "title": "Lee cites Korea's growth rebound as proof innovation can reverse structural slowdown",
+   "url": "https://www.koreatimes.co.kr/southkorea/politics/20261215/lee-cites-koreas-growth-rebound-as-proof-innovation-can-reverse-structural-slowdown",
+   "date": "2026-12-15",
    "section": "southkorea"
   },
   {
-   "title": "Trump, Xi prepare to meet again as Nvidia fallout leaves rockier path for US-China relations",
-   "url": "https://www.koreatimes.co.kr/world/20261213/trump-xi-prepare-to-meet-again-as-nvidia-fallout-leaves-rockier-path-for-us-china-relations",
-   "date": "2026-12-13",
+   "title": "[COVER STORY] Korea debuts state-backed AI agents for free public use",
+   "url": "https://www.koreatimes.co.kr/business/tech-science/20261214/cover-story-korea-debuts-state-backed-ai-agents-for-free-public-use",
+   "date": "2026-12-14",
+   "section": "business"
+  },
+  {
+   "title": "Jo impeachment tests ruling party's appeal to young voters",
+   "url": "https://www.koreatimes.co.kr/southkorea/politics/20261214/jo-impeachment-tests-ruling-partys-appeal-to-young-voters",
+   "date": "2026-12-14",
+   "section": "southkorea"
+  },
+  {
+   "title": "BOK purchases physical gold for 1st time in 13 years",
+   "url": "https://www.koreatimes.co.kr/economy/20261214/bok-purchases-physical-gold-for-1st-time-in-13-years",
+   "date": "2026-12-14",
+   "section": "economy"
+  },
+  {
+   "title": "Wall Street claws back more of last week's sell-off as AI-related stocks climb",
+   "url": "https://www.koreatimes.co.kr/world/20261215/wall-street-claws-back-more-of-last-weeks-sell-off-as-ai-related-stocks-climb",
+   "date": "2026-12-15",
    "section": "world"
   },
   {
-   "title": "Abortion pill could cost up to $753 without health insurance",
-   "url": "https://www.koreatimes.co.kr/southkorea/health/20261213/abortion-pill-could-cost-up-to-753-without-health-insurance",
-   "date": "2026-12-13",
+   "title": "How Ahn Pan-seok challenged conventions of K-drama romance",
+   "url": "https://www.koreatimes.co.kr/entertainment/shows-dramas/20261215/how-ahn-pan-seok-challenged-conventions-of-k-drama-romance",
+   "date": "2026-12-15",
+   "section": "entertainment"
+  },
+  {
+   "title": "Unification minister nominee calls for 3-way talks on military demarcation line",
+   "url": "https://www.koreatimes.co.kr/southkorea/politics/20261214/unification-minister-nominee-calls-for-3-way-talks-on-military-demarcation-line",
+   "date": "2026-12-14",
    "section": "southkorea"
   },
   {
-   "title": "Chief justice impeachment is about individual wrongdoing, not judiciary: liberal parties",
-   "url": "https://www.koreatimes.co.kr/southkorea/politics/20261213/chief-justice-impeachment-is-about-individual-wrongdoing-not-judiciary-liberal-parties",
-   "date": "2026-12-13",
+   "title": "Korea's business community opposes ruling party's push to raise retirement age",
+   "url": "https://www.koreatimes.co.kr/business/companies/20261214/koreas-business-community-opposes-ruling-partys-push-to-raise-retirement-age",
+   "date": "2026-12-14",
+   "section": "business"
+  },
+  {
+   "title": "Seoul to launch driverless taxis this week, bringing autonomous rides closer to reality",
+   "url": "https://www.koreatimes.co.kr/southkorea/others/20261214/seoul-to-launch-driverless-taxis-this-week-bringing-autonomous-rides-closer-to-reality",
+   "date": "2026-12-14",
    "section": "southkorea"
   },
   {
-   "title": "Firms increasingly challenge personal info protection authority's penalties",
-   "url": "https://www.koreatimes.co.kr/business/companies/20261213/firms-increasingly-challenge-personal-info-protection-authoritys-penalties",
-   "date": "2026-12-13",
-   "section": "business"
-  },
-  {
-   "title": "Bitcoin's slide into $40,000 range fuels Korean appetite for leveraged bets",
-   "url": "https://www.koreatimes.co.kr/economy/cryptocurrency/20261213/bitcoins-slide-into-40000-range-fuels-korean-appetite-for-leveraged-bets",
-   "date": "2026-12-13",
-   "section": "economy"
-  },
-  {
-   "title": "Samsung considers $226 mil. investment in Korean chipmaker Rebellions",
-   "url": "https://www.koreatimes.co.kr/business/tech-science/20261213/samsung-considers-226-mil-investment-in-korean-chipmaker-rebellions",
-   "date": "2026-12-13",
-   "section": "business"
-  },
-  {
-   "title": "Richest 20% of Korean households hold 65.5% of total household wealth: data",
-   "url": "https://www.koreatimes.co.kr/economy/20261213/richest-20-of-korean-households-hold-655-of-total-household-wealth-data",
-   "date": "2026-12-13",
-   "section": "economy"
-  },
-  {
-   "title": "Korea among easiest destinations to travel with dogs: report",
-   "url": "https://www.koreatimes.co.kr/lifestyle/travel-food/20261213/korea-among-easiest-destinations-to-travel-with-dogs-report",
-   "date": "2026-12-13",
-   "section": "lifestyle"
-  },
-  {
-   "title": "Korean author disputes publisher's use of AI-assisted illustrations",
-   "url": "https://www.koreatimes.co.kr/lifestyle/books/20261213/korean-author-disputes-publishers-use-of-ai-assisted-illustrations",
-   "date": "2026-12-13",
-   "section": "lifestyle"
-  },
-  {
-   "title": "LG Display to showcase displays for humanoid robot face at CES 2027",
-   "url": "https://www.koreatimes.co.kr/business/companies/20261213/lg-display-to-showcase-displays-for-humanoid-robot-face-at-ces-2027",
-   "date": "2026-12-13",
-   "section": "business"
+   "title": "Lee officially appoints new interior, culture ministers",
+   "url": "https://www.koreatimes.co.kr/southkorea/politics/20261214/lee-officially-appoints-new-interior-culture-ministers",
+   "date": "2026-12-14",
+   "section": "southkorea"
   }
  ]
 }
