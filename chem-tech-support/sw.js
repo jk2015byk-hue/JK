@@ -1,5 +1,5 @@
-/* ChemTech Support v3.2.0 — 오프라인 앱 셸 */
-var CACHE = 'chemtch-shell-v5';
+/* ChemTech Support v3.3.0 — 오프라인 앱 셸 */
+var CACHE = 'chemtch-shell-v6';
 var ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 var BASE = /\/JK\/chem-tech-support\//;
 
