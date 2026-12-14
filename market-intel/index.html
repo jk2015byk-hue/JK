@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Market Intel — AI 시장조사·경쟁사 분석 | AI market & competitor research</title>
+<meta name="description" content="Enter a product and get an AI market, competitor, SWOT and go-to-market report. Export to .md / .doc / .csv.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ODEIfs0hNelKURqRi2OJwMvR3ZKmt+3gm7ly6iAGR7o='; style-src 'sha256-H3THVenHVa1nQFW1XEyCG6kEaaucPy2OiYq3Vi2Y+q4='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-src 'none'; frame-ancestors 'none'; object-src 'none'">
+<meta name="theme-color" content="#070b16">
+<meta name="color-scheme" content="dark">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Market Intel">
+<style>
+:root{
+  --bg:#070b16;--bg2:#0b1224;--card:#0f1730;--card2:#121c38;--line:#1e2b4d;
+  --ink:#e8edfb;--ink2:#9fb0d4;--ink3:#7185ab;--acc:#5b7cfa;--acc2:#3ddbb0;
+  --warn:#f6b23c;--bad:#f4647c;--ok:#3ddbb0;--r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(1100px 620px at 12% -12%,#1a2a5e 0%,transparent 60%),radial-gradient(900px 520px at 96% 0%,#123a44 0%,transparent 55%),var(--bg);
+  color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Malgun Gothic','Apple SD Gothic Neo',sans-serif;
+  -webkit-font-smoothing:antialiased;min-height:100vh;
+}
+[hidden]{display:none!important}
+a{color:var(--acc2);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3,h4,h5{margin:0;font-weight:700;letter-spacing:-.2px}
+p{margin:0}
+button{font:inherit;color:inherit}
+input,textarea,select{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+/* header */
+.top{position:sticky;top:0;z-index:30;backdrop-filter:blur(12px);background:rgba(7,11,22,.82);border-bottom:1px solid var(--line)}
+.topin{display:flex;align-items:center;gap:12px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;letter-spacing:-.3px}
+.brand .mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(140deg,#5b7cfa,#3ddbb0);display:flex;align-items:center;justify-content:center;font-size:15px}
+.brand small{display:block;font-size:10.5px;font-weight:600;color:var(--ink3);letter-spacing:.4px;text-transform:uppercase}
+.spacer{flex:1}
+.pill{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink2);font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.pill:hover{border-color:#2c3f6e;color:var(--ink)}
+.pill.on{border-color:rgba(91,124,250,.55);background:rgba(91,124,250,.14);color:#cdd8ff}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:transparent;color:var(--ink3);padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer}
+.seg button.on{background:rgba(91,124,250,.18);color:#dbe4ff}
+.credchip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#bfe9db;background:rgba(61,219,176,.1);border:1px solid rgba(61,219,176,.28);padding:6px 11px;border-radius:999px;white-space:nowrap}
+.credchip.low{color:#ffe0ad;background:rgba(246,178,60,.1);border-color:rgba(246,178,60,.3)}
+.credchip.out{color:#ffcdd6;background:rgba(244,100,124,.1);border-color:rgba(244,100,124,.3)}
+
+/* generic */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--card2);color:var(--ink);
+  padding:11px 16px;border-radius:11px;font-size:13.5px;font-weight:700;cursor:pointer;transition:.15s}
+.btn:hover{border-color:#31457a;background:#16224a}
+.btn.primary{background:linear-gradient(135deg,#5b7cfa,#4a63de);border-color:#5b7cfa;color:#fff;box-shadow:0 8px 24px -12px rgba(91,124,250,.9)}
+.btn.primary:hover{background:linear-gradient(135deg,#6b8aff,#5570ea)}
+.btn.ghost{background:transparent}
+.btn.mini{padding:7px 11px;font-size:12px;border-radius:9px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btnrow{display:flex;gap:9px;flex-wrap:wrap}
+.card{background:linear-gradient(180deg,rgba(18,28,56,.92),rgba(13,20,40,.92));border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.card+.card{margin-top:14px}
+.card-h{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.card-h .ico{width:30px;height:30px;border-radius:9px;background:rgba(91,124,250,.14);border:1px solid rgba(91,124,250,.28);display:flex;align-items:center;justify-content:center;font-size:14px}
+.card-h h3{font-size:14.5px}
+.card-h h3 small{display:block;font-size:11px;font-weight:600;color:var(--ink3);margin-top:1px}
+.muted{color:var(--ink3)}
+.small{font-size:12px}
+.mt6{margin-top:6px}.mt10{margin-top:10px}.mt14{margin-top:14px}.mt18{margin-top:18px}.mt24{margin-top:24px}
+.note{display:flex;gap:9px;padding:11px 13px;border-radius:11px;font-size:12px;line-height:1.5;border:1px solid var(--line);background:rgba(255,255,255,.02);color:var(--ink2)}
+.note.info{border-color:rgba(91,124,250,.3);background:rgba(91,124,250,.07)}
+.note.warn{border-color:rgba(246,178,60,.3);background:rgba(246,178,60,.07);color:#f4dda9}
+.note.err{border-color:rgba(244,100,124,.35);background:rgba(244,100,124,.08);color:#ffc9d3}
+.note.ok{border-color:rgba(61,219,176,.3);background:rgba(61,219,176,.07);color:#b7ecdc}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+
+/* landing + gate */
+.gatewrap{display:grid;grid-template-columns:1.05fr .95fr;gap:34px;align-items:center;padding:44px 0 60px}
+.hero h1{font-size:38px;line-height:1.16;letter-spacing:-1px}
+.hero h1 span{background:linear-gradient(120deg,#8aa4ff,#3ddbb0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--ink2);margin-top:14px;font-size:14.5px;max-width:520px}
+.hero .pts{margin-top:22px;display:grid;gap:10px}
+.hero .pt{display:flex;gap:10px;font-size:13px;color:var(--ink2)}
+.hero .pt b{color:var(--ink);font-weight:700}
+.hero .pt i{font-style:normal;color:var(--acc2)}
+.authcard{padding:22px}
+.field{margin-top:12px}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:6px}
+.inp{width:100%;background:#0a1226;border:1px solid var(--line);border-radius:11px;padding:12px 13px;font-size:14px;color:var(--ink);outline:none;transition:.15s}
+.inp:focus{border-color:#4a63de;box-shadow:0 0 0 3px rgba(91,124,250,.16)}
+.inp::placeholder{color:#5b6c92}
+textarea.inp{resize:vertical;min-height:76px;line-height:1.5}
+.codeinp{letter-spacing:8px;text-align:center;font-size:22px;font-weight:800;font-family:ui-monospace,monospace}
+.legal{font-size:11.5px;color:var(--ink3);line-height:1.6;margin-top:12px}
+.stepline{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--ink3);margin-top:12px}
+.stepline i{width:18px;height:18px;border-radius:50%;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:10px;font-weight:800}
+.stepline i.on{border-color:rgba(61,219,176,.5);background:rgba(61,219,176,.15);color:#b7ecdc}
+
+/* workspace */
+.wshell{display:grid;grid-template-columns:380px 1fr;gap:18px;padding:22px 0 50px;align-items:start}
+.formcard{position:sticky;top:76px}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tabs button{border:1px solid var(--line);background:var(--card);color:var(--ink2);padding:9px 14px;border-radius:10px;font-size:12.5px;font-weight:700;cursor:pointer}
+.tabs button.on{background:rgba(91,124,250,.16);border-color:rgba(91,124,250,.5);color:#dbe4ff}
+.rgn{display:flex;gap:8px;flex-wrap:wrap}
+.rgn button{flex:1;min-width:88px;border:1px solid var(--line);background:#0a1226;color:var(--ink2);padding:10px 8px;border-radius:10px;font-size:12.5px;font-weight:700;cursor:pointer}
+.rgn button.on{border-color:#5b7cfa;background:rgba(91,124,250,.16);color:#dbe4ff}
+.quotabar{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--ink3);margin-top:4px}
+.meter{height:6px;border-radius:99px;background:#16224a;overflow:hidden;margin:6px 0 2px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#5b7cfa,#3ddbb0);border-radius:99px}
+.meter.warn i{background:linear-gradient(90deg,#f6b23c,#f6a13c)}
+.meter.full i{background:linear-gradient(90deg,#f4647c,#e0556c)}
+
+/* report */
+.rep-empty{padding:44px 22px;text-align:center;color:var(--ink3)}
+.rep-empty .big{font-size:34px;margin-bottom:10px}
+.rep-head{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.rep-head h2{font-size:19px}
+.rep-meta{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.tag{font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink2);white-space:nowrap}
+.tag.b{border-color:rgba(91,124,250,.4);color:#c3d0ff;background:rgba(91,124,250,.1)}
+.tag.g{border-color:rgba(61,219,176,.35);color:#b6ecdd;background:rgba(61,219,176,.08)}
+.summary{font-size:13.5px;line-height:1.7;color:#cdd8ee;white-space:pre-wrap}
+.bul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.bul li{display:flex;gap:9px;font-size:12.8px;line-height:1.6;color:#c9d5ec}
+.bul li b{color:var(--ink);font-weight:700}
+.bul li i{font-style:normal;color:var(--acc2);flex:0 0 auto}
+.bul.n i{color:var(--warn)}
+.bul.w i{color:var(--bad)}
+.kv{display:grid;gap:10px}
+.kv .row{border:1px solid var(--line);border-radius:11px;padding:11px 13px;background:rgba(255,255,255,.015)}
+.kv .k{font-size:10.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--ink3)}
+.kv .v{font-size:13px;color:#dbe3f5;margin-top:3px;white-space:pre-wrap}
+table.cmp{width:100%;border-collapse:collapse;font-size:12.3px}
+table.cmp th,table.cmp td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.cmp th{font-size:10.5px;letter-spacing:.4px;text-transform:uppercase;color:var(--ink3);font-weight:800;background:rgba(255,255,255,.02)}
+table.cmp td b{color:var(--ink)}
+table.cmp tr:last-child td{border-bottom:0}
+.swot{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.swot .box{border:1px solid var(--line);border-radius:12px;padding:12px}
+.swot .box h4{font-size:12px;margin-bottom:8px;display:flex;gap:7px;align-items:center}
+.swot .box.s{border-color:rgba(61,219,176,.3);background:rgba(61,219,176,.05)}
+.swot .box.w{border-color:rgba(244,100,124,.28);background:rgba(244,100,124,.05)}
+.swot .box.o{border-color:rgba(91,124,250,.3);background:rgba(91,124,250,.05)}
+.swot .box.t{border-color:rgba(246,178,60,.28);background:rgba(246,178,60,.05)}
+.swot .box .bul li{font-size:12px}
+.hist{display:grid;gap:9px}
+.hitem{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card);cursor:pointer}
+.hitem:hover{border-color:#31457a}
+.hitem .t{flex:1;min-width:0}
+.hitem .t b{display:block;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hitem .t span{font-size:11.5px;color:var(--ink3)}
+.hitem .del{border:0;background:transparent;color:var(--ink3);cursor:pointer;font-size:15px;padding:4px 6px;border-radius:8px}
+.hitem .del:hover{color:var(--bad);background:rgba(244,100,124,.1)}
+
+/* modal */
+.mask{position:fixed;inset:0;z-index:60;background:rgba(3,6,14,.72);backdrop-filter:blur(4px);display:flex;align-items:flex-start;justify-content:center;padding:26px 14px;overflow:auto}
+.modal{width:100%;max-width:820px;background:linear-gradient(180deg,#101a34,#0b1224);border:1px solid #26355c;border-radius:18px;padding:22px;box-shadow:0 30px 80px -30px #000}
+.modal h3{font-size:18px}
+.modal .x{float:right;border:0;background:transparent;color:var(--ink3);font-size:20px;cursor:pointer;line-height:1;padding:2px 6px;border-radius:8px}
+.modal .x:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.plan{border:1px solid var(--line);border-radius:14px;padding:16px;background:rgba(255,255,255,.015);display:flex;flex-direction:column;gap:10px;position:relative}
+.plan.hot{border-color:rgba(91,124,250,.6);background:linear-gradient(180deg,rgba(91,124,250,.12),rgba(91,124,250,.03))}
+.plan .badge{position:absolute;top:-9px;left:14px;font-size:9.5px;font-weight:800;letter-spacing:.6px;padding:3px 8px;border-radius:99px;background:#5b7cfa;color:#fff;text-transform:uppercase}
+.plan h4{font-size:14px}
+.plan .price{font-size:26px;font-weight:800;letter-spacing:-1px}
+.plan .price small{font-size:11.5px;font-weight:600;color:var(--ink3);letter-spacing:0}
+.plan .feat{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:12px;color:var(--ink2);flex:1}
+.plan .feat li{display:flex;gap:7px}
+.plan .feat i{color:var(--acc2);font-style:normal}
+.plan .bignum{font-size:12px;color:var(--ink3)}
+.acctline{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.acctline:last-child{border-bottom:0}
+.acctline .k{color:var(--ink3)}
+.acctline .v{color:var(--ink);font-weight:700;text-align:right;word-break:break-all}
+.orderbox{border:1px dashed #2c3f6e;border-radius:12px;padding:13px;font-size:12.5px;background:rgba(91,124,250,.05)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:90;background:#132045;border:1px solid #2c3f6e;color:var(--ink);padding:11px 16px;border-radius:11px;font-size:12.5px;box-shadow:0 18px 44px -18px #000;max-width:90vw}
+.toast.err{border-color:rgba(244,100,124,.5);color:#ffd4db}
+.toast.ok{border-color:rgba(61,219,176,.5)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--acc2);display:inline-block}
+.dot.busy{background:var(--warn)}
+
+/* footer */
+.foot{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--ink3);font-size:11.5px}
+.footin{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.foot a{color:var(--ink2)}
+.disc{font-size:11px;line-height:1.6;color:var(--ink3);margin-top:10px;max-width:900px}
+
+/* legal pages */
+.legalwrap{max-width:820px;margin:0 auto;padding:34px 18px 70px}
+.legalwrap h1{font-size:24px}
+.legalwrap h2{font-size:15px;margin-top:26px;color:#dbe3f5}
+.legalwrap p,.legalwrap li{font-size:13px;color:#b9c6e0;line-height:1.75}
+.legalwrap ul{padding-left:18px;margin:8px 0}
+.legalwrap .en{border-top:1px solid var(--line);margin-top:34px;padding-top:22px}
+.legalwrap .meta{font-size:11.5px;color:var(--ink3);margin-top:6px}
+
+@media (max-width:900px){
+  .gatewrap{grid-template-columns:1fr;gap:24px;padding:26px 0 40px}
+  .hero h1{font-size:30px}
+  .wshell{grid-template-columns:1fr;padding:16px 0 40px}
+  .formcard{position:static}
+  .plans{grid-template-columns:1fr}
+  .g2,.g3,.swot{grid-template-columns:1fr}
+  .topin{height:56px;gap:8px}
+  .brand small{display:none}
+  .brand span.nm{font-size:14px}
+  .hide-sm{display:none}
+  .modal{padding:16px;border-radius:14px}
+  .mask{padding:10px 8px}
+  table.cmp{font-size:11.4px}
+  table.cmp th,table.cmp td{padding:7px 6px}
+}
+@media (max-width:520px){
+  .hero h1{font-size:26px}
+  .card{padding:14px}
+  .grid.g2.two{grid-template-columns:1fr}
+  .pill span.txt{display:none}
+  .pill{padding:0 10px}
+}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap topin">
+    <div class="brand">
+      <div class="mark">◔</div>
+      <div><span class="nm">Market Intel</span><small data-i18n="app.tag">AI 사업성 리포트</small></div>
+    </div>
+    <div class="spacer"></div>
+    <span class="credchip" id="credChip" hidden>—</span>
+    <div class="seg" id="langSeg">
+      <button type="button" data-lang="ko" class="on">KO</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+    <button class="pill" id="btnPricing" type="button" hidden><span data-i18n="btn.pricing">요금제</span></button>
+    <button class="pill" id="btnAcct" type="button"><span class="txt" id="acctLabel" data-i18n="btn.signin">로그인</span></button>
+  </div>
+</header>
+
+<div class="wrap" id="boot">
+  <div class="gatewrap"><div class="hero"><h1>Loading…</h1></div></div>
+</div>
+
+<!-- ───────────────── 로그인 게이트 (로그인 전) ───────────────── -->
+<section class="wrap" id="gate" hidden>
+  <div class="gatewrap">
+    <div class="hero">
+      <h1><span data-i18n="hero.h1a">제품 하나 넣으면,</span><br><span data-i18n="hero.h1b">시장·경쟁사·전략 리포트가 나옵니다</span></h1>
+      <p data-i18n="hero.p">AI가 시장 규모·성장 동향, 경쟁사 비교, SWOT, 수익화·GTM 전략과 법률 리스크를 한 번에 정리합니다. 결과는 .md / .doc / .csv로 내보내고, 분석 이력은 계정에 쌓입니다.</p>
+      <div class="pts">
+        <div class="pt"><i>①</i><span><b data-i18n="hero.pt1t">시장 규모·성장·진입 기회</b> — <span data-i18n="hero.pt1d">카테고리·지역 기준으로 추정과 함께</span></span></div>
+        <div class="pt"><i>②</i><span><b data-i18n="hero.pt2t">경쟁사 비교표</b> — <span data-i18n="hero.pt2d">포지셔닝·가격대·강점·약점 5~6곳</span></span></div>
+        <div class="pt"><i>③</i><span><b data-i18n="hero.pt3t">SWOT와 차별화 전략</b> — <span data-i18n="hero.pt3d">우리 쪽이 이길 각도</span></span></div>
+        <div class="pt"><i>④</i><span><b data-i18n="hero.pt4t">수익화·GTM·리스크</b> — <span data-i18n="hero.pt4d">가격 구조, 첫 고객 경로, 법률 체크</span></span></div>
+      </div>
+    </div>
+
+    <div class="card authcard">
+      <h3 data-i18n="auth.title">이메일로 시작하기</h3>
+      <p class="small muted mt6" data-i18n="auth.sub">비밀번호 없이 6자리 코드로 로그인합니다. 가입하면 무료 분석 3회가 들어갑니다.</p>
+
+      <div id="authStep1">
+        <div class="field">
+          <label for="inEmail" data-i18n="auth.email">이메일</label>
+          <input class="inp" id="inEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@company.com">
+        </div>
+        <div class="field">
+          <label for="inName" data-i18n="auth.name">이름 (선택)</label>
+          <input class="inp" id="inName" type="text" autocomplete="name" maxlength="40">
+        </div>
+        <div class="btnrow mt14">
+          <button class="btn primary" id="btnSend" type="button" data-i18n="auth.send">인증 코드 받기</button>
+        </div>
+        <p class="legal" id="authLegal">로그인하면 <a href="terms.html" target="_blank" rel="noopener">이용약관</a>·<a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>에 동의하는 것으로 봅니다.</p>
+      </div>
+
+      <div id="authStep2" hidden>
+        <div class="field">
+          <label for="inCode" data-i18n="auth.code">메일로 받은 6자리 코드</label>
+          <input class="inp codeinp" id="inCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
+        </div>
+        <div class="btnrow mt14">
+          <button class="btn primary" id="btnVerify" type="button" data-i18n="auth.verify">로그인</button>
+          <button class="btn ghost mini" id="btnResend" type="button" data-i18n="auth.resend">코드 다시 받기</button>
+          <button class="btn ghost mini" id="btnBack" type="button" data-i18n="auth.back">이메일 변경</button>
+        </div>
+        <p class="small muted mt10" id="authSentTo"></p>
+      </div>
+      <div id="authMsg"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────── 작업실 (로그인 후에만 표시) ───────────────── -->
+<main class="wrap" id="app" hidden>
+  <div class="tabs">
+    <button type="button" data-tab="new" class="on" data-i18n="nav.new">새 분석</button>
+    <button type="button" data-tab="history" data-i18n="nav.history">분석 이력</button>
+  </div>
+
+  <section class="wshell" id="paneNew">
+    <form class="card formcard" id="form" autocomplete="off">
+      <div class="card-h">
+        <div class="ico">◎</div>
+        <div><h3 data-i18n="f.title">분석 대상</h3><small data-i18n="f.sub">입력한 내용만으로 AI가 서버에서 분석합니다</small></div>
+      </div>
+      <div class="field">
+        <label for="fProduct" data-i18n="f.product">제품·서비스명 *</label>
+        <input class="inp" id="fProduct" type="text" maxlength="120" placeholder="중소기업 경비정산 SaaS" required>
+      </div>
+      <div class="field">
+        <label for="fCategory" data-i18n="f.category">업종·카테고리 *</label>
+        <input class="inp" id="fCategory" type="text" maxlength="120" placeholder="B2B SaaS · 재무/회계">
+      </div>
+      <div class="field">
+        <label data-i18n="f.region">타깃 지역</label>
+        <div class="rgn" id="fRegion">
+          <button type="button" data-r="kr" class="on" data-i18n="f.region_kr">국내</button>
+          <button type="button" data-r="global" data-i18n="f.region_gl">글로벌</button>
+          <button type="button" data-r="both" data-i18n="f.region_both">둘 다</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="fComp" data-i18n="f.competitors">경쟁사 (선택 · 쉼표로 구분)</label>
+        <input class="inp" id="fComp" type="text" maxlength="300">
+      </div>
+      <div class="field">
+        <label for="fNotes" data-i18n="f.notes">참고 URL·설명 (선택)</label>
+        <textarea class="inp" id="fNotes" maxlength="1200"></textarea>
+      </div>
+      <div class="mt14">
+        <div class="quotabar"><span data-i18n="f.quota">남은 분석</span><span id="quotaText">—</span></div>
+        <div class="meter" id="quotaMeter"><i id="quotaFill"></i></div>
+      </div>
+      <div class="btnrow mt14">
+        <button class="btn primary" id="btnRun" type="submit" data-i18n="f.run">시장조사·경쟁사 분석 실행</button>
+        <button class="btn ghost mini" id="btnUpgrade" type="button" data-i18n="f.upgrade">횟수 늘리기</button>
+      </div>
+      <p class="legal" data-i18n="f.costNote">분석 1회 = 크레딧 1회 차감. 실패한 호출은 자동으로 돌려드립니다.</p>
+      <div id="formMsg"></div>
+    </form>
+
+    <div id="resultCol">
+      <div class="card" id="repEmpty">
+        <div class="rep-empty">
+          <div class="big">◔</div>
+          <b data-i18n="r.emptyT">아직 분석 결과가 없습니다</b>
+          <p class="small mt6" data-i18n="r.emptyD">왼쪽에 제품·서비스명과 업종을 넣고 실행해 보세요. 30~60초면 시장·경쟁사·전략 리포트가 나옵니다.</p>
+        </div>
+      </div>
+      <div id="repLoading" hidden>
+        <div class="card">
+          <div class="card-h"><div class="ico">◌</div><div><h3 data-i18n="r.loadingT">분석 중입니다…</h3><small data-i18n="r.loadingD">시장 데이터 · 경쟁사 · SWOT · 전략을 한 번에 정리하고 있습니다 (보통 30~90초)</small></div></div>
+          <div class="meter"><i id="progFill"></i></div>
+        </div>
+      </div>
+      <div id="repBox" hidden></div>
+    </div>
+  </section>
+
+  <section id="paneHist" hidden>
+    <div class="card">
+      <div class="card-h"><div class="ico">☰</div><div><h3 data-i18n="h.title">분석 이력</h3><small data-i18n="h.sub">계정에 저장된 지난 분석입니다. 눌러서 다시 열 수 있습니다.</small></div></div>
+      <div class="hist" id="histList"></div>
+      <div class="note info mt14" id="histEmpty" hidden><span>◔</span><span data-i18n="h.empty">아직 이력이 없습니다. 첫 분석을 실행해 보세요.</span></div>
+    </div>
+    <div id="histDetail"></div>
+  </section>
+
+  <p class="disc" data-i18n="disc">AI가 작성한 참고용 분석입니다. 시장 수치는 모델 추정치이며 최신 공식 통계와 다를 수 있습니다. 실제 투자·사업 결정의 유일한 근거로 삼지 마세요. 법률·규제 항목은 일반 정보이며 법률 자문이 아닙니다.</p>
+</main>
+
+<footer class="foot">
+  <div class="wrap footin">
+    <div>
+      <span>Market Intel</span> · <span id="verLabel">v1.0.0</span>
+      <div class="disc" data-i18n="disc2">AI 기반 참고용 시장분석이며, 실제 투자·사업 결정 및 최신 시장 수치의 법적 보증을 하지 않습니다.</div>
+    </div>
+    <div class="btnrow">
+      <a href="terms.html" target="_blank" rel="noopener" data-i18n="foot.terms">이용약관</a>
+      <a href="privacy.html" target="_blank" rel="noopener" data-i18n="foot.privacy">개인정보처리방침</a>
+      <a href="privacy.html" data-i18n="foot.contact">문의</a>
+    </div>
+  </div>
+</footer>
+
+<!-- 계정 모달 -->
+<div class="mask" id="mAcct" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="acctTitle">
+    <button class="x" type="button" data-close="mAcct" aria-label="Close">✕</button>
+    <h3 id="acctTitle" data-i18n="acct.title">내 계정</h3>
+    <div class="mt14" id="acctBody"></div>
+  </div>
+</div>
+
+<!-- 요금제 모달 -->
+<div class="mask" id="mPlan" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="planTitle">
+    <button class="x" type="button" data-close="mPlan" aria-label="Close">✕</button>
+    <h3 id="planTitle" data-i18n="p.title">요금제와 결제</h3>
+    <p class="small muted mt6" data-i18n="p.sub">분석 1회에 크레딧 1회가 차감됩니다. 무료 3회는 가입 시 한 번 들어갑니다.</p>
+    <div class="plans" id="planGrid"></div>
+    <div id="planMsg"></div>
+    <p class="legal" data-i18n="p.legal">결제는 PayPal(jk2015byk@gmail.com 수신)로 진행됩니다. 카드 정보는 이 앱을 거치지 않습니다. 결제 후 주문번호가 자동으로 남고, 확인되면 잔여 횟수가 늘어납니다. 세금(해당 시)은 PayPal 화면에 표시됩니다.</p>
+  </div>
+</div>
+
+<!-- 결제/주문 모달 -->
+<div class="mask" id="mPay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="payTitle">
+    <button class="x" type="button" data-close="mPay" aria-label="Close">✕</button>
+    <h3 id="payTitle" data-i18n="pay.title">주문이 만들어졌습니다</h3>
+    <div class="mt14" id="payBody"></div>
+  </div>
+</div>
+
+<div id="toastHolder"></div>
+
+<script>
+/* Market Intel — single-file PWA (ES5)
+   Front-end only talks to the Apps Script backend with a session token.
+   No API keys, no admin emails, no default credentials live in this file. */
+(function () {
+  'use strict';
+
+  var VERSION = '1.0.0';
+  var API = 'https://script.google.com/macros/s/AKfycbzC1yAQOTmhKnIBmjaRCCdCT-F9mw6-leEFjn13ArWR2kegYizVNpsYaPg0Jo_FpGxFYw/exec';
+
+  /* ───────── util ───────── */
+  function $(id) { return document.getElementById(id); }
+  function h(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = String(text);
+    return e;
+  }
+  function clear(node) { while (node && node.firstChild) node.removeChild(node.firstChild); }
+  function add(node, child) { if (child) node.appendChild(child); return node; }
+  function arr(v) { return Object.prototype.toString.call(v) === '[object Array]' ? v : []; }
+  function str(v) { return v === undefined || v === null ? '' : String(v); }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function fmtDate(iso, withTime) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return str(iso);
+    var s = d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate());
+    if (withTime) s += ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    return s;
+  }
+
+  /* ───────── i18n ───────── */
+  var LANG = 'ko';
+  try { var savedLang = localStorage.getItem('mi.lang'); if (savedLang === 'ko' || savedLang === 'en') LANG = savedLang; } catch (e) { }
+
+  var D = {
+    ko: {
+      'app.tag': 'AI 사업성 리포트',
+      'btn.pricing': '요금제', 'btn.signin': '로그인',
+      'hero.h1a': '제품 하나 넣으면,', 'hero.h1b': '시장·경쟁사·전략 리포트가 나옵니다',
+      'hero.p': 'AI가 시장 규모·성장 동향, 경쟁사 비교, SWOT, 수익화·GTM 전략과 법률 리스크를 한 번에 정리합니다. 결과는 .md / .doc / .csv로 내보내고, 분석 이력은 계정에 쌓입니다.',
+      'hero.pt1t': '시장 규모·성장·진입 기회', 'hero.pt1d': '카테고리·지역 기준으로 추정과 함께',
+      'hero.pt2t': '경쟁사 비교표', 'hero.pt2d': '포지셔닝·가격대·강점·약점 5~6곳',
+      'hero.pt3t': 'SWOT와 차별화 전략', 'hero.pt3d': '우리 쪽이 이길 각도',
+      'hero.pt4t': '수익화·GTM·리스크', 'hero.pt4d': '가격 구조, 첫 고객 경로, 법률 체크',
+      'auth.title': '이메일로 시작하기',
+      'auth.sub': '비밀번호 없이 6자리 코드로 로그인합니다. 가입하면 무료 분석 3회가 들어갑니다.',
+      'auth.email': '이메일', 'auth.name': '이름 (선택)', 'auth.send': '인증 코드 받기',
+      'auth.code': '메일로 받은 6자리 코드', 'auth.verify': '로그인',
+      'auth.resend': '코드 다시 받기', 'auth.back': '이메일 변경',
+      'nav.new': '새 분석', 'nav.history': '분석 이력',
+      'f.title': '분석 대상', 'f.sub': '입력한 내용만으로 AI가 서버에서 분석합니다',
+      'f.product': '제품·서비스명 *', 'f.category': '업종·카테고리 *',
+      'f.region': '타깃 지역', 'f.region_kr': '국내', 'f.region_gl': '글로벌', 'f.region_both': '둘 다',
+      'f.competitors': '경쟁사 (선택 · 쉼표로 구분)', 'f.notes': '참고 URL·설명 (선택)',
+      'f.quota': '남은 분석', 'f.run': '시장조사·경쟁사 분석 실행', 'f.upgrade': '횟수 늘리기',
+      'f.costNote': '분석 1회 = 크레딧 1회 차감. 실패한 호출은 자동으로 돌려드립니다.',
+      'r.emptyT': '아직 분석 결과가 없습니다',
+      'r.emptyD': '왼쪽에 제품·서비스명과 업종을 넣고 실행해 보세요. 30~60초면 시장·경쟁사·전략 리포트가 나옵니다.',
+      'r.loadingT': '분석 중입니다…',
+      'r.loadingD': '시장 데이터 · 경쟁사 · SWOT · 전략을 한 번에 정리하고 있습니다 (보통 30~90초)',
+      'h.title': '분석 이력', 'h.sub': '계정에 저장된 지난 분석입니다. 눌러서 다시 열 수 있습니다.',
+      'h.empty': '아직 이력이 없습니다. 첫 분석을 실행해 보세요.',
+      'disc': 'AI가 작성한 참고용 분석입니다. 시장 수치는 모델 추정치이며 최신 공식 통계와 다를 수 있습니다. 실제 투자·사업 결정의 유일한 근거로 삼지 마세요. 법률·규제 항목은 일반 정보이며 법률 자문이 아닙니다.',
+      'disc2': 'AI 기반 참고용 시장분석이며, 실제 투자·사업 결정 및 최신 시장 수치의 법적 보증을 하지 않습니다.',
+      'foot.terms': '이용약관', 'foot.privacy': '개인정보처리방침', 'foot.contact': '문의',
+      'acct.title': '내 계정',
+      'p.title': '요금제와 결제', 'p.sub': '분석 1회에 크레딧 1회가 차감됩니다. 무료 3회는 가입 시 한 번 들어갑니다.',
+      'p.legal': '결제는 PayPal(사업자 계정 수신)로 진행됩니다. 카드 정보는 이 앱을 거치지 않습니다. 결제 후 주문번호가 자동으로 남고, 확인되면 잔여 횟수가 늘어납니다. 세금(해당 시)은 PayPal 화면에 표시됩니다. 환불·약관은 하단 링크를 참고하세요.',
+      'pay.title': '주문이 만들어졌습니다',
+      /* JS */
+      'ok.send': '메일로 6자리 코드를 보냈습니다. 10분 안에 입력해 주세요.',
+      'ok.login': '로그인되었습니다.', 'ok.out': '로그아웃했습니다.',
+      'ok.saved': '분석이 이력에 저장되었습니다.', 'ok.export': '파일을 내려받았습니다.',
+      'ok.deleted': '이력을 삭제했습니다.', 'ok.copied': '복사했습니다.',
+      'err.email': '이메일 주소를 확인해 주세요.', 'err.code': '6자리 코드를 입력해 주세요.',
+      'err.product': '제품·서비스명을 입력해 주세요.', 'err.category': '업종·카테고리를 입력해 주세요.',
+      'err.net': '서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.',
+      'err.quota': '이번 달 분석 횟수를 모두 사용했습니다. 요금제를 올리면 바로 늘어납니다.',
+      'err.quotaDay': '오늘 사용할 수 있는 횟수를 모두 사용했습니다.',
+      'err.notready': 'AI가 아직 서버에 연결되지 않았습니다. 운영자에게 알려 주세요.',
+      'btn.busy': '처리 중…',
+      'h.open': '열기', 'h.del': '삭제', 'h.confirmDel': '이 이력을 삭제할까요? 되돌릴 수 없습니다.',
+      'r.summary': '핵심 요약', 'r.market': '시장 규모 · 성장 · 기회', 'r.marketS': '카테고리와 지역 기준 추정',
+      'r.comp': '경쟁사 비교', 'r.compS': '포지셔닝·가격대·강점·약점',
+      'r.swot': 'SWOT · 차별화', 'r.swotS': '내부 역량과 외부 환경',
+      'r.strat': '수익화 · GTM · 리스크', 'r.stratS': '가격 구조, 진출 순서, 법률 체크',
+      'r.export': '내보내기', 'r.exportMd': '.md 로 저장', 'r.exportDoc': '.doc 로 저장', 'r.exportCsv': '.csv 비교표',
+      'r.savedTag': '이력 저장됨', 'r.modelTag': 'AI',
+      'r.size': '시장 규모', 'r.growth': '성장 동향', 'r.opps': '진입 기회',
+      'r.thName': '경쟁사', 'r.thPos': '포지셔닝', 'r.thPrice': '가격대', 'r.thStr': '강점', 'r.thWeak': '약점',
+      'r.s': '강점', 'r.w': '약점', 'r.o': '기회', 'r.t': '위협',
+      'r.diff': '차별화 전략', 'r.money': '수익화 모델', 'r.gtm': '초기 GTM', 'r.risk': '리스크 · 대응', 'r.legal': '법률 · 규제 체크',
+      'r.langNote': '이 리포트는 {lang}로 생성되었습니다.',
+      'r.reopen': '이력에서 연 리포트입니다.',
+      'r.none': '항목이 비어 있습니다.',
+      'r.exported': '내보냄', 'r.conf': '참고용', 'r.issued': '작성일',
+      'acct.email': '이메일', 'acct.plan': '요금제', 'acct.left': '남은 분석', 'acct.until': '이용 기간', 'acct.admin': '운영자',
+      'acct.logout': '로그아웃', 'acct.delete': '계정 삭제', 'acct.deleteNote': '계정과 이력을 삭제합니다. 되돌릴 수 없습니다.',
+      'acct.deleteConfirm': '계정을 삭제할까요? 저장된 분석 이력도 함께 삭제됩니다.',
+      'acct.none': '로그인되어 있지 않습니다.',
+      'p.free': '무료', 'p.starter': 'Starter', 'p.pro': 'Pro', 'p.month': '월', 'p.freeCredits': '가입 시 3회',
+      'p.perMonth': '{n}회 / 월', 'p.current': '현재 요금제', 'p.pay': 'PayPal로 결제', 'p.choose': '이 요금제로 시작',
+      'p.inquiry': '견적 요청', 'p.badge': '가장 많이 선택', 'p.noLink': '결제 링크 준비 중',
+      'p.ref': '주문번호', 'p.amount': '금액', 'p.openPay': 'PayPal 결제 창 열기', 'p.keep': '이 주문번호를 결제 메모에 남기면 자동으로 연결됩니다.',
+      'p.paid': '결제 후 잔여 횟수가 늘어납니다. 반영은 보통 몇 분 안에 됩니다.',
+      'p.contact': '문의', 'p.perMan': '월', 'p.credits': '분석 {n}회',
+      'p.f1': 'AI 시장·경쟁사 분석', 'p.f2': '4개 섹션 리포트', 'p.f3': '.md / .doc / .csv 내보내기', 'p.f4': '이력 저장',
+      'p.f5': '이메일 코드 로그인', 'p.f6': '월 {n}회 분석', 'p.f7': '우선 처리', 'p.f8': '팀 공유용 리포트',
+      'pay.order': '주문', 'pay.close': '닫기', 'pay.pending': '결제 대기', 'pay.title2': '결제 안내',
+      't.err': '문제가 생겼습니다.'
+    },
+    en: {
+      'app.tag': 'AI business research',
+      'btn.pricing': 'Plans', 'btn.signin': 'Sign in',
+      'hero.h1a': 'Enter one product —', 'hero.h1b': 'get a market, competitor and strategy report',
+      'hero.p': 'AI pulls together market size and growth, a competitor comparison, SWOT, monetization and go-to-market strategy, plus legal risks. Export to .md / .doc / .csv and keep every analysis in your account.',
+      'hero.pt1t': 'Market size, growth, entry', 'hero.pt1d': 'with estimates by category and region',
+      'hero.pt2t': 'Competitor table', 'hero.pt2d': 'positioning, price band, strengths, weaknesses',
+      'hero.pt3t': 'SWOT and differentiation', 'hero.pt3d': 'where you can win',
+      'hero.pt4t': 'Monetization, GTM, risks', 'hero.pt4d': 'pricing model, first-customer path, legal checks',
+      'auth.title': 'Start with your email',
+      'auth.sub': 'No password — we email you a 6-digit code. New accounts include 3 free analyses.',
+      'auth.email': 'Email', 'auth.name': 'Name (optional)', 'auth.send': 'Email me a code',
+      'auth.code': '6-digit code from your email', 'auth.verify': 'Sign in',
+      'auth.resend': 'Resend code', 'auth.back': 'Change email',
+      'nav.new': 'New analysis', 'nav.history': 'History',
+      'f.title': 'What to research', 'f.sub': 'The AI works on the server with only what you type here',
+      'f.product': 'Product or service *', 'f.category': 'Industry / category *',
+      'f.region': 'Target market', 'f.region_kr': 'Korea', 'f.region_gl': 'Global', 'f.region_both': 'Both',
+      'f.competitors': 'Competitors (optional, comma-separated)', 'f.notes': 'Reference URLs or notes (optional)',
+      'f.quota': 'Analyses left', 'f.run': 'Run market & competitor research', 'f.upgrade': 'Get more',
+      'f.costNote': 'One analysis uses one credit. Failed calls are refunded automatically.',
+      'r.emptyT': 'No report yet',
+      'r.emptyD': 'Add a product and its category on the left, then run. A full report takes 30–60 seconds.',
+      'r.loadingT': 'Researching…',
+      'r.loadingD': 'Pulling market data, competitors, SWOT and strategy together (usually 30–90s)',
+      'h.title': 'History', 'h.sub': 'Earlier analyses saved to your account. Open one to read it again.',
+      'h.empty': 'No analyses yet. Run your first one.',
+      'disc': 'This is AI-generated reference analysis. Market figures are model estimates and may differ from the latest official data. Do not use it as the sole basis for investment or business decisions. Legal items are general information, not legal advice.',
+      'disc2': 'AI-based reference market analysis. No legal warranty is given for investment or business decisions, or for the latest market figures.',
+      'foot.terms': 'Terms', 'foot.privacy': 'Privacy', 'foot.contact': 'Contact',
+      'acct.title': 'My account',
+      'p.title': 'Plans and payment', 'p.sub': 'One analysis uses one credit. The 3 free analyses are granted once at sign-up.',
+      'p.legal': 'Payment is handled by PayPal (business account). Card details never pass through this app. An order number is recorded automatically and your credits increase once it is confirmed. Taxes (if any) are shown on the PayPal screen.',
+      'pay.title': 'Your order is ready',
+      'ok.send': 'We emailed you a 6-digit code. It is valid for 10 minutes.',
+      'ok.login': 'Signed in.', 'ok.out': 'Signed out.',
+      'ok.saved': 'Analysis saved to your history.', 'ok.export': 'File downloaded.',
+      'ok.deleted': 'Record deleted.', 'ok.copied': 'Copied.',
+      'err.email': 'Check the email address.', 'err.code': 'Enter the 6-digit code.',
+      'err.product': 'Enter the product or service name.', 'err.category': 'Enter the industry or category.',
+      'err.net': 'Could not reach the server. Please try again shortly.',
+      'err.quota': 'You have used every analysis in this period. Upgrade to continue.',
+      'err.quotaDay': 'You have used today\'s allowance.',
+      'err.notready': 'AI is not connected on the server yet. Please tell the operator.',
+      'btn.busy': 'Working…',
+      'h.open': 'Open', 'h.del': 'Delete', 'h.confirmDel': 'Delete this record? This cannot be undone.',
+      'r.summary': 'Executive summary', 'r.market': 'Market size, growth, opportunity', 'r.marketS': 'Estimates by category and region',
+      'r.comp': 'Competitor comparison', 'r.compS': 'positioning, price band, strengths, weaknesses',
+      'r.swot': 'SWOT & differentiation', 'r.swotS': 'internal capabilities, external environment',
+      'r.strat': 'Monetization, GTM, risks', 'r.stratS': 'pricing, sequencing, legal checks',
+      'r.export': 'Export', 'r.exportMd': 'Save as .md', 'r.exportDoc': 'Save as .doc', 'r.exportCsv': '.csv comparison',
+      'r.savedTag': 'Saved to history', 'r.modelTag': 'AI',
+      'r.size': 'Market size', 'r.growth': 'Growth', 'r.opps': 'Entry opportunities',
+      'r.thName': 'Competitor', 'r.thPos': 'Positioning', 'r.thPrice': 'Price band', 'r.thStr': 'Strengths', 'r.thWeak': 'Weaknesses',
+      'r.s': 'Strengths', 'r.w': 'Weaknesses', 'r.o': 'Opportunities', 'r.t': 'Threats',
+      'r.diff': 'Differentiation', 'r.money': 'Monetization', 'r.gtm': 'Go-to-market', 'r.risk': 'Risks & mitigation', 'r.legal': 'Legal & compliance',
+      'r.langNote': 'This report was generated in {lang}.',
+      'r.reopen': 'Opened from your history.',
+      'r.none': 'Nothing recorded here.',
+      'r.exported': 'Exported', 'r.conf': 'reference', 'r.issued': 'Generated',
+      'acct.email': 'Email', 'acct.plan': 'Plan', 'acct.left': 'Analyses left', 'acct.until': 'Paid until', 'acct.admin': 'operator',
+      'acct.logout': 'Sign out', 'acct.delete': 'Delete account', 'acct.deleteNote': 'Deletes the account and its history. This cannot be undone.',
+      'acct.deleteConfirm': 'Delete your account? Saved analyses are deleted too.',
+      'acct.none': 'Not signed in.',
+      'p.free': 'Free', 'p.starter': 'Starter', 'p.pro': 'Pro', 'p.month': 'mo', 'p.freeCredits': '3 at sign-up',
+      'p.perMonth': '{n} analyses / mo', 'p.current': 'Current plan', 'p.pay': 'Pay with PayPal', 'p.choose': 'Start this plan',
+      'p.inquiry': 'Request invoice', 'p.badge': 'Most chosen', 'p.noLink': 'Payment link pending',
+      'p.ref': 'Order no.', 'p.amount': 'Amount', 'p.openPay': 'Open PayPal checkout', 'p.keep': 'Keep this order number in the PayPal note and it links automatically.',
+      'p.paid': 'Credits increase after payment — usually within minutes.',
+      'p.contact': 'Contact', 'p.perMan': 'per month', 'p.credits': '{n} analyses',
+      'p.f1': 'AI market & competitor research', 'p.f2': '4-section report', 'p.f3': '.md / .doc / .csv export', 'p.f4': 'Saved history',
+      'p.f5': 'Email-code sign-in', 'p.f6': '{n} analyses per month', 'p.f7': 'Priority processing', 'p.f8': 'Reports to share with a team',
+      'pay.order': 'Order', 'pay.close': 'Close', 'pay.pending': 'Awaiting payment', 'pay.title2': 'Payment',
+      't.err': 'Something went wrong.'
+    }
+  };
+  var PH = {
+    ko: { inEmail: 'you@company.com', inName: '홍길동', fProduct: '중소기업 경비정산 SaaS', fCategory: 'B2B SaaS · 재무/회계', fComp: '예: 리뷰가드, 스프레드시트 직접 관리', fNotes: '참고 URL, 현재 가격, 타깃 고객 등 자유롭게 적어 주세요' },
+    en: { inEmail: 'you@company.com', inName: 'Jane Lee', fProduct: 'Expense SaaS for SMBs', fCategory: 'B2B SaaS · finance', fComp: 'e.g. Ramp, Expensify, spreadsheets', fNotes: 'Reference URLs, current price, target customer — anything useful' }
+  };
+  function T(k) {
+    var d = D[LANG][k];
+    if (d === undefined) d = D.ko[k];
+    return d === undefined ? k : d;
+  }
+  function Tn(k, n) { return str(T(k)).replace('{n}', str(n)); }
+
+  function applyI18n() {
+    var els = document.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < els.length; i++) {
+      var key = els[i].getAttribute('data-i18n');
+      if (key) els[i].textContent = T(key);
+    }
+    var ph = PH[LANG] || PH.ko;
+    Object.keys(ph).forEach(function (id) { var e = $(id); if (e) e.setAttribute('placeholder', ph[id]); });
+    var seg = $('langSeg').getElementsByTagName('button');
+    for (var j = 0; j < seg.length; j++) {
+      seg[j].className = seg[j].getAttribute('data-lang') === LANG ? 'on' : '';
+    }
+    document.documentElement.setAttribute('lang', LANG);
+    var lb = $('acctLabel');
+    if (lb) {
+      if (S.token && S.user) lb.textContent = str(S.user.email).split('@')[0] || T('btn.signin');
+      else lb.textContent = T('btn.signin');
+    }
+  }
+
+  /* ───────── toast / inline messages ───────── */
+  function toast(msg, kind) {
+    var holder = $('toastHolder');
+    var t = h('div', 'toast' + (kind ? ' ' + kind : ''), msg);
+    holder.appendChild(t);
+    setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 4200);
+  }
+  function setMsg(id, msg, kind) {
+    var box = $(id);
+    if (!box) return;
+    clear(box);
+    if (!msg) return;
+    var n = h('div', 'note ' + (kind || 'info'));
+    add(n, h('span', null, kind === 'err' ? '!' : kind === 'ok' ? '✓' : 'i'));
+    add(n, h('span', null, msg));
+    box.appendChild(n);
+  }
+
+  /* ───────── state ───────── */
+  var S = {
+    token: '', user: null, record: null, region: 'kr',
+    tab: 'new', histOpen: '', busy: false, config: null
+  };
+  try { S.token = localStorage.getItem('mi.token') || ''; } catch (e) { }
+  try { var rawU = localStorage.getItem('mi.user'); S.user = rawU ? JSON.parse(rawU) : null; } catch (e) { S.user = null; }
+
+  function persist() {
+    try {
+      if (S.token) localStorage.setItem('mi.token', S.token); else localStorage.removeItem('mi.token');
+      if (S.user) localStorage.setItem('mi.user', JSON.stringify(S.user)); else localStorage.removeItem('mi.user');
+    } catch (e) { }
+  }
+
+  /* ───────── api ───────── */
+  function api(action, payload) {
+    var body = { action: action };
+    if (payload) Object.keys(payload).forEach(function (k) { if (payload[k] !== undefined) body[k] = payload[k]; });
+    if (S.token) body.token = S.token;
+    return fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(body),
+      redirect: 'follow'
+    }).then(function (r) { return r.text(); }).then(function (txt) {
+      var d = null;
+      try { d = JSON.parse(txt); } catch (e) { d = null; }
+      if (!d || typeof d !== 'object') throw new Error(T('err.net'));
+      if (!d.ok) {
+        var er = d.error || {};
+        var err = new Error(er.message || er.code || T('t.err'));
+        err.code = er.code || '';
+        err.meta = er;
+        throw err;
+      }
+      return d.data || {};
+    });
+  }
+
+  /* ───────── shell ───────── */
+  function showGate() {
+    $('boot').hidden = true;
+    $('gate').hidden = false;
+    $('app').hidden = true;
+    $('btnPricing').hidden = true;
+    $('credChip').hidden = true;
+    $('btnAcct').className = 'pill';
+  }
+  function showApp() {
+    $('boot').hidden = true;
+    $('gate').hidden = true;
+    $('app').hidden = false;
+    $('btnPricing').hidden = false;
+    $('credChip').hidden = false;
+    $('btnAcct').className = 'pill on';
+    applyI18n();
+    renderQuota();
+    renderAccount();
+  }
+
+  function renderQuota() {
+    var chip = $('credChip'), fill = $('quotaFill'), meter = $('quotaMeter'), txt = $('quotaText');
+    if (!S.user) { chip.hidden = true; return; }
+    var rem = (S.user.remaining && S.user.remaining.analyses) || 0;
+    var lim = (S.user.quota && S.user.quota.credits) || 0;
+    var used = (S.user.usage && S.user.usage.analyses) || 0;
+    chip.hidden = false;
+    chip.textContent = T('f.quota') + ' ' + rem + (lim ? ' / ' + lim : '');
+    chip.className = 'credchip' + (rem <= 0 ? ' out' : (lim && rem <= Math.max(1, Math.ceil(lim * 0.2)) ? ' low' : ''));
+    if (fill) {
+      var pct = lim ? Math.min(100, Math.round((used / lim) * 100)) : (rem ? 0 : 100);
+      fill.style.width = pct + '%';
+      meter.className = 'meter' + (pct >= 100 ? ' full' : pct >= 80 ? ' warn' : '');
+    }
+    if (txt) txt.textContent = rem + ' / ' + (lim || '∞');
+  }
+
+  /* ───────── account modal ───────── */
+  function renderAccount() {
+    var box = $('acctBody');
+    if (!box) return;
+    clear(box);
+    if (!S.user) {
+      box.appendChild(h('p', 'small muted', T('acct.none')));
+      return;
+    }
+    var u = S.user;
+    function line(k, v) {
+      var d = h('div', 'acctline');
+      add(d, h('span', 'k', k));
+      add(d, h('span', 'v', v));
+      return d;
+    }
+    box.appendChild(line(T('acct.email'), u.email));
+    box.appendChild(line(T('acct.plan'), (u.planName || 'Free') + (u.admin ? ' · ' + T('acct.admin') : '')));
+    box.appendChild(line(T('acct.left'), str((u.remaining && u.remaining.analyses) || 0) + ' / ' + str((u.quota && u.quota.credits) || 0)));
+    if (u.periodEnd) box.appendChild(line(T('acct.until'), fmtDate(u.periodEnd)));
+    var row = h('div', 'btnrow mt14');
+    var bOut = h('button', 'btn ghost mini', T('acct.logout'));
+    bOut.type = 'button';
+    bOut.onclick = function () { doLogout(); };
+    var bDel = h('button', 'btn ghost mini', T('acct.delete'));
+    bDel.type = 'button';
+    bDel.onclick = function () {
+      if (!window.confirm(T('acct.deleteConfirm'))) return;
+      api('account/delete', { confirm: 'DELETE' }).then(function () {
+        doLocalSignout(); toast(T('ok.out'), 'ok');
+      }).catch(function (e) { toast(e.message, 'err'); });
+    };
+    row.appendChild(bOut); row.appendChild(bDel);
+    box.appendChild(row);
+    box.appendChild(h('p', 'legal', T('acct.deleteNote')));
+  }
+
+  function doLocalSignout() {
+    S.token = ''; S.user = null; S.record = null; persist(); closeAll(); showGate();
+  }
+  function doLogout() {
+    if (!S.token) { doLocalSignout(); return; }
+    api('auth/logout').then(function () { doLocalSignout(); toast(T('ok.out'), 'ok'); })
+      .catch(function () { doLocalSignout(); });
+  }
+
+  /* ───────── auth ───────── */
+  var pendingEmail = '';
+  function sendCode() {
+    var email = ($('inEmail').value || '').trim();
+    var name = ($('inName').value || '').trim();
+    if (!email || email.indexOf('@') < 1) { setMsg('authMsg', T('err.email'), 'err'); $('inEmail').focus(); return; }
+    var b = $('btnSend');
+    b.disabled = true; var old = b.textContent; b.textContent = T('btn.busy');
+    api('auth/request', { email: email, name: name, locale: LANG }).then(function (d) {
+      pendingEmail = d.email || email;
+      $('authStep1').hidden = true;
+      $('authStep2').hidden = false;
+      $('authSentTo').textContent = T('ok.send') + ' (' + pendingEmail + ')';
+      setMsg('authMsg', '', '');
+      $('inCode').value = ''; $('inCode').focus();
+      b.disabled = false; b.textContent = old;
+    }).catch(function (e) {
+      setMsg('authMsg', e.message || T('err.net'), 'err');
+      b.disabled = false; b.textContent = old;
+    });
+  }
+  function verifyCode() {
+    var code = ($('inCode').value || '').replace(/\D/g, '');
+    if (code.length !== 6) { setMsg('authMsg', T('err.code'), 'err'); return; }
+    var b = $('btnVerify');
+    b.disabled = true; var old = b.textContent; b.textContent = T('btn.busy');
+    api('auth/verify', { email: pendingEmail, code: code, name: ($('inName').value || '').trim(), locale: LANG }).then(function (d) {
+      S.token = d.token; S.user = d.user; persist();
+      b.disabled = false; b.textContent = old;
+      clear($('authMsg'));
+      showApp();
+      switchTab('new');
+      loadHistory();
+      toast(T('ok.login'), 'ok');
+    }).catch(function (e) {
+      setMsg('authMsg', e.message || T('err.net'), 'err');
+      b.disabled = false; b.textContent = old;
+    });
+  }
+
+  /* ───────── tabs ───────── */
+  function switchTab(name) {
+    S.tab = name;
+    var btns = document.querySelectorAll('.tabs button');
+    for (var i = 0; i < btns.length; i++) btns[i].className = btns[i].getAttribute('data-tab') === name ? 'on' : '';
+    $('paneNew').hidden = name !== 'new';
+    $('paneHist').hidden = name !== 'history';
+    if (name === 'history') loadHistory();
+  }
+  function setRegion(r) {
+    S.region = r;
+    var bs = $('fRegion').getElementsByTagName('button');
+    for (var i = 0; i < bs.length; i++) bs[i].className = bs[i].getAttribute('data-r') === r ? 'on' : '';
+  }
+
+  /* ───────── analysis ───────── */
+  function runAnalysis() {
+    if (S.busy) return;
+    var product = ($('fProduct').value || '').trim();
+    var category = ($('fCategory').value || '').trim();
+    if (!product) { setMsg('formMsg', T('err.product'), 'err'); $('fProduct').focus(); return; }
+    if (!category) { setMsg('formMsg', T('err.category'), 'err'); $('fCategory').focus(); return; }
+    if (!S.token) { showGate(); return; }
+    if (S.user && S.user.remaining && S.user.remaining.analyses <= 0) {
+      setMsg('formMsg', T('err.quota'), 'err');
+      openModal('mPlan');
+      renderPricing();
+      return;
+    }
+    setMsg('formMsg', '', '');
+    S.busy = true;
+    var b = $('btnRun'); b.disabled = true;
+    $('repEmpty').hidden = true; $('repBox').hidden = true; $('repLoading').hidden = false;
+    var prog = $('progFill'), pct = 0;
+    prog.style.width = '6%';
+    var timer = setInterval(function () {
+      pct = Math.min(92, pct + (pct < 45 ? 6 : pct < 75 ? 3 : 1));
+      prog.style.width = pct + '%';
+    }, 900);
+
+    api('analyze', {
+      product: product, category: category, region: S.region,
+      competitors: ($('fComp').value || '').trim(), notes: ($('fNotes').value || '').trim(), lang: LANG
+    }).then(function (d) {
+      clearInterval(timer); prog.style.width = '100%';
+      S.record = d.record || null;
+      if (d.user) { S.user = d.user; persist(); renderQuota(); renderAccount(); }
+      $('repLoading').hidden = true;
+      renderReport(S.record, { fresh: true });
+      toast(T('ok.saved'), 'ok');
+      loadHistory();
+    }).catch(function (e) {
+      clearInterval(timer);
+      $('repLoading').hidden = true;
+      $('repEmpty').hidden = false;
+      var msg = e.message || T('err.net');
+      if (e.code === 'QUOTA_MONTH' || e.code === 'QUOTA_PERIOD') msg = T('err.quota');
+      if (e.code === 'QUOTA_DAY') msg = T('err.quotaDay');
+      if (e.code === 'AI_NOT_CONFIGURED') msg = T('err.notready');
+      setMsg('formMsg', msg, 'err');
+      if (e.code === 'QUOTA_MONTH' || e.code === 'QUOTA_PERIOD') { renderPricing(); openModal('mPlan'); }
+      api('me').then(function (d2) { if (d2.user) { S.user = d2.user; persist(); renderQuota(); } }).catch(function () { });
+    }).then(function () {
+      S.busy = false; b.disabled = false;
+    });
+  }
+
+  /* ───────── report rendering (all nodes via textContent) ───────── */
+  function card(icon, title, sub) {
+    var c = h('div', 'card');
+    var head = h('div', 'card-h');
+    add(head, h('div', 'ico', icon));
+    var tw = h('div');
+    add(tw, h('h3', null, title));
+    if (sub) add(tw, h('small', null, sub));
+    add(head, tw);
+    add(c, head);
+    return c;
+  }
+  function bulletList(items, cls) {
+    var ul = h('ul', 'bul' + (cls ? ' ' + cls : ''));
+    var list = arr(items);
+    if (!list.length) { add(ul, h('li', null, T('r.none'))); return ul; }
+    for (var i = 0; i < list.length; i++) {
+      var li = h('li');
+      add(li, h('i', null, '›'));
+      var sp = h('span');
+      add(sp, h('span', null, str(list[i])));
+      add(li, sp);
+      add(ul, li);
+    }
+    return ul;
+  }
+  function kvRow(k, v) {
+    var r = h('div', 'row');
+    add(r, h('div', 'k', k));
+    var txt = str(v);
+    add(r, h('div', 'v', txt || T('r.none')));
+    return r;
+  }
+
+  function renderReport(rec, opts) {
+    var box = $('repBox');
+    clear(box);
+    $('repEmpty').hidden = true;
+    if (!rec) { $('repEmpty').hidden = false; return; }
+    opts = opts || {};
+
+    /* header */
+    var head = h('div', 'card rep-head-card');
+    var top = h('div', 'rep-head');
+    var tw = h('div');
+    add(tw, h('h2', null, str(rec.product) || '—'));
+    var meta = h('div', 'rep-meta');
+    add(meta, h('span', 'tag b', str(rec.category) || '—'));
+    add(meta, h('span', 'tag', regionLabel(rec.region)));
+    add(meta, h('span', 'tag', fmtDate(rec.at, true)));
+    if (rec.model) add(meta, h('span', 'tag', T('r.modelTag') + ' · ' + str(rec.model)));
+    if (opts.fresh) add(meta, h('span', 'tag g', T('r.savedTag')));
+    if (opts.fromHistory) add(meta, h('span', 'tag', T('r.reopen')));
+    add(tw, meta);
+    add(top, tw);
+    add(head, top);
+
+    var exports = h('div', 'btnrow mt14');
+    var b1 = h('button', 'btn mini', T('r.exportMd')); b1.type = 'button';
+    b1.onclick = function () { exportMd(rec); };
+    var b2 = h('button', 'btn mini', T('r.exportDoc')); b2.type = 'button';
+    b2.onclick = function () { exportDoc(rec); };
+    var b3 = h('button', 'btn mini', T('r.exportCsv')); b3.type = 'button';
+    b3.onclick = function () { exportCsv(rec); };
+    exports.appendChild(h('span', 'small muted', T('r.export')));
+    exports.appendChild(b1); exports.appendChild(b2); exports.appendChild(b3);
+    add(head, exports);
+    if (rec.notes) {
+      var nn = h('div', 'note info mt14');
+      add(nn, h('span', null, 'i'));
+      add(nn, h('span', null, str(rec.notes)));
+      add(head, nn);
+    }
+    box.appendChild(head);
+
+    var langNote = '';
+    if (rec.lang && rec.lang !== LANG) {
+      langNote = Tn('r.langNote', '').replace('{lang}', rec.lang === 'en' ? 'English' : '한국어');
+    }
+
+    /* summary */
+    var cSum = card('≡', T('r.summary'));
+    if (langNote) {
+      var ln = h('div', 'note info'); add(ln, h('span', null, 'i')); add(ln, h('span', null, langNote));
+      add(cSum, ln);
+    }
+    add(cSum, h('p', 'summary' + (langNote ? ' mt10' : ''), str(rec.summary) || T('r.none')));
+    box.appendChild(cSum);
+
+    /* market */
+    var mk = rec.market || {};
+    var cMk = card('①', T('r.market'), T('r.marketS'));
+    var kv = h('div', 'kv');
+    add(kv, kvRow(T('r.size'), mk.size));
+    add(kv, kvRow(T('r.growth'), mk.growth));
+    add(cMk, kv);
+    add(cMk, h('div', 'k mt14', T('r.opps')));
+    add(cMk, bulletList(mk.opportunities));
+    box.appendChild(cMk);
+
+    /* competitors */
+    var comps = arr(rec.competitors);
+    var cCp = card('②', T('r.comp'), T('r.compS'));
+    if (!comps.length) {
+      add(cCp, h('p', 'small muted', T('r.none')));
+    } else {
+      var wrap = h('div');
+      wrap.style.overflowX = 'auto';
+      var tb = h('table', 'cmp');
+      var thead = h('thead'); var trh = h('tr');
+      [T('r.thName'), T('r.thPos'), T('r.thPrice'), T('r.thStr'), T('r.thWeak')].forEach(function (t) { add(trh, h('th', null, t)); });
+      add(thead, trh); add(tb, thead);
+      var tbody = h('tbody');
+      comps.forEach(function (c) {
+        var tr = h('tr');
+        var td1 = h('td'); add(td1, h('b', null, str(c.name) || '—')); add(tr, td1);
+        add(tr, h('td', null, str(c.positioning)));
+        add(tr, h('td', null, str(c.price)));
+        add(tr, h('td', null, str(c.strengths)));
+        add(tr, h('td', null, str(c.weaknesses)));
+        add(tbody, tr);
+      });
+      add(tb, tbody);
+      add(wrap, tb);
+      add(cCp, wrap);
+    }
+    box.appendChild(cCp);
+
+    /* swot */
+    var sw = rec.swot || {};
+    var cSw = card('③', T('r.swot'), T('r.swotS'));
+    var grid = h('div', 'swot');
+    var defs = [['s', 'S', T('r.s'), sw.strengths], ['w', 'W', T('r.w'), sw.weaknesses], ['o', 'O', T('r.o'), sw.opportunities], ['t', 'T', T('r.t'), sw.threats]];
+    defs.forEach(function (d) {
+      var bx = h('div', 'box ' + d[0]);
+      var hh = h('h4');
+      add(hh, h('span', null, d[1] + ' ·'));
+      add(hh, h('span', null, d[2]));
+      add(bx, hh);
+      add(bx, bulletList(d[3], d[0] === 'w' ? 'w' : d[0] === 't' ? 'n' : ''));
+      add(grid, bx);
+    });
+    add(cSw, grid);
+    if (str(rec.strategy && rec.strategy.differentiation)) {
+      var dif = h('div', 'note ok mt14');
+      add(dif, h('span', null, '★'));
+      var sp = h('span');
+      add(sp, h('b', null, T('r.diff') + ' — '));
+      add(sp, h('span', null, str(rec.strategy.differentiation)));
+      add(dif, sp);
+      add(cSw, dif);
+    }
+    box.appendChild(cSw);
+
+    /* strategy */
+    var st = rec.strategy || {};
+    var cSt = card('④', T('r.strat'), T('r.stratS'));
+    add(cSt, h('div', 'k', T('r.money')));
+    add(cSt, bulletList(st.monetization));
+    add(cSt, h('div', 'k mt14', T('r.gtm')));
+    add(cSt, bulletList(st.gtm));
+    var risks = arr(st.risks);
+    add(cSt, h('div', 'k mt14', T('r.risk')));
+    if (!risks.length) {
+      add(cSt, h('p', 'small muted', T('r.none')));
+    } else {
+      var rk = h('div', 'kv mt6');
+      risks.forEach(function (r) {
+        if (typeof r === 'string') { add(rk, kvRow(T('r.risk'), r)); return; }
+        add(rk, kvRow(str(r.risk), str(r.mitigation)));
+      });
+      add(cSt, rk);
+    }
+    add(cSt, h('div', 'k mt14', T('r.legal')));
+    add(cSt, bulletList(st.legal, 'n'));
+    box.appendChild(cSt);
+
+    var disc = h('div', 'note warn mt14');
+    add(disc, h('span', null, '!'));
+    add(disc, h('span', null, T('disc')));
+    box.appendChild(disc);
+
+    $('repBox').hidden = false;
+    if (opts.scroll !== false) { try { $('repBox').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { } }
+  }
+
+  function regionLabel(r) {
+    if (r === 'global') return T('f.region_gl');
+    if (r === 'both') return T('f.region_both');
+    return T('f.region_kr');
+  }
+
+  /* ───────── exports ───────── */
+  function download(name, mime, text) {
+    try {
+      var blob = new Blob([text], { type: mime });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1200);
+      toast(T('ok.export'), 'ok');
+    } catch (e) { toast(T('t.err'), 'err'); }
+  }
+  function safeName(rec, ext) {
+    var base = str(rec.product).replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, '-').slice(0, 40);
+    if (!base) base = 'market-intel';
+    var d = rec.at ? new Date(rec.at) : new Date();
+    var stamp = d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate());
+    return base + '-' + stamp + '.' + ext;
+  }
+  function buildMd(rec) {
+    var L = [];
+    L.push('# ' + str(rec.product) + ' — ' + T('r.market'));
+    L.push('');
+    L.push('- ' + T('f.category') + ': ' + str(rec.category));
+    L.push('- ' + T('f.region') + ': ' + regionLabel(rec.region));
+    L.push('- ' + T('r.issued') + ': ' + fmtDate(rec.at, true));
+    if (rec.id) L.push('- ID: ' + str(rec.id));
+    L.push('');
+    L.push('## ' + T('r.summary'));
+    L.push('');
+    L.push(str(rec.summary));
+    L.push('');
+    var mk = rec.market || {};
+    L.push('## ' + T('r.market'));
+    L.push('');
+    L.push('**' + T('r.size') + '**: ' + str(mk.size));
+    L.push('');
+    L.push('**' + T('r.growth') + '**: ' + str(mk.growth));
+    L.push('');
+    L.push('**' + T('r.opps') + '**');
+    arr(mk.opportunities).forEach(function (o) { L.push('- ' + str(o)); });
+    L.push('');
+    L.push('## ' + T('r.comp'));
+    L.push('');
+    L.push('| ' + T('r.thName') + ' | ' + T('r.thPos') + ' | ' + T('r.thPrice') + ' | ' + T('r.thStr') + ' | ' + T('r.thWeak') + ' |');
+    L.push('| --- | --- | --- | --- | --- |');
+    arr(rec.competitors).forEach(function (c) {
+      L.push('| ' + mdCell(c.name) + ' | ' + mdCell(c.positioning) + ' | ' + mdCell(c.price) + ' | ' + mdCell(c.strengths) + ' | ' + mdCell(c.weaknesses) + ' |');
+    });
+    L.push('');
+    var sw = rec.swot || {};
+    L.push('## ' + T('r.swot'));
+    L.push('');
+    [['r.s', sw.strengths], ['r.w', sw.weaknesses], ['r.o', sw.opportunities], ['r.t', sw.threats]].forEach(function (p) {
+      L.push('### ' + T(p[0]));
+      arr(p[1]).forEach(function (x) { L.push('- ' + str(x)); });
+      L.push('');
+    });
+    var st = rec.strategy || {};
+    L.push('## ' + T('r.strat'));
+    L.push('');
+    if (st.differentiation) { L.push('**' + T('r.diff') + '**: ' + str(st.differentiation)); L.push(''); }
+    L.push('### ' + T('r.money'));
+    arr(st.monetization).forEach(function (x) { L.push('- ' + str(x)); });
+    L.push('');
+    L.push('### ' + T('r.gtm'));
+    arr(st.gtm).forEach(function (x) { L.push('- ' + str(x)); });
+    L.push('');
+    L.push('### ' + T('r.risk'));
+    arr(st.risks).forEach(function (r) {
+      if (typeof r === 'string') L.push('- ' + str(r));
+      else L.push('- **' + str(r.risk) + '** → ' + str(r.mitigation));
+    });
+    L.push('');
+    L.push('### ' + T('r.legal'));
+    arr(st.legal).forEach(function (x) { L.push('- ' + str(x)); });
+    L.push('');
+    L.push('---');
+    L.push(T('disc'));
+    return L.join('\n');
+  }
+  function mdCell(v) { return str(v).replace(/\|/g, '\\|').replace(/\n+/g, ' '); }
+
+  function buildCsv(rec) {
+    function q(v) { var s = str(v).replace(/\r?\n/g, ' '); return '"' + s.replace(/"/g, '""') + '"'; }
+    var rows = [[T('r.thName'), T('r.thPos'), T('r.thPrice'), T('r.thStr'), T('r.thWeak')]];
+    arr(rec.competitors).forEach(function (c) { rows.push([c.name, c.positioning, c.price, c.strengths, c.weaknesses]); });
+    return '\ufeff' + rows.map(function (r) { return r.map(q).join(','); }).join('\r\n') + '\r\n';
+  }
+
+  function buildDoc(rec) {
+    function e(s) { return str(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    var b = [];
+    b.push('<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>' + e(rec.product) + '</title>');
+    b.push('<style>body{font-family:"Malgun Gothic",sans-serif;font-size:11pt;line-height:1.5;color:#111}h1{font-size:19pt}h2{font-size:14pt;margin-top:18pt;border-bottom:1px solid #ccc;padding-bottom:3pt}h3{font-size:11.5pt;margin-top:12pt}table{border-collapse:collapse;width:100%;font-size:9.5pt}th,td{border:1px solid #999;padding:5pt;vertical-align:top}th{background:#eee;text-align:left}.meta{color:#555;font-size:9.5pt}.dis{color:#666;font-size:8.5pt;margin-top:18pt}</style></head><body>');
+    b.push('<h1>' + e(rec.product) + '</h1>');
+    b.push('<p class="meta">' + e(rec.category) + ' · ' + e(regionLabel(rec.region)) + ' · ' + e(fmtDate(rec.at, true)) + (rec.id ? ' · ' + e(rec.id) : '') + '</p>');
+    b.push('<h2>' + e(T('r.summary')) + '</h2><p>' + e(rec.summary) + '</p>');
+    var mk = rec.market || {};
+    b.push('<h2>' + e(T('r.market')) + '</h2>');
+    b.push('<h3>' + e(T('r.size')) + '</h3><p>' + e(mk.size) + '</p>');
+    b.push('<h3>' + e(T('r.growth')) + '</h3><p>' + e(mk.growth) + '</p>');
+    b.push('<h3>' + e(T('r.opps')) + '</h3><ul>' + arr(mk.opportunities).map(function (o) { return '<li>' + e(o) + '</li>'; }).join('') + '</ul>');
+    b.push('<h2>' + e(T('r.comp')) + '</h2><table><tr><th>' + e(T('r.thName')) + '</th><th>' + e(T('r.thPos')) + '</th><th>' + e(T('r.thPrice')) + '</th><th>' + e(T('r.thStr')) + '</th><th>' + e(T('r.thWeak')) + '</th></tr>');
+    arr(rec.competitors).forEach(function (c) {
+      b.push('<tr><td><b>' + e(c.name) + '</b></td><td>' + e(c.positioning) + '</td><td>' + e(c.price) + '</td><td>' + e(c.strengths) + '</td><td>' + e(c.weaknesses) + '</td></tr>');
+    });
+    b.push('</table>');
+    var sw = rec.swot || {};
+    b.push('<h2>' + e(T('r.swot')) + '</h2>');
+    [['r.s', sw.strengths], ['r.w', sw.weaknesses], ['r.o', sw.opportunities], ['r.t', sw.threats]].forEach(function (p) {
+      b.push('<h3>' + e(T(p[0])) + '</h3><ul>' + arr(p[1]).map(function (x) { return '<li>' + e(x) + '</li>'; }).join('') + '</ul>');
+    });
+    var st = rec.strategy || {};
+    b.push('<h2>' + e(T('r.strat')) + '</h2>');
+    if (st.differentiation) b.push('<h3>' + e(T('r.diff')) + '</h3><p>' + e(st.differentiation) + '</p>');
+    b.push('<h3>' + e(T('r.money')) + '</h3><ul>' + arr(st.monetization).map(function (x) { return '<li>' + e(x) + '</li>'; }).join('') + '</ul>');
+    b.push('<h3>' + e(T('r.gtm')) + '</h3><ul>' + arr(st.gtm).map(function (x) { return '<li>' + e(x) + '</li>'; }).join('') + '</ul>');
+    b.push('<h3>' + e(T('r.risk')) + '</h3><ul>' + arr(st.risks).map(function (r) {
+      return '<li>' + (typeof r === 'string' ? e(r) : '<b>' + e(r.risk) + '</b> — ' + e(r.mitigation)) + '</li>';
+    }).join('') + '</ul>');
+    b.push('<h3>' + e(T('r.legal')) + '</h3><ul>' + arr(st.legal).map(function (x) { return '<li>' + e(x) + '</li>'; }).join('') + '</ul>');
+    b.push('<p class="dis">' + e(T('disc')) + '</p></body></html>');
+    return b.join('');
+  }
+
+  function exportMd(rec) { download(safeName(rec, 'md'), 'text/markdown;charset=utf-8', buildMd(rec)); }
+  function exportDoc(rec) { download(safeName(rec, 'doc'), 'application/msword;charset=utf-8', buildDoc(rec)); }
+  function exportCsv(rec) { download(safeName(rec, 'csv'), 'text/csv;charset=utf-8', buildCsv(rec)); }
+
+  /* ───────── history ───────── */
+  function loadHistory() {
+    if (!S.token) return;
+    api('history/list').then(function (d) {
+      var items = arr(d.items);
+      var list = $('histList');
+      clear(list);
+      $('histEmpty').hidden = items.length > 0;
+      items.forEach(function (it) {
+        var row = h('div', 'hitem');
+        var t = h('div', 't');
+        add(t, h('b', null, str(it.product) || '—'));
+        add(t, h('span', null, str(it.category) + ' · ' + regionLabel(it.region) + ' · ' + fmtDate(it.at, true)));
+        add(row, t);
+        var del = h('button', 'del', '✕');
+        del.type = 'button';
+        del.title = T('h.del');
+        del.onclick = function (ev) {
+          ev.stopPropagation();
+          if (!window.confirm(T('h.confirmDel'))) return;
+          api('history/delete', { id: it.id }).then(function () {
+            toast(T('ok.deleted'), 'ok');
+            if (S.histOpen === it.id) { S.histOpen = ''; var hd = $('histDetail'); clear(hd); }
+            loadHistory();
+          }).catch(function (e) { toast(e.message, 'err'); });
+        };
+        add(row, del);
+        row.onclick = function () { openHistory(it.id); };
+        list.appendChild(row);
+      });
+    }).catch(function () { });
+  }
+  function openHistory(id) {
+    S.histOpen = id;
+    api('history/get', { id: id }).then(function (d) {
+      switchTab('new');
+      var box = $('repBox');
+      S.record = d.record;
+      $('paneNew').hidden = false;
+      $('paneHist').hidden = true;
+      renderReport(d.record, { fromHistory: true });
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { }
+    }).catch(function (e) { toast(e.message, 'err'); });
+  }
+
+  /* ───────── plans / payment ───────── */
+  function openModal(id) { $(id).hidden = false; }
+  function closeAll() {
+    ['mAcct', 'mPlan', 'mPay'].forEach(function (id) { var m = $(id); if (m) m.hidden = true; });
+  }
+  function planData() {
+    var cfg = S.config;
+    if (cfg && arr(cfg.plans).length) return cfg.plans;
+    return [
+      { id: 'free', name: T('p.free'), priceM: 0, credits: 3, lifetime: true },
+      { id: 'starter', name: 'Starter', priceM: 29, credits: 30 },
+      { id: 'pro', name: 'Pro', priceM: 79, credits: 150 }
+    ];
+  }
+  function renderPricing() {
+    var grid = $('planGrid');
+    clear(grid);
+    var plans = planData();
+    var paypal = (S.config && S.config.paypal) || {};
+    var cur = (S.user && S.user.plan) || 'free';
+    plans.forEach(function (p) {
+      var el = h('div', 'plan' + (p.id === 'pro' ? ' hot' : ''));
+      if (p.id === 'pro') add(el, h('div', 'badge', T('p.badge')));
+      add(el, h('h4', null, p.name));
+      var pr = h('div', 'price');
+      add(pr, h('span', null, p.priceM ? '$' + p.priceM : '$0'));
+      add(pr, h('small', null, p.priceM ? ' / ' + T('p.month') : ''));
+      add(el, pr);
+      add(el, h('div', 'bignum', p.id === 'free' ? T('p.freeCredits') : Tn('p.perMonth', p.credits)));
+      var ul = h('ul', 'feat');
+      var feats = p.id === 'free'
+        ? [T('p.f1'), T('p.f2'), T('p.f3'), T('p.f4')]
+        : [T('p.f1'), Tn('p.f6', p.credits), T('p.f3'), T('p.f4'), p.id === 'pro' ? T('p.f7') : T('p.f5')];
+      feats.forEach(function (f) { var li = h('li'); add(li, h('i', null, '✓')); add(li, h('span', null, f)); add(ul, li); });
+      add(el, ul);
+      var btn = h('button', 'btn' + (p.id === cur ? '' : ' primary'), p.id === cur ? T('p.current') : (p.id === 'free' ? T('p.free') : T('p.choose')));
+      btn.type = 'button';
+      if (p.id === cur || p.id === 'free') { btn.disabled = true; }
+      else {
+        var linked = paypal[p.id] !== false;
+        btn.onclick = function () { startCheckout(p.id, linked); };
+        if (!linked) { btn.textContent = T('p.inquiry'); }
+      }
+      add(el, btn);
+      grid.appendChild(el);
+    });
+  }
+  function startCheckout(plan, linked) {
+    var btn = null;
+    setMsg('planMsg', '', '');
+    api('checkout', { plan: plan }).then(function (d) {
+      if (d.mode === 'paypal' && d.url) {
+        showPay(d);
+        try { window.open(d.url, '_blank', 'noopener'); } catch (e) { }
+      } else {
+        showPay(d);
+      }
+    }).catch(function (e) { setMsg('planMsg', e.message, 'err'); });
+  }
+  function showPay(d) {
+    var body = $('payBody');
+    clear(body);
+    var o = d.order || {};
+    $('payTitle').textContent = T('pay.title');
+    var box = h('div', 'orderbox');
+    function line(k, v) {
+      var r = h('div', 'acctline');
+      add(r, h('span', 'k', k));
+      add(r, h('span', 'v', v));
+      return r;
+    }
+    add(box, line(T('p.ref'), str(o.ref)));
+    add(box, line(T('acct.plan'), str(o.planName || o.plan)));
+    add(box, line(T('p.amount'), '$' + str(o.amount) + ' ' + str(o.currency || 'USD')));
+    body.appendChild(box);
+    if (d.mode === 'paypal' && d.url) {
+      var row = h('div', 'btnrow mt14');
+      var a = h('a', 'btn primary', T('p.openPay'));
+      a.href = d.url; a.target = '_blank'; a.rel = 'noopener';
+      row.appendChild(a);
+      body.appendChild(row);
+      body.appendChild(h('p', 'legal', T('p.keep') + ' ' + T('p.paid')));
+    } else {
+      var n = h('div', 'note warn mt14');
+      add(n, h('span', null, '!'));
+      add(n, h('span', null, (d.note || '') + ' ' + T('p.contact') + ': ' + str(d.support || '')));
+      body.appendChild(n);
+    }
+    openModal('mPay');
+  }
+
+  /* ───────── boot ───────── */
+  function boot() {
+    applyI18n();
+    $('verLabel').textContent = 'v' + VERSION;
+    api('config').then(function (d) { S.config = d; }).catch(function () { });
+    if (!S.token) { showGate(); return; }
+    api('me').then(function (d) {
+      S.user = d.user; persist(); showApp(); loadHistory();
+      if (S.config) renderPricing();
+    }).catch(function (e) {
+      if (e.code === 'INVALID_TOKEN' || e.code === 'NO_USER' || e.code === 'TOKEN_REVOKED' || e.code === 'AUTH_REQUIRED') {
+        S.token = ''; S.user = null; persist();
+      }
+      showGate();
+    });
+  }
+
+  /* ───────── events ───────── */
+  function wire() {
+    $('btnSend').onclick = sendCode;
+    $('btnVerify').onclick = verifyCode;
+    $('btnResend').onclick = sendCode;
+    $('btnBack').onclick = function () {
+      $('authStep1').hidden = false; $('authStep2').hidden = true;
+      setMsg('authMsg', '', ''); $('inEmail').focus();
+    };
+    $('inCode').onkeydown = function (ev) { if (ev.keyCode === 13) { ev.preventDefault(); verifyCode(); } };
+    $('inEmail').onkeydown = function (ev) { if (ev.keyCode === 13) { ev.preventDefault(); sendCode(); } };
+
+    var seg = $('langSeg').getElementsByTagName('button');
+    for (var i = 0; i < seg.length; i++) {
+      seg[i].onclick = function () {
+        LANG = this.getAttribute('data-lang');
+        try { localStorage.setItem('mi.lang', LANG); } catch (e) { }
+        applyI18n();
+        if (S.user) { showApp(); renderQuota(); }
+        if (S.record) renderReport(S.record, { fromHistory: true, scroll: false });
+        if (S.config) renderPricing();
+        renderAccount();
+      };
+    }
+
+    $('btnAcct').onclick = function () {
+      if (!S.token) { showGate(); return; }
+      renderAccount(); openModal('mAcct');
+    };
+    $('btnPricing').onclick = function () { renderPricing(); setMsg('planMsg', '', ''); openModal('mPlan'); };
+    $('btnUpgrade').onclick = function () { renderPricing(); setMsg('planMsg', '', ''); openModal('mPlan'); };
+
+    var closes = document.querySelectorAll('[data-close]');
+    for (var c = 0; c < closes.length; c++) {
+      closes[c].onclick = function () { var id = this.getAttribute('data-close'); var m = $(id); if (m) m.hidden = true; };
+    }
+    ['mAcct', 'mPlan', 'mPay'].forEach(function (id) {
+      var m = $(id);
+      m.onclick = function (ev) { if (ev.target === m) m.hidden = true; };
+    });
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeAll(); });
+
+    var tabs = document.querySelectorAll('.tabs button');
+    for (var t = 0; t < tabs.length; t++) {
+      tabs[t].onclick = function () { switchTab(this.getAttribute('data-tab')); };
+    }
+    var rbs = $('fRegion').getElementsByTagName('button');
+    for (var r = 0; r < rbs.length; r++) {
+      rbs[r].onclick = function () { setRegion(this.getAttribute('data-r')); };
+    }
+    $('form').onsubmit = function (ev) { ev.preventDefault(); runAnalysis(); };
+  }
+
+  function registerSW() {
+    if (!('serviceWorker' in navigator)) return;
+    try { navigator.serviceWorker.register('sw.js').catch(function () { }); } catch (e) { }
+  }
+
+  wire();
+  boot();
+  registerSW();
+})();
+
+</script>
+</body>
+</html>
