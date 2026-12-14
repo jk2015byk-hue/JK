@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DollarHub 24H — 글로벌 달러 수익 허브</title>
-<meta name="description" content="방치형 대역폭·GPU, 고단가 설문, AI 데이터 작업, 암호화폐 스테이킹까지 41개 달러 수익 플랫폼의 실제 출금 조건과 현실 수익 범위. 내 지갑·계좌 정산 허브 포함.">
+<meta name="description" content="방치형 대역폭·GPU, 고단가 설문, AI 데이터 작업, 암호화폐 스테이킹까지 46개 달러 수익 플랫폼의 실제 출금 조건과 현실 수익 범위. 내 지갑·계좌 정산 허브 포함.">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TGmm5zqH1I2lN8+5vIs/7sDfA8a5rNIlxmhl5wazmCA='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://open.er-api.com https://api.coingecko.com https://api.upbit.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1C1iaXoEERTiV4JOVU8Dl/9BTD0ZjGhZ1denxyP1wmI='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://open.er-api.com https://api.coingecko.com https://api.upbit.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -529,7 +529,7 @@ footer b{color:var(--ink-2)}
   <section id="view-find" hidden>
     <div class="hero">
       <h1 data-i18n-html="heroH1">24시간 돌아가는 <em>달러 수익</em>을 한 화면에</h1>
-      <p data-i18n="heroP">방치형 대역폭·GPU부터 고단가 설문, AI 데이터 작업, 암호화폐 스테이킹까지 — 2026년 12월 공식 페이지로 확인한 41개 플랫폼의 실제 출금 조건과 현실적인 수익 범위를 비교합니다.</p>
+      <p data-i18n="heroP">방치형 대역폭·GPU부터 고단가 설문, AI 데이터 작업, 암호화폐 스테이킹까지 — 2026년 12월 공식 페이지로 확인한 46개 플랫폼의 실제 출금 조건과 현실적인 수익 범위를 비교합니다.</p>
       <div class="stats">
         <div class="stat"><b id="statCount">38</b><span data-i18n="stat1">수록 플랫폼</span></div>
         <div class="stat"><b>5</b><span data-i18n="stat2">수익 카테고리</span></div>
@@ -769,7 +769,7 @@ footer b{color:var(--ink-2)}
 <script>
 /* DollarHub 24H — 플랫폼 데이터 / platform data (2026-12-04 조사 기준)
    모든 문구는 [한국어, English] 쌍. monthly/hourly: USD. */
-const UPDATED = "2026-12-13";
+const UPDATED = "2026-12-14";
 
 const CATS = [
   { id: "all", name: ["전체", "All"], icon: "◎" },
@@ -1288,6 +1288,103 @@ const PLATFORMS = [
     src: ["Pawns.app 안내(2026): 대역폭 공유 종료 / 고객센터: 최소 $5·4% 수수료", "Pawns.app (2026): bandwidth sharing ended / help: $5 minimum, 4% fee"]
   },
 
+  {
+    id: "userlytics", name: "Userlytics", cat: "survey",
+    sub: ["사용성 테스트", "Usability tests"],
+    sum: ["웹·앱·프로토타입을 말로 설명하며 테스트, 건당 $10~50. 결제는 PayPal 하나뿐이고 PayPal이 되는 국가면 참여 가능(한국 포함). 승인 후 약 15일이 지나 격주 금요일에 입금.", "Test websites, apps and prototypes while thinking aloud for $10–50 per study. PayPal is the only payout rail, and any PayPal country can join — Korea included. Money lands about 15 days after approval, on a biweekly Friday."],
+    kr: "yes", cn: "blocked", status: "live",
+    url: "https://www.userlytics.com/",
+    min: 0, minT: ["최소 금액 비공개 (PayPal 정산)", "No published minimum (PayPal payouts)"],
+    pay: [["PayPal"], ["PayPal"]],
+    monthly: [10, 120], hourly: [20, 50], difficulty: 1,
+    dev: ["PC(웹캠·마이크) · iOS · Android", "PC (webcam/mic) · iOS · Android"],
+    setup: ["가입 + 연습 테스트 15분", "15 min signup and practice test"],
+    pros: [
+      ["건당 $10~50 — 유저테스트 중 단가가 높은 편", "$10–50 per study — high end for usability testing"],
+      ["PayPal 지원 국가면 참여 가능(한국 가능, 공식 도움말)", "Any PayPal country can join, Korea included (official help page)"],
+      ["승인 후 약 15일 → 격주 금요일 PayPal 입금", "Paid about 15 days after approval, on a biweekly Friday"],
+      ["가입·연습 테스트 외 비용 없음", "No cost beyond signup and a practice test"]
+    ],
+    cons: [
+      ["출금 수단이 PayPal 하나뿐", "PayPal is the only payout option"],
+      ["영어 테스트 비중이 높음 — 말로 설명해야 함", "Most tests run in English and need spoken commentary"],
+      ["스크리닝 탈락이 잦음", "Frequent screen-outs"],
+      ["최소 금액·정산 주기가 문서마다 다르게 보임", "Minimum and schedule are not stated consistently"]
+    ],
+    steps: [
+      ["가입 후 연습 테스트 제출", "Sign up and submit the practice test"],
+      ["PayPal 계정 연결(한국 계정 가능)", "Connect a PayPal account (Korean accounts work)"],
+      ["프로필(직업·기기·관심사) 채우기", "Fill the profile: job, devices, interests"],
+      ["초대 온 테스트를 영어로 설명하며 수행", "Take invited tests, narrating in English"],
+      ["승인 후 격주 금요일 입금 확인", "Check for the payout on the next biweekly Friday"],
+    ],
+    src: ["Userlytics 고객센터(2026-11-26): PayPal만·PayPal 지원 국가면 참여 가능 / 테스터 페이지·요율 정리(2026-11): 건당 $10~50, 승인 후 약 15일 뒤 금요일·격주 정산", "Userlytics help center (2026-11-26): PayPal only, any PayPal country / tester page and rate roundups (2026-11): $10–50 per study, ~15 days then a biweekly Friday"]
+  },
+  {
+    id: "playtestcloud", name: "PlaytestCloud", cat: "survey",
+    sub: ["게임 플레이테스트", "Game playtesting"],
+    sum: ["모바일·PC 게임을 영어로 말하면서 플레이하면 15분+설문에 $5~9. Tremendous로 PayPal·기프트카드, 최소 금액 없이 3일 내 지급. 다만 모집 대부분이 미국·영국·캐나다라 한국 초대는 드묾.", "Play a pre-release game while narrating in English: $5–9 for a 15-minute test plus survey. Paid through Tremendous (PayPal or gift cards) within 3 days with no minimum — but most tests recruit US/UK/Canada players, so Korea invites are rare."],
+    kr: "maybe", cn: "blocked", status: "live",
+    url: "https://www.playtestcloud.com/",
+    min: 0, minT: ["최소 없음 (Tremendous → PayPal·기프트카드)", "No minimum (Tremendous → PayPal or gift cards)"],
+    pay: [["PayPal (Tremendous 경유)", "기프트카드·가상카드"], ["PayPal via Tremendous", "Gift cards / virtual cards"]],
+    monthly: [0, 20], hourly: [20, 36], difficulty: 1,
+    dev: ["iOS · Android · Windows PC", "iOS · Android · Windows PC"],
+    setup: ["가입 + 무보수 온보딩(영어 설명 녹음) 20~30분", "Sign up plus unpaid onboarding with English narration, 20–30 min"],
+    pros: [
+      ["15분 테스트 $5~9, 잘 마치면 3일 내 지급", "$5–9 per 15-minute test, paid within 3 days if done well"],
+      ["최소 출금 없음 — 매 테스트마다 수령", "No payout threshold — redeem after every test"],
+      ["전 세계에서 가입 가능(공식 FAQ)", "Anyone worldwide can join (official FAQ)"],
+      ["게임을 평소 즐기면 프로필이 바로 맞음", "A real gaming habit quickly matches profiles"]
+    ],
+    cons: [
+      ["한국 초대가 드묾 — 미국·영국·캐나다 중심 모집", "Few Korea invites; recruiting centers on the US, UK and Canada"],
+      ["온보딩은 무보수", "Onboarding is unpaid"],
+      ["녹음 내내 영어로 말해야 함(조용한 방·마이크)", "Continuous English narration needs a quiet room and mic"],
+      ["한 번에 한 테스트, 초대가 자동 배정이라 예측 불가", "Invites are auto-assigned; timing is unpredictable"]
+    ],
+    steps: [
+      ["playtestcloud.com에서 테스터 가입", "Sign up as a tester at playtestcloud.com"],
+      ["앱 설치 후 온보딩 녹음 완료", "Install the app and finish the onboarding recording"],
+      ["기기·보유 게임·보상 정보 프로필 채우기", "Fill the profile: devices, games, reward details"],
+      ["초대 메일의 테스트를 영어로 설명하며 수행", "Take invited tests narrating in English"],
+      ["Tremendous 메일에서 PayPal 또는 기프트카드 선택", "Redeem via Tremendous to PayPal or a gift card"],
+    ],
+    src: ["PlaytestCloud 테스터 FAQ(2026-08-21 전 세계 가입·2026-10-27 보상·2026-09-01 Tremendous): 15분 $5~9, 최소 없음, 3일 내, US·UK·CA 중심 모집", "PlaytestCloud tester FAQ (2026-08-21 worldwide, 2026-10-27 rewards, 2026-09-01 Tremendous): $5–9 per 15 min, no minimum, within 3 days, US/UK/CA-centric"]
+  },
+  {
+    id: "betatesting", name: "BetaTesting", cat: "survey",
+    sub: ["앱·제품 베타테스트", "Beta & product testing"],
+    sum: ["2012년부터 운영. 앱·AI 제품·하드웨어를 45~60분 써 보고 의견을 내면 보통 $15~30. Tremendous로 PayPal·계좌·기프트카드(현금 환전은 6%·최소 $1 수수료), 테스트 종료 후 7~14일. 18세 이상 전 세계, 초대는 월 0~5건.", "Running since 2012. Use an app, AI product or device for 45–60 minutes and give feedback for a typical $15–30. Paid through Tremendous (PayPal, bank, gift cards — 6% and $1 minimum on cash), 7–14 days after the test ends. 18+ worldwide, with 0–5 invites a month."],
+    kr: "yes", cn: "blocked", status: "live",
+    url: "https://betatesting.com/beta-testers",
+    min: 0, minT: ["최소 없음 (현금 환전 시 6%·최소 $1)", "No minimum (cash redemption costs 6%, $1 minimum)"],
+    pay: [["Tremendous → PayPal", "계좌이체", "Visa·기프트카드"], ["Tremendous → PayPal", "Bank transfer", "Visa/gift cards"]],
+    monthly: [0, 60], hourly: [15, 30], difficulty: 1,
+    dev: ["PC · iOS · Android (테스트별 상이)", "PC · iOS · Android (varies by test)"],
+    setup: ["프로필(기기·관심사) 작성 10분", "10 min profile: devices and interests"],
+    pros: [
+      ["45~60분 테스트 보통 $15~30, 다주 테스트는 더 큼", "$15–30 typical for 45–60 minutes; multi-week studies pay more"],
+      ["Tremendous 200개국 이상 — PayPal·계좌·기프트카드", "Tremendous in 200+ countries: PayPal, bank, gift cards"],
+      ["18세 이상이면 전 세계 지원(공식 FAQ)", "Anyone 18+ can join, per the official FAQ"],
+      ["앱·AI 제품·실물 하드웨어까지 과제가 다양", "Tasks span apps, AI products and physical hardware"]
+    ],
+    cons: [
+      ["월 0~5건 — 꾸준한 수입은 불가(공식 명시)", "0–5 invites a month; the site says it is not steady income"],
+      ["현금 환전 시 6%·최소 $1 → $20 이상 모아 환전이 유리", "6% and a $1 minimum on cash — redeem at $20+"],
+      ["미국 기반, 테스트 대부분 영어", "US-based; most tests run in English"],
+      ["신원 확인(신분증) 요구될 수 있음", "ID verification can be requested"]
+    ],
+    steps: [
+      ["betatesting.com에서 테스터 프로필 생성", "Create a tester profile at betatesting.com"],
+      ["기기 목록·관심사·인구통계 채우기", "Fill devices, interests and demographics"],
+      ["초대 메일의 테스트 조건(시간·보상) 확인 후 지원", "Check each invite's time and reward, then apply"],
+      ["테스트 수행 후 상세 피드백 제출", "Do the test and submit detailed feedback"],
+      ["종료 7~14일 뒤 Tremendous에서 PayPal로 환전", "Redeem to PayPal via Tremendous 7–14 days after it ends"],
+    ],
+    src: ["BetaTesting 고객센터(2026-08-22 결제 수단·2025-01-10 지급): Tremendous 200개국, 종료 후 7~14일, 현금 6%·최소 $1 / 참가자 약관(2026-06-26): 18세 이상·월 0~5건", "BetaTesting help center (2026-08-22 payments, 2025-01-10 timing): Tremendous in 200+ countries, 7–14 days, 6% and $1 on cash / participant terms (2026-06-26): 18+, 0–5 invites a month"]
+  },
+
   /* ───────────── C. AI 작업 / AI work ───────────── */
   {
     id: "outlier", name: "Outlier AI", cat: "ai",
@@ -1782,6 +1879,38 @@ const PLATFORMS = [
     src: ["TELUS Digital FAQ·Hyperwallet 안내: 월 인보이스·최대 30영업일·PayPal/계좌 / 공고(2026-12-11): Media Search Analyst - Korean(Korea), 한국 1년 거주·애플 ID / 단가(2026-11-21 집계): 국가별 추정 $3.50~$18.60", "TELUS Digital FAQ/Hyperwallet: monthly invoice, up to 30 business days, PayPal or bank / listing (2026-12-11): Media Search Analyst - Korean (Korea), 1-year residency, Apple ID / rates (2026-11-21 roundup): $3.50–$18.60 estimated by country"]
   },
 
+  {
+    id: "kled", name: "Kled AI", cat: "ai",
+    sub: ["아이폰 데이터 수집", "iPhone data tasks"],
+    sum: ["아이폰 앱에서 사진·영상·음성·짧은 과제를 올리면 AI 학습 데이터로 팔려 건당 현금. 12-13 재게시된 '한국어 대화' 과제는 20분 대화에 $8.30(≈$25/시간), 검수 3~5영업일 뒤 PayPal·Venmo로 출금.", "Upload photos, videos, audio or short tasks from an iPhone and get paid per accepted item. The 'Conversations in Korean' task (reposted Dec 13) pays $8.30 per ~20-minute conversation (≈$25/hr), with cash-out via PayPal or Venmo after a 3–5 business day review."],
+    kr: "yes", cn: "caution", status: "live",
+    url: "https://kled.ai/",
+    min: 0, minT: ["공개 최소 없음 (건별 적립 → PayPal 출금)", "No published minimum (per-task credit, PayPal cash-out)"],
+    pay: [["PayPal", "Venmo"], ["PayPal", "Venmo"]],
+    monthly: [5, 80], hourly: [8, 25], difficulty: 1,
+    dev: ["iPhone 전용(iOS 18.6+) — 안드로이드 미지원", "iPhone only (iOS 18.6+); no Android app"],
+    setup: ["앱 설치 후 5분, 인터뷰 없음", "5 minutes in the app, no interview"],
+    pros: [
+      ["한국어 대화 20분 $8.30 — 전 세계 한국어 화자 대상(12-13 공고)", "$8.30 per ~20-min Korean conversation, open worldwide to Korean speakers (Dec 13 posting)"],
+      ["인터뷰·최소 시간 없이 앱에서 바로 과제 선택", "No interview or minimum hours — pick a task in the app"],
+      ["App Store 4.6(평가 2.4천)·기여자 50만 명, 개발사 Nitrility", "App Store 4.6 from 2.4k ratings, 500k+ contributors, by Nitrility"]
+    ],
+    cons: [
+      ["과제·단가가 지역과 수요에 따라 달라 한국 과제는 들쭉날쭉", "Tasks and rates vary by location and demand — Korean tasks come and go"],
+      ["검수 3~5영업일, 거절되면 무급", "3–5 business day review; rejected items pay nothing"],
+      ["Venmo는 한국 미지원 → PayPal로만 출금", "Venmo is not available in Korea — PayPal only"],
+      ["사진 대량 업로드는 건당 가치가 낮다는 후기 다수", "Reviews report low value for bulk photo uploads"]
+    ],
+    steps: [
+      ["App Store에서 Kled 설치(kled.ai/app)", "Install Kled from the App Store (kled.ai/app)"],
+      ["계정 생성·18세 이상 확인", "Create an account and confirm you are 18+"],
+      ["Tasks에서 'Conversations in Korean' 찾기", "Find 'Conversations in Korean' under Tasks"],
+      ["동의를 받은 상대와 3~60분 대화 녹음·화자 표시 후 제출", "Record a 3–60 min conversation with a consenting partner, mark speakers, submit"],
+      ["검수 통과 후 PayPal로 출금", "Cash out to PayPal once accepted"],
+    ],
+    src: ["Kled App Store(2026-12): iPhone 전용·PayPal/Venmo·검수 3~5영업일·기여자 50만 / 공고(2026-12-13 재게시 kled.ai 'Conversations in Korean'): $8.30/건·약 20분·전 세계 한국어 화자", "Kled App Store (Dec 2026): iPhone only, PayPal/Venmo, 3–5 business day review, 500k+ contributors / posting (reposted 2026-12-13, kled.ai 'Conversations in Korean'): $8.30 per ~20-min conversation, worldwide Korean speakers"]
+  },
+
   /* ───────────── E. 암호화폐 / crypto ───────────── */
   {
     id: "upbit-staking", name: "업비트 스테이킹", cat: "crypto",
@@ -2021,6 +2150,38 @@ const PLATFORMS = [
       ["의심 토큰은 상호작용하지 않기", "Never interact with unsolicited tokens"]
     ],
     src: ["Galxe·Layer3 보안 분석(2026-07): 무제한 승인·Permit 서명·시빌 필터", "Galxe/Layer3 security reviews (2026-07): approvals, Permit signatures, sybil filters"]
+  },
+  {
+    id: "silencio", name: "Silencio AI (USDC·SLC)", cat: "crypto",
+    sub: ["음성 데이터 DePIN", "Voice-data DePIN"],
+    sum: ["폰으로 음성을 녹음·전사해 AI 학습 데이터로 팔고 USDC로 받는 마켓. 12-14 한국어 캠페인(단독·2인 대화·긴급)이 열려 있고 승인 음성은 시간당 기본 $10. 단 고객이 사야 지급되며 최소 10분·화이트리스트 승인이 필요. 누적 USDC 지급 $260,685.", "Record or transcribe speech on your phone and get paid in USDC when AI labs buy the data. Korean campaigns (solo, two-person conversation, urgent) were live on Dec 14, with a $10/hour base for accepted audio — but payment waits for a buyer, and you need 10+ minutes of data plus whitelist approval. $260,685 in USDC paid out to date."],
+    kr: "yes", cn: "caution", status: "caution",
+    url: "https://ai.silencio.store/",
+    min: 0, minT: ["최소 10분 녹음 + 화이트리스트 승인 (USDC 지갑)", "10+ minutes of data plus whitelist approval (USDC wallet)"],
+    pay: [["USDC (Base 지갑)"], ["USDC (Base wallet)"]],
+    monthly: [5, 120], hourly: [5, 20], difficulty: 2,
+    dev: ["iOS · Android 앱", "iOS · Android app"],
+    setup: ["앱 설치·가입 10분, 이후 캠페인 선택", "10 min install and signup, then pick a campaign"],
+    pros: [
+      ["12-14 한국어 캠페인 라이브 — 2인 대화·긴급 USDC 빠른 지급", "Korean campaigns live on Dec 14 — two-person conversation and urgent fast-USDC payouts"],
+      ["승인 음성 기본 $10/시간, 결제는 달러 고정 USDC", "$10/hour base for accepted audio, paid in dollar-pegged USDC"],
+      ["누적 USDC 지급 $260,685 · SLC는 쿠코인·게이트·MEXC·Ourbit 상장(12-12)", "$260,685 in USDC paid out; SLC listed on KuCoin, Gate, MEXC and Ourbit (Dec 12)"],
+      ["선입금·시드구문 요구 없음(지갑은 본인 소유)", "No deposit and no seed phrase request — the wallet stays yours"]
+    ],
+    cons: [
+      ["고객이 사야 지급 — 승인만으로는 입금 아님(플랫폼도 시점 예측 불가 명시)", "Payment depends on a buyer; approval alone pays nothing and the platform says it cannot predict when"],
+      ["최소 10분 녹음·화이트리스트 승인·제출마다 캡차", "10-minute minimum, whitelist approval, and a captcha every few submissions"],
+      ["업비트 USDC는 이더리움·솔라나·Arc만 → Base는 별도 지갑 필요", "Upbit only supports USDC on Ethereum, Solana and Arc — a Base wallet is separate"],
+      ["SLC 보상은 변동성 큰 토큰, 한국 거래소 미상장", "SLC rewards are a volatile token with no Korean exchange listing"]
+    ],
+    steps: [
+      ["ai.silencio.store 또는 silencio.network에서 가입·앱 설치", "Sign up at ai.silencio.store or silencio.network and install the app"],
+      ["USDC를 받을 지갑(Base) 준비", "Prepare a wallet that receives USDC on Base"],
+      ["한국어 캠페인 선택 — 단독·2인 대화·전사 중 하나", "Pick a Korean campaign: solo, two-person conversation, or transcription"],
+      ["10분 이상 녹음·제출(거절 시 무급, 재시도 가능)", "Record 10+ minutes and submit; rejected clips pay nothing but can be redone"],
+      ["화이트리스트 승인 후 USDC 출금", "Withdraw USDC once whitelisted"],
+    ],
+    src: ["Silencio 지급 약관 v1.0(2026-09-21): USDC 지급·제재 목록 기준 지역 제한·최소 출금/수수료 고지 / ai.silencio.store(2026-12-14): 한국어 캠페인·$10/시간·10분 최소·화이트리스트·누적 $260,685 / Ourbit SLC 상장 공지(2026-12-12)", "Silencio payout terms v1.0 (2026-09-21): USDC payment, sanctions-based country limits, minimum and fees shown before confirming / ai.silencio.store (2026-12-14): Korean campaigns, $10/hr, 10-min minimum, whitelist, $260,685 paid / Ourbit SLC listing notice (2026-12-12)"]
   }
 ];
 
@@ -2157,8 +2318,8 @@ const CRYPTO_RULES = [
     tabScam: ["스캠 감별", "Scam check"],
     tabCrypto: ["암호화폐 주의", "Crypto notes"],
     heroH1: ["24시간 돌아가는 <em>달러 수익</em>을 한 화면에", "Every <em>dollar stream</em> that runs while you sleep"],
-    heroP: ["방치형 대역폭·GPU부터 고단가 설문, AI 데이터 작업, 암호화폐 스테이킹까지 — 2026년 12월 공식 페이지로 확인한 41개 플랫폼의 실제 출금 조건과 현실적인 수익 범위를 비교합니다.",
-      "From passive bandwidth and idle GPUs to high-paying surveys, AI data work and crypto staking — 41 platforms checked against official pages in December 2026, with real payout terms and realistic earnings."],
+    heroP: ["방치형 대역폭·GPU부터 고단가 설문, AI 데이터 작업, 암호화폐 스테이킹까지 — 2026년 12월 공식 페이지로 확인한 46개 플랫폼의 실제 출금 조건과 현실적인 수익 범위를 비교합니다.",
+      "From passive bandwidth and idle GPUs to high-paying surveys, AI data work and crypto staking — 46 platforms checked against official pages in December 2026, with real payout terms and realistic earnings."],
     stat1: ["수록 플랫폼", "platforms"],
     stat2: ["수익 카테고리", "categories"],
     stat3: ["최저 출금 한도", "lowest payout"],
