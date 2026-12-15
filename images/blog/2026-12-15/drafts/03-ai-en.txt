@@ -1,0 +1,67 @@
+<p style="font-size:17px;line-height:1.9">December 15, 2026 — Yesterday's AI news had one theme: <b>models that press the buttons for you</b>. China's DeepSeek released an open-weight model that operates a desktop directly, OpenAI opened voice-and-screen control for macOS, Alibaba swept all six blind rankings for video generation, and Microsoft published a way to test an agent's write actions before they touch a real server. Anthropic's survey of 490,000 users showed both faces of adoption: a demand for safety, and a worry about dependency. Here are the five stories, plus Korea's national AI service going live at 10 a.m. today.</p>
+
+<div style="margin:24px 0"><img src="https://jk2015byk-hue.github.io/JK/images/blog/2026-12-15/ai-1.jpg" alt="Macro of a silicon wafer with AI accelerator dies" style="width:100%;height:auto;border-radius:10px"><p style="font-size:13px;color:#777;text-align:center;margin:8px 0 0">The contest has moved from answers to actions (AI-generated image)</p></div>
+
+<h2 style="margin:32px 0 12px;font-size:22px">Today's five AI stories</h2>
+
+<table style="width:100%;border-collapse:collapse;font-size:15px"><tr style="background:#f4f6f8"><th style="border:1px solid #ddd;padding:10px;text-align:left">Story</th><th style="border:1px solid #ddd;padding:10px;text-align:left">Core fact</th><th style="border:1px solid #ddd;padding:10px;text-align:left">Why it matters</th></tr><tr><td style="border:1px solid #ddd;padding:10px">DeepSeek V4.1</td><td style="border:1px solid #ddd;padding:10px">Desktop control, parallel tool calls, MIT weights</td><td style="border:1px solid #ddd;padding:10px">Computer-using AI becomes something you can run locally</td></tr><tr><td style="border:1px solid #ddd;padding:10px">OpenAI Skydive</td><td style="border:1px solid #ddd;padding:10px">Real-time voice + screen control on macOS</td><td style="border:1px solid #ddd;padding:10px">Agents reach into everyday apps</td></tr><tr><td style="border:1px solid #ddd;padding:10px">Alibaba HappyWan</td><td style="border:1px solid #ddd;padding:10px">Sweeps six video categories in blind tests</td><td style="border:1px solid #ddd;padding:10px">China's video models answer back</td></tr><tr><td style="border:1px solid #ddd;padding:10px">Microsoft ToolVisor</td><td style="border:1px solid #ddd;padding:10px">Virtual dry-run of an agent's write calls</td><td style="border:1px solid #ddd;padding:10px">Fewer accidental deletions in production</td></tr><tr><td style="border:1px solid #ddd;padding:10px">Anthropic survey</td><td style="border:1px solid #ddd;padding:10px">Safety 32%, access 27%, dependency worries 44%</td><td style="border:1px solid #ddd;padding:10px">The social cost of AI, measured</td></tr></table>
+
+<h3 style="margin:22px 0 8px;font-size:18px">1) DeepSeek ships a model that clicks for you</h3>
+
+<p style="font-size:16px;line-height:1.9">On December 14 DeepSeek released 'DeepSeek-V4.1-Flash-1214' across web, app and API, and published the weights on Hugging Face and ModelScope under an MIT license. The model pairs a 552-billion-parameter mixture-of-experts backbone with a 196-billion-parameter memory-lookup structure, activating only 8 billion parameters per token at input and 16 billion at generation, with a one-million-token context window.</p>
+
+<p style="font-size:16px;line-height:1.9">The interesting part is how it acts. Through a local runtime called DeepSeek Harness it exchanges screen coordinates and clicks, types, drags and scrolls, and it plugs into external agent tools such as Codex, Claude Code and OpenCode. Company-reported scores are 83.3 on OSWorld V2.1 and 61.1 on Terminal-Bench 4.1, with existing API model names and pricing unchanged. Open weights at this level mean teams can run a computer-using agent on their own hardware instead of renting one.</p>
+
+<div style="margin:24px 0"><img src="https://jk2015byk-hue.github.io/JK/images/blog/2026-12-15/ai-3.jpg" alt="A cursor trail crossing a desktop monitor" style="width:100%;height:auto;border-radius:10px"><p style="font-size:13px;color:#777;text-align:center;margin:8px 0 0">When the model holds the mouse, automation's scope widens (AI-generated image)</p></div>
+
+<h3 style="margin:22px 0 8px;font-size:18px">2) OpenAI's Skydive takes dictation to a new level</h3>
+
+<p style="font-size:16px;line-height:1.9">OpenAI also introduced 'Skydive' for the macOS ChatGPT desktop app, which watches your screen and listens to your voice in real time instead of relying on screenshots taken at intervals. It moves the cursor, opens apps, presses buttons and draws marks on the screen while the conversation continues; moving the mouse or pressing Escape twice returns control immediately.</p>
+
+<p style="font-size:16px;line-height:1.9">It rolls out first to ChatGPT Business Premium worldwide and to Pro subscribers outside the EEA, the UK and Switzerland. Weekly limits come out of the existing ChatGPT and Codex allowance, from five hours a week at the base speed to 25 hours depending on tier. DeepSeek pushed the same idea through open weights; OpenAI is betting on a finished experience.</p>
+
+<h3 style="margin:22px 0 8px;font-size:18px">3) Alibaba's HappyWan wins all six video rankings</h3>
+
+<p style="font-size:16px;line-height:1.9">Artificial Analysis, which runs preference-based blind comparisons, reported on December 14 that Alibaba's 'HappyWan' took first place in all six video leaderboards for 10-second 1080p output — text-to-video, image-to-video and video editing, with and without audio. The previous Wan 3.0 sat outside the top 15 in image-to-video; HappyWan jumped straight to the lead, with an Elo of about 1,247 in editing and 1,197 in text-to-video with audio.</p>
+
+<p style="font-size:16px;line-height:1.9">For anyone making short-form video, the practical reading is simple: the top of the market can change in a single quarter, so keep the pipeline model-agnostic and rerun a cheap quality test every time a new release lands.</p>
+
+<div style="margin:24px 0"><img src="https://jk2015byk-hue.github.io/JK/images/blog/2026-12-15/ai-4.jpg" alt="A video generation workstation" style="width:100%;height:auto;border-radius:10px"><p style="font-size:13px;color:#777;text-align:center;margin:8px 0 0">The 10-second 1080p leaderboard flipped again (AI-generated image)</p></div>
+
+<h3 style="margin:22px 0 8px;font-size:18px">4) Microsoft's ToolVisor dry-runs an agent's writes</h3>
+
+<p style="font-size:16px;line-height:1.9">Microsoft researchers published 'ToolVisor' on arXiv on December 14. Instead of letting an agent's write, update or delete calls hit a real server, it replays them in a session log first and checks the result. Inside Microsoft's Copilot Tuning environment it covered 26 servers and 713 tools and handled 12.28 million tool calls in November 2026 at one customer; on 600 AutomationBench tasks it raised single-attempt pass rates from 48.6% to 77.0%.</p>
+
+<p style="font-size:16px;line-height:1.9">The scariest failure mode for enterprise agents is not a wrong answer but a correct-looking deletion. Simulating the write before committing it is the kind of guardrail that procurement teams will soon ask for by name.</p>
+
+<h3 style="margin:22px 0 8px;font-size:18px">5) Anthropic asked 490,000 users; they asked for safety and admitted worry</h3>
+
+<p style="font-size:16px;line-height:1.9">Anthropic published qualitative research built from conversational interviews with 490,074 Claude and Claude Code users in 180 countries. The most requested item was safer AI development (32%), followed by lower prices and higher limits (27%). High-income regions in North America and Western Europe prioritized safety; emerging regions prioritized access.</p>
+
+<p style="font-size:16px;line-height:1.9">Then the number worth remembering: although no question about dependency was asked, about 44% of respondents — 215,038 people — raised concerns about over-reliance on AI on their own, and 62% of them said they or people around them showed signs of declining thinking skills. Anthropic also released 187,098 anonymized conversations, with consent, for outside research.</p>
+
+<div style="margin:24px 0"><img src="https://jk2015byk-hue.github.io/JK/images/blog/2026-12-15/ai-2.jpg" alt="A hyperscale data center aisle" style="width:100%;height:auto;border-radius:10px"><p style="font-size:13px;color:#777;text-align:center;margin:8px 0 0">Infrastructure, models and safety moved in the same week (AI-generated image)</p></div>
+
+<h2 style="margin:32px 0 12px;font-size:22px">In Korea today: 'Moduui AI' opens to everyone at 10 a.m.</h2>
+
+<p style="font-size:16px;line-height:1.9">Korea's Ministry of Science and ICT, together with SK Telecom, Kakao and KT, launches 'Moduui AI' — a free national AI service — at 10 a.m. on December 15. Without installing an app or creating an account, users reach it by phone call, text message, messenger or TV to ask questions, book KTX train tickets, obtain public certificates, and look up or apply for government benefits.</p>
+
+<ul style="font-size:16px;line-height:1.9;padding-left:20px"><li><b>SK Telecom 'A.ll'</b> — call or text 1532-1000 from any carrier; after identity checks it phones restaurants, clinics and parking offices on your behalf</li><li><b>Kakao 'Toktok Baksa'</b> — train booking, Hangul document editing and public facility reservations inside KakaoTalk and the PC web</li><li><b>KT 'EumCube'</b> — Genie TV, the 100 directory line, Daum portal and mobile web, covering seven areas of daily life</li></ul>
+
+<p style="font-size:16px;line-height:1.9">The claim of '90%-plus of ChatGPT's free tier' is each operator's own assessment, so real accuracy in calls and bookings needs user testing after launch. Still, 'AI without installing anything' could move Korea's adoption numbers faster than any app has.</p>
+
+<h3 style="margin:22px 0 8px;font-size:18px">Worth a line — other news</h3>
+
+<ul style="font-size:16px;line-height:1.9;padding-left:20px"><li>Google and Broadcom discussed a stake in AI cloud provider Nscale tied to purchases of Google's own AI chips, Reuters reported.</li><li>More than 80 US federal, state and local bodies — NASA, the Department of Energy, the Patent Office, the National Park Service, Oak Ridge and the Nevada National Security Site — were hit by AI-assisted hacking that exploited Microsoft software flaws.</li><li>Court documents unsealed in a US copyright case revealed Meta's 'Project Vellum' plan to buy millions of print books, cut off their spines and scan and discard them.</li><li>Anthropic co-founder Tom Brown and his wife pledged to give one personally held Anthropic share to roughly 20 million American children through a tax-advantaged children's account.</li></ul>
+
+<p style="font-size:14px;line-height:1.8;color:#666">Compiled from reports published by 9 a.m. KST on December 15, 2026. Company-reported benchmark figures are self-assessments; check the originals.</p>
+
+<h2 style="margin:32px 0 12px;font-size:22px">Sources</h2><p style="font-size:14px;line-height:1.8;color:#444">
+· KIMKJ AI Research &lt;Global AI Daily Briefing, Dec 15 2026&gt; https://kimkj.com/ai-board/?mod=document&amp;uid=25126 (2026-12-15)<br>
+· TokenPost &lt;Google weighs stake in Nscale tied to AI chip purchases&gt; https://www.tokenpost.kr/news/ai/455204 (2026-12-15)<br>
+· Financial News &lt;JPMorgan: AI infrastructure spending peaks next year&gt; https://www.fnnews.com/news/202612150034313034 (2026-12-15)<br>
+· AI Letter &lt;AI news daily — Oracle results&gt; https://ailetter.ai.kr/ko/markets (2026-12-15)<br>
+· Yonhap &lt;AI-powered hacking hit 80+ US agencies including NASA&gt; https://www.yna.co.kr/view/AKR20261215006100075 (2026-12-15)<br>
+</p>
+
+<div style="margin-top:30px;padding:20px;border:1px solid #e3e3e3;border-radius:14px;background:#fafafa"><p style="margin:0 0 12px;font-weight:700;font-size:17px">One AI briefing a day</p><ul style="font-size:15px;line-height:1.9;margin:0;padding-left:18px"><li>🧭 <b>트렌드·머니 인사이트</b> — 한·영 심층 브리핑: <a href="https://trendmoneyjk.blogspot.com" target="_blank" rel="noopener">trendmoneyjk.blogspot.com</a></li><li>📮 <b>JK의 서브스택</b> — 돈이 되는 흐름을 글로: <a href="https://jkjung.substack.com" target="_blank" rel="noopener">jkjung.substack.com</a></li><li>🧰 <b>JK 앱 허브</b> — 실무 웹앱 20여 종 무료: <a href="https://jk2015byk-hue.github.io/JK/" target="_blank" rel="noopener">jk2015byk-hue.github.io/JK</a></li></ul></div>

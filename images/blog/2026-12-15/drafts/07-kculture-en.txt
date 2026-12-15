@@ -1,0 +1,59 @@
+<p style="font-size:17px;line-height:1.9">December 15, 2026 — Korea's Ministry of Culture, Sports and Tourism published an analysis of 201,288 foreign news articles from the past five years. The verdict is clear: K-pop still pulls a third of all coverage, but animation and character IP coverage grew 7.7 times, beauty 2.2 times and travel 1.9 times. On the same day, the Korea Creative Content Agency's year-end figures — KRW 174.4 trillion in revenue and US$15.55 billion in exports — showed the other face of the boom: the market is growing, but the profit pools in a few companies. Here are the five numbers that explain K-culture today.</p>
+
+<div style="margin:24px 0"><img src="https://jk2015byk-hue.github.io/JK/images/blog/2026-12-15/kc-1.jpg" alt="A wall of foreign newspapers with a magnifying glass" style="width:100%;height:auto;border-radius:10px"><p style="font-size:13px;color:#777;text-align:center;margin:8px 0 0">Twenty thousand articles draw the map of Korean culture (AI-generated image)</p></div>
+
+<h2 style="margin:32px 0 12px;font-size:22px">Five numbers for today</h2>
+
+<table style="width:100%;border-collapse:collapse;font-size:15px"><tr style="background:#f4f6f8"><th style="border:1px solid #ddd;padding:10px;text-align:left">Topic</th><th style="border:1px solid #ddd;padding:10px;text-align:left">Number</th><th style="border:1px solid #ddd;padding:10px;text-align:left">Meaning</th></tr><tr><td style="border:1px solid #ddd;padding:10px">Foreign coverage</td><td style="border:1px solid #ddd;padding:10px">135 outlets, 26 countries, 201,288 articles</td><td style="border:1px solid #ddd;padding:10px">A full five-year corpus analysed with an LLM</td></tr><tr><td style="border:1px solid #ddd;padding:10px">Diversity</td><td style="border:1px solid #ddd;padding:10px">73.8 → 82.1</td><td style="border:1px solid #ddd;padding:10px">Less K-pop concentration, more categories</td></tr><tr><td style="border:1px solid #ddd;padding:10px">Wider interest</td><td style="border:1px solid #ddd;padding:10px">Animation IP 7.7x, beauty 2.2x, travel 1.9x</td><td style="border:1px solid #ddd;padding:10px">From watching to eating, shopping and travelling</td></tr><tr><td style="border:1px solid #ddd;padding:10px">Industry size</td><td style="border:1px solid #ddd;padding:10px">KRW 174.4T revenue, US$15.55B exports</td><td style="border:1px solid #ddd;padding:10px">+15.4% and +17.4% versus 2022</td></tr><tr><td style="border:1px solid #ddd;padding:10px">Company gap</td><td style="border:1px solid #ddd;padding:10px">Game firms: average KRW 24.95B, median KRW 830M</td><td style="border:1px solid #ddd;padding:10px">The hit-versus-revenue mismatch</td></tr></table>
+
+<h3 style="margin:22px 0 8px;font-size:18px">1) What foreign media see — the 'K-everything' era</h3>
+
+<p style="font-size:16px;line-height:1.9">The ministry analysed articles published in 135 outlets across 26 countries between January 1, 2022 and October 10, 2026. Korean culture coverage rose from 36,829 articles in 2022 to 41,524 in 2023 and 46,533 in 2024, dipped to 43,246 in 2025 and reached 33,156 by October 10 this year. A diversity index measuring how evenly coverage spreads across 18 cultural fields improved from 73.8 to 82.1.</p>
+
+<p style="font-size:16px;line-height:1.9">The composition shifted fastest. Coverage of animation and character IP grew 7.7 times in five years, beauty 2.2 times and travel 1.9 times. Terms such as 'K-zombie' and 'K-comic' multiplied, and the umbrella phrase 'K-everything' appeared 13 times between 2022 and 2025 but 42 times in 2026 alone. K-pop still accounts for about a third of cultural coverage (31.2% this year); the share of articles mentioning BTS or Blackpink fell from 52% in 2022 to 36% in 2025 and rose back to 45% this year as BTS returned from military service.</p>
+
+<p style="font-size:16px;line-height:1.9">The most covered Korean title remains 'Squid Game' with 8,626 mentions, followed by 'KPop Demon Hunters' (3,648) and 'Parasite' (3,004). 'Queen of Tears', 'The Glory', 'Crash Landing on You' and 'Extraordinary Attorney Woo' each passed a thousand mentions. In games, the spotlight moved from PUBG to Lies of P, Stellar Blade, inZOI and Crimson Desert; in webtoons, Solo Leveling passed a thousand.</p>
+
+<div style="margin:24px 0"><img src="https://jk2015byk-hue.github.io/JK/images/blog/2026-12-15/kc-2.jpg" alt="A phone showing a vertical comic panel in a subway car" style="width:100%;height:auto;border-radius:10px"><p style="font-size:13px;color:#777;text-align:center;margin:8px 0 0">Webtoon and animation IP became a new pillar of coverage (AI-generated image)</p></div>
+
+<h3 style="margin:22px 0 8px;font-size:18px">2) The K-pop fan becomes a tourist — coverage up 3.4 times</h3>
+
+<p style="font-size:16px;line-height:1.9">Articles describing how interest in Korean pop culture leads to visits, product purchases, Korean food and language learning rose from 6.4 per thousand culture articles in 2022 to 12.3 this year. Coverage linking K-culture to inbound tourism grew most, from 2 to 6.8 per thousand, a 3.4-fold increase, while product-consumption links rose from 1.8 to 3.2. National appetites differ: British outlets lean toward Korean art, German outlets toward literature, French outlets toward film, and Asian outlets toward travel and fashion. Of the 108,895 articles carrying a value judgement, 72.4% were positive.</p>
+
+<h3 style="margin:22px 0 8px;font-size:18px">3) The industry's year: KRW 174 trillion, a median of KRW 830 million</h3>
+
+<p style="font-size:16px;line-height:1.9">KOCCA estimated 2026 content revenue at KRW 174.4 trillion and exports at US$15.55 billion, up 15.4% and 17.4% from 2022. First-half growth was strongest in film (+38.9%), music (+22.8%) and games (+19.3%), with comics and characters at +6.8%, while animation (-0.4%) and broadcast video (-4.3%) shrank.</p>
+
+<p style="font-size:16px;line-height:1.9">The distribution is the problem. Across 816 game developers and publishers the average revenue is KRW 24.95 billion but the median is just KRW 830 million — roughly half earn under KRW 10 billion a year. Nexon passed KRW 1 trillion in overseas revenue on Arc Raiders and Pearl Abyss earns 94% abroad, yet the gains do not spread across the sector.</p>
+
+<p style="font-size:16px;line-height:1.9">Foreign fans are spending more, though. Monthly content consumption rose from 11.6 hours in 2023 to 14.7 hours, up 26.7%, and monthly spend per category climbed from US$10.5 to US$16.6, up 58.1%: fashion US$33.9, beauty US$29.7, Korean language US$29.3, food US$24.9. KOCCA estimates that each additional US$100 million of Hallyu exports lifts related exports by US$202 million, domestic output by KRW 782.4 billion and employment by 3,389 jobs.</p>
+
+<div style="margin:24px 0"><img src="https://jk2015byk-hue.github.io/JK/images/blog/2026-12-15/kc-3.jpg" alt="A game art studio at night" style="width:100%;height:auto;border-radius:10px"><p style="font-size:13px;color:#777;text-align:center;margin:8px 0 0">Games carry half of exports, but profit concentrates (AI-generated image)</p></div>
+
+<h3 style="margin:22px 0 8px;font-size:18px">4) Generative AI adoption at 45.6%</h3>
+
+<p style="font-size:16px;line-height:1.9">In the second quarter of 2026, 45.6% of content businesses said they use generative AI, more than double the 20.0% a year earlier. Games lead at 77.5%, followed by animation at 68.9% and broadcast video at 65.9%; music (28.8%), characters (20.1%) and comics (16.8%) lag.</p>
+
+<p style="font-size:16px;line-height:1.9">KOCCA's six keywords for 2027 reflect that shift: <b>Biz Matrix</b> (combining content with platforms, fandom, commerce and technology), <b>Agent Kim</b> (humans and AI working together), <b>Possible A-rang</b> (audiences co-creating stories with AI characters), <b>You'll Like It</b>, <b>This Is K</b>, and the <b>G.R.I.T strategy</b> of global co-production, user participation and reviving old IP. Micro-dramas were named the flagship example of Biz Matrix.</p>
+
+<div style="margin:24px 0"><img src="https://jk2015byk-hue.github.io/JK/images/blog/2026-12-15/kc-5.jpg" alt="콘서트 객석의 응원봉" style="width:100%;height:auto;border-radius:10px"><p style="font-size:13px;color:#777;text-align:center;margin:8px 0 0">Fandom is the asset that keeps IP alive (AI-generated image)</p></div>
+
+<h3 style="margin:22px 0 8px;font-size:18px">5) A new minister takes office</h3>
+
+<p style="font-size:16px;line-height:1.9">Kang Yoo-jung began work as Minister of Culture, Sports and Tourism on December 15, visiting the national cemetery, attending a cabinet meeting and paying respects at Kim Gu's grave. At her confirmation hearing she said she felt pride as someone who has protected the culture and arts field where 'the high culture Kim Gu dreamed of' is blooming. Whether IP commercialization and tourism linkages accelerate is the first thing to watch.</p>
+
+<h2 style="margin:32px 0 12px;font-size:22px">Three lines for operators</h2>
+
+<ul style="font-size:16px;line-height:1.9;padding-left:20px"><li><b>Where to sell</b> — Hallyu spending is expanding into travel, beauty, Korean language and food. Attaching those four to content raises order value.</li><li><b>Where to build</b> — Film, music and games grow double digits; broadcast video and animation shrink. Games and animation, with the highest AI adoption, lead on cost.</li><li><b>What to prove</b> — The hit-to-revenue mismatch is the 2027 problem. Design IP for a long tail, not a single release.</li></ul>
+
+<p style="font-size:14px;line-height:1.8;color:#666">Revenue and export figures are KOCCA's provisional estimates ahead of final 2025 statistics. The foreign-coverage analysis was released by the ministry on December 15, 2026.</p>
+
+<h2 style="margin:32px 0 12px;font-size:22px">Sources</h2><p style="font-size:14px;line-height:1.8;color:#444">
+· Yonhap &lt;Foreign coverage of Korean culture widens beyond K-pop&gt; https://www.yna.co.kr/view/AKR20261215021500005 (2026-12-15)<br>
+· Newspim &lt;The K-culture map foreign media drew&gt; https://www.newspim.com/news/view/20261215000040 (2026-12-15)<br>
+· Financial News &lt;K-content commercialization through commerce and platforms&gt; https://www.fnnews.com/news/202612141905459849 (2026-12-14)<br>
+· Etoday &lt;Content exports hit $15.55B, but not every company wins&gt; https://www.etoday.co.kr/news/view/2659554 (2026-12-10)<br>
+· Weekly Hankook &lt;K-content revenue passes KRW 174 trillion&gt; https://weekly.hankooki.com/news/articleView.html?idxno=7198332 (2026-12-10)<br>
+</p>
+
+<div style="margin-top:30px;padding:20px;border:1px solid #e3e3e3;border-radius:14px;background:#fafafa"><p style="margin:0 0 12px;font-weight:700;font-size:17px">How K-culture makes money, daily</p><ul style="font-size:15px;line-height:1.9;margin:0;padding-left:18px"><li>🧭 <b>트렌드·머니 인사이트</b> — 한·영 심층 브리핑: <a href="https://trendmoneyjk.blogspot.com" target="_blank" rel="noopener">trendmoneyjk.blogspot.com</a></li><li>📮 <b>JK의 서브스택</b> — 돈이 되는 흐름을 글로: <a href="https://jkjung.substack.com" target="_blank" rel="noopener">jkjung.substack.com</a></li><li>🧰 <b>JK 앱 허브</b> — 실무 웹앱 20여 종 무료: <a href="https://jk2015byk-hue.github.io/JK/" target="_blank" rel="noopener">jk2015byk-hue.github.io/JK</a></li></ul></div>

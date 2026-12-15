@@ -1,0 +1,46 @@
+<p style="font-size:17px;line-height:1.9">오늘 AI 뉴스의 무게중심은 모델이 아니라 <b>돈</b>입니다. JP모건이 &quot;AI 인프라 투자는 내년이 정점&quot;이라고 말했고, 데이터센터 건설사 엔스케일은 앤스로픽과의 446억 달러 계약을 안고도 공사를 멈추고 상장을 미뤘습니다. 반대편에서는 삼성전자가 HBM4E 양산을 3월로 앞당기고 리벨리온에 3,000억원 투자를 검토하며, 한국수출입은행이 딥엑스에 200억원을 직접 투자했습니다. 같은 날 나온 숫자들이 왜 서로 다른 방향을 가리키는지 정리했습니다.</p>
+
+<div style="margin:24px 0"><img src="https://jk2015byk-hue.github.io/JK/images/blog/2026-12-15/ai-2.jpg" alt="하이퍼스케일 데이터센터 통로" style="width:100%;height:auto;border-radius:10px"><p style="font-size:13px;color:#777;text-align:center;margin:8px 0 0">돈이 몰리던 곳에서 첫 균열이 보입니다 (생성형 AI 제작)</p></div>
+
+<h2 style="margin:32px 0 12px;font-size:22px">① JP모건 &quot;AI 인프라 투자, 내년 정점 뒤 3~4년 정체&quot;</h2>
+
+<p style="font-size:16px;line-height:1.9">찰리 부카트 JP모건체이스 글로벌 M&A 부문 총괄은 14일 CNBC 인터뷰에서 &quot;내년에 AI 인프라 투자 속도가 최고조에 이를 것&quot;이라며, 이후 투자 규모가 급감하기보다는 3~4년간 정체될 가능성이 있다고 말했습니다. 근거는 자본시장의 자금 조달 능력입니다. MS·구글·아마존·메타·오라클 등 미국 5대 하이퍼스케일러의 올해 자본지출은 7,800억 달러에 이를 전망인데, 투자 약정과 실제 집행 사이의 시차로 내년까지는 늘어나지만 이후에는 차입 비용 상승과 건설 지연이 발목을 잡는다는 분석입니다.</p>
+
+<p style="font-size:16px;line-height:1.9">그는 이것이 AI 성장의 끝은 아니라고 강조했습니다. 성장 축이 데이터센터 건설에서 그 위에서 돌아가는 응용 서비스로 옮겨간다는 것입니다. &quot;2031년 신규 데이터센터 착공 건수가 2027년보다 적을 수 있지만, AI의 2차·3차 파급 효과는 경제성장에 매우 긍정적&quot;이라며 &quot;25년 또는 그보다 긴 성장 사이클의 초기 단계&quot;라고 평가했습니다. M&A 시장에서는 발전·전력, 사이버보안 쪽 거래가 늘어날 것으로 봤습니다.</p>
+
+<h3 style="margin:22px 0 8px;font-size:18px">② 엔스케일의 446억 달러 계약과 멈춘 공사</h3>
+
+<p style="font-size:16px;line-height:1.9">숫자의 무게를 보여주는 사례가 엔스케일입니다. 이 회사는 지난 8월 앤스로픽과 미국 웨스트버지니아 모나크 캠퍼스에서 전용 GPU 인프라를 제공하는 계약을 맺었고, 계약상 지급액은 최대 446억 달러(약 59조원)입니다. 계약은 네 단계로 나뉘고, 납품 기한을 넘기면 앤스로픽이 해당 단계를 해지할 수 있어 최대 지급액을 확보 매출로 볼 수는 없습니다.</p>
+
+<p style="font-size:16px;line-height:1.9">11월 12일 SEC 상장신고서에서 엔스케일은 첫 건물의 데이터센터·전력 설비 투자를 100억~105억 달러, GPU 등 컴퓨팅 장비를 210억~220억 달러로 추산했습니다. 같은 신고서에 계약 이행에 필요한 금융의 구속력 있는 약정을 당시 확보하지 못했다고 적었고, 결국 공사를 단계적으로 늦추고 상장을 미뤘으며 AI 소프트웨어 업체 애니스케일 인수 계획도 철회했습니다. 최고운영책임자는 &quot;지출에 더 엄격한 원칙을 적용했다&quot;고 설명했습니다.</p>
+
+<p style="font-size:16px;line-height:1.9">빈자리를 메우려는 움직임도 있습니다. 엔비디아가 엔스케일에 수십억 달러 규모 채무 신용보증을 제공하는 방안을 협의 중이고(460MW 데이터센터용), 구글과 브로드컴은 지분 투자와 자사 AI 칩 구매를 연계하는 방안을 논의했습니다. 번스타인은 1GW 데이터센터 건설에 AI 가속기 아키텍처에 따라 346억~395억 달러가 필요하다고 계산했습니다.</p>
+
+<div style="margin:24px 0"><img src="https://jk2015byk-hue.github.io/JK/images/blog/2026-12-15/ai-5.jpg" alt="가상 도구 호출이 흐르는 서버 로그 벽" style="width:100%;height:auto;border-radius:10px"><p style="font-size:13px;color:#777;text-align:center;margin:8px 0 0">계약서와 공사장 사이의 시간차가 리스크입니다 (생성형 AI 제작)</p></div>
+
+<h2 style="margin:32px 0 12px;font-size:22px">③ 오라클은 웃고, 수주잔고는 줄었다</h2>
+
+<p style="font-size:16px;line-height:1.9">오라클은 2027회계연도 2분기(9~11월) 클라우드 인프라 매출 100억 달러를 기록해 전년 동기 대비 두 배 이상 성장했습니다(시장 전망 90억 6,000만 달러). 전체 매출은 221억 달러(+38%), 조정 EPS는 2.04달러로 모두 예상을 웃돌았고, 텍사스 애빌린 오픈AI 데이터센터도 예정보다 일찍 완공했습니다. 발표 후 시간외에서 주가가 3%가량 반등했습니다.</p>
+
+<p style="font-size:16px;line-height:1.9">다만 분기 자본적지출이 308억 달러로 예상치(202억 달러)를 크게 넘겼고, 잔여계약이행의무(RPO)는 구글·메타 등과 420억 달러 신규 계약에도 미 정부의 첨단 AI 반도체 원격 접근 제한 규제로 6,380억 달러(전 분기 6,640억 달러)로 줄었습니다. 이번 주 실적에서 투자자들이 본 것은 매출 성장이 아니라 '현금이 얼마나 나가는가'였습니다.</p>
+
+<div style="margin:24px 0"><img src="https://jk2015byk-hue.github.io/JK/images/blog/2026-12-15/ai-1.jpg" alt="AI 가속기 웨이퍼 매크로" style="width:100%;height:auto;border-radius:10px"><p style="font-size:13px;color:#777;text-align:center;margin:8px 0 0">부품 발주는 오히려 앞당겨지고 있습니다 (생성형 AI 제작)</p></div>
+
+<h2 style="margin:32px 0 12px;font-size:22px">④ 한국의 반대 방향 베팅 — HBM4E·리벨리온·딥엑스</h2>
+
+<p style="font-size:16px;line-height:1.9">인프라 투자 정점론과 별개로, 부품과 반도체에서는 발주가 앞당겨지고 있습니다. 삼성전자는 엔비디아 차세대 가속기 '베라 루빈 울트라' 일정에 맞춰 7세대 HBM4E 양산 시기를 내년 상반기에서 3월로 약 3개월 앞당긴 것으로 전해졌습니다. HBM4E 12단 제품은 용량 48GB로 HBM4보다 33% 크고, 동작 속도는 최대 16Gbps, 비트당 평균 판매가도 15%가량 높게 형성될 전망입니다.</p>
+
+<p style="font-size:16px;line-height:1.9">동시에 삼성은 미국 삼성전략혁신센터 산하 삼성카탈리펀드(SCF)를 통해 AI 반도체 설계사 리벨리온에 약 3,000억원(2억 달러) 지분 투자를 검토 중입니다. 성사되면 SCF의 첫 국내 투자이자, 리벨리온의 2·3나노 차세대 칩 'R200' 파운드리 수주로 이어질 수 있습니다. 정책금융도 같은 방향입니다. 한국수출입은행은 삼성 5나노 공정으로 저전력 온디바이스 AI 반도체 DX-M1을 양산하는 딥엑스에 200억원을 직접 투자했고, 올해 리벨리온·메가존클라우드·퓨리오사AI·딥엑스 4개사 투자 총액은 800억원이 됐습니다.</p>
+
+<p style="font-size:14px;line-height:1.8;color:#666">투자 판단의 근거로 쓰지 말고, 흐름을 읽는 참고로 봐 주세요. 수치는 각 사 발표와 보도 기준입니다.</p>
+
+<h2 style="margin:32px 0 12px;font-size:22px">출처</h2><p style="font-size:14px;line-height:1.8;color:#444">
+· 김경진 AI 연구소 &lt;글로벌 AI 데일리 브리핑 2026년 12월 15일&gt; https://kimkj.com/ai-board/?mod=document&amp;uid=25126 (2026-12-15)<br>
+· 토큰포스트 &lt;구글, 엔스케일 지분 투자·AI칩 구매 연계 논의&gt; https://www.tokenpost.kr/news/ai/455204 (2026-12-15)<br>
+· 파이낸셜뉴스 &lt;JP모건 &quot;AI 인프라 투자 내년 정점…이후 3~4년 정체&quot;&gt; https://www.fnnews.com/news/202612150034313034 (2026-12-15)<br>
+· AI레터 &lt;AI 뉴스 데일리 — 오라클 실적&gt; https://ailetter.ai.kr/ko/markets (2026-12-15)<br>
+· 연합뉴스 &lt;이 시각 헤드라인&gt; https://www.yna.co.kr/view/AKR20261215016400011 (2026-12-15)<br>
+· GMT Eight &lt;Nvidia backstop talks for Nscale&gt; https://gmt8press.com/flash/detail/1585948 (2026-12-15)<br>
+</p>
+
+<div style="margin-top:30px;padding:20px;border:1px solid #e3e3e3;border-radius:14px;background:#fafafa"><p style="margin:0 0 12px;font-weight:700;font-size:17px">돈이 되는 AI 흐름만 골라서</p><ul style="font-size:15px;line-height:1.9;margin:0;padding-left:18px"><li>🧭 <b>트렌드·머니 인사이트</b> — 한·영 심층 브리핑: <a href="https://trendmoneyjk.blogspot.com" target="_blank" rel="noopener">trendmoneyjk.blogspot.com</a></li><li>📮 <b>JK의 서브스택</b> — 돈이 되는 흐름을 글로: <a href="https://jkjung.substack.com" target="_blank" rel="noopener">jkjung.substack.com</a></li><li>🧰 <b>JK 앱 허브</b> — 실무 웹앱 20여 종 무료: <a href="https://jk2015byk-hue.github.io/JK/" target="_blank" rel="noopener">jk2015byk-hue.github.io/JK</a></li></ul></div>
