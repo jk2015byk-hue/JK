@@ -1,0 +1,65 @@
+<p style="font-size:17px;line-height:1.9">This is the K-Culture briefing for December 16, 2026. A seminar in Seoul on December 15 — '2026 Review and 2027 Outlook: The Structural Crisis of Korea's Content Industry' — framed the debate for the whole sector. Its conclusion: <b>what matters is not who owns the intellectual property but how well the owner grows it</b>. The evidence is numeric. Fewer than 15% of the roughly 200 Korean titles Netflix has worked with are IP that Netflix itself owns, yet the webtoon behind 'The Trauma Code' saw its readership jump 68-fold after the drama aired. Here is the crisis, the proposed fixes, and the six keywords for 2027.</p>
+
+<div style="margin:24px 0"><img src="https://jk2015byk-hue.github.io/JK/images/blog/2026-12-16/kc-1.jpg" alt="A content industry seminar stage" style="width:100%;height:auto;border-radius:10px"><p style="font-size:13px;color:#777;text-align:center;margin:8px 0 0">'Owning IP does not by itself guarantee revenue' (AI-generated image)</p></div>
+
+<h2 style="margin:32px 0 12px;font-size:22px">Today's K-culture stories at a glance</h2>
+
+<table style="width:100%;border-collapse:collapse;font-size:15px"><tr style="background:#f4f6f8"><th style="border:1px solid #ddd;padding:10px;text-align:left">Topic</th><th style="border:1px solid #ddd;padding:10px;text-align:left">Point</th><th style="border:1px solid #ddd;padding:10px;text-align:left">Figure</th></tr><tr><td style="border:1px solid #ddd;padding:10px">IP paradigm</td><td style="border:1px solid #ddd;padding:10px">Commercialisation beats ownership</td><td style="border:1px solid #ddd;padding:10px">Under 15% of Netflix-collaboration titles are Netflix-owned IP</td></tr><tr><td style="border:1px solid #ddd;padding:10px">Broadcast advertising</td><td style="border:1px solid #ddd;padding:10px">The revenue base is shrinking</td><td style="border:1px solid #ddd;padding:10px">KRW 2.01tn (-12.8%); terrestrial -17.0%</td></tr><tr><td style="border:1px solid #ddd;padding:10px">Export structure</td><td style="border:1px solid #ddd;padding:10px">Global OTT carries exports</td><td style="border:1px solid #ddd;padding:10px">OTT share of programme exports 74.9%</td></tr><tr><td style="border:1px solid #ddd;padding:10px">Policy</td><td style="border:1px solid #ddd;padding:10px">From regulation to investment incentives</td><td style="border:1px solid #ddd;padding:10px">Refundable tax credits, 'Korean-style production committee'</td></tr><tr><td style="border:1px solid #ddd;padding:10px">2027 keywords</td><td style="border:1px solid #ddd;padding:10px">Six keywords from KOCCA</td><td style="border:1px solid #ddd;padding:10px">Biz Matrix, Agent Manager Kim and more</td></tr></table>
+
+<h2 style="margin:32px 0 12px;font-size:22px">1) 'Owning the IP and monetising it are different things'</h2>
+
+<p style="font-size:16px;line-height:1.9">Professor Lee Sung-min of Korea National Open University told the seminar that growing an IP matters more than owning it, and that IP ownership alone does not guarantee revenue. The capacity to extend a hit through seasons, webtoons, merchandise and games is what attracts further investment.</p>
+
+<p style="font-size:16px;line-height:1.9">The Netflix case makes the point. As of the first half of last year, fewer than 15% of the roughly 200 Korean titles Netflix collaborated on were IP the company owned. Instead, Netflix widened its overseas audience with a distribution machine offering dubbing in up to 36 languages and 122 localisation partners. 'The Trauma Code' is the domestic illustration: the drama's success multiplied readership of the original webtoon by <b>68 times</b>, and seasons two and three were confirmed. Value grew without Netflix owning the IP.</p>
+
+<p style="font-size:16px;line-height:1.9">Lee argued that IP contracts in video are the rational result of negotiating production equity and distribution rights, and that Korea should build an environment where varied contracts and partnerships are possible given how few overseas sales partners exist. He also proposed a <b>'Korean-style production committee'</b> in which webtoon, game and consumer-goods companies join at the planning stage and share the risk.</p>
+
+<div style="margin:24px 0"><img src="https://jk2015byk-hue.github.io/JK/images/blog/2026-12-16/kc-2.jpg" alt="A streaming grid on a living-room TV" style="width:100%;height:auto;border-radius:10px"><p style="font-size:13px;color:#777;text-align:center;margin:8px 0 0">Three quarters of programme exports now travel through global OTT (AI-generated image)</p></div>
+
+<h2 style="margin:32px 0 12px;font-size:22px">2) Broadcast advertising is falling while OTT carries the load</h2>
+
+<p style="font-size:16px;line-height:1.9">The crisis is visible in advertising money. According to the Korea Communications Commission's survey, domestic broadcast advertising revenue was KRW 2.01 trillion last year, down <b>12.8%</b> year on year, with terrestrial advertising down 17.0%. Meanwhile the overseas OTT share of Korean programme exports rose from 71.3% in 2024 to 74.9% last year.</p>
+
+<table style="width:100%;border-collapse:collapse;font-size:15px"><tr style="background:#f4f6f8"><th style="border:1px solid #ddd;padding:10px;text-align:left">Indicator</th><th style="border:1px solid #ddd;padding:10px;text-align:left">Value</th><th style="border:1px solid #ddd;padding:10px;text-align:left">Change</th></tr><tr><td style="border:1px solid #ddd;padding:10px">Domestic broadcast ad revenue</td><td style="border:1px solid #ddd;padding:10px">KRW 2.01tn</td><td style="border:1px solid #ddd;padding:10px">-12.8% year on year</td></tr><tr><td style="border:1px solid #ddd;padding:10px">Terrestrial ad revenue</td><td style="border:1px solid #ddd;padding:10px">-</td><td style="border:1px solid #ddd;padding:10px">-17.0%</td></tr><tr><td style="border:1px solid #ddd;padding:10px">OTT share of programme exports</td><td style="border:1px solid #ddd;padding:10px">74.9%</td><td style="border:1px solid #ddd;padding:10px">71.3% (2024) to 74.9% (2025)</td></tr><tr><td style="border:1px solid #ddd;padding:10px">Content firms using generative AI</td><td style="border:1px solid #ddd;padding:10px">45.6%</td><td style="border:1px solid #ddd;padding:10px">Up about 10 points from the mid-30s</td></tr></table>
+
+<p style="font-size:16px;line-height:1.9">Noh Chang-hee, director of the Digital Industry Policy Institute, pushed back on the idea that a particular company is artificially inflating production costs while investors compete for skilled crews and creators. OTT production investment and rights purchases, he argued, filled the advertising gap and prevented a sharper drop in the number of productions.</p>
+
+<h2 style="margin:32px 0 12px;font-size:22px">3) Policy: from regulation to investment incentives</h2>
+
+<p style="font-size:16px;line-height:1.9">The institute called for shifting content policy from regulation to investment incentives, with four concrete measures:</p>
+
+<ol style="font-size:16px;line-height:1.9;padding-left:22px"><li>Extend the carry-forward period for production tax credits and introduce <b>refundable credits</b>.</li><li>Create a <b>cash-rebate incentive</b> tied to domestic production spending.</li><li>Design <b>provider-neutral support</b> measured by domestic production and employment contribution.</li><li>Add <b>policy finance</b> for planning and IP commercialisation at small production houses.</li></ol>
+
+<p style="font-size:16px;line-height:1.9">Regulatory relief alone is unlikely to win the global competition for production. Global players compare incentive packages country by country when deciding where to shoot, and cash rebates have already become standard in many markets.</p>
+
+<h2 style="margin:32px 0 12px;font-size:22px">4) The 2026 numbers — KRW 174.4tn in revenue, $15.55bn in exports</h2>
+
+<p style="font-size:16px;line-height:1.9">KOCCA's year-end figures provide the wider frame. Content industry revenue for 2026 is estimated at KRW 174.4 trillion and exports at $15.55 billion, up 15.4% and 17.4% respectively from 2022. Film revenue grew fastest at 38.9%, followed by music at 22.8% and games at 19.3%. Animation (-0.4%) and broadcast video (-4.3%) declined.</p>
+
+<p style="font-size:16px;line-height:1.9">Averages hide the distribution. Song Jin, head of KOCCA's policy research division, noted that game production and distribution companies averaged KRW 24.9 billion in revenue but had a median of KRW 8.3 billion, and that roughly half of all content companies earn less than KRW 1 billion a year. Buzz and headline growth are not the same as industry health.</p>
+
+<div style="margin:24px 0"><img src="https://jk2015byk-hue.github.io/JK/images/blog/2026-12-16/kc-3.jpg" alt="A webtoon and character goods shop" style="width:100%;height:auto;border-radius:10px"><p style="font-size:13px;color:#777;text-align:center;margin:8px 0 0">The end of an IP's expansion is merchandise and consumer goods (AI-generated image)</p></div>
+
+<h2 style="margin:32px 0 12px;font-size:22px">5) Six keywords for 2027</h2>
+
+<p style="font-size:16px;line-height:1.9">KOCCA named six keywords for next year: Biz Matrix, Agent Manager Kim, Probable Love, You're Going to Like It, This Is What 'K' Popularity Is, and the G.R.I.T strategy.</p>
+
+<ul style="font-size:16px;line-height:1.9;padding-left:20px"><li><b>Biz Matrix</b> — design the structure that turns a hit into revenue across several industries.</li><li><b>Agent Manager Kim</b> — move production toward AI collaboration, as SBS drama 'Manager Kim' did.</li><li><b>Probable Love</b> — grow interactive AI content that forms emotional relationships.</li><li><b>You're Going to Like It</b> — target the pleasure of unexpected content discovery.</li><li><b>This Is What 'K' Popularity Is</b> — Korean everyday objects on screen, such as tableware, becoming real purchases.</li><li><b>G.R.I.T</b> — global connection, user participation, reactivating old IP, and diversifying business models.</li></ul>
+
+<p style="font-size:16px;line-height:1.9">The change is already measurable on the ground. In the first half of this year, <b>45.6%</b> of content companies said they use generative AI. VFX and location costs fell by more than 90%, and short-drama budgets dropped sharply. New problems grew alongside: disputes over AI-generated music rights, and a widening gap between firms with in-house AI talent and those without.</p>
+
+<div style="margin:24px 0"><img src="https://jk2015byk-hue.github.io/JK/images/blog/2026-12-16/kc-4.jpg" alt="3D models in a VFX studio" style="width:100%;height:auto;border-radius:10px"><p style="font-size:13px;color:#777;text-align:center;margin:8px 0 0">AI cut costs and raised rights questions at the same time (AI-generated image)</p></div>
+
+<h2 style="margin:32px 0 12px;font-size:22px">Three takeaways</h2>
+
+<ol style="font-size:16px;line-height:1.9;padding-left:22px"><li>The question is no longer what to make but <b>how to connect what you made to other industries</b>.</li><li>OTT is carrying a broadcast sector whose advertising base shrank; three quarters of exports travel that route.</li><li>Policy and companies alike should organise around <b>IP commercialisation</b>, not IP ownership.</li></ol>
+
+<h2 style="margin:32px 0 12px;font-size:22px">Sources</h2><p style="font-size:14px;line-height:1.8;color:#444">
+· Asia Economy — growing IP beats owning it https://www.asiae.co.kr/article/2026121516595414611 (2026-12-15)<br>
+· Financial News (Newsis) — 2026 content industry review https://www.fnnews.com/news/202612101829036964 (2026-12-10)<br>
+· Munhwa Ilbo — 2026 review and 2027 outlook seminar https://www.munhwa.com/article/11638401 (2026-12-14)<br>
+· ETNews — KOCCA at ATF 2026 https://www.etnews.com/20261209000273 (2026-12-09)<br>
+· MBC Culture and Entertainment Plus https://imnews.imbc.com/replay/2026/nwtoday/article/10000892_37012.html (2026-12-16)<br>
+</p>
+
+<div style="margin-top:30px;padding:20px;border:1px solid #e3e3e3;border-radius:14px;background:#fafafa"><p style="margin:0 0 12px;font-weight:700;font-size:17px">Daily K-culture industry briefing</p><ul style="font-size:15px;line-height:1.9;margin:0;padding-left:18px"><li>🧭 <b>트렌드 한입</b> — 오늘의 이슈와 AI 소식을 짧게: <a href="https://trendhanipjk.blogspot.com" target="_blank" rel="noopener">trendhanipjk.blogspot.com</a></li><li>📮 <b>JK의 서브스택</b> — 돈이 되는 흐름을 글로: <a href="https://jkjung.substack.com" target="_blank" rel="noopener">jkjung.substack.com</a></li><li>🧰 <b>JK 앱 허브</b> — 실무 웹앱 20여 종 무료: <a href="https://jk2015byk-hue.github.io/JK/" target="_blank" rel="noopener">jk2015byk-hue.github.io/JK</a></li><li>🎬 <b>트렌드 한입 쇼츠</b> — 오늘의 이슈를 1분으로: <a href="https://www.youtube.com/@trendhanipkr" target="_blank" rel="noopener">youtube.com/@trendhanipkr</a></li></ul></div>

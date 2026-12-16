@@ -1,0 +1,65 @@
+<p style="font-size:17px;line-height:1.9">2026년 12월 16일 K-컬처 브리핑입니다. 어제(15일) 서울 광화문에서 열린 ‘2026 결산·2027 전망 — 대한민국 콘텐츠 산업의 구조적 위기: 진단과 과제’ 세미나가 오늘 업계의 화두를 정리해 줬습니다. 결론은 명확했습니다. <b>지식재산권(IP)을 누가 갖느냐보다, 가진 IP를 얼마나 키우느냐가 중요하다</b>는 것. 근거도 숫자로 제시됐습니다. 넷플릭스가 협업한 한국 작품 200여 편 중 IP를 직접 보유한 비율은 15% 미만이지만, ‘중증외상센터’는 드라마 흥행으로 원작 웹툰 조회 수가 68배 뛰었습니다. 오늘은 위기의 실체, 해법, 그리고 2027년 키워드까지 정리합니다.</p>
+
+<div style="margin:24px 0"><img src="https://jk2015byk-hue.github.io/JK/images/blog/2026-12-16/kc-1.jpg" alt="콘텐츠 산업 세미나 단상" style="width:100%;height:auto;border-radius:10px"><p style="font-size:13px;color:#777;text-align:center;margin:8px 0 0">“IP 보유 자체가 수익을 보장하지 않는다” (생성형 AI 제작)</p></div>
+
+<h2 style="margin:32px 0 12px;font-size:22px">오늘의 K-컬처 이슈 한눈에</h2>
+
+<table style="width:100%;border-collapse:collapse;font-size:15px"><tr style="background:#f4f6f8"><th style="border:1px solid #ddd;padding:10px;text-align:left">주제</th><th style="border:1px solid #ddd;padding:10px;text-align:left">핵심</th><th style="border:1px solid #ddd;padding:10px;text-align:left">수치</th></tr><tr><td style="border:1px solid #ddd;padding:10px">IP 패러다임</td><td style="border:1px solid #ddd;padding:10px">소유보다 사업화 역량</td><td style="border:1px solid #ddd;padding:10px">넷플릭스 협업작 IP 보유 15% 미만</td></tr><tr><td style="border:1px solid #ddd;padding:10px">방송 광고</td><td style="border:1px solid #ddd;padding:10px">지상파·방송 광고 재원 급감</td><td style="border:1px solid #ddd;padding:10px">2조113억원(-12.8%), 지상파 -17.0%</td></tr><tr><td style="border:1px solid #ddd;padding:10px">수출 구조</td><td style="border:1px solid #ddd;padding:10px">해외 OTT가 수출을 떠받침</td><td style="border:1px solid #ddd;padding:10px">방송프로그램 수출 중 OTT 74.9%</td></tr><tr><td style="border:1px solid #ddd;padding:10px">정책 제언</td><td style="border:1px solid #ddd;padding:10px">규제에서 투자 유인으로</td><td style="border:1px solid #ddd;padding:10px">세액공제 환급형·한국형 제작위원회</td></tr><tr><td style="border:1px solid #ddd;padding:10px">2027 키워드</td><td style="border:1px solid #ddd;padding:10px">콘진원 6개 키워드</td><td style="border:1px solid #ddd;padding:10px">비즈 매트릭스·에이전트 김부장 등</td></tr></table>
+
+<h2 style="margin:32px 0 12px;font-size:22px">① “IP를 갖는 것과 돈이 되는 것은 다르다”</h2>
+
+<p style="font-size:16px;line-height:1.9">이성민 한국방송통신대 교수는 15일 세미나에서 “IP를 누가 갖느냐보다 가진 IP를 얼마나 키우느냐가 더 중요하다”며 “IP 보유 자체가 수익을 보장하지 않는다”고 말했습니다. 시즌제와 웹툰·굿즈·게임으로 확장해 수익화하는 역량이 있어야 추가 투자도 끌어낼 수 있다는 설명입니다.</p>
+
+<p style="font-size:16px;line-height:1.9">근거는 넷플릭스 사례입니다. 지난해 상반기 기준 넷플릭스가 협업한 한국 작품 200여 편 중 IP를 직접 보유한 비율은 15% 미만입니다. 대신 최대 36개 언어 더빙과 122개 현지화 파트너를 갖춘 글로벌 배급망으로 해외 시청자를 넓혔습니다. ‘중증외상센터’는 드라마 흥행으로 원작 웹툰 조회 수가 <b>68배</b> 급증했고 시즌 2·3 제작까지 확정됐습니다. IP를 소유하지 않고도 부가가치를 키운 대표 사례입니다.</p>
+
+<p style="font-size:16px;line-height:1.9">이 교수는 “영상 산업의 IP 계약은 제작비 투자 지분과 유통 사업 권리에 따른 합리적 선택의 결과”라며 “해외 판매 파트너가 마땅치 않은 현실에서 다양한 계약과 파트너십이 가능한 환경을 고민해야 한다”고 말했습니다. 웹툰·게임·소비재 기업이 기획 단계부터 참여해 위험을 분담하는 <b>‘한국형 제작위원회’</b>도 대안으로 제시했습니다.</p>
+
+<div style="margin:24px 0"><img src="https://jk2015byk-hue.github.io/JK/images/blog/2026-12-16/kc-2.jpg" alt="거실 TV의 스트리밍 화면" style="width:100%;height:auto;border-radius:10px"><p style="font-size:13px;color:#777;text-align:center;margin:8px 0 0">수출의 74.9%가 해외 OTT를 통해 나갑니다 (생성형 AI 제작)</p></div>
+
+<h2 style="margin:32px 0 12px;font-size:22px">② 방송 광고는 줄고, OTT는 늘었다</h2>
+
+<p style="font-size:16px;line-height:1.9">위기의 실체는 광고 재원입니다. 방송미디어통신위원회 실태조사에 따르면 지난해 국내 방송광고 매출은 2조113억원으로 전년 대비 <b>12.8%</b> 줄었고, 지상파 광고 매출은 17.0% 감소했습니다. 반면 한국 방송프로그램 수출액 중 해외 OTT 비중은 2024년 71.3%에서 지난해 74.9%로 확대됐습니다.</p>
+
+<table style="width:100%;border-collapse:collapse;font-size:15px"><tr style="background:#f4f6f8"><th style="border:1px solid #ddd;padding:10px;text-align:left">지표</th><th style="border:1px solid #ddd;padding:10px;text-align:left">값</th><th style="border:1px solid #ddd;padding:10px;text-align:left">변화</th></tr><tr><td style="border:1px solid #ddd;padding:10px">국내 방송광고 매출</td><td style="border:1px solid #ddd;padding:10px">2조113억원</td><td style="border:1px solid #ddd;padding:10px">-12.8% (전년 대비)</td></tr><tr><td style="border:1px solid #ddd;padding:10px">지상파 광고 매출</td><td style="border:1px solid #ddd;padding:10px">-</td><td style="border:1px solid #ddd;padding:10px">-17.0%</td></tr><tr><td style="border:1px solid #ddd;padding:10px">방송프로그램 수출 중 해외 OTT 비중</td><td style="border:1px solid #ddd;padding:10px">74.9%</td><td style="border:1px solid #ddd;padding:10px">71.3%(2024) → 74.9%(2025)</td></tr><tr><td style="border:1px solid #ddd;padding:10px">콘텐츠 사업체 생성형 AI 활용률</td><td style="border:1px solid #ddd;padding:10px">45.6%</td><td style="border:1px solid #ddd;padding:10px">전년 36%대에서 +약 10%p</td></tr></table>
+
+<p style="font-size:16px;line-height:1.9">발제를 맡은 노창희 디지털산업정책연구소장은 “국내외 투자자들이 숙련 인력과 창작자를 확보하려 경쟁하는 상황에서 특정 기업이 제작비를 인위적으로 올린다는 설명은 현실과 맞지 않는다”며 “OTT의 제작 투자와 판권 구매가 방송광고 공백을 메우며 제작 편수 급감을 막았다”고 분석했습니다.</p>
+
+<h2 style="margin:32px 0 12px;font-size:22px">③ 정책은 ‘규제’에서 ‘투자 유인’으로</h2>
+
+<p style="font-size:16px;line-height:1.9">연구소는 내년 콘텐츠 정책을 규제에서 투자 유인으로 전환해야 한다고 강조했습니다. 제시한 과제는 네 가지입니다.</p>
+
+<ol style="font-size:16px;line-height:1.9;padding-left:22px"><li>제작비 세액공제 이월 기간을 늘리고 <b>환급형 공제</b>를 도입한다.</li><li>국내 제작비 지출에 연동한 <b>현금환급형 인센티브</b>를 만든다.</li><li>국내 제작·고용 기여도를 기준으로 한 <b>사업자 중립적 지원</b>을 설계한다.</li><li>중소 제작사의 기획개발과 IP 사업화에 <b>정책금융</b>을 붙인다.</li></ol>
+
+<p style="font-size:16px;line-height:1.9">규제 완화만으로는 글로벌 제작 유치 경쟁에서 이기기 어렵다는 판단입니다. 실제로 넷플릭스·디즈니 등 글로벌 사업자들이 제작비를 들고 국가별 인센티브를 비교하는 구조에서, 현금 환급형 인센티브는 이미 여러 나라의 표준이 됐습니다.</p>
+
+<h2 style="margin:32px 0 12px;font-size:22px">④ 2026 결산 — 매출 174.4조원, 수출 155.5억 달러</h2>
+
+<p style="font-size:16px;line-height:1.9">한국콘텐츠진흥원의 결산 수치도 함께 봐야 합니다. 올해 콘텐츠 산업 매출은 174조4,000억원, 수출은 155억5,000만 달러로 추정됩니다. 2022년 대비 매출 15.4%, 수출 17.4% 늘었습니다. 장르별로는 영화 매출이 38.9%로 가장 크게 올랐고 음악 22.8%, 게임 19.3%가 뒤를 이었습니다. 반면 애니메이션(-0.4%)과 방송영상(-4.3%)은 감소했습니다.</p>
+
+<p style="font-size:16px;line-height:1.9">평균과 중간값의 간격도 함께 봐야 합니다. 송진 콘진원 정책연구본부장은 “게임 제작·배급사의 평균 매출이 249억원 정도였는데 중간값은 83억원”이라며 “대형 기업이 산업을 이끌었지만 전체 기업의 절반가량은 연 매출 10억원 미만”이라고 말했습니다. 화제성과 외형 성장이 곧 산업의 건강은 아니라는 뜻입니다.</p>
+
+<div style="margin:24px 0"><img src="https://jk2015byk-hue.github.io/JK/images/blog/2026-12-16/kc-3.jpg" alt="웹툰·캐릭터 굿즈 매장" style="width:100%;height:auto;border-radius:10px"><p style="font-size:13px;color:#777;text-align:center;margin:8px 0 0">IP 확장의 끝은 굿즈와 소비재입니다 (생성형 AI 제작)</p></div>
+
+<h2 style="margin:32px 0 12px;font-size:22px">⑤ 2027년 키워드 6개 — ‘비즈 매트릭스’와 ‘에이전트 김부장’</h2>
+
+<p style="font-size:16px;line-height:1.9">콘진원은 내년 키워드로 비즈 매트릭스, 에이전트 김부장, 가능한 사랑, 좋아하게 될 줄이야, 이게 바로 ‘K’인기라, G.R.I.T 전략 등 6개를 제시했습니다.</p>
+
+<ul style="font-size:16px;line-height:1.9;padding-left:20px"><li><b>비즈 매트릭스</b> — 흥행이 여러 산업의 매출로 연결되는 구조를 설계한다.</li><li><b>에이전트 김부장</b> — SBS 드라마 ‘김부장’처럼 AI 협업 생태계로 제작 방식을 전환한다.</li><li><b>가능한 사랑</b> — 감정과 관계를 형성하는 상호작용형 AI 콘텐츠를 키운다.</li><li><b>좋아하게 될 줄이야</b> — 예상 밖의 콘텐츠 경험에서 즐거움을 얻는 소비를 겨냥한다.</li><li><b>이게 바로 ‘K’인기라</b> — 작품 속 식기·주방용품 같은 일상 문화가 실제 소비로 이어진다.</li><li><b>G.R.I.T 전략</b> — 글로벌 연결, 이용자 참여, 구작 IP 재활성화, 사업모델 다변화.</li></ul>
+
+<p style="font-size:16px;line-height:1.9">현장에서 이미 확인된 변화도 있습니다. 올해 상반기 콘텐츠 사업체의 <b>45.6%</b>가 생성형 AI를 활용한다고 답했습니다. 그 결과 VFX와 로케이션 비용은 90% 이상 절감됐고 숏드라마 제작비도 크게 줄었습니다. 반면 AI 음악의 권리 분쟁, AI 전문인력 확보 격차 같은 새 문제도 함께 커졌습니다.</p>
+
+<div style="margin:24px 0"><img src="https://jk2015byk-hue.github.io/JK/images/blog/2026-12-16/kc-4.jpg" alt="VFX 작업실의 3D 모델" style="width:100%;height:auto;border-radius:10px"><p style="font-size:13px;color:#777;text-align:center;margin:8px 0 0">AI가 줄인 것은 비용이고, 늘어난 것은 권리 문제입니다 (생성형 AI 제작)</p></div>
+
+<h2 style="margin:32px 0 12px;font-size:22px">정리 — 세 문장</h2>
+
+<ol style="font-size:16px;line-height:1.9;padding-left:22px"><li>K콘텐츠는 이제 ‘무엇을 만들까’보다 <b>‘만든 것을 어떻게 여러 산업에 연결할까’</b>가 승부처입니다.</li><li>광고 재원이 줄어든 방송을 OTT가 대신 떠받치고 있습니다. 수출의 4분의 3이 OTT 경로입니다.</li><li>정책과 기업 모두 ‘IP 소유’가 아니라 ‘IP 사업화’를 기준으로 움직여야 합니다.</li></ol>
+
+<h2 style="margin:32px 0 12px;font-size:22px">출처</h2><p style="font-size:14px;line-height:1.8;color:#444">
+· 아시아경제 ‘IP 소유보다 키우는 게 관건’ https://www.asiae.co.kr/article/2026121516595414611 (2026-12-15)<br>
+· 파이낸셜뉴스(뉴시스) 콘텐츠산업 2026 결산 https://www.fnnews.com/news/202612101829036964 (2026-12-10)<br>
+· 문화일보 2026 결산·2027 전망 세미나 https://www.munhwa.com/article/11638401 (2026-12-14)<br>
+· 전자신문 콘진원 ATF 한국공동관 https://www.etnews.com/20261209000273 (2026-12-09)<br>
+· MBC 문화연예 플러스 https://imnews.imbc.com/replay/2026/nwtoday/article/10000892_37012.html (2026-12-16)<br>
+</p>
+
+<div style="margin-top:30px;padding:20px;border:1px solid #e3e3e3;border-radius:14px;background:#fafafa"><p style="margin:0 0 12px;font-weight:700;font-size:17px">K-컬처 산업 브리핑, 매일</p><ul style="font-size:15px;line-height:1.9;margin:0;padding-left:18px"><li>🧭 <b>트렌드 한입</b> — 오늘의 이슈와 AI 소식을 짧게: <a href="https://trendhanipjk.blogspot.com" target="_blank" rel="noopener">trendhanipjk.blogspot.com</a></li><li>📮 <b>JK의 서브스택</b> — 돈이 되는 흐름을 글로: <a href="https://jkjung.substack.com" target="_blank" rel="noopener">jkjung.substack.com</a></li><li>🧰 <b>JK 앱 허브</b> — 실무 웹앱 20여 종 무료: <a href="https://jk2015byk-hue.github.io/JK/" target="_blank" rel="noopener">jk2015byk-hue.github.io/JK</a></li><li>🎬 <b>트렌드 한입 쇼츠</b> — 오늘의 이슈를 1분으로: <a href="https://www.youtube.com/@trendhanipkr" target="_blank" rel="noopener">youtube.com/@trendhanipkr</a></li></ul></div>

@@ -1,0 +1,59 @@
+<p style="font-size:17px;line-height:1.9">2026년 12월 16일 로봇 브리핑입니다. 오늘의 중심은 <b>‘현관문 앞 마지막 30미터’</b>입니다. 현대차그룹 계열 보스턴다이내믹스의 4족 보행 로봇 ‘스팟’이 미국 배송 플랫폼 베호(Veho)와 손잡고 택배 문전 배송에 투입됐습니다. 아마존도 이달 초 텍사스 오스틴에서 4족 로봇 배송 시험을 시작했습니다. 국내에서는 한진과 GS건설이 아파트 단지에서 휴머노이드 ‘빌리’로 현관 앞까지 배송하는 실증을 예고했습니다. 로봇이 공장을 나와 주택가로 내려오는 장면을 숫자로 정리했습니다.</p>
+
+<div style="margin:24px 0"><img src="https://jk2015byk-hue.github.io/JK/images/blog/2026-12-16/robot-1.jpg" alt="주택가 계단을 오르는 4족 배송 로봇" style="width:100%;height:auto;border-radius:10px"><p style="font-size:13px;color:#777;text-align:center;margin:8px 0 0">로봇이 마주한 마지막 관문은 계단과 현관문입니다 (생성형 AI 제작)</p></div>
+
+<h2 style="margin:32px 0 12px;font-size:22px">오늘의 로봇 뉴스 한눈에</h2>
+
+<table style="width:100%;border-collapse:collapse;font-size:15px"><tr style="background:#f4f6f8"><th style="border:1px solid #ddd;padding:10px;text-align:left">주제</th><th style="border:1px solid #ddd;padding:10px;text-align:left">핵심</th><th style="border:1px solid #ddd;padding:10px;text-align:left">규모·수치</th></tr><tr><td style="border:1px solid #ddd;padding:10px">보스턴다이내믹스 × 베호</td><td style="border:1px solid #ddd;padding:10px">스팟이 배송 기사와 2인 1조로 문 앞까지 운반</td><td style="border:1px solid #ddd;padding:10px">대당 7만5,000달러·하루 200개 목표</td></tr><tr><td style="border:1px solid #ddd;padding:10px">아마존</td><td style="border:1px solid #ddd;padding:10px">RIVR 4족 로봇, 텍사스 오스틴에서 시험</td><td style="border:1px solid #ddd;padding:10px">12월 7일 시작</td></tr><tr><td style="border:1px solid #ddd;padding:10px">미국 라스트마일 시장</td><td style="border:1px solid #ddd;padding:10px">인력 의존도가 높은 마지막 구간</td><td style="border:1px solid #ddd;padding:10px">연 900억 달러(약 120조원)</td></tr><tr><td style="border:1px solid #ddd;padding:10px">한진 × GS건설</td><td style="border:1px solid #ddd;padding:10px">자이 단지 휴머노이드 배송 실증</td><td style="border:1px solid #ddd;padding:10px">2027년 3월부터 3개월</td></tr><tr><td style="border:1px solid #ddd;padding:10px">Genmo Mochi 2</td><td style="border:1px solid #ddd;padding:10px">로봇 동작 세계 모델</td><td style="border:1px solid #ddd;padding:10px">450억 매개변수·B200 1장 실시간</td></tr></table>
+
+<h2 style="margin:32px 0 12px;font-size:22px">① 스팟, 택배 배달원과 2인 1조로 뛴다</h2>
+
+<p style="font-size:16px;line-height:1.9">보스턴다이내믹스가 AI 기반 배송 플랫폼 베호와 전략적 파트너십을 맺고 스팟을 베호의 배송 네트워크에 통합했습니다. 현재 미국 매사추세츠주 보스턴 인근 주택가에서 시범 운영 중입니다. 방식은 이렇습니다. 배송 기사가 차에서 짐을 꺼내 로봇 등에 실어 주면, 스팟이 미리 지도화된 경로를 따라 잔디밭과 화단 같은 사유지를 피해 현관문까지 운반합니다. 그동안 기사는 다음 정차지 물량을 준비하거나 다른 집을 직접 배송합니다.</p>
+
+<p style="font-size:16px;line-height:1.9">스팟의 강점은 다리입니다. 바퀴형 로봇이나 드론과 달리 계단과 연석, 고르지 않은 지형을 오릅니다. 한 번에 16×12×10인치(약 40×30×25cm) 화물 2개를 나릅니다. 이는 일반 배송 차량에 실리는 물품의 약 60%를 차지하는 규격입니다. 대당 가격은 7만5,000달러(약 1억500만원) 수준이고, 시범 운영 목표는 하루 200개 이상 배송입니다. 로봇과 기사의 작업 조율은 보스턴다이내믹스의 로봇 통합 관리 소프트웨어 ‘오르빗(Orbit)’이 맡습니다. 고객은 베호 앱에서 수령 위치를 지정하거나 기사 직접 배송을 고를 수 있습니다.</p>
+
+<div style="margin:24px 0"><img src="https://jk2015byk-hue.github.io/JK/images/blog/2026-12-16/robot-2.jpg" alt="배송 기사와 로봇의 협업" style="width:100%;height:auto;border-radius:10px"><p style="font-size:13px;color:#777;text-align:center;margin:8px 0 0">‘로봇이 대신’이 아니라 ‘로봇과 함께’가 먼저 옵니다 (생성형 AI 제작)</p></div>
+
+<h2 style="margin:32px 0 12px;font-size:22px">② 아마존도 같은 길로 — 오스틴에서 4족 로봇 시험</h2>
+
+<p style="font-size:16px;line-height:1.9">아마존은 지난 3월 인수한 스위스 로보틱스 기업 RIVR의 기술을 바탕으로 이달 7일부터 텍사스주 오스틴에서 4족 보행 배송 로봇 시험 운영에 들어갔습니다. 배송 차량에서 현관까지 물품을 운반하며 기사의 업무를 돕는 같은 형태입니다. 바퀴형 배달 로봇을 운영하는 서브 로보틱스, 코코 로보틱스도 라스트마일 시장을 공략하고 있습니다.</p>
+
+<h2 style="margin:32px 0 12px;font-size:22px">③ 왜 지금인가 — 연 900억 달러의 마지막 구간</h2>
+
+<p style="font-size:16px;line-height:1.9">창고와 배송센터 자동화는 오래전에 끝났지만, 최종 목적지까지의 라스트마일은 여전히 사람 손에 가깝습니다. 미국에서만 연간 약 900억 달러(약 120조6,900억원)가 이 구간에 투입되는 것으로 추산됩니다. 미국 자동화협회(A3)에 게재된 시장 분석이 눈에 띕니다. 정차 지점이 180곳인 가상 배송 경로에서 로봇 지원으로 정차당 평균 소요 시간을 20~30초만 줄여도 하루 1시간에서 최대 1시간 30분의 업무 시간이 절약됩니다.</p>
+
+<p style="font-size:16px;line-height:1.9">베호의 고객사에는 메이시스, 세포라, 룰루레몬 등 대형 소매업체가 있습니다. 상용화 단계에 들어가면 이들 전국 배송망에 스팟이 투입될 가능성이 열립니다. 베호 창업자 이타마르 주르 CEO는 “현관문은 이커머스의 디지털 세계와 물리적 세계가 만나는 접점”이라고 표현했습니다.</p>
+
+<h2 style="margin:32px 0 12px;font-size:22px">④ 국내 — 아파트 현관까지, 한진 × GS건설 휴머노이드</h2>
+
+<p style="font-size:16px;line-height:1.9">국내에서는 한진이 GS건설과 손잡고 자이(XI) 단지에서 로봇 배송 서비스를 상용화합니다. 12월 11일 경기 용인 GS건설 PoC센터에서 업무협약과 시연회를 열었고, 시연에는 국내 로봇기업 뉴빌리티의 하이브리드 휴머노이드 ‘빌리(Billi)’가 투입됐습니다. 빌리는 바퀴형 자율주행 하체에 높낮이 조절과 360도 회전이 가능한 양팔 상체를 결합한 모델로, 최대 60kg 적재와 1회 충전 시 약 4~6시간 연속 작업이 가능합니다.</p>
+
+<p style="font-size:16px;line-height:1.9">시연에서는 물품 파지·적재부터 단지 내 실외 자율주행, 공동현관 진입, 엘리베이터 연동 탑승, 목적 층 하차까지 ‘도어 투 도어’ 전 과정이 재현됐습니다. 한진은 단지 내 무인 로봇 배송과 물류 운영 전반을, GS건설은 실증 인프라와 주거 공간 설계 연계를 맡습니다. 두 회사는 2027년 3월부터 실제 입주민이 사는 단지에서 3개월간 공동 실증을 진행하고, 결과를 바탕으로 ‘로봇 기반 미래 아파트 물류 설계 표준’을 세울 계획입니다. 국가데이터처 기준 전국 주택 중 아파트 비중이 65.8%라는 점에서, 이 모델이 자리 잡으면 적용 범위가 빠르게 넓어질 수 있습니다.</p>
+
+<div style="margin:24px 0"><img src="https://jk2015byk-hue.github.io/JK/images/blog/2026-12-16/robot-4.jpg" alt="아파트 엘리베이터에 탑승한 배송 로봇" style="width:100%;height:auto;border-radius:10px"><p style="font-size:13px;color:#777;text-align:center;margin:8px 0 0">엘리베이터 연동이 아파트 배송의 핵심 기술입니다 (생성형 AI 제작)</p></div>
+
+<h2 style="margin:32px 0 12px;font-size:22px">⑤ 로봇의 ‘세계 모델’ — Genmo Mochi 2</h2>
+
+<p style="font-size:16px;line-height:1.9">소프트웨어 쪽에서는 영상 생성 기업 젠모가 12월 15일 로봇 동작을 모의실험하는 세계 모델 ‘Mochi 2’를 공개했습니다. 450억 매개변수 규모로, 추가 학습 없이 로봇을 제어합니다. 자체 측정 기준 MolmoSpaces 평가에서 59.6%를 기록했고, 엔비디아 B200 GPU 1장에서 실시간 파이프라인 제어가 가능하다고 밝혔습니다. 로봇의 몸이 늘어나는 속도만큼, 그 몸을 움직이는 ‘시뮬레이션 두뇌’도 빨라지고 있습니다.</p>
+
+<div style="margin:24px 0"><img src="https://jk2015byk-hue.github.io/JK/images/blog/2026-12-16/robot-3.jpg" alt="창고에서 물건을 집는 휴머노이드" style="width:100%;height:auto;border-radius:10px"><p style="font-size:13px;color:#777;text-align:center;margin:8px 0 0">적재·이동·하차가 하나의 흐름으로 묶입니다 (생성형 AI 제작)</p></div>
+
+<h2 style="margin:32px 0 12px;font-size:22px">오늘의 숫자</h2>
+
+<table style="width:100%;border-collapse:collapse;font-size:15px"><tr style="background:#f4f6f8"><th style="border:1px solid #ddd;padding:10px;text-align:left">숫자</th><th style="border:1px solid #ddd;padding:10px;text-align:left">의미</th></tr><tr><td style="border:1px solid #ddd;padding:10px">7만5,000달러</td><td style="border:1px solid #ddd;padding:10px">스팟 대당 가격(약 1억500만원)</td></tr><tr><td style="border:1px solid #ddd;padding:10px">2개</td><td style="border:1px solid #ddd;padding:10px">스팟이 한 번에 나르는 화물 수(차량 적재물의 약 60% 규격)</td></tr><tr><td style="border:1px solid #ddd;padding:10px">200개</td><td style="border:1px solid #ddd;padding:10px">시범 운영의 하루 배송 목표</td></tr><tr><td style="border:1px solid #ddd;padding:10px">900억 달러</td><td style="border:1px solid #ddd;padding:10px">미국 라스트마일 연간 투입 비용(약 120조원)</td></tr><tr><td style="border:1px solid #ddd;padding:10px">20~30초</td><td style="border:1px solid #ddd;padding:10px">정차당 단축 시간(180곳 경로에서 최대 1시간30분 절감)</td></tr><tr><td style="border:1px solid #ddd;padding:10px">60kg·4~6시간</td><td style="border:1px solid #ddd;padding:10px">뉴빌리티 ‘빌리’의 적재량과 연속 작업 시간</td></tr><tr><td style="border:1px solid #ddd;padding:10px">65.8%</td><td style="border:1px solid #ddd;padding:10px">전국 주택 중 아파트 비중</td></tr></table>
+
+<h2 style="margin:32px 0 12px;font-size:22px">정리 — 로봇 배송의 승부처는 ‘현관’이 아니라 ‘연동’</h2>
+
+<p style="font-size:16px;line-height:1.9">세 사례가 같은 곳을 가리킵니다. 로봇이 물건을 나르는 것 자체는 이미 됩니다. 관건은 엘리베이터·공동현관·사유지 회피 같은 <b>건물과의 연동</b>, 그리고 기사·입주민과의 역할 분담입니다. 보스턴다이내믹스는 오르빗으로, 한진은 단지 물류 운영 노하우로, 아마존은 플랫폼 데이터로 이 문제를 풀려 합니다. 내년 이맘때 ‘하루 몇 개’가 아니라 ‘몇 개 단지에서’가 성과 지표가 될 가능성이 큽니다.</p>
+
+<h2 style="margin:32px 0 12px;font-size:22px">출처</h2><p style="font-size:14px;line-height:1.8;color:#444">
+· 더구루 보스턴다이내믹스×베호 https://www.theguru.co.kr/news/article.html?no=111104 (2026-12-16)<br>
+· 한국신용신문 스팟 택배 투입 https://www.creditnews.kr/news/articleView.html?idxno=33818 (2026-12-16)<br>
+· 연합뉴스 한진·GS건설 로봇 배송 https://www.yna.co.kr/view/AKR20261214039200030 (2026-12-14)<br>
+· 아이뉴스24 뉴빌리티 빌리 http://www.inews24.com/view/2036883 (2026-12-14)<br>
+· 매일경제 아파트 무인로봇 배송 https://www.mk.co.kr/news/business/12233834 (2026-12-14)<br>
+· Korea Herald GS E&C·Hanjin https://www.koreaherald.com/article/10968804 (2026-12-14)<br>
+· 김경진 AI 데일리(젠모 Mochi 2) https://kimkj.com/ai-board/?mod=document&uid=25219 (2026-12-16)<br>
+</p>
+
+<div style="margin-top:30px;padding:20px;border:1px solid #e3e3e3;border-radius:14px;background:#fafafa"><p style="margin:0 0 12px;font-weight:700;font-size:17px">로봇·AI 산업 브리핑 매일</p><ul style="font-size:15px;line-height:1.9;margin:0;padding-left:18px"><li>🧭 <b>트렌드 한입</b> — 오늘의 이슈와 AI 소식을 짧게: <a href="https://trendhanipjk.blogspot.com" target="_blank" rel="noopener">trendhanipjk.blogspot.com</a></li><li>📮 <b>JK의 서브스택</b> — 돈이 되는 흐름을 글로: <a href="https://jkjung.substack.com" target="_blank" rel="noopener">jkjung.substack.com</a></li><li>🧰 <b>JK 앱 허브</b> — 실무 웹앱 20여 종 무료: <a href="https://jk2015byk-hue.github.io/JK/" target="_blank" rel="noopener">jk2015byk-hue.github.io/JK</a></li><li>🎬 <b>트렌드 한입 쇼츠</b> — 오늘의 이슈를 1분으로: <a href="https://www.youtube.com/@trendhanipkr" target="_blank" rel="noopener">youtube.com/@trendhanipkr</a></li></ul></div>

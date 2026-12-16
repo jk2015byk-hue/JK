@@ -1,0 +1,71 @@
+<p style="font-size:17px;line-height:1.9">2026년 12월 16일 아이돌·연예 브리핑입니다. 오늘 연예계는 두 개의 카운트다운을 동시에 돌립니다. 하나는 <b>연말 음악 무대</b>입니다. 18일 KBS(28팀)를 시작으로 24~25일 SBS(44팀), 31일 MBC(37팀)까지 13일 동안 세 무대가 이어집니다. 다른 하나는 <b>극장가</b>입니다. 오늘 ‘어벤져스: 둠스데이’와 ‘듄: 파트 3’가 같은 날 개봉하며 예매 관객 208만 명을 이미 모았습니다. 어디서 누구를 볼 수 있는지, 무엇이 남았는지 표로 정리했습니다.</p>
+
+<div style="margin:24px 0"><img src="https://jk2015byk-hue.github.io/JK/images/blog/2026-12-16/id-1.jpg" alt="연말 시상식 무대와 객석" style="width:100%;height:auto;border-radius:10px"><p style="font-size:13px;color:#777;text-align:center;margin:8px 0 0">13일 동안 세 무대, 109팀의 연말이 시작됩니다 (생성형 AI 제작)</p></div>
+
+<h2 style="margin:32px 0 12px;font-size:22px">① 연말 무대 3사 — 일정·규모·중계</h2>
+
+<table style="width:100%;border-collapse:collapse;font-size:15px"><tr style="background:#f4f6f8"><th style="border:1px solid #ddd;padding:10px;text-align:left">무대</th><th style="border:1px solid #ddd;padding:10px;text-align:left">날짜·시간</th><th style="border:1px solid #ddd;padding:10px;text-align:left">장소</th><th style="border:1px solid #ddd;padding:10px;text-align:left">팀 수</th><th style="border:1px solid #ddd;padding:10px;text-align:left">중계</th></tr><tr><td style="border:1px solid #ddd;padding:10px">KBS 가요대축제</td><td style="border:1px solid #ddd;padding:10px">12월 18일(금) 19:00</td><td style="border:1px solid #ddd;padding:10px">서울 KBS 아레나</td><td style="border:1px solid #ddd;padding:10px">28팀</td><td style="border:1px solid #ddd;padding:10px">KBS 2TV 생방송</td></tr><tr><td style="border:1px solid #ddd;padding:10px">SBS 가요대전</td><td style="border:1px solid #ddd;padding:10px">12월 24(목)~25(금) 16:50~23:00</td><td style="border:1px solid #ddd;padding:10px">일산 킨텍스</td><td style="border:1px solid #ddd;padding:10px">44팀</td><td style="border:1px solid #ddd;padding:10px">SBS</td></tr><tr><td style="border:1px solid #ddd;padding:10px">MBC 가요대제전</td><td style="border:1px solid #ddd;padding:10px">12월 31일(목) 20:50</td><td style="border:1px solid #ddd;padding:10px">미공개</td><td style="border:1px solid #ddd;padding:10px">37팀</td><td style="border:1px solid #ddd;padding:10px">MBC</td></tr></table>
+
+<p style="font-size:16px;line-height:1.9">올해 특징은 SBS입니다. 30주년을 맞아 처음으로 이틀에 걸쳐 열고, 크리스마스 이브와 당일을 모두 가져갔습니다. KBS는 ‘PLAYVERSE’(K-POP 멀티버스), MBC는 ‘SHOUT OUT’(아끼는 곡과 존경하는 선후배에게 전하는 마음)을 콘셉트로 내걸었습니다. KBS와 SBS 방청 신청은 모두 마감됐고, KBS는 1인 2매, SBS는 1인 1매로 조건이 달랐습니다.</p>
+
+<h2 style="margin:32px 0 12px;font-size:22px">② 세 무대에 모두 서는 11팀</h2>
+
+<p style="font-size:16px;line-height:1.9">팬 입장에서 가장 실용적인 정보는 ‘내 최애가 어디에 나오는가’입니다. 세 무대에 모두 서는 팀은 11팀입니다.</p>
+
+<ul style="font-size:16px;line-height:1.9;padding-left:20px"><li>투모로우바이투게더(TOMORROW X TOGETHER)와 멤버 연준</li><li>NMIXX, izna, KiiiKiii, MEOVV</li><li>(여자)아이들 소연, IDID, AND2BLE</li><li>A2O LITE, A2O SOUL</li></ul>
+
+<p style="font-size:16px;line-height:1.9">두 곳 이상 나오는 팀은 모두 33팀입니다. SBS와 MBC에 함께 나오는 팀이 16팀으로 가장 많습니다. 반대로 한 무대에서만 볼 수 있는 라인업도 뚜렷합니다.</p>
+
+<table style="width:100%;border-collapse:collapse;font-size:15px"><tr style="background:#f4f6f8"><th style="border:1px solid #ddd;padding:10px;text-align:left">무대</th><th style="border:1px solid #ddd;padding:10px;text-align:left">한 곳에서만 볼 수 있는 주요 팀</th></tr><tr><td style="border:1px solid #ddd;padding:10px">KBS(18일)</td><td style="border:1px solid #ddd;padding:10px">김재중, 마마무, 박재범, 권은비, 최예나, 프로미스나인, 피원하모니, tripleS, KISS OF LIFE, CLOSE YOUR EYES, ALLDAY PROJECT, A2O MAY</td></tr><tr><td style="border:1px solid #ddd;padding:10px">SBS(24~25일)</td><td style="border:1px solid #ddd;padding:10px">샤이니, 보아, 티아라, 나연, NCT 127, 유노윤호, 미연&민니, RIIZE, NCT WISH, 지수, 트레저</td></tr><tr><td style="border:1px solid #ddd;padding:10px">MBC(31일)</td><td style="border:1px solid #ddd;padding:10px">aespa, PLAVE, 다이나믹 듀오, 최유리, Billlie, KickFlip</td></tr></table>
+
+<p style="font-size:16px;line-height:1.9">정리하면 이렇습니다. 김재중·마마무 같은 선배 무대는 KBS, 샤이니·보아·티아라의 30주년 오마주는 SBS, aespa·PLAVE의 새해 무대는 MBC입니다. 세 무대를 모두 챙기려면 12월 18일·24일·25일·31일, 네 날을 비워 두면 됩니다.</p>
+
+<h2 style="margin:32px 0 12px;font-size:22px">③ MC와 스페셜 무대 — ‘영민 커플’부터 4년 연속 민호까지</h2>
+
+<table style="width:100%;border-collapse:collapse;font-size:15px"><tr style="background:#f4f6f8"><th style="border:1px solid #ddd;padding:10px;text-align:left">무대</th><th style="border:1px solid #ddd;padding:10px;text-align:left">MC</th><th style="border:1px solid #ddd;padding:10px;text-align:left">스페셜</th></tr><tr><td style="border:1px solid #ddd;padding:10px">KBS</td><td style="border:1px solid #ddd;padding:10px">배우 추영우 · izna 방지민</td><td style="border:1px solid #ddd;padding:10px">두 사람의 ‘영민 커플’ 합동 무대</td></tr><tr><td style="border:1px solid #ddd;padding:10px">SBS 24일</td><td style="border:1px solid #ddd;padding:10px">안유진 · 연준 · 성찬</td><td style="border:1px solid #ddd;padding:10px">30년 히트곡 오마주, 선후배 컬래버</td></tr><tr><td style="border:1px solid #ddd;padding:10px">SBS 25일</td><td style="border:1px solid #ddd;padding:10px">지수 · 보이넥스트도어 운학 · 투어스 신유</td><td style="border:1px solid #ddd;padding:10px">동일</td></tr><tr><td style="border:1px solid #ddd;padding:10px">MBC</td><td style="border:1px solid #ddd;padding:10px">샤이니 민호 · aespa 카리나 · 투어스 도훈</td><td style="border:1px solid #ddd;padding:10px">세대·장르를 넘는 헌정 무대</td></tr></table>
+
+<p style="font-size:16px;line-height:1.9">KBS는 추영우가 첫 연말 음악 축제 진행을 맡습니다. 방지민은 올해 2월부터 ‘뮤직뱅크’ MC를 맡고 있어 진행 경험이 있고, 소속 그룹 izna도 라인업에 있어 진행석과 무대를 오갑니다. 김재중과 P1Harmony 무대는 17일 사전녹화됩니다. MBC는 민호가 4년 연속 가요대제전 진행을 맡고, 롯데월드타워 새해 카운트다운을 생중계합니다.</p>
+
+<div style="margin:24px 0"><img src="https://jk2015byk-hue.github.io/JK/images/blog/2026-12-16/id-4.jpg" alt="생방송을 앞둔 무대 카메라" style="width:100%;height:auto;border-radius:10px"><p style="font-size:13px;color:#777;text-align:center;margin:8px 0 0">연말 무대는 대부분 생방송입니다. 사전녹화와 본방송을 구분하세요 (생성형 AI 제작)</p></div>
+
+<div style="margin:24px 0"><img src="https://jk2015byk-hue.github.io/JK/images/blog/2026-12-16/id-2.jpg" alt="콘서트 객석의 응원봉" style="width:100%;height:auto;border-radius:10px"><p style="font-size:13px;color:#777;text-align:center;margin:8px 0 0">팬덤이 곧 IP의 수명입니다 (생성형 AI 제작)</p></div>
+
+<h2 style="margin:32px 0 12px;font-size:22px">④ 오늘 극장가 — ‘둠스데이’ vs ‘듄 3’, 예매 208만</h2>
+
+<p style="font-size:16px;line-height:1.9">할리우드 대작 두 편이 오늘 나란히 개봉합니다. 오전 7시 기준 ‘어벤져스: 둠스데이’가 예매율 78.2%, 예매량 167만6,000여 장으로 1위입니다. ‘어벤져스: 엔드게임’(2019)에 이어 국내 개봉작 역대 두 번째로 많은 사전 예매량입니다. ‘듄: 파트 3’는 예매율 18.9%, 40만5,000여 장으로 듄 시리즈 중 최다입니다. 두 편 합산 예매율 97.1%, 예매 관객 208만1,000여 명입니다.</p>
+
+<p style="font-size:16px;line-height:1.9">관전 포인트가 다릅니다. ‘둠스데이’는 ‘엔드게임’ 이후 7년 만의 후속편으로, 아이언맨이었던 로버트 다우니 주니어가 닥터 둠으로 돌아옵니다. ‘듄 3’는 폴 무앗딥이 아라키스의 통치자가 된 뒤의 이야기로 시리즈 마지막 작품이며, 상당 분량을 아이맥스 필름 카메라로 촬영했습니다. CGV 용산아이파크몰 아이맥스(‘용아맥’)는 앞좌석 1~2열을 제외하면 매진 수준입니다.</p>
+
+<p style="font-size:16px;line-height:1.9">한국 영화도 버티고 있습니다. 김윤석·구교환 주연 ‘폭설’이 어제 2만4,455명을 모아 박스오피스 1위, 누적 135만1,476명입니다. 전날보다 관객이 29% 늘었습니다. 일일 톱5 가운데 한국 영화는 ‘폭설’이 유일합니다.</p>
+
+<h2 style="margin:32px 0 12px;font-size:22px">⑤ 드라마·OTT — ‘두번째 시그널’ 6.0%로 자체 최고</h2>
+
+<table style="width:100%;border-collapse:collapse;font-size:15px"><tr style="background:#f4f6f8"><th style="border:1px solid #ddd;padding:10px;text-align:left">작품</th><th style="border:1px solid #ddd;padding:10px;text-align:left">채널</th><th style="border:1px solid #ddd;padding:10px;text-align:left">기록</th></tr><tr><td style="border:1px solid #ddd;padding:10px">두번째 시그널</td><td style="border:1px solid #ddd;padding:10px">tvN 월화</td><td style="border:1px solid #ddd;padding:10px">5회 6.0% 자체 최고, 월화극 1위, 화제성 1위</td></tr><tr><td style="border:1px solid #ddd;padding:10px">크래시2: 분노의 도로</td><td style="border:1px solid #ddd;padding:10px">ENA 월화</td><td style="border:1px solid #ddd;padding:10px">4.3%(+0.6%p)</td></tr><tr><td style="border:1px solid #ddd;padding:10px">기프트</td><td style="border:1px solid #ddd;padding:10px">tvN 토일</td><td style="border:1px solid #ddd;padding:10px">주간 6.4% 1위</td></tr><tr><td style="border:1px solid #ddd;padding:10px">사랑이 온다</td><td style="border:1px solid #ddd;padding:10px">KBS 2TV 주말</td><td style="border:1px solid #ddd;padding:10px">16.8% 지상파 주간 1위</td></tr><tr><td style="border:1px solid #ddd;padding:10px">굿파트너2</td><td style="border:1px solid #ddd;padding:10px">SBS 금토</td><td style="border:1px solid #ddd;padding:10px">15.4%</td></tr><tr><td style="border:1px solid #ddd;padding:10px">천천히 강렬하게</td><td style="border:1px solid #ddd;padding:10px">넷플릭스</td><td style="border:1px solid #ddd;padding:10px">공개 직후 1위(송혜교·공유)</td></tr></table>
+
+<p style="font-size:16px;line-height:1.9">‘두번째 시그널’은 4회 4.9%에서 5회 6.0%로 1.1%포인트 올랐습니다. 2016년 ‘시그널’의 후속작으로 김혜수·이제훈·조진웅이 다시 호흡을 맞춥니다. 5회에서는 과거와 현재를 잇는 무전이 다시 연결되며 차수민의 사망 원인이 바뀌는 전개가 나왔습니다. 채널A ‘키드냅게임’은 최종회 0.2%로 종영했습니다.</p>
+
+<p style="font-size:16px;line-height:1.9">연말 예능·교양도 함께 봐야 합니다. ‘미운 우리 새끼’가 주간 9.1%로 지상파 5위에 올랐고, 넷플릭스에서는 ‘천천히 강렬하게’가 1위, ‘굿파트너2’가 2위, ‘기프트’가 3위입니다. ‘100일의 거짓말’ 4위, ‘문무’ 5위입니다.</p>
+
+<div style="margin:24px 0"><img src="https://jk2015byk-hue.github.io/JK/images/blog/2026-12-16/id-3.jpg" alt="방송사 앞 레드카펫" style="width:100%;height:auto;border-radius:10px"><p style="font-size:13px;color:#777;text-align:center;margin:8px 0 0">연말엔 무대와 극장, 안방이 동시에 붐빕니다 (생성형 AI 제작)</p></div>
+
+<h2 style="margin:32px 0 12px;font-size:22px">오늘의 숫자</h2>
+
+<table style="width:100%;border-collapse:collapse;font-size:15px"><tr style="background:#f4f6f8"><th style="border:1px solid #ddd;padding:10px;text-align:left">숫자</th><th style="border:1px solid #ddd;padding:10px;text-align:left">의미</th></tr><tr><td style="border:1px solid #ddd;padding:10px">109팀</td><td style="border:1px solid #ddd;padding:10px">3사 연말 무대 출연팀 합계(28+44+37)</td></tr><tr><td style="border:1px solid #ddd;padding:10px">11팀</td><td style="border:1px solid #ddd;padding:10px">세 무대에 모두 서는 팀</td></tr><tr><td style="border:1px solid #ddd;padding:10px">208만1,000명</td><td style="border:1px solid #ddd;padding:10px">‘둠스데이’+‘듄 3’ 개봉일 예매 관객</td></tr><tr><td style="border:1px solid #ddd;padding:10px">167만6,000장</td><td style="border:1px solid #ddd;padding:10px">‘둠스데이’ 사전 예매량(역대 2위)</td></tr><tr><td style="border:1px solid #ddd;padding:10px">6.0%</td><td style="border:1px solid #ddd;padding:10px">‘두번째 시그널’ 5회 시청률(자체 최고)</td></tr><tr><td style="border:1px solid #ddd;padding:10px">135만1,476명</td><td style="border:1px solid #ddd;padding:10px">‘폭설’ 누적 관객</td></tr></table>
+
+<h2 style="margin:32px 0 12px;font-size:22px">이번 주 챙길 것</h2>
+
+<ul style="font-size:16px;line-height:1.9;padding-left:20px"><li>18일 KBS 가요대축제는 19:00 생방송입니다. 17일 사전녹화(김재중 14:50, P1Harmony 18:15)는 방송에 포함되지 않으니 본방송 시간을 기준으로 계획하세요.</li><li>극장은 주말보다 평일 오전이 여유롭습니다. 아이맥스는 상영관 자체가 적어 개봉 첫 주에 몰립니다.</li><li>SBS 가요대전은 이틀입니다. 24일과 25일 라인업이 완전히 다르니 최애가 어느 날인지 먼저 확인해야 합니다.</li></ul>
+
+<h2 style="margin:32px 0 12px;font-size:22px">출처</h2><p style="font-size:14px;line-height:1.8;color:#444">
+· 팬플러스 2026 연말무대 총정리 https://fanplus.co.kr/community/misc/139051136 (2026-12-15)<br>
+· 뉴시스 KBS 가요대축제 2MC https://www.newsis.com/view/NISX20261117_0003870863 (2026-11-17)<br>
+· KBS 연예 가요대축제 MC https://kstar.kbs.co.kr/list_view.html?idx=415016 (2026-11-19)<br>
+· 인조이스 KBS 가요대축제 출연진 https://injoys.com/ko/articles/2026-kbs-song-festival-december-18-lineup-broadcast-time (2026-12-12)<br>
+· 연합뉴스 ‘둠스데이·듄 3’ 개봉 https://www.fnnews.com/news/202612160728307430 (2026-12-16)<br>
+· 이데일리 ‘폭설’ 박스오피스 https://www.edaily.co.kr/News/Read?mediaCodeNo=257&newsId=01997526645679176 (2026-12-16)<br>
+· 머니투데이 ‘두번째 시그널’ https://www.mt.co.kr/entertainment/2026/12/16/2026121608267298737 (2026-12-16)<br>
+· 조이뉴스24 시청률 순위표 https://www.joynews24.com/view/2037828 (2026-12-16)<br>
+· 뉴스1 엔터차트 https://news.nate.com/view/20261215n03218 (2026-12-15)<br>
+</p>
+
+<div style="margin-top:30px;padding:20px;border:1px solid #e3e3e3;border-radius:14px;background:#fafafa"><p style="margin:0 0 12px;font-weight:700;font-size:17px">아이돌·연예 브리핑, 매일</p><ul style="font-size:15px;line-height:1.9;margin:0;padding-left:18px"><li>🧭 <b>트렌드 한입</b> — 오늘의 이슈와 AI 소식을 짧게: <a href="https://trendhanipjk.blogspot.com" target="_blank" rel="noopener">trendhanipjk.blogspot.com</a></li><li>📮 <b>JK의 서브스택</b> — 돈이 되는 흐름을 글로: <a href="https://jkjung.substack.com" target="_blank" rel="noopener">jkjung.substack.com</a></li><li>🧰 <b>JK 앱 허브</b> — 실무 웹앱 20여 종 무료: <a href="https://jk2015byk-hue.github.io/JK/" target="_blank" rel="noopener">jk2015byk-hue.github.io/JK</a></li><li>🎬 <b>트렌드 한입 쇼츠</b> — 오늘의 이슈를 1분으로: <a href="https://www.youtube.com/@trendhanipkr" target="_blank" rel="noopener">youtube.com/@trendhanipkr</a></li></ul></div>

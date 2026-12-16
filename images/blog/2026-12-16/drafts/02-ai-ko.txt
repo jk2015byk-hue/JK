@@ -1,0 +1,72 @@
+<p style="font-size:17px;line-height:1.9">2026년 12월 16일 AI 브리핑입니다. 오늘 업계를 관통하는 키워드는 <b>‘공급의 재편’</b>입니다. 엔비디아가 미국 수출 규정상 중국에 팔 수 있던 AI 칩 4종의 출하까지 멈췄고, 같은 날 중국은 단일 캐비닛에 자국 GPU 192장을 묶은 초노드를 공개했습니다. 모델 쪽에서는 구글이 음악(Lyria 4)과 ‘판단’(Gemini Decision 2)에 특화된 모델을 잇달아 내놨고, 뉴욕타임스는 구글과 AI 콘텐츠 라이선스 계약을 맺었습니다. 오늘 알아야 할 5건과, 기업 AI 격차가 벌어지고 있다는 실측 자료까지 정리합니다.</p>
+
+<div style="margin:24px 0"><img src="https://jk2015byk-hue.github.io/JK/images/blog/2026-12-16/ai-1.jpg" alt="데이터센터 GPU 랙" style="width:100%;height:auto;border-radius:10px"><p style="font-size:13px;color:#777;text-align:center;margin:8px 0 0">칩 공급의 방향이 바뀌면 AI 산업의 지도도 바뀝니다 (생성형 AI 제작)</p></div>
+
+<h2 style="margin:32px 0 12px;font-size:22px">오늘의 AI 뉴스 5건 한눈에</h2>
+
+<table style="width:100%;border-collapse:collapse;font-size:15px"><tr style="background:#f4f6f8"><th style="border:1px solid #ddd;padding:10px;text-align:left">주제</th><th style="border:1px solid #ddd;padding:10px;text-align:left">핵심</th><th style="border:1px solid #ddd;padding:10px;text-align:left">왜 중요한가</th></tr><tr><td style="border:1px solid #ddd;padding:10px">엔비디아 대중 출하 중단</td><td style="border:1px solid #ddd;padding:10px">L20·RTX Pro 5000·6000D 등 4종 중단</td><td style="border:1px solid #ddd;padding:10px">합법적 판매까지 멈춘 중국 전략의 전환</td></tr><tr><td style="border:1px solid #ddd;padding:10px">중국 scaleX192</td><td style="border:1px solid #ddd;padding:10px">단일 캐비닛에 GPU 192장, FP4 1.2EFLOPS</td><td style="border:1px solid #ddd;padding:10px">칩 성능 격차를 시스템으로 메우는 접근</td></tr><tr><td style="border:1px solid #ddd;padding:10px">Google Lyria 4</td><td style="border:1px solid #ddd;padding:10px">곡 구성안 먼저 설계하는 음악 생성</td><td style="border:1px solid #ddd;padding:10px">생성에서 ‘공동 편집’으로 이동</td></tr><tr><td style="border:1px solid #ddd;padding:10px">Gemini Decision 2</td><td style="border:1px solid #ddd;padding:10px">확률 점수를 직접 반환, 120~170ms</td><td style="border:1px solid #ddd;padding:10px">생성 없이 판단만 하는 저비용 모델</td></tr><tr><td style="border:1px solid #ddd;padding:10px">NYT–구글 계약</td><td style="border:1px solid #ddd;padding:10px">AI 제품에 NYT 기사 라이선스</td><td style="border:1px solid #ddd;padding:10px">콘텐츠 대가의 새 기준</td></tr></table>
+
+<h2 style="margin:32px 0 12px;font-size:22px">① 엔비디아, ‘팔 수 있는 칩’마저 중국 출하 중단</h2>
+
+<p style="font-size:16px;line-height:1.9">로이터가 12월 15일(현지시간) 보도한 내용입니다. 엔비디아가 미국 수출통제 기준을 충족해 중국에 판매할 수 있던 AI 칩 4종의 출하를 중단하고 고객사에 통보했습니다. 대상에는 추론 연산과 중소형 모델 학습에 쓰이던 <b>L20, RTX Pro 5000, RTX Pro 6000D</b> 등이 포함됩니다. 12월로 예정됐던 RTX Pro 5500 소량 출하도 취소됐고, 카드 256장을 묶는 랙 단위 시스템 공급 계획도 없던 일이 됐습니다. 랙 시스템의 총 연산 성능이 수출 제한 기준을 넘을 수 있다는 판단이 작용한 것으로 전해졌습니다.</p>
+
+<p style="font-size:16px;line-height:1.9">규모가 작지 않습니다. 바이트댄스·알리바바·텐센트 등 중국 빅테크가 RTX Pro 5500을 중심으로 300만 장 이상, 표시 가격 기준 350억 달러가 넘는 주문을 넣어 둔 상태였습니다. 엔비디아의 10월 25일 종료 회계분기에서 중국·홍콩 고객 매출은 110억5,000만 달러로, 1년 전 29억7,000만 달러에서 3배 이상 늘어난 참이었습니다.</p>
+
+<p style="font-size:16px;line-height:1.9">배경에는 젠슨 황 CEO를 둘러싼 논란과 미 의회의 압박이 있습니다. 미국 상무장관은 12월 17일 상원 은행위원회에서 엔비디아와 대중 첨단 AI 칩 수출 통제 문제를 두고 증언할 예정입니다. 우리 기업 입장에서는 HBM·후공정 수요의 방향이 걸린 문제라, 다음 분기 가이던스 변화를 함께 봐야 합니다.</p>
+
+<div style="margin:24px 0"><img src="https://jk2015byk-hue.github.io/JK/images/blog/2026-12-16/ai-5.jpg" alt="두 갈래로 갈린 사무실 지표" style="width:100%;height:auto;border-radius:10px"><p style="font-size:13px;color:#777;text-align:center;margin:8px 0 0">공급은 좁아지고, 도입 격차는 벌어지고 있습니다 (생성형 AI 제작)</p></div>
+
+<h2 style="margin:32px 0 12px;font-size:22px">② 중국, GPU 192장 초노드 ‘scaleX192’ 공개</h2>
+
+<p style="font-size:16px;line-height:1.9">같은 날 베이징에서 열린 ‘광합조직 2026 인공지능 혁신대회(HAIC 2026)’에서 중국 국가선진계산산업혁신센터와 중커수광이 <b>scaleX192</b>를 공개했습니다. 단일 캐비닛에 중국산 GPU 192장을 집적하고, 1단계 전수 상호연결 구조로 묶어 서버 간 통신 병목을 줄인 설계입니다.</p>
+
+<table style="width:100%;border-collapse:collapse;font-size:15px"><tr style="background:#f4f6f8"><th style="border:1px solid #ddd;padding:10px;text-align:left">항목</th><th style="border:1px solid #ddd;padding:10px;text-align:left">수치</th></tr><tr><td style="border:1px solid #ddd;padding:10px">집적 GPU</td><td style="border:1px solid #ddd;padding:10px">192장(단일 캐비닛)</td></tr><tr><td style="border:1px solid #ddd;padding:10px">연산 성능</td><td style="border:1px solid #ddd;padding:10px">FP4 1.2 EFLOPS / FP8 0.6 EFLOPS</td></tr><tr><td style="border:1px solid #ddd;padding:10px">통합 그래픽 메모리</td><td style="border:1px solid #ddd;padding:10px">55.3 TB(단일 주소 공간)</td></tr><tr><td style="border:1px solid #ddd;padding:10px">집계 메모리 대역폭</td><td style="border:1px solid #ddd;padding:10px">1.38 PB/s</td></tr><tr><td style="border:1px solid #ddd;padding:10px">겨냥하는 워크로드</td><td style="border:1px solid #ddd;padding:10px">10조 매개변수급 모델 전체 학습·대규모 동시 추론</td></tr></table>
+
+<p style="font-size:16px;line-height:1.9">개별 칩 성능의 격차를 고밀도 시스템 결합으로 만회하겠다는 접근입니다. 엔비디아가 중국 공급을 조이는 시점과 겹쳤다는 점에서, 내년 중국 내 추론 설비 확충 속도가 어떻게 달라지는지가 관전 포인트입니다.</p>
+
+<h2 style="margin:32px 0 12px;font-size:22px">③ Google Lyria 4 — 결과물이 아니라 ‘곡 구성안’부터 만든다</h2>
+
+<p style="font-size:16px;line-height:1.9">구글 딥마인드가 음악 생성 모델 Lyria 4를 공개했습니다. 기존 모델과 다른 점은 순서입니다. 오디오를 만들기 전에 <b>BPM, 악기 구성, 전환, 가사를 타임스탬프로 정의한 곡 구성안</b>을 먼저 세웁니다. 45초에서 최대 5분 길이의 트랙을 지원하고, 단일 스템·허밍 멜로디·5~20초 스타일 클립을 레퍼런스로 올릴 수 있습니다.</p>
+
+<p style="font-size:16px;line-height:1.9">편집도 세분화됐습니다. 구간 편집, 프롬프트 기반 스템 편집, 보컬을 유지한 채 곡을 바꾸는 커버, 트랙 전체 장르 변경이 가능합니다. Google Flow Music, Gemini API, Google AI Studio, 그리고 자격을 갖춘 Google AI Ultra 구독자의 Gemini 앱에 순차 적용됩니다. 생성·편집된 모든 트랙에는 인지할 수 없는 SynthID 오디오 워터마크가 삽입됩니다.</p>
+
+<div style="margin:24px 0"><img src="https://jk2015byk-hue.github.io/JK/images/blog/2026-12-16/ai-2.jpg" alt="음악 작업실" style="width:100%;height:auto;border-radius:10px"><p style="font-size:13px;color:#777;text-align:center;margin:8px 0 0">음악 AI는 ‘한 번에 뽑기’에서 ‘구간 편집’으로 넘어갑니다 (생성형 AI 제작)</p></div>
+
+<h2 style="margin:32px 0 12px;font-size:22px">④ Gemini Decision 2 — 글을 쓰지 않고 ‘점수’만 돌려준다</h2>
+
+<p style="font-size:16px;line-height:1.9">구글 딥마인드가 의사결정 특화 모델 Gemini Decision 2를 내놨습니다. 생성형 모델처럼 문장을 만들지 않고, 입력에 대한 <b>확률 점수를 직접 반환</b>합니다. 텍스트·이미지·오디오·비디오·PDF를 입력으로 받고, 응답 지연은 120~170ms 수준입니다.</p>
+
+<p style="font-size:16px;line-height:1.9">가격이 이 모델의 핵심입니다. 100만 토큰당 0.10달러로 기존과 같고, <b>출력 토큰에는 비용을 받지 않습니다</b>. 다중 선택 채점, 루브릭 기반 평가, 분류 파이프라인을 생성 모델로 돌리던 팀에는 비용 구조가 크게 달라지는 선택지입니다. 콘텐츠 심사나 리뷰 분류처럼 ‘판단만 필요한’ 업무가 대표적인 적용처입니다.</p>
+
+<div style="margin:24px 0"><img src="https://jk2015byk-hue.github.io/JK/images/blog/2026-12-16/ai-3.jpg" alt="확률 점수 대시보드" style="width:100%;height:auto;border-radius:10px"><p style="font-size:13px;color:#777;text-align:center;margin:8px 0 0">생성 없이 판단만 하는 모델이 파이프라인 비용을 바꿉니다 (생성형 AI 제작)</p></div>
+
+<h2 style="margin:32px 0 12px;font-size:22px">⑤ 뉴욕타임스, 구글과 AI 콘텐츠 라이선스 계약</h2>
+
+<p style="font-size:16px;line-height:1.9">뉴욕타임스가 12월 15일 구글과 AI 콘텐츠 계약을 맺었다고 발표했습니다. 기존 상업 제휴를 넓힌 계약으로, 구글의 AI 제품과 서비스가 라이선스를 받은 NYT 기사를 사용할 수 있게 됩니다. 금액과 기간은 공개되지 않았습니다. AI 학습 데이터와 인용에 대한 대가를 두고 언론사와 플랫폼이 개별 계약으로 옮겨가는 흐름이 이어지고 있습니다.</p>
+
+<h2 style="margin:32px 0 12px;font-size:22px">보론 — 기업 AI 격차는 4.9배에서 8.1배로</h2>
+
+<p style="font-size:16px;line-height:1.9">OpenAI는 일반 기업의 AI 사용량은 늘었지만 선도 기업과의 격차가 5월 4.9배에서 11월 <b>8.1배</b>로 벌어졌다고 밝혔습니다. 웹사이트를 탐색하고 소프트웨어를 조작하는 에이전트를 정기적으로 쓰는 비율은 선도 기업이 일반 기업의 7배였습니다. 11월 말 기준 에이전트형 제품은 기업 출력 토큰의 76%를 차지했습니다. 6개월 전 38%, 그 이전에는 3%였습니다.</p>
+
+<p style="font-size:16px;line-height:1.9">사례도 구체적입니다. 아사나는 Codex 에이전트를 최대 4개 병렬로 돌려 5년 걸릴 것으로 예상했던 테스트 시스템 마이그레이션을 약 2주 만에 마쳤고, BNY 법무팀은 연 3,000건이 넘는 공급업체 계약을 AI 에이전트로 검토해 법률 검토 시간을 75% 줄였습니다. 구글의 ATLAS 2.0 보고서(6,000만 건·151개국 분석)에서는 18~34세의 AI 채택률이 45~64세의 두 배였고, 전체 대화의 다수는 업무 외 용도, 학습이 전체 상호작용의 약 17%였습니다.</p>
+
+<p style="font-size:16px;line-height:1.9">국내에서는 12월 15일 오전 10시 ‘모두의 AI’가 출시 첫날 서버 과부하와 답변 지연, 예약 실패를 겪었습니다. 서비스는 안정화 작업이 이어지고 있습니다.</p>
+
+<div style="margin:24px 0"><img src="https://jk2015byk-hue.github.io/JK/images/blog/2026-12-16/ai-4.jpg" alt="신문과 디지털 아카이브" style="width:100%;height:auto;border-radius:10px"><p style="font-size:13px;color:#777;text-align:center;margin:8px 0 0">콘텐츠 대가와 도입 격차, 두 축이 동시에 움직입니다 (생성형 AI 제작)</p></div>
+
+<h2 style="margin:32px 0 12px;font-size:22px">오늘의 숫자</h2>
+
+<table style="width:100%;border-collapse:collapse;font-size:15px"><tr style="background:#f4f6f8"><th style="border:1px solid #ddd;padding:10px;text-align:left">숫자</th><th style="border:1px solid #ddd;padding:10px;text-align:left">의미</th></tr><tr><td style="border:1px solid #ddd;padding:10px">4종</td><td style="border:1px solid #ddd;padding:10px">엔비디아가 출하를 멈춘 대중 판매 허용 AI 칩</td></tr><tr><td style="border:1px solid #ddd;padding:10px">350억 달러</td><td style="border:1px solid #ddd;padding:10px">중국 3사가 걸어 둔 RTX Pro 5500 주문 규모(300만 장 이상)</td></tr><tr><td style="border:1px solid #ddd;padding:10px">1.2 EFLOPS</td><td style="border:1px solid #ddd;padding:10px">중국 scaleX192의 FP4 연산 성능</td></tr><tr><td style="border:1px solid #ddd;padding:10px">55.3 TB</td><td style="border:1px solid #ddd;padding:10px">scaleX192 통합 그래픽 메모리</td></tr><tr><td style="border:1px solid #ddd;padding:10px">45초~5분</td><td style="border:1px solid #ddd;padding:10px">Lyria 4가 만드는 트랙 길이</td></tr><tr><td style="border:1px solid #ddd;padding:10px">120~170ms</td><td style="border:1px solid #ddd;padding:10px">Gemini Decision 2의 응답 지연</td></tr><tr><td style="border:1px solid #ddd;padding:10px">8.1배</td><td style="border:1px solid #ddd;padding:10px">선도 기업 대비 일반 기업 AI 사용 격차(11월)</td></tr></table>
+
+<h2 style="margin:32px 0 12px;font-size:22px">출처</h2><p style="font-size:14px;line-height:1.8;color:#444">
+· Reuters (경유 investing.com) https://www.investing.com/news/stock-market-news/exclusivenvidia-halts-china-shipments-of-ai-chips-that-comply-with-us-export-rules-sources-say-5086400 (2026-12-15)<br>
+· Yahoo Finance·GuruFocus https://finance.yahoo.com/markets/stocks/articles/nvidia-stocks-fall-2-69-185540339.html (2026-12-15)<br>
+· 김경진 AI 연구소 글로벌 AI 데일리 브리핑 https://kimkj.com/ai-board/?mod=document&uid=25219 (2026-12-16)<br>
+· AI피커 12월 16일 AI 브리핑 https://news.pickersoft.com/d/2026-12-16 (2026-12-16)<br>
+· AI 읽을거리 데일리 https://dailyainews.intellio.kr/ (2026-12-16)<br>
+· June's Blog AI 데일리 리포트 https://ijung.github.io/posts/ai-daily-report-2026-12-16/ (2026-12-16)<br>
+· BRAIN OS 기술 블로그 https://blog.brainosi.com/2026-12-16-openai-skydive-oracle-q2-apple-mac-mini-meta-fine-tech-roundup/ (2026-12-16)<br>
+· 뉴스웍스 출근길 브리핑 https://www.newsworks.co.kr/news/articleView.html?idxno=906839 (2026-12-16)<br>
+</p>
+
+<div style="margin-top:30px;padding:20px;border:1px solid #e3e3e3;border-radius:14px;background:#fafafa"><p style="margin:0 0 12px;font-weight:700;font-size:17px">AI 뉴스, 매일 5분</p><ul style="font-size:15px;line-height:1.9;margin:0;padding-left:18px"><li>🧭 <b>트렌드 한입</b> — 오늘의 이슈와 AI 소식을 짧게: <a href="https://trendhanipjk.blogspot.com" target="_blank" rel="noopener">trendhanipjk.blogspot.com</a></li><li>📮 <b>JK의 서브스택</b> — 돈이 되는 흐름을 글로: <a href="https://jkjung.substack.com" target="_blank" rel="noopener">jkjung.substack.com</a></li><li>🧰 <b>JK 앱 허브</b> — 실무 웹앱 20여 종 무료: <a href="https://jk2015byk-hue.github.io/JK/" target="_blank" rel="noopener">jk2015byk-hue.github.io/JK</a></li><li>🎬 <b>트렌드 한입 쇼츠</b> — 오늘의 이슈를 1분으로: <a href="https://www.youtube.com/@trendhanipkr" target="_blank" rel="noopener">youtube.com/@trendhanipkr</a></li></ul></div>
