@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DollarHub 24H — 글로벌 달러 수익 허브</title>
-<meta name="description" content="방치형 대역폭·GPU, 고단가 설문, AI 데이터 작업, 암호화폐 스테이킹까지 46개 달러 수익 플랫폼의 실제 출금 조건과 현실 수익 범위. 내 지갑·계좌 정산 허브 포함.">
+<meta name="description" content="방치형 대역폭·GPU, 고단가 설문, AI 데이터 작업, 암호화폐 스테이킹까지 48개 달러 수익 플랫폼의 실제 출금 조건과 현실 수익 범위. 내 지갑·계좌 정산 허브 포함.">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-grfFGc4vCeZATGssqiCBV5VKCGUaMA7IlOyUxuBgFeQ='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://open.er-api.com https://api.coingecko.com https://api.upbit.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vCOvW8gnuKseu6Gs6qT3R53LfKvsp7sOFx22oybaAw8='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://open.er-api.com https://api.coingecko.com https://api.upbit.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -529,7 +529,7 @@ footer b{color:var(--ink-2)}
   <section id="view-find" hidden>
     <div class="hero">
       <h1 data-i18n-html="heroH1">24시간 돌아가는 <em>달러 수익</em>을 한 화면에</h1>
-      <p data-i18n="heroP">방치형 대역폭·GPU부터 고단가 설문, AI 데이터 작업, 암호화폐 스테이킹까지 — 2026년 12월 공식 페이지로 확인한 46개 플랫폼의 실제 출금 조건과 현실적인 수익 범위를 비교합니다.</p>
+      <p data-i18n="heroP">방치형 대역폭·GPU부터 고단가 설문, AI 데이터 작업, 암호화폐 스테이킹까지 — 2026년 12월 공식 페이지로 확인한 48개 플랫폼의 실제 출금 조건과 현실적인 수익 범위를 비교합니다.</p>
       <div class="stats">
         <div class="stat"><b id="statCount">38</b><span data-i18n="stat1">수록 플랫폼</span></div>
         <div class="stat"><b>5</b><span data-i18n="stat2">수익 카테고리</span></div>
@@ -769,7 +769,7 @@ footer b{color:var(--ink-2)}
 <script>
 /* DollarHub 24H — 플랫폼 데이터 / platform data (2026-12-04 조사 기준)
    모든 문구는 [한국어, English] 쌍. monthly/hourly: USD. */
-const UPDATED = "2026-12-14";
+const UPDATED = "2026-12-17";
 
 const CATS = [
   { id: "all", name: ["전체", "All"], icon: "◎" },
@@ -1911,6 +1911,72 @@ const PLATFORMS = [
     src: ["Kled App Store(2026-12): iPhone 전용·PayPal/Venmo·검수 3~5영업일·기여자 50만 / 공고(2026-12-13 재게시 kled.ai 'Conversations in Korean'): $8.30/건·약 20분·전 세계 한국어 화자", "Kled App Store (Dec 2026): iPhone only, PayPal/Venmo, 3–5 business day review, 500k+ contributors / posting (reposted 2026-12-13, kled.ai 'Conversations in Korean'): $8.30 per ~20-min conversation, worldwide Korean speakers"]
   },
 
+  {
+    id: "turing", name: "Turing", cat: "ai",
+    sub: ["한국 AI 에이전트 평가", "Korean AI agent evaluation"],
+    sum: ["12-16 게시된 'Agent Evaluator - Korean': 쇼핑·예약·여행·이메일·공공서비스에서 AI 에이전트를 직접 써 보고 평가하는 16주 프로젝트, 최대 $26/시간·주 20시간 이상, 서울·경기 거주 우대. 대금은 매달 5영업일까지 USD 지갑(Airwallex)에 들어오고 본인 명의 계좌이체로 출금(PayPal 미지원).", "'Agent Evaluator - Korean' (posted Dec 16): a 16-week project where you actually use AI agents across shopping, bookings, travel, email and public services and grade them — up to $26/hr, 20+ hours a week, Seoul/Gyeonggi residents preferred. Pay lands in a USD wallet (Airwallex) by the 5th business day of the month and is withdrawn by bank transfer; PayPal is not supported."],
+    kr: "yes", cn: "blocked", status: "live",
+    url: "https://www.turing.com/jobs",
+    min: 0, minT: ["최소 금액 비공개 (월 1회, 본인 명의 계좌)", "No published minimum (monthly, own-name bank account)"],
+    pay: [["한국 계좌이체 (Airwallex USD 지갑 경유)", "SWIFT 송금"], ["Korean bank transfer via an Airwallex USD wallet", "SWIFT"]],
+    monthly: [200, 2000], hourly: [15, 26], difficulty: 3,
+    dev: ["PC 웹 워크플로 + 아이폰(iOS 27+) 또는 안드로이드(구글 앱 17.82+) — 화면 녹화 필요", "Desktop web workflows plus an iPhone on iOS 27+ or Android with Google app 17.82+; screen recording required"],
+    setup: ["가입 → 공고 지원 → 적격성 인증 → 무급 평가 → 온보딩", "Sign up, apply, eligibility check, unpaid assessment, onboarding"],
+    pros: [
+      ["한국어 Agent Evaluator 최대 $26/시간 — 16주·주 20시간 이상, 경기 거주자 우대(12-16 공고)", "Korean Agent Evaluator up to $26/hr — 16 weeks, 20+ hrs/week, Gyeonggi residents preferred (Dec 16 listing)"],
+      ["한국 대상 공고 3건 동시 게시: Agent Evaluator $26·Android rater $20~26·Gmail generalist $18~19", "Three Korea listings open at once: Agent Evaluator $26, Android raters $20–26, Gmail generalist $18–19"],
+      ["지급 경로 확인 — 매달 5영업일 처리, 한국은 제한국 아님(중국 본토만 지원 불가), 크립토 미지원", "Payout path confirmed — processed by the 5th business day monthly, Korea not restricted (only mainland China is), crypto not supported"],
+      ["지원·평가에 비용 없음, 세계 최대 AI 데이터 플랫폼 중 하나(316개 공고)", "Free to apply and assess; one of the largest AI data platforms (316 open projects)"]
+    ],
+    cons: [
+      ["개인 Gmail·네이버·카카오 계정을 Gemini Agent 등에 연동하고 마스킹한 화면 녹화를 제출해야 함 — 사생활 노출 부담", "You must connect personal Gmail, Naver and Kakao accounts to tools such as Gemini Agent and submit redacted screen recordings — a real privacy burden"],
+      ["PayPal 불가, 월 1회 계좌이체뿐 — 소액은 오래 묶임", "No PayPal; one bank transfer a month, so small balances sit for weeks"],
+      ["무급 평가·대기 시간이 길고 지원자 몰림(집계 사이트 기준 340명 이상 지원)", "Unpaid assessments and long waits, with heavy competition (340+ applicants per aggregator counts)"],
+      ["조건이 빡빡함: 6개월 이상 한국 쇼핑·청구 메일, 한국 서비스 3곳 이상 주문 이력, PASS·카카오 인증", "Strict requirements: 6+ months of Korean shopping/billing email, orders at 3+ Korean services, PASS or Kakao verification"]
+    ],
+    steps: [
+      ["work.turing.com 가입(구글 또는 이메일)", "Create an account at work.turing.com"],
+      ["'Agent Evaluator - Korean' 등 한국 공고에 지원", "Apply to 'Agent Evaluator - Korean' or the other Korea listings"],
+      ["기기·거주·계정 이력을 마스킹한 스크린샷으로 적격성 인증", "Verify device, residence and account history with redacted screenshots"],
+      ["무급 평가·온보딩 통과 후 과제 시작", "Pass the unpaid assessment and onboarding, then start tasks"],
+      ["본인 명의 계좌 등록 → 매달 5영업일 처리분을 계좌로 수령", "Add an own-name bank account; monthly payouts land by the 5th business day"]
+    ],
+    src: ["Turing 공고(2026-12-16, Agent Evaluator - Korean): 최대 $26/시간·16주·주 20시간+·서울/경기 우대·iOS 27+/구글 앱 17.82+ / Turing 도움말(help.turing.com 'How to get paid'·'Project onboarding', 2026-11): 월 5영업일 처리·USD 지갑(Airwallex)·계좌이체만·PayPal/Airtm 미지원 / 집계(2026-12-17): 한국 대상 공고 3건", "Turing listing (2026-12-16, Agent Evaluator - Korean): up to $26/hr, 16 weeks, 20+ hrs/week, Seoul/Gyeonggi preferred, iOS 27+/Google app 17.82+ / Turing help centre ('How to get paid', 'Project onboarding', Nov 2026): payouts by the 5th business day, Airwallex USD wallet, bank transfer only, no PayPal or Airtm / roundup (2026-12-17): three Korea listings"]
+  },
+
+  {
+    id: "ypai", name: "Your Personal AI (YPAI)", cat: "ai",
+    sub: ["한국어 음성·텍스트 수집", "Korean speech & text data"],
+    sum: ["노르웨이 Your Personal AI AS의 기여자 포털. 한국 거주자용 'Conversational Speech Contributor'는 자연스러운 한국어 대화를 녹음하면 시간당 KRW 31,000~49,000(≈$23~36). 승인된 작업에 대해 PayPal·Wise·계좌이체로 지급하고 참가비는 없음. 프로필을 사람이 검토한 뒤 프로젝트 단위로 초대.", "The contributor portal of Norway's Your Personal AI AS. Its 'Conversational Speech Contributor' role for South Korea pays KRW 31,000–49,000 per hour (≈$23–36) for recording natural Korean conversation, settled by PayPal, Wise or bank transfer after work is approved, with no fees. A person reviews your profile, then you are invited project by project."],
+    kr: "yes", cn: "caution", status: "live",
+    url: "https://freelancer.ypai.ai/",
+    min: 0, minT: ["일부 프로젝트만 최소 지급액 설정", "Some projects set a minimum payout"],
+    pay: [["PayPal", "Wise", "한국 계좌이체"], ["PayPal", "Wise", "Korean bank transfer"]],
+    monthly: [100, 900], hourly: [16, 36], difficulty: 2,
+    dev: ["PC 또는 스마트폰 — 마이크·조용한 방 필요", "Desktop or phone with a microphone and a quiet room"],
+    setup: ["프로필 등록 5분 → 사람 검토 → 프로젝트 초대 → 마이크 테스트", "5-minute profile, human review, project invitation, microphone test"],
+    pros: [
+      ["한국어 대화 녹음 시간당 KRW 31,000~49,000(≈$23~36) — 공식 공고에 원화로 표기", "Korean conversation recording at KRW 31,000–49,000/hr (≈$23–36), priced in won on the official posting"],
+      ["PayPal·Wise·계좌이체 모두 가능, 수수료 없음 명시 — 한국 출금 경로가 가장 넓음", "PayPal, Wise and bank transfer all supported with no contributor fees — the widest payout choice here"],
+      ["노르웨이 등기 법인(Your Personal AI AS)·2주 정산, 의료·법률 전문가 과제는 $26~250/시간도 게시", "Registered Norwegian company (Your Personal AI AS) paying every two weeks; expert medical/legal roles list $26–250/hr"],
+      ["한국어 과제 6건 포함 전체 297건 공고, 가입·지원 무료", "297 open listings including 6 naming Korea; free to join and apply"]
+    ],
+    cons: [
+      ["프로필 검토 후 초대 방식 — 지원해도 과제가 안 올 수 있고 대기가 길다", "Invite-only after profile review — you may apply and hear nothing for a long time"],
+      ["지급 지연·미지급 후기가 일부 있음(오너십이 불확실한 리뷰 프로필 출처) — 첫 지급 확인 전에는 장시간 녹음 금지", "Some late- or non-payment reports exist, from a review profile that may not be the same company — do not record long sessions before your first payout lands"],
+      ["단가가 '녹음 시간' 기준이라 실제 작업 시간(준비·재녹음)을 넣으면 체감 단가가 내려감", "Rates are per recorded hour, so preparation and retakes lower the effective rate"],
+      ["일부 프로젝트는 최소 지급액이 있고, 프로젝트별 조건은 초대 메일에만 공개", "Some projects have a minimum payout; each project's terms appear only in the invitation"]
+    ],
+    steps: [
+      ["freelancer.ypai.ai에서 구글 로그인으로 프로필 생성", "Create a profile at freelancer.ypai.ai with Google sign-in"],
+      ["언어(한국어)·거주지·녹음 장비·가능 시간 입력", "Fill in language (Korean), location, recording gear and availability"],
+      ["'Conversational Speech Contributor — South Korea' 지원", "Apply to 'Conversational Speech Contributor — South Korea'"],
+      ["초대 메일의 단가·조건 확인 후 수락, 마이크 테스트", "Accept a project invitation after reading its rate and terms, then pass the microphone test"],
+      ["승인된 녹음분을 PayPal·Wise·계좌로 수령(2주 단위)", "Get paid every two weeks by PayPal, Wise or bank for approved recordings"]
+    ],
+    src: ["YPAI 공식 공고(2026-10-12, freelancer.ypai.ai 'Conversational Speech Contributor'): KRW 31,000~49,000/시간·PayPal/Wise/계좌·수수료 없음 / ypai.ai: Your Personal AI AS(노르웨이 Lysaker) / 집계(2026-12-17): 한국 명시 6건·전체 297건·2주 정산 / 리뷰(2026-09 독일어 검증 사이트·2026-10 사이트 스캔): 실체는 확인되나 미지급 후기 출처 불명확", "YPAI official posting (2026-10-12, freelancer.ypai.ai 'Conversational Speech Contributor'): KRW 31,000–49,000/hr, PayPal/Wise/bank, no fees / ypai.ai: Your Personal AI AS, Lysaker, Norway / roundup (2026-12-17): 6 listings naming Korea, 297 total, two-week payouts / reviews (Sep 2026 German verification site, Oct 2026 site scan): the company is real, but non-payment reports come from an unverifiable profile"]
+  },
+
   /* ───────────── E. 암호화폐 / crypto ───────────── */
   {
     id: "upbit-staking", name: "업비트 스테이킹", cat: "crypto",
@@ -2318,8 +2384,8 @@ const CRYPTO_RULES = [
     tabScam: ["스캠 감별", "Scam check"],
     tabCrypto: ["암호화폐 주의", "Crypto notes"],
     heroH1: ["24시간 돌아가는 <em>달러 수익</em>을 한 화면에", "Every <em>dollar stream</em> that runs while you sleep"],
-    heroP: ["방치형 대역폭·GPU부터 고단가 설문, AI 데이터 작업, 암호화폐 스테이킹까지 — 2026년 12월 공식 페이지로 확인한 46개 플랫폼의 실제 출금 조건과 현실적인 수익 범위를 비교합니다.",
-      "From passive bandwidth and idle GPUs to high-paying surveys, AI data work and crypto staking — 46 platforms checked against official pages in December 2026, with real payout terms and realistic earnings."],
+    heroP: ["방치형 대역폭·GPU부터 고단가 설문, AI 데이터 작업, 암호화폐 스테이킹까지 — 2026년 12월 공식 페이지로 확인한 48개 플랫폼의 실제 출금 조건과 현실적인 수익 범위를 비교합니다.",
+      "From passive bandwidth and idle GPUs to high-paying surveys, AI data work and crypto staking — 48 platforms checked against official pages in December 2026, with real payout terms and realistic earnings."],
     stat1: ["수록 플랫폼", "platforms"],
     stat2: ["수익 카테고리", "categories"],
     stat3: ["최저 출금 한도", "lowest payout"],
