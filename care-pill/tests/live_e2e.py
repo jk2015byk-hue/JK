@@ -136,6 +136,19 @@ with sync_playwright() as p:
 
     T("L11 390px 가로 스크롤 없음", lambda: no_hscroll(pg))
 
+    def live_gumroad_link():
+        pg.click('.tabbar button[data-view="guard"]')
+        pg.wait_for_timeout(250)
+        pg.click("#btnBuyUsd")
+        pg.wait_for_timeout(300)
+        ok(pg.is_visible("#modalPay"), "modalPay hidden")
+        href = pg.get_attribute("#btnGumroad", "href")
+        ok(href == "https://jkstudio2026.gumroad.com/l/carepill-plus", str(href))
+        pg.click("#modalPay [data-close='modalPay']")
+        pg.wait_for_timeout(200)
+        return href
+    T("L12 라이브 결제 모달 → Gumroad 상품 링크", live_gumroad_link)
+
     b.close()
 
 total, passed = len(results), sum(1 for r in results if r["ok"])

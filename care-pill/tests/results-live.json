@@ -1,8 +1,8 @@
 {
   "suite": "live-e2e",
   "url": "https://jk2015byk-hue.github.io/JK/care-pill/",
-  "total": 11,
-  "passed": 11,
+  "total": 12,
+  "passed": 12,
   "failed": 0,
   "consoleErrors": [],
   "pageErrors": [],
@@ -72,6 +72,12 @@
       "name": "L11 390px 가로 스크롤 없음",
       "ok": true,
       "detail": "390/390"
+    },
+    {
+      "group": "L",
+      "name": "L12 라이브 결제 모달 → Gumroad 상품 링크",
+      "ok": true,
+      "detail": "https://jkstudio2026.gumroad.com/l/carepill-plus"
     }
   ]
 }
