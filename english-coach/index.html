@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4Ng9272inv3EMku9eoLsU3H7KGzdDDwmLQyYk4c0TQg='; style-src 'sha256-fdFya/8z8IN8qKL5QMMjVfPIWlSgVoc5S3+g6hmagUw='; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.openai.com https://api.groq.com https://generativelanguage.googleapis.com https://r.jina.ai; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NUgqVo52J0HefA/94YehHxC/APpysvO2Z11PXRnpy9o='; style-src 'sha256-fdFya/8z8IN8qKL5QMMjVfPIWlSgVoc5S3+g6hmagUw='; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.openai.com https://api.groq.com https://generativelanguage.googleapis.com https://r.jina.ai; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>코리아타임즈 회화 코치 — English · 中文</title>
 <meta name="description" content="코리아타임즈 Top 5 기사로 영어·중국어 회화를 연습하고, 문법·억양·발음을 교정받는 AI 말하기 코치. 녹음·음성인식·텍스트·파일 지원.">
 <meta name="referrer" content="no-referrer">
@@ -1414,6 +1414,7 @@ function readFullText(a, loop) {
   FT.reading = true;
   FT.loop = !!loop;
   READ.ftLoop = loop ? a : null;
+  if (S.bgPlay) { try { keepOn(); } catch (e) {} }   /* 첫 탭에서 오디오 세션을 열어 둔다 */
   ftEnqueue(a);
 }
 function ftToggleLoop(a) {
@@ -1878,9 +1879,9 @@ function pickVoiceTagLegacy(tag) {
 }
 /* ---------- 억양별 음성 고르기 (영국식 en-GB 우선) ---------- */
 var TTS_PREF = {
-  "en-GB": /google uk english|libby|ryan|sonia|daniel|kate|serena|oliver|arthur|stephanie|british|uk english|gb english|england/i,
-  "en-US": /google us english|samantha|alex|ava|allison|jenny|aria|guy|michelle|ana|us english/i,
-  "ko-KR": /yuna|sora|goyang|hyeri|google 한국|korean/i,
+  "en-GB": /google uk english|sonia|libby|ryan|daniel.*enhanced|daniel.*premium|daniel|kate|serena|oliver|arthur|stephanie|british|uk english|gb english|england|natural|neural/i,
+  "en-US": /ava.*multilingual|andrew.*multilingual|brian.*multilingual|emma.*multilingual|google us english|samantha.*enhanced|samantha.*premium|samantha|alex|ava|allison|jenny|aria|guy|michelle|ana|us english|natural|neural/i,
+  "ko-KR": /yuna.*enhanced|yuna|sora|goyang|hyeri|google 한국|korean/i,
   "zh-CN": /tingting|xiaoxiao|meijia|yu-shu|li-mu|google 普通话|mandarin/i
 };
 function ttsVoices() {
@@ -2554,10 +2555,13 @@ function playModeSet(m) {
   m = m || "";
   if (PLAY.mode !== m) {
     PLAY.mode = m;
-    /* v15: 단어장 무한반복 중에는 오디오(mp3)와 기기 음성이 오가도 킵얼라이브를
-       끄지 않는다 — 끄면 그 틈에 재생 중인 오디오가 없어져 모바일 OS 가
-       백그라운드 재생을 정지시킨다. */
-    var holding = (typeof VOC !== "undefined") && VOC.on && VOC.playing && !VOC.paused && !!S.bgPlay;
+    /* v15/v24: 단어장 무한반복과 기사 읽기 중에는 오디오(mp3)와 기기 음성,
+       문장 사이 쉼이 오가도 킵얼라이브를 끄지 않는다 — 끄면 그 틈에
+       모바일 OS 가 백그라운드 재생을 정지시킨다. */
+    var holding = !!S.bgPlay && (
+      ((typeof VOC !== "undefined") && VOC.on && VOC.playing && !VOC.paused) ||
+      (!READ.paused && !!(READ.cur || READ.queue.length || READ.ftLoop))
+    );
     if (m === "synth" || holding) keepOn(); else keepOff();
     if (m === "audio") msAudioHooks();
   }
@@ -2578,9 +2582,10 @@ function msAudioHooks() {
     });
     el.addEventListener("pause", function () {
       if (PLAY.mode !== "audio") return;
-      /* v15: 단어장 무한반복 — 단어 하나가 끝날 때 오는 pause 로 잠금 화면이
-         '일시정지'로 바뀌면 OS 가 재생을 정리해 버린다. 계속 '재생 중'으로 둔다. */
+      /* v15/v24: 단어장·기사 연속 재생 중 문장 하나가 끝날 때 오는 pause 로
+         잠금 화면이 '일시정지'로 바뀌면 OS 가 세션을 정리해 버린다. */
       if (typeof VOC !== "undefined" && VOC.on && VOC.playing && !VOC.paused) return;
+      if (!READ.paused && (READ.cur || READ.queue.length || READ.ftLoop)) return;
       msState("paused");
     });
   } catch (e) {}
@@ -2589,11 +2594,12 @@ function msAudioHooks() {
 document.addEventListener("pointerdown", function () {
   if (KEEP.pending && KEEP.want && PLAY.mode === "synth") { KEEP.pending = false; keepOn(); }
 }, true);
-/* v15: 단어장 무한반복 중에는 잠금 화면·알림창 상태를 계속 '재생 중'으로 되돌린다
-   (백그라운드에서 타이머는 느려지지만, 이 검사는 보조 장치일 뿐이다). */
+/* v15/v24: 단어장·기사 연속 재생 중에는 잠금 화면·알림창 상태를 계속 '재생 중'으로 되돌린다 */
 setInterval(function () {
-  if (typeof VOC === "undefined" || !VOC.on || !VOC.playing || VOC.paused) return;
   if (!S.bgPlay) return;
+  var vocActive = (typeof VOC !== "undefined") && VOC.on && VOC.playing && !VOC.paused;
+  var readActive = !READ.paused && !!(READ.cur || READ.queue.length || READ.ftLoop);
+  if (!vocActive && !readActive) return;
   try { if (navigator.mediaSession && navigator.mediaSession.playbackState !== "playing") msState("playing"); } catch (e) {}
 }, 15000);
 /* 잠금 화면·이어폰 ⏮/⏭ — 단어장이면 단어, 아니면 문장/문단 */
@@ -2792,6 +2798,15 @@ function readResume() {
 function readIsLooping() {
   return !!(READ.cur && READ.cur.loop);
 }
+function readAfter(ms, fn) {
+  var gen = READ.gen;
+  if (!ms) { fn(); return; }
+  if (vocBgNow()) {
+    vocGapAudio(ms, function () { if (gen === READ.gen) fn(); });
+    return;
+  }
+  READ.timer = setTimeout(function () { READ.timer = null; if (gen !== READ.gen) return; fn(); }, ms);
+}
 function readPump() {
   if (READ.cur || READ.paused) return;
   var item = READ.queue.shift();
@@ -2802,11 +2817,10 @@ function readPump() {
       var lbl = ftLabel(1, n, true);
       readBar("loop", lbl);
       ftStatus("loop", lbl);
-      READ.timer = setTimeout(function () {
-        READ.timer = null;
+      readAfter(READ_GAP, function () {
         if (gen0 !== READ.gen || !READ.ftLoop) return;
         ftEnqueue(a);
-      }, READ_GAP);
+      });
       return;
     }
     readBar("");
@@ -2823,11 +2837,15 @@ function readPump() {
   var gen = READ.gen;
   readBar(item.loop ? "loop" : "play", item.label);
   ftStatus(item.loop ? "loop" : "play", item.label);
-  /* v16: 해석 mp3 가 없는데 화면이 꺼져 있으면 기기 음성은 어차피 막힌다 — 바로 건너뛴다 */
-  if (item.ko && vocBgNow() && !koAudioUrl(item.text)) {
-    READ.cur = null;
-    READ.timer = setTimeout(function () { if (gen === READ.gen) readPump(); }, 0);
-    return;
+  /* v16/v24: 화면이 꺼져 있을 때 내장 mp3 가 없는 항목(기기 음성 전용)은
+     speechSynthesis 가 OS 에 막혀 멈추므로 즉시 건너뛴다. */
+  if (vocBgNow()) {
+    var hasAudio = item.ko ? !!koAudioUrl(item.text) : !!nativeAudioUrl(item.text);
+    if (!hasAudio && !ttsReady()) {
+      READ.cur = null;
+      READ.timer = setTimeout(function () { if (gen === READ.gen) readPump(); }, 0);
+      return;
+    }
   }
   speakOnce(item.text, item.rate, function (ok) {
     if (gen !== READ.gen) return;
@@ -2847,18 +2865,18 @@ function readPump() {
     }
     if (item.loop && !more) {
       readBar("loop", item.label);
-      READ.timer = setTimeout(function () {
+      readAfter(READ_GAP, function () {
         if (gen !== READ.gen) return;
         READ.queue.push(item);
         readPump();
-      }, READ_GAP);
+      });
       if (d) d(true);
       return;
     }
-    READ.timer = setTimeout(function () {
+    readAfter(more ? 320 : 0, function () {
       if (gen !== READ.gen) return;
       readPump();
-    }, more ? 320 : 0);
+    });
     if (d) d(ok !== false);
   }, item.ko ? "ko-KR" : undefined);
 }
@@ -3177,23 +3195,10 @@ function gapWavURL(ms) {
   } catch (e) { GAPW.urls[key] = ""; }
   return GAPW.urls[key];
 }
-function gapEl() {
-  if (!GAPW.el) {
-    try {
-      var el = document.createElement("audio");
-      el.setAttribute("playsinline", "");
-      el.setAttribute("webkit-playsinline", "");
-      el.setAttribute("data-ktc", "gap");
-      el.preload = "auto";
-      try { el.volume = 0.01; } catch (eV) {}
-      try { el.style.display = "none"; if (document.body) document.body.appendChild(el); } catch (eA) {}
-      GAPW.el = el;
-    } catch (e) { GAPW.el = null; }
-  }
-  return GAPW.el;
-}
 function vocGapAudio(ms, fn) {
-  var el = gapEl(), url = gapWavURL(ms);
+  /* v24: 사용자 제스처로 이미 잠금 해제된 단일 <audio>(S.audio)를 재사용한다.
+     별도 <audio>를 백그라운드에서 처음 생성·재생하면 iOS Safari가 NotAllowedError로 차단한다. */
+  var el = ensureAudioEl(), url = gapWavURL(ms);
   var done = false;
   function fin() {
     if (done) return;
@@ -3203,7 +3208,10 @@ function vocGapAudio(ms, fn) {
   }
   if (!el || !url) { fin(); return; }
   try {
+    el.muted = false;
     el.loop = false;
+    el.__ktcRate = 1;
+    try { el.defaultPlaybackRate = 1; el.playbackRate = 1; } catch (eR) {}
     el.onended = fin;
     el.onerror = fin;
     if (el.getAttribute("src") !== url) el.setAttribute("src", url);
@@ -3300,11 +3308,14 @@ function vocStep() {
     });
   });
 }
-/* 화면이 꺼지거나 다시 켜질 때: 뜻(TTS) 단계에 머물러 있으면 그 대기를 버린다 */
+/* 화면이 꺼지거나 다시 켜질 때: 내장 mp3가 없는 뜻/해석(TTS) 단계에 머물러 있으면 그 대기를 버린다 */
 function vocBgSwitch() {
   if (typeof VOC === "undefined" || !VOC.on || !VOC.playing || VOC.paused) return;
   if (!vocBgNow()) { msState("playing"); return; }
-  if (VOC.part !== "ko") return;
+  var needMp3 = (VOC.part === "ko" || VOC.part === "exko");
+  var curW = VOC.list[VOC.idx] || {};
+  var curTxt = VOC.part === "ko" ? curW.ko : VOC.part === "exko" ? curW.exKo : "";
+  if (!needMp3 || (curTxt && koAudioUrl(curTxt))) return;
   VOC.gen++;
   clearTimeout(VOC.timer); VOC.timer = null;
   try { stopSpeaking(); } catch (e) {}
