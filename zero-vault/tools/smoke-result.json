@@ -9,9 +9,9 @@
       "detail": "vault created"
     },
     {
-      "name": "S02 요금제 모달에 국내 파일럿 신청 폼 표시",
+      "name": "S02 요금제 모달에 국내 파일럿 신청 폼·69,000원 가격 표시",
       "ok": true,
-      "detail": "modal open"
+      "detail": "modal open · 69,000원 파일럿 10명 한정 표시 (KO/EN)"
     },
     {
       "name": "S03 CSP: 기본 전면 차단 + 파일럿 서버만 connect 허용",
@@ -24,9 +24,9 @@
       "detail": "Enter the depositor name and a valid ema"
     },
     {
-      "name": "S05 신청 전송: action=pilot_request · 금고 데이터 없음",
+      "name": "S05 신청 전송: action=pilot_request · amountKrw=69000 · 금고 데이터 없음",
       "ok": true,
-      "detail": "payload ok"
+      "detail": "payload ok (amountKrw=69000)"
     },
     {
       "name": "S06 콘솔·CSP 오류 0건",
