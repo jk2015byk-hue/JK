@@ -325,6 +325,68 @@ with sync_playwright() as p:
         return "rejected"
     T("E23 잘못된 라이선스 코드 거절", license_bad)
 
+    # ---------- Gumroad 결제 링크·라이선스 API ----------
+    def pay_modal_gumroad_link():
+        page.click('.tabbar button[data-view="guard"]')
+        page.wait_for_timeout(200)
+        page.click("#btnBuyUsd")
+        page.wait_for_timeout(250)
+        ok(page.is_visible("#modalPay"), "modalPay hidden")
+        href = page.get_attribute("#btnGumroad", "href")
+        ok(href == "https://jkstudio2026.gumroad.com/l/carepill-plus", str(href))
+        ok(page.get_attribute("#btnGumroad", "target") == "_blank")
+        ok("noopener" in (page.get_attribute("#btnGumroad", "rel") or ""))
+        page.click("#modalPay [data-close='modalPay']")
+        page.wait_for_timeout(200)
+        ok(not page.is_visible("#modalPay"))
+        return href
+    T("E23b 해외 결제 모달 → 실제 Gumroad 상품 링크 연결", pay_modal_gumroad_link)
+
+    def gumroad_license_api():
+        seen = {}
+
+        def handler(route):
+            seen["url"] = route.request.url
+            seen["body"] = route.request.post_data
+            route.fulfill(status=200, content_type="application/json",
+                          headers={"Access-Control-Allow-Origin": "*"},
+                          body=json.dumps({
+                              "success": True,
+                              "purchase": {"email": "buyer@example.com", "refunded": False,
+                                           "disputed": False, "subscription_cancelled_at": None}}))
+
+        page.route("https://api.gumroad.com/**", handler)
+        page.fill("#license", "a1b2c3d4-e5f60718-9abcdef0-1234abcd")
+        page.click("#btnActivate")
+        page.wait_for_timeout(700)
+        page.unroute("https://api.gumroad.com/**")
+        lic = (state_of(page).get("license") or {})
+        ok(lic.get("ok") is True and lic.get("source") == "gumroad", str(lic)[:140])
+        ok(lic.get("key") == "A1B2C3D4-E5F60718-9ABCDEF0-1234ABCD", str(lic.get("key")))
+        ok("Plus" in page.inner_text("#licenseState"), page.inner_text("#licenseState"))
+        ok(seen.get("url") == "https://api.gumroad.com/v2/licenses/verify", str(seen.get("url")))
+        body = seen.get("body") or ""
+        ok("product_id=" in body and "increment_uses_count=false" in body, body[:140])
+        return "gumroad key verified via API"
+    T("E23c Gumroad 라이선스 키 → 라이선스 API 확인 후 Plus 활성", gumroad_license_api)
+
+    def gumroad_license_rejected():
+        prev_key = (state_of(page).get("license") or {}).get("key")
+
+        def handler(route):
+            route.fulfill(status=200, content_type="application/json",
+                          headers={"Access-Control-Allow-Origin": "*"}, body='{"success":false}')
+
+        page.route("https://api.gumroad.com/**", handler)
+        page.fill("#license", "11111111-22222222-33333333-44444444")
+        page.click("#btnActivate")
+        page.wait_for_timeout(600)
+        page.unroute("https://api.gumroad.com/**")
+        lic = (state_of(page).get("license") or {})
+        ok(lic.get("key") == prev_key, "license changed on invalid key")
+        return "invalid gumroad key rejected"
+    T("E23d Gumroad 라이선스 API 거절(잘못된 키) → 기존 활성 유지", gumroad_license_rejected)
+
     # ---------- 응급 ----------
     def sos_check():
         page.click('.tabbar button[data-view="home"]')

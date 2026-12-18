@@ -3,9 +3,13 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.0.1';
   var LS_STATE = 'carepill.state.v1';
   var LS_KEY = 'carepill.apikey.v1';
+  /* 해외 USD 결제: Gumroad 상품 페이지와 라이선스 확인 API */
+  var GUMROAD_URL = 'https://jkstudio2026.gumroad.com/l/carepill-plus';
+  var GUMROAD_PRODUCT_ID = 'a2dgZMhqFpUOup0WhpIu-w==';
+  var GUMROAD_VERIFY_URL = 'https://api.gumroad.com/v2/licenses/verify';
   var MIN_GAP_MIN = 90;          /* 같은 약 최소 복용 간격(분) — 당일 중복 방지 */
   var TRIAL_DAYS = 7;
   var SAMPLE_LABEL = '아모디핀정 5mg 1일 1회 1정 아침 식후 30분 30일분\n'
@@ -228,11 +232,18 @@
       pay_yearly: '연 결제 (33% 할인)',
       pay_method: '결제 수단',
       pay_method_v: '카드 · PayPal (USD)',
-      pay_step1: '결제하면 라이선스 코드를 받아요.',
-      pay_step2: '아래 코드 칸에 그대로 입력해요.',
-      pay_step3: '코드가 맞으면 Plus가 바로 켜져요.',
-      pay_waiting: '결제 페이지 연결을 준비하고 있어요. 코드를 먼저 받으셨다면 그대로 등록해 주세요.',
+      pay_step1: 'Gumroad에서 결제하면 라이선스 키가 이메일로 와요.',
+      pay_step2: '아래 코드 칸에 받은 키를 그대로 붙여넣어요.',
+      pay_step3: 'Gumroad에서 키를 확인하면 Plus가 바로 켜져요.',
+      pay_ready: 'Gumroad 결제 페이지에서 카드 또는 PayPal로 결제할 수 있어요. 결제 뒤 이메일로 받은 라이선스 키를 코드 칸에 넣어 주세요.',
       pay_goto: '코드 입력하러 가기',
+      pay_goto_gumroad: 'Gumroad에서 결제하기 (USD)',
+      pay_new_tab: '새 창에서 Gumroad 결제 페이지가 열려요.',
+      license_ph: 'Gumroad 키 또는 CP-XXXX-XXXX',
+      license_hint: 'Gumroad 라이선스 키(8자리-8자리-8자리-8자리)는 Gumroad에서 한 번 확인한 뒤 켜져요. 국내 파일럿 코드(CP-XXXX-XXXX)는 기기에서 바로 확인해요.',
+      license_checking: 'Gumroad에서 라이선스 키를 확인하는 중…',
+      license_net: 'Gumroad 확인 서버에 연결할 수 없어요. 인터넷 연결을 확인하고 다시 시도해 주세요.',
+      license_revoked: '이 라이선스 키는 환불·해지되어 사용할 수 없어요. 새 키를 등록해 주세요.',
       link_label: '결제 페이지',
       toast_close: '닫기'
     },
@@ -449,11 +460,18 @@
       pay_yearly: 'Yearly (33% off)',
       pay_method: 'Payment',
       pay_method_v: 'Card · PayPal (USD)',
-      pay_step1: 'Pay and you receive a licence code.',
-      pay_step2: 'Type the code into the box below.',
-      pay_step3: 'The right code unlocks Plus immediately.',
-      pay_waiting: 'The checkout link is being connected. If you already have a code, enter it now.',
+      pay_step1: 'Pay on Gumroad and your licence key arrives by email.',
+      pay_step2: 'Paste the key into the code box below.',
+      pay_step3: 'Once Gumroad confirms the key, Plus turns on immediately.',
+      pay_ready: 'Pay by card or PayPal on the Gumroad checkout page. After payment, paste the licence key from your email into the code box.',
       pay_goto: 'Enter my code',
+      pay_goto_gumroad: 'Buy on Gumroad (USD)',
+      pay_new_tab: 'The Gumroad checkout page opens in a new tab.',
+      license_ph: 'Gumroad key or CP-XXXX-XXXX',
+      license_hint: 'A Gumroad licence key (8-8-8-8 characters) is confirmed once with Gumroad and then turns on. A Korean pilot code (CP-XXXX-XXXX) is checked on the device.',
+      license_checking: 'Checking the licence key with Gumroad…',
+      license_net: 'Could not reach Gumroad to verify the key. Check your connection and try again.',
+      license_revoked: 'This licence key was refunded or ended. Please enter a new key.',
       link_label: 'checkout',
       toast_close: 'Close'
     }
@@ -1037,8 +1055,12 @@
     return events ? out.join('\r\n') : '';
   }
 
-  /* 라이선스: CP-XXXX-XXXX, 마지막 글자는 앞 7글자의 체크섬 */
+  /* 라이선스
+     - 국내 파일럿 코드: CP-XXXX-XXXX, 마지막 글자는 앞 7글자의 체크섬 (기기에서 오프라인 확인)
+     - Gumroad 라이선스 키: XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX (Gumroad 결제 메일로 발급)
+       → https://api.gumroad.com/v2/licenses/verify 로 Gumroad에 확인 */
   var LIC_ALPHA = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  var GUMROAD_KEY_RE = /^[A-Z0-9]{8}-[A-Z0-9]{8}-[A-Z0-9]{8}-[A-Z0-9]{8}$/;
   function licChecksum(body) {
     var sum = 0;
     for (var i = 0; i < body.length; i++) {
@@ -1047,8 +1069,13 @@
     }
     return LIC_ALPHA.charAt((sum * 7 + 11) % LIC_ALPHA.length);
   }
+  function gumroadKey(raw) {
+    var s = String(raw == null ? '' : raw).trim().toUpperCase().replace(/[\s_]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+    return GUMROAD_KEY_RE.test(s) ? s : '';
+  }
   function validateLicense(raw) {
     var s = String(raw == null ? '' : raw).toUpperCase().replace(/[\s_]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+    if (GUMROAD_KEY_RE.test(s)) return { ok: true, kind: 'gumroad', code: 'GUMROAD', normalized: s };
     if (s.indexOf('CP-') !== 0) s = 'CP-' + s;
     var m = s.match(/^CP-([A-Z2-9]{4})-([A-Z2-9]{4})$/);
     if (!m) return { ok: false, code: 'FORMAT' };
@@ -1057,7 +1084,48 @@
     var check = body.charAt(7);
     if (LIC_ALPHA.indexOf(check) < 0) return { ok: false, code: 'FORMAT' };
     if (licChecksum(head) !== check) return { ok: false, code: 'CHECKSUM' };
-    return { ok: true, code: 'OK', normalized: 'CP-' + m[1] + '-' + m[2] };
+    return { ok: true, kind: 'pilot', code: 'OK', normalized: 'CP-' + m[1] + '-' + m[2] };
+  }
+  /* Gumroad이 돌려준 purchase가 지금도 유효한지 판단 */
+  function checkGumroadPurchase(p, nowMs) {
+    if (!p || typeof p !== 'object') return { ok: false, reason: 'invalid' };
+    if (p.refunded || p.disputed || p.chargeback) return { ok: false, reason: 'revoked' };
+    var t = nowMs || Date.now();
+    var ends = [p.subscription_ended_at, p.subscription_cancelled_at, p.subscription_failed_at];
+    for (var i = 0; i < ends.length; i++) {
+      if (ends[i]) {
+        var ts = Date.parse(ends[i]);
+        if (!isNaN(ts) && ts <= t) return { ok: false, reason: 'ended' };
+      }
+    }
+    return { ok: true };
+  }
+  function gumroadConfigured() {
+    return !!GUMROAD_PRODUCT_ID && GUMROAD_PRODUCT_ID.indexOf('REPLACE') !== 0;
+  }
+  /* Gumroad 라이선스 API 호출. fetchFn을 넘기면 테스트에서 가짜 응답을 쓸 수 있다. */
+  function verifyGumroadLicense(key, fetchFn) {
+    var k = gumroadKey(key);
+    if (!k) return Promise.resolve({ ok: false, reason: 'format' });
+    if (!gumroadConfigured()) return Promise.resolve({ ok: false, reason: 'config' });
+    var doFetch = fetchFn || (typeof fetch === 'function' ? fetch : null);
+    if (!doFetch) return Promise.resolve({ ok: false, reason: 'network' });
+    var body = 'product_id=' + encodeURIComponent(GUMROAD_PRODUCT_ID)
+      + '&license_key=' + encodeURIComponent(k)
+      + '&increment_uses_count=false';
+    return doFetch(GUMROAD_VERIFY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: body
+    }).then(function (r) {
+      if (!r || typeof r.json !== 'function') return { ok: false, reason: 'invalid' };
+      return r.json().then(function (j) {
+        if (!j || j.success !== true) return { ok: false, reason: 'invalid' };
+        var c = checkGumroadPurchase(j.purchase, Date.now());
+        if (!c.ok) return c;
+        return { ok: true, email: (j.purchase && j.purchase.email) || '' };
+      }, function () { return { ok: false, reason: 'invalid' }; });
+    }, function () { return { ok: false, reason: 'network' }; });
   }
   function makeLicense(kind) {
     /* 우리가 파일럿 신청자에게 발급할 코드 생성기 (배포 문서 전용) */
@@ -1147,6 +1215,11 @@
     toICS: toICS,
     validateLicense: validateLicense,
     makeLicense: makeLicense,
+    gumroadKey: gumroadKey,
+    checkGumroadPurchase: checkGumroadPurchase,
+    verifyGumroadLicense: verifyGumroadLicense,
+    GUMROAD_URL: GUMROAD_URL,
+    GUMROAD_PRODUCT_ID: GUMROAD_PRODUCT_ID,
     trialInfo: trialInfo,
     isPremium: isPremium,
     healthTips: healthTips,
@@ -1516,7 +1589,9 @@
     $('alertDelay').value = String(state.settings.alertDelayMin || 60);
     $('webhook').value = state.settings.webhook || '';
     var lic = state.license;
-    $('licenseState').textContent = lic && lic.ok ? t('license_active', { plan: 'CarePill Plus' }) : t('license_none');
+    if (lic && lic.ok) $('licenseState').textContent = t('license_active', { plan: 'CarePill Plus' });
+    else if (lic && lic.source === 'gumroad' && lic.revokedAt) $('licenseState').textContent = t('license_revoked');
+    else $('licenseState').textContent = t('license_none');
     $('btnLang2').textContent = lang === 'ko' ? '한국어' : 'English';
     $('btnTextSize').textContent = state.settings.bigText ? 'A' : 'A+';
     var k = loadKey();
@@ -2292,7 +2367,27 @@
     $('btnActivate').addEventListener('click', function () {
       var res = validateLicense($('license').value);
       if (!res.ok) { toast(t('license_bad'), 'err'); return; }
-      state.license = { key: res.normalized, ok: true, activatedAt: new Date().toISOString() };
+      if (res.kind === 'gumroad') {
+        var btn = $('btnActivate');
+        if (btn.disabled) return;
+        btn.disabled = true;
+        toast(t('license_checking'));
+        verifyGumroadLicense(res.normalized).then(function (v) {
+          btn.disabled = false;
+          if (!v.ok) {
+            if (v.reason === 'network' || v.reason === 'config') toast(t('license_net'), 'warn');
+            else if (v.reason === 'revoked' || v.reason === 'ended') toast(t('license_revoked'), 'warn');
+            else toast(t('license_bad'), 'err');
+            return;
+          }
+          var nowIso = new Date().toISOString();
+          state.license = { key: res.normalized, ok: true, source: 'gumroad', verifiedAt: nowIso, activatedAt: nowIso };
+          saveState(); renderGuard();
+          toast(t('license_ok'), 'ok');
+        });
+        return;
+      }
+      state.license = { key: res.normalized, ok: true, source: 'pilot', activatedAt: new Date().toISOString() };
       saveState(); renderGuard();
       toast(t('license_ok'), 'ok');
     });
@@ -2388,6 +2483,21 @@
     } catch (e) { /* 미리보기 실패 무시 */ }
   }
 
+  /* Gumroad 키는 하루에 한 번 조용히 다시 확인한다(환불·종료된 구독이면 Plus를 끈다). */
+  function recheckGumroadLicense() {
+    var lic = state && state.license;
+    if (!lic || !lic.ok || lic.source !== 'gumroad') return;
+    var last = Date.parse(lic.verifiedAt || lic.activatedAt || '');
+    if (!isNaN(last) && Date.now() - last < 86400000) return;
+    verifyGumroadLicense(lic.key).then(function (v) {
+      if (v.ok) { lic.verifiedAt = new Date().toISOString(); saveState(); return; }
+      if (v.reason !== 'revoked' && v.reason !== 'ended') return;
+      state.license = { key: lic.key, ok: false, source: 'gumroad', revokedAt: new Date().toISOString(), reason: v.reason };
+      saveState(); renderGuard(); renderHome();
+      toast(t('license_revoked'), 'warn');
+    });
+  }
+
   /* ================= boot ================= */
   function boot() {
     state = loadState();
@@ -2401,6 +2511,7 @@
     renderHealth();
     renderGuard();
     $('appVer').textContent = 'v' + VERSION;
+    recheckGumroadLicense();
     $('btnBuyUsd').addEventListener('click', function () { openModal('modalPay'); });
     $('btnPayToLicense').addEventListener('click', function () {
       closeModal('modalPay');

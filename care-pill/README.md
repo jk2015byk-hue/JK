@@ -51,17 +51,15 @@
 | 약봉지 인식 | 7일 체험 | 무제한 |
 | 가격 | 0원 | **$4.99 / 월**, **$39.99 / 년** · 국내 파일럿 **9,900원 / 월**(계좌이체) |
 
-- 해외 결제는 USD(Gumroad/PayPal) 라이선스 코드 방식, 국내 파일럿은 입금 후 활성화 코드 방식입니다.
-- 코드 형식: `CP-XXXX-XXXX` (마지막 글자는 앞 7글자의 체크섬). 발급은 아래 콘솔 명령으로 합니다.
+- 해외 결제: Gumroad 상품 페이지 <https://jkstudio2026.gumroad.com/l/carepill-plus> 에서 카드·PayPal(USD)로 결제하면 Gumroad가 이메일로 라이선스 키(`XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX`)를 보냅니다. 앱의 `라이선스·활성화 코드` 칸에 넣으면 앱이 `https://api.gumroad.com/v2/licenses/verify`로 한 번 확인(`increment_uses_count=false`, 환불·해지·구독 종료 확인)한 뒤 켜지고, 하루에 한 번 조용히 다시 확인합니다. Gumroad 상품 ID `a2dgZMhqFpUOup0WhpIu-w==`.
+- 국내 파일럿: 입금 후 활성화 코드 `CP-XXXX-XXXX`(마지막 글자는 앞 7글자의 체크섬) 오프라인 검증 — 종전과 동일하게 기기에서 바로 확인합니다.
 
 ```js
 // 브라우저 콘솔 또는 Node
 CarePillCore.makeLicense('PILOT')   // 예: CP-JJU6-JMMQ
-CarePillCore.validateLicense('CP-JJU6-JMMQ')  // { ok: true, normalized: 'CP-JJU6-JMMQ' }
+CarePillCore.validateLicense('CP-JJU6-JMMQ')  // { ok: true, kind: 'pilot', normalized: 'CP-JJU6-JMMQ' }
+CarePillCore.validateLicense('A1B2C3D4-E5F60718-9ABCDEF0-1234ABCD')  // { ok: true, kind: 'gumroad', ... }
 ```
-
-> 라이선스 검사는 오프라인 체크섬 방식이라 결제 여부를 서버에서 확인하지 않습니다. 유료 판매를
-> 본격화할 때는 결제 플랫폼(Gumroad/PayPal)의 검증 API나 서버 확인으로 바꿔야 합니다.
 
 ## 개인정보·보안
 
@@ -71,7 +69,8 @@ CarePillCore.validateLicense('CP-JJU6-JMMQ')  // { ok: true, normalized: 'CP-JJU
 - 모든 화면 출력은 `textContent`/DOM 생성으로만 그립니다(`innerHTML` 0건). 사용자가 넣은 약 이름이
   그대로 스크립트가 되지 않습니다.
 - strict CSP: `default-src 'none'`, 인라인 `<script>`·`<style>`은 **SHA-256 해시로만** 허용,
-  `connect-src`는 AI API와 웹훅 호스트로 제한, `base-uri`/`form-action`/`object-src` 차단.
+  `connect-src`는 AI API·웹훅 호스트·Gumroad 라이선스 확인 API(`https://api.gumroad.com`)로만 제한,
+  `base-uri`/`form-action`/`object-src` 차단.
 
 ## 검증
 
@@ -83,7 +82,7 @@ python3 tests/live_e2e.py       # L. 배포된 라이브 URL 실서버 E2E
 node tests/report.mjs           # tests/RESULT.md 생성
 ```
 
-- 최근 결과: **117건 / 117건 통과** (Node 72 + 로컬 브라우저 34 + 라이브 E2E 11). 상세는 `tests/RESULT.md`.
+- 최근 결과: **124건 / 124건 통과** (Node 76 + 로컬 브라우저 37 + 라이브 E2E 11). 상세는 `tests/RESULT.md`.
 - 브라우저 검증은 콘솔 오류 0건, CSP 위반 0건, 390px 가로 스크롤 없음, 버튼 56px 이상,
   XSS 미실행, CSV/ICS 다운로드, 서비스워커 오프라인까지 포함합니다.
 
@@ -107,6 +106,7 @@ care-pill/
 - iOS는 웹 푸시 권한·설치 안내가 Safari 버전에 따라 다릅니다.
 - AI 인식은 사진 품질에 따라 틀릴 수 있어 **확인 화면**을 반드시 거칩니다.
 - 국내 파일럿 결제는 계좌이체 확인 후 코드를 보내는 수동 절차입니다.
+- Gumroad 라이선스 키는 활성화할 때와 하루 한 번 Gumroad API로 확인합니다(오프라인일 때는 기존 활성 상태를 유지).
 
 ## 고지
 

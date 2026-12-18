@@ -259,9 +259,10 @@
       </div>
       <div class="field">
         <label for="license" data-i18n="license">라이선스·활성화 코드</label>
-        <input class="input" id="license" maxlength="40" placeholder="CP-XXXX-XXXX" autocapitalize="characters">
+        <input class="input" id="license" maxlength="40" placeholder="Gumroad 키 또는 CP-XXXX-XXXX" data-i18n-ph="license_ph" autocapitalize="characters">
         <button class="btn btn-primary" id="btnActivate" type="button" data-i18n="activate">코드 등록</button>
         <p class="hint" id="licenseState" data-i18n="license_none">아직 등록된 코드가 없어요.</p>
+        <p class="hint" data-i18n="license_hint">Gumroad 라이선스 키(8자리-8자리-8자리-8자리)는 Gumroad에서 한 번 확인한 뒤 켜져요. 국내 파일럿 코드(CP-XXXX-XXXX)는 기기에서 바로 확인해요.</p>
       </div>
     </div>
 
@@ -415,9 +416,11 @@
         <li data-i18n="pay_step2">아래 코드 칸에 그대로 입력해요.</li>
         <li data-i18n="pay_step3">코드가 맞으면 Plus가 바로 켜져요.</li>
       </ul>
-      <p class="banner info" id="payState" data-i18n="pay_waiting">결제 페이지 연결을 준비하고 있어요. 코드를 먼저 받으셨다면 그대로 등록해 주세요.</p>
+      <p class="banner info" id="payState" data-i18n="pay_ready">Gumroad 결제 페이지에서 카드 또는 PayPal로 결제할 수 있어요. 결제 뒤 이메일로 받은 라이선스 키를 코드 칸에 넣어 주세요.</p>
+      <p class="hint" data-i18n="pay_new_tab">새 창에서 Gumroad 결제 페이지가 열려요.</p>
       <div class="sticky-actions">
-        <button class="btn btn-primary" id="btnPayToLicense" type="button" data-i18n="pay_goto">코드 입력하러 가기</button>
+        <a class="btn btn-primary" id="btnGumroad" href="https://jkstudio2026.gumroad.com/l/carepill-plus" target="_blank" rel="noopener noreferrer" data-i18n="pay_goto_gumroad">Gumroad에서 결제하기 (USD)</a>
+        <button class="btn btn-outline" id="btnPayToLicense" type="button" data-i18n="pay_goto">코드 입력하러 가기</button>
         <button class="btn btn-outline" type="button" data-close="modalPay" data-i18n="close">닫기</button>
       </div>
     </div>

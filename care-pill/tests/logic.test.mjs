@@ -29,6 +29,15 @@ function eq(actual, expected, label) {
   return true;
 }
 function ok(cond, msg) { if (!cond) throw new Error(msg || 'assertion failed'); return true; }
+async function TA(name, fn) {
+  try {
+    const r = await fn();
+    if (r === false) results.push({ group, name, ok: false, detail: 'returned false' });
+    else results.push({ group, name, ok: true, detail: typeof r === 'string' ? r : '' });
+  } catch (e) {
+    results.push({ group, name, ok: false, detail: String(e && e.message || e) });
+  }
+}
 
 /* ---------- boot the app in jsdom ---------- */
 const dom = new JSDOM(html, { url: 'https://jk2015byk-hue.github.io/JK/care-pill/', runScripts: 'dangerously' });
@@ -404,6 +413,56 @@ T('C06 형식이 아닌 코드는 FORMAT', () => {
   eq(C.validateLicense('').code, 'FORMAT');
 });
 
+T('C06b Gumroad 라이선스 키(8-8-8-8) 형식 인식', () => {
+  const r = C.validateLicense('a1b2c3d4-e5f60718-9abcdef0-1234abcd');
+  eq(r.ok, true);
+  eq(r.kind, 'gumroad');
+  eq(r.normalized, 'A1B2C3D4-E5F60718-9ABCDEF0-1234ABCD');
+  eq(C.gumroadKey(' A1B2C3D4_E5F60718_9ABCDEF0_1234ABCD '), 'A1B2C3D4-E5F60718-9ABCDEF0-1234ABCD');
+  eq(C.gumroadKey('CP-AAAA-AAAB'), '');
+});
+
+T('C06c Gumroad purchase 상태 판정: 환불·종료 거절, 유지 중 구독 허용', () => {
+  eq(C.checkGumroadPurchase({ refunded: false, disputed: false }).ok, true);
+  eq(C.checkGumroadPurchase({ refunded: true }).reason, 'revoked');
+  eq(C.checkGumroadPurchase({ disputed: true }).reason, 'revoked');
+  const future = new Date(Date.now() + 3 * 86400000).toISOString();
+  const past = new Date(Date.now() - 3 * 86400000).toISOString();
+  eq(C.checkGumroadPurchase({ subscription_cancelled_at: future }).ok, true);
+  eq(C.checkGumroadPurchase({ subscription_cancelled_at: past }).reason, 'ended');
+  eq(C.checkGumroadPurchase({ subscription_ended_at: past }).reason, 'ended');
+  eq(C.checkGumroadPurchase({ subscription_failed_at: past }).reason, 'ended');
+  eq(C.checkGumroadPurchase(null).reason, 'invalid');
+});
+
+await TA('C06d Gumroad 라이선스 API 검증: 성공 응답 + 요청 본문 확인', async () => {
+  ok(C.GUMROAD_PRODUCT_ID && C.GUMROAD_PRODUCT_ID.indexOf('REPLACE') !== 0, 'product id not set');
+  let seen = null;
+  const fake = (url, opt) => {
+    seen = { url, opt };
+    return Promise.resolve({ json: () => Promise.resolve({ success: true, purchase: { email: 'buyer@example.com', refunded: false, disputed: false, subscription_cancelled_at: null } }) });
+  };
+  const r = await C.verifyGumroadLicense('a1b2c3d4-e5f60718-9abcdef0-1234abcd', fake);
+  eq(r.ok, true);
+  eq(r.email, 'buyer@example.com');
+  eq(seen.url, 'https://api.gumroad.com/v2/licenses/verify');
+  ok(seen.opt.body.indexOf('product_id=' + encodeURIComponent(C.GUMROAD_PRODUCT_ID)) === 0, 'product_id in body');
+  ok(seen.opt.body.indexOf('license_key=A1B2C3D4-E5F60718-9ABCDEF0-1234ABCD') > 0, 'license_key in body');
+  ok(seen.opt.body.indexOf('increment_uses_count=false') > 0, 'no use count increment');
+  eq(C.GUMROAD_URL, 'https://jkstudio2026.gumroad.com/l/carepill-plus');
+  return 'ok';
+});
+
+await TA('C06e Gumroad 라이선스 API 검증: 잘못된 키·환불·네트워크 오류 구분', async () => {
+  const invalid = () => Promise.resolve({ json: () => Promise.resolve({ success: false, message: 'That license does not exist for the provided product.' }) });
+  eq((await C.verifyGumroadLicense('A1B2C3D4-E5F60718-9ABCDEF0-1234ABCD', invalid)).reason, 'invalid');
+  const refunded = () => Promise.resolve({ json: () => Promise.resolve({ success: true, purchase: { refunded: true } }) });
+  eq((await C.verifyGumroadLicense('A1B2C3D4-E5F60718-9ABCDEF0-1234ABCD', refunded)).reason, 'revoked');
+  const offline = () => Promise.reject(new Error('network down'));
+  eq((await C.verifyGumroadLicense('A1B2C3D4-E5F60718-9ABCDEF0-1234ABCD', offline)).reason, 'network');
+  eq((await C.verifyGumroadLicense('not-a-key', invalid)).reason, 'format');
+});
+
 T('C07 라이선스가 있으면 프리미엄', () => {
   const st = baseState([], { license: { key: 'CP-AAAA-AAAA', ok: true } });
   st.trialStart = new Date(Date.now() - 40 * 86400000).toISOString();
@@ -547,7 +606,7 @@ T('D10 http:// 외부 리소스·외부 스크립트 없음', () => {
   const links = (html.match(/https?:\/\/[^"'\s]+/g) || []).map((u) => u.replace(/[;,)\]]+$/, ''));
   links.forEach((u) => {
     const host = u.replace(/^https?:\/\//, '').split('/')[0];
-    const okHost = allowedHosts.indexOf(host) >= 0 || host === 'gumroad.com' || host === 'www.w3.org';
+    const okHost = allowedHosts.indexOf(host) >= 0 || host === 'gumroad.com' || host.endsWith('.gumroad.com') || host === 'www.w3.org';
     ok(okHost, 'unexpected url ' + u);
   });
 });

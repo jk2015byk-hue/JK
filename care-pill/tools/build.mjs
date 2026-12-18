@@ -28,7 +28,7 @@ const CSP = [
   `script-src 'sha256-${scriptHash}'`,
   `style-src 'sha256-${styleHash}'`,
   "img-src 'self' data: blob:",
-  "connect-src https://api.groq.com https://generativelanguage.googleapis.com https://script.google.com https://script.googleusercontent.com",
+  "connect-src https://api.groq.com https://generativelanguage.googleapis.com https://script.google.com https://script.googleusercontent.com https://api.gumroad.com",
   "manifest-src 'self'",
   "worker-src 'self'",
   "base-uri 'none'",

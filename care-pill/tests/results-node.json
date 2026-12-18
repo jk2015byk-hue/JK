@@ -1,7 +1,7 @@
 {
   "suite": "node-logic",
-  "total": 72,
-  "passed": 72,
+  "total": 76,
+  "passed": 76,
   "failed": 0,
   "groupCounts": {
     "A": {
@@ -13,8 +13,8 @@
       "pass": 20
     },
     "C": {
-      "total": 16,
-      "pass": 16
+      "total": 20,
+      "pass": 20
     },
     "D": {
       "total": 16,
@@ -295,6 +295,30 @@
     {
       "group": "C",
       "name": "C06 형식이 아닌 코드는 FORMAT",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "C",
+      "name": "C06b Gumroad 라이선스 키(8-8-8-8) 형식 인식",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "C",
+      "name": "C06c Gumroad purchase 상태 판정: 환불·종료 거절, 유지 중 구독 허용",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "C",
+      "name": "C06d Gumroad 라이선스 API 검증: 성공 응답 + 요청 본문 확인",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "group": "C",
+      "name": "C06e Gumroad 라이선스 API 검증: 잘못된 키·환불·네트워크 오류 구분",
       "ok": true,
       "detail": ""
     },
