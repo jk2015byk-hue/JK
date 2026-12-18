@@ -68,8 +68,18 @@ with sync_playwright() as p:
         ok(page.is_visible("#modalLicense"), "license modal hidden")
         ok(page.is_visible("#pilotBtn"), "pilot button missing")
         ok(page.is_visible("#pilotName") and page.is_visible("#pilotEmail") and page.is_visible("#pilotPlan"))
-        return "modal open"
-    T("S02 요금제 모달에 국내 파일럿 신청 폼 표시", open_license)
+        page.evaluate("window.ZV.setLang('ko')")
+        page.wait_for_timeout(150)
+        txt = page.inner_text("#modalLicense")
+        ok("평생 이용권 1회 69,000원 (파일럿 10명 한정)" in txt, "ko pilot price text missing: " + txt[:200])
+        page.evaluate("window.ZV.setLang('en')")
+        page.wait_for_timeout(150)
+        txt_en = page.inner_text("#modalLicense")
+        ok("Lifetime license ₩69,000 one-time (limited to 10 pilot users)" in txt_en, "en pilot price text missing: " + txt_en[:200])
+        opts = page.eval_on_selector_all("#pilotPlan option", "els => els.map(e => e.value)")
+        ok(opts == ["lifetime"], "pilot plan options: " + str(opts))
+        return "modal open · 69,000원 파일럿 10명 한정 표시 (KO/EN)"
+    T("S02 요금제 모달에 국내 파일럿 신청 폼·69,000원 가격 표시", open_license)
 
     def csp_ok():
         csp = page.get_attribute('meta[http-equiv="Content-Security-Policy"]', "content")
@@ -114,10 +124,12 @@ with sync_playwright() as p:
         ok(payload.get("plan") == "lifetime")
         ok(payload.get("depositorName") == "홍길동")
         ok(payload.get("email") == "buyer@example.com")
-        ok(set(payload.keys()) == {"action", "app", "plan", "depositorName", "email"}, "unexpected keys: " + str(list(payload.keys())))
+        ok(set(payload.keys()) == {"action", "app", "plan", "amountKrw", "depositorName", "email"}, "unexpected keys: " + str(list(payload.keys())))
+        ok(payload.get("amountKrw") == 69000, "amountKrw: " + str(payload.get("amountKrw")))
+        ok(payload.get("plan") == "lifetime", str(payload.get("plan")))
         ok("buyer@example.com" in page.inner_text("#pilotMsg"))
-        return "payload ok"
-    T("S05 신청 전송: action=pilot_request · 금고 데이터 없음", apply_pilot)
+        return "payload ok (amountKrw=69000)"
+    T("S05 신청 전송: action=pilot_request · amountKrw=69000 · 금고 데이터 없음", apply_pilot)
 
     def no_console_errors():
         errs = [e for e in console_errors if "favicon" not in e]

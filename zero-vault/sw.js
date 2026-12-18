@@ -1,7 +1,7 @@
 /* ZeroVault — Service Worker (앱 셸 오프라인 캐시)
    - 같은 폴더(scope) 안의 GET 요청만 다룬다. 외부로 나가는 요청은 만들지 않는다.
    - 앱 데이터는 전부 IndexedDB에 암호화 저장되며, 네트워크로 전송하지 않는다. */
-var CACHE = 'zv-shell-v2';
+var CACHE = 'zv-shell-v3';
 var ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (event) {
