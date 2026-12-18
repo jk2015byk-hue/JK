@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dcMXDUf0ucD5AlI2Q/Rb05t9HawJrHlRWkESvlFhy60=' 'sha256-3sgifGXDTPuGXfSh6aj7TB4RjRrW91z5pHIzA995acw='; style-src 'sha256-dLnXWg/E/UrDpbwEoJJoDFxv+SSR9eLcR0Do5O7jHMk='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.groq.com https://script.google.com https://script.googleusercontent.com; media-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dcMXDUf0ucD5AlI2Q/Rb05t9HawJrHlRWkESvlFhy60=' 'sha256-iJ9hEPAE/vLRQLmHHAqauszxr36+oT8ZcWh9IxdA61A='; style-src 'sha256-dLnXWg/E/UrDpbwEoJJoDFxv+SSR9eLcR0Do5O7jHMk='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.groq.com https://script.google.com https://script.googleusercontent.com; media-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
 <title>ReviewGuard — 리뷰·평판 방어 SaaS</title>
 <meta name="description" content="가짜 리뷰·브랜드 사칭 신호를 0~100 위험도로 진단하고 대응 초안과 플랫폼 신고 사유서를 만드는 리뷰·평판 방어 SaaS. 규칙 진단은 무료, AI 분석은 계정으로.">
 <meta name="referrer" content="no-referrer">
@@ -3596,7 +3596,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
     $('btnCampaignSave').addEventListener('click', function () {
       if (camVerdict !== 'pass' && camVerdict !== 'warn') return;
       showSheet(T('캠페인 저장(로컬)', 'Save campaign (local)'),
-        T('이 MVP에는 서버가 없어 이 브라우저에만 저장됩니다. 발송은 연결되어 있지 않습니다.', 'This MVP has no server, so it saves to this browser only. Sending is not connected.'),
+        T('캠페인은 이 브라우저에만 저장됩니다. 발송 기능은 연결되어 있지 않습니다.', 'Campaigns are saved only in this browser. Sending is not connected.'),
         JSON.stringify(campaignObj(), null, 2));
     });
     ['camChannel', 'camAudience', 'camIncentive', 'camCondition', 'camConsent', 'camOptOut', 'camEmployee', 'camDisclosure'].forEach(function (id) {
