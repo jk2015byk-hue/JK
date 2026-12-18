@@ -35,6 +35,13 @@ def ok(cond, msg=""):
         raise AssertionError(msg or "assertion failed")
 
 
+def no_hscroll(page):
+    sw = page.evaluate("document.documentElement.scrollWidth")
+    cw = page.evaluate("document.documentElement.clientWidth")
+    ok(sw <= cw + 1, f"{sw}>{cw}")
+    return f"{sw}/{cw}"
+
+
 def download_of(page, selector):
     with page.expect_download(timeout=10000) as info:
         page.click(selector)
@@ -153,10 +160,7 @@ with sync_playwright() as p:
     T("E09 API 키는 사용자가 넣기 전에는 저장되지 않는다", no_key_stored)
 
     # ---------- 레이아웃 ----------
-    T("E10 390px: 가로 스크롤 없음", lambda: (
-        lambda sw, cw: (ok(sw <= cw + 1, f"{sw}>{cw}"), f"{sw}/{cw}")(
-            page.evaluate("document.documentElement.scrollWidth"),
-            page.evaluate("document.documentElement.clientWidth"))))
+    T("E10 390px: 가로 스크롤 없음", lambda: no_hscroll(page))
 
     def senior_ui():
         fs = page.evaluate("parseFloat(getComputedStyle(document.body).fontSize)")
@@ -335,9 +339,11 @@ with sync_playwright() as p:
         return "sos ok"
     T("E24 응급 화면: tel:119 · 환자정보 · 복용약", sos_check)
 
-    T("E25 보호자 빠른 전화 링크 tel:", lambda: (
-        lambda href: (ok(href is not None and href.startswith("tel:"), str(href)), href)(
-            page.get_attribute("#familyQuick a", "href"))))
+    def family_tel():
+        href = page.get_attribute("#familyQuick a", "href")
+        ok(href is not None and href.startswith("tel:"), str(href))
+        return href
+    T("E25 보호자 빠른 전화 링크 tel:", family_tel)
 
     # ---------- 삭제 ----------
     def delete_med():
@@ -381,10 +387,7 @@ with sync_playwright() as p:
     tctx, tpage = new_page(browser, mobile=False)
     tpage.goto(BASE, wait_until="load")
     tpage.wait_for_timeout(500)
-    T("E30 768px 태블릿: 가로 스크롤 없음", lambda: (
-        lambda sw, cw: (ok(sw <= cw + 1, f"{sw}>{cw}"), f"{sw}/{cw}")(
-            tpage.evaluate("document.documentElement.scrollWidth"),
-            tpage.evaluate("document.documentElement.clientWidth"))))
+    T("E30 768px 태블릿: 가로 스크롤 없음", lambda: no_hscroll(tpage))
     tctx.close()
 
     # ---------- iOS 설치 안내 ----------

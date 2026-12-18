@@ -70,7 +70,7 @@
       "group": "E",
       "name": "E10 390px: 가로 스크롤 없음",
       "ok": true,
-      "detail": "<function <lambda>.<locals>.<lambda> at 0x7f743dd1a520>"
+      "detail": "390/390"
     },
     {
       "group": "E",
@@ -160,7 +160,7 @@
       "group": "E",
       "name": "E25 보호자 빠른 전화 링크 tel:",
       "ok": true,
-      "detail": "<function <lambda>.<locals>.<lambda> at 0x7f743dd88900>"
+      "detail": "tel:01012345678"
     },
     {
       "group": "E",
@@ -190,7 +190,7 @@
       "group": "E",
       "name": "E30 768px 태블릿: 가로 스크롤 없음",
       "ok": true,
-      "detail": "<function <lambda>.<locals>.<lambda> at 0x7f743dd8b1a0>"
+      "detail": "768/768"
     },
     {
       "group": "E",
