@@ -1,12 +1,12 @@
 {
   "suite": "browser",
-  "total": 32,
-  "passed": 32,
+  "total": 34,
+  "passed": 34,
   "failed": 0,
   "groupCounts": {
     "E": {
-      "total": 32,
-      "pass": 32
+      "total": 34,
+      "pass": 34
     }
   },
   "consoleErrors": [],
@@ -34,7 +34,7 @@
       "group": "E",
       "name": "E04 CSP가 strict이고 unsafe-inline/eval이 없다",
       "ok": true,
-      "detail": "default-src 'none'; script-src 'sha256-uk7sCTV59le"
+      "detail": "default-src 'none'; script-src 'sha256-Vkha/kU3PRF"
     },
     {
       "group": "E",
@@ -185,6 +185,18 @@
       "name": "E29 모든 이미지에 alt",
       "ok": true,
       "detail": "alt ok"
+    },
+    {
+      "group": "E",
+      "name": "E33 미복용 → 보호자 자동 메일 웹훅 발송(Plus)",
+      "ok": true,
+      "detail": "missed_dose webhook sent"
+    },
+    {
+      "group": "E",
+      "name": "E34 웹훅이 없으면 화면에서 보호자 알림을 제안",
+      "ok": true,
+      "detail": "보호자알림정 복약이 늦었어요. 아들에게 알릴까요? 알리기"
     },
     {
       "group": "E",
