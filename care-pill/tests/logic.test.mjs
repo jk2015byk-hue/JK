@@ -668,6 +668,95 @@ T('C16 메일 URI: 수신자·제목·본문 인코딩', () => {
   eq(decodeURIComponent(uri.split('&body=')[1]), '본문 내용');
 });
 
+/* ---------- 국내 파일럿 신청 · 보호자 웹훅 기본값 ---------- */
+const doc = w.document;
+const calls = [];
+let fetchImpl = () => Promise.resolve({ json: () => Promise.resolve({ ok: true }) });
+w.fetch = (url, opt) => { calls.push({ url, opt }); return fetchImpl(url, opt); };
+const tick = () => new Promise((r) => setTimeout(r, 30));
+
+T('C17 파일럿 신청 폼이 요금제 화면에 있다', () => {
+  ['pilotName', 'pilotEmail', 'pilotPlan', 'btnPilotSubmit', 'pilotState'].forEach((id) => {
+    ok(doc.getElementById(id), 'missing #' + id);
+  });
+  ok(C.SERVER_URL.indexOf('https://script.google.com/macros/s/') === 0);
+  ok(C.SERVER_URL.slice(-5) === '/exec');
+  eq(C.PILOT_PLANS[0].amountKrw, 9900);
+});
+
+await TA('C18 입금자명·이메일이 틀리면 서버로 보내지 않는다', async () => {
+  calls.length = 0;
+  doc.getElementById('pilotName').value = '홍';
+  doc.getElementById('pilotEmail').value = 'not-an-email';
+  doc.getElementById('btnPilotSubmit').click();
+  await tick();
+  eq(calls.length, 0, 'fetch count');
+  ok(doc.getElementById('pilotState').textContent.indexOf('입금자명과 이메일') >= 0);
+});
+
+await TA('C19 신청하면 action=pilot_request 로 9,900원을 보낸다', async () => {
+  calls.length = 0;
+  fetchImpl = () => Promise.resolve({ json: () => Promise.resolve({ ok: true, requestId: 10007 }) });
+  doc.getElementById('pilotName').value = '홍길동';
+  doc.getElementById('pilotEmail').value = 'buyer@example.com';
+  doc.getElementById('btnPilotSubmit').click();
+  await tick();
+  eq(calls.length, 1, 'fetch count');
+  eq(calls[0].url, C.SERVER_URL);
+  eq(calls[0].opt.method, 'POST');
+  const body = JSON.parse(calls[0].opt.body);
+  eq(body.action, 'pilot_request');
+  eq(body.app, 'CarePill');
+  eq(body.plan, 'monthly');
+  eq(body.amountKrw, 9900);
+  eq(body.depositorName, '홍길동');
+  eq(body.email, 'buyer@example.com');
+  ok(doc.getElementById('pilotState').textContent.indexOf('buyer@example.com') >= 0);
+  ok(doc.getElementById('pilotState').className.indexOf('ok') >= 0);
+});
+
+await TA('C20 서버가 거절하면 오류 문구를 보여 준다', async () => {
+  calls.length = 0;
+  fetchImpl = () => Promise.resolve({ json: () => Promise.resolve({ ok: false, error: 'AMOUNT_MISMATCH' }) });
+  doc.getElementById('pilotName').value = '김철수';
+  doc.getElementById('pilotEmail').value = 'kim@example.com';
+  doc.getElementById('btnPilotSubmit').click();
+  await tick();
+  ok(doc.getElementById('pilotState').className.indexOf('err') >= 0);
+  ok(doc.getElementById('btnPilotSubmit').disabled === false, 'button re-enabled');
+});
+
+await TA('C21 웹훅 칸이 비어 있어도 기본 서버로 보호자 알림을 보낸다', async () => {
+  calls.length = 0;
+  fetchImpl = () => Promise.resolve({ json: () => Promise.resolve({ ok: true }) });
+  const btnAdd = doc.getElementById('btnAddGuardian');
+  if (doc.getElementById('guardianForm').hidden) btnAdd.click();
+  doc.getElementById('gName').value = '아들';
+  doc.getElementById('gEmail').value = 'son@example.com';
+  doc.getElementById('btnSaveGuardian').click();
+  doc.getElementById('webhook').value = '';
+  doc.getElementById('btnTestAlert').click();
+  await tick();
+  const last = calls[calls.length - 1];
+  ok(last, 'no fetch');
+  eq(last.url, C.SERVER_URL);
+  const body = JSON.parse(last.opt.body);
+  eq(body.action, 'caregiver_alert');
+  eq(body.to, 'son@example.com');
+  ok(body.subject.indexOf('[CarePill]') === 0);
+});
+
+await TA('C22 사용자가 넣은 웹훅 주소가 있으면 그 주소를 쓴다', async () => {
+  calls.length = 0;
+  doc.getElementById('webhook').value = 'https://example.com/hook';
+  doc.getElementById('webhook').dispatchEvent(new w.Event('change'));
+  doc.getElementById('btnTestAlert').click();
+  await tick();
+  const last = calls[calls.length - 1];
+  ok(last);
+  eq(last.url, 'https://example.com/hook');
+});
+
 group = 'D';
 /* ---------- write results ---------- */
 const total = results.length;

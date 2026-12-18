@@ -1,12 +1,12 @@
 {
   "suite": "browser",
-  "total": 37,
-  "passed": 37,
+  "total": 38,
+  "passed": 38,
   "failed": 0,
   "groupCounts": {
     "E": {
-      "total": 37,
-      "pass": 37
+      "total": 38,
+      "pass": 38
     }
   },
   "consoleErrors": [],
@@ -34,7 +34,7 @@
       "group": "E",
       "name": "E04 CSP가 strict이고 unsafe-inline/eval이 없다",
       "ok": true,
-      "detail": "default-src 'none'; script-src 'sha256-QvHM/ZCxzMU"
+      "detail": "default-src 'none'; script-src 'sha256-M9vcn0wJFa0"
     },
     {
       "group": "E",
@@ -212,7 +212,13 @@
     },
     {
       "group": "E",
-      "name": "E34 웹훅이 없으면 화면에서 보호자 알림을 제안",
+      "name": "E34 웹훅 칸이 비어도 기본 서버로 보호자 알림 발송(Plus)",
+      "ok": true,
+      "detail": "default server used"
+    },
+    {
+      "group": "E",
+      "name": "E35 무료 플랜·웹훅 없음: 화면에서 보호자 알림 제안",
       "ok": true,
       "detail": "보호자알림정 복약이 늦었어요. 아들에게 알릴까요? 알리기"
     },

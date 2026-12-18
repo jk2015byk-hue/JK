@@ -1,0 +1,37 @@
+{
+  "suite": "zero-vault-smoke",
+  "total": 6,
+  "passed": 6,
+  "results": [
+    {
+      "name": "S01 금고 생성(마스터 비밀번호 12자 이상)",
+      "ok": true,
+      "detail": "vault created"
+    },
+    {
+      "name": "S02 요금제 모달에 국내 파일럿 신청 폼 표시",
+      "ok": true,
+      "detail": "modal open"
+    },
+    {
+      "name": "S03 CSP: 기본 전면 차단 + 파일럿 서버만 connect 허용",
+      "ok": true,
+      "detail": "csp ok"
+    },
+    {
+      "name": "S04 입금자명·이메일 검증 실패 시 전송 안 함",
+      "ok": true,
+      "detail": "Enter the depositor name and a valid ema"
+    },
+    {
+      "name": "S05 신청 전송: action=pilot_request · 금고 데이터 없음",
+      "ok": true,
+      "detail": "payload ok"
+    },
+    {
+      "name": "S06 콘솔·CSP 오류 0건",
+      "ok": true,
+      "detail": "0 errors"
+    }
+  ]
+}
