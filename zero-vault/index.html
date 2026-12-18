@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-X9I93ZL5dfJs4ydjJgyyZGkPAaTmK1UfS1ayPYGCF1w='; style-src 'sha256-sk8FmJB5K9742LPhemcoUNuXauRIKkBaVS3Zw+nU56I='; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com https://api.gumroad.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'self' blob:; media-src 'none'; font-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+SSaom8pyLYl+bumcG1WuFlIQfav/fcTzoxiK8FrqQg='; style-src 'sha256-WUWKNsPEVkb8LQD+EX8j72uYhXcvPcSUBrkqLbTmHLQ='; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com https://api.gumroad.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'self' blob:; media-src 'none'; font-src 'self'">
 <title>ZeroVault — 안전금고</title>
 <meta name="description" content="기기 안에서만 PBKDF2-HMAC-SHA256 + AES-256-GCM으로 파일·파일명·폴더명을 암호화하는 개인 안전금고. 금고 안의 파일과 비밀번호는 외부 전송 0(Zero-Server). 비밀번호 복구 불가(Zero-Knowledge).">
 <meta name="referrer" content="no-referrer">
@@ -200,6 +200,7 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
 .licrow input{flex:1 1 200px;text-transform:uppercase;letter-spacing:1px}
 .pilotbox{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
 .pilotbox h3{font-size:.95rem;margin-bottom:6px}
+.pilotprice{display:inline-block;margin:2px 0 10px;font-size:1rem;font-weight:800;color:#8ff0c9;background:#102b25;border:1px solid #1f6b50;border-radius:10px;padding:8px 11px;line-height:1.4}
 .pilotbox p.lead{font-size:.86rem;color:#9fb0cd;margin-bottom:10px}
 .pilotrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .pilotrow input,.pilotrow select{flex:1 1 160px;min-width:0}
@@ -428,6 +429,7 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
     </div>
     <div class="pilotbox">
       <h3 data-i18n="pilotTitle">국내 파일럿 신청 (계좌이체)</h3>
+      <p class="pilotprice" data-i18n="pilotPrice">평생 이용권 1회 69,000원 (파일럿 10명 한정)</p>
       <p class="lead" data-i18n="pilotLead">국내에서는 계좌이체 파일럿으로 먼저 시작합니다. 신청하면 입금 안내와 접수 확인 메일을 보내 드리고, 입금이 확인되면 라이선스 키가 자동으로 발송됩니다.</p>
       <div class="pilotrow">
         <input id="pilotName" type="text" maxlength="20" autocomplete="name" data-i18n-ph="pilotNamePh" placeholder="입금자명">
@@ -437,14 +439,12 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
       </div>
       <div class="pilotrow">
         <select id="pilotPlan" data-i18n-aria="pilotPlanAria" aria-label="플랜">
-          <option value="monthly" data-i18n="pilotPlanMonthly">월 이용</option>
-          <option value="yearly" data-i18n="pilotPlanYearly">연 이용</option>
-          <option value="lifetime" data-i18n="pilotPlanLifetime">평생 이용</option>
+          <option value="lifetime" data-i18n="pilotPlanLifetime">평생 이용 (1회 69,000원)</option>
         </select>
         <button id="pilotBtn" class="btn btn-primary" type="button" data-i18n="pilotBtn">파일럿 신청하기</button>
       </div>
       <p id="pilotMsg" class="msg" role="status"></p>
-      <p class="muted" data-i18n="pilotNote">금액과 입금 계좌는 신청해 주신 이메일로 안내드립니다. 입금자명을 신청한 이름과 똑같이 입금하시면 5~10분 안에 키가 자동 발송됩니다.</p>
+      <p class="muted" data-i18n="pilotNote">입금 계좌는 신청해 주신 이메일로 안내드립니다. 입금자명을 신청한 이름과 똑같이 입금하시면 5~10분 안에 키가 자동 발송됩니다.</p>
     </div>
   </div>
 </div>
@@ -542,9 +542,12 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
 (function () {
   'use strict';
 
-  var VERSION = '1.0.1';
+  var VERSION = '1.0.2';
   /* 국내 파일럿: 입금 확인 · 라이선스 키 자동 발급 서버 (PaymentPilot · Apps Script) */
   var SERVER_URL = 'https://script.google.com/macros/s/AKfycbxF9LQEChvpcQ7G_A_y11HcR4D0XB0uSBfOZDVKTAmUkzAgprl2Avt1CINkMG-OoneFHw/exec';
+  /* 국내 파일럿 요금표: 평생 이용권 1회 69,000원 (파일럿 10명 한정) — 서버 PRICES 속성({"ZeroVault":{"lifetime":69000}})과 동일해야 한다 */
+  var PILOT_PLANS = [{ plan: 'lifetime', amountKrw: 69000 }];
+  var PILOT_LIMIT = 10;
   var DB_NAME = 'zerovault-db';
   var DB_VER = 1;
   var STORES = ['kv', 'folders', 'files'];
@@ -709,15 +712,14 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
       licRevoked: '이 라이선스 키는 환불·해지되어 사용할 수 없어요. 새 키를 등록해 주세요.',
       licNote: '결제는 이 앱에서 처리하지 않으며 카드 정보를 수집하지 않습니다. Gumroad에서 구매 후 받은 라이선스 키(8자리-8자리-8자리-8자리)를 입력하면 Gumroad에 한 번 확인한 뒤 활성화되고, 하루에 한 번 갱신 상태를 다시 확인합니다. (테스트용 키 ZV-XXXX-XXXX-XXXX는 기기에서 형식만 확인)',
       pilotTitle: '국내 파일럿 신청 (계좌이체)',
+      pilotPrice: '평생 이용권 1회 69,000원 (파일럿 10명 한정)',
       pilotLead: '국내에서는 계좌이체 파일럿으로 먼저 시작합니다. 신청하면 입금 안내와 접수 확인 메일을 보내 드리고, 입금이 확인되면 라이선스 키가 자동으로 발송됩니다.',
       pilotNamePh: '입금자명',
       pilotEmailPh: 'you@example.com',
       pilotPlanAria: '파일럿 플랜 선택',
-      pilotPlanMonthly: '월 이용',
-      pilotPlanYearly: '연 이용',
-      pilotPlanLifetime: '평생 이용',
+      pilotPlanLifetime: '평생 이용 (1회 69,000원)',
       pilotBtn: '파일럿 신청하기',
-      pilotNote: '금액과 입금 계좌는 신청해 주신 이메일로 안내드립니다. 입금자명을 신청한 이름과 똑같이 입금하시면 5~10분 안에 키가 자동 발송됩니다.',
+      pilotNote: '입금 계좌는 신청해 주신 이메일로 안내드립니다. 입금자명을 신청한 이름과 똑같이 입금하시면 5~10분 안에 키가 자동 발송됩니다.',
       pilotSending: '신청을 보내는 중입니다…',
       pilotOk: '신청이 접수되었습니다. {email}로 온 입금 안내 메일을 확인해 주십시오.',
       pilotNeed: '입금자명과 올바른 이메일을 적어 주십시오.',
@@ -897,15 +899,14 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
       licRevoked: 'This licence key was refunded or ended. Please enter a new key.',
       licNote: 'Payment is not processed in this app and no card data is collected. Enter the licence key (8-8-8-8 characters) issued after your Gumroad purchase; it is confirmed once with Gumroad, then re-checked once a day. (Test keys ZV-XXXX-XXXX-XXXX are only format-checked on this device.)',
       pilotTitle: 'Korea pilot (bank transfer)',
+      pilotPrice: 'Lifetime license ₩69,000 one-time (limited to 10 pilot users)',
       pilotLead: 'In Korea we start with a bank-transfer pilot. Apply here and we email the deposit details and a confirmation; once the deposit is matched, your license key is sent automatically.',
       pilotNamePh: 'Depositor name',
       pilotEmailPh: 'you@example.com',
       pilotPlanAria: 'Choose a pilot plan',
-      pilotPlanMonthly: 'Monthly',
-      pilotPlanYearly: 'Yearly',
-      pilotPlanLifetime: 'Lifetime',
+      pilotPlanLifetime: 'Lifetime (₩69,000 one-time)',
       pilotBtn: 'Apply for the pilot',
-      pilotNote: 'We email the amount and account to the address you enter. Deposit with exactly this depositor name and the key arrives automatically within 5–10 minutes.',
+      pilotNote: 'We email the deposit account to the address you enter. Deposit with exactly this depositor name and the key arrives automatically within 5–10 minutes.',
       pilotSending: 'Sending your application…',
       pilotOk: 'Application received. Check the deposit instructions at {email}.',
       pilotNeed: 'Enter the depositor name and a valid email.',
@@ -2386,7 +2387,9 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
   function submitPilot() {
     var name = String(($('pilotName') || {}).value || '').trim();
     var email = String(($('pilotEmail') || {}).value || '').trim();
-    var plan = ($('pilotPlan') || {}).value || 'lifetime';
+    var plan = ($('pilotPlan') || {}).value || PILOT_PLANS[0].plan;
+    var amount = 0;
+    for (var i = 0; i < PILOT_PLANS.length; i++) if (PILOT_PLANS[i].plan === plan) amount = PILOT_PLANS[i].amountKrw;
     var msg = $('pilotMsg');
     var btn = $('pilotBtn');
     function say(text, cls) { if (!msg) return; msg.className = 'msg ' + (cls || ''); msg.textContent = text; }
@@ -2394,11 +2397,12 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
       say(t('pilotNeed'), 'msg-err');
       return;
     }
+    if (!amount) { say(t('pilotErr'), 'msg-err'); return; }
     if (btn && btn.disabled) return;
     if (btn) btn.disabled = true;
     say(t('pilotSending'), '');
     sendPilot({
-      action: 'pilot_request', app: 'ZeroVault', plan: plan,
+      action: 'pilot_request', app: 'ZeroVault', plan: plan, amountKrw: amount,
       depositorName: name, email: email
     }).then(function (res) {
       if (btn) btn.disabled = false;
@@ -2751,6 +2755,8 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
     GUMROAD_PRODUCT_ID: GUMROAD_PRODUCT_ID,
     GUMROAD_LIFETIME_URL: GUMROAD_LIFETIME_URL,
     GUMROAD_LIFETIME_PRODUCT_ID: GUMROAD_LIFETIME_PRODUCT_ID,
+    PILOT_PLANS: PILOT_PLANS,
+    PILOT_LIMIT: PILOT_LIMIT,
     b64: b64,
     unb64: unb64,
     createVault: createVault,
