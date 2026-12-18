@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.0.1';
+  var VERSION = '1.0.2';
   var LS_STATE = 'carepill.state.v1';
   var LS_KEY = 'carepill.apikey.v1';
   /* 해외 USD 결제: Gumroad 상품 페이지와 라이선스 확인 API */
