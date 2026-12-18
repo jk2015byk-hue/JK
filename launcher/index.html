@@ -316,7 +316,10 @@ footer .dot{opacity:.5;margin:0 5px}
 
   /* ───────── 앱 목록 ───────── */
   var BASE = 'https://jk2015byk-hue.github.io/JK/';
-  var APPS = [
+    var APPS = [
+    { id:'carepill', url:BASE+'care-pill/', emoji:'💊', c1:'#12b886', c2:'#0b5f6e', cat:'life', neu:true,
+      ko:{n:'CarePill 약·건강 도우미', d:'약봉지 사진으로 복약 알람 자동 등록 — 당일 중복 복용 방지, 리필 D-day, 보호자 알림, 응급 119 카드, 맞춤 건강 정보'},
+      en:{n:'CarePill Medicine Companion', d:'Pill-bag photo to reminders — duplicate-dose lock, refill D-day, guardian alerts, 119 emergency card, tailored health tips'} },
     { id:'upbit', url:BASE+'upbit-signal/', emoji:'📈', c1:'#f7b955', c2:'#e8552f', cat:'invest', neu:true,
       ko:{n:'업비트 암호화폐 시그널', d:'암호화폐(비트코인·알트코인) 실시간 시세·RSI/EMA 시그널과 6전략 백테스트·시뮬레이터'},
       en:{n:'Upbit Crypto Signal', d:'Crypto (BTC/altcoins) live prices, RSI/EMA signals, 6-strategy backtests and simulator'} },
