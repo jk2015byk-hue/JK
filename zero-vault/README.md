@@ -40,7 +40,7 @@
 - inline `<script>`/`<style>` 1개씩, SHA-256 해시 일치 (`tools/build_csp.py`로 주입·검증)
 - 동적 출력 전부 `textContent`/DOM 생성 (innerHTML·eval·new Function 0건)
 - ES5 문법 (acorn ecmaVersion 5 파싱 통과)
-- `BYK` 등 회사명 표기 0건
+- 회사명 표기 0건 (코드·매니페스트·서비스워커에 미포함)
 - 외부 리소스·외부 전송 0건 (`sw.js`는 같은 scope의 앱 셸만 캐시)
 
 ## 검증
