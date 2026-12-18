@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6EnWwaij+grMg0g2VIasy5Te1xJH4w84jdSd2yMjxJ0='; style-src 'sha256-m9ycNObH+o8P4rtYcl214u8IcFVNVvbz7r254ausYnQ='; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com https://api.gumroad.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'self' blob:; media-src 'none'; font-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vSJQnZTQE/ypCS7eWEhLTCLO75CbeBbUo/R3dX48K+E='; style-src 'sha256-m9ycNObH+o8P4rtYcl214u8IcFVNVvbz7r254ausYnQ='; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com https://api.gumroad.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'self' blob:; media-src 'none'; font-src 'self'">
 <title>ZeroVault — 안전금고</title>
 <meta name="description" content="기기 안에서만 PBKDF2-HMAC-SHA256 + AES-256-GCM으로 파일·파일명·폴더명을 암호화하는 개인 안전금고. 금고 안의 파일과 비밀번호는 외부 전송 0(Zero-Server). 비밀번호 복구 불가(Zero-Knowledge).">
 <meta name="referrer" content="no-referrer">
@@ -410,8 +410,8 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
     <p id="licStatus" class="msg msg-ok"></p>
     <div id="licPlans" class="plans"></div>
     <div class="licbuy">
-      <a id="licBuyBtn" class="btn btn-primary btn-block" href="https://jkstudio2026.gumroad.com/l/zerovault-pro" target="_blank" rel="noopener noreferrer" data-i18n="licBuy">Gumroad에서 결제하기 (월 $9.99 · 연 $29.99)</a>
-      <a id="licBuyLifeBtn" class="btn btn-primary btn-block" href="https://jkstudio2026.gumroad.com/l/zerovault-pro-lifetime" target="_blank" rel="noopener noreferrer" data-i18n="licBuyLife">Gumroad에서 평생권 구매 ($59.99 · 1회 결제)</a>
+      <a id="licBuyBtn" class="btn btn-primary btn-block" href="https://jkstudio2026.gumroad.com/l/zerovault-pro" target="_blank" rel="noopener noreferrer" data-i18n="licBuy">Gumroad에서 결제하기 (월 ₩12,900 · 연 ₩39,900)</a>
+      <a id="licBuyLifeBtn" class="btn btn-primary btn-block" href="https://jkstudio2026.gumroad.com/l/zerovault-pro-lifetime" target="_blank" rel="noopener noreferrer" data-i18n="licBuyLife">Gumroad에서 평생권 구매 (₩79,900 · 1회 결제)</a>
       <p class="muted" data-i18n="licBuyNote">Gumroad 결제 페이지에서 카드 또는 PayPal(USD)로 결제하면 라이선스 키가 이메일로 발급됩니다. 받은 키를 아래에 입력해 주세요.</p>
     </div>
     <div class="compbox">
@@ -430,7 +430,7 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
     </div>
     <div class="pilotbox">
       <h3 data-i18n="pilotTitle">국내 파일럿 신청 (계좌이체)</h3>
-      <p class="pilotprice" data-i18n="pilotPrice">평생 이용권 1회 69,000원 (파일럿 10명 한정)</p>
+      <p class="pilotprice" data-i18n="pilotPrice">월 12,900원 · 연 39,900원 · 평생 79,900원 (파일럿 10명 한정)</p>
       <p class="lead" data-i18n="pilotLead">국내에서는 계좌이체 파일럿으로 먼저 시작합니다. 신청하면 입금 안내와 접수 확인 메일을 보내 드리고, 입금이 확인되면 라이선스 키가 자동으로 발송됩니다.</p>
       <div class="pilotrow">
         <input id="pilotName" type="text" maxlength="20" autocomplete="name" data-i18n-ph="pilotNamePh" placeholder="입금자명">
@@ -440,7 +440,7 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
       </div>
       <div class="pilotrow">
         <select id="pilotPlan" data-i18n-aria="pilotPlanAria" aria-label="플랜">
-          <option value="lifetime" data-i18n="pilotPlanLifetime">평생 이용 (1회 69,000원)</option>
+          <option value="monthly" data-i18n="pilotPlanMonthly">월간 이용 (12,900원)</option><option value="yearly" data-i18n="pilotPlanYearly">연간 이용 (39,900원)</option><option value="lifetime" data-i18n="pilotPlanLifetime" selected>평생 이용 (1회 79,900원)</option>
         </select>
         <button id="pilotBtn" class="btn btn-primary" type="button" data-i18n="pilotBtn">파일럿 신청하기</button>
       </div>
@@ -546,8 +546,8 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
   var VERSION = '1.0.3';
   /* 국내 파일럿: 입금 확인 · 라이선스 키 자동 발급 서버 (PaymentPilot · Apps Script) */
   var SERVER_URL = 'https://script.google.com/macros/s/AKfycbxF9LQEChvpcQ7G_A_y11HcR4D0XB0uSBfOZDVKTAmUkzAgprl2Avt1CINkMG-OoneFHw/exec';
-  /* 국내 파일럿 요금표: 평생 이용권 1회 69,000원 (파일럿 10명 한정) — 서버 PRICES 속성({"ZeroVault":{"lifetime":69000}})과 동일해야 한다 */
-  var PILOT_PLANS = [{ plan: 'lifetime', amountKrw: 69000 }];
+  /* 국내 파일럿 요금표: 월 12,900원 · 연 39,900원 · 평생 79,900원 (파일럿 10명 한정) — 서버 PRICES 속성({"ZeroVault":{"monthly":12900,"yearly":39900,"lifetime":79900}})과 동일해야 한다 */
+  var PILOT_PLANS = [{ plan: 'monthly', amountKrw: 12900 }, { plan: 'yearly', amountKrw: 39900 }, { plan: 'lifetime', amountKrw: 79900 }];
   var PILOT_LIMIT = 10;
   var DB_NAME = 'zerovault-db';
   var DB_VER = 1;
@@ -684,18 +684,18 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
       planWeeklyName: '주간',
       planWeeklyPrice: '$4.99',
       planWeeklyPer: '/주',
-      licBuy: 'Gumroad에서 결제하기 (월 $9.99 · 연 $29.99)',
-      licBuyLife: 'Gumroad에서 평생권 구매 ($59.99 · 1회 결제)',
+      licBuy: 'Gumroad에서 결제하기 (월 ₩12,900 · 연 ₩39,900)',
+      licBuyLife: 'Gumroad에서 평생권 구매 (₩79,900 · 1회 결제)',
       licBuyNote: 'Gumroad 결제 페이지에서 카드 또는 PayPal(USD)로 결제하면 라이선스 키가 이메일로 발급됩니다. 받은 키를 아래에 입력해 주세요.',
       planMonthlyName: '월간',
-      planMonthlyPrice: '$9.99',
+      planMonthlyPrice: '₩12,900',
       planMonthlyPer: '/월',
       planYearlyName: '연간',
-      planYearlyPrice: '$29.99',
+      planYearlyPrice: '₩39,900',
       planYearlyPer: '/년',
       planYearlyBadge: '최저가 · 인기',
       planLifeName: '평생',
-      planLifePrice: '$59.99',
+      planLifePrice: '₩79,900',
       planLifePer: '1회 결제 · 영구',
       planLifeBadge: '가장 간단',
       compTitle: '시중 유사 앱 요금 참고 (2026년 기준)',
@@ -714,12 +714,12 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
       licRevoked: '이 라이선스 키는 환불·해지되어 사용할 수 없어요. 새 키를 등록해 주세요.',
       licNote: '결제는 이 앱에서 처리하지 않으며 카드 정보를 수집하지 않습니다. Gumroad에서 구매 후 받은 라이선스 키(8자리-8자리-8자리-8자리)를 입력하면 Gumroad에 한 번 확인한 뒤 활성화되고, 하루에 한 번 갱신 상태를 다시 확인합니다. (테스트용 키 ZV-XXXX-XXXX-XXXX는 기기에서 형식만 확인)',
       pilotTitle: '국내 파일럿 신청 (계좌이체)',
-      pilotPrice: '평생 이용권 1회 69,000원 (파일럿 10명 한정)',
+      pilotPrice: '월 12,900원 · 연 39,900원 · 평생 79,900원 (파일럿 10명 한정)',
       pilotLead: '국내에서는 계좌이체 파일럿으로 먼저 시작합니다. 신청하면 입금 안내와 접수 확인 메일을 보내 드리고, 입금이 확인되면 라이선스 키가 자동으로 발송됩니다.',
       pilotNamePh: '입금자명',
       pilotEmailPh: 'you@example.com',
       pilotPlanAria: '파일럿 플랜 선택',
-      pilotPlanLifetime: '평생 이용 (1회 69,000원)',
+      pilotPlanMonthly: '월간 이용 (12,900원)', pilotPlanYearly: '연간 이용 (39,900원)', pilotPlanLifetime: '평생 이용 (1회 79,900원)',
       pilotBtn: '파일럿 신청하기',
       pilotNote: '입금 계좌는 신청해 주신 이메일로 안내드립니다. 입금자명을 신청한 이름과 똑같이 입금하시면 5~10분 안에 키가 자동 발송됩니다.',
       pilotSending: '신청을 보내는 중입니다…',
@@ -872,18 +872,18 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
       planWeeklyName: 'Weekly',
       planWeeklyPrice: '$4.99',
       planWeeklyPer: '/week',
-      licBuy: 'Buy on Gumroad (monthly $9.99 · yearly $29.99)',
-      licBuyLife: 'Buy Lifetime on Gumroad ($59.99 · one-time)',
+      licBuy: 'Buy on Gumroad (monthly ₩12,900 · yearly ₩39,900)',
+      licBuyLife: 'Buy Lifetime on Gumroad (₩79,900 · one-time)',
       licBuyNote: 'Pay by card or PayPal (USD) on the Gumroad checkout page and your licence key is emailed to you. Paste the key below.',
       planMonthlyName: 'Monthly',
-      planMonthlyPrice: '$9.99',
+      planMonthlyPrice: '₩12,900',
       planMonthlyPer: '/month',
       planYearlyName: 'Yearly',
-      planYearlyPrice: '$29.99',
+      planYearlyPrice: '₩39,900',
       planYearlyPer: '/year',
       planYearlyBadge: 'Best value · Popular',
       planLifeName: 'Lifetime',
-      planLifePrice: '$59.99',
+      planLifePrice: '₩79,900',
       planLifePer: 'one-time · forever',
       planLifeBadge: 'Simplest',
       compTitle: 'Comparable app pricing (as of 2026)',
@@ -902,12 +902,12 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
       licRevoked: 'This licence key was refunded or ended. Please enter a new key.',
       licNote: 'Payment is not processed in this app and no card data is collected. Enter the licence key (8-8-8-8 characters) issued after your Gumroad purchase; it is confirmed once with Gumroad, then re-checked once a day. (Test keys ZV-XXXX-XXXX-XXXX are only format-checked on this device.)',
       pilotTitle: 'Korea pilot (bank transfer)',
-      pilotPrice: 'Lifetime license ₩69,000 one-time (limited to 10 pilot users)',
+      pilotPrice: 'Monthly ₩12,900 · Yearly ₩39,900 · Lifetime ₩79,900 (limited to 10 pilot users)',
       pilotLead: 'In Korea we start with a bank-transfer pilot. Apply here and we email the deposit details and a confirmation; once the deposit is matched, your license key is sent automatically.',
       pilotNamePh: 'Depositor name',
       pilotEmailPh: 'you@example.com',
       pilotPlanAria: 'Choose a pilot plan',
-      pilotPlanLifetime: 'Lifetime (₩69,000 one-time)',
+      pilotPlanMonthly: 'Monthly (₩12,900)', pilotPlanYearly: 'Yearly (₩39,900)', pilotPlanLifetime: 'Lifetime (₩79,900 one-time)',
       pilotBtn: 'Apply for the pilot',
       pilotNote: 'We email the deposit account to the address you enter. Deposit with exactly this depositor name and the key arrives automatically within 5–10 minutes.',
       pilotSending: 'Sending your application…',
