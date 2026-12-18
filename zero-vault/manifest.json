@@ -1,0 +1,21 @@
+{
+  "name": "ZeroVault — 안전금고",
+  "short_name": "ZeroVault",
+  "description": "외부 서버 전송 0(Zero-Server) · 기기 안에서만 PBKDF2+AES-256-GCM으로 파일·파일명·폴더명을 암호화하는 개인 안전금고. 비밀번호 복구 불가(Zero-Knowledge).",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#0b1220",
+  "theme_color": "#1d4ed8",
+  "categories": ["utilities", "productivity", "security"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
