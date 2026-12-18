@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+SSaom8pyLYl+bumcG1WuFlIQfav/fcTzoxiK8FrqQg='; style-src 'sha256-WUWKNsPEVkb8LQD+EX8j72uYhXcvPcSUBrkqLbTmHLQ='; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com https://api.gumroad.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'self' blob:; media-src 'none'; font-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6EnWwaij+grMg0g2VIasy5Te1xJH4w84jdSd2yMjxJ0='; style-src 'sha256-m9ycNObH+o8P4rtYcl214u8IcFVNVvbz7r254ausYnQ='; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com https://api.gumroad.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'self' blob:; media-src 'none'; font-src 'self'">
 <title>ZeroVault — 안전금고</title>
 <meta name="description" content="기기 안에서만 PBKDF2-HMAC-SHA256 + AES-256-GCM으로 파일·파일명·폴더명을 암호화하는 개인 안전금고. 금고 안의 파일과 비밀번호는 외부 전송 0(Zero-Server). 비밀번호 복구 불가(Zero-Knowledge).">
 <meta name="referrer" content="no-referrer">
@@ -194,7 +194,7 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
 .compbox p{font-size:.8rem;color:var(--muted);line-height:1.5}
 .licbox{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
 .licbuy{display:flex;flex-direction:column;gap:8px;margin-top:12px}
-.licbuy .btn{text-decoration:none}
+.licbuy .btn{text-decoration:none;white-space:normal;line-height:1.25}
 .licbox h3{font-size:.95rem;margin-bottom:8px}
 .licrow{display:flex;gap:8px;flex-wrap:wrap}
 .licrow input{flex:1 1 200px;text-transform:uppercase;letter-spacing:1px}
@@ -234,7 +234,7 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
   .file-acts{flex-wrap:nowrap}
 }
 @media (min-width:1024px){
-  .plans{grid-template-columns:repeat(3,1fr)}
+  .plans{grid-template-columns:repeat(4,1fr)}
 }
 @media (max-width:520px){
   .file-row{flex-wrap:wrap}
@@ -411,6 +411,7 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
     <div id="licPlans" class="plans"></div>
     <div class="licbuy">
       <a id="licBuyBtn" class="btn btn-primary btn-block" href="https://jkstudio2026.gumroad.com/l/zerovault-pro" target="_blank" rel="noopener noreferrer" data-i18n="licBuy">Gumroad에서 결제하기 (월 $9.99 · 연 $29.99)</a>
+      <a id="licBuyLifeBtn" class="btn btn-primary btn-block" href="https://jkstudio2026.gumroad.com/l/zerovault-pro-lifetime" target="_blank" rel="noopener noreferrer" data-i18n="licBuyLife">Gumroad에서 평생권 구매 ($59.99 · 1회 결제)</a>
       <p class="muted" data-i18n="licBuyNote">Gumroad 결제 페이지에서 카드 또는 PayPal(USD)로 결제하면 라이선스 키가 이메일로 발급됩니다. 받은 키를 아래에 입력해 주세요.</p>
     </div>
     <div class="compbox">
@@ -542,7 +543,7 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
 (function () {
   'use strict';
 
-  var VERSION = '1.0.2';
+  var VERSION = '1.0.3';
   /* 국내 파일럿: 입금 확인 · 라이선스 키 자동 발급 서버 (PaymentPilot · Apps Script) */
   var SERVER_URL = 'https://script.google.com/macros/s/AKfycbxF9LQEChvpcQ7G_A_y11HcR4D0XB0uSBfOZDVKTAmUkzAgprl2Avt1CINkMG-OoneFHw/exec';
   /* 국내 파일럿 요금표: 평생 이용권 1회 69,000원 (파일럿 10명 한정) — 서버 PRICES 속성({"ZeroVault":{"lifetime":69000}})과 동일해야 한다 */
@@ -570,7 +571,7 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
   var GUMROAD_URL = 'https://jkstudio2026.gumroad.com/l/zerovault-pro';
   var GUMROAD_PRODUCT_ID = '2hROqe9BnP1s35HjPjWJjA==';
   var GUMROAD_LIFETIME_URL = 'https://jkstudio2026.gumroad.com/l/zerovault-pro-lifetime';
-  var GUMROAD_LIFETIME_PRODUCT_ID = 'REPLACE_GUMROAD_LIFETIME_PRODUCT_ID';
+  var GUMROAD_LIFETIME_PRODUCT_ID = 'RHKYCM_gvUciHeBxSH-Rjw==';
   var GUMROAD_VERIFY_URL = 'https://api.gumroad.com/v2/licenses/verify';
 
   /* =====================================================================
@@ -684,6 +685,7 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
       planWeeklyPrice: '$4.99',
       planWeeklyPer: '/주',
       licBuy: 'Gumroad에서 결제하기 (월 $9.99 · 연 $29.99)',
+      licBuyLife: 'Gumroad에서 평생권 구매 ($59.99 · 1회 결제)',
       licBuyNote: 'Gumroad 결제 페이지에서 카드 또는 PayPal(USD)로 결제하면 라이선스 키가 이메일로 발급됩니다. 받은 키를 아래에 입력해 주세요.',
       planMonthlyName: '월간',
       planMonthlyPrice: '$9.99',
@@ -871,6 +873,7 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
       planWeeklyPrice: '$4.99',
       planWeeklyPer: '/week',
       licBuy: 'Buy on Gumroad (monthly $9.99 · yearly $29.99)',
+      licBuyLife: 'Buy Lifetime on Gumroad ($59.99 · one-time)',
       licBuyNote: 'Pay by card or PayPal (USD) on the Gumroad checkout page and your licence key is emailed to you. Paste the key below.',
       planMonthlyName: 'Monthly',
       planMonthlyPrice: '$9.99',
@@ -2262,7 +2265,8 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
   var PLANS = [
     { id: 'trial', nameK: 'planTrialName', priceK: 'planTrialPrice', perK: 'planTrialPer', badgeK: 'planTrialBadge' },
     { id: 'monthly', nameK: 'planMonthlyName', priceK: 'planMonthlyPrice', perK: 'planMonthlyPer' },
-    { id: 'yearly', nameK: 'planYearlyName', priceK: 'planYearlyPrice', perK: 'planYearlyPer', badgeK: 'planYearlyBadge', hot: true }
+    { id: 'yearly', nameK: 'planYearlyName', priceK: 'planYearlyPrice', perK: 'planYearlyPer', badgeK: 'planYearlyBadge', hot: true },
+    { id: 'life', nameK: 'planLifeName', priceK: 'planLifePrice', perK: 'planLifePer', badgeK: 'planLifeBadge' }
   ];
 
   function renderLicense() {
