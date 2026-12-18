@@ -1,0 +1,2583 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xPk7DhWERQYLVwpjtFYWT4DYz2PzNzgZspCKZ2ysTYE='; style-src 'sha256-zQGoad7Xs7NMti6FCPbyJH7bnqeA4LSlsZ6UbCNmbFc='; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'self' blob:; media-src 'none'; font-src 'self'">
+<title>ZeroVault — 안전금고</title>
+<meta name="description" content="외부 서버 전송 0(Zero-Server) · 기기 안에서만 PBKDF2-HMAC-SHA256 + AES-256-GCM으로 파일·파일명·폴더명 전체를 암호화하는 개인 안전금고. 비밀번호 복구 불가(Zero-Knowledge).">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#1d4ed8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ZeroVault">
+<meta name="application-name" content="ZeroVault">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+:root{
+  --bg:#0a1020; --bg2:#101a32; --card:#121c34; --card2:#17233f; --line:#24324f;
+  --ink:#e9eefb; --ink2:#c6d2e8; --muted:#8fa1c0;
+  --brand:#4f8cff; --brand2:#2f6df0; --accent:#22d3a6; --warn:#ffcf5c; --danger:#ff6373;
+  --ok:#34d399;
+  --radius:18px; --shadow:0 10px 32px rgba(0,0,0,.38);
+  --font:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;
+}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{min-height:100%}
+body{margin:0;padding:0;font-family:var(--font);line-height:1.55;color:var(--ink);
+  background:radial-gradient(1200px 700px at 50% -10%, #1a2b52 0%, var(--bg) 55%, #070c18 100%);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100vh}
+body.modal-open{overflow:hidden}
+button{font-family:inherit}
+h1,h2,h3,p,ul,ol,dl{margin:0}
+ul,ol{padding:0;list-style:none}
+:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
+input,select{font-family:inherit;font-size:1rem}
+
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.2px}
+.brand-mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(160deg,#1f4fd8,#0e1a3c);display:flex;align-items:center;justify-content:center;flex:0 0 auto;box-shadow:inset 0 0 0 1px #3b5ca8}
+.brand-mark svg{width:24px;height:24px;display:block}
+.brand-name{font-size:1.24rem;line-height:1.1}
+.brand-tag{font-size:.78rem;color:var(--muted);font-weight:500;letter-spacing:0}
+
+.screen{max-width:1024px;margin:0 auto;padding:18px 16px 40px;min-height:100vh;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}
+.topbar-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+
+.card{background:linear-gradient(180deg,var(--card) 0%,var(--card2) 100%);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+.card + .card{margin-top:14px}
+.card h2{font-size:1.2rem;margin-bottom:6px}
+.desc{color:var(--ink2);font-size:.94rem}
+.muted{color:var(--muted);font-size:.86rem}
+.center{text-align:center}
+
+.btn{appearance:none;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;padding:10px 15px;font-size:.95rem;font-weight:600;cursor:pointer;min-height:44px;line-height:1.2;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn:hover{background:#1d2c4e}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-primary{background:linear-gradient(180deg,var(--brand),var(--brand2));border-color:#3c74e8;color:#fff}
+.btn-primary:hover{background:linear-gradient(180deg,#5f99ff,#2a66e8)}
+.btn-ghost{background:transparent}
+.btn-ghost:hover{background:#182745}
+.btn-danger{background:#c8323f;border-color:#e05260;color:#fff}
+.btn-danger:hover{background:#d63a48}
+.btn-danger-ghost{background:transparent;border-color:#5a2a36;color:#ff97a2}
+.btn-danger-ghost:hover{background:#2a1722}
+.btn-small{padding:7px 11px;min-height:36px;font-size:.85rem;border-radius:10px}
+.btn-link{background:none;border:none;color:var(--brand);text-decoration:underline;cursor:pointer;padding:4px;font-size:.9rem}
+.btn-block{width:100%}
+.btn-locked{background:#2a2033;border-color:#5c3f52;color:#ffb0ba}
+
+.lang-btn{padding:8px 12px;min-height:40px;font-size:.85rem}
+
+input[type="password"],input[type="text"],input[type="search"],select{
+  width:100%;border:1px solid var(--line);background:#0c162c;color:var(--ink);
+  border-radius:12px;padding:12px 13px;font-size:1rem;min-height:46px}
+input::placeholder{color:#6f82a4}
+input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0 3px rgba(79,140,255,.25)}
+.field{margin-top:12px}
+.field label{display:block;font-size:.88rem;color:var(--ink2);font-weight:600;margin-bottom:6px}
+
+.msg{font-size:.9rem;margin-top:10px;min-height:1.2em}
+.msg-err{color:#ff97a2}
+.msg-ok{color:#6ee7b7}
+.msg-warn{color:var(--warn)}
+
+/* password checklist */
+.checklist{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:10px}
+.checklist li{display:flex;align-items:center;gap:7px;font-size:.86rem;color:var(--muted)}
+.checklist .box{width:18px;height:18px;border-radius:50%;border:2px solid #3a4c70;display:inline-flex;align-items:center;justify-content:center;font-size:.7rem;flex:0 0 auto;color:transparent}
+.checklist li.ok{color:#8ff0c9}
+.checklist li.ok .box{background:var(--accent);border-color:var(--accent);color:#06281f}
+
+/* risk list */
+.riskbox{border:1px solid #5d4a1e;background:linear-gradient(180deg,#221c0e,#1a1629);border-radius:14px;padding:13px 14px;margin-top:14px}
+.riskbox h3{font-size:.95rem;color:var(--warn);margin-bottom:6px}
+.risks{counter-reset:risk;display:grid;gap:6px}
+.risks li{counter-increment:risk;position:relative;padding-left:22px;font-size:.84rem;color:#eadfbe;line-height:1.5}
+.risks li:before{content:counter(risk);position:absolute;left:0;top:1px;width:16px;height:16px;border-radius:50%;background:#5d4a1e;color:#ffe7a8;font-size:.68rem;display:flex;align-items:center;justify-content:center;font-weight:700}
+
+.ack{display:flex;gap:9px;align-items:flex-start;margin-top:12px;font-size:.88rem;color:var(--ink2);cursor:pointer}
+.ack input{width:20px;height:20px;margin-top:1px;flex:0 0 auto;accent-color:var(--brand)}
+
+.notice{border:1px solid #3c5c9e;background:#142445;border-radius:12px;padding:11px 13px;font-size:.9rem;color:#cfe0ff;margin-bottom:12px}
+
+/* lock */
+.lock-card{max-width:520px;width:100%;margin:4vh auto 0}
+.lock-ic{width:72px;height:72px;margin:0 auto 10px;border-radius:20px;background:linear-gradient(160deg,#1f4fd8,#0e1a3c);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px #3b5ca8}
+.lock-ic svg{width:40px;height:40px}
+.lock-title{font-size:1.4rem;text-align:center;margin-top:8px}
+.lock-desc{text-align:center;margin-top:4px}
+.lock-actions{display:flex;gap:10px;margin-top:14px}
+.lock-actions .btn{flex:1}
+.attempts{font-size:.84rem;color:var(--muted);text-align:center;margin-top:10px}
+
+/* app header */
+.app-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.head-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.badge{appearance:none;border-radius:999px;padding:7px 12px;font-size:.82rem;font-weight:700;cursor:pointer;border:1px solid transparent;min-height:38px}
+.badge-trial{background:#123047;border-color:#1f5a7a;color:#7fe3ff}
+.badge-exp{background:#3a1d24;border-color:#6b2f3a;color:#ffb0ba}
+.badge-pro{background:#123a2c;border-color:#1f6b50;color:#7ff0c4}
+
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.toolbar .grow{flex:1 1 160px;min-width:140px}
+.search{position:relative;flex:1 1 180px}
+
+.folderbar{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:thin;flex-wrap:wrap}
+.chip-wrap{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:2px;flex:0 0 auto}
+.chip-wrap.chip-on{border-color:var(--brand);background:#16294f}
+.chip{appearance:none;border:none;background:transparent;color:var(--ink);border-radius:999px;padding:8px 12px;font-size:.88rem;font-weight:600;cursor:pointer;min-height:38px;white-space:nowrap}
+.chip-main{padding:8px 6px 8px 13px;max-width:180px;overflow:hidden;text-overflow:ellipsis}
+.chip-ic{appearance:none;border:none;background:transparent;color:var(--muted);width:30px;height:34px;border-radius:999px;cursor:pointer;font-size:.9rem}
+.chip-ic:hover{background:#22345a;color:var(--ink)}
+.chip-del:hover{background:#3a1d24;color:#ff97a2}
+
+.file-meta-line{display:flex;justify-content:space-between;align-items:center;margin:6px 2px 8px;gap:5px 10px;font-size:.84rem;color:var(--muted);flex-wrap:wrap}
+#fileCount{white-space:nowrap;flex:0 0 auto}
+
+.filelist{display:grid;gap:9px}
+.file-row{display:flex;align-items:center;gap:11px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.file-ic{width:42px;height:42px;border-radius:12px;background:#182745;display:flex;align-items:center;justify-content:center;font-size:1.25rem;flex:0 0 auto}
+.file-main{flex:1 1 auto;min-width:0}
+.file-name{font-size:.95rem;font-weight:600;overflow-wrap:anywhere;line-height:1.35}
+.file-sub{font-size:.78rem;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+.file-acts{display:flex;gap:5px;flex:0 0 auto;flex-wrap:wrap;justify-content:flex-end}
+.empty{padding:34px 14px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:16px}
+.zeronote{font-size:.76rem;color:var(--muted);text-align:center;margin-top:20px}
+.app-foot{margin-top:auto;padding-top:18px}
+
+/* modals */
+.overlay{position:fixed;inset:0;background:rgba(4,8,18,.72);backdrop-filter:blur(3px);z-index:100;display:flex;align-items:flex-end;justify-content:center;padding:0}
+.overlay-confirm{z-index:130}
+.modal{width:100%;max-width:640px;max-height:92vh;overflow:auto;background:linear-gradient(180deg,var(--card) 0%,#101a31 100%);border:1px solid var(--line);border-radius:20px 20px 0 0;padding:16px 16px 22px;box-shadow:0 -10px 40px rgba(0,0,0,.5)}
+.modal-sm{max-width:460px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.modal-head h2{font-size:1.1rem;overflow-wrap:anywhere}
+.modal-close{appearance:none;border:1px solid var(--line);background:var(--card2);color:var(--ink);width:38px;height:38px;border-radius:10px;font-size:1.05rem;cursor:pointer;flex:0 0 auto}
+
+.preview-body{min-height:120px;display:flex;align-items:center;justify-content:center;background:#0a1325;border:1px solid var(--line);border-radius:14px;overflow:auto;max-height:56vh}
+.preview-imgwrap{width:100%;display:flex;justify-content:center;align-items:center;overflow:auto;padding:8px}
+.preview-img{display:block;height:auto;border-radius:8px;transition:width .15s ease}
+.zv-zoom-1{width:100%}
+.zv-zoom-1_5{width:150%;max-width:none}
+.zv-zoom-2{width:200%;max-width:none}
+.zv-zoom-2_5{width:250%;max-width:none}
+.zv-zoom-3{width:300%;max-width:none}
+.preview-text{width:100%;margin:0;padding:12px;white-space:pre-wrap;word-break:break-word;font-family:var(--mono);font-size:.82rem;color:var(--ink2);max-height:54vh;overflow:auto;text-align:left}
+.preview-pdf{width:100%;height:54vh;border:0;background:#fff;border-radius:10px}
+.preview-msg{padding:22px 16px;text-align:center;color:var(--muted);font-size:.9rem}
+.preview-loading{padding:30px 16px;color:var(--muted);font-size:.9rem}
+.preview-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.preview-note{font-size:.8rem;color:var(--muted);margin-top:8px;min-height:1.1em}
+
+/* plans */
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin-top:12px}
+.plan{position:relative;border:1px solid var(--line);border-radius:14px;padding:12px 12px 11px;background:#101b33}
+.plan-hot{border-color:var(--brand);background:#14254b}
+.plan-trial{border-color:#1f6b50;background:#102b25}
+.plan-name{font-size:.84rem;color:var(--ink2);font-weight:700}
+.plan-price{font-size:1.4rem;font-weight:800;margin-top:2px;letter-spacing:-.3px}
+.plan-per{font-size:.78rem;color:var(--muted);margin-top:1px}
+.plan-badge{display:inline-block;margin-top:7px;font-size:.7rem;font-weight:700;padding:3px 7px;border-radius:999px;background:#1e3a6e;color:#a9c9ff}
+.plan-trial .plan-badge{background:#17493a;color:#8ff0c9}
+.plan-hot .plan-badge{background:var(--brand);color:#fff}
+.compbox{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:#0d172c}
+.compbox h3{font-size:.86rem;color:var(--ink2);margin-bottom:4px}
+.compbox p{font-size:.8rem;color:var(--muted);line-height:1.5}
+.licbox{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+.licbox h3{font-size:.95rem;margin-bottom:8px}
+.licrow{display:flex;gap:8px;flex-wrap:wrap}
+.licrow input{flex:1 1 200px;text-transform:uppercase;letter-spacing:1px}
+.settings-sec{padding:14px 0;border-top:1px solid var(--line)}
+.settings-sec:first-of-type{border-top:none;padding-top:4px}
+.settings-sec h3{font-size:.98rem;margin-bottom:8px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px;background:#0c162c}
+.seg button{appearance:none;border:none;background:transparent;color:var(--ink2);padding:9px 14px;border-radius:9px;font-weight:600;cursor:pointer;min-height:40px}
+.seg button.seg-on{background:var(--brand);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row > *{flex:1 1 auto}
+.checkbox-line{display:flex;gap:8px;align-items:center;font-size:.86rem;color:var(--ink2)}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#1b2c4e;border:1px solid #3a5590;color:var(--ink);padding:11px 16px;border-radius:12px;font-size:.9rem;z-index:200;opacity:0;pointer-events:none;transition:opacity .18s ease, transform .18s ease;max-width:calc(100vw - 32px);text-align:center;box-shadow:var(--shadow)}
+.toast-show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.bootwarn{position:fixed;left:10px;right:10px;top:10px;z-index:300;background:#3a1d24;border:1px solid #7a3442;color:#ffd7dc;border-radius:14px;padding:12px 14px;font-size:.9rem}
+
+.footnote{font-size:.76rem;color:var(--muted);text-align:center;margin-top:18px}
+
+/* ---------- tablet / desktop ---------- */
+@media (min-width:768px){
+  .screen{padding:26px 28px 56px}
+  .card{padding:26px}
+  .filelist{grid-template-columns:1fr 1fr}
+  .overlay{align-items:center;padding:24px}
+  .modal{border-radius:20px;max-width:720px;padding:22px 24px 26px}
+  .modal-sm{max-width:480px}
+  .preview-body{max-height:64vh}
+  .preview-pdf{height:60vh}
+  .file-acts{flex-wrap:nowrap}
+}
+@media (min-width:1024px){
+  .plans{grid-template-columns:repeat(5,1fr)}
+}
+@media (max-width:520px){
+  .file-row{flex-wrap:wrap}
+  .file-main{flex:1 1 calc(100% - 56px)}
+  .file-acts{flex:1 1 100%;justify-content:flex-end;margin-top:2px}
+  .file-meta-line .muted{flex:1 1 100%}
+}
+@media (max-width:400px){
+  .checklist{grid-template-columns:1fr}
+  .brand-tag{display:none}
+  .file-row{padding:9px 9px;gap:8px}
+  .file-actions .btn{padding:7px 8px}
+  .file-acts .btn{padding:7px 8px;font-size:.8rem}
+  .app-head{gap:6px}
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== SETUP ===================== -->
+<main id="screenSetup" class="screen" hidden>
+  <div class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#fff" d="M12 2.2 4.3 5.4v5.5c0 4.9 3.2 9.1 7.7 10.9 4.5-1.8 7.7-6 7.7-10.9V5.4L12 2.2Zm0 5.1a2.1 2.1 0 0 1 1.1 3.9l.5 2.5h-3.2l.5-2.5A2.1 2.1 0 0 1 12 7.3Z"/></svg></span>
+      <div>
+        <div class="brand-name">ZeroVault</div>
+        <div class="brand-tag" data-i18n="tagline">기기 안에서만 암호화되는 개인 안전금고 · Zero-Server</div>
+      </div>
+    </div>
+    <button id="setupLangBtn" class="btn lang-btn" type="button" data-i18n="langBtn">English</button>
+  </div>
+
+  <p id="bootNotice" class="notice" hidden></p>
+
+  <section class="card lock-card">
+    <h2 data-i18n="setupTitle">새 금고 만들기</h2>
+    <p class="desc" data-i18n="setupDesc">마스터 비밀번호를 정하면 이 기기 안에만 암호화 금고가 만들어집니다. 비밀번호는 어디에도 저장·전송되지 않습니다.</p>
+
+    <div class="field">
+      <label for="pw1" data-i18n="pwLabel">마스터 비밀번호</label>
+      <input id="pw1" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" data-i18n-ph="pwPh" placeholder="12자 이상 (대문자·소문자·숫자·특수문자 포함)">
+    </div>
+    <ul id="pwCheck" class="checklist" aria-live="polite">
+      <li data-rule="length"><span class="box">✓</span><span data-i18n="rLength">12자 이상</span></li>
+      <li data-rule="upper"><span class="box">✓</span><span data-i18n="rUpper">영문 대문자 (A–Z) 포함</span></li>
+      <li data-rule="lower"><span class="box">✓</span><span data-i18n="rLower">영문 소문자 (a–z) 포함</span></li>
+      <li data-rule="digit"><span class="box">✓</span><span data-i18n="rDigit">숫자 (0–9) 포함</span></li>
+      <li data-rule="special"><span class="box">✓</span><span data-i18n="rSpecial">특수문자 (!@#$ …) 포함</span></li>
+    </ul>
+
+    <div class="field">
+      <label for="pw2" data-i18n="pw2Label">비밀번호 확인</label>
+      <input id="pw2" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" data-i18n-ph="pw2Ph" placeholder="비밀번호를 한 번 더 입력">
+    </div>
+
+    <p id="setupErr" class="msg msg-err" role="alert"></p>
+
+    <div class="riskbox">
+      <h3 data-i18n="risksTitle">⚠️ 꼭 읽어주세요 — 위험사항</h3>
+      <ol id="setupRisks" class="risks"></ol>
+    </div>
+
+    <label class="ack" for="ack">
+      <input id="ack" type="checkbox">
+      <span data-i18n="ack">위험사항 4가지를 확인했으며, 비밀번호를 잃으면 복구가 불가능함을 이해합니다.</span>
+    </label>
+
+    <div class="field">
+      <button id="setupBtn" class="btn btn-primary btn-block" type="button" disabled data-i18n="createBtn">금고 만들기</button>
+    </div>
+    <div class="field">
+      <button id="setupImportBtn" class="btn btn-ghost btn-block" type="button" data-i18n="importBtn">기존 백업(.zvault) 가져오기</button>
+      <input id="setupImportFile" type="file" accept=".zvault,application/json" hidden>
+    </div>
+  </section>
+  <p class="footnote">ZeroVault <span id="verSetup">v1.0.0</span> · PBKDF2-HMAC-SHA256 · AES-256-GCM · Zero-Server</p>
+</main>
+
+<!-- ===================== LOCK ===================== -->
+<main id="screenLock" class="screen" hidden>
+  <div class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#fff" d="M12 2.2 4.3 5.4v5.5c0 4.9 3.2 9.1 7.7 10.9 4.5-1.8 7.7-6 7.7-10.9V5.4L12 2.2Zm0 5.1a2.1 2.1 0 0 1 1.1 3.9l.5 2.5h-3.2l.5-2.5A2.1 2.1 0 0 1 12 7.3Z"/></svg></span>
+      <div><div class="brand-name">ZeroVault</div></div>
+    </div>
+    <button id="lockLangBtn" class="btn lang-btn" type="button" data-i18n="langBtn">English</button>
+  </div>
+
+  <section class="card lock-card">
+    <div class="lock-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#fff" d="M17 10V7.5a5 5 0 0 0-10 0V10H5.8A1.8 1.8 0 0 0 4 11.8v7.4A1.8 1.8 0 0 0 5.8 21h12.4a1.8 1.8 0 0 0 1.8-1.8v-7.4A1.8 1.8 0 0 0 18.2 10H17ZM9 7.5a3 3 0 0 1 6 0V10H9V7.5Zm4 8.6v2.1h-2v-2.1a1.7 1.7 0 1 1 2 0Z"/></svg></div>
+    <h1 class="lock-title" data-i18n="lockTitle">안전금고 잠김</h1>
+    <p class="desc lock-desc" data-i18n="lockDesc">비밀번호를 입력해 잠금을 해제하세요. 12자 이상 + 대문자·소문자·숫자·특수문자 포함.</p>
+
+    <div class="field">
+      <label for="lockPw" data-i18n="pwLabel">마스터 비밀번호</label>
+      <input id="lockPw" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" data-i18n-ph="lockPh" placeholder="마스터 비밀번호">
+    </div>
+    <p id="lockErr" class="msg msg-err" role="alert"></p>
+    <div class="lock-actions">
+      <button id="unlockBtn" class="btn btn-primary" type="button" data-i18n="unlockBtn">잠금 해제</button>
+    </div>
+    <p id="lockAttempts" class="attempts"></p>
+
+    <div class="riskbox">
+      <h3 data-i18n="risksTitle">⚠️ 꼭 읽어주세요 — 위험사항</h3>
+      <ol id="lockRisks" class="risks"></ol>
+    </div>
+
+    <div class="field">
+      <button id="forgotBtn" class="btn btn-danger-ghost btn-block" type="button" data-i18n="forgotBtn">비밀번호 분실 — 금고 전체 영구 삭제</button>
+    </div>
+  </section>
+  <p class="footnote">ZeroVault <span class="verText">v1.0.0</span> · Zero-Server · Zero-Knowledge</p>
+</main>
+
+<!-- ===================== APP ===================== -->
+<main id="screenApp" class="screen" hidden>
+  <header class="app-head">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#fff" d="M12 2.2 4.3 5.4v5.5c0 4.9 3.2 9.1 7.7 10.9 4.5-1.8 7.7-6 7.7-10.9V5.4L12 2.2Zm0 5.1a2.1 2.1 0 0 1 1.1 3.9l.5 2.5h-3.2l.5-2.5A2.1 2.1 0 0 1 12 7.3Z"/></svg></span>
+      <div><div class="brand-name">ZeroVault</div></div>
+    </div>
+    <div class="head-tools">
+      <button id="trialBadge" class="badge badge-trial" type="button"></button>
+      <button id="appLangBtn" class="btn lang-btn" type="button" data-i18n="langBtn">English</button>
+      <button id="settingsBtn" class="btn btn-ghost" type="button" data-i18n="settingsBtn">설정</button>
+      <button id="lockBtn" class="btn btn-primary" type="button" data-i18n="lockBtn">잠금</button>
+    </div>
+  </header>
+
+  <p id="trialBanner" class="notice" hidden><span data-i18n="trialBanner">무료 체험이 종료되었습니다. 기존 파일 보기·내보내기·삭제는 계속 가능하며, 새 업로드만 라이선스가 필요합니다.</span> <button id="trialBannerBtn" class="btn-link" type="button" data-i18n="trialBannerBtn">요금제 · 라이선스</button></p>
+
+  <section class="card">
+    <div class="toolbar">
+      <button id="newFolderBtn" class="btn" type="button" data-i18n="newFolderBtn">새 폴더</button>
+      <button id="uploadBtn" class="btn btn-primary" type="button" data-i18n="uploadBtn">파일 업로드</button>
+      <input id="fileInput" type="file" multiple hidden>
+      <div class="search"><input id="searchInput" type="search" data-i18n-ph="searchPh" placeholder="파일 이름 검색" autocomplete="off"></div>
+    </div>
+    <div id="folderBar" class="folderbar" aria-label="folders"></div>
+    <div class="file-meta-line"><span id="fileCount"></span><span class="muted" data-i18n="zeroNote">Zero-Server · 모든 데이터는 이 기기에만 AES-256-GCM으로 암호화 저장됩니다.</span></div>
+    <div id="emptyState" class="empty" hidden data-i18n="emptyState">저장된 파일이 없습니다. 파일 업로드를 눌러 사진·문서를 추가해 보세요.</div>
+    <div id="fileList" class="filelist"></div>
+  </section>
+  <p class="footnote">ZeroVault <span class="verText">v1.0.0</span> · Zero-Server · Zero-Knowledge · PBKDF2-HMAC-SHA256 · AES-256-GCM</p>
+</main>
+
+<!-- ===================== MODALS ===================== -->
+<div id="modalPreview" class="overlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+    <div class="modal-head">
+      <h2 id="previewTitle">미리보기</h2>
+      <button id="previewCloseBtn" class="modal-close" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div id="previewBody" class="preview-body"></div>
+    <div class="preview-tools">
+      <button id="zoomInBtn" class="btn btn-small" type="button" hidden data-i18n="zoomIn">확대 +</button>
+      <button id="zoomOutBtn" class="btn btn-small" type="button" hidden data-i18n="zoomOut">축소 −</button>
+      <button id="zoomResetBtn" class="btn btn-small" type="button" hidden data-i18n="zoomReset">원래 크기</button>
+      <button id="previewDlBtn" class="btn btn-small btn-primary" type="button" hidden data-i18n="previewDl">복호화 다운로드</button>
+    </div>
+    <p id="previewNote" class="preview-note"></p>
+  </div>
+</div>
+
+<div id="modalLicense" class="overlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="licTitle">
+    <div class="modal-head">
+      <h2 id="licTitle" data-i18n="licTitle">요금제 · 라이선스</h2>
+      <button id="licCloseBtn" class="modal-close" type="button" aria-label="닫기">✕</button>
+    </div>
+    <p class="desc" data-i18n="licSub">결제 정보·카드 등록 없이 첫 실행부터 7일 무료 체험. 체험이 끝나도 기존 파일은 그대로 보기·내보내기·삭제할 수 있고, 새 업로드만 라이선스가 필요합니다.</p>
+    <p id="licStatus" class="msg msg-ok"></p>
+    <div id="licPlans" class="plans"></div>
+    <div class="compbox">
+      <h3 id="licCompTitle"></h3>
+      <p id="licCompText"></p>
+      <p id="licCompNote"></p>
+    </div>
+    <div class="licbox">
+      <h3 data-i18n="licKeyLabel">라이선스 키</h3>
+      <div class="licrow">
+        <input id="licInput" type="text" autocomplete="off" spellcheck="false" data-i18n-ph="licKeyPh" placeholder="ZV-XXXX-XXXX-XXXX">
+        <button id="licBtn" class="btn btn-primary" type="button" data-i18n="licBtn">라이선스 활성화</button>
+      </div>
+      <p id="licMsg" class="msg" role="alert"></p>
+      <p class="muted" data-i18n="licNote">결제는 이 앱에서 처리하지 않으며 카드 정보를 수집하지 않습니다. 구매 후 발급받은 라이선스 키를 입력하면 이 기기에서 오프라인으로 형식을 확인해 활성화합니다.</p>
+    </div>
+  </div>
+</div>
+
+<div id="modalSettings" class="overlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <div class="modal-head">
+      <h2 id="setTitle" data-i18n="setTitle">설정 · 도움말</h2>
+      <button id="settingsCloseBtn" class="modal-close" type="button" aria-label="닫기">✕</button>
+    </div>
+
+    <div class="settings-sec">
+      <h3 data-i18n="setLang">언어</h3>
+      <div class="seg">
+        <button id="langKoBtn" type="button" data-i18n="langKo">한국어</button>
+        <button id="langEnBtn" type="button" data-i18n="langEn">English</button>
+      </div>
+    </div>
+
+    <div class="settings-sec">
+      <h3 data-i18n="setAutoLock">자동 잠금 (입력이 없으면)</h3>
+      <select id="autoLockSel">
+        <option value="1" data-i18n="min1">1분</option>
+        <option value="3" data-i18n="min3">3분</option>
+        <option value="5" data-i18n="min5">5분</option>
+      </select>
+    </div>
+
+    <div class="settings-sec">
+      <h3 data-i18n="setPwTitle">비밀번호 변경</h3>
+      <div class="field"><input id="cpOld" type="password" autocomplete="current-password" data-i18n-ph="cpOld" placeholder="현재 비밀번호"></div>
+      <div class="field"><input id="cpNew" type="password" autocomplete="new-password" data-i18n-ph="cpNew" placeholder="새 비밀번호 (12자 이상, 4종 포함)"></div>
+      <div class="field"><input id="cpNew2" type="password" autocomplete="new-password" data-i18n-ph="cpNew2" placeholder="새 비밀번호 확인"></div>
+      <div class="field"><button id="cpBtn" class="btn btn-primary" type="button" data-i18n="cpBtn">비밀번호 변경</button></div>
+      <p id="cpMsg" class="msg" role="alert"></p>
+    </div>
+
+    <div class="settings-sec">
+      <h3 data-i18n="setBackupTitle">암호화 백업 (.zvault)</h3>
+      <p class="muted" data-i18n="setBackupDesc">금고 전체(암호화된 상태 그대로)를 .zvault 파일로 내보내 다른 기기에서 같은 비밀번호로 복원할 수 있습니다. 백업 파일에도 평문 파일명·내용은 들어 있지 않습니다.</p>
+      <div class="field row">
+        <button id="exportBtn" class="btn" type="button" data-i18n="exportBtn">백업 내보내기 (.zvault)</button>
+        <button id="importBtn" class="btn" type="button" data-i18n="importFileBtn">백업 가져오기</button>
+        <input id="importFile" type="file" accept=".zvault,application/json" hidden>
+      </div>
+    </div>
+
+    <div class="settings-sec">
+      <h3 data-i18n="setRisksTitle">위험사항 및 도움말</h3>
+      <p class="muted" data-i18n="helpText">ZeroVault는 Zero-Server · Zero-Knowledge 방식입니다.</p>
+      <div class="riskbox">
+        <ol id="settingsRisks" class="risks"></ol>
+      </div>
+    </div>
+
+    <div class="settings-sec">
+      <h3 data-i18n="setDangerTitle">위험 구역</h3>
+      <button id="wipeBtn" class="btn btn-danger" type="button" data-i18n="wipeBtn">금고 전체 영구 삭제 (초기화)</button>
+    </div>
+  </div>
+</div>
+
+<div id="modalPrompt" class="overlay" hidden>
+  <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="promptTitle">
+    <div class="modal-head"><h2 id="promptTitle"></h2></div>
+    <label id="promptLabel" class="muted" for="promptInput"></label>
+    <div class="field"><input id="promptInput" type="text" autocomplete="off" maxlength="80"></div>
+    <p id="promptErr" class="msg msg-err" role="alert"></p>
+    <div class="lock-actions">
+      <button id="promptCancel" class="btn" type="button">취소</button>
+      <button id="promptOk" class="btn btn-primary" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<div id="modalConfirm" class="overlay overlay-confirm" hidden>
+  <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-head"><h2 id="confirmTitle"></h2></div>
+    <p id="confirmBody" class="desc"></p>
+    <div id="confirmInputRow" class="field" hidden>
+      <label class="muted" for="confirmInput"><span data-i18n="wipeConfirmWord">DELETE</span></label>
+      <input id="confirmInput" type="text" autocomplete="off" spellcheck="false">
+    </div>
+    <p id="confirmErr" class="msg msg-err" role="alert"></p>
+    <div class="lock-actions">
+      <button id="confirmCancel" class="btn" type="button">취소</button>
+      <button id="confirmOk" class="btn btn-primary" type="button">확인</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var VERSION = '1.0.0';
+  var DB_NAME = 'zerovault-db';
+  var DB_VER = 1;
+  var STORES = ['kv', 'folders', 'files'];
+  var KDF_ITER = 310000;
+  var KDF_ALGO = 'PBKDF2-HMAC-SHA256';
+  var CIPHER = 'AES-256-GCM';
+  var DAY_MS = 86400000;
+  var TRIAL_DAYS = 7;
+  var MAX_FAILS = 10;
+  var MAX_FILE = 50 * 1024 * 1024;
+  var CFG_KEY = 'zv_cfg_v1';
+  var AAD_WRAP = 'zv:wrap:v1';
+  var AAD_META = 'zv:meta:';
+  var AAD_BODY = 'zv:body:';
+  var AAD_FOLDER = 'zv:folder:';
+  var LIC_RE = /^ZV-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
+  var KEY_RE = /^ZV-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
+
+  /* =====================================================================
+     i18n dictionary
+     ===================================================================== */
+  var I18N = {
+    ko: {
+      docTitle: 'ZeroVault — 안전금고',
+      tagline: '기기 안에서만 암호화되는 개인 안전금고 · Zero-Server',
+      langBtn: 'English',
+      setupTitle: '새 금고 만들기',
+      setupDesc: '마스터 비밀번호를 정하면 이 기기 안에만 암호화 금고가 만들어집니다. 비밀번호는 어디에도 저장·전송되지 않습니다.',
+      pwLabel: '마스터 비밀번호',
+      pwPh: '12자 이상 (대문자·소문자·숫자·특수문자 포함)',
+      pw2Label: '비밀번호 확인',
+      pw2Ph: '비밀번호를 한 번 더 입력',
+      rLength: '12자 이상',
+      rUpper: '영문 대문자 (A–Z) 포함',
+      rLower: '영문 소문자 (a–z) 포함',
+      rDigit: '숫자 (0–9) 포함',
+      rSpecial: '특수문자 (!@#$ …) 포함',
+      risksTitle: '⚠️ 꼭 읽어주세요 — 위험사항',
+      risks: [
+        '비밀번호 분실 = 100% 복구 불가: Zero-Knowledge 설계로 비밀번호를 서버에도 기기에도 저장하지 않습니다. 비밀번호를 잃으면 금고 전체가 영구 삭제됩니다.',
+        'OS·브라우저에서 사이트 데이터를 삭제하거나 앱을 삭제하면 저장된 데이터도 함께 사라집니다. 암호화 백업(.zvault) 내보내기/가져오기로 대비하세요.',
+        'OS 보안 정책상 앱 아이콘을 자동 언인스톨하는 기능은 없습니다. 대신 앱 안의 \'금고 전체 영구 삭제(빈 금고 초기화)\'로 모든 데이터를 지울 수 있습니다.',
+        '잠금 해제 상태의 화면 캡처, 루팅·탈옥 기기나 악성코드 감염 기기에서는 메모리·화면 노출의 한계가 있습니다.'
+      ],
+      ack: '위험사항 4가지를 확인했으며, 비밀번호를 잃으면 복구가 불가능함을 이해합니다.',
+      createBtn: '금고 만들기',
+      creating: '금고를 만드는 중…',
+      importBtn: '기존 백업(.zvault) 가져오기',
+      errWeak: '비밀번호는 12자 이상에 영문 대문자·소문자·숫자·특수문자를 모두 포함해야 합니다.',
+      errMismatch: '비밀번호 확인이 일치하지 않습니다.',
+      errAck: '위험사항 확인에 체크해 주세요.',
+      errNoCrypto: '이 브라우저에서는 암호화 기능(Web Crypto)을 사용할 수 없습니다. HTTPS로 접속하거나 최신 브라우저를 사용해 주세요.',
+      errNoIdb: '이 브라우저에서 IndexedDB를 사용할 수 없습니다. 시크릿 모드나 저장소 차단 설정을 확인해 주세요.',
+      errGeneric: '작업을 완료하지 못했습니다. 다시 시도해 주세요.',
+      bootWiped: '금고가 영구 삭제되었습니다. 새 금고를 만들 수 있습니다.',
+      bootWipedAttempts: '연속 오류 한도(10회)를 초과해 금고가 영구 삭제되었습니다.',
+      bootWipedForgot: '비밀번호 분실로 금고가 영구 삭제되었습니다.',
+      lockTitle: '안전금고 잠김',
+      lockDesc: '비밀번호를 입력해 잠금을 해제하세요. 12자 이상 + 대문자·소문자·숫자·특수문자 포함.',
+      lockPh: '마스터 비밀번호',
+      unlockBtn: '잠금 해제',
+      unlocking: '확인 중…',
+      attempts: '남은 시도: {n} / {max}회 — 한도를 넘으면 금고가 영구 삭제됩니다',
+      errWrong: '비밀번호가 올바르지 않습니다. 남은 시도 {n}회.',
+      forgotBtn: '비밀번호 분실 — 금고 전체 영구 삭제',
+      wipedToast: '금고가 영구 삭제되었습니다.',
+      trialBadgeLeft: '무료 체험 {n}일 남음',
+      trialBadgeExpired: '무료 체험 만료',
+      trialBadgePro: 'PRO 활성',
+      lockBtn: '잠금',
+      settingsBtn: '설정',
+      allFiles: '전체',
+      newFolderBtn: '새 폴더',
+      uploadBtn: '파일 업로드',
+      uploadBtnLocked: '업로드 잠김',
+      searchPh: '파일 이름 검색',
+      emptyState: '저장된 파일이 없습니다. 파일 업로드를 눌러 사진·문서를 추가해 보세요.',
+      fileCount: '파일 {n}개',
+      trialBanner: '무료 체험이 종료되었습니다. 기존 파일 보기·내보내기·삭제는 계속 가능하며, 새 업로드만 라이선스가 필요합니다.',
+      trialBannerBtn: '요금제 · 라이선스',
+      viewBtn: '보기',
+      dlBtn: '받기',
+      delBtn: '삭제',
+      renameAria: '폴더 이름 변경',
+      deleteAria: '폴더 삭제',
+      folderChipAria: '{name} 폴더',
+      folderTag: '폴더: {name}',
+      zeroNote: 'Zero-Server · 모든 데이터는 이 기기에만 AES-256-GCM으로 암호화 저장됩니다.',
+      folderNamePrompt: '새 폴더 이름',
+      folderRenamePrompt: '폴더 이름 변경',
+      folderNamePh: '폴더 이름 (최대 80자)',
+      folderNameErr: '폴더 이름을 1~80자로 입력해 주세요.',
+      folderDeleteTitle: '폴더 삭제',
+      folderDeleteBody: '\'{name}\' 폴더를 삭제합니다. 안의 파일 {n}개는 \'전체\'로 이동하며 삭제되지 않습니다.',
+      folderCreated: '폴더가 생성되었습니다.',
+      folderRenamed: '폴더 이름이 변경되었습니다.',
+      folderDeleted: '폴더가 삭제되었습니다. 안의 파일은 \'전체\'로 이동했습니다.',
+      fileDeleteTitle: '파일 삭제',
+      fileDeleteBody: '\'{name}\' 파일을 영구 삭제할까요? 이 작업은 되돌릴 수 없습니다.',
+      fileDeleted: '파일이 삭제되었습니다.',
+      uploadDone: '{n}개 파일을 암호화해 저장했습니다.',
+      uploadTooBig: '\'{name}\' 파일이 너무 큽니다 (최대 50MB).',
+      decrypting: '복호화 중…',
+      dlDone: '복호화해 내려받았습니다.',
+      downloadFail: '복호화하지 못했습니다.',
+      ok: '확인',
+      cancel: '취소',
+      close: '닫기',
+      delete: '삭제',
+      save: '저장',
+      previewTitle: '미리보기',
+      zoomIn: '확대 +',
+      zoomOut: '축소 −',
+      zoomReset: '원래 크기',
+      previewDl: '복호화 다운로드',
+      unsupported: '이 형식은 미리보기를 지원하지 않습니다. 복호화 다운로드를 이용해 주세요.',
+      pdfNote: 'PDF 미리보기가 보이지 않으면 \'복호화 다운로드\'를 눌러 주세요.',
+      textTruncated: '내용이 길어 앞부분 200,000자만 표시합니다.',
+      textEmpty: '(빈 문서)',
+      licTitle: '요금제 · 라이선스',
+      licSub: '결제 정보·카드 등록 없이 첫 실행부터 7일 무료 체험. 체험이 끝나도 기존 파일은 그대로 보기·내보내기·삭제할 수 있고, 새 업로드만 라이선스가 필요합니다.',
+      planTrialName: '7일 무료 체험',
+      planTrialPrice: '$0',
+      planTrialPer: '결제 없이 즉시 사용',
+      planTrialBadge: '카드 정보 불필요',
+      planWeeklyName: '주간',
+      planWeeklyPrice: '$4.99',
+      planWeeklyPer: '/주',
+      planMonthlyName: '월간',
+      planMonthlyPrice: '$9.99',
+      planMonthlyPer: '/월',
+      planYearlyName: '연간',
+      planYearlyPrice: '$29.99',
+      planYearlyPer: '/년',
+      planYearlyBadge: '최저가 · 인기',
+      planLifeName: '평생',
+      planLifePrice: '$59.99',
+      planLifePer: '1회 결제 · 영구',
+      planLifeBadge: '가장 간단',
+      compTitle: '시중 유사 앱 요금 참고 (2026년 기준)',
+      compText: 'Keepsafe: $9.99~$12.99/월, $23.99~$35.99/년 · LockMyPix: $3.99/주, $7.99~$11.99/월, $189.99 평생 · Cryptomator: 모바일 €29.99 1회(할인 €14.99)',
+      compNote: 'ZeroVault는 평생 요금도 시중 대비 낮게 책정했습니다.',
+      licStatusTrial: '현재 상태: 무료 체험 {n}일 남음 (종료일 {date})',
+      licStatusExpired: '현재 상태: 무료 체험 만료 — 새 업로드에 라이선스가 필요합니다.',
+      licStatusPro: '현재 상태: PRO 라이선스 활성 ({date} 활성화)',
+      licKeyLabel: '라이선스 키',
+      licKeyPh: 'ZV-XXXX-XXXX-XXXX',
+      licBtn: '라이선스 활성화',
+      licOk: '라이선스가 활성화되었습니다. 새 업로드가 가능합니다.',
+      licBad: '키 형식이 올바르지 않습니다. 예: ZV-ABCD-1234-EFGH',
+      licNote: '결제는 이 앱에서 처리하지 않으며 카드 정보를 수집하지 않습니다. 구매 후 발급받은 라이선스 키를 입력하면 이 기기에서 오프라인으로 형식을 확인해 활성화합니다.',
+      setTitle: '설정 · 도움말',
+      setLang: '언어',
+      langKo: '한국어',
+      langEn: 'English',
+      setAutoLock: '자동 잠금 (입력이 없으면)',
+      min1: '1분',
+      min3: '3분',
+      min5: '5분',
+      setPwTitle: '비밀번호 변경',
+      cpOld: '현재 비밀번호',
+      cpNew: '새 비밀번호 (12자 이상, 4종 포함)',
+      cpNew2: '새 비밀번호 확인',
+      cpBtn: '비밀번호 변경',
+      cpOk: '비밀번호가 변경되었습니다. 새 비밀번호로만 잠금 해제할 수 있습니다.',
+      cpBad: '현재 비밀번호가 올바르지 않습니다.',
+      cpWeak: '새 비밀번호가 규칙(12자 이상, 4종 포함)에 맞지 않습니다.',
+      cpMismatch: '새 비밀번호 확인이 일치하지 않습니다.',
+      setBackupTitle: '암호화 백업 (.zvault)',
+      setBackupDesc: '금고 전체(암호화된 상태 그대로)를 .zvault 파일로 내보내 다른 기기에서 같은 비밀번호로 복원할 수 있습니다. 백업 파일에도 평문 파일명·내용은 들어 있지 않습니다.',
+      exportBtn: '백업 내보내기 (.zvault)',
+      importFileBtn: '백업 가져오기',
+      exportDone: '백업 파일을 내보냈습니다.',
+      importConfirmTitle: '백업 가져오기',
+      importConfirmBody: '현재 금고의 모든 데이터가 이 백업 파일로 교체됩니다. 계속할까요?',
+      importDone: '백업을 가져왔습니다. 백업의 비밀번호로 잠금 해제해 주세요.',
+      importErr: '백업 파일(.zvault)을 읽을 수 없거나 형식이 올바르지 않습니다.',
+      importPendingUnlock: '백업 파일을 확인했습니다. 잠금 해제 후 가져오기가 계속됩니다.',
+      setRisksTitle: '위험사항 및 도움말',
+      helpText: 'ZeroVault는 Zero-Server · Zero-Knowledge 방식입니다. 비밀번호와 키는 이 기기 밖으로 나가지 않으며, PBKDF2-HMAC-SHA256(310,000회)으로 키를 유도해 AES-256-GCM으로 파일 본문·파일명·폴더명을 모두 암호화합니다. 앱은 외부로 전송하지 않습니다(connect-src \'none\').',
+      setDangerTitle: '위험 구역',
+      wipeBtn: '금고 전체 영구 삭제 (초기화)',
+      wipeConfirmTitle: '금고 전체 영구 삭제',
+      wipeConfirmBody: '모든 폴더와 파일이 복구 불가능하게 영구 삭제됩니다. 계속하려면 아래에 DELETE를 입력하세요.',
+      wipeConfirmWord: 'DELETE',
+      wipeConfirmErr: 'DELETE를 정확히 입력해 주세요.',
+      forgotConfirmTitle: '비밀번호 분실 — 영구 삭제',
+      forgotConfirmBody: '비밀번호를 복구할 방법은 없습니다. 이 금고의 모든 데이터를 복구 불가능하게 영구 삭제합니다. 계속하려면 아래에 DELETE를 입력하세요.',
+      wipeConfirmBtn: '영구 삭제',
+      importConfirmBtn: '가져오기'
+    },
+    en: {
+      docTitle: 'ZeroVault — Safe Vault',
+      tagline: 'A personal vault encrypted only on your device · Zero-Server',
+      langBtn: '한국어',
+      setupTitle: 'Create a new vault',
+      setupDesc: 'Set a master password and an encrypted vault is created only on this device. Your password is never stored or sent anywhere.',
+      pwLabel: 'Master password',
+      pwPh: '12+ characters (upper, lower, digit, symbol)',
+      pw2Label: 'Confirm password',
+      pw2Ph: 'Enter the password again',
+      rLength: 'At least 12 characters',
+      rUpper: 'Uppercase letter (A–Z)',
+      rLower: 'Lowercase letter (a–z)',
+      rDigit: 'Digit (0–9)',
+      rSpecial: 'Special character (!@#$ …)',
+      risksTitle: '⚠️ Please read — Risks',
+      risks: [
+        'Forgot password = 100% unrecoverable: by Zero-Knowledge design the password is stored neither on a server nor on the device. If you lose it, the whole vault is permanently deleted.',
+        'Deleting site data in the OS/browser or uninstalling the app also deletes the stored data. Use encrypted backup export/import (.zvault) to prepare.',
+        'By OS security policy the app cannot uninstall its own icon. Instead, use "Delete entire vault (reset to empty)" inside the app to erase all data.',
+        'Screen capture while unlocked, rooted/jailbroken devices, or malware-infected devices are beyond the protection limits of this app.'
+      ],
+      ack: 'I have read all 4 risks and understand that a lost password can never be recovered.',
+      createBtn: 'Create vault',
+      creating: 'Creating vault…',
+      importBtn: 'Restore from an existing backup (.zvault)',
+      errWeak: 'Password must be at least 12 characters and include uppercase, lowercase, digit and special character.',
+      errMismatch: 'Password confirmation does not match.',
+      errAck: 'Please check the acknowledgement of the risks.',
+      errNoCrypto: 'Web Crypto is not available in this browser. Use HTTPS or a modern browser.',
+      errNoIdb: 'IndexedDB is not available in this browser. Check private mode or storage blocking settings.',
+      errGeneric: 'Could not complete the action. Please try again.',
+      bootWiped: 'The vault has been permanently deleted. You can create a new vault.',
+      bootWipedAttempts: 'The vault was permanently deleted after exceeding the 10-failure limit.',
+      bootWipedForgot: 'The vault was permanently deleted because the password was lost.',
+      lockTitle: 'Vault locked',
+      lockDesc: 'Enter your password to unlock. 12+ characters with upper, lower, digit and special character.',
+      lockPh: 'Master password',
+      unlockBtn: 'Unlock',
+      unlocking: 'Checking…',
+      attempts: 'Attempts left: {n} / {max} — exceeding the limit permanently deletes the vault',
+      errWrong: 'Incorrect password. {n} attempts left.',
+      forgotBtn: 'Forgot password — permanently delete the entire vault',
+      wipedToast: 'The vault has been permanently deleted.',
+      trialBadgeLeft: 'Free trial · {n} days left',
+      trialBadgeExpired: 'Trial expired',
+      trialBadgePro: 'PRO active',
+      lockBtn: 'Lock',
+      settingsBtn: 'Settings',
+      allFiles: 'All files',
+      newFolderBtn: 'New folder',
+      uploadBtn: 'Upload files',
+      uploadBtnLocked: 'Upload locked',
+      searchPh: 'Search file names',
+      emptyState: 'No files yet. Tap Upload files to add photos and documents.',
+      fileCount: '{n} file(s)',
+      trialBanner: 'Your free trial has ended. Viewing, exporting and deleting existing files still works; only new uploads need a license.',
+      trialBannerBtn: 'Plans · License',
+      viewBtn: 'View',
+      dlBtn: 'Decrypt',
+      delBtn: 'Delete',
+      renameAria: 'Rename folder',
+      deleteAria: 'Delete folder',
+      folderChipAria: '{name} folder',
+      folderTag: 'Folder: {name}',
+      zeroNote: 'Zero-Server · All data is stored encrypted on this device only (AES-256-GCM).',
+      folderNamePrompt: 'New folder name',
+      folderRenamePrompt: 'Rename folder',
+      folderNamePh: 'Folder name (up to 80 characters)',
+      folderNameErr: 'Enter a folder name of 1–80 characters.',
+      folderDeleteTitle: 'Delete folder',
+      folderDeleteBody: 'Delete the folder \'{name}\'. Its {n} file(s) move to \'All files\' and are not deleted.',
+      folderCreated: 'Folder created.',
+      folderRenamed: 'Folder renamed.',
+      folderDeleted: 'Folder deleted. Files inside were moved to \'All files\'.',
+      fileDeleteTitle: 'Delete file',
+      fileDeleteBody: 'Permanently delete \'{name}\'? This cannot be undone.',
+      fileDeleted: 'File deleted.',
+      uploadDone: '{n} file(s) encrypted and saved.',
+      uploadTooBig: '\'{name}\' is too large (50MB max).',
+      decrypting: 'Decrypting…',
+      dlDone: 'Decrypted and downloaded.',
+      downloadFail: 'Could not decrypt.',
+      ok: 'OK',
+      cancel: 'Cancel',
+      close: 'Close',
+      delete: 'Delete',
+      save: 'Save',
+      previewTitle: 'Preview',
+      zoomIn: 'Zoom +',
+      zoomOut: 'Zoom −',
+      zoomReset: 'Reset zoom',
+      previewDl: 'Download decrypted',
+      unsupported: 'Preview is not supported for this format. Use Download decrypted.',
+      pdfNote: 'If the PDF preview does not appear, tap Download decrypted.',
+      textTruncated: 'Showing the first 200,000 characters of a long document.',
+      textEmpty: '(empty document)',
+      licTitle: 'Plans · License',
+      licSub: '7-day free trial from first launch with no payment details or card. After it ends, existing files can still be viewed, exported and deleted; only new uploads need a license.',
+      planTrialName: '7-day free trial',
+      planTrialPrice: '$0',
+      planTrialPer: 'use now, no payment',
+      planTrialBadge: 'No card needed',
+      planWeeklyName: 'Weekly',
+      planWeeklyPrice: '$4.99',
+      planWeeklyPer: '/week',
+      planMonthlyName: 'Monthly',
+      planMonthlyPrice: '$9.99',
+      planMonthlyPer: '/month',
+      planYearlyName: 'Yearly',
+      planYearlyPrice: '$29.99',
+      planYearlyPer: '/year',
+      planYearlyBadge: 'Best value · Popular',
+      planLifeName: 'Lifetime',
+      planLifePrice: '$59.99',
+      planLifePer: 'one-time · forever',
+      planLifeBadge: 'Simplest',
+      compTitle: 'Comparable app pricing (as of 2026)',
+      compText: 'Keepsafe: $9.99~$12.99/mo, $23.99~$35.99/yr · LockMyPix: $3.99/wk, $7.99~$11.99/mo, $189.99 lifetime · Cryptomator: mobile €29.99 one-time (€14.99 on sale)',
+      compNote: 'ZeroVault lifetime is priced below comparable apps.',
+      licStatusTrial: 'Status: free trial, {n} day(s) left (ends {date})',
+      licStatusExpired: 'Status: trial expired — a license is required for new uploads.',
+      licStatusPro: 'Status: PRO license active (activated {date})',
+      licKeyLabel: 'License key',
+      licKeyPh: 'ZV-XXXX-XXXX-XXXX',
+      licBtn: 'Activate license',
+      licOk: 'License activated. New uploads are available.',
+      licBad: 'Invalid key format. Example: ZV-ABCD-1234-EFGH',
+      licNote: 'Payment is not processed in this app and no card data is collected. Enter the license key issued after purchase; it is verified offline on this device.',
+      setTitle: 'Settings · Help',
+      setLang: 'Language',
+      langKo: '한국어',
+      langEn: 'English',
+      setAutoLock: 'Auto-lock (idle)',
+      min1: '1 minute',
+      min3: '3 minutes',
+      min5: '5 minutes',
+      setPwTitle: 'Change password',
+      cpOld: 'Current password',
+      cpNew: 'New password (12+, 4 character types)',
+      cpNew2: 'Confirm new password',
+      cpBtn: 'Change password',
+      cpOk: 'Password changed. Only the new password can unlock the vault.',
+      cpBad: 'Current password is incorrect.',
+      cpWeak: 'New password does not meet the rule (12+, 4 types).',
+      cpMismatch: 'New password confirmation does not match.',
+      setBackupTitle: 'Encrypted backup (.zvault)',
+      setBackupDesc: 'Export the entire vault (still encrypted) to a .zvault file and restore it on another device with the same password. The backup contains no plaintext file names or contents.',
+      exportBtn: 'Export backup (.zvault)',
+      importFileBtn: 'Import backup',
+      exportDone: 'Backup file exported.',
+      importConfirmTitle: 'Import backup',
+      importConfirmBody: 'All data in the current vault will be replaced by this backup file. Continue?',
+      importDone: 'Backup imported. Unlock with the backup\'s password.',
+      importErr: 'Could not read the .zvault backup or the format is invalid.',
+      importPendingUnlock: 'Backup file checked. Import will continue after you unlock.',
+      setRisksTitle: 'Risks & help',
+      helpText: 'ZeroVault is Zero-Server and Zero-Knowledge. Password and keys never leave this device; keys are derived with PBKDF2-HMAC-SHA256 (310,000 iterations) and file bodies, file names and folder names are all encrypted with AES-256-GCM. The app makes no external requests (connect-src \'none\').',
+      setDangerTitle: 'Danger zone',
+      wipeBtn: 'Permanently delete the entire vault (reset)',
+      wipeConfirmTitle: 'Permanently delete the entire vault',
+      wipeConfirmBody: 'All folders and files will be permanently deleted with no recovery. Type DELETE below to continue.',
+      wipeConfirmWord: 'DELETE',
+      wipeConfirmErr: 'Type DELETE exactly.',
+      forgotConfirmTitle: 'Forgot password — permanent deletion',
+      forgotConfirmBody: 'There is no way to recover the password. All data in this vault will be permanently deleted with no recovery. Type DELETE below to continue.',
+      wipeConfirmBtn: 'Delete forever',
+      importConfirmBtn: 'Import'
+    }
+  };
+
+  /* =====================================================================
+     Utilities
+     ===================================================================== */
+  function $(id) { return document.getElementById(id); }
+  function clearNode(el) { while (el && el.firstChild) el.removeChild(el.firstChild); }
+  function mk(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = text;
+    return e;
+  }
+  function pad2(x) { return x < 10 ? '0' + x : '' + x; }
+  function fmtBytes(n) {
+    n = Number(n) || 0;
+    if (n < 1024) return n + ' B';
+    if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+    if (n < 1073741824) return (n / 1048576).toFixed(1) + ' MB';
+    return (n / 1073741824).toFixed(2) + ' GB';
+  }
+  function fmtDate(ts) {
+    if (!ts) return '';
+    var d = new Date(ts);
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function stamp() {
+    var d = new Date();
+    return '' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '-' + pad2(d.getHours()) + pad2(d.getMinutes()) + pad2(d.getSeconds());
+  }
+  function randomBytes(n) {
+    var a = new Uint8Array(n);
+    window.crypto.getRandomValues(a);
+    return a;
+  }
+  function randHex(n) {
+    var a = randomBytes(n), s = '', i, h;
+    for (i = 0; i < n; i++) { h = a[i].toString(16); s += h.length === 1 ? '0' + h : h; }
+    return s;
+  }
+  function newId() { return randHex(16); }
+  function randB64(n) { return b64(randomBytes(n)); }
+
+  /* ---------- encoding ---------- */
+  function te(s) { return new TextEncoder().encode(s); }
+  function td(b) { return new TextDecoder().decode(b); }
+  function b64(u8) {
+    var s = '', chunk = 0x8000, i;
+    for (i = 0; i < u8.length; i += chunk) {
+      s += String.fromCharCode.apply(null, u8.subarray(i, i + chunk));
+    }
+    return btoa(s);
+  }
+  function unb64(str) {
+    var bin = atob(str), u8 = new Uint8Array(bin.length), i;
+    for (i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return u8;
+  }
+
+  /* =====================================================================
+     i18n runtime
+     ===================================================================== */
+  var state = {
+    lang: 'ko',
+    view: null,
+    cfg: null,
+    vault: null,
+    dek: null,
+    unlocked: false,
+    folders: [],
+    files: [],
+    fileEntries: [],
+    folderNames: {},
+    fileMetas: {},
+    currentFolder: null,
+    query: '',
+    zoom: 1,
+    previewUrl: null,
+    objectUrls: [],
+    pendingFiles: null,
+    pendingImportText: null,
+    renderSeq: 0
+  };
+
+  function t(key, vars) {
+    var d = I18N[state.lang] || I18N.ko;
+    var s = d[key];
+    if (s === undefined || s === null) s = I18N.ko[key];
+    if (s === undefined || s === null) s = key;
+    if (typeof s === 'string' && vars) {
+      for (var k in vars) {
+        if (Object.prototype.hasOwnProperty.call(vars, k)) s = s.split('{' + k + '}').join(String(vars[k]));
+      }
+    }
+    return s;
+  }
+
+  function applyLang() {
+    document.documentElement.lang = state.lang;
+    document.title = t('docTitle');
+    var els = document.querySelectorAll('[data-i18n]'), i, el;
+    for (i = 0; i < els.length; i++) { el = els[i]; el.textContent = t(el.getAttribute('data-i18n')); }
+    els = document.querySelectorAll('[data-i18n-ph]');
+    for (i = 0; i < els.length; i++) { el = els[i]; el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph'))); }
+    els = document.querySelectorAll('[data-i18n-aria]');
+    for (i = 0; i < els.length; i++) { el = els[i]; el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))); }
+    var vers = document.querySelectorAll('.verText');
+    for (i = 0; i < vers.length; i++) vers[i].textContent = 'v' + VERSION;
+    renderRisks();
+    updatePwChecklist();
+    updateLockUi();
+    updateTrialBadge();
+    if (state.unlocked) { renderFolders(); renderList(); }
+    if (!$('modalLicense').hidden) renderLicense();
+    if (!$('modalSettings').hidden) renderSettingsState();
+  }
+
+  function renderRisks() {
+    var arr = t('risks') || [];
+    var ids = ['setupRisks', 'lockRisks', 'settingsRisks'];
+    for (var j = 0; j < ids.length; j++) {
+      var box = $(ids[j]);
+      if (!box) continue;
+      clearNode(box);
+      for (var i = 0; i < arr.length; i++) box.appendChild(mk('li', '', arr[i]));
+    }
+  }
+
+  function setLang(lang) {
+    state.lang = (lang === 'en') ? 'en' : 'ko';
+    state.cfg.lang = state.lang;
+    saveCfg();
+    applyLang();
+  }
+
+  /* =====================================================================
+     Password rule & license format
+     ===================================================================== */
+  function passwordChecks(pw) {
+    pw = typeof pw === 'string' ? pw : '';
+    return {
+      length: pw.length >= 12,
+      upper: /[A-Z]/.test(pw),
+      lower: /[a-z]/.test(pw),
+      digit: /[0-9]/.test(pw),
+      special: /[^A-Za-z0-9\s]/.test(pw)
+    };
+  }
+  function isStrongPassword(pw) {
+    var c = passwordChecks(pw);
+    return !!(c.length && c.upper && c.lower && c.digit && c.special);
+  }
+  function validateLicenseKey(k) {
+    if (typeof k !== 'string') return false;
+    return LIC_RE.test(k.trim().toUpperCase());
+  }
+
+  function updatePwChecklist() {
+    var box = $('pwCheck');
+    if (!box) return;
+    var c = passwordChecks($('pw1').value);
+    var items = box.querySelectorAll('li');
+    for (var i = 0; i < items.length; i++) {
+      var rule = items[i].getAttribute('data-rule');
+      if (c[rule]) items[i].className = 'ok'; else items[i].className = '';
+    }
+    updateSetupBtn();
+  }
+  function updateSetupBtn() {
+    var btn = $('setupBtn');
+    if (!btn) return;
+    var ok = isStrongPassword($('pw1').value) && $('ack').checked;
+    if ($('pw1').value.length > 0 && !isStrongPassword($('pw1').value)) ok = false;
+    btn.disabled = !ok;
+  }
+
+  /* =====================================================================
+     Crypto (Web Crypto API: PBKDF2-HMAC-SHA256 + AES-256-GCM)
+     ===================================================================== */
+  function subtle() { return window.crypto && window.crypto.subtle; }
+  function cryptoReady() {
+    return !!(window.crypto && window.crypto.subtle && window.TextEncoder && window.TextDecoder && window.btoa && window.atob);
+  }
+
+  function deriveKEK(password, saltBytes, iterations) {
+    var data = te(password);
+    return subtle().importKey('raw', data, { name: 'PBKDF2' }, false, ['deriveBits']).then(function (baseKey) {
+      return subtle().deriveBits({ name: 'PBKDF2', salt: saltBytes, iterations: iterations, hash: 'SHA-256' }, baseKey, 256);
+    }).then(function (bits) {
+      var raw = new Uint8Array(bits);
+      return subtle().importKey('raw', raw, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']).then(function (k) {
+        raw.fill(0);
+        return k;
+      }, function (e) { raw.fill(0); throw e; });
+    });
+  }
+
+  function aesEnc(key, plain, aad) {
+    var iv = randomBytes(12);
+    var params = { name: 'AES-GCM', iv: iv, tagLength: 128 };
+    if (aad) params.additionalData = te(aad);
+    return subtle().encrypt(params, key, plain).then(function (ct) {
+      return { iv: b64(iv), ct: b64(new Uint8Array(ct)) };
+    });
+  }
+
+  function aesDec(key, obj, aad) {
+    if (!obj || typeof obj.iv !== 'string' || typeof obj.ct !== 'string') return Promise.reject(new Error('bad-cipher-object'));
+    var params = { name: 'AES-GCM', iv: unb64(obj.iv), tagLength: 128 };
+    if (aad) params.additionalData = te(aad);
+    return subtle().decrypt(params, key, unb64(obj.ct)).then(function (pt) {
+      return new Uint8Array(pt);
+    });
+  }
+
+  function createVault(password) {
+    var salt = randomBytes(16);
+    var iv = randomBytes(12);
+    var dekRaw = randomBytes(32);
+    return deriveKEK(password, salt, KDF_ITER).then(function (kek) {
+      return subtle().encrypt(
+        { name: 'AES-GCM', iv: iv, tagLength: 128, additionalData: te(AAD_WRAP) },
+        kek, dekRaw
+      );
+    }).then(function (ct) {
+      var record = {
+        version: 1,
+        kdf: { algo: KDF_ALGO, hash: 'SHA-256', iterations: KDF_ITER, salt: b64(salt) },
+        cipher: CIPHER,
+        wrapped: { iv: b64(iv), ct: b64(new Uint8Array(ct)) },
+        createdAt: new Date().toISOString()
+      };
+      return subtle().importKey('raw', dekRaw, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']).then(function (dek) {
+        dekRaw.fill(0);
+        return { record: record, key: dek };
+      });
+    });
+  }
+
+  function unwrapVault(record, password) {
+    if (!record || !record.kdf || !record.wrapped) return Promise.reject(new Error('no-vault'));
+    var salt = unb64(record.kdf.salt);
+    var iters = record.kdf.iterations;
+    return deriveKEK(password, salt, iters).then(function (kek) {
+      return aesDec(kek, record.wrapped, AAD_WRAP);
+    }).then(function (dekRaw) {
+      if (dekRaw.length !== 32) { dekRaw.fill(0); throw new Error('bad-dek'); }
+      return subtle().importKey('raw', dekRaw, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']).then(function (dek) {
+        dekRaw.fill(0);
+        return dek;
+      });
+    });
+  }
+
+  /* =====================================================================
+     Config (localStorage: language, auto-lock, trial start, license, fails)
+     ===================================================================== */
+  function detectLang() {
+    var l = '';
+    try { l = (navigator.language || navigator.userLanguage || 'ko'); } catch (e) { l = 'ko'; }
+    return (String(l).toLowerCase().indexOf('ko') === 0) ? 'ko' : 'en';
+  }
+  function loadCfg() {
+    var def = { lang: detectLang(), autoLock: 3, trialStart: Date.now(), license: null, fails: 0 };
+    try {
+      var raw = localStorage.getItem(CFG_KEY);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o && typeof o === 'object') {
+          if (o.lang === 'ko' || o.lang === 'en') def.lang = o.lang;
+          if (o.autoLock === 1 || o.autoLock === 3 || o.autoLock === 5) def.autoLock = o.autoLock;
+          if (typeof o.trialStart === 'number' && o.trialStart > 0) def.trialStart = o.trialStart;
+          if (o.license && o.license.active === true) def.license = o.license;
+          if (typeof o.fails === 'number' && o.fails >= 0) def.fails = o.fails;
+          return def;
+        }
+      }
+    } catch (e) { /* ignore */ }
+    saveCfgObj(def);
+    return def;
+  }
+  function saveCfgObj(o) {
+    try { localStorage.setItem(CFG_KEY, JSON.stringify(o)); } catch (e) { /* ignore */ }
+  }
+  function saveCfg() { saveCfgObj(state.cfg); }
+
+  function trialStatus(cfg, now) {
+    now = (typeof now === 'number') ? now : Date.now();
+    if (cfg && cfg.license && cfg.license.active) {
+      return { licensed: true, active: true, expired: false, daysLeft: 0, end: 0 };
+    }
+    var start = (cfg && typeof cfg.trialStart === 'number') ? cfg.trialStart : now;
+    var end = start + TRIAL_DAYS * DAY_MS;
+    if (now >= end) return { licensed: false, active: false, expired: true, daysLeft: 0, end: end };
+    return { licensed: false, active: true, expired: false, daysLeft: Math.ceil((end - now) / DAY_MS), end: end };
+  }
+  function canUploadNow() {
+    var st = trialStatus(state.cfg, Date.now());
+    return st.licensed || !st.expired;
+  }
+  function updateTrialBadge() {
+    var badge = $('trialBadge');
+    if (!badge || !state.cfg) return;
+    var st = trialStatus(state.cfg, Date.now());
+    if (st.licensed) badge.textContent = t('trialBadgePro');
+    else if (st.expired) badge.textContent = t('trialBadgeExpired');
+    else badge.textContent = t('trialBadgeLeft', { n: st.daysLeft });
+    badge.className = 'badge ' + (st.licensed ? 'badge-pro' : (st.expired ? 'badge-exp' : 'badge-trial'));
+    var banner = $('trialBanner');
+    if (banner) banner.hidden = !st.expired;
+    var ub = $('uploadBtn');
+    if (ub) {
+      var can = st.licensed || !st.expired;
+      ub.textContent = can ? t('uploadBtn') : t('uploadBtnLocked');
+      if (can) ub.classList.remove('btn-locked'); else ub.classList.add('btn-locked');
+    }
+  }
+
+  /* =====================================================================
+     IndexedDB
+     ===================================================================== */
+  var dbPromise = null;
+  function openDB() {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise(function (resolve, reject) {
+      var req;
+      try { req = window.indexedDB.open(DB_NAME, DB_VER); } catch (e) { reject(e); return; }
+      req.onupgradeneeded = function (ev) {
+        var db = ev.target.result;
+        if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+        if (!db.objectStoreNames.contains('folders')) db.createObjectStore('folders', { keyPath: 'id' });
+        if (!db.objectStoreNames.contains('files')) db.createObjectStore('files', { keyPath: 'id' });
+      };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { dbPromise = null; reject(req.error); };
+      req.onblocked = function () { dbPromise = null; reject(new Error('idb-blocked')); };
+    });
+    return dbPromise;
+  }
+  function txDone(tx) {
+    return new Promise(function (resolve, reject) {
+      tx.oncomplete = function () { resolve(); };
+      tx.onerror = function () { reject(tx.error || new Error('tx-error')); };
+      tx.onabort = function () { reject(tx.error || new Error('tx-abort')); };
+    });
+  }
+  function dbGet(store, key) {
+    return openDB().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(store, 'readonly');
+        var rq = tx.objectStore(store).get(key);
+        rq.onsuccess = function () { resolve(rq.result); };
+        rq.onerror = function () { reject(rq.error); };
+      });
+    });
+  }
+  function dbAll(store) {
+    return openDB().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(store, 'readonly');
+        var os = tx.objectStore(store);
+        if (typeof os.getAll === 'function') {
+          var rq = os.getAll();
+          rq.onsuccess = function () { resolve(rq.result || []); };
+          rq.onerror = function () { reject(rq.error); };
+        } else {
+          var out = [];
+          var cur = os.openCursor();
+          cur.onsuccess = function (ev) {
+            var c = ev.target.result;
+            if (c) { out.push(c.value); c.continue(); } else { resolve(out); }
+          };
+          cur.onerror = function () { reject(cur.error); };
+        }
+      });
+    });
+  }
+  function dbPut(store, value, key) {
+    return openDB().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(store, 'readwrite');
+        var os = tx.objectStore(store);
+        if (key !== undefined) os.put(value, key); else os.put(value);
+        tx.oncomplete = function () { resolve(value); };
+        tx.onerror = function () { reject(tx.error || new Error('put-error')); };
+        tx.onabort = function () { reject(tx.error || new Error('put-abort')); };
+      });
+    });
+  }
+  function dbDel(store, key) {
+    return openDB().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(store, 'readwrite');
+        tx.objectStore(store).delete(key);
+        tx.oncomplete = function () { resolve(); };
+        tx.onerror = function () { reject(tx.error || new Error('del-error')); };
+      });
+    });
+  }
+  function wipeDataOnly() {
+    return openDB().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(STORES, 'readwrite');
+        STORES.forEach(function (s) { tx.objectStore(s).clear(); });
+        tx.oncomplete = function () { resolve(); };
+        tx.onerror = function () { reject(tx.error || new Error('clear-error')); };
+        tx.onabort = function () { reject(tx.error || new Error('clear-abort')); };
+      });
+    });
+  }
+
+  /* =====================================================================
+     Screens, modals, toast
+     ===================================================================== */
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'toast toast-show';
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.className = 'toast'; }, 3200);
+  }
+
+  function showScreen(name) {
+    state.view = name;
+    $('screenSetup').hidden = name !== 'setup';
+    $('screenLock').hidden = name !== 'lock';
+    $('screenApp').hidden = name !== 'app';
+    document.body.setAttribute('data-screen', name);
+    if (name === 'lock') {
+      setTimeout(function () { try { $('lockPw').focus(); } catch (e) { /* ignore */ } }, 40);
+    } else if (name === 'setup') {
+      setTimeout(function () { try { $('pw1').focus(); } catch (e) { /* ignore */ } }, 40);
+    }
+  }
+
+  function anyModalOpen() {
+    var ov = document.querySelectorAll('.overlay'), i;
+    for (i = 0; i < ov.length; i++) if (!ov[i].hidden) return true;
+    return false;
+  }
+  function syncBodyModalClass() {
+    if (anyModalOpen()) document.body.classList.add('modal-open');
+    else document.body.classList.remove('modal-open');
+  }
+  function openModal(id) {
+    var m = $(id);
+    if (!m) return;
+    m.hidden = false;
+    syncBodyModalClass();
+  }
+  function closeModal(id) {
+    var m = $(id);
+    if (!m) return;
+    m.hidden = true;
+    syncBodyModalClass();
+  }
+  function closeAllModals() {
+    var ov = document.querySelectorAll('.overlay'), i;
+    for (i = 0; i < ov.length; i++) ov[i].hidden = true;
+    pendingConfirm = null;
+    pendingPrompt = null;
+    clearPreviewDom();
+    syncBodyModalClass();
+  }
+
+  /* =====================================================================
+     Preview / object URL cleanup
+     ===================================================================== */
+  function revokeUrl(u) { if (u) { try { URL.revokeObjectURL(u); } catch (e) { /* ignore */ } } }
+  function revokeUrls() {
+    revokeUrl(state.previewUrl);
+    state.previewUrl = null;
+    for (var i = 0; i < state.objectUrls.length; i++) revokeUrl(state.objectUrls[i]);
+    state.objectUrls = [];
+  }
+  function clearPreviewDom() {
+    revokeUrl(state.previewUrl);
+    state.previewUrl = null;
+    var body = $('previewBody');
+    if (body) clearNode(body);
+    var dl = $('previewDlBtn');
+    if (dl) { dl.hidden = true; dl.onclick = null; }
+    state.zoom = 1;
+    if ($('zoomInBtn')) $('zoomInBtn').hidden = true;
+    if ($('zoomOutBtn')) $('zoomOutBtn').hidden = true;
+    if ($('zoomResetBtn')) $('zoomResetBtn').hidden = true;
+    if ($('previewNote')) $('previewNote').textContent = '';
+  }
+
+  /* =====================================================================
+     Lock / unlock / wipe
+     ===================================================================== */
+  var idleTimer = null;
+  function clearIdle() { if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; } }
+  function resetIdle() {
+    clearIdle();
+    if (!state.unlocked) return;
+    var mins = parseInt(state.cfg.autoLock, 10);
+    if (mins !== 1 && mins !== 3 && mins !== 5) mins = 3;
+    idleTimer = setTimeout(function () { if (state.unlocked) lockVault('idle'); }, mins * 60000);
+  }
+
+  function lockVault(reason) {
+    clearIdle();
+    state.dek = null;
+    state.unlocked = false;
+    state.folders = [];
+    state.files = [];
+    state.fileEntries = [];
+    state.folderNames = {};
+    state.fileMetas = {};
+    state.currentFolder = null;
+    state.query = '';
+    state.renderSeq++;
+    if ($('searchInput')) $('searchInput').value = '';
+    if ($('fileList')) clearNode($('fileList'));
+    if ($('folderBar')) clearNode($('folderBar'));
+    closeAllModals();
+    revokeUrls();
+    if ($('lockPw')) $('lockPw').value = '';
+    if ($('lockErr')) $('lockErr').textContent = '';
+    showScreen('lock');
+    updateLockUi();
+  }
+
+  function updateLockUi() {
+    var el = $('lockAttempts');
+    if (!el || !state.cfg) return;
+    var fails = state.cfg.fails || 0;
+    el.textContent = t('attempts', { n: Math.max(0, MAX_FAILS - fails), max: MAX_FAILS });
+  }
+
+  function doUnlock() {
+    var pw = $('lockPw').value;
+    var errEl = $('lockErr');
+    errEl.textContent = '';
+    if (!isStrongPassword(pw)) { errEl.textContent = t('errWeak'); return; }
+    if (!state.vault) { showScreen('setup'); return; }
+    var btn = $('unlockBtn');
+    btn.disabled = true;
+    btn.textContent = t('unlocking');
+    unwrapVault(state.vault, pw).then(function (dek) {
+      $('lockPw').value = '';
+      state.dek = dek;
+      state.unlocked = true;
+      state.cfg.fails = 0;
+      saveCfg();
+      btn.disabled = false;
+      btn.textContent = t('unlockBtn');
+      return enterApp();
+    }).catch(function () {
+      btn.disabled = false;
+      btn.textContent = t('unlockBtn');
+      var f = (state.cfg.fails || 0) + 1;
+      state.cfg.fails = f;
+      saveCfg();
+      if (f >= MAX_FAILS) {
+        wipeAll('attempts');
+        return;
+      }
+      errEl.textContent = t('errWrong', { n: MAX_FAILS - f });
+      updateLockUi();
+    });
+  }
+
+  function forgotFlow() {
+    confirmModal({
+      title: t('forgotConfirmTitle'),
+      body: t('forgotConfirmBody'),
+      okText: t('wipeConfirmBtn'),
+      danger: true,
+      requireText: 'DELETE'
+    }).then(function (ok) {
+      if (!ok) return;
+      wipeAll('forgot');
+    });
+  }
+
+  function wipeAll(reason) {
+    clearIdle();
+    state.dek = null;
+    state.unlocked = false;
+    closeAllModals();
+    revokeUrls();
+    return openDB().then(function (db) {
+      return new Promise(function (resolve) {
+        var finished = false;
+        function done() { if (!finished) { finished = true; resolve(); } }
+        try {
+          var tx = db.transaction(STORES, 'readwrite');
+          STORES.forEach(function (sn) {
+            var os = tx.objectStore(sn);
+            var rq = os.openCursor();
+            rq.onsuccess = function (ev) {
+              var cur = ev.target.result;
+              if (!cur) return;
+              var v = cur.value;
+              var junk = {
+                id: (v && v.id) ? v.id : randHex(16),
+                iv: randB64(12),
+                ct: randB64(Math.max(64, (v && v.ct && v.ct.length) || 128)),
+                name: { iv: randB64(12), ct: randB64(Math.max(48, (v && v.name && v.name.ct && v.name.ct.length) || 64)) },
+                meta: { iv: randB64(12), ct: randB64(Math.max(48, (v && v.meta && v.meta.ct && v.meta.ct.length) || 96)) },
+                body: { iv: randB64(12), ct: randB64(Math.max(48, (v && v.body && v.body.ct && v.body.ct.length) || 128)) },
+                junk: randB64(128)
+              };
+              try { cur.update(junk); } catch (e) { /* ignore */ }
+              cur.continue();
+            };
+          });
+          tx.oncomplete = function () {
+            try {
+              var tx2 = db.transaction(STORES, 'readwrite');
+              STORES.forEach(function (s) { tx2.objectStore(s).clear(); });
+              tx2.oncomplete = function () {
+                try { db.close(); } catch (e) { /* ignore */ }
+                dbPromise = null;
+                var del;
+                try { del = window.indexedDB.deleteDatabase(DB_NAME); } catch (e) { done(); return; }
+                del.onsuccess = done;
+                del.onerror = done;
+                del.onblocked = done;
+                setTimeout(done, 1000);
+              };
+              tx2.onerror = function () { try { db.close(); } catch (e) { /* ignore */ } dbPromise = null; done(); };
+              tx2.onabort = function () { try { db.close(); } catch (e) { /* ignore */ } dbPromise = null; done(); };
+            } catch (e) { try { db.close(); } catch (e2) { /* ignore */ } dbPromise = null; done(); }
+          };
+          tx.onerror = function () { try { db.close(); } catch (e) { /* ignore */ } dbPromise = null; done(); };
+          tx.onabort = function () { try { db.close(); } catch (e) { /* ignore */ } dbPromise = null; done(); };
+        } catch (e) {
+          try { db.close(); } catch (e2) { /* ignore */ }
+          dbPromise = null;
+          done();
+        }
+      });
+    }).catch(function () { /* ignore */ }).then(function () {
+      finishWipe(reason);
+    });
+  }
+
+  function finishWipe(reason) {
+    try { localStorage.clear(); } catch (e) { /* ignore */ }
+    try { sessionStorage.clear(); } catch (e) { /* ignore */ }
+    try {
+      sessionStorage.setItem('zv_notice', reason === 'attempts' ? 'wiped_attempts' : (reason === 'forgot' ? 'wiped_forgot' : 'wiped'));
+    } catch (e) { /* ignore */ }
+    try {
+      if (window.caches && typeof window.caches.keys === 'function') {
+        window.caches.keys().then(function (keys) {
+          for (var i = 0; i < keys.length; i++) { try { window.caches.delete(keys[i]); } catch (e) { /* ignore */ } }
+        }).catch(function () { /* ignore */ });
+      }
+    } catch (e) { /* ignore */ }
+    state.vault = null;
+    state.dek = null;
+    state.unlocked = false;
+    state.view = null;
+    setTimeout(function () {
+      try { window.location.reload(); } catch (e) { /* ignore */ }
+    }, 80);
+  }
+
+  function showBootNotice() {
+    var n = '';
+    try { n = sessionStorage.getItem('zv_notice') || ''; sessionStorage.removeItem('zv_notice'); } catch (e) { n = ''; }
+    if (!n) return;
+    var el = $('bootNotice');
+    if (!el) return;
+    el.textContent = n === 'wiped_attempts' ? t('bootWipedAttempts') : (n === 'wiped_forgot' ? t('bootWipedForgot') : t('bootWiped'));
+    el.hidden = false;
+  }
+
+  /* =====================================================================
+     Setup
+     ===================================================================== */
+  function doSetup() {
+    var pw1 = $('pw1').value, pw2 = $('pw2').value;
+    var errEl = $('setupErr');
+    errEl.textContent = '';
+    if (!isStrongPassword(pw1)) { errEl.textContent = t('errWeak'); return; }
+    if (pw1 !== pw2) { errEl.textContent = t('errMismatch'); return; }
+    if (!$('ack').checked) { errEl.textContent = t('errAck'); return; }
+    if (!cryptoReady()) { errEl.textContent = t('errNoCrypto'); return; }
+    var btn = $('setupBtn');
+    btn.disabled = true;
+    btn.textContent = t('creating');
+    createVault(pw1).then(function (res) {
+      return dbPut('kv', res.record, 'vault').then(function () {
+        state.vault = res.record;
+        state.dek = res.key;
+        state.unlocked = true;
+        if (!state.cfg.trialStart) state.cfg.trialStart = Date.now();
+        state.cfg.fails = 0;
+        saveCfg();
+        $('pw1').value = '';
+        $('pw2').value = '';
+        $('ack').checked = false;
+        updatePwChecklist();
+        btn.disabled = false;
+        btn.textContent = t('createBtn');
+        return enterApp();
+      });
+    }).catch(function (e) {
+      btn.disabled = false;
+      btn.textContent = t('createBtn');
+      errEl.textContent = t('errGeneric');
+    });
+  }
+
+  /* =====================================================================
+     App data (decrypt names & metas, render)
+     ===================================================================== */
+  function enterApp() {
+    showScreen('app');
+    updateTrialBadge();
+    resetIdle();
+    return refreshData().then(renderAll).then(function () {
+      if (state.pendingFiles && state.pendingFiles.length) {
+        var pf = state.pendingFiles;
+        state.pendingFiles = null;
+        handleFiles(pf);
+      }
+      if (state.pendingImportText) {
+        var txt = state.pendingImportText;
+        state.pendingImportText = null;
+        importBackupText(txt, false);
+      }
+    });
+  }
+
+  function refreshData() {
+    return Promise.all([dbAll('folders'), dbAll('files')]).then(function (r) {
+      state.folders = r[0] || [];
+      state.files = r[1] || [];
+    });
+  }
+
+  function decryptFolderNames() {
+    return Promise.all(state.folders.map(function (f) {
+      return aesDec(state.dek, f.name, AAD_FOLDER + f.id).then(function (b) { return td(b); }).catch(function () { return '?'; });
+    }));
+  }
+  function decryptFileMetas() {
+    return Promise.all(state.files.map(function (f) {
+      return aesDec(state.dek, f.meta, AAD_META + f.id).then(function (b) { return JSON.parse(td(b)); }).catch(function () { return null; });
+    }));
+  }
+
+  function renderAll() {
+    if (!state.unlocked || !state.dek) return Promise.resolve();
+    var mySeq = ++state.renderSeq;
+    return Promise.all([decryptFolderNames(), decryptFileMetas()]).then(function (r) {
+      if (mySeq !== state.renderSeq || !state.unlocked || !state.dek) return;
+      state.folderNames = {};
+      state.fileMetas = {};
+      state.fileEntries = [];
+      var i;
+      for (i = 0; i < state.folders.length; i++) state.folderNames[state.folders[i].id] = r[0][i];
+      for (i = 0; i < state.files.length; i++) {
+        if (r[1][i]) {
+          state.fileMetas[state.files[i].id] = r[1][i];
+          state.fileEntries.push({ rec: state.files[i], meta: r[1][i] });
+        }
+      }
+      renderFolders();
+      renderList();
+    });
+  }
+
+  function renderFolders() {
+    var bar = $('folderBar');
+    if (!bar) return;
+    clearNode(bar);
+    var all = mk('button', 'chip' + (state.currentFolder === null ? ' chip-on' : ''), t('allFiles'));
+    all.type = 'button';
+    all.addEventListener('click', function () { state.currentFolder = null; renderAll(); });
+    var wrapAll = mk('div', 'chip-wrap' + (state.currentFolder === null ? ' chip-on' : ''));
+    wrapAll.appendChild(all);
+    bar.appendChild(wrapAll);
+
+    var sorted = state.folders.slice().sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
+    for (var i = 0; i < sorted.length; i++) {
+      (function (f) {
+        var name = state.folderNames[f.id] || '?';
+        var wrap = mk('div', 'chip-wrap' + (state.currentFolder === f.id ? ' chip-on' : ''));
+        var btn = mk('button', 'chip chip-main', name);
+        btn.type = 'button';
+        btn.setAttribute('aria-label', t('folderChipAria', { name: name }));
+        btn.addEventListener('click', function () { state.currentFolder = f.id; renderAll(); });
+        var ren = mk('button', 'chip-ic', '✏');
+        ren.type = 'button';
+        ren.setAttribute('aria-label', t('renameAria', { name: name }));
+        ren.addEventListener('click', function (ev) { ev.stopPropagation(); renameFolder(f); });
+        var del = mk('button', 'chip-ic chip-del', '×');
+        del.type = 'button';
+        del.setAttribute('aria-label', t('deleteAria', { name: name }));
+        del.addEventListener('click', function (ev) { ev.stopPropagation(); deleteFolder(f); });
+        wrap.appendChild(btn);
+        wrap.appendChild(ren);
+        wrap.appendChild(del);
+        bar.appendChild(wrap);
+      })(sorted[i]);
+    }
+  }
+
+  function kindOf(meta) {
+    var type = String((meta && meta.type) || '').toLowerCase();
+    var n = String((meta && meta.name) || '').toLowerCase();
+    if (type.indexOf('image/') === 0) return 'image';
+    if (type === 'application/pdf' || /\.pdf$/.test(n)) return 'pdf';
+    if (type.indexOf('text/') === 0 || /\.(txt|md|markdown|csv|tsv|json|log|xml|ya?ml|ini|conf|js|ts|css|html?|sh|py|sql)$/.test(n)) return 'text';
+    if (/\.(png|jpe?g|gif|webp|bmp|svg|avif)$/.test(n)) return 'image';
+    return 'other';
+  }
+  function iconFor(meta) {
+    var k = kindOf(meta);
+    if (k === 'image') return '🖼️';
+    if (k === 'pdf') return '📕';
+    if (k === 'text') return '📄';
+    return '📎';
+  }
+
+  function renderList() {
+    var list = $('fileList');
+    if (!list) return;
+    var arr = state.fileEntries.slice().sort(function (a, b) { return (b.meta.createdAt || 0) - (a.meta.createdAt || 0); });
+    if (state.currentFolder !== null) {
+      arr = arr.filter(function (e) { return e.meta.folderId === state.currentFolder; });
+    }
+    if (state.query) {
+      var q = state.query.toLowerCase();
+      arr = arr.filter(function (e) { return String(e.meta.name || '').toLowerCase().indexOf(q) !== -1; });
+    }
+    clearNode(list);
+    $('fileCount').textContent = t('fileCount', { n: arr.length });
+    $('emptyState').hidden = arr.length > 0;
+    for (var i = 0; i < arr.length; i++) list.appendChild(buildFileRow(arr[i]));
+  }
+
+  function buildFileRow(e) {
+    var meta = e.meta, id = e.rec.id;
+    var row = mk('div', 'file-row');
+    row.setAttribute('data-id', id);
+    var ic = mk('div', 'file-ic', iconFor(meta));
+    var main = mk('div', 'file-main');
+    main.appendChild(mk('div', 'file-name', meta.name || '(?)'));
+    var subText = fmtBytes(meta.size) + ' · ' + fmtDate(meta.createdAt);
+    if (meta.folderId && state.folderNames[meta.folderId]) subText += ' · ' + t('folderTag', { name: state.folderNames[meta.folderId] });
+    main.appendChild(mk('div', 'file-sub', subText));
+    var acts = mk('div', 'file-acts');
+    var kind = kindOf(meta);
+    if (kind === 'image' || kind === 'text' || kind === 'pdf') {
+      var bv = mk('button', 'btn btn-small btn-ghost', t('viewBtn'));
+      bv.type = 'button';
+      bv.addEventListener('click', function () { openPreview(id); });
+      acts.appendChild(bv);
+    }
+    var bd = mk('button', 'btn btn-small btn-ghost', t('dlBtn'));
+    bd.type = 'button';
+    bd.addEventListener('click', function () { downloadFile(id); });
+    var bx = mk('button', 'btn btn-small btn-danger-ghost', t('delBtn'));
+    bx.type = 'button';
+    bx.addEventListener('click', function () { deleteFile(e.rec, meta); });
+    acts.appendChild(bd);
+    acts.appendChild(bx);
+    row.appendChild(ic);
+    row.appendChild(main);
+    row.appendChild(acts);
+    return row;
+  }
+
+  function findFile(id) {
+    for (var i = 0; i < state.files.length; i++) if (state.files[i].id === id) return state.files[i];
+    return null;
+  }
+
+  /* =====================================================================
+     Files: upload, decrypt-download, preview, delete
+     ===================================================================== */
+  function readFileBuf(f) {
+    if (f && typeof f.arrayBuffer === 'function') return f.arrayBuffer();
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function () { resolve(fr.result); };
+      fr.onerror = function () { reject(fr.error || new Error('read-error')); };
+      fr.readAsArrayBuffer(f);
+    });
+  }
+
+  function storeNewFile(name, type, bytes, folderId) {
+    var id = newId();
+    var size = bytes.byteLength !== undefined ? bytes.byteLength : bytes.length;
+    var metaObj = { name: String(name || 'file'), type: String(type || ''), size: size, folderId: folderId || null, createdAt: Date.now() };
+    return Promise.all([
+      aesEnc(state.dek, te(JSON.stringify(metaObj)), AAD_META + id),
+      aesEnc(state.dek, bytes, AAD_BODY + id)
+    ]).then(function (r) {
+      var rec = { id: id, meta: r[0], body: r[1] };
+      return dbPut('files', rec).then(function () { return rec; });
+    });
+  }
+
+  function uploadEntries(entries, folderId) {
+    if (!canUploadNow()) { openLicense(); return Promise.resolve(0); }
+    if (!state.unlocked || !state.dek) return Promise.resolve(0);
+    var fid = (folderId !== undefined) ? folderId : state.currentFolder;
+    var count = 0;
+    var chain = Promise.resolve();
+    entries.forEach(function (en) {
+      chain = chain.then(function () {
+        if (!state.dek) return;
+        var blen = en.bytes.byteLength !== undefined ? en.bytes.byteLength : en.bytes.length;
+        if (blen > MAX_FILE) { toast(t('uploadTooBig', { name: en.name })); return; }
+        return storeNewFile(en.name, en.type, en.bytes, fid).then(function () { count++; });
+      });
+    });
+    return chain.then(function () {
+      if (count) toast(t('uploadDone', { n: count }));
+      return count;
+    });
+  }
+
+  function handleFiles(files) {
+    var arr = Array.prototype.slice.call(files || []);
+    if (!arr.length) return;
+    if (!state.unlocked || !state.dek) {
+      /* 화면 이탈로 잠긴 상태에서 파일이 선택된 경우: 잠금 해제 후 자동 업로드 */
+      state.pendingFiles = arr;
+      toast(t('importPendingUnlock'));
+      return;
+    }
+    if (!canUploadNow()) { openLicense(); return; }
+    var jobs = arr.map(function (f) {
+      return readFileBuf(f).then(function (buf) {
+        return { name: f.name || 'file', type: f.type || '', bytes: new Uint8Array(buf) };
+      });
+    });
+    Promise.all(jobs).then(function (entries) {
+      return uploadEntries(entries);
+    }).then(function () {
+      return refreshData();
+    }).then(renderAll).catch(function () {
+      toast(t('errGeneric'));
+    });
+  }
+
+  function decryptFileToBlob(rec, meta) {
+    return aesDec(state.dek, rec.body, AAD_BODY + rec.id).then(function (bytes) {
+      var mime = (meta && meta.type) ? meta.type : 'application/octet-stream';
+      return new Blob([bytes], { type: mime });
+    });
+  }
+
+  function triggerDownload(blob, name) {
+    var url = URL.createObjectURL(blob);
+    state.objectUrls.push(url);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name || 'file';
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { revokeUrl(url); }, 8000);
+  }
+
+  function downloadFile(id) {
+    var rec = findFile(id);
+    if (!rec || !state.dek) return;
+    var meta = state.fileMetas[id] || { name: 'file', type: '' };
+    toast(t('decrypting'));
+    decryptFileToBlob(rec, meta).then(function (blob) {
+      triggerDownload(blob, meta.name || ('file-' + id));
+      toast(t('dlDone'));
+      return { name: meta.name, size: blob.size, type: blob.type };
+    }).catch(function () {
+      toast(t('downloadFail'));
+    });
+  }
+
+  function deleteFile(rec, meta) {
+    confirmModal({
+      title: t('fileDeleteTitle'),
+      body: t('fileDeleteBody', { name: meta.name || '' }),
+      okText: t('delBtn'),
+      danger: true
+    }).then(function (ok) {
+      if (!ok) return;
+      return dbDel('files', rec.id).then(function () {
+        return refreshData();
+      }).then(renderAll).then(function () { toast(t('fileDeleted')); });
+    });
+  }
+
+  function applyZoom() {
+    var img = document.querySelector('.preview-img');
+    if (!img) return;
+    var z = String(state.zoom).replace('.', '_');
+    img.className = 'preview-img zv-zoom-' + z;
+  }
+
+  function openPreview(id) {
+    var rec = findFile(id);
+    if (!rec || !state.dek) return;
+    var meta = state.fileMetas[id] || { name: '', type: '' };
+    var kind = kindOf(meta);
+    clearPreviewDom();
+    $('previewTitle').textContent = meta.name || t('previewTitle');
+    var body = $('previewBody');
+    var dl = $('previewDlBtn');
+    dl.hidden = false;
+    dl.onclick = function () { downloadFile(id); };
+    openModal('modalPreview');
+    body.appendChild(mk('div', 'preview-loading', t('decrypting')));
+    if (kind === 'other') {
+      clearNode(body);
+      body.appendChild(mk('p', 'preview-msg', t('unsupported')));
+      return;
+    }
+    decryptFileToBlob(rec, meta).then(function (blob) {
+      if ($('modalPreview').hidden) return;
+      clearNode(body);
+      if (kind === 'image') {
+        var url = URL.createObjectURL(blob);
+        state.previewUrl = url;
+        var wrap = mk('div', 'preview-imgwrap');
+        var img = document.createElement('img');
+        img.className = 'preview-img zv-zoom-1';
+        img.alt = meta.name || '';
+        img.src = url;
+        wrap.appendChild(img);
+        body.appendChild(wrap);
+        state.zoom = 1;
+        $('zoomInBtn').hidden = false;
+        $('zoomOutBtn').hidden = false;
+        $('zoomResetBtn').hidden = false;
+      } else if (kind === 'text') {
+        return new Promise(function (res) {
+          var fr = new FileReader();
+          fr.onload = function () { res(String(fr.result || '')); };
+          fr.onerror = function () { res(''); };
+          fr.readAsText(blob);
+        }).then(function (txt) {
+          if ($('modalPreview').hidden) return;
+          var s = String(txt || ''), trunc = false;
+          if (s.length > 200000) { s = s.slice(0, 200000); trunc = true; }
+          if (!s.length) body.appendChild(mk('p', 'preview-msg', t('textEmpty')));
+          else body.appendChild(mk('pre', 'preview-text', s));
+          if (trunc) $('previewNote').textContent = t('textTruncated');
+        });
+      } else if (kind === 'pdf') {
+        var pdfBlob = new Blob([blob], { type: 'application/pdf' });
+        var u2 = URL.createObjectURL(pdfBlob);
+        state.previewUrl = u2;
+        var ifr = document.createElement('iframe');
+        ifr.className = 'preview-pdf';
+        ifr.title = meta.name || 'PDF';
+        ifr.src = u2;
+        body.appendChild(ifr);
+        $('previewNote').textContent = t('pdfNote');
+      }
+    }).catch(function () {
+      clearNode(body);
+      body.appendChild(mk('p', 'preview-msg', t('downloadFail')));
+    });
+  }
+
+  function closePreview() {
+    closeModal('modalPreview');
+    clearPreviewDom();
+  }
+
+  /* =====================================================================
+     Folders
+     ===================================================================== */
+  function createFolder() {
+    if (!state.unlocked || !state.dek) return;
+    promptModal(t('folderNamePrompt'), t('folderNamePrompt'), '', t('folderNamePh')).then(function (name) {
+      if (name === null) return;
+      var id = newId();
+      return aesEnc(state.dek, te(name), AAD_FOLDER + id).then(function (enc) {
+        return dbPut('folders', { id: id, name: enc, createdAt: Date.now() });
+      }).then(function () {
+        return refreshData();
+      }).then(renderAll).then(function () { toast(t('folderCreated')); });
+    });
+  }
+
+  function renameFolder(f) {
+    if (!state.unlocked || !state.dek) return;
+    var cur = state.folderNames[f.id] || '';
+    promptModal(t('folderRenamePrompt'), t('folderRenamePrompt'), cur, t('folderNamePh')).then(function (name) {
+      if (name === null) return;
+      return aesEnc(state.dek, te(name), AAD_FOLDER + f.id).then(function (enc) {
+        return dbPut('folders', { id: f.id, name: enc, createdAt: f.createdAt });
+      }).then(function () {
+        return refreshData();
+      }).then(renderAll).then(function () { toast(t('folderRenamed')); });
+    });
+  }
+
+  function deleteFolder(f) {
+    if (!state.unlocked || !state.dek) return;
+    var inFolder = state.fileEntries.filter(function (e) { return e.meta.folderId === f.id; });
+    confirmModal({
+      title: t('folderDeleteTitle'),
+      body: t('folderDeleteBody', { name: state.folderNames[f.id] || '', n: inFolder.length }),
+      okText: t('delBtn'),
+      danger: true
+    }).then(function (ok) {
+      if (!ok) return;
+      var chain = Promise.resolve();
+      inFolder.forEach(function (e) {
+        chain = chain.then(function () {
+          if (!state.dek) return;
+          var meta2 = { name: e.meta.name, type: e.meta.type, size: e.meta.size, folderId: null, createdAt: e.meta.createdAt };
+          return aesEnc(state.dek, te(JSON.stringify(meta2)), AAD_META + e.rec.id).then(function (enc) {
+            return dbPut('files', { id: e.rec.id, meta: enc, body: e.rec.body });
+          });
+        });
+      });
+      return chain.then(function () {
+        return dbDel('folders', f.id);
+      }).then(function () {
+        if (state.currentFolder === f.id) state.currentFolder = null;
+        return refreshData();
+      }).then(renderAll).then(function () { toast(t('folderDeleted')); });
+    });
+  }
+
+  /* =====================================================================
+     Backup (.zvault) — encrypted export/import
+     ===================================================================== */
+  function isPlainObj(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
+  function isEncObj(x) { return isPlainObj(x) && typeof x.iv === 'string' && typeof x.ct === 'string' && x.iv.length >= 8 && x.ct.length >= 8; }
+  function isIdStr(s) { return typeof s === 'string' && /^[A-Za-z0-9_-]{4,64}$/.test(s); }
+
+  function parseBackup(text) {
+    var o;
+    try { o = JSON.parse(String(text)); } catch (e) { return null; }
+    if (!isPlainObj(o) || o.format !== 'zerovault-backup' || o.version !== 1) return null;
+    var v = o.vault;
+    if (!isPlainObj(v) || !isPlainObj(v.kdf) || !isEncObj(v.wrapped)) return null;
+    if (typeof v.kdf.salt !== 'string' || v.kdf.salt.length < 16) return null;
+    if (typeof v.kdf.iterations !== 'number' || v.kdf.iterations < 10000 || v.kdf.iterations > 5000000) return null;
+    if (!Array.isArray(o.folders) || !Array.isArray(o.files)) return null;
+    if (o.folders.length > 100000 || o.files.length > 100000) return null;
+    var i, f;
+    for (i = 0; i < o.folders.length; i++) {
+      f = o.folders[i];
+      if (!isPlainObj(f) || !isIdStr(f.id) || !isEncObj(f.name)) return null;
+    }
+    for (i = 0; i < o.files.length; i++) {
+      f = o.files[i];
+      if (!isPlainObj(f) || !isIdStr(f.id) || !isEncObj(f.meta) || !isEncObj(f.body)) return null;
+    }
+    return { format: 'zerovault-backup', version: 1, exportedAt: o.exportedAt, vault: v, folders: o.folders, files: o.files };
+  }
+
+  function backupObject() {
+    return Promise.all([dbGet('kv', 'vault'), dbAll('folders'), dbAll('files')]).then(function (r) {
+      return {
+        format: 'zerovault-backup',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        vault: r[0],
+        folders: r[1] || [],
+        files: r[2] || []
+      };
+    });
+  }
+
+  function exportBackup() {
+    if (!state.unlocked || !state.dek) return Promise.resolve(null);
+    return backupObject().then(function (o) {
+      var blob = new Blob([JSON.stringify(o)], { type: 'application/json' });
+      triggerDownload(blob, 'ZeroVault_' + stamp() + '.zvault');
+      toast(t('exportDone'));
+      return o;
+    });
+  }
+
+  function applyBackupObject(o) {
+    return wipeDataOnly().then(function () {
+      return dbPut('kv', o.vault, 'vault').then(function () {
+        var jobs = [];
+        (o.folders || []).forEach(function (f) { jobs.push(dbPut('folders', f)); });
+        (o.files || []).forEach(function (f) { jobs.push(dbPut('files', f)); });
+        return Promise.all(jobs);
+      });
+    }).then(function () {
+      state.vault = o.vault;
+      state.dek = null;
+      state.unlocked = false;
+      state.folders = [];
+      state.files = [];
+      state.fileEntries = [];
+      state.folderNames = {};
+      state.fileMetas = {};
+      state.currentFolder = null;
+      state.renderSeq++;
+      closeAllModals();
+      revokeUrls();
+      showScreen('lock');
+      updateLockUi();
+      toast(t('importDone'));
+    });
+  }
+
+  function importBackupText(text, fromSetup) {
+    var o = parseBackup(text);
+    if (!o) { toast(t('importErr')); return; }
+    if (!fromSetup && (!state.unlocked || !state.dek)) {
+      state.pendingImportText = text;
+      toast(t('importPendingUnlock'));
+      return;
+    }
+    confirmModal({
+      title: t('importConfirmTitle'),
+      body: t('importConfirmBody'),
+      okText: t('importConfirmBtn')
+    }).then(function (ok) {
+      if (!ok) return;
+      return applyBackupObject(o).catch(function () { toast(t('importErr')); });
+    });
+  }
+
+  function importBackupFromInput(input, fromSetup) {
+    var f = input.files && input.files[0];
+    try { input.value = ''; } catch (e) { /* ignore */ }
+    if (!f) return;
+    var fr = new FileReader();
+    fr.onload = function () { importBackupText(String(fr.result || ''), fromSetup); };
+    fr.onerror = function () { toast(t('importErr')); };
+    fr.readAsText(f);
+  }
+
+  /* =====================================================================
+     License / plans
+     ===================================================================== */
+  var PLANS = [
+    { id: 'trial', nameK: 'planTrialName', priceK: 'planTrialPrice', perK: 'planTrialPer', badgeK: 'planTrialBadge' },
+    { id: 'weekly', nameK: 'planWeeklyName', priceK: 'planWeeklyPrice', perK: 'planWeeklyPer' },
+    { id: 'monthly', nameK: 'planMonthlyName', priceK: 'planMonthlyPrice', perK: 'planMonthlyPer' },
+    { id: 'yearly', nameK: 'planYearlyName', priceK: 'planYearlyPrice', perK: 'planYearlyPer', badgeK: 'planYearlyBadge', hot: true },
+    { id: 'lifetime', nameK: 'planLifeName', priceK: 'planLifePrice', perK: 'planLifePer', badgeK: 'planLifeBadge' }
+  ];
+
+  function renderLicense() {
+    var st = trialStatus(state.cfg, Date.now());
+    var line;
+    if (st.licensed) line = t('licStatusPro', { date: fmtDate(state.cfg.license.activatedAt) });
+    else if (st.expired) line = t('licStatusExpired');
+    else line = t('licStatusTrial', { n: st.daysLeft, date: fmtDate(st.end) });
+    $('licStatus').textContent = line;
+    var box = $('licPlans');
+    clearNode(box);
+    for (var i = 0; i < PLANS.length; i++) {
+      var p = PLANS[i];
+      var card = mk('div', 'plan' + (p.hot ? ' plan-hot' : '') + (p.id === 'trial' ? ' plan-trial' : ''));
+      card.appendChild(mk('div', 'plan-name', t(p.nameK)));
+      card.appendChild(mk('div', 'plan-price', t(p.priceK)));
+      card.appendChild(mk('div', 'plan-per', t(p.perK)));
+      if (p.badgeK) card.appendChild(mk('div', 'plan-badge', t(p.badgeK)));
+      box.appendChild(card);
+    }
+    $('licCompTitle').textContent = t('compTitle');
+    $('licCompText').textContent = t('compText');
+    $('licCompNote').textContent = t('compNote');
+  }
+
+  function openLicense() {
+    if ($('licMsg')) $('licMsg').textContent = '';
+    if ($('licInput')) $('licInput').value = '';
+    renderLicense();
+    openModal('modalLicense');
+  }
+
+  function activateLicense() {
+    var k = String($('licInput').value || '').trim().toUpperCase();
+    var msg = $('licMsg');
+    if (!validateLicenseKey(k)) {
+      msg.className = 'msg msg-err';
+      msg.textContent = t('licBad');
+      return false;
+    }
+    state.cfg.license = {
+      key: k.slice(0, 3) + '-••••-••••-' + k.slice(-4),
+      plan: 'pro',
+      active: true,
+      activatedAt: Date.now()
+    };
+    saveCfg();
+    $('licInput').value = '';
+    msg.className = 'msg msg-ok';
+    msg.textContent = t('licOk');
+    updateTrialBadge();
+    renderLicense();
+    renderList();
+    toast(t('licOk'));
+    return true;
+  }
+
+  /* =====================================================================
+     Settings
+     ===================================================================== */
+  function renderSettingsState() {
+    var sel = $('autoLockSel');
+    if (sel) sel.value = String(state.cfg.autoLock || 3);
+    var ko = $('langKoBtn'), en = $('langEnBtn');
+    if (ko && en) {
+      if (state.lang === 'ko') { ko.className = 'seg-on'; en.className = ''; }
+      else { en.className = 'seg-on'; ko.className = ''; }
+    }
+  }
+  function openSettings() {
+    $('cpOld').value = '';
+    $('cpNew').value = '';
+    $('cpNew2').value = '';
+    $('cpMsg').textContent = '';
+    renderSettingsState();
+    openModal('modalSettings');
+  }
+
+  function changePassword() {
+    if (!state.unlocked || !state.vault) return;
+    var oldPw = $('cpOld').value, n1 = $('cpNew').value, n2 = $('cpNew2').value;
+    var msg = $('cpMsg');
+    msg.className = 'msg msg-err';
+    if (!isStrongPassword(n1)) { msg.textContent = t('cpWeak'); return; }
+    if (n1 !== n2) { msg.textContent = t('cpMismatch'); return; }
+    var record = state.vault;
+    var salt = randomBytes(16);
+    deriveKEK(oldPw, unb64(record.kdf.salt), record.kdf.iterations).then(function (oldKek) {
+      return aesDec(oldKek, record.wrapped, AAD_WRAP);
+    }).then(function (dekRaw) {
+      return deriveKEK(n1, salt, KDF_ITER).then(function (newKek) {
+        var iv = randomBytes(12);
+        return subtle().encrypt(
+          { name: 'AES-GCM', iv: iv, tagLength: 128, additionalData: te(AAD_WRAP) },
+          newKek, dekRaw
+        ).then(function (ct) {
+          dekRaw.fill(0);
+          var rec2 = {
+            version: 1,
+            kdf: { algo: KDF_ALGO, hash: 'SHA-256', iterations: KDF_ITER, salt: b64(salt) },
+            cipher: CIPHER,
+            wrapped: { iv: b64(iv), ct: b64(new Uint8Array(ct)) },
+            createdAt: record.createdAt || new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          };
+          return dbPut('kv', rec2, 'vault').then(function () {
+            state.vault = rec2;
+            $('cpOld').value = '';
+            $('cpNew').value = '';
+            $('cpNew2').value = '';
+            msg.className = 'msg msg-ok';
+            msg.textContent = t('cpOk');
+            toast(t('cpOk'));
+          });
+        });
+      });
+    }).catch(function () {
+      msg.className = 'msg msg-err';
+      msg.textContent = t('cpBad');
+    });
+  }
+
+  function wipeFlow() {
+    confirmModal({
+      title: t('wipeConfirmTitle'),
+      body: t('wipeConfirmBody'),
+      okText: t('wipeConfirmBtn'),
+      danger: true,
+      requireText: 'DELETE'
+    }).then(function (ok) {
+      if (!ok) return;
+      wipeAll('manual');
+    });
+  }
+
+  /* =====================================================================
+     Modal dialogs (prompt / confirm)
+     ===================================================================== */
+  var pendingPrompt = null;
+  function promptModal(title, label, initial, placeholder) {
+    return new Promise(function (resolve) {
+      pendingPrompt = resolve;
+      $('promptTitle').textContent = title;
+      $('promptLabel').textContent = label;
+      $('promptInput').value = initial || '';
+      $('promptInput').placeholder = placeholder || '';
+      $('promptErr').textContent = '';
+      $('promptOk').textContent = t('save');
+      $('promptCancel').textContent = t('cancel');
+      openModal('modalPrompt');
+      setTimeout(function () { try { $('promptInput').focus(); } catch (e) { /* ignore */ } }, 30);
+    });
+  }
+  function closePrompt(ok) {
+    var res = pendingPrompt;
+    if (ok) {
+      var v = String($('promptInput').value || '').trim();
+      if (!v || v.length > 80) { $('promptErr').textContent = t('folderNameErr'); return; }
+      pendingPrompt = null;
+      closeModal('modalPrompt');
+      if (res) res(v);
+    } else {
+      pendingPrompt = null;
+      closeModal('modalPrompt');
+      if (res) res(null);
+    }
+  }
+
+  var pendingConfirm = null;
+  function confirmModal(opts) {
+    opts = opts || {};
+    return new Promise(function (resolve) {
+      pendingConfirm = resolve;
+      $('confirmTitle').textContent = opts.title || t('ok');
+      $('confirmBody').textContent = opts.body || '';
+      $('confirmOk').textContent = opts.okText || t('ok');
+      $('confirmCancel').textContent = t('cancel');
+      $('confirmOk').className = 'btn ' + (opts.danger ? 'btn-danger' : 'btn-primary');
+      var need = opts.requireText || '';
+      $('confirmInputRow').hidden = !need;
+      $('confirmInput').value = '';
+      $('confirmInput').placeholder = need || '';
+      $('confirmErr').textContent = '';
+      $('confirmOk').disabled = !!need;
+      openModal('modalConfirm');
+    });
+  }
+  function confirmInputChanged() {
+    var need = $('confirmInputRow').hidden ? '' : ($('confirmInput').placeholder || '');
+    $('confirmOk').disabled = !!need && $('confirmInput').value.trim() !== need;
+  }
+  function closeConfirm(ok) {
+    var res = pendingConfirm;
+    if (ok) {
+      var need = $('confirmInputRow').hidden ? '' : ($('confirmInput').placeholder || '');
+      if (need && $('confirmInput').value.trim() !== need) {
+        $('confirmErr').textContent = t('wipeConfirmErr');
+        return;
+      }
+    }
+    pendingConfirm = null;
+    closeModal('modalConfirm');
+    if (res) res(!!ok);
+  }
+
+  /* =====================================================================
+     Event binding
+     ===================================================================== */
+  function bindEvents() {
+    var otherLang = function () { return state.lang === 'ko' ? 'en' : 'ko'; };
+
+    $('setupLangBtn').addEventListener('click', function () { setLang(otherLang()); });
+    $('lockLangBtn').addEventListener('click', function () { setLang(otherLang()); });
+    $('appLangBtn').addEventListener('click', function () { setLang(otherLang()); });
+
+    $('pw1').addEventListener('input', updatePwChecklist);
+    $('ack').addEventListener('change', updateSetupBtn);
+    $('setupBtn').addEventListener('click', doSetup);
+    $('pw2').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !$('setupBtn').disabled) doSetup(); });
+
+    $('setupImportBtn').addEventListener('click', function () { $('setupImportFile').click(); });
+    $('setupImportFile').addEventListener('change', function () { importBackupFromInput(this, true); });
+
+    $('unlockBtn').addEventListener('click', doUnlock);
+    $('lockPw').addEventListener('keydown', function (e) { if (e.key === 'Enter') doUnlock(); });
+    $('forgotBtn').addEventListener('click', forgotFlow);
+
+    $('trialBadge').addEventListener('click', openLicense);
+    $('trialBannerBtn').addEventListener('click', openLicense);
+    $('settingsBtn').addEventListener('click', openSettings);
+    $('lockBtn').addEventListener('click', function () { lockVault('manual'); });
+
+    $('newFolderBtn').addEventListener('click', createFolder);
+    $('uploadBtn').addEventListener('click', function () {
+      if (!state.unlocked) return;
+      if (!canUploadNow()) { openLicense(); return; }
+      $('fileInput').click();
+    });
+    $('fileInput').addEventListener('change', function () {
+      var files = this.files;
+      var arr = files ? Array.prototype.slice.call(files) : [];
+      try { this.value = ''; } catch (e) { /* ignore */ }
+      if (arr.length) handleFiles(arr);
+    });
+    $('searchInput').addEventListener('input', function () {
+      state.query = String(this.value || '').trim();
+      renderList();
+    });
+
+    $('previewCloseBtn').addEventListener('click', closePreview);
+    $('zoomInBtn').addEventListener('click', function () { state.zoom = Math.min(3, Math.round((state.zoom + 0.5) * 2) / 2); applyZoom(); });
+    $('zoomOutBtn').addEventListener('click', function () { state.zoom = Math.max(1, Math.round((state.zoom - 0.5) * 2) / 2); applyZoom(); });
+    $('zoomResetBtn').addEventListener('click', function () { state.zoom = 1; applyZoom(); });
+
+    $('licCloseBtn').addEventListener('click', function () { closeModal('modalLicense'); });
+    $('licBtn').addEventListener('click', activateLicense);
+    $('licInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') activateLicense(); });
+
+    $('settingsCloseBtn').addEventListener('click', function () { closeModal('modalSettings'); });
+    $('langKoBtn').addEventListener('click', function () { setLang('ko'); renderSettingsState(); });
+    $('langEnBtn').addEventListener('click', function () { setLang('en'); renderSettingsState(); });
+    $('autoLockSel').addEventListener('change', function () {
+      var v = parseInt(this.value, 10);
+      if (v !== 1 && v !== 3 && v !== 5) v = 3;
+      state.cfg.autoLock = v;
+      saveCfg();
+      resetIdle();
+    });
+    $('cpBtn').addEventListener('click', changePassword);
+    $('exportBtn').addEventListener('click', function () { exportBackup(); });
+    $('importBtn').addEventListener('click', function () { $('importFile').click(); });
+    $('importFile').addEventListener('change', function () { importBackupFromInput(this, false); });
+    $('wipeBtn').addEventListener('click', wipeFlow);
+
+    $('promptOk').addEventListener('click', function () { closePrompt(true); });
+    $('promptCancel').addEventListener('click', function () { closePrompt(false); });
+    $('promptInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') closePrompt(true); });
+
+    $('confirmOk').addEventListener('click', function () { closeConfirm(true); });
+    $('confirmCancel').addEventListener('click', function () { closeConfirm(false); });
+    $('confirmInput').addEventListener('input', confirmInputChanged);
+    $('confirmInput').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !$('confirmOk').disabled) closeConfirm(true); });
+
+    /* overlay background click closes (except typed confirm) */
+    var bgClose = {
+      modalPreview: function () { closePreview(); },
+      modalLicense: function () { closeModal('modalLicense'); },
+      modalSettings: function () { closeModal('modalSettings'); },
+      modalPrompt: function () { closePrompt(false); }
+    };
+    Object.keys(bgClose).forEach(function (id) {
+      $(id).addEventListener('click', function (ev) { if (ev.target === this) bgClose[id](); });
+    });
+
+    /* auto-lock: visibility change & idle */
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden && state.unlocked) lockVault('hidden');
+    });
+    var activity = ['pointerdown', 'keydown', 'touchstart'];
+    for (var i = 0; i < activity.length; i++) {
+      document.addEventListener(activity[i], function (ev) {
+        if (ev && ev.key === 'Escape') { handleEscape(); return; }
+        if (state.unlocked) resetIdle();
+      }, true);
+    }
+  }
+
+  function handleEscape() {
+    if (!$('modalConfirm').hidden) { closeConfirm(false); return; }
+    if (!$('modalPrompt').hidden) { closePrompt(false); return; }
+    if (!$('modalPreview').hidden) { closePreview(); return; }
+    if (!$('modalLicense').hidden) { closeModal('modalLicense'); return; }
+    if (!$('modalSettings').hidden) { closeModal('modalSettings'); return; }
+  }
+
+  /* =====================================================================
+     Boot
+     ===================================================================== */
+  function boot() {
+    state.cfg = loadCfg();
+    state.lang = state.cfg.lang === 'en' ? 'en' : 'ko';
+    bindEvents();
+    applyLang();
+    if (!cryptoReady()) {
+      var bw = $('bootWarn');
+      if (!bw) {
+        bw = mk('div', 'bootwarn');
+        bw.id = 'bootWarn';
+        document.body.appendChild(bw);
+      }
+      bw.textContent = t('errNoCrypto');
+      $('setupBtn').disabled = true;
+    }
+    if (!window.indexedDB) {
+      var bw2 = $('bootWarn');
+      if (!bw2) {
+        bw2 = mk('div', 'bootwarn');
+        bw2.id = 'bootWarn';
+        document.body.appendChild(bw2);
+      }
+      bw2.textContent = t('errNoIdb');
+      return;
+    }
+    openDB().then(function () {
+      return dbGet('kv', 'vault');
+    }).then(function (vault) {
+      state.vault = vault || null;
+      if (vault) {
+        showScreen('lock');
+        updateLockUi();
+      } else {
+        showScreen('setup');
+        showBootNotice();
+      }
+      var vers = document.querySelectorAll('.verText');
+      for (var i = 0; i < vers.length; i++) vers[i].textContent = 'v' + VERSION;
+      if ($('verSetup')) $('verSetup').textContent = 'v' + VERSION;
+    }).catch(function (e) {
+      var b = $('bootWarn');
+      if (!b) { b = mk('div', 'bootwarn'); b.id = 'bootWarn'; document.body.appendChild(b); }
+      b.textContent = t('errNoIdb');
+    });
+
+    if ('serviceWorker' in navigator && window.isSecureContext !== false) {
+      try {
+        window.addEventListener('load', function () {
+          try {
+            navigator.serviceWorker.register('sw.js').catch(function () { /* ignore */ });
+          } catch (e) { /* ignore */ }
+        });
+      } catch (e) { /* ignore */ }
+    }
+  }
+
+  /* =====================================================================
+     Public (test) API — pure functions & controlled flows for verification
+     ===================================================================== */
+  window.ZV = {
+    version: VERSION,
+    kdfIterations: KDF_ITER,
+    maxFails: MAX_FAILS,
+    trialDays: TRIAL_DAYS,
+    passwordChecks: passwordChecks,
+    isStrongPassword: isStrongPassword,
+    validateLicenseKey: validateLicenseKey,
+    b64: b64,
+    unb64: unb64,
+    createVault: createVault,
+    unwrapVault: unwrapVault,
+    encryptWithKey: aesEnc,
+    decryptWithKey: aesDec,
+    deriveKEK: deriveKEK,
+    trialStatus: trialStatus,
+    canUploadNow: canUploadNow,
+    kindOf: kindOf,
+    parseBackup: parseBackup,
+    backupObject: backupObject,
+    exportBackup: exportBackup,
+    applyBackupObject: applyBackupObject,
+    importBackupText: importBackupText,
+    uploadEntries: uploadEntries,
+    decryptFile: function (id) {
+      var rec = findFile(id);
+      if (!rec || !state.dek) return Promise.reject(new Error('locked-or-missing'));
+      return decryptFileToBlob(rec, state.dek ? rec.meta : null).catch(function () { return null; });
+    },
+    decryptFileBytes: function (id) {
+      var rec = findFile(id);
+      if (!rec || !state.dek) return Promise.reject(new Error('locked-or-missing'));
+      var meta = state.fileMetas[id];
+      return Promise.all([
+        aesDec(state.dek, rec.meta, AAD_META + rec.id).then(function (b) { return JSON.parse(td(b)); }),
+        aesDec(state.dek, rec.body, AAD_BODY + rec.id)
+      ]).then(function (r) { return { meta: r[0], bytes: r[1] }; });
+    },
+    lock: function () { lockVault('test'); },
+    wipeAll: wipeAll,
+    wipeFor: function (reason) { return wipeAll(reason); },
+    setLang: setLang,
+    setCfg: function (patch) {
+      if (!patch) return;
+      Object.keys(patch).forEach(function (k) { state.cfg[k] = patch[k]; });
+      saveCfg();
+      updateTrialBadge();
+      updateLockUi();
+      if (state.unlocked) renderList();
+    },
+    refresh: function () {
+      if (!state.unlocked) return Promise.resolve();
+      return refreshData().then(renderAll);
+    },
+    idleMs: function () {
+      var m = parseInt(state.cfg.autoLock, 10);
+      if (m !== 1 && m !== 3 && m !== 5) m = 3;
+      return m * 60000;
+    },
+    state: function () {
+      return {
+        view: state.view,
+        unlocked: state.unlocked,
+        hasKey: !!state.dek,
+        lang: state.lang,
+        cfg: state.cfg,
+        folders: state.folders,
+        files: state.files,
+        currentFolder: state.currentFolder,
+        folderNames: state.folderNames,
+        fileMetas: state.fileMetas,
+        fileEntries: state.fileEntries.slice(),
+        zoom: state.zoom
+      };
+    }
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>
