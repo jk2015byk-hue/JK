@@ -34,7 +34,7 @@
       "group": "E",
       "name": "E04 CSP가 strict이고 unsafe-inline/eval이 없다",
       "ok": true,
-      "detail": "default-src 'none'; script-src 'sha256-M9vcn0wJFa0"
+      "detail": "default-src 'none'; script-src 'sha256-OaXCRiRKE4U"
     },
     {
       "group": "E",
