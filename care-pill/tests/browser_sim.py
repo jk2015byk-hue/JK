@@ -383,6 +383,61 @@ with sync_playwright() as p:
         return "alt ok"
     T("E29 모든 이미지에 alt", imgs)
 
+    # ---------- 보호자 자동 알림 트리거 ----------
+    def webhook_alert():
+        page.evaluate("""() => {
+            const d = new Date();
+            const today = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+            const st = {
+              v:1, lang:'ko',
+              meds:[{id:'w1', name:'보호자알림정', timesPerDay:1, timing:'after', days:7, dosePerTime:1,
+                     startDate: today, createdAt: new Date().toISOString()}],
+              taken:{}, guardians:[{id:'g1', name:'아들', email:'son@example.com', phone:'010-1234-5678'}],
+              settings:{tts:false, push:false, alertDelayMin:30, realertMin:10,
+                        webhook:'https://script.google.com/macros/s/AKfycbTEST/s/exec', bigText:false},
+              license:{key:'CP-TEST-TEST', ok:true, activatedAt:new Date().toISOString()},
+              trialStart:new Date().toISOString(), conditions:[], emergency:{blood:'', disease:''},
+              ownerAlerts:{}, lastAlert:{}, snooze:{}
+            };
+            localStorage.setItem('carepill.state.v1', JSON.stringify(st));
+        }""")
+        seen = {}
+
+        def handler(route):
+            try:
+                seen["body"] = route.request.post_data
+            except Exception:
+                seen["body"] = None
+            route.fulfill(status=200, content_type="text/plain", body="ok")
+
+        page.route("https://script.google.com/**", handler)
+        page.reload(wait_until="load")
+        page.wait_for_timeout(2500)
+        page.unroute("https://script.google.com/**")
+        body = seen.get("body") or ""
+        payload = json.loads(body) if body else {}
+        ok(body, "webhook not called")
+        ok(payload.get("type") == "missed_dose", str(payload)[:120])
+        ok(payload.get("to") == "son@example.com", str(payload.get("to")))
+        ok("보호자알림정" in (payload.get("medicine") or ""), str(payload.get("medicine")))
+        return "missed_dose webhook sent"
+    T("E33 미복용 → 보호자 자동 메일 웹훅 발송(Plus)", webhook_alert)
+
+    def manual_alert_banner():
+        page.evaluate("""() => {
+            const st = JSON.parse(localStorage.getItem('carepill.state.v1'));
+            st.settings.webhook = '';
+            st.ownerAlerts = {};
+            localStorage.setItem('carepill.state.v1', JSON.stringify(st));
+        }""")
+        page.reload(wait_until="load")
+        page.wait_for_timeout(1800)
+        txt = page.inner_text("#ownerAlertBanner")
+        ok(page.is_visible("#ownerAlertBanner"), "banner hidden")
+        ok("보호자" in txt or "알릴까요" in txt, txt[:80])
+        return txt[:60].replace("\n", " ")
+    T("E34 웹훅이 없으면 화면에서 보호자 알림을 제안", manual_alert_banner)
+
     # ---------- 태블릿 ----------
     tctx, tpage = new_page(browser, mobile=False)
     tpage.goto(BASE, wait_until="load")

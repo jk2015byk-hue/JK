@@ -1317,7 +1317,30 @@
       });
     }
 
+    renderOwnerAlert();
     renderFamilyQuick();
+  }
+
+  function renderOwnerAlert() {
+    var box = $('ownerAlertBanner');
+    if (!box) return;
+    while (box.firstChild) box.removeChild(box.firstChild);
+    var p = state.pendingOwnerAlert;
+    if (!p) { box.hidden = true; return; }
+    var g = state.guardians[0] || {};
+    var b = el('div', 'banner danger');
+    b.appendChild(icon('i-alert'));
+    b.appendChild(el('span', 'grow', lang === 'ko'
+      ? (p.name + ' 복약이 늦었어요. ' + (g.name || '보호자') + '에게 알릴까요?')
+      : (p.name + ' is late. Notify ' + (g.name || 'your guardian') + '?')));
+    var btn = el('button', 'btn-mini', lang === 'ko' ? '알리기' : 'Send');
+    btn.type = 'button';
+    btn.addEventListener('click', function () {
+      openGuardianHelp(findDose(state, p.medId, p.slot));
+    });
+    b.appendChild(btn);
+    box.appendChild(b);
+    box.hidden = false;
   }
 
   function renderFamilyQuick() {
@@ -1643,23 +1666,10 @@
     if (hook && isPremium(state, now)) {
       postWebhook(hook, dose, body);
     } else {
-      var g = state.guardians[0];
-      var box = $('refillBanner');
-      if (box && box.hidden !== false) {
-        box.hidden = false;
-        while (box.firstChild) box.removeChild(box.firstChild);
-        var b = el('div', 'banner danger');
-        b.appendChild(icon('i-alert'));
-        var sp = el('span', 'grow', lang === 'ko'
-          ? (dose.name + ' 복약 시간이 ' + delay + '분 넘었어요. ' + (g.name || '보호자') + '에게 알릴까요?')
-          : (dose.name + ' is over ' + delay + ' minutes late. Notify ' + (g.name || 'your guardian') + '?'));
-        b.appendChild(sp);
-        var btn = el('button', 'btn-mini', lang === 'ko' ? '알리기' : 'Send');
-        btn.type = 'button';
-        btn.addEventListener('click', function () { openGuardianHelp(dose); });
-        b.appendChild(btn);
-        box.appendChild(b);
-      }
+      /* 웹훅이 없으면 화면에서 보호자에게 보낼 수 있게 제안한다 */
+      state.pendingOwnerAlert = { medId: dose.medId, slot: dose.slot, name: dose.name, ts: now.getTime() };
+      saveState();
+      renderOwnerAlert();
     }
   }
 
@@ -1696,6 +1706,9 @@
 
   function openGuardianHelp(dose) {
     var g = state.guardians[0] || {};
+    state.pendingOwnerAlert = null;
+    saveState();
+    renderOwnerAlert();
     var body = ownerMessage(state, dose || overdueDoses(state, new Date(), 0)[0], new Date());
     $('btnMailGuardian').onclick = function () {
       window.location.href = buildContactUri('mail', g, '[CarePill] ' + (lang === 'ko' ? '미복용 알림' : 'Missed dose alert'), body);

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uk7sCTV59leMuECxCpegS0qxHikVdFRUSxzG0hSnjGQ='; style-src 'sha256-W0n1j2v8+VIFCbxhZwqNBWX+gQ6ONZ/jgJbAt9k3hNc='; img-src 'self' data: blob:; connect-src https://api.groq.com https://generativelanguage.googleapis.com https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Vkha/kU3PRF0GRJhvrtyQpKiuyFhGoeGINXoUiEbqbA='; style-src 'sha256-W0n1j2v8+VIFCbxhZwqNBWX+gQ6ONZ/jgJbAt9k3hNc='; img-src 'self' data: blob:; connect-src https://api.groq.com https://generativelanguage.googleapis.com https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0d9b74">
 <meta name="description" content="CarePill — 어르신 약·건강 도우미. 약봉지 사진으로 복약 알람을 자동 등록하고, 복약 기록·리필 알림·보호자 알림·응급 카드·맞춤 건강 정보를 한 화면에서. 설치형 PWA, 한국어/English.">
@@ -484,6 +484,7 @@ tbody{font-variant-numeric:tabular-nums}
       <p class="hero-sub" id="heroSub" data-i18n="hero_sub_empty">등록된 약이 없어요. 약봉지를 찍어 등록해 보세요.</p>
     </div>
 
+    <div id="ownerAlertBanner" hidden></div>
     <div id="refillBanner" hidden></div>
 
     <div class="card next-card" id="nextDoseCard">
@@ -2222,7 +2223,30 @@ tbody{font-variant-numeric:tabular-nums}
       });
     }
 
+    renderOwnerAlert();
     renderFamilyQuick();
+  }
+
+  function renderOwnerAlert() {
+    var box = $('ownerAlertBanner');
+    if (!box) return;
+    while (box.firstChild) box.removeChild(box.firstChild);
+    var p = state.pendingOwnerAlert;
+    if (!p) { box.hidden = true; return; }
+    var g = state.guardians[0] || {};
+    var b = el('div', 'banner danger');
+    b.appendChild(icon('i-alert'));
+    b.appendChild(el('span', 'grow', lang === 'ko'
+      ? (p.name + ' 복약이 늦었어요. ' + (g.name || '보호자') + '에게 알릴까요?')
+      : (p.name + ' is late. Notify ' + (g.name || 'your guardian') + '?')));
+    var btn = el('button', 'btn-mini', lang === 'ko' ? '알리기' : 'Send');
+    btn.type = 'button';
+    btn.addEventListener('click', function () {
+      openGuardianHelp(findDose(state, p.medId, p.slot));
+    });
+    b.appendChild(btn);
+    box.appendChild(b);
+    box.hidden = false;
   }
 
   function renderFamilyQuick() {
@@ -2548,23 +2572,10 @@ tbody{font-variant-numeric:tabular-nums}
     if (hook && isPremium(state, now)) {
       postWebhook(hook, dose, body);
     } else {
-      var g = state.guardians[0];
-      var box = $('refillBanner');
-      if (box && box.hidden !== false) {
-        box.hidden = false;
-        while (box.firstChild) box.removeChild(box.firstChild);
-        var b = el('div', 'banner danger');
-        b.appendChild(icon('i-alert'));
-        var sp = el('span', 'grow', lang === 'ko'
-          ? (dose.name + ' 복약 시간이 ' + delay + '분 넘었어요. ' + (g.name || '보호자') + '에게 알릴까요?')
-          : (dose.name + ' is over ' + delay + ' minutes late. Notify ' + (g.name || 'your guardian') + '?'));
-        b.appendChild(sp);
-        var btn = el('button', 'btn-mini', lang === 'ko' ? '알리기' : 'Send');
-        btn.type = 'button';
-        btn.addEventListener('click', function () { openGuardianHelp(dose); });
-        b.appendChild(btn);
-        box.appendChild(b);
-      }
+      /* 웹훅이 없으면 화면에서 보호자에게 보낼 수 있게 제안한다 */
+      state.pendingOwnerAlert = { medId: dose.medId, slot: dose.slot, name: dose.name, ts: now.getTime() };
+      saveState();
+      renderOwnerAlert();
     }
   }
 
@@ -2601,6 +2612,9 @@ tbody{font-variant-numeric:tabular-nums}
 
   function openGuardianHelp(dose) {
     var g = state.guardians[0] || {};
+    state.pendingOwnerAlert = null;
+    saveState();
+    renderOwnerAlert();
     var body = ownerMessage(state, dose || overdueDoses(state, new Date(), 0)[0], new Date());
     $('btnMailGuardian').onclick = function () {
       window.location.href = buildContactUri('mail', g, '[CarePill] ' + (lang === 'ko' ? '미복용 알림' : 'Missed dose alert'), body);
