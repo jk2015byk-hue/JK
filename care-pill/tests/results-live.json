@@ -1,0 +1,77 @@
+{
+  "suite": "live-e2e",
+  "url": "https://jk2015byk-hue.github.io/JK/care-pill/",
+  "total": 11,
+  "passed": 11,
+  "failed": 0,
+  "consoleErrors": [],
+  "pageErrors": [],
+  "results": [
+    {
+      "group": "L",
+      "name": "L01 라이브 URL HTTP 200 · CarePill 제목",
+      "ok": true,
+      "detail": "(None, None, '200 CarePill — 어르신 약·건강 도우미')"
+    },
+    {
+      "group": "L",
+      "name": "L02 라이브 콘솔 오류·CSP 위반 0건",
+      "ok": true,
+      "detail": "(None, None, 'console=0 pageerror=0')"
+    },
+    {
+      "group": "L",
+      "name": "L03 라이브 인라인 스크립트 실행(CSP 해시 일치)",
+      "ok": true,
+      "detail": "(None, None, '12월 18일 금요일')"
+    },
+    {
+      "group": "L",
+      "name": "L04 manifest·아이콘 200",
+      "ok": true,
+      "detail": "manifest ok"
+    },
+    {
+      "group": "L",
+      "name": "L05 아이콘 192/512 실제 로드",
+      "ok": true,
+      "detail": "icons ok"
+    },
+    {
+      "group": "L",
+      "name": "L06 서비스워커 등록·활성 (실서버 범위)",
+      "ok": true,
+      "detail": "(True, <JSHandle preview=true>, 'https://jk2015byk-hue.github.io/JK/care-pill/sw.js')"
+    },
+    {
+      "group": "L",
+      "name": "L07 설치 버튼 노출(beforeinstallprompt) 후 prompt 호출",
+      "ok": true,
+      "detail": "(None, None, None, None, None, None, 'prompted')"
+    },
+    {
+      "group": "L",
+      "name": "L08 라이브 등록 → 먹었어요 → 기록 저장",
+      "ok": true,
+      "detail": "오늘 1/3 복용"
+    },
+    {
+      "group": "L",
+      "name": "L09 라이브 CSV·ICS 다운로드",
+      "ok": true,
+      "detail": "carepill-medications-2026-12-18.csv / carepill-alarms-2026-12-18.ics"
+    },
+    {
+      "group": "L",
+      "name": "L10 라이브 오프라인 재방문",
+      "ok": true,
+      "detail": "(True, <Response url='https://jk2015byk-hue.github.io/JK/care-pill/' request=<Request url='https://jk2015byk-hue.github.io/JK/care-pill/' method='GET'>>, None, None, <Response url='https://jk2015byk-hue.github.io/JK/care-pill/' request=<Request url='https://jk2015byk-hue.github.io/JK/care-pill/' method='GET'>>, None, None, None, 'offline ok')"
+    },
+    {
+      "group": "L",
+      "name": "L11 390px 가로 스크롤 없음",
+      "ok": true,
+      "detail": "390/390"
+    }
+  ]
+}

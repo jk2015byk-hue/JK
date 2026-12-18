@@ -79,9 +79,11 @@ CarePillCore.validateLicense('CP-JJU6-JMMQ')  // { ok: true, normalized: 'CP-JJU
 node tools/build.mjs            # src/ → index.html (CSP 해시 재계산)
 node tests/logic.test.mjs       # A. OCR 파싱 · B. 복약/중복/리필 · C. 비상/보호자 · D. 정적 보안
 python3 tests/browser_sim.py    # E. headless Chromium 390px/768px/iOS UA/오프라인 E2E
+python3 tests/live_e2e.py       # L. 배포된 라이브 URL 실서버 E2E
+node tests/report.mjs           # tests/RESULT.md 생성
 ```
 
-- 최근 결과: **104건 / 104건 통과** (Node 72, 브라우저 32). 상세는 `tests/RESULT.md`.
+- 최근 결과: **115건 / 115건 통과** (Node 72 + 로컬 브라우저 32 + 라이브 E2E 11). 상세는 `tests/RESULT.md`.
 - 브라우저 검증은 콘솔 오류 0건, CSP 위반 0건, 390px 가로 스크롤 없음, 버튼 56px 이상,
   XSS 미실행, CSV/ICS 다운로드, 서비스워커 오프라인까지 포함합니다.
 
@@ -95,7 +97,7 @@ care-pill/
   icon-192.png icon-512.png icon-512-maskable.png
   src/style.css src/body.html src/app.js   소스
   tools/build.mjs tools/make_icons.py      빌드·아이콘 생성
-  tests/logic.test.mjs tests/browser_sim.py tests/RESULT.md
+  tests/logic.test.mjs tests/browser_sim.py tests/live_e2e.py tests/report.mjs tests/RESULT.md
 ```
 
 ## 알려진 한계

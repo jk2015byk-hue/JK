@@ -1,9 +1,10 @@
 # CarePill 시뮬레이션 검증 결과
 
-- 실행: 2026-12-18 00:45:16 UTC
+- 실행: 2026-12-18 00:50:06 UTC
 - 대상: `index.html` (단일 파일 PWA, strict CSP)
 - 도구: Node 22 + jsdom 24 (로직·정적 검사), Playwright 1.65 + headless Chromium 1255 (실브라우저 E2E)
-- **합계: 104/104 통과** — Node 72/72, 브라우저 32/32
+- **합계: 115/115 통과** — Node 72/72, 로컬 브라우저 32/32, 라이브 E2E 11/11
+- 라이브 URL: https://jk2015byk-hue.github.io/JK/care-pill/
 - 브라우저 콘솔 오류: 0건 · 페이지 오류: 0건
 
 ## A. 약봉지 OCR 파싱 — 20/20
@@ -111,7 +112,7 @@
 | 07 | E07 service worker 등록·활성화 | ✅ 통과 | controller active |
 | 08 | E08 beforeinstallprompt → 설치 버튼 노출·prompt 호출 | ✅ 통과 | prompted once |
 | 09 | E09 API 키는 사용자가 넣기 전에는 저장되지 않는다 | ✅ 통과 | no key stored |
-| 10 | E10 390px: 가로 스크롤 없음 | ✅ 통과 | <function <lambda>.<locals>.<lambda> at 0x7f743dd1a520> |
+| 10 | E10 390px: 가로 스크롤 없음 | ✅ 통과 | 390/390 |
 | 11 | E11 본문 18px 이상 · 주요 버튼 56px 이상 | ✅ 통과 | font=18 take=72 snooze=56 |
 | 12 | E12 4개 탭 전환 | ✅ 통과 | 4 tabs |
 | 13 | E13 직접 입력 등록 → 오늘 목록 생성 | ✅ 통과 | med added |
@@ -126,14 +127,30 @@
 | 22 | E22 라이선스 코드 등록 → Plus 활성 | ✅ 통과 | CP-4TXE-HAW5 |
 | 23 | E23 잘못된 라이선스 코드 거절 | ✅ 통과 | rejected |
 | 24 | E24 응급 화면: tel:119 · 환자정보 · 복용약 | ✅ 통과 | sos ok |
-| 25 | E25 보호자 빠른 전화 링크 tel: | ✅ 통과 | <function <lambda>.<locals>.<lambda> at 0x7f743dd88900> |
+| 25 | E25 보호자 빠른 전화 링크 tel: | ✅ 통과 | tel:01012345678 |
 | 26 | E26 약 삭제 확인 모달 → 목록에서 제거 | ✅ 통과 | 2->1 |
 | 27 | E27 인라인 이벤트 핸들러·style 속성 0건 | ✅ 통과 | clean |
 | 28 | E28 모든 버튼에 접근 가능한 이름 | ✅ 통과 | unnamed=0 |
 | 29 | E29 모든 이미지에 alt | ✅ 통과 | alt ok |
-| 30 | E30 768px 태블릿: 가로 스크롤 없음 | ✅ 통과 | <function <lambda>.<locals>.<lambda> at 0x7f743dd8b1a0> |
+| 30 | E30 768px 태블릿: 가로 스크롤 없음 | ✅ 통과 | 768/768 |
 | 31 | E31 iOS Safari '홈 화면에 추가' 안내 | ✅ 통과 | ios help |
 | 32 | E32 오프라인 재방문에도 앱 셸이 열린다 | ✅ 통과 | offline ok |
+
+## L. 배포된 라이브 앱 E2E (GitHub Pages 실서버) — 11/11
+
+| # | 항목 | 결과 | 비고 |
+| --- | --- | --- | --- |
+| 01 | L01 라이브 URL HTTP 200 · CarePill 제목 | ✅ 통과 | (None, None, '200 CarePill — 어르신 약·건강 도우미') |
+| 02 | L02 라이브 콘솔 오류·CSP 위반 0건 | ✅ 통과 | (None, None, 'console=0 pageerror=0') |
+| 03 | L03 라이브 인라인 스크립트 실행(CSP 해시 일치) | ✅ 통과 | (None, None, '12월 18일 금요일') |
+| 04 | L04 manifest·아이콘 200 | ✅ 통과 | manifest ok |
+| 05 | L05 아이콘 192/512 실제 로드 | ✅ 통과 | icons ok |
+| 06 | L06 서비스워커 등록·활성 (실서버 범위) | ✅ 통과 | (True, <JSHandle preview=true>, 'https://jk2015byk-hue.github.io/JK/care-pill/sw.js') |
+| 07 | L07 설치 버튼 노출(beforeinstallprompt) 후 prompt 호출 | ✅ 통과 | (None, None, None, None, None, None, 'prompted') |
+| 08 | L08 라이브 등록 → 먹었어요 → 기록 저장 | ✅ 통과 | 오늘 1/3 복용 |
+| 09 | L09 라이브 CSV·ICS 다운로드 | ✅ 통과 | carepill-medications-2026-12-18.csv / carepill-alarms-2026-12-18.ics |
+| 10 | L10 라이브 오프라인 재방문 | ✅ 통과 | (True, <Response url='https://jk2015byk-hue.github.io/JK/care-pill/' request=<Request url= |
+| 11 | L11 390px 가로 스크롤 없음 | ✅ 통과 | 390/390 |
 
 
 ## 재현 방법
@@ -142,5 +159,6 @@
 node tools/build.mjs
 node tests/logic.test.mjs
 python3 tests/browser_sim.py
+python3 tests/live_e2e.py
 node tests/report.mjs
 ```
