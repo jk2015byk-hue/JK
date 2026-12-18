@@ -1,9 +1,9 @@
 # CarePill 시뮬레이션 검증 결과
 
-- 실행: 2026-12-18 00:50:06 UTC
+- 실행: 2026-12-18 00:58:18 UTC
 - 대상: `index.html` (단일 파일 PWA, strict CSP)
 - 도구: Node 22 + jsdom 24 (로직·정적 검사), Playwright 1.65 + headless Chromium 1255 (실브라우저 E2E)
-- **합계: 115/115 통과** — Node 72/72, 로컬 브라우저 32/32, 라이브 E2E 11/11
+- **합계: 117/117 통과** — Node 72/72, 로컬 브라우저 34/34, 라이브 E2E 11/11
 - 라이브 URL: https://jk2015byk-hue.github.io/JK/care-pill/
 - 브라우저 콘솔 오류: 0건 · 페이지 오류: 0건
 
@@ -99,14 +99,14 @@
 | 15 | D15 sw.js: 셸 캐시·앱 범위 제한·외부 요청 미처리 | ✅ 통과 |  |
 | 16 | D16 인라인 스크립트는 1개·인라인 스타일 1개뿐 | ✅ 통과 |  |
 
-## E. headless Chromium E2E (390px / 768px / iOS UA / 오프라인) — 32/32
+## E. headless Chromium E2E (390px / 768px / iOS UA / 오프라인) — 34/34
 
 | # | 항목 | 결과 | 비고 |
 | --- | --- | --- | --- |
 | 01 | E01 페이지 HTTP 200 · 제목 표시 | ✅ 통과 | (None, None, 'CarePill — 어르신 약·건강 도우미') |
 | 02 | E02 콘솔 오류 0건 (CSP 위반 포함) | ✅ 통과 | (None, None, 'console_error=0 page_error=0') |
 | 03 | E03 인라인 스크립트가 CSP 해시로 실행된다 | ✅ 통과 | (None, None, '12월 18일 금요일') |
-| 04 | E04 CSP가 strict이고 unsafe-inline/eval이 없다 | ✅ 통과 | default-src 'none'; script-src 'sha256-uk7sCTV59le |
+| 04 | E04 CSP가 strict이고 unsafe-inline/eval이 없다 | ✅ 통과 | default-src 'none'; script-src 'sha256-Vkha/kU3PRF |
 | 05 | E05 manifest.json 200 + PWA 필수 필드 | ✅ 통과 | manifest ok |
 | 06 | E06 아이콘 192/512 실제 로드 | ✅ 통과 | 192/512 |
 | 07 | E07 service worker 등록·활성화 | ✅ 통과 | controller active |
@@ -132,9 +132,11 @@
 | 27 | E27 인라인 이벤트 핸들러·style 속성 0건 | ✅ 통과 | clean |
 | 28 | E28 모든 버튼에 접근 가능한 이름 | ✅ 통과 | unnamed=0 |
 | 29 | E29 모든 이미지에 alt | ✅ 통과 | alt ok |
-| 30 | E30 768px 태블릿: 가로 스크롤 없음 | ✅ 통과 | 768/768 |
-| 31 | E31 iOS Safari '홈 화면에 추가' 안내 | ✅ 통과 | ios help |
-| 32 | E32 오프라인 재방문에도 앱 셸이 열린다 | ✅ 통과 | offline ok |
+| 30 | E33 미복용 → 보호자 자동 메일 웹훅 발송(Plus) | ✅ 통과 | missed_dose webhook sent |
+| 31 | E34 웹훅이 없으면 화면에서 보호자 알림을 제안 | ✅ 통과 | 보호자알림정 복약이 늦었어요. 아들에게 알릴까요? 알리기 |
+| 32 | E30 768px 태블릿: 가로 스크롤 없음 | ✅ 통과 | 768/768 |
+| 33 | E31 iOS Safari '홈 화면에 추가' 안내 | ✅ 통과 | ios help |
+| 34 | E32 오프라인 재방문에도 앱 셸이 열린다 | ✅ 통과 | offline ok |
 
 ## L. 배포된 라이브 앱 E2E (GitHub Pages 실서버) — 11/11
 

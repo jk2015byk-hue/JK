@@ -83,7 +83,7 @@ python3 tests/live_e2e.py       # L. 배포된 라이브 URL 실서버 E2E
 node tests/report.mjs           # tests/RESULT.md 생성
 ```
 
-- 최근 결과: **115건 / 115건 통과** (Node 72 + 로컬 브라우저 32 + 라이브 E2E 11). 상세는 `tests/RESULT.md`.
+- 최근 결과: **117건 / 117건 통과** (Node 72 + 로컬 브라우저 34 + 라이브 E2E 11). 상세는 `tests/RESULT.md`.
 - 브라우저 검증은 콘솔 오류 0건, CSP 위반 0건, 390px 가로 스크롤 없음, 버튼 56px 이상,
   XSS 미실행, CSV/ICS 다운로드, 서비스워커 오프라인까지 포함합니다.
 
