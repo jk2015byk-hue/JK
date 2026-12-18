@@ -13,9 +13,13 @@ jobs:
           function hash(x){let a=x.indexOf('<script>')+8;let b=x.indexOf('</script>');return crypto.createHash('sha256').update(x.substring(a,b),'utf8').digest('base64');}
           console.log('current='+hash(s));
           function rep(a,b){console.log((s.split(a).length-1)+' x '+a);s=s.split(a).join(b);}
-          rep('$9.99','₩12,900');
-          rep('$29.99','₩39,900');
-          rep('$59.99','₩79,900');
+          rep("planMonthlyPrice: '$9.99'","planMonthlyPrice: '₩12,900'");
+          rep("planYearlyPrice: '$29.99'","planYearlyPrice: '₩39,900'");
+          rep("planLifePrice: '$59.99'","planLifePrice: '₩79,900'");
+          rep('(월 $9.99 · 연 $29.99)','(월 ₩12,900 · 연 ₩39,900)');
+          rep('(monthly $9.99 · yearly $29.99)','(monthly ₩12,900 · yearly ₩39,900)');
+          rep('($59.99 · 1회 결제)','(₩79,900 · 1회 결제)');
+          rep('($59.99 · one-time)','(₩79,900 · one-time)');
           rep('평생 이용권 1회 69,000원 (파일럿 10명 한정)','월 12,900원 · 연 39,900원 · 평생 79,900원 (파일럿 10명 한정)');
           rep('{"ZeroVault":{"lifetime":69000}}','{"ZeroVault":{"monthly":12900,"yearly":39900,"lifetime":79900}}');
           rep("pilotPlanLifetime: '평생 이용 (1회 69,000원)',","pilotPlanMonthly: '월간 이용 (12,900원)', pilotPlanYearly: '연간 이용 (39,900원)', pilotPlanLifetime: '평생 이용 (1회 79,900원)',");
