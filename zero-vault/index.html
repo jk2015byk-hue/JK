@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xPk7DhWERQYLVwpjtFYWT4DYz2PzNzgZspCKZ2ysTYE='; style-src 'sha256-zQGoad7Xs7NMti6FCPbyJH7bnqeA4LSlsZ6UbCNmbFc='; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'self' blob:; media-src 'none'; font-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-x2c7aUvNIeaTeG+9R6ZMMfWiXlE67/fTq47yWtGPFGQ='; style-src 'sha256-GzkNSQn8cYiR0iCsENIb19lYSfOCdZ0zpY4rWfJgreg='; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'self' blob:; media-src 'none'; font-src 'self'">
 <title>ZeroVault — 안전금고</title>
-<meta name="description" content="외부 서버 전송 0(Zero-Server) · 기기 안에서만 PBKDF2-HMAC-SHA256 + AES-256-GCM으로 파일·파일명·폴더명 전체를 암호화하는 개인 안전금고. 비밀번호 복구 불가(Zero-Knowledge).">
+<meta name="description" content="기기 안에서만 PBKDF2-HMAC-SHA256 + AES-256-GCM으로 파일·파일명·폴더명을 암호화하는 개인 안전금고. 금고 안의 파일과 비밀번호는 외부 전송 0(Zero-Server). 비밀번호 복구 불가(Zero-Knowledge).">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#1d4ed8">
@@ -196,6 +196,11 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
 .licbox h3{font-size:.95rem;margin-bottom:8px}
 .licrow{display:flex;gap:8px;flex-wrap:wrap}
 .licrow input{flex:1 1 200px;text-transform:uppercase;letter-spacing:1px}
+.pilotbox{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+.pilotbox h3{font-size:.95rem;margin-bottom:6px}
+.pilotbox p.lead{font-size:.86rem;color:#9fb0cd;margin-bottom:10px}
+.pilotrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.pilotrow input,.pilotrow select{flex:1 1 160px;min-width:0}
 .settings-sec{padding:14px 0;border-top:1px solid var(--line)}
 .settings-sec:first-of-type{border-top:none;padding-top:4px}
 .settings-sec h3{font-size:.98rem;margin-bottom:8px}
@@ -415,6 +420,26 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
       <p id="licMsg" class="msg" role="alert"></p>
       <p class="muted" data-i18n="licNote">결제는 이 앱에서 처리하지 않으며 카드 정보를 수집하지 않습니다. 구매 후 발급받은 라이선스 키를 입력하면 이 기기에서 오프라인으로 형식을 확인해 활성화합니다.</p>
     </div>
+    <div class="pilotbox">
+      <h3 data-i18n="pilotTitle">국내 파일럿 신청 (계좌이체)</h3>
+      <p class="lead" data-i18n="pilotLead">국내에서는 계좌이체 파일럿으로 먼저 시작합니다. 신청하면 입금 안내와 접수 확인 메일을 보내 드리고, 입금이 확인되면 라이선스 키가 자동으로 발송됩니다.</p>
+      <div class="pilotrow">
+        <input id="pilotName" type="text" maxlength="20" autocomplete="name" data-i18n-ph="pilotNamePh" placeholder="입금자명">
+      </div>
+      <div class="pilotrow">
+        <input id="pilotEmail" type="email" maxlength="80" autocomplete="email" data-i18n-ph="pilotEmailPh" placeholder="you@example.com">
+      </div>
+      <div class="pilotrow">
+        <select id="pilotPlan" data-i18n-aria="pilotPlanAria" aria-label="플랜">
+          <option value="monthly" data-i18n="pilotPlanMonthly">월 이용</option>
+          <option value="yearly" data-i18n="pilotPlanYearly">연 이용</option>
+          <option value="lifetime" data-i18n="pilotPlanLifetime">평생 이용</option>
+        </select>
+        <button id="pilotBtn" class="btn btn-primary" type="button" data-i18n="pilotBtn">파일럿 신청하기</button>
+      </div>
+      <p id="pilotMsg" class="msg" role="status"></p>
+      <p class="muted" data-i18n="pilotNote">금액과 입금 계좌는 신청해 주신 이메일로 안내드립니다. 입금자명을 신청한 이름과 똑같이 입금하시면 5~10분 안에 키가 자동 발송됩니다.</p>
+    </div>
   </div>
 </div>
 
@@ -511,7 +536,9 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
 (function () {
   'use strict';
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.0.1';
+  /* 국내 파일럿: 입금 확인 · 라이선스 키 자동 발급 서버 (PaymentPilot · Apps Script) */
+  var SERVER_URL = 'https://script.google.com/macros/s/AKfycbxF9LQEChvpcQ7G_A_y11HcR4D0XB0uSBfOZDVKTAmUkzAgprl2Avt1CINkMG-OoneFHw/exec';
   var DB_NAME = 'zerovault-db';
   var DB_VER = 1;
   var STORES = ['kv', 'folders', 'files'];
@@ -663,6 +690,20 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
       licOk: '라이선스가 활성화되었습니다. 새 업로드가 가능합니다.',
       licBad: '키 형식이 올바르지 않습니다. 예: ZV-ABCD-1234-EFGH',
       licNote: '결제는 이 앱에서 처리하지 않으며 카드 정보를 수집하지 않습니다. 구매 후 발급받은 라이선스 키를 입력하면 이 기기에서 오프라인으로 형식을 확인해 활성화합니다.',
+      pilotTitle: '국내 파일럿 신청 (계좌이체)',
+      pilotLead: '국내에서는 계좌이체 파일럿으로 먼저 시작합니다. 신청하면 입금 안내와 접수 확인 메일을 보내 드리고, 입금이 확인되면 라이선스 키가 자동으로 발송됩니다.',
+      pilotNamePh: '입금자명',
+      pilotEmailPh: 'you@example.com',
+      pilotPlanAria: '파일럿 플랜 선택',
+      pilotPlanMonthly: '월 이용',
+      pilotPlanYearly: '연 이용',
+      pilotPlanLifetime: '평생 이용',
+      pilotBtn: '파일럿 신청하기',
+      pilotNote: '금액과 입금 계좌는 신청해 주신 이메일로 안내드립니다. 입금자명을 신청한 이름과 똑같이 입금하시면 5~10분 안에 키가 자동 발송됩니다.',
+      pilotSending: '신청을 보내는 중입니다…',
+      pilotOk: '신청이 접수되었습니다. {email}로 온 입금 안내 메일을 확인해 주십시오.',
+      pilotNeed: '입금자명과 올바른 이메일을 적어 주십시오.',
+      pilotErr: '신청을 보내지 못했습니다. 잠시 뒤 다시 시도해 주십시오.',
       setTitle: '설정 · 도움말',
       setLang: '언어',
       langKo: '한국어',
@@ -691,7 +732,7 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
       importErr: '백업 파일(.zvault)을 읽을 수 없거나 형식이 올바르지 않습니다.',
       importPendingUnlock: '백업 파일을 확인했습니다. 잠금 해제 후 가져오기가 계속됩니다.',
       setRisksTitle: '위험사항 및 도움말',
-      helpText: 'ZeroVault는 Zero-Server · Zero-Knowledge 방식입니다. 비밀번호와 키는 이 기기 밖으로 나가지 않으며, PBKDF2-HMAC-SHA256(310,000회)으로 키를 유도해 AES-256-GCM으로 파일 본문·파일명·폴더명을 모두 암호화합니다. 앱은 외부로 전송하지 않습니다(connect-src \'none\').',
+      helpText: 'ZeroVault는 Zero-Server · Zero-Knowledge 방식입니다. 비밀번호와 키는 이 기기 밖으로 나가지 않으며, PBKDF2-HMAC-SHA256(310,000회)으로 키를 유도해 AES-256-GCM으로 파일 본문·파일명·폴더명을 모두 암호화합니다. 금고 안의 파일과 비밀번호는 외부로 전송하지 않습니다. 다만 국내 파일럿 신청서(이름·이메일)는 신청 버튼을 눌렀을 때만 전송됩니다(connect-src: script.google.com).',
       setDangerTitle: '위험 구역',
       wipeBtn: '금고 전체 영구 삭제 (초기화)',
       wipeConfirmTitle: '금고 전체 영구 삭제',
@@ -832,6 +873,20 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
       licOk: 'License activated. New uploads are available.',
       licBad: 'Invalid key format. Example: ZV-ABCD-1234-EFGH',
       licNote: 'Payment is not processed in this app and no card data is collected. Enter the license key issued after purchase; it is verified offline on this device.',
+      pilotTitle: 'Korea pilot (bank transfer)',
+      pilotLead: 'In Korea we start with a bank-transfer pilot. Apply here and we email the deposit details and a confirmation; once the deposit is matched, your license key is sent automatically.',
+      pilotNamePh: 'Depositor name',
+      pilotEmailPh: 'you@example.com',
+      pilotPlanAria: 'Choose a pilot plan',
+      pilotPlanMonthly: 'Monthly',
+      pilotPlanYearly: 'Yearly',
+      pilotPlanLifetime: 'Lifetime',
+      pilotBtn: 'Apply for the pilot',
+      pilotNote: 'We email the amount and account to the address you enter. Deposit with exactly this depositor name and the key arrives automatically within 5–10 minutes.',
+      pilotSending: 'Sending your application…',
+      pilotOk: 'Application received. Check the deposit instructions at {email}.',
+      pilotNeed: 'Enter the depositor name and a valid email.',
+      pilotErr: 'Could not send the application. Please try again in a moment.',
       setTitle: 'Settings · Help',
       setLang: 'Language',
       langKo: '한국어',
@@ -860,7 +915,7 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
       importErr: 'Could not read the .zvault backup or the format is invalid.',
       importPendingUnlock: 'Backup file checked. Import will continue after you unlock.',
       setRisksTitle: 'Risks & help',
-      helpText: 'ZeroVault is Zero-Server and Zero-Knowledge. Password and keys never leave this device; keys are derived with PBKDF2-HMAC-SHA256 (310,000 iterations) and file bodies, file names and folder names are all encrypted with AES-256-GCM. The app makes no external requests (connect-src \'none\').',
+      helpText: 'ZeroVault is Zero-Server and Zero-Knowledge. Password and keys never leave this device; keys are derived with PBKDF2-HMAC-SHA256 (310,000 iterations) and file bodies, file names and folder names are all encrypted with AES-256-GCM. Files and passwords inside the vault are never sent anywhere. Only the optional Korea pilot application (name and email) is sent, and only when you press Apply (connect-src: script.google.com).',
       setDangerTitle: 'Danger zone',
       wipeBtn: 'Permanently delete the entire vault (reset)',
       wipeConfirmTitle: 'Permanently delete the entire vault',
@@ -2179,6 +2234,58 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
   }
 
   /* =====================================================================
+     국내 파일럿 신청 — 접수 → 입금 확인 → 라이선스 키 자동 발급
+     금고 안의 데이터는 전혀 보내지 않고, 신청서(이름·이메일·플랜)만 보낸다.
+     ===================================================================== */
+  function sendPilot(payload) {
+    var body = JSON.stringify(payload);
+    return fetch(SERVER_URL, {
+      method: 'POST',
+      mode: 'cors',
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      body: body
+    }).then(function (r) { return r.json(); }).catch(function () {
+      return fetch(SERVER_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: body
+      }).then(function () { return { ok: true, soft: true }; });
+    });
+  }
+
+  function submitPilot() {
+    var name = String(($('pilotName') || {}).value || '').trim();
+    var email = String(($('pilotEmail') || {}).value || '').trim();
+    var plan = ($('pilotPlan') || {}).value || 'lifetime';
+    var msg = $('pilotMsg');
+    var btn = $('pilotBtn');
+    function say(text, cls) { if (!msg) return; msg.className = 'msg ' + (cls || ''); msg.textContent = text; }
+    if (name.length < 2 || !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) {
+      say(t('pilotNeed'), 'msg-err');
+      return;
+    }
+    if (btn && btn.disabled) return;
+    if (btn) btn.disabled = true;
+    say(t('pilotSending'), '');
+    sendPilot({
+      action: 'pilot_request', app: 'ZeroVault', plan: plan,
+      depositorName: name, email: email
+    }).then(function (res) {
+      if (btn) btn.disabled = false;
+      if (res && (res.ok || res.soft)) {
+        say(t('pilotOk', { email: email }), 'msg-ok');
+        $('pilotName').value = '';
+      } else {
+        say(t('pilotErr'), 'msg-err');
+      }
+    }).catch(function () {
+      if (btn) btn.disabled = false;
+      say(t('pilotErr'), 'msg-err');
+    });
+  }
+
+  /* =====================================================================
      Settings
      ===================================================================== */
   function renderSettingsState() {
@@ -2377,6 +2484,7 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
 
     $('licCloseBtn').addEventListener('click', function () { closeModal('modalLicense'); });
     $('licBtn').addEventListener('click', activateLicense);
+    $('pilotBtn').addEventListener('click', submitPilot);
     $('licInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') activateLicense(); });
 
     $('settingsCloseBtn').addEventListener('click', function () { closeModal('modalSettings'); });

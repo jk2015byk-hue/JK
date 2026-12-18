@@ -257,6 +257,20 @@
         <p class="price"><span>9,900</span><small data-i18n="price_kr">원 / 월 · 계좌이체</small></p>
         <p class="muted" data-i18n="plan_kr_desc">입금 후 받은 활성화 코드를 입력하면 바로 켜져요.</p>
       </div>
+      <div class="field mt12" id="pilotForm">
+        <h3 class="tight4" data-i18n="pilot_title">국내 파일럿 신청 (계좌이체)</h3>
+        <label for="pilotName" data-i18n="pilot_name">입금자명</label>
+        <input class="input" id="pilotName" maxlength="20" autocomplete="name" placeholder="예: 홍길동">
+        <label for="pilotEmail" data-i18n="pilot_email">받을 이메일</label>
+        <input class="input" id="pilotEmail" type="email" inputmode="email" maxlength="80" autocomplete="email" placeholder="you@example.com">
+        <label for="pilotPlan" data-i18n="pilot_plan">플랜</label>
+        <select class="input" id="pilotPlan">
+          <option value="monthly">월 9,900원</option>
+        </select>
+        <button class="btn btn-primary" id="btnPilotSubmit" type="button" data-i18n="pilot_submit">파일럿 신청하기</button>
+        <p class="hint" id="pilotState" role="status"></p>
+        <p class="hint" data-i18n="pilot_note">신청하면 적어 주신 이메일로 입금 안내와 접수 확인 메일이 가요. 입금자명을 신청한 이름과 똑같이 입금하면 5~10분 안에 활성화 코드가 자동 발송돼요.</p>
+      </div>
       <div class="field">
         <label for="license" data-i18n="license">라이선스·활성화 코드</label>
         <input class="input" id="license" maxlength="40" placeholder="Gumroad 키 또는 CP-XXXX-XXXX" data-i18n-ph="license_ph" autocapitalize="characters">

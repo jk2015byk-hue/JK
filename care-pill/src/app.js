@@ -10,6 +10,9 @@
   var GUMROAD_URL = 'https://jkstudio2026.gumroad.com/l/carepill-plus';
   var GUMROAD_PRODUCT_ID = 'a2dgZMhqFpUOup0WhpIu-w==';
   var GUMROAD_VERIFY_URL = 'https://api.gumroad.com/v2/licenses/verify';
+  /* 국내 파일럿: 입금 확인·활성화 코드 자동 발급 서버(PaymentPilot, Apps Script) */
+  var SERVER_URL = 'https://script.google.com/macros/s/AKfycbxF9LQEChvpcQ7G_A_y11HcR4D0XB0uSBfOZDVKTAmUkzAgprl2Avt1CINkMG-OoneFHw/exec';
+  var PILOT_PLANS = [{ plan: 'monthly', amountKrw: 9900 }];
   var MIN_GAP_MIN = 90;          /* 같은 약 최소 복용 간격(분) — 당일 중복 방지 */
   var TRIAL_DAYS = 7;
   var SAMPLE_LABEL = '아모디핀정 5mg 1일 1회 1정 아침 식후 30분 30일분\n'
@@ -71,7 +74,7 @@
       push_sub: '화면이 꺼져 있어도 알림을 보내요',
       alert_delay: '미복용 보호자 알림 기준',
       webhook: '보호자 자동 메일 주소(웹훅 URL)',
-      webhook_hint: '비워 두면 문자·메일 앱으로 직접 보내는 방식으로 동작해요.',
+      webhook_hint: '비워 두면 연결된 기본 서버로 자동 발송해요. Plus가 켜져 있으면 이 칸을 비워도 보호자에게 메일이 가요.',
       test_alert: '보호자 알림 시험 발송',
       plans: '요금제',
       plans_sub: '어르신 화면은 계속 무료이고 광고도 없어요. 보호자 자동 알림과 무제한 약봉지 인식만 유료예요.',
@@ -88,6 +91,17 @@
       buy_usd: '해외 결제 (카드·PayPal)',
       plan_kr_name: '국내 파일럿',
       plan_kr_desc: '입금 후 받은 활성화 코드를 입력하면 바로 켜져요.',
+      pilot_title: '국내 파일럿 신청 (계좌이체)',
+      pilot_name: '입금자명',
+      pilot_email: '받을 이메일',
+      pilot_plan: '플랜',
+      pilot_submit: '파일럿 신청하기',
+      pilot_note: '신청하면 적어 주신 이메일로 입금 안내와 접수 확인 메일이 가요. 입금자명을 신청한 이름과 똑같이 입금하면 5~10분 안에 활성화 코드가 자동 발송돼요.',
+      pilot_sending: '신청을 보내는 중이에요…',
+      pilot_ok: '신청이 접수됐어요. {email}로 온 메일을 확인해 주세요.',
+      pilot_err: '신청을 보내지 못했어요. 잠시 뒤 다시 시도해 주세요.',
+      pilot_need: '입금자명과 이메일을 정확히 적어 주세요.',
+      pilot_sent: '접수됐어요',
       license: '라이선스·활성화 코드',
       activate: '코드 등록',
       license_none: '아직 등록된 코드가 없어요.',
@@ -300,7 +314,7 @@
       push_sub: 'Notify even when the screen is off',
       alert_delay: 'Guardian alert after',
       webhook: 'Guardian auto-email webhook URL',
-      webhook_hint: 'Leave empty to send from your own mail or SMS app instead.',
+      webhook_hint: 'Leave it empty to use the built-in server. With Plus active, alerts are still emailed even when this field is blank.',
       test_alert: 'Send a test guardian alert',
       plans: 'Plans',
       plans_sub: 'The senior screen is always free and ad-free. Only guardian auto-alerts and unlimited scanning are paid.',
@@ -317,6 +331,17 @@
       buy_usd: 'Pay with card or PayPal',
       plan_kr_name: 'Korea pilot',
       plan_kr_desc: 'Bank transfer, then enter the activation code you receive.',
+      pilot_title: 'Korea pilot (bank transfer)',
+      pilot_name: 'Depositor name',
+      pilot_email: 'Email to receive the code',
+      pilot_plan: 'Plan',
+      pilot_submit: 'Apply for the pilot',
+      pilot_note: 'We email you the bank details and a confirmation. Deposit with exactly the name you enter here, and the activation code is emailed automatically within 5–10 minutes.',
+      pilot_sending: 'Sending your application…',
+      pilot_ok: 'Application received. Check the mail at {email}.',
+      pilot_err: 'Could not send the application. Please try again in a moment.',
+      pilot_need: 'Enter the depositor name and a valid email.',
+      pilot_sent: 'Received',
       license: 'Licence / activation code',
       activate: 'Activate',
       license_none: 'No code activated yet.',
@@ -1220,6 +1245,8 @@
     verifyGumroadLicense: verifyGumroadLicense,
     GUMROAD_URL: GUMROAD_URL,
     GUMROAD_PRODUCT_ID: GUMROAD_PRODUCT_ID,
+    SERVER_URL: SERVER_URL,
+    PILOT_PLANS: PILOT_PLANS,
     trialInfo: trialInfo,
     isPremium: isPremium,
     healthTips: healthTips,
@@ -1738,7 +1765,7 @@
     state.ownerAlerts[dose.key] = now.getTime();
     saveState();
     var hook = (state.settings.webhook || '').trim();
-    if (hook && isPremium(state, now)) {
+    if (isPremium(state, now)) {
       postWebhook(hook, dose, body);
     } else {
       /* 웹훅이 없으면 화면에서 보호자에게 보낼 수 있게 제안한다 */
@@ -1749,15 +1776,18 @@
   }
 
   function postWebhook(url, dose, body) {
+    var target = String(url || '').trim() || SERVER_URL;
+    var guardian = state.guardians[0] || {};
     try {
-      fetch(url, {
+      fetch(target, {
         method: 'POST',
         mode: 'no-cors',
         headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
         body: JSON.stringify({
+          action: 'caregiver_alert',
           app: 'CarePill',
           type: 'missed_dose',
-          to: (state.guardians[0] || {}).email || '',
+          to: guardian.email || '',
           subject: '[CarePill] ' + (lang === 'ko' ? '미복용 알림' : 'Missed dose alert') + ' — ' + (dose ? dose.name : ''),
           body: body,
           medicine: dose ? dose.name : '',
@@ -1766,6 +1796,26 @@
         })
       }).catch(function () { /* 네트워크 없음 */ });
     } catch (e) { /* fetch 미지원 */ }
+  }
+
+  /* 국내 파일럿 신청: 서버에 접수 → 접수 안내 메일 → 입금 확인 후 코드 자동 발급.
+     응답을 받아 사용자에게 정확히 알려 주는 것이 목적이라 cors fetch 를 먼저 쓰고,
+     응답을 읽을 수 없으면 no-cors 로 보내고 접수 요청을 보냈다고만 알린다. */
+  function sendPilotRequest(payload) {
+    var body = JSON.stringify(payload);
+    return fetch(SERVER_URL, {
+      method: 'POST',
+      mode: 'cors',
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      body: body
+    }).then(function (r) { return r.json(); }).catch(function () {
+      return fetch(SERVER_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: body
+      }).then(function () { return { ok: true, soft: true }; });
+    });
   }
 
   /* 보호자에게 보낼 문자·메일 주소 만들기 (순수 함수) */
@@ -2360,8 +2410,41 @@
       var dose = (nextDose(state, new Date())) || null;
       var body = ownerMessage(state, dose, new Date());
       var hook = (state.settings.webhook || '').trim();
-      if (hook) postWebhook(hook, dose, body);
+      postWebhook(hook, dose, body);
       toast(t('guardian_test'), 'ok');
+    });
+
+    $('btnPilotSubmit').addEventListener('click', function () {
+      var name = ($('pilotName').value || '').trim();
+      var email = ($('pilotEmail').value || '').trim();
+      var planSel = $('pilotPlan');
+      var plan = planSel ? planSel.value : 'monthly';
+      var amount = 0;
+      for (var i = 0; i < PILOT_PLANS.length; i++) if (PILOT_PLANS[i].plan === plan) amount = PILOT_PLANS[i].amountKrw;
+      var msgBox = $('pilotState');
+      function say(text, cls) { msgBox.textContent = text; msgBox.className = 'hint ' + (cls || ''); }
+      if (name.length < 2 || !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) { say(t('pilot_need'), 'err'); return; }
+      var btn = $('btnPilotSubmit');
+      if (btn.disabled) return;
+      btn.disabled = true;
+      say(t('pilot_sending'));
+      sendPilotRequest({
+        action: 'pilot_request', app: 'CarePill', plan: plan, amountKrw: amount,
+        depositorName: name, email: email
+      }).then(function (res) {
+        btn.disabled = false;
+        if (res && (res.ok || res.soft)) {
+          say(t('pilot_ok', { email: email }), 'ok');
+          $('pilotName').value = '';
+        } else if (res && res.error === 'AMOUNT_MISMATCH') {
+          say(t('pilot_err'), 'err');
+        } else {
+          say(t('pilot_err'), 'err');
+        }
+      }).catch(function () {
+        btn.disabled = false;
+        say(t('pilot_err'), 'err');
+      });
     });
 
     $('btnActivate').addEventListener('click', function () {

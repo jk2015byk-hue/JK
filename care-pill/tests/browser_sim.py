@@ -485,10 +485,44 @@ with sync_playwright() as p:
         return "missed_dose webhook sent"
     T("E33 미복용 → 보호자 자동 메일 웹훅 발송(Plus)", webhook_alert)
 
-    def manual_alert_banner():
+    def default_hook_alert():
+        """Plus + 웹훅 칸이 비어 있음 → 연결된 기본 서버로 자동 발송돼야 한다."""
         page.evaluate("""() => {
             const st = JSON.parse(localStorage.getItem('carepill.state.v1'));
             st.settings.webhook = '';
+            st.ownerAlerts = {};
+            localStorage.setItem('carepill.state.v1', JSON.stringify(st));
+        }""")
+        seen2 = {}
+
+        def handler(route):
+            try:
+                seen2["url"] = route.request.url
+                seen2["body"] = route.request.post_data
+            except Exception:
+                seen2["body"] = None
+            route.fulfill(status=200, content_type="text/plain", body="ok")
+
+        page.route("https://script.google.com/**", handler)
+        page.reload(wait_until="load")
+        page.wait_for_timeout(2500)
+        page.unroute("https://script.google.com/**")
+        body = seen2.get("body") or ""
+        payload = json.loads(body) if body else {}
+        ok(body, "default server not called")
+        ok("/exec" in (seen2.get("url") or ""), seen2.get("url") or "")
+        ok(payload.get("action") == "caregiver_alert", str(payload)[:120])
+        ok(payload.get("to") == "son@example.com", str(payload.get("to")))
+        return "default server used"
+    T("E34 웹훅 칸이 비어도 기본 서버로 보호자 알림 발송(Plus)", default_hook_alert)
+
+    def manual_alert_banner():
+        """무료(라이선스 없음) + 웹훅 없음 → 화면에서 직접 보낼 수 있게 제안."""
+        page.evaluate("""() => {
+            const st = JSON.parse(localStorage.getItem('carepill.state.v1'));
+            st.settings.webhook = '';
+            st.license = null;
+            st.trialStart = new Date(Date.now() - 30 * 86400000).toISOString();
             st.ownerAlerts = {};
             localStorage.setItem('carepill.state.v1', JSON.stringify(st));
         }""")
@@ -498,7 +532,7 @@ with sync_playwright() as p:
         ok(page.is_visible("#ownerAlertBanner"), "banner hidden")
         ok("보호자" in txt or "알릴까요" in txt, txt[:80])
         return txt[:60].replace("\n", " ")
-    T("E34 웹훅이 없으면 화면에서 보호자 알림을 제안", manual_alert_banner)
+    T("E35 무료 플랜·웹훅 없음: 화면에서 보호자 알림 제안", manual_alert_banner)
 
     # ---------- 태블릿 ----------
     tctx, tpage = new_page(browser, mobile=False)
