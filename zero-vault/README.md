@@ -11,7 +11,7 @@
 | 구분 | 내용 |
 |---|---|
 | 마스터 비밀번호 | 영문 대문자 + 소문자 + 숫자 + 특수문자 4종 모두 + **12자 이상** (실시간 5개 조건 체크, 등록·잠금 해제 모두 적용) |
-| 저장 | **Zero-Server** — 외부 전송 0 (`connect-src 'none'`), 기기 내부 `IndexedDB`만 사용 |
+| 저장 | **Zero-Server** — 금고 데이터는 외부 전송 0 (CSP `connect-src`는 Gumroad 라이선스 확인 API `https://api.gumroad.com` 하나만 허용), 기기 내부 `IndexedDB`만 사용 |
 | 암호화 | `PBKDF2-HMAC-SHA256` 310,000회 + 16바이트 랜덤 솔트로 KEK 유도 → `AES-256-GCM`으로 랜덤 DEK(256bit) 래핑 → **파일 본문(바이너리)·파일명·MIME·크기·생성일 메타·폴더명 전체**를 DEK로 암호화. 레코드 id를 AAD로 바인딩해 다른 레코드로의 치환을 차단 |
 | 자동 잠금 | 화면 이탈(`visibilitychange`) 시 즉시 키 참조 해제·복호화 캐시/Blob URL 폐기, 비활성 타이머 1/3/5분 |
 | 비번 분실 | 복구·재설정 없음(Zero-Knowledge). '비밀번호 분실 → 금고 전체 영구 삭제' 또는 연속 오류 10회 시 IndexedDB 레코드 덮어쓰기→전체 삭제→`deleteDatabase` + LocalStorage/SessionStorage/CacheStorage 삭제 |
@@ -29,19 +29,21 @@
 ## 무료 체험·요금제 (확정안)
 
 - **첫 실행 즉시 7일 무료 체험** — 결제 정보·카드 등록 없음, 헤더에 남은 일수 배지 표시.
-- 주간 $4.99 / 월간 $9.99 / 연간 $29.99 / 평생 $59.99 (7일 무료 체험 $0).
+- 월간 $9.99 / 연간 $29.99 (7일 무료 체험 $0). Gumroad 멤버십은 주간 반복 결제와 평생(일회성) 티어를 지원하지 않아 이 두 요금제는 현재 판매하지 않습니다(평생은 일회성 상품을 따로 만들면 추가 가능).
 - 시중 참고(2026 기준): Keepsafe $9.99~$12.99/월·$23.99~$35.99/년, LockMyPix $3.99/주·$7.99~$11.99/월·$189.99 평생, Cryptomator 모바일 €29.99 1회(할인 €14.99).
 - 7일 경과 후에도 기존 파일 보기·내보내기·삭제는 허용, **신규 업로드만** 라이선스 입력 안내.
-- 라이선스 키 형식: `ZV-XXXX-XXXX-XXXX`. 결제는 앱에서 처리하지 않으며 카드 정보를 수집하지 않음. 키 형식 검증은 오프라인(기기 내)으로만 수행 — 실제 결제·키 발급 연동은 별도 판매 채널 구축 시 연결.
+- 해외 결제(Gumroad): 구독 상품 <https://jkstudio2026.gumroad.com/l/zerovault-pro> — 결제하면 Gumroad가 이메일로 라이선스 키(`XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX`)를 보내고, 앱에 입력하면 `https://api.gumroad.com/v2/licenses/verify`로 한 번 확인(`increment_uses_count=false`, 환불·해지·구독 종료 확인)한 뒤 활성화되며 하루에 한 번 조용히 다시 확인합니다. (Gumroad 상품 ID `2hROqe9BnP1s35HjPjWJjA==`)
+- 테스트용 키 형식 `ZV-XXXX-XXXX-XXXX`는 종전처럼 기기에서 형식만 확인합니다.
+- 결제는 앱에서 처리하지 않으며 카드 정보를 수집하지 않습니다.
 
 ## 보안 구조
 
-- strict CSP: `default-src 'none'; script-src 'sha256-…'; style-src 'sha256-…'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'self' blob:; img-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'`
+- strict CSP: `default-src 'none'; script-src 'sha256-…'; style-src 'sha256-…'; connect-src https://api.gumroad.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'self' blob:; img-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'`
 - inline `<script>`/`<style>` 1개씩, SHA-256 해시 일치 (`tools/build_csp.py`로 주입·검증)
 - 동적 출력 전부 `textContent`/DOM 생성 (innerHTML·eval·new Function 0건)
 - ES5 문법 (acorn ecmaVersion 5 파싱 통과)
 - 회사명 표기 0건 (코드·매니페스트·서비스워커에 미포함)
-- 외부 리소스·외부 전송 0건 (`sw.js`는 같은 scope의 앱 셸만 캐시)
+- 외부 리소스 0건, 외부 전송은 라이선스 키 활성화/일일 재확인 때의 Gumroad API 호출 하나뿐 (`sw.js`는 같은 scope의 앱 셸만 캐시)
 
 ## 검증
 

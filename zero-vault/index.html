@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-x2c7aUvNIeaTeG+9R6ZMMfWiXlE67/fTq47yWtGPFGQ='; style-src 'sha256-GzkNSQn8cYiR0iCsENIb19lYSfOCdZ0zpY4rWfJgreg='; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'self' blob:; media-src 'none'; font-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-X9I93ZL5dfJs4ydjJgyyZGkPAaTmK1UfS1ayPYGCF1w='; style-src 'sha256-sk8FmJB5K9742LPhemcoUNuXauRIKkBaVS3Zw+nU56I='; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com https://api.gumroad.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'self' blob:; media-src 'none'; font-src 'self'">
 <title>ZeroVault — 안전금고</title>
 <meta name="description" content="기기 안에서만 PBKDF2-HMAC-SHA256 + AES-256-GCM으로 파일·파일명·폴더명을 암호화하는 개인 안전금고. 금고 안의 파일과 비밀번호는 외부 전송 0(Zero-Server). 비밀번호 복구 불가(Zero-Knowledge).">
 <meta name="referrer" content="no-referrer">
@@ -193,6 +193,8 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
 .compbox h3{font-size:.86rem;color:var(--ink2);margin-bottom:4px}
 .compbox p{font-size:.8rem;color:var(--muted);line-height:1.5}
 .licbox{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+.licbuy{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.licbuy .btn{text-decoration:none}
 .licbox h3{font-size:.95rem;margin-bottom:8px}
 .licrow{display:flex;gap:8px;flex-wrap:wrap}
 .licrow input{flex:1 1 200px;text-transform:uppercase;letter-spacing:1px}
@@ -231,7 +233,7 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
   .file-acts{flex-wrap:nowrap}
 }
 @media (min-width:1024px){
-  .plans{grid-template-columns:repeat(5,1fr)}
+  .plans{grid-template-columns:repeat(3,1fr)}
 }
 @media (max-width:520px){
   .file-row{flex-wrap:wrap}
@@ -406,6 +408,10 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
     <p class="desc" data-i18n="licSub">결제 정보·카드 등록 없이 첫 실행부터 7일 무료 체험. 체험이 끝나도 기존 파일은 그대로 보기·내보내기·삭제할 수 있고, 새 업로드만 라이선스가 필요합니다.</p>
     <p id="licStatus" class="msg msg-ok"></p>
     <div id="licPlans" class="plans"></div>
+    <div class="licbuy">
+      <a id="licBuyBtn" class="btn btn-primary btn-block" href="https://jkstudio2026.gumroad.com/l/zerovault-pro" target="_blank" rel="noopener noreferrer" data-i18n="licBuy">Gumroad에서 결제하기 (월 $9.99 · 연 $29.99)</a>
+      <p class="muted" data-i18n="licBuyNote">Gumroad 결제 페이지에서 카드 또는 PayPal(USD)로 결제하면 라이선스 키가 이메일로 발급됩니다. 받은 키를 아래에 입력해 주세요.</p>
+    </div>
     <div class="compbox">
       <h3 id="licCompTitle"></h3>
       <p id="licCompText"></p>
@@ -556,6 +562,13 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
   var AAD_FOLDER = 'zv:folder:';
   var LIC_RE = /^ZV-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
   var KEY_RE = /^ZV-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
+  /* 해외 USD 결제: Gumroad 상품 페이지와 라이선스 확인 API */
+  var GUMROAD_KEY_RE = /^[A-Z0-9]{8}-[A-Z0-9]{8}-[A-Z0-9]{8}-[A-Z0-9]{8}$/;
+  var GUMROAD_URL = 'https://jkstudio2026.gumroad.com/l/zerovault-pro';
+  var GUMROAD_PRODUCT_ID = '2hROqe9BnP1s35HjPjWJjA==';
+  var GUMROAD_LIFETIME_URL = 'https://jkstudio2026.gumroad.com/l/zerovault-pro-lifetime';
+  var GUMROAD_LIFETIME_PRODUCT_ID = 'REPLACE_GUMROAD_LIFETIME_PRODUCT_ID';
+  var GUMROAD_VERIFY_URL = 'https://api.gumroad.com/v2/licenses/verify';
 
   /* =====================================================================
      i18n dictionary
@@ -667,6 +680,8 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
       planWeeklyName: '주간',
       planWeeklyPrice: '$4.99',
       planWeeklyPer: '/주',
+      licBuy: 'Gumroad에서 결제하기 (월 $9.99 · 연 $29.99)',
+      licBuyNote: 'Gumroad 결제 페이지에서 카드 또는 PayPal(USD)로 결제하면 라이선스 키가 이메일로 발급됩니다. 받은 키를 아래에 입력해 주세요.',
       planMonthlyName: '월간',
       planMonthlyPrice: '$9.99',
       planMonthlyPer: '/월',
@@ -685,11 +700,14 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
       licStatusExpired: '현재 상태: 무료 체험 만료 — 새 업로드에 라이선스가 필요합니다.',
       licStatusPro: '현재 상태: PRO 라이선스 활성 ({date} 활성화)',
       licKeyLabel: '라이선스 키',
-      licKeyPh: 'ZV-XXXX-XXXX-XXXX',
+      licKeyPh: 'Gumroad 키 또는 ZV-XXXX-XXXX-XXXX',
       licBtn: '라이선스 활성화',
       licOk: '라이선스가 활성화되었습니다. 새 업로드가 가능합니다.',
       licBad: '키 형식이 올바르지 않습니다. 예: ZV-ABCD-1234-EFGH',
-      licNote: '결제는 이 앱에서 처리하지 않으며 카드 정보를 수집하지 않습니다. 구매 후 발급받은 라이선스 키를 입력하면 이 기기에서 오프라인으로 형식을 확인해 활성화합니다.',
+      licChecking: 'Gumroad에서 라이선스 키를 확인하는 중…',
+      licNet: 'Gumroad 확인 서버에 연결할 수 없어요. 인터넷 연결을 확인하고 다시 시도해 주세요.',
+      licRevoked: '이 라이선스 키는 환불·해지되어 사용할 수 없어요. 새 키를 등록해 주세요.',
+      licNote: '결제는 이 앱에서 처리하지 않으며 카드 정보를 수집하지 않습니다. Gumroad에서 구매 후 받은 라이선스 키(8자리-8자리-8자리-8자리)를 입력하면 Gumroad에 한 번 확인한 뒤 활성화되고, 하루에 한 번 갱신 상태를 다시 확인합니다. (테스트용 키 ZV-XXXX-XXXX-XXXX는 기기에서 형식만 확인)',
       pilotTitle: '국내 파일럿 신청 (계좌이체)',
       pilotLead: '국내에서는 계좌이체 파일럿으로 먼저 시작합니다. 신청하면 입금 안내와 접수 확인 메일을 보내 드리고, 입금이 확인되면 라이선스 키가 자동으로 발송됩니다.',
       pilotNamePh: '입금자명',
@@ -732,7 +750,7 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
       importErr: '백업 파일(.zvault)을 읽을 수 없거나 형식이 올바르지 않습니다.',
       importPendingUnlock: '백업 파일을 확인했습니다. 잠금 해제 후 가져오기가 계속됩니다.',
       setRisksTitle: '위험사항 및 도움말',
-      helpText: 'ZeroVault는 Zero-Server · Zero-Knowledge 방식입니다. 비밀번호와 키는 이 기기 밖으로 나가지 않으며, PBKDF2-HMAC-SHA256(310,000회)으로 키를 유도해 AES-256-GCM으로 파일 본문·파일명·폴더명을 모두 암호화합니다. 금고 안의 파일과 비밀번호는 외부로 전송하지 않습니다. 다만 국내 파일럿 신청서(이름·이메일)는 신청 버튼을 눌렀을 때만 전송됩니다(connect-src: script.google.com).',
+      helpText: 'ZeroVault는 Zero-Server · Zero-Knowledge 방식입니다. 비밀번호와 키는 이 기기 밖으로 나가지 않으며, PBKDF2-HMAC-SHA256(310,000회)으로 키를 유도해 AES-256-GCM으로 파일 본문·파일명·폴더명을 모두 암호화합니다. 금고 안의 파일과 비밀번호는 외부로 전송하지 않습니다. 다만 국내 파일럿 신청서(이름·이메일)는 신청 버튼을 눌렀을 때만 전송됩니다(connect-src: script.google.com). Gumroad 라이선스 키 확인(api.gumroad.com)만 추가로 호출합니다.',
       setDangerTitle: '위험 구역',
       wipeBtn: '금고 전체 영구 삭제 (초기화)',
       wipeConfirmTitle: '금고 전체 영구 삭제',
@@ -850,6 +868,8 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
       planWeeklyName: 'Weekly',
       planWeeklyPrice: '$4.99',
       planWeeklyPer: '/week',
+      licBuy: 'Buy on Gumroad (monthly $9.99 · yearly $29.99)',
+      licBuyNote: 'Pay by card or PayPal (USD) on the Gumroad checkout page and your licence key is emailed to you. Paste the key below.',
       planMonthlyName: 'Monthly',
       planMonthlyPrice: '$9.99',
       planMonthlyPer: '/month',
@@ -868,11 +888,14 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
       licStatusExpired: 'Status: trial expired — a license is required for new uploads.',
       licStatusPro: 'Status: PRO license active (activated {date})',
       licKeyLabel: 'License key',
-      licKeyPh: 'ZV-XXXX-XXXX-XXXX',
+      licKeyPh: 'Gumroad key or ZV-XXXX-XXXX-XXXX',
       licBtn: 'Activate license',
       licOk: 'License activated. New uploads are available.',
       licBad: 'Invalid key format. Example: ZV-ABCD-1234-EFGH',
-      licNote: 'Payment is not processed in this app and no card data is collected. Enter the license key issued after purchase; it is verified offline on this device.',
+      licChecking: 'Checking the licence key with Gumroad…',
+      licNet: 'Could not reach Gumroad to verify the key. Check your connection and try again.',
+      licRevoked: 'This licence key was refunded or ended. Please enter a new key.',
+      licNote: 'Payment is not processed in this app and no card data is collected. Enter the licence key (8-8-8-8 characters) issued after your Gumroad purchase; it is confirmed once with Gumroad, then re-checked once a day. (Test keys ZV-XXXX-XXXX-XXXX are only format-checked on this device.)',
       pilotTitle: 'Korea pilot (bank transfer)',
       pilotLead: 'In Korea we start with a bank-transfer pilot. Apply here and we email the deposit details and a confirmation; once the deposit is matched, your license key is sent automatically.',
       pilotNamePh: 'Depositor name',
@@ -915,7 +938,7 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
       importErr: 'Could not read the .zvault backup or the format is invalid.',
       importPendingUnlock: 'Backup file checked. Import will continue after you unlock.',
       setRisksTitle: 'Risks & help',
-      helpText: 'ZeroVault is Zero-Server and Zero-Knowledge. Password and keys never leave this device; keys are derived with PBKDF2-HMAC-SHA256 (310,000 iterations) and file bodies, file names and folder names are all encrypted with AES-256-GCM. Files and passwords inside the vault are never sent anywhere. Only the optional Korea pilot application (name and email) is sent, and only when you press Apply (connect-src: script.google.com).',
+      helpText: 'ZeroVault is Zero-Server and Zero-Knowledge. Password and keys never leave this device; keys are derived with PBKDF2-HMAC-SHA256 (310,000 iterations) and file bodies, file names and folder names are all encrypted with AES-256-GCM. Files and passwords inside the vault are never sent anywhere. Only the optional Korea pilot application (name and email) is sent, and only when you press Apply (connect-src: script.google.com), plus the Gumroad licence-key check (api.gumroad.com).',
       setDangerTitle: 'Danger zone',
       wipeBtn: 'Permanently delete the entire vault (reset)',
       wipeConfirmTitle: 'Permanently delete the entire vault',
@@ -1081,7 +1104,72 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
   }
   function validateLicenseKey(k) {
     if (typeof k !== 'string') return false;
-    return LIC_RE.test(k.trim().toUpperCase());
+    var s = k.trim().toUpperCase();
+    return LIC_RE.test(s) || GUMROAD_KEY_RE.test(s);
+  }
+  function gumroadKey(k) {
+    if (typeof k !== 'string') return '';
+    var s = k.trim().toUpperCase().replace(/[\s_]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+    return GUMROAD_KEY_RE.test(s) ? s : '';
+  }
+  /* Gumroad이 돌려준 purchase가 지금도 유효한지 판단 */
+  function checkGumroadPurchase(p, nowMs) {
+    if (!p || typeof p !== 'object') return { ok: false, reason: 'invalid' };
+    if (p.refunded || p.disputed || p.chargeback) return { ok: false, reason: 'revoked' };
+    var t = nowMs || Date.now();
+    var ends = [p.subscription_ended_at, p.subscription_cancelled_at, p.subscription_failed_at];
+    for (var i = 0; i < ends.length; i++) {
+      if (ends[i]) {
+        var ts = Date.parse(ends[i]);
+        if (!isNaN(ts) && ts <= t) return { ok: false, reason: 'ended' };
+      }
+    }
+    return { ok: true };
+  }
+  function gumroadConfigured() {
+    return gumroadProductIds().length > 0;
+  }
+  function gumroadProductIds() {
+    var ids = [];
+    if (GUMROAD_PRODUCT_ID && GUMROAD_PRODUCT_ID.indexOf('REPLACE') !== 0) ids.push(GUMROAD_PRODUCT_ID);
+    if (GUMROAD_LIFETIME_PRODUCT_ID && GUMROAD_LIFETIME_PRODUCT_ID.indexOf('REPLACE') !== 0) ids.push(GUMROAD_LIFETIME_PRODUCT_ID);
+    return ids;
+  }
+  /* Gumroad 라이선스 API 호출. fetchFn을 넘기면 테스트에서 가짜 응답을 쓸 수 있다.
+     구독 상품(product_id)과 평생 상품(lifetime product_id) 순서로 확인한다. */
+  function verifyGumroadLicense(key, fetchFn) {
+    var k = gumroadKey(key);
+    if (!k) return Promise.resolve({ ok: false, reason: 'format' });
+    var ids = gumroadProductIds();
+    if (!ids.length) return Promise.resolve({ ok: false, reason: 'config' });
+    var doFetch = fetchFn || (typeof fetch === 'function' ? fetch : null);
+    if (!doFetch) return Promise.resolve({ ok: false, reason: 'network' });
+    function one(pid) {
+      var body = 'product_id=' + encodeURIComponent(pid)
+        + '&license_key=' + encodeURIComponent(k)
+        + '&increment_uses_count=false';
+      return doFetch(GUMROAD_VERIFY_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: body
+      }).then(function (r) {
+        if (!r || typeof r.json !== 'function') return { ok: false, reason: 'invalid' };
+        return r.json().then(function (j) {
+          if (!j || j.success !== true) return { ok: false, reason: 'invalid' };
+          var c = checkGumroadPurchase(j.purchase, Date.now());
+          if (!c.ok) return c;
+          return { ok: true, email: (j.purchase && j.purchase.email) || '', productId: pid };
+        }, function () { return { ok: false, reason: 'invalid' }; });
+      }, function () { return { ok: false, reason: 'network' }; });
+    }
+    function step(i, lastReason) {
+      if (i >= ids.length) return Promise.resolve({ ok: false, reason: lastReason || 'invalid' });
+      return one(ids[i]).then(function (res) {
+        if (res.ok || res.reason === 'network' || res.reason === 'revoked' || res.reason === 'ended') return res;
+        return step(i + 1, res.reason);
+      });
+    }
+    return step(0, null);
   }
 
   function updatePwChecklist() {
@@ -2172,10 +2260,8 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
      ===================================================================== */
   var PLANS = [
     { id: 'trial', nameK: 'planTrialName', priceK: 'planTrialPrice', perK: 'planTrialPer', badgeK: 'planTrialBadge' },
-    { id: 'weekly', nameK: 'planWeeklyName', priceK: 'planWeeklyPrice', perK: 'planWeeklyPer' },
     { id: 'monthly', nameK: 'planMonthlyName', priceK: 'planMonthlyPrice', perK: 'planMonthlyPer' },
-    { id: 'yearly', nameK: 'planYearlyName', priceK: 'planYearlyPrice', perK: 'planYearlyPer', badgeK: 'planYearlyBadge', hot: true },
-    { id: 'lifetime', nameK: 'planLifeName', priceK: 'planLifePrice', perK: 'planLifePer', badgeK: 'planLifeBadge' }
+    { id: 'yearly', nameK: 'planYearlyName', priceK: 'planYearlyPrice', perK: 'planYearlyPer', badgeK: 'planYearlyBadge', hot: true }
   ];
 
   function renderLicense() {
@@ -2216,12 +2302,38 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
       msg.textContent = t('licBad');
       return false;
     }
-    state.cfg.license = {
-      key: k.slice(0, 3) + '-••••-••••-' + k.slice(-4),
-      plan: 'pro',
-      active: true,
-      activatedAt: Date.now()
-    };
+    var gk = gumroadKey(k);
+    if (gk) {
+      if (!gumroadConfigured()) {
+        msg.className = 'msg msg-err';
+        msg.textContent = t('licBad');
+        return false;
+      }
+      if ($('licBtn').disabled) return false;
+      $('licBtn').disabled = true;
+      msg.className = 'msg';
+      msg.textContent = t('licChecking');
+      verifyGumroadLicense(gk).then(function (v) {
+        $('licBtn').disabled = false;
+        if (!v.ok) {
+          msg.className = 'msg msg-err';
+          if (v.reason === 'network' || v.reason === 'config') msg.textContent = t('licNet');
+          else if (v.reason === 'revoked' || v.reason === 'ended') msg.textContent = t('licRevoked');
+          else msg.textContent = t('licBad');
+          return;
+        }
+        finishActivate(gk, 'gumroad');
+      });
+      return true;
+    }
+    return finishActivate(k, 'pilot');
+  }
+
+  function finishActivate(k, source) {
+    var msg = $('licMsg');
+    state.cfg.license = source === 'gumroad'
+      ? { key: k, plan: 'pro', active: true, source: 'gumroad', activatedAt: Date.now(), verifiedAt: Date.now() }
+      : { key: k.slice(0, 3) + '-••••-••••-' + k.slice(-4), plan: 'pro', active: true, source: 'pilot', activatedAt: Date.now() };
     saveCfg();
     $('licInput').value = '';
     msg.className = 'msg msg-ok';
@@ -2231,6 +2343,23 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
     renderList();
     toast(t('licOk'));
     return true;
+  }
+
+  /* Gumroad 키는 하루에 한 번 조용히 다시 확인한다(환불·종료된 구독이면 PRO를 끈다). */
+  function recheckGumroadLicense() {
+    var lic = state.cfg && state.cfg.license;
+    if (!lic || !lic.active || lic.source !== 'gumroad') return;
+    var last = lic.verifiedAt || lic.activatedAt || 0;
+    if (Date.now() - last < DAY_MS) return;
+    verifyGumroadLicense(lic.key).then(function (v) {
+      if (v.ok) { lic.verifiedAt = Date.now(); saveCfg(); return; }
+      if (v.reason !== 'revoked' && v.reason !== 'ended') return;
+      state.cfg.license = { key: lic.key, plan: 'pro', active: false, source: 'gumroad', revokedAt: Date.now(), reason: v.reason };
+      saveCfg();
+      updateTrialBadge();
+      if (state.unlocked) renderList();
+      toast(t('licRevoked'));
+    });
   }
 
   /* =====================================================================
@@ -2583,6 +2712,7 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
         showScreen('setup');
         showBootNotice();
       }
+      recheckGumroadLicense();
       var vers = document.querySelectorAll('.verText');
       for (var i = 0; i < vers.length; i++) vers[i].textContent = 'v' + VERSION;
       if ($('verSetup')) $('verSetup').textContent = 'v' + VERSION;
@@ -2614,6 +2744,13 @@ input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0
     passwordChecks: passwordChecks,
     isStrongPassword: isStrongPassword,
     validateLicenseKey: validateLicenseKey,
+    gumroadKey: gumroadKey,
+    checkGumroadPurchase: checkGumroadPurchase,
+    verifyGumroadLicense: verifyGumroadLicense,
+    GUMROAD_URL: GUMROAD_URL,
+    GUMROAD_PRODUCT_ID: GUMROAD_PRODUCT_ID,
+    GUMROAD_LIFETIME_URL: GUMROAD_LIFETIME_URL,
+    GUMROAD_LIFETIME_PRODUCT_ID: GUMROAD_LIFETIME_PRODUCT_ID,
     b64: b64,
     unb64: unb64,
     createVault: createVault,
