@@ -1,44 +1,38 @@
 {
- "date": "2026-12-19",
- "generatedAt": "2026-12-19T06:40:00+09:00",
+ "date": "2026-12-20",
+ "generatedAt": "2026-12-20T06:45:00+09:00",
  "source": "koreatimes.co.kr",
  "todayCount": 10,
  "items": [
   {
-   "title": "AI's turbulent 2026: Rogue agents, an intensifying US-China tech race and Nvidia's scandal",
-   "url": "https://www.koreatimes.co.kr/world/20261219/ais-turbulent-2026-rogue-agents-an-intensifying-us-china-tech-race-and-nvidias-scandal",
+   "title": "Trump urges Korea to expand chip investment to narrow $90 bil. trade deficit: Seoul official",
+   "url": "https://www.koreatimes.co.kr/foreignaffairs/20261219/trump-urges-korea-to-expand-chip-investment-to-narrow-90-bil-trade-deficit-seoul-official",
    "date": "2026-12-19",
-   "section": "world"
+   "section": "foreignaffairs"
   },
   {
-   "title": "Korea updates inflation yardstick to capture changing consumer habits",
-   "url": "https://www.koreatimes.co.kr/economy/policy/20261218/korea-updates-inflation-yardstick-to-capture-changing-consumer-habits",
-   "date": "2026-12-18",
-   "section": "economy"
-  },
-  {
-   "title": "Japan overhauls defense strategy due to 'strong sense of crisis'",
-   "url": "https://www.koreatimes.co.kr/world/20261218/japan-overhauls-defense-strategy-due-to-strong-sense-of-crisis",
-   "date": "2026-12-18",
-   "section": "world"
-  },
-  {
-   "title": "Korea to double maximum prison term for hackers to 20 years",
-   "url": "https://www.koreatimes.co.kr/business/tech-science/20261218/korea-to-double-maximum-prison-term-for-hackers-to-20-years",
-   "date": "2026-12-18",
-   "section": "business"
-  },
-  {
-   "title": "Inside 'young 40s' debate: Some middle-aged Koreans feel unfairly targeted by youth culture",
-   "url": "https://www.koreatimes.co.kr/lifestyle/20261219/inside-young-40s-debate-some-middle-aged-koreans-feel-unfairly-targeted-by-youth-culture",
-   "date": "2026-12-19",
-   "section": "lifestyle"
-  },
-  {
-   "title": "Trump says he may meet Kim Jong-un next year",
-   "url": "https://www.koreatimes.co.kr/southkorea/politics/20261219/trump-says-he-may-meet-kim-jong-un-next-year",
+   "title": "'No motorcycle' rule at luxury apartment complex sparks dispute with delivery riders",
+   "url": "https://www.koreatimes.co.kr/southkorea/society/20261219/no-motorcycle-rule-at-luxury-apartment-complex-sparks-dispute-with-delivery-riders",
    "date": "2026-12-19",
    "section": "southkorea"
+  },
+  {
+   "title": "1 unconscious, 5 seriously injured after hotel fire in Daejeon",
+   "url": "https://www.koreatimes.co.kr/southkorea/20261219/1-unconscious-5-seriously-injured-after-hotel-fire-in-daejeon",
+   "date": "2026-12-19",
+   "section": "southkorea"
+  },
+  {
+   "title": "Earning a year's salary in 5 days: Is Korean baseball's spending spree sustainable?",
+   "url": "https://www.koreatimes.co.kr/sports/20261219/earning-a-years-salary-in-5-days-is-korean-baseballs-spending-spree-sustainable",
+   "date": "2026-12-19",
+   "section": "sports"
+  },
+  {
+   "title": "BTS expresses condolences over killing of Chinese man in New York",
+   "url": "https://www.koreatimes.co.kr/entertainment/k-pop/20261219/bts-expresses-condolences-over-killing-of-chinese-man-in-new-york",
+   "date": "2026-12-19",
+   "section": "entertainment"
   },
   {
    "title": "S. Korean trade minister visits US for talks on non-tariff barriers",
@@ -47,22 +41,28 @@
    "section": "world"
   },
   {
-   "title": "Bank of Korea workers protest against relocation plan",
-   "url": "https://www.koreatimes.co.kr/southkorea/society/20261218/bank-of-korea-workers-protest-against-relocation-plan",
-   "date": "2026-12-18",
-   "section": "southkorea"
-  },
-  {
-   "title": "EU stresses separation of powers after Korea's impeachment of chief justice",
-   "url": "https://www.koreatimes.co.kr/foreignaffairs/20261218/eu-stresses-separation-of-powers-after-koreas-impeachment-of-chief-justice",
-   "date": "2026-12-18",
-   "section": "foreignaffairs"
-  },
-  {
-   "title": "US stocks rally 3rd straight day as companies keep reporting fatter profits",
-   "url": "https://www.koreatimes.co.kr/world/20261219/us-stocks-rally-3rd-straight-day-as-companies-keep-reporting-fatter-profits",
+   "title": "From Kim You-jung to Song Hye-kyo and Suzy, period K-dramas are having a moment",
+   "url": "https://www.koreatimes.co.kr/entertainment/shows-dramas/20261219/from-kim-you-jung-to-song-hye-kyo-and-suzy-period-k-dramas-are-having-a-moment",
    "date": "2026-12-19",
-   "section": "world"
+   "section": "entertainment"
+  },
+  {
+   "title": "[Interview] P&G Korea pivots to bet on people in AI era",
+   "url": "https://www.koreatimes.co.kr/business/companies/20261219/pg-korea-pivots-to-bet-on-people-in-ai-era",
+   "date": "2026-12-19",
+   "section": "business"
+  },
+  {
+   "title": "Why Koreans in their 20s and 30s are heading to Namdaemun Market with bath baskets",
+   "url": "https://www.koreatimes.co.kr/lifestyle/20261219/why-koreans-in-their-20s-and-30s-are-heading-to-namdaemun-market-with-bath-baskets",
+   "date": "2026-12-19",
+   "section": "lifestyle"
+  },
+  {
+   "title": "Korea updates inflation yardstick to capture changing consumer habits",
+   "url": "https://www.koreatimes.co.kr/economy/policy/20261218/korea-updates-inflation-yardstick-to-capture-changing-consumer-habits",
+   "date": "2026-12-18",
+   "section": "economy"
   }
  ]
 }
