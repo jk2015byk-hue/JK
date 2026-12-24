@@ -772,8 +772,9 @@
     if (urlRaw && !url && status) { status.classList.add('bad'); status.textContent = t('artUrlBad'); }
     var theme = ($('artTheme') && $('artTheme').value) || '';
     var countRaw = ($('artCount') && $('artCount').value) || 'auto';
-    var slidesCount = countRaw === 'auto' ? 'auto' : Math.max(7, Math.min(10, parseInt(countRaw, 10) || 7));
-    var opts = { title: title, body: body, sourceName: srcName, sourceUrl: url, theme: theme, slidesCount: slidesCount };
+    var slidesCount = countRaw === 'auto' ? 'auto' : Math.max(5, Math.min(10, parseInt(countRaw, 10) || 5));
+    var threeLines = !$('artThreeLines') || $('artThreeLines').checked;
+    var opts = { title: title, body: body, sourceName: srcName, sourceUrl: url, theme: theme, slidesCount: slidesCount, threeLines: threeLines };
     var btn = $('btnArticleMake');
     var span = btn.querySelector('span');
     var oldLabel = span.textContent;
@@ -819,8 +820,8 @@
           publisher: srcName || (langDet === 'en' ? 'User-submitted article' : '사용자 입력 기사'),
           publishedAt: null, kind: 'unknown', origin: 'manual'
         }];
-        var targetCount = slidesCount === 'auto' ? (CS_AI.pickArticleSlideCount ? CS_AI.pickArticleSlideCount(m) : 7) : slidesCount;
-        var prompt = CS_AI.buildPrompt({ topic: title || fTitle, lang: langDet, slideCount: targetCount, tone: 'friendly', audience: 'general', facts: facts });
+        var targetCount = slidesCount === 'auto' ? (CS_AI.pickArticleSlideCount ? CS_AI.pickArticleSlideCount(m) : 5) : slidesCount;
+        var prompt = CS_AI.buildPrompt({ topic: title || fTitle, lang: langDet, slideCount: targetCount, tone: 'friendly', audience: 'general', facts: facts, threeLines: threeLines });
         var provider = CS_AI.getActive();
         var key = CS_AI.getKey(provider);
         var model = CS_AI.getModel(provider) || CS_AI.pickDefaultModel(provider, null);
@@ -828,7 +829,7 @@
           var res2 = null;
           if (r && r.ok && r.aiOut) {
             try {
-              res2 = CS_AI.buildFromArticleAi(r.aiOut, { title: title, body: body, sourceName: srcName, sourceUrl: url, theme: theme, lang: langDet, topic: title, slidesCount: targetCount }, { provider: provider, model: r.model || model });
+              res2 = CS_AI.buildFromArticleAi(r.aiOut, { title: title, body: body, sourceName: srcName, sourceUrl: url, theme: theme, lang: langDet, topic: title, slidesCount: targetCount, threeLines: threeLines }, { provider: provider, model: r.model || model });
             } catch (e) { res2 = null; }
           }
           if (res2 && res2.ok) applyAndShow(res2);
@@ -1746,6 +1747,221 @@
     btn.addEventListener('blur', up);
   }
 
+  /* ───────────── v2.5: full preview modal (grid + swipe / 밀어보기) ───────────── */
+  var gal = { open: false, view: 'grid', index: 0, urls: [], gridUrls: [], project: null, lang: '', drag: null, lastFocus: null };
+  var GAL_TYPE_KO = { cover: '표지', point: '핵심', quote: '인용', checklist: '체크리스트', outro: 'AI 고지·CTA' };
+  var GAL_TYPE_EN = { cover: 'Cover', point: 'Key point', quote: 'Quote', checklist: 'Checklist', outro: 'AI notice · CTA' };
+
+  function galSlides() { try { return (APP.state.project && APP.state.project.slides) || []; } catch (e) { return []; } }
+
+  function galTypeLabel(type) {
+    var m = lang() === 'en' ? GAL_TYPE_EN : GAL_TYPE_KO;
+    return m[type] || type || '';
+  }
+
+  /* Render thumbnails for the grid and larger previews for the swipe view with the real renderer. */
+  function renderGalleryThumbs() {
+    var project = APP.state.project;
+    var lg = lang();
+    var thumbs = [], big = [];
+    try { thumbs = CS_SIM.renderThumbs(project, lg, 360); } catch (e) { thumbs = []; }
+    try { big = CS_SIM.renderThumbs(project, lg, 720); } catch (e) { big = []; }
+    gal.urls = big.map(function (x, i) { return (x && x.url) || (thumbs[i] && thumbs[i].url) || ''; });
+    gal.gridUrls = thumbs.map(function (x, i) { return (x && x.url) || gal.urls[i] || ''; });
+    gal.project = project; gal.lang = lg;
+  }
+
+  function renderGalleryGrid() {
+    var pane = $('galleryGridPane'); if (!pane) return;
+    clear(pane);
+    var slides = galSlides();
+    for (var i = 0; i < gal.urls.length; i++) {
+      (function (idx) {
+        var cell = mk('button', 'gallery-cell' + (idx === gal.index ? ' on' : ''));
+        cell.type = 'button'; cell.setAttribute('data-index', String(idx));
+        cell.setAttribute('aria-label', t('galleryDotAria', { i: idx + 1 }));
+        var img = document.createElement('img');
+        img.width = 360; img.height = 450;
+        img.src = gal.gridUrls[idx]; img.alt = 'slide ' + (idx + 1); img.draggable = false;
+        cell.appendChild(img);
+        cell.appendChild(mk('span', 'gallery-cell-tag', (idx + 1) + ' · ' + galTypeLabel((slides[idx] || {}).type)));
+        cell.addEventListener('click', function () { gal.index = idx; setGalleryView('swipe'); });
+        pane.appendChild(cell);
+      })(i);
+    }
+  }
+
+  function renderGalleryDots() {
+    var wrap = $('galleryDots'); if (!wrap) return;
+    clear(wrap);
+    for (var i = 0; i < gal.urls.length; i++) {
+      (function (idx) {
+        var d = mk('button', 'gallery-dot' + (idx === gal.index ? ' on' : ''), idx === gal.index ? '●' : '○');
+        d.type = 'button'; d.setAttribute('data-index', String(idx));
+        d.setAttribute('aria-label', t('galleryDotAria', { i: idx + 1 }));
+        d.addEventListener('click', function () { galleryGo(idx); });
+        wrap.appendChild(d);
+      })(i);
+    }
+  }
+
+  function updateGallerySwipe() {
+    var n = gal.urls.length; if (!n) return;
+    if (gal.index < 0) gal.index = 0;
+    if (gal.index > n - 1) gal.index = n - 1;
+    var img = $('gallerySwipeImg');
+    if (img) { img.src = gal.urls[gal.index]; img.alt = 'slide ' + (gal.index + 1); }
+    var ind = $('galleryIndicator'); if (ind) ind.textContent = (gal.index + 1) + ' / ' + n;
+    var lab = $('gallerySlideLabel');
+    if (lab) { var sl = galSlides()[gal.index] || {}; lab.textContent = t('gallerySlideLabel', { i: gal.index + 1, type: galTypeLabel(sl.type) }); }
+    var prev = $('galleryPrev'), next = $('galleryNext');
+    if (prev) prev.disabled = gal.index <= 0;
+    if (next) next.disabled = gal.index >= n - 1;
+    var dots = document.querySelectorAll('#galleryDots .gallery-dot');
+    for (var i = 0; i < dots.length; i++) {
+      var on = i === gal.index;
+      dots[i].classList.toggle('on', on);
+      dots[i].textContent = on ? '●' : '○';
+      dots[i].setAttribute('aria-current', on ? 'true' : 'false');
+    }
+    var cnt = $('galleryCount'); if (cnt) cnt.textContent = t('galleryCount', { n: n });
+  }
+
+  /* Give the grid explicit 4:5 row tracks from the real cell width (robust across mobile browsers). */
+  function galSizeGrid() {
+    var pane = $('galleryGridPane'); if (!pane) return;
+    var first = pane.querySelector('.gallery-cell'); if (!first) return;
+    var r = first.getBoundingClientRect();
+    if (r.width > 0) pane.style.gridAutoRows = Math.ceil(r.width * 1.25) + 'px';
+  }
+
+  function setGalleryView(view) {
+    gal.view = view === 'swipe' ? 'swipe' : 'grid';
+    var g = $('galleryTabGrid'), s = $('galleryTabSwipe');
+    if (g) { g.classList.toggle('on', gal.view === 'grid'); g.setAttribute('aria-selected', gal.view === 'grid' ? 'true' : 'false'); }
+    if (s) { s.classList.toggle('on', gal.view === 'swipe'); s.setAttribute('aria-selected', gal.view === 'swipe' ? 'true' : 'false'); }
+    setHidden($('galleryGridPane'), gal.view !== 'grid');
+    setHidden($('gallerySwipePane'), gal.view !== 'swipe');
+    var modal = $('galleryPreviewModal'); if (modal) modal.setAttribute('data-view', gal.view);
+    if (gal.view === 'swipe') {
+      updateGallerySwipe();
+    } else {
+      var cells = document.querySelectorAll('#galleryGridPane .gallery-cell');
+      for (var i = 0; i < cells.length; i++) cells[i].classList.toggle('on', i === gal.index);
+      galSizeGrid();
+    }
+  }
+
+  function galleryGo(idx) {
+    var n = gal.urls.length; if (!n) return;
+    gal.index = Math.max(0, Math.min(n - 1, idx));
+    updateGallerySwipe();
+  }
+  function galleryNext() { galleryGo(gal.index + 1); }
+  function galleryPrev() { galleryGo(gal.index - 1); }
+
+  function openGalleryPreview(view, index) {
+    var slides = galSlides();
+    var modal = $('galleryPreviewModal'); if (!modal) return;
+    if (!slides.length) { toast(t('galleryEmpty')); return; }
+    gal.lastFocus = document.activeElement || null;
+    gal.index = (typeof index === 'number' && index >= 0 && index < slides.length) ? index : 0;
+    renderGalleryThumbs();
+    renderGalleryGrid();
+    renderGalleryDots();
+    APP.openModal(modal);
+    gal.open = true;
+    document.body.classList.add('gallery-open');
+    setGalleryView(view || gal.view || 'grid');
+    updateGallerySwipe();
+  }
+
+  function closeGalleryPreview() {
+    var modal = $('galleryPreviewModal');
+    if (modal) setHidden(modal, true);
+    gal.open = false; gal.drag = null;
+    document.body.classList.remove('gallery-open');
+    var img = $('gallerySwipeImg'); if (img) img.style.transform = '';
+    if (gal.lastFocus && gal.lastFocus.focus) { try { gal.lastFocus.focus(); } catch (e) { } }
+  }
+
+  /* Swipe (밀어보기): arrows, keyboard ← →, pointer/touch drag. */
+  function galleryPointerDown(ev) {
+    if (!gal.open || gal.view !== 'swipe') return;
+    if (ev.target && ev.target.closest && ev.target.closest('.gallery-nav')) return;
+    gal.drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY };
+  }
+  function galleryPointerMove(ev) {
+    if (!gal.drag || ev.pointerId !== gal.drag.id) return;
+    var dx = ev.clientX - gal.drag.x;
+    if (Math.abs(dx) > 6) {
+      var img = $('gallerySwipeImg');
+      if (img) img.style.transform = 'translateX(' + Math.round(dx * 0.35) + 'px)';
+    }
+  }
+  function galleryPointerUp(ev) {
+    if (!gal.drag || ev.pointerId !== gal.drag.id) return;
+    var d = gal.drag; gal.drag = null;
+    var img = $('gallerySwipeImg'); if (img) img.style.transform = '';
+    var dx = ev.clientX - d.x, dy = ev.clientY - d.y;
+    if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      if (dx < 0) galleryNext(); else galleryPrev();
+    }
+  }
+  function galleryPointerCancel() {
+    gal.drag = null;
+    var img = $('gallerySwipeImg'); if (img) img.style.transform = '';
+  }
+
+  function galleryKeydown(ev) {
+    if (!gal.open) return;
+    if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); closeGalleryPreview(); return; }
+    if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
+      ev.preventDefault(); ev.stopPropagation();
+      if (gal.view === 'swipe') { if (ev.key === 'ArrowRight') galleryNext(); else galleryPrev(); }
+    }
+  }
+
+  function bindGalleryPreview() {
+    ['btnPreviewTop', 'btnPreviewStage', 'btnPreviewArt'].forEach(function (id) {
+      var b = $(id); if (b) b.addEventListener('click', function () { openGalleryPreview('grid'); });
+    });
+    if ($('galleryTabGrid')) $('galleryTabGrid').addEventListener('click', function () { setGalleryView('grid'); });
+    if ($('galleryTabSwipe')) $('galleryTabSwipe').addEventListener('click', function () { setGalleryView('swipe'); });
+    if ($('galleryNext')) $('galleryNext').addEventListener('click', galleryNext);
+    if ($('galleryPrev')) $('galleryPrev').addEventListener('click', galleryPrev);
+    if ($('btnGalleryClose')) $('btnGalleryClose').addEventListener('click', closeGalleryPreview);
+    if ($('btnGalleryCloseX')) $('btnGalleryCloseX').addEventListener('click', closeGalleryPreview);
+    if ($('btnGalleryZip')) $('btnGalleryZip').addEventListener('click', function () {
+      closeGalleryPreview();
+      setTimeout(function () { try { APP.exportZip(); } catch (e) { } }, 60);
+    });
+    if ($('btnGalleryPdf')) $('btnGalleryPdf').addEventListener('click', function () {
+      closeGalleryPreview();
+      setTimeout(function () { try { APP.exportPdf(); } catch (e) { } }, 60);
+    });
+    if ($('btnGalleryEdit')) $('btnGalleryEdit').addEventListener('click', function () {
+      var idx = gal.index; closeGalleryPreview();
+      try { if (window.CS.selectSlide) window.CS.selectSlide(idx); if (window.CS.switchTab) window.CS.switchTab('content'); } catch (e) { }
+    });
+    var gstage = $('galleryStage');
+    if (gstage) {
+      gstage.addEventListener('pointerdown', galleryPointerDown);
+      document.addEventListener('pointermove', galleryPointerMove);
+      document.addEventListener('pointerup', galleryPointerUp);
+      document.addEventListener('pointercancel', galleryPointerCancel);
+    }
+    document.addEventListener('keydown', galleryKeydown, true);
+    window.addEventListener('resize', function () { if (gal.open && gal.view === 'grid') galSizeGrid(); });
+    var gmodal = $('galleryPreviewModal');
+    if (gmodal) {
+      gmodal.addEventListener('click', function (ev) {
+        var tgt = ev.target;
+        if (tgt && (tgt.classList.contains('modal-back') || (tgt.closest && tgt.closest('[data-close]')))) closeGalleryPreview();
+      }, true);
+    }
+  }
+
   /* ───────────── hooks ───────────── */
   function onTab(tab) {
     if (tab === 'auto') {
@@ -1765,6 +1981,7 @@
     var tr = $('startTone'), ar = $('startAudience');
     /* option text handled by data-i18n */
     fillArticleThemes();
+    if (gal.open) { renderGalleryThumbs(); renderGalleryGrid(); renderGalleryDots(); updateGallerySwipe(); }
     if (ui.article) {
       try {
         var cap = CS_AI.rebuildArticleCaption(ui.article.project, ui.article.model, ui.article.opts || {}, lang());
@@ -1845,6 +2062,10 @@
     if ($('btnArticleMake')) $('btnArticleMake').addEventListener('click', doArticleMake);
     if ($('btnArtCopy')) $('btnArtCopy').addEventListener('click', doArticleCopy);
     if ($('btnArticleFetch')) $('btnArticleFetch').addEventListener('click', doArticleFetch);
+    bindGalleryPreview();
+    if ($('artThreeLines')) $('artThreeLines').addEventListener('change', function () {
+      if ($('artThreeLines').checked) toast(t('artThreeLines'));
+    });
 
     /* AI modal bindings */
     $('btnAiKey').addEventListener('click', function () { openAiModal(); });
@@ -1947,6 +2168,11 @@
     openSim: openSim,
     doGenerate: doGenerate,
     openAiModal: openAiModal,
+    openGalleryPreview: openGalleryPreview,
+    closeGalleryPreview: closeGalleryPreview,
+    setGalleryView: setGalleryView,
+    galleryGo: galleryGo,
+    getGalleryState: function () { return { open: gal.open, view: gal.view, index: gal.index, n: gal.urls.length }; },
     exportIcs: exportIcs,
     getSlideContext: getSlideContext
   };

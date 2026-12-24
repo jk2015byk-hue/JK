@@ -602,6 +602,14 @@
         bodyH = bodyWrap.height;
       }
       if (bullets.length) {
+        /* v2.5: 3줄 요약 slide (no body, exactly 3 bullets) — gently shrink the bullet font so each line stays on one visual line. */
+        setFont(ctx, 500, bulS, 0);
+        if (!body.trim() && bullets.length === 3) {
+          var avail0 = maxW - bulS * 1.12 - 22;
+          var widest0 = 0;
+          for (var wi = 0; wi < 3; wi++) widest0 = Math.max(widest0, ctx.measureText(bullets[wi]).width);
+          if (widest0 > avail0 && widest0 <= avail0 * 1.55) bulS = bulS * (avail0 / widest0);
+        }
         setFont(ctx, 500, bulS, 0);
         var iconS = bulS * 1.12;
         for (var i = 0; i < bullets.length; i++) {

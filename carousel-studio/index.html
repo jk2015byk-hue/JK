@@ -36,6 +36,7 @@
       <div class="top-actions">
         <button id="btnSamples" class="btn ghost" type="button">✨ <span data-i18n="samples">샘플</span></button>
         <button id="btnJson" class="btn ghost" type="button"><span data-i18n="json">JSON</span></button>
+        <button id="btnPreviewTop" class="btn preview-open" type="button">👁️ <span data-i18n="previewOpen">전체 미리보기</span></button>
         <button id="btnAiKey" class="btn ghost" type="button">🔑 <span data-i18n="aiKeyTitleShort">AI 키</span><span id="aiKeyDot" class="key-dot" aria-hidden="true"></span></button>
         <div class="lang-switch" role="group" aria-label="Language">
           <button id="langKo" class="on" type="button">한국어</button>
@@ -52,6 +53,7 @@
         <div class="stage-bar">
           <span class="badge" id="previewBadge">미리보기</span>
           <span class="counter" id="slideCounter">1 / 1</span>
+          <button id="btnPreviewStage" class="btn small preview-open" type="button">👁️ <span data-i18n="previewOpen">전체 미리보기</span></button>
           <button id="btnSim" class="btn small ghost" type="button">▶ <span data-i18n="simTitle">시뮬레이션</span></button>
         </div>
         <div class="canvas-wrap" id="canvasWrap">
@@ -102,11 +104,17 @@
             <p id="artFetchHint" class="hint art-fetch-hint" data-i18n="artFetchHint">공개 https:// 기사 주소만 읽어요. 사이트가 막으면 공개 리더(r.jina.ai)를 거쳐 읽고, 그래도 안 되면 본문을 붙여넣도록 안내합니다.</p>
             <span id="artFetchStatus" class="status-line" role="status"></span>
           </div>
+          <div class="art-3line-row">
+            <label class="check art-3line-toggle"><input id="artThreeLines" type="checkbox" checked><span data-i18n="artThreeLines">✍️ 3줄 요약 모드</span></label>
+            <span id="artThreeLinesHint" class="hint art-3line-hint" data-i18n="artThreeLinesHint">켜면 핵심 슬라이드를 짧은 3줄로 정리하고, 끄면 문단형 본문으로 만듭니다.</span>
+          </div>
           <div class="grid-2">
             <label class="field">
               <span data-i18n="artCountLabel">슬라이드 장수</span>
               <select id="artCount">
-                <option value="auto" data-i18n="artCountAuto">자동 (7~10장)</option>
+                <option value="auto" data-i18n="artCountAuto">자동 (5~8장)</option>
+                <option value="5" data-i18n="artCount5">5장</option>
+                <option value="6" data-i18n="artCount6">6장</option>
                 <option value="7" data-i18n="artCount7">7장</option>
                 <option value="8" data-i18n="artCount8">8장</option>
                 <option value="9" data-i18n="artCount9">9장</option>
@@ -126,6 +134,7 @@
             <div class="art-badges">
               <span id="artSafeBadge" class="art-badge safe">🛡️ 원문 복붙 0 · 표절 검사 PASS</span>
               <span id="artAppliedBadge" class="art-badge applied" hidden>✅ 편집기로 적용됨</span>
+              <button id="btnPreviewArt" class="btn small preview-open art-preview-btn" type="button">👁️ <span data-i18n="previewOpen">전체 미리보기</span></button>
             </div>
             <p id="artResultMeta" class="hint"></p>
             <ul id="artThumbs" class="sim-thumbs"></ul>
@@ -591,6 +600,40 @@
     <div class="modal-actions">
       <button id="btnQEdit" class="btn primary" type="button" data-i18n="qEdit">편집</button>
       <button class="btn ghost" type="button" data-close data-i18n="close">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal gallery-modal" id="galleryPreviewModal" hidden role="dialog" aria-modal="true" aria-labelledby="galleryPreviewTitle">
+  <div class="modal-back" data-close></div>
+  <div class="gallery-card" role="document">
+    <div class="gallery-head">
+      <h3 id="galleryPreviewTitle">👁️ <span data-i18n="galleryTitle">전체 미리보기</span></h3>
+      <span id="galleryCount" class="gallery-count"></span>
+      <button id="btnGalleryCloseX" class="btn ghost small gallery-x" type="button" data-close aria-label="닫기">✕</button>
+    </div>
+    <div class="gallery-tabs" role="tablist" aria-label="미리보기 보기 방식">
+      <button id="galleryTabGrid" class="gallery-tab on" type="button" role="tab" aria-selected="true" data-view="grid">▦ <span data-i18n="galleryTabGrid">그리드</span></button>
+      <button id="galleryTabSwipe" class="gallery-tab" type="button" role="tab" aria-selected="false" data-view="swipe">👆 <span data-i18n="galleryTabSwipe">스와이프 (밀어보기)</span></button>
+    </div>
+    <div id="galleryGridPane" class="gallery-grid" role="tabpanel"></div>
+    <div id="gallerySwipePane" class="gallery-swipe" role="tabpanel" hidden>
+      <div class="gallery-stage" id="galleryStage">
+        <img id="gallerySwipeImg" alt="" draggable="false">
+        <button id="galleryPrev" class="gallery-nav prev" type="button" aria-label="이전 슬라이드">‹</button>
+        <button id="galleryNext" class="gallery-nav next" type="button" aria-label="다음 슬라이드">›</button>
+      </div>
+      <div class="gallery-meta">
+        <span id="gallerySlideLabel" class="gallery-slide-label"></span>
+        <span id="galleryIndicator" class="gallery-indicator">1 / 1</span>
+      </div>
+      <div class="gallery-dots" id="galleryDots" role="tablist" aria-label="슬라이드 목록"></div>
+    </div>
+    <div class="gallery-foot">
+      <button id="btnGalleryZip" class="btn primary" type="button">⬇ <span data-i18n="galleryZip">전체 PNG (ZIP)</span></button>
+      <button id="btnGalleryPdf" class="btn" type="button">📄 <span data-i18n="galleryPdf">PDF</span></button>
+      <button id="btnGalleryEdit" class="btn" type="button">✏️ <span data-i18n="galleryEdit">편집으로</span></button>
+      <button id="btnGalleryClose" class="btn ghost" type="button" data-close>✕ <span data-i18n="close">닫기</span></button>
     </div>
   </div>
 </div>
