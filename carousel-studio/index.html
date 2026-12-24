@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CarouselStudio — 오리지널 카드뉴스·캐러셀 생성기</title>
+<meta name="description" content="노트를 붙여넣으면 5~10장 오리지널 카드뉴스·캐러셀 PNG·PDF로 만들어 주는 브라우저 앱. 로그인·서버 없이 이 기기에서만 동작합니다.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#6C5CE7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="CarouselStudio">
+<meta name="application-name" content="CarouselStudio">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<noscript><div style="padding:24px;text-align:center;font-family:sans-serif">CarouselStudio는 JavaScript가 필요합니다. 브라우저에서 JavaScript를 켜고 다시 열어 주세요.<br>CarouselStudio needs JavaScript to render slides in your browser.</div></noscript>
+<div id="app">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-text">
+          <strong>CarouselStudio</strong>
+          <small data-i18n="brandSub">오리지널 카드뉴스 스튜디오</small>
+        </span>
+      </div>
+      <div class="title-wrap">
+        <input id="projectTitle" class="project-title" type="text" maxlength="60" aria-label="프로젝트 이름">
+      </div>
+      <div class="top-actions">
+        <button id="btnSamples" class="btn ghost" type="button">✨ <span data-i18n="samples">샘플</span></button>
+        <button id="btnJson" class="btn ghost" type="button"><span data-i18n="json">JSON</span></button>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button id="langKo" class="on" type="button">한국어</button>
+          <button id="langEn" type="button">EN</button>
+        </div>
+        <button id="btnPro" class="btn pro" type="button">Pro</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app">
+    <section class="stage" aria-label="Preview">
+      <div class="stage-card">
+        <div class="stage-bar">
+          <span class="badge" id="previewBadge">미리보기</span>
+          <span class="counter" id="slideCounter">1 / 1</span>
+          <span class="pro-chip" id="proChip" hidden>Pro 미리보기 · 체험용</span>
+        </div>
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="previewCanvas" width="1080" height="1350"></canvas>
+          <button id="prevBtn" class="nav-btn prev" type="button" aria-label="이전 슬라이드">‹</button>
+          <button id="nextBtn" class="nav-btn next" type="button" aria-label="다음 슬라이드">›</button>
+        </div>
+        <div class="stage-actions">
+          <button id="btnPngOne" class="btn" type="button">⬇ <span data-i18n="exportCurrent">현재 슬라이드 PNG</span></button>
+          <button id="btnZip" class="btn primary" type="button">🗂 <span data-i18n="exportZipShort">전체 PNG (ZIP)</span></button>
+          <button id="btnPdf" class="btn" type="button">📄 <span data-i18n="exportPdfShort">PDF</span></button>
+        </div>
+        <div class="stage-meta" id="stageMeta"></div>
+      </div>
+    </section>
+
+    <section class="editor" aria-label="Editor">
+      <nav class="tabs" role="tablist">
+        <button class="tab on" data-tab="content" role="tab" aria-selected="true" type="button" data-i18n="tabContent">콘텐츠</button>
+        <button class="tab" data-tab="design" role="tab" aria-selected="false" type="button" data-i18n="tabDesign">디자인</button>
+        <button class="tab" data-tab="brand" role="tab" aria-selected="false" type="button" data-i18n="tabBrand">브랜드</button>
+        <button class="tab" data-tab="export" role="tab" aria-selected="false" type="button" data-i18n="tabExport">내보내기</button>
+      </nav>
+
+      <div class="tab-panel" id="panel-content">
+        <div class="card">
+          <div class="card-head">
+            <h2 data-i18n="autoSplitTitle">노트를 슬라이드로 자동 분할</h2>
+            <p class="hint" data-i18n="autoSplitHint">줄바꿈·글머리표·문장을 읽어 5~10장으로 나눕니다.</p>
+          </div>
+          <textarea id="rawText" class="raw-input" rows="7" data-i18n-placeholder="autoSplitPh"></textarea>
+          <div class="row">
+            <button id="btnAutoSplit" class="btn primary wide" type="button">✨ <span data-i18n="autoSplitBtn">5~10장으로 자동 분할</span></button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head inline">
+            <h2 data-i18n="slidesTitle">슬라이드</h2>
+            <span class="hint" id="slideCountLabel"></span>
+          </div>
+          <ul id="slideList" class="slide-list"></ul>
+          <div class="row">
+            <button id="btnAddSlide" class="btn wide" type="button">＋ <span data-i18n="addSlide">슬라이드 추가</span></button>
+          </div>
+        </div>
+
+        <div class="card" id="slideEditorCard">
+          <div class="card-head inline">
+            <h2 data-i18n="slideEditTitle">선택한 슬라이드 편집</h2>
+            <span class="hint" id="editingIndexLabel"></span>
+          </div>
+          <label class="field">
+            <span data-i18n="fieldType">슬라이드 유형</span>
+            <select id="fType"></select>
+          </label>
+          <label class="field">
+            <span data-i18n="fieldKicker">머리말 배지</span>
+            <input id="fKicker" type="text" maxlength="40" data-i18n-placeholder="fieldKickerPh">
+          </label>
+          <label class="field">
+            <span data-i18n="fieldHeadline">제목</span>
+            <textarea id="fHeadline" rows="2" maxlength="200" data-i18n-placeholder="fieldHeadlinePh"></textarea>
+          </label>
+          <label class="field">
+            <span data-i18n="fieldBody">본문</span>
+            <textarea id="fBody" rows="4" maxlength="700" data-i18n-placeholder="fieldBodyPh"></textarea>
+          </label>
+          <label class="field" id="fBulletsWrap">
+            <span data-i18n="fieldBullets">불릿 목록 (한 줄에 하나)</span>
+            <textarea id="fBullets" rows="4" data-i18n-placeholder="fieldBulletsPh"></textarea>
+          </label>
+          <label class="field" id="fCtaWrap">
+            <span data-i18n="fieldCta">CTA 버튼 문구</span>
+            <input id="fCta" type="text" maxlength="40" data-i18n-placeholder="fieldCtaPh">
+          </label>
+          <label class="field">
+            <span data-i18n="fieldFooter">바닥 핸들 (비우면 브랜드 핸들)</span>
+            <input id="fFooter" type="text" maxlength="40" placeholder="@handle">
+          </label>
+          <label class="check">
+            <input id="fShowPage" type="checkbox" checked>
+            <span data-i18n="fieldShowPage">이 슬라이드에 페이지 번호 표시</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panel-design" hidden>
+        <div class="card">
+          <div class="card-head"><h2 data-i18n="ratioTitle">비율·규격</h2></div>
+          <div class="preset-grid" id="presetGrid" role="group" aria-label="비율 선택"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2 data-i18n="themeTitle">테마</h2>
+            <p class="hint" data-i18n="themeHint">모두 직접 만든 오리지널 벡터 배경입니다.</p>
+          </div>
+          <div class="theme-grid" id="themeGrid"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2 data-i18n="colorTitle">커스텀 색상</h2></div>
+          <div class="color-row">
+            <label class="color-field"><span data-i18n="colorPrimary">포인트</span><input id="cPrimary" type="color" value="#1F3A93"></label>
+            <label class="color-field"><span data-i18n="colorAccent">강조</span><input id="cAccent" type="color" value="#E4572E"></label>
+            <label class="color-field"><span data-i18n="colorBg">배경</span><input id="cBg" type="color" value="#F6F3EC"></label>
+            <button id="btnResetColors" class="btn small" type="button" data-i18n="resetColors">테마 색으로</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2 data-i18n="optionsTitle">표시 옵션</h2></div>
+          <label class="check"><input id="oPageNumbers" type="checkbox" checked><span data-i18n="optPageNumbers">전체 페이지 번호 표시</span></label>
+          <label class="check"><input id="oOriginalBadge" type="checkbox" checked><span data-i18n="optOriginalBadge">“Original Content” 배지 표시</span></label>
+          <label class="check"><input id="oAiDisclosure" type="checkbox"><span data-i18n="optAiDisclosure">AI 활용 안내 문구 표시</span></label>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panel-brand" hidden>
+        <div class="card">
+          <div class="card-head"><h2 data-i18n="brandTitle">브랜드 키트</h2></div>
+          <label class="field"><span data-i18n="brandName">크리에이터·브랜드 이름</span><input id="bName" type="text" maxlength="40"></label>
+          <label class="field"><span data-i18n="brandHandle">핸들 (@handle)</span><input id="bHandle" type="text" maxlength="40" placeholder="@your.handle"></label>
+          <div class="field">
+            <span data-i18n="brandLogo">로고 이미지 (선택)</span>
+            <div class="logo-row">
+              <img id="logoPreview" class="logo-preview" alt="" hidden>
+              <label class="btn small file-btn"><span data-i18n="logoChoose">이미지 선택</span><input id="logoInput" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden></label>
+              <button id="btnLogoRemove" class="btn small ghost" type="button" data-i18n="logoRemove">로고 제거</button>
+            </div>
+            <p class="hint" data-i18n="logoHint">로고는 이 기기 브라우저에만 저장되며 서버로 전송되지 않습니다.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2 data-i18n="proTitle">Pro 미리보기·판매 링크</h2></div>
+          <label class="check"><input id="oProPreview" type="checkbox"><span data-i18n="optProPreview">Pro 미리보기 (체험용 — 워터마크 제거 + Pro 테마 2종)</span></label>
+          <p class="hint" data-i18n="proPreviewHint">체험용 토글이며 실제 결제는 없습니다.</p>
+          <label class="field"><span data-i18n="proLinkLabel">판매 페이지 링크 (Gumroad·크몽, 선택)</span>
+            <input id="proLink" type="url" maxlength="300" placeholder="https://...">
+          </label>
+          <p class="hint" data-i18n="proLinkHint">링크를 넣으면 Pro 안내 창의 버튼이 그 주소로 연결됩니다. 비워 두면 결제는 연결되지 않은 상태로 안내만 표시됩니다.</p>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panel-export" hidden>
+        <div class="card">
+          <div class="card-head"><h2 data-i18n="exportTitle">내보내기</h2></div>
+          <p class="export-info" id="exportInfo"></p>
+          <div class="export-btns">
+            <button id="btnZip2" class="btn primary" type="button">🗂 <span id="zipLabel">전체 PNG (ZIP)</span></button>
+            <button id="btnPngOne2" class="btn" type="button">🖼 <span data-i18n="exportCurrent">현재 슬라이드 PNG</span></button>
+            <button id="btnPdf2" class="btn" type="button">📄 <span data-i18n="exportPdf">PDF 내보내기 (LinkedIn 업로드용)</span></button>
+            <button id="btnJsonSave" class="btn" type="button">💾 <span data-i18n="exportJson">프로젝트 JSON 저장</span></button>
+            <label class="btn file-btn">📂 <span data-i18n="importJson">프로젝트 JSON 불러오기</span><input id="jsonInput" type="file" accept="application/json,.json" hidden></label>
+          </div>
+          <div class="progress" id="progress" hidden><div class="progress-track"><div class="progress-bar" id="progressBar"></div></div><span id="progressText"></span></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2 data-i18n="dataTitle">저장·초기화</h2></div>
+          <p class="hint" data-i18n="autosaveHint">작업 내용은 이 브라우저에 자동 저장됩니다. 서버 업로드는 없습니다.</p>
+          <button id="btnNew" class="btn ghost danger wide" type="button" data-i18n="newProject">빈 프로젝트로 새로 시작</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot"><span data-i18n="footNote">100% 브라우저에서 동작 · 로그인 없음 · 이미지·텍스트가 외부로 전송되지 않습니다.</span></footer>
+</div>
+
+<div class="modal" id="sampleModal" hidden role="dialog" aria-modal="true" aria-labelledby="sampleModalTitle">
+  <div class="modal-back" data-close></div>
+  <div class="modal-card">
+    <h3 id="sampleModalTitle" data-i18n="sampleModalTitle">샘플 템플릿 불러오기</h3>
+    <p class="hint" data-i18n="sampleModalHint">현재 작업을 샘플로 바꿉니다. 필요하면 먼저 JSON으로 저장하세요.</p>
+    <div id="sampleList" class="sample-list"></div>
+    <button class="btn ghost close" type="button" data-close data-i18n="close">닫기</button>
+  </div>
+</div>
+
+<div class="modal" id="proModal" hidden role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
+  <div class="modal-back" data-close></div>
+  <div class="modal-card">
+    <h3 class="pro-head"><span id="proModalTitle">CarouselStudio Pro</span> <span id="proSoon" class="soon">출시 예정</span></h3>
+    <p id="proLead"></p>
+    <ul id="proFeatureList" class="pro-list"></ul>
+    <p id="proPrice" class="hint"></p>
+    <p id="proNotConnected" class="hint"></p>
+    <div class="modal-actions">
+      <a id="proBuyLink" class="btn primary" target="_blank" rel="noopener noreferrer" hidden></a>
+      <button class="btn ghost" type="button" data-close data-i18n="close">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden>
+  <span id="toastMsg"></span>
+  <button id="toastAction" class="toast-action" type="button" hidden></button>
+</div>
+
+<div class="busy" id="busy" hidden>
+  <div class="busy-box"><span class="spinner" aria-hidden="true"></span><span id="busyText"></span></div>
+</div>
+
+<script src="js/render.js"></script>
+<script src="js/samples.js"></script>
+<script src="js/export.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,5 +1,5 @@
-/* JK 스마트 앱 허브 — 오프라인 캐시 서비스 워커 (v7: ReviewGuard 추가 · 효도톡 보류 표시) */
-const CACHE = 'jk-hub-v7';
+/* JK 스마트 앱 허브 — 오프라인 캐시 서비스 워커 (v8: CarouselStudio 추가) */
+const CACHE = 'jk-hub-v8';
 const SHELL = [
   './',
   './index.html',
