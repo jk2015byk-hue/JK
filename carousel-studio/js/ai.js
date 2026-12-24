@@ -544,6 +544,9 @@
   function genTexts(project) {
     var out = [];
     (project.slides || []).forEach(function (s, i) {
+      /* the source citation slide quotes the source title as credit — it is attribution, not generated copy
+         (same rule as the server-side relay check). */
+      if (s.type === 'checklist' && /^(출처|참고한 출처|Sources)$/.test(String(s.headline || '').trim())) return;
       if (s.headline) out.push({ where: 'slide ' + (i + 1) + ' headline', text: s.headline });
       if (s.body) out.push({ where: 'slide ' + (i + 1) + ' body', text: s.body });
       (s.bullets || []).forEach(function (b, j) { out.push({ where: 'slide ' + (i + 1) + ' bullet ' + (j + 1), text: b }); });
