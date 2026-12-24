@@ -548,7 +548,7 @@
     top.appendChild(el('div', 'desk-ava', dept.emoji));
     var id = el('div', 'desk-id');
     id.appendChild(el('h4', null, dept.name));
-    id.appendChild(el('p', null, dept.agent || 'AI 직원'));
+    id.appendChild(el('p', null, (dept.agent || 'AI 직원') + ' · AI 직원'));
     top.appendChild(id);
     card.appendChild(top);
 
