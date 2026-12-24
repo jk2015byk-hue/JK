@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CarouselStudio — 오리지널 카드뉴스·캐러셀 생성기</title>
-<meta name="description" content="노트를 붙여넣으면 4~10장 오리지널 카드뉴스·캐러셀 PNG·PDF로 만들어 주는 브라우저 앱. 로그인·서버 없이 이 기기에서만 동작합니다.">
+<meta name="description" content="노트를 붙여넣으면 4~10장, 최신 뉴스는 원클릭으로 5~8장 오리지널 카드뉴스·캡션·통합 ZIP까지 자동 제작하는 브라우저 앱. 로그인·서버 없이 이 기기에서만 동작합니다.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.groq.com https://generativelanguage.googleapis.com https://openrouter.ai https://api.github.com https://r.jina.ai; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#6C5CE7">
@@ -81,6 +81,61 @@
       </nav>
 
       <div class="tab-panel" id="panel-start" hidden>
+        <section class="auto-pipeline" id="autoPipelineCard" aria-labelledby="autoPipeTitle">
+          <div class="auto-pipe-head">
+            <h2 id="autoPipeTitle">🚀 <span data-i18n="autoPipeTitle">원클릭 오늘의 Top 5 자동 제작</span></h2>
+            <p class="hint" data-i18n="autoPipeHint">버튼 한 번이면 최신 뉴스 로드 → 5~8장·3줄 요약 생성 → 저작권/표절 자동 검증 → 캡션·한/영 해시태그 → 1080×1350 PNG 일괄 렌더링 → 통합 ZIP 다운로드까지 6단계가 중간 개입 없이 자동으로 끝나요.</p>
+          </div>
+          <div class="auto-pipe-opts">
+            <label class="field">
+              <span data-i18n="autoPipeTargetLabel">대상</span>
+              <select id="autoPipeTarget">
+                <option value="top5" data-i18n="autoPipeTargetTop5">오늘의 Top 5 (5세트)</option>
+                <option value="top3" data-i18n="autoPipeTargetTop3">오늘의 Top 3 (3세트)</option>
+                <option value="article" data-i18n="autoPipeTargetArticle">현재 입력 기사 (1세트)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span data-i18n="autoPipeCountLabel">장수</span>
+              <select id="autoPipeCount">
+                <option value="auto" data-i18n="autoPipeCountAuto">자동 (5~8장)</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+                <option value="7">7</option>
+                <option value="8">8</option>
+              </select>
+            </label>
+            <label class="check auto-pipe-toggle"><input id="autoPipeThreeLines" type="checkbox" checked><span data-i18n="autoPipeThreeLines">✍️ 3줄 요약</span></label>
+            <label class="check auto-pipe-toggle"><input id="autoPipeAutoCheck" type="checkbox" checked><span data-i18n="autoPipeAutoCheck">⚡ 페이지 열면 자동 점검</span></label>
+          </div>
+          <div class="row wrap auto-pipe-go-row">
+            <button id="btnAutoPipeline" class="btn primary auto-pipe-go" type="button">🚀 <span id="autoPipeGoLabel">원클릭 오늘의 Top 5 자동 제작</span></button>
+            <span id="autoPipeStatus" class="status-line" role="status"></span>
+          </div>
+          <p class="hint auto-pipe-feed" id="autoPipeFeedBadge" role="status"></p>
+          <div id="autoPipeProgress" class="auto-pipe-progress" hidden>
+            <div class="progress"><div class="progress-track"><div class="progress-bar" id="autoPipeBar"></div></div><span id="autoPipeProgressText" role="status" aria-live="polite"></span></div>
+            <ol id="autoPipeSteps" class="auto-pipe-steps">
+              <li data-step="1"><span data-i18n="autoPipeStep1">1. 뉴스 수집/로드</span></li>
+              <li data-step="2"><span data-i18n="autoPipeStep2">2. 5~8장 · 3줄 요약 자동 생성</span></li>
+              <li data-step="3"><span data-i18n="autoPipeStep3">3. 저작권/표절 자동 검증</span></li>
+              <li data-step="4"><span data-i18n="autoPipeStep4">4. 캡션 · 국영문 해시태그 생성</span></li>
+              <li data-step="5"><span data-i18n="autoPipeStep5">5. 1080×1350 PNG 일괄 렌더링</span></li>
+              <li data-step="6"><span data-i18n="autoPipeStep6">6. 통합 ZIP 패키지 자동 다운로드</span></li>
+            </ol>
+          </div>
+          <div id="autoPipeResult" class="auto-pipe-result" hidden>
+            <p id="autoPipeSummary" class="auto-pipe-summary" role="status"></p>
+            <ul id="autoPipeChecks" class="auto-pipe-checks" aria-label="자동 검증 체크리스트"></ul>
+            <div class="row wrap auto-pipe-actions">
+              <button id="btnAutoZipAgain" class="btn primary" type="button">⬇ <span data-i18n="autoPipeZipAgain">통합 ZIP 다시 받기</span></button>
+              <button id="btnAutoCopyAll" class="btn" type="button">📋 <span data-i18n="autoPipeCopyAll">전체 캡션 복사</span></button>
+            </div>
+            <ul id="autoPipeSets" class="auto-pipe-sets"></ul>
+          </div>
+          <p class="hint auto-pipe-scope" id="autoPipeScope" data-i18n="autoPipeScope">정직한 범위 안내: 이 브라우저 앱 안에서는 뉴스 수집부터 PNG·캡션·통합 ZIP 완성까지 100% 자동이에요. 다만 외부 SNS(Meta·Threads·TikTok 등) 공식 OAuth 토큰과 서버 없이 정적 페이지가 대신 로그인해 무인 자동 게시하는 일은 하지 않아요 — 완성된 ZIP과 캡션을 받아 붙여넣기만 하면 됩니다.</p>
+        </section>
+
         <div class="card article-card" id="articleCard">
           <div class="card-head">
             <h2 data-i18n="artCardTitle">📰 기사로 바로 카드뉴스 만들기</h2>
@@ -620,12 +675,14 @@
     <div id="gallerySwipePane" class="gallery-swipe" role="tabpanel" hidden>
       <div class="gallery-stage" id="galleryStage">
         <img id="gallerySwipeImg" alt="" draggable="false">
-        <button id="galleryPrev" class="gallery-nav prev" type="button" aria-label="이전 슬라이드">‹</button>
-        <button id="galleryNext" class="gallery-nav next" type="button" aria-label="다음 슬라이드">›</button>
       </div>
-      <div class="gallery-meta">
-        <span id="gallerySlideLabel" class="gallery-slide-label"></span>
-        <span id="galleryIndicator" class="gallery-indicator">1 / 1</span>
+      <div class="gallery-ctrl" id="galleryCtrl">
+        <button id="galleryPrev" class="gallery-nav prev" type="button" aria-label="이전 슬라이드" data-i18n-aria="galleryPrevAria">‹</button>
+        <div class="gallery-meta">
+          <span id="gallerySlideLabel" class="gallery-slide-label"></span>
+          <span id="galleryIndicator" class="gallery-indicator">1 / 1</span>
+        </div>
+        <button id="galleryNext" class="gallery-nav next" type="button" aria-label="다음 슬라이드" data-i18n-aria="galleryNextAria">›</button>
       </div>
       <div class="gallery-dots" id="galleryDots" role="tablist" aria-label="슬라이드 목록"></div>
     </div>

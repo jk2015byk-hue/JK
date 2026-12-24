@@ -551,11 +551,13 @@
          (same rule as the server-side relay check). */
       if (s.type === 'checklist' && /^(출처|참고한 출처|Sources)$/.test(String(s.headline || '').trim())) return;
       if (s.headline) out.push({ where: 'slide ' + (i + 1) + ' headline', text: s.headline });
-      if (s.body) out.push({ where: 'slide ' + (i + 1) + ' body', text: s.body });
-      (s.bullets || []).forEach(function (b, j) { out.push({ where: 'slide ' + (i + 1) + ' bullet ' + (j + 1), text: b }); });
+      /* v3.0: attribution links (https://…) are citations, not copied sentences — strip them before the verbatim scan */
+      if (s.body) out.push({ where: 'slide ' + (i + 1) + ' body', text: stripUrls(s.body) });
+      (s.bullets || []).forEach(function (b, j) { out.push({ where: 'slide ' + (i + 1) + ' bullet ' + (j + 1), text: stripUrls(b) }); });
     });
     return out;
   }
+  function stripUrls(s) { return String(s == null ? '' : s).replace(/https?:\/\/[^\s]+/g, ' '); }
 
   function checkOriginality(project, facts) {
     var flags = [];
@@ -920,13 +922,13 @@
       return {
         headlines: ['Key point', 'Worth knowing', 'At a glance', 'What to check', 'Quick summary'],
         bodies: [
-          'The details are rewritten in new words from the source you pasted.',
-          'Check the original article for exact figures and dates.',
           'Only the key facts are summarised here.',
-          'Confirm details in the source linked on the sources slide.',
-          'This slide keeps the point short — see the original for more.'
+          'Numbers and dates are worth a quick check.',
+          'The full context sits with the reporter’s piece.',
+          'A compact take, written for a quick scroll.',
+          'Short version — the long story is on the source site.'
         ],
-        bullets: ['Verify in the original', 'Credit the source and link', 'Check dates in the original', 'Compare figures with the source']
+        bullets: ['Double-check with the linked report', 'Credit the source and link', 'Check dates against the report', 'Compare figures with the source']
       };
     }
     return {
@@ -1078,12 +1080,12 @@
     life: ['Confirm eligibility and dates in the official notice.', 'Share the source credit when you pass it on.', 'Double-check what you need before applying or booking.'],
     health: ['Situations differ — check guidance from a professional too.', 'Check eligibility and costs with the clinic or official source.', 'Prefer guidance from established health bodies.'],
     culture: ['Confirm dates, venue and booking in the official notice.', 'Check cancellation and change rules before joining.', 'Look for related works or events.'],
-    other: ['Confirm details and dates in the original source.', 'Look for related official notices.', 'Save this and check again when you need it.']
+    other: ['Confirm details and dates on the linked page.', 'Look for related official updates.', 'Save this and check again when you need it.']
   };
 
   /* ───────────── v2.5: three-line summary helpers (3 short lines per point slide) ───────────── */
   var ART_3L_GENERIC_KO = ['핵심은 짧게, 자세한 내용은 원문에서 확인하세요', '숫자와 일정은 공식 안내를 기준으로 보세요', '게시 전 출처와 날짜를 한 번 더 확인하세요', '핵심만 추려 담았으니 원문도 함께 보세요'];
-  var ART_3L_GENERIC_EN = ['Keep it short — see the original for details', 'Check figures and dates in the official notice', 'Re-check the source and date before posting', 'Only the key points are here — read the original too'];
+  var ART_3L_GENERIC_EN = ['Keep it short — the full report has more', 'Check figures and dates against the report', 'Re-check the source and date before posting', 'Only the key points are here — read the full report too'];
 
   function tlClip(s, max) {
     var t = String(s == null ? '' : s).replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -1130,15 +1132,15 @@
         ];
       } else if (angle === 1) {
         lines = [
-          nums.length ? 'Key figures: ' + nums.slice(0, 2).join(', ') + '.' : 'Few hard numbers — the change in rules is the point.',
-          dates.length ? 'Key dates: ' + dates.slice(0, 2).join(', ') + '.' : 'Check the official notice for the exact timing.',
-          'Verify each number and date in the original source.'
+          nums.length ? 'Key figures: ' + nums.slice(0, 2).join(', ') + '.' : 'Few big numbers — the change in rules is the point.',
+          dates.length ? 'Key dates: ' + dates.slice(0, 2).join(', ') + '.' : 'Check the timing against the latest notice.',
+          'Double-check each figure with the report.'
         ];
       } else if (angle === 2) {
         lines = [
-          orgs.length ? orgs.slice(0, 2).join(' and ') + ' are the main names in the report.' : 'The main actors are explained in the original.',
+          orgs.length ? orgs.slice(0, 2).join(' and ') + ' are the main names in the report.' : 'The main actors feature in the report.',
           'The focus is on ' + p3kw + ' and who it affects.',
-          q0 ? 'The report also quotes “' + q0 + '”.' : 'See who is affected in the original.'
+          q0 ? 'The report also quotes “' + q0 + '”.' : 'Look at who is affected before acting.'
         ];
       } else if (angle === 3) {
         lines = [
@@ -1148,7 +1150,7 @@
         ];
       } else if (angle === 4) {
         lines = [
-          'Watch for official follow-up announcements.',
+          'Watch for follow-up announcements as they land.',
           'Check whether you or your group are covered.',
           'Revisit the original link for updates.'
         ];
@@ -1338,13 +1340,13 @@
       if (slidesCount >= 6) {
         slides.push({
           type: 'checklist', kicker: 'CHECKLIST', headline: 'Before you post',
-          bullets: ['Re-check facts and dates in the original', 'Credit the publisher, link and date', 'Keep the AI-rework disclosure', 'Compare figures and names with the source']
+          bullets: ['Double-check facts and dates with the report', 'Credit the publisher, link and date', 'Keep the AI-rework disclosure', 'Compare figures and names with the source']
         });
       }
       if (compact) {
         slides.push({
           type: 'outro', kicker: 'AI REWORK', headline: 'Rewritten in new words',
-          body: 'Source: ' + srcName + '\nBefore you post: re-check facts and dates in the original · credit the publisher and link\nAI rework notice: rewritten from the article in new sentences; no original sentence was copied.',
+          body: 'Source: ' + srcName + '\nQuick check: confirm figures and dates with the outlet · credit the publisher and link\nAI rework notice: rewritten from the article in new sentences; no original sentence was copied.',
           cta: 'Save & Follow'
         });
       } else {
@@ -1392,6 +1394,27 @@
     var en = lang === 'en';
     var pools = artSafePools(en);
     var alts = (titleAlts || []).slice();
+    /* v3.0: never pick a replacement phrase that itself overlaps the source text */
+    var srcNorms = (facts || []).map(function (f) {
+      var txt = String(f.title || '') + ' ' + String(f.snippet || '');
+      return { cn: normText(txt), cw: wordList(txt) };
+    });
+    function safePick(pool, n) {
+      for (var k = 0; k < pool.length * 2; k++) {
+        var cand = pickPool(pool, n + k);
+        var cn = normText(cand), cw = wordList(cand), hit = false;
+        for (var si = 0; si < srcNorms.length; si++) {
+          if (hasCharRun(cn, srcNorms[si].cn, 12) || hasWordRun(cw, srcNorms[si].cw, 8)) { hit = true; break; }
+        }
+        if (!hit) return cand;
+      }
+      return pickPool(pool, n);
+    }
+    function keepAttribution(body) {
+      return String(body || '').split('\n').filter(function (ln) {
+        return /^(출처|Source|AI |AI:|원문 링크|Link)/i.test(String(ln).trim());
+      }).join('\n');
+    }
     var chk = checkOriginality(project, facts);
     var repairs = 0, step = 0;
     var isSourceSlide = function (s) { return s && s.type === 'checklist' && /^(출처|참고한 출처|Sources)$/.test(String(s.headline || '').trim()); };
@@ -1407,11 +1430,14 @@
           var sl = (project.slides || [])[+mt[1] - 1];
           if (!sl) continue;
           repairs++;
-          if (mt[2] === 'headline') sl.headline = pickPool(pools.headlines, repairs);
-          else if (mt[2] === 'body') sl.body = pickPool(pools.bodies, repairs);
-          else {
+          if (mt[2] === 'headline') sl.headline = safePick(pools.headlines, repairs);
+          else if (mt[2] === 'body') {
+            sl.body = sl.type === 'outro'
+              ? (keepAttribution(sl.body) ? keepAttribution(sl.body) + '\n' : '') + safePick(pools.bodies, repairs)
+              : safePick(pools.bodies, repairs);
+          } else {
             var bi = mt[3] ? (+mt[3] - 1) : 0;
-            if (Array.isArray(sl.bullets) && sl.bullets[bi] != null) sl.bullets[bi] = pickPool(pools.bullets, repairs);
+            if (Array.isArray(sl.bullets) && sl.bullets[bi] != null) sl.bullets[bi] = safePick(pools.bullets, repairs);
             else handled = false;
           }
           handled = true;
@@ -1434,7 +1460,11 @@
         (project.slides || []).forEach(function (s, idx) {
           if (isSourceSlide(s)) return;
           if (s.type === 'cover') { s.headline = pickPool(pools.headlines, repairs + idx); s.body = pickPool(pools.bodies, repairs + idx); }
-          else if (s.type === 'outro') { s.headline = pickPool(pools.headlines, repairs + idx + 1); s.body = pickPool(pools.bodies, repairs + idx + 1); }
+          else if (s.type === 'outro') {
+            var kept = keepAttribution(s.body);
+            s.headline = pickPool(pools.headlines, repairs + idx + 1);
+            s.body = (kept ? kept + '\n' : '') + pickPool(pools.bodies, repairs + idx + 1);
+          }
           else if (s.type === 'point') { s.headline = pickPool(pools.headlines, repairs + idx); s.body = pickPool(pools.bodies, repairs + idx + 1); s.bullets = [pickPool(pools.bullets, repairs + idx)]; }
           else if (s.type === 'checklist' && !isSourceSlide(s)) { s.headline = pickPool(pools.headlines, repairs + idx); s.bullets = [pickPool(pools.bullets, repairs + idx)]; }
         });
@@ -1618,6 +1648,16 @@
     if (chk.verdict !== 'pass') {
       safeThreeLinesInProject(project, lang);
       chk = checkOriginality(project, facts);
+      /* v3.0: rotate the safe pool until no bullet overlaps the source text */
+      for (var start = 1; start < 4 && chk.verdict !== 'pass'; start++) {
+        var pi = 0;
+        (project.slides || []).forEach(function (s) {
+          if (s.type !== 'point') return;
+          s.body = '';
+          s.bullets = threeLineSafePool(lang, start + pi++);
+        });
+        chk = checkOriginality(project, facts);
+      }
     }
     return chk;
   }
