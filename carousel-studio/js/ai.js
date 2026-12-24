@@ -1311,8 +1311,620 @@
     return captionFromProject(project, m, o, lang);
   }
 
+  /* ───────────── v2.3: per-slide auto-write (autofillSlide) ───────────── */
+  var AUTOFILL_PROMPT_VERSION = 'cs-v2.3-slide';
+  var AF_TYPES = ['cover', 'point', 'quote', 'checklist', 'outro'];
+  var AF_PLACEHOLDER_TITLES = ['', '새 캐러셀', 'New carousel', 'CarouselStudio', '새 카드뉴스', 'New card news'];
+  var AF_STOP = { the: 1, and: 1, for: 1, with: 1, from: 1, that: 1, this: 1, are: 1, was: 1, were: 1, will: 1, have: 1, has: 1, its: 1, our: 1, your: 1, you: 1, of: 1, to: 1, in: 1, on: 1, at: 1, by: 1, or: 1, as: 1, is: 1, it: 1, be: 1, an: 1, a: 1, how: 1, what: 1, why: 1, when: 1 };
+
+  function afText(v, max) {
+    return String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+  }
+  function afPick(arr, n) { return arr[((n % arr.length) + arr.length) % arr.length]; }
+  function afRot(arr, n) {
+    var a = (arr || []).slice();
+    if (a.length < 2) return a;
+    var k = ((n % a.length) + a.length) % a.length;
+    return a.slice(k).concat(a.slice(0, k));
+  }
+  function afClip(s, n) {
+    var t = String(s || '').replace(/\s+/g, ' ').trim();
+    if (t.length <= n) return t;
+    return t.slice(0, n - 1).replace(/[\s·,，、-]+$/, '') + '…';
+  }
+  function afIsPlaceholderTitle(t) {
+    var s = String(t || '').trim();
+    return !s || AF_PLACEHOLDER_TITLES.indexOf(s) >= 0;
+  }
+  function afOrdinal1(n) { return (n < 9 ? '0' : '') + (n + 1); }
+
+  function afTitleTokens(text) {
+    var out = [], seen = {};
+    String(text || '').toLowerCase().split(/[^0-9A-Za-z\uac00-\ud7a3]+/).forEach(function (w) {
+      var s = String(w || '').trim();
+      if (s.length < 2 || /^\d+$/.test(s)) return;
+      if (AF_STOP[s]) return;
+      if (seen[s]) return; seen[s] = 1; out.push(s);
+    });
+    return out.slice(0, 8);
+  }
+
+  function afPointOrdinal(project, slideIndex) {
+    var n = 0, slides = (project && project.slides) || [];
+    for (var i = 0; i < slideIndex && i < slides.length; i++) if (slides[i] && slides[i].type === 'point') n++;
+    return n;
+  }
+
+  /* Accepts the article pasted in the Start tab (or a selected feed candidate). Returns null when not usable. */
+  function afArticleContext(a) {
+    if (!a || typeof a !== 'object') return null;
+    var title = afText(a.title, 200);
+    var body = String(a.body == null ? '' : a.body).replace(/\r\n?/g, '\n').replace(/\u0000/g, '').trim().slice(0, 12000);
+    var sourceName = afText(a.sourceName, 40);
+    var sourceUrl = CS_NEWS.validHttpsUrl(a.sourceUrl || '');
+    var flatLen = body.replace(/\s+/g, ' ').trim().length;
+    if (!flatLen && title.length < 4) return null;
+    if (!title && !flatLen) return null;
+    return { title: title, body: body, sourceName: sourceName, sourceUrl: sourceUrl };
+  }
+
+  function afResolveContext(o) {
+    var explicitLang = (o.lang === 'en' || o.lang === 'ko') ? o.lang : '';
+    var project = o.project || {};
+    var slideIndex = (typeof o.slideIndex === 'number') ? o.slideIndex : 0;
+    var others = (project.slides || []).filter(function (_, i) { return i !== slideIndex; });
+    var ordinal = afPointOrdinal(project, slideIndex);
+    var ac = afArticleContext(o.articleContext);
+
+    if (ac) {
+      var m = null;
+      if (ac.body && ac.body.replace(/\s+/g, ' ').trim().length >= 20) {
+        try { m = CS_NEWS.analyzeArticle({ title: ac.title, body: ac.body }); } catch (e) { m = null; }
+      }
+      var L = explicitLang || (m && m.lang) || CS_NEWS.detectArticleLang(ac.title, ac.body) || 'ko';
+      var facts = m ? articleFacts(m, { sourceName: ac.sourceName, sourceUrl: ac.sourceUrl }, L)
+        : [{ id: 'art1', title: ac.title || afClip(ac.body, 60), snippet: ac.body || ac.title, url: ac.sourceUrl || '', publisher: ac.sourceName || '', publishedAt: null, kind: 'unknown', origin: 'manual' }];
+      var kwA = m ? artQuoteable(m) : afTitleTokens(ac.title);
+      if (!kwA.length) kwA = afTitleTokens(ac.title);
+      kwA = artDistinct(kwA);
+      var topicDerived = afClip(kwA.slice(0, 2).join(' '), 40) || afClip(ac.title, 40);
+      return {
+        source: 'article', lang: L, article: ac, rawTitle: ac.title, facts: facts, model: m,
+        topic: topicDerived, keywords: kwA.slice(0, 8),
+        mainKw: (m && artMainKw(kwA)) || kwA[0] || afClip(ac.title, 24),
+        nums: (m && m.nums) || [], dates: (m && m.dates) || [], orgs: (m && m.orgs) || [], quoted: (m && m.quoted) || [],
+        category: (m && m.category) || 'other', sourceName: ac.sourceName, sourceUrl: ac.sourceUrl, pointOrdinal: ordinal
+      };
+    }
+
+    /* ② project context: the project title + keywords already written in the other slides */
+    var pTitle = afText(project.title, 60);
+    /* default kickers ("포인트 01" etc.) are placeholders, so only headline/body/bullets count as written content */
+    var othersText = others.map(function (s) {
+      return [s.headline, s.body].concat(Array.isArray(s.bullets) ? s.bullets : []).join(' ');
+    }).join(' ').replace(/\s+/g, ' ').trim();
+    if (!afIsPlaceholderTitle(pTitle) || othersText.length >= 4) {
+      var synthTitle = afIsPlaceholderTitle(pTitle) ? afClip(((others[0] && (others[0].headline || others[0].body)) || othersText), 80) : pTitle;
+      var mm = null;
+      if (othersText.length >= 20) { try { mm = CS_NEWS.analyzeArticle({ title: synthTitle, body: othersText }); } catch (e) { mm = null; } }
+      var kwP = mm ? artQuoteable(mm) : [];
+      if (!afIsPlaceholderTitle(pTitle)) kwP = artDistinct(afTitleTokens(pTitle).concat(kwP));
+      if (!kwP.length) kwP = afTitleTokens(pTitle + ' ' + othersText);
+      if (kwP.length || !afIsPlaceholderTitle(pTitle)) {
+        var Lp = explicitLang || (mm && mm.lang) || (/([\uac00-\ud7a3])/.test(pTitle + ' ' + othersText) ? 'ko' : 'en');
+        return {
+          source: 'project', lang: Lp, article: null, rawTitle: synthTitle, facts: null, model: mm,
+          topic: afIsPlaceholderTitle(pTitle) ? synthTitle : pTitle,
+          keywords: kwP.slice(0, 8),
+          mainKw: kwP[0] || afClip(pTitle, 24),
+          nums: (mm && mm.nums) || [], dates: (mm && mm.dates) || [], orgs: (mm && mm.orgs) || [], quoted: (mm && mm.quoted) || [],
+          category: (mm && mm.category) || 'other', sourceName: '', sourceUrl: '', pointOrdinal: ordinal
+        };
+      }
+    }
+
+    /* ③ no article, no project context → practical guide templates */
+    var Lg = explicitLang || ((project.origin && project.origin.lang === 'en') ? 'en' : 'ko');
+    return {
+      source: 'guide', lang: Lg, article: null, rawTitle: '', facts: null, model: null,
+      topic: Lg === 'en' ? 'Small habits you can start today' : '오늘부터 바로 쓰는 작은 습관',
+      keywords: [], mainKw: '', nums: [], dates: [], orgs: [], quoted: [], category: 'life',
+      sourceName: '', sourceUrl: '', pointOrdinal: ordinal
+    };
+  }
+
+  /* Practical guide templates: used when there is no article and no project context yet. */
+  var AF_GUIDE = {
+    ko: {
+      cover: {
+        kickers: ['오리지널 가이드', '생활 가이드', '실전 가이드', '오늘의 가이드'],
+        headlines: ['작은 습관 하나가 하루를 바꿔요', '오늘부터 시작하는 3분 정리 습관', '바쁠수록 먼저 챙겨야 할 것들', '처음이라도 바로 해볼 수 있어요', '하루를 가볍게 만드는 작은 규칙'],
+        bodies: ['계획·정리·확인 세 가지만 순서대로 짚어 드려요. 오늘 바로 실행할 수 있는 내용만 담았습니다.', '거창한 준비 없이 오늘부터 시작할 수 있는 방법을 골라 정리했습니다.', '작은 것부터 해보면 부담이 줄어듭니다. 끝까지 스와이프해 보세요.', '매일 반복하기 쉬운 것들만 모았습니다. 저장해 두고 하나씩 해보세요.']
+      },
+      point: [
+        {
+          headlines: ['처음엔 하나만 골라요', '오늘의 첫 걸음은 하나부터', '전부 말고 하나만 먼저'],
+          bodies: ['할 일이 많아 보여도 가장 중요한 하나를 먼저 정하면 나머지는 훨씬 수월해집니다.', '모두 하려다 지치기 쉬워요. 오늘 안에 끝낼 수 있는 하나만 골라 보세요.', '우선순위를 정하는 것만으로도 머릿속이 정리됩니다.'],
+          bullets: [['가장 중요한 일 1개 적기', '5분 안에 끝나는 일부터 처리', '나머지는 순서를 정해 미루기'], ['오늘 꼭 할 일 하나만 표시', '쉬운 것부터 시작해 감 잡기', '큰 일은 작게 쪼개 보기'], ['해야 할 일을 눈에 보이게 쓰기', '가장 짧은 일부터 끝내기', '남은 일은 내일로 넘겨도 괜찮아요']]
+        },
+        {
+          headlines: ['3분이면 충분해요', '시간은 짧게, 횟수는 자주', '하루 10분이면 돼요'],
+          bodies: ['짧게라도 매일 반복하는 편이 몰아서 한 번 하는 것보다 오래 남습니다.', '타이머를 3분으로 맞춰 보세요. 시간이 정해지면 집중이 쉬워집니다.', '길게 잡으면 시작이 어려워요. 부담 없는 시간부터 정해 보세요.'],
+          bullets: [['타이머 3분으로 맞추기', '한 번에 한 가지만 하기', '주변을 조금만 정리하기'], ['하루 10분, 같은 시간에 하기', '짧게 끝나는 일부터', '휴대폰 알림 잠시 끄기'], ['5분짜리 작은 목표 정하기', '끝나면 바로 체크하기', '내일 할 일 1개 메모']]
+        },
+        {
+          headlines: ['기록하면 오래 남아요', '도구보다 순서가 중요해요', '눈에 보이게 정리하세요'],
+          bodies: ['머릿속에만 두면 금방 잊게 됩니다. 짧게라도 적어 두면 다음이 쉬워집니다.', '좋은 도구보다 꾸준히 쓰는 순서가 더 중요합니다.', '자주 보는 곳에 두면 자연스럽게 챙기게 됩니다.'],
+          bullets: [['한 줄 메모라도 남기기', '어제 한 일 옆에 오늘 한 일 쓰기', '주 1회 짧게 돌아보기'], ['메모·달력 중 하나만 정하기', '적는 순서를 매번 같게 하기', '한 달에 한 번 정리하기'], ['잘 보이는 곳에 두기', '쓰지 않는 것은 덜어내기', '다음 할 일 하나만 남기기']]
+        },
+        {
+          headlines: ['도구는 하나면 충분해요', '순서를 정하면 쉬워져요', '시작 전에 준비를 줄여요'],
+          bodies: ['도구를 여러 개 쓰면 오히려 헷갈립니다. 손에 익은 하나만 정해 보세요.', '준비를 줄이면 시작이 빨라집니다. 지금 있는 것으로 충분합니다.', '순서만 정해 두면 바쁜 날에도 이어가기 쉽습니다.'],
+          bullets: [['쓰는 도구 하나만 남기기', '시작 전 1분 준비하기', '끝나면 바로 정리하기'], ['오늘 할 일을 순서대로 적기', '첫 단계만 아주 작게 정하기', '중간에 멈춰도 표시 남기기'], ['준비물을 미리 꺼내 두기', '같은 자리에서 하기', '마칠 때 다음 시작점 적기']]
+        }
+      ],
+      quote: {
+        kickers: ['한 줄 인사이트', 'QUOTE', '오늘의 한마디'],
+        headlines: ['작게 시작하고, 꾸준히 반복하세요.', '완벽보다 반복이 오래 갑니다.', '하루 3분도 쌓이면 습관이 됩니다.', '먼저 시작한 사람이 조금 더 빨리 익숙해집니다.'],
+        bodies: ['매일 같은 시간에 짧게 해 보는 것이 핵심입니다.', '잘하려고 준비만 하면 시작이 늦어져요. 오늘 한 가지만 해보세요.', '빠지지 않는 날이 이어질수록 부담이 줄어듭니다.', '기준을 낮추면 꾸준함이 쉬워집니다.']
+      },
+      checklist: {
+        kickers: ['체크리스트', 'CHECKLIST', '실행 체크'],
+        headlines: ['오늘 바로 해볼 체크리스트', '실행 전 4가지만 확인', '바로 해보는 체크 항목'],
+        bulletsPools: [
+          ['오늘 할 일 하나 정했나요?', '필요한 준비물은 챙겼나요?', '시간은 얼마나 쓸지 정했나요?', '끝나면 체크할 곳을 정했나요?'],
+          ['도구·앱은 하나만 골랐나요?', '시간·장소는 정했나요?', '주변을 정리했나요?', '이번 주 한 번 돌아볼 시간을 잡았나요?'],
+          ['작은 목표부터 정했나요?', '중간에 멈춰도 이어갈 기록이 있나요?', '오늘 끝낼 일은 하나로 줄였나요?', '쉬는 시간을 정해 두었나요?']
+        ]
+      },
+      outro: {
+        kickers: ['정리', '다음 단계', '저장'],
+        headlines: ['오늘부터 하나씩 해보세요', '저장해 두고 하나씩 실천해요', '작은 습관이 쌓이면 달라집니다'],
+        bodies: ['한 줄 요약 — 하나만 골라 오늘 시작하기, 짧게 자주 반복하기, 짧게라도 기록 남기기.', '마음에 드는 한 가지를 골라 오늘부터 해보세요. 저장해 두면 다시 보기 편해요.', '처음부터 잘하려고 하지 않아도 괜찮습니다. 하나씩 이어가 보세요.'],
+        ctas: ['저장하고 팔로우하기', '저장해 두기', '팔로우하고 더 보기']
+      }
+    },
+    en: {
+      cover: {
+        kickers: ['Original guide', 'Everyday guide', 'Practical guide', 'Today’s guide'],
+        headlines: ['One small habit can change your day', 'A 3-minute tidy-up habit to start today', 'What to check first when you are busy', 'Easy to try even on your first day', 'Small rules that make the day lighter'],
+        bodies: ['Three steps — plan, tidy, check — in order. Only what you can do today.', 'Simple ways to start today without any big preparation.', 'Starting small lowers the burden. Swipe to the end.', 'Only the habits that are easy to repeat. Save this and try one.']
+      },
+      point: [
+        {
+          headlines: ['Pick just one first', 'Start with a single thing today', 'Not everything — one thing first'],
+          bodies: ['Even a long list feels lighter once you choose the single most important item.', 'Trying to do it all wears you out. Pick one thing you can finish today.', 'Just setting a priority clears your head.'],
+          bullets: [['Write down the one thing that matters most', 'Start with a 5-minute task', 'Put the rest in order for later'], ['Mark only one must-do for today', 'Begin with the easy task to warm up', 'Break big tasks into smaller ones'], ['Write your to-dos where you can see them', 'Finish the shortest task first', 'It is fine to move the rest to tomorrow']]
+        },
+        {
+          headlines: ['Three minutes is enough', 'Short and often beats long and rare', 'Ten minutes a day works'],
+          bodies: ['A short daily repeat stays with you longer than one long session.', 'Set a 3-minute timer. A fixed limit makes it easier to focus.', 'Long plans are hard to start. Pick a time that feels light.'],
+          bullets: [['Set a 3-minute timer', 'Do one thing at a time', 'Clear a little space around you'], ['Ten minutes a day at the same hour', 'Start with the quickest task', 'Mute phone alerts for a moment'], ['Set a small 5-minute goal', 'Tick it off as soon as you finish', 'Note one task for tomorrow']]
+        },
+        {
+          headlines: ['Writing it down makes it stick', 'Order matters more than tools', 'Keep it where you can see it'],
+          bodies: ['Things kept only in your head fade fast. A short note makes the next step easy.', 'A simple, steady order beats a fancy tool.', 'If it is in sight, you will check it naturally.'],
+          bullets: [['Leave at least a one-line note', 'Write today next to yesterday', 'Look back briefly once a week'], ['Choose just one: notes or calendar', 'Keep the same order every time', 'Tidy it up once a month'], ['Put it somewhere visible', 'Remove what you no longer use', 'Leave only the next step visible']]
+        },
+        {
+          headlines: ['One tool is enough', 'A clear order makes it easy', 'Fewer steps, faster start'],
+          bodies: ['Too many tools get confusing. Pick the one you already know.', 'Fewer steps mean a faster start — what you have is enough.', 'A set order keeps you going even on busy days.'],
+          bullets: [['Keep just one tool', 'Take a minute to set up', 'Tidy up right after you finish'], ['List today’s tasks in order', 'Make the first step tiny', 'Mark where you paused'], ['Take out what you need in advance', 'Do it in the same spot', 'Note the next starting point when you stop']]
+        }
+      ],
+      quote: {
+        kickers: ['One-line insight', 'QUOTE', 'Thought of the day'],
+        headlines: ['Start small and repeat steadily.', 'Consistency lasts longer than perfection.', 'Three minutes a day becomes a habit.', 'Those who start first get used to it sooner.'],
+        bodies: ['Do it briefly at the same time every day — that is the point.', 'Waiting to be ready just delays the start. Try one thing today.', 'The more days in a row, the lighter it feels.', 'Lower the bar and consistency becomes easy.']
+      },
+      checklist: {
+        kickers: ['CHECKLIST', 'Quick check', 'Before you start'],
+        headlines: ['A checklist to try today', 'Check four things before you start', 'Quick items to try right now'],
+        bulletsPools: [
+          ['Did you pick one thing for today?', 'Do you have what you need?', 'Did you set how long you will spend?', 'Did you decide where to tick it off?'],
+          ['Only one tool or app?', 'Time and place set?', 'Space tidied a little?', 'Did you book a weekly review?'],
+          ['Started with a small goal?', 'Is there a note to resume from?', 'Cut today’s list down to one?', 'Did you plan a short break?']
+        ]
+      },
+      outro: {
+        kickers: ['SUMMARY', 'Next step', 'Save this'],
+        headlines: ['Try one thing from today', 'Save this and do them one by one', 'Small habits add up'],
+        bodies: ['In short — pick one thing and start today, repeat it briefly and often, and keep a short note.', 'Pick the tip you liked and try it right away. Save this to find it again.', 'You do not have to get it right the first time. Keep going one step at a time.'],
+        ctas: ['Save & Follow', 'Save this', 'Follow for more']
+      }
+    }
+  };
+
+  function afGuideSlide(lang, type, v, ordinal) {
+    var en = lang === 'en';
+    var G = AF_GUIDE[en ? 'en' : 'ko'];
+    var out = { kicker: '', headline: '', body: '', bullets: [], cta: '' };
+    if (type === 'cover') {
+      out.kicker = afPick(G.cover.kickers, v);
+      out.headline = afPick(G.cover.headlines, v);
+      out.body = afPick(G.cover.bodies, v);
+      return out;
+    }
+    if (type === 'point') {
+      var g = G.point[ordinal % G.point.length];
+      out.kicker = (en ? 'Point ' : '포인트 ') + afOrdinal1(ordinal);
+      out.headline = afPick(g.headlines, v);
+      out.body = afPick(g.bodies, v);
+      out.bullets = afPick(g.bullets, v).slice();
+      return out;
+    }
+    if (type === 'quote') {
+      out.kicker = afPick(G.quote.kickers, v);
+      out.headline = afPick(G.quote.headlines, v);
+      out.body = afPick(G.quote.bodies, v);
+      return out;
+    }
+    if (type === 'checklist') {
+      out.kicker = afPick(G.checklist.kickers, v);
+      out.headline = afPick(G.checklist.headlines, v);
+      out.bullets = afPick(G.checklist.bulletsPools, v).slice();
+      return out;
+    }
+    out.kicker = afPick(G.outro.kickers, v);
+    out.headline = afPick(G.outro.headlines, v);
+    out.body = afPick(G.outro.bodies, v);
+    out.cta = afPick(G.outro.ctas, v);
+    return out;
+  }
+
+  /* Rule-based slide writer for article / project context (keywords, numbers, dates, subjects). */
+  function afTopicSlide(ctx, type, v) {
+    var en = ctx.lang === 'en';
+    var art = ctx.source === 'article';
+    var kws = (ctx.keywords || []).slice();
+    if (!kws.length) kws = afTitleTokens(ctx.topic);
+    var qk = kws.filter(function (k) { return !artVerbish(k); });
+    if (!qk.length) qk = kws.slice();
+    qk = afRot(qk, v);
+    var mk = afClip(ctx.mainKw || qk[0] || ctx.topic || (en ? 'today’s topic' : '오늘의 주제'), 30);
+    var tp = afClip(ctx.topic || mk, 46) || mk;
+    var catKo = ART_CAT_KO[ctx.category] || '뉴스';
+    var catEn = ART_CAT_EN[ctx.category] || 'News';
+    var nums = (ctx.nums || []).slice();
+    var dates = (ctx.dates || []).slice();
+    var orgs = (ctx.orgs || []).slice();
+    var quotes = (ctx.quoted || []).slice();
+    var srcName = ctx.sourceName || (en ? 'the original article' : '원문 기사');
+    var ordinal = ctx.pointOrdinal || 0;
+    var out = { kicker: '', headline: '', body: '', bullets: [], cta: '' };
+
+    if (type === 'cover') {
+      out.kicker = afPick(en ? [catEn + ' brief', catEn + ' in brief', catEn + ' key points', 'Quick guide'] : [catKo + ' 브리핑', catKo + ' 핵심 정리', '한눈에 보는 ' + catKo, '저장해 둘 ' + catKo], v);
+      out.headline = afPick(en ? [tp, afClip(tp, 40) + ' — at a glance', afClip(tp, 38) + ': key points first', afClip(mk, 28) + ' in brief'] : [tp, afClip(tp, 40) + ' — 한눈에 보기', afClip(tp, 38) + ' 핵심만 먼저', '오늘의 ' + afClip(mk, 24) + ' 정리'], v);
+      out.body = afPick(en ? [
+        (art ? 'Rewritten in new words from ' + srcName + '. ' : '') + 'Key points gathered under ' + afClip(qk.slice(0, 3).join(', ') || mk, 46) + '.',
+        'What changed and what to check, in order. Confirm figures and dates in the original source.',
+        'A short read for first-timers — swipe through to the end.',
+        'Only the important points, summarised briefly.'
+      ] : [
+        (art ? srcName + ' 내용을 새 문장으로 다시 정리했습니다. ' : '') + '핵심 ' + afClip(qk.slice(0, 3).join(', ') || mk, 44) + ' 순으로 짧게 담았어요.',
+        '달라지는 내용과 확인할 일을 순서대로 정리했어요. 숫자와 일정은 원문에서 한 번 더 확인해 주세요.',
+        '처음 보는 분도 바로 이해할 수 있게 핵심만 골랐습니다. 끝까지 스와이프해 보세요.',
+        (art ? srcName + ' 내용을 바탕으로 ' : '') + '중요한 내용만 골라 새 문장으로 다시 썼습니다.'
+      ], v);
+      return out;
+    }
+
+    if (type === 'point') {
+      var angle = ordinal % 6;
+      out.kicker = (en ? 'Point ' : '포인트 ') + afOrdinal1(ordinal);
+      if (angle === 0) {
+        out.headline = afPick(en ? [afClip(mk, 30) + ', in one line', afClip(mk, 30) + ' — start with the key point', 'What happened: ' + afClip(mk, 26)] : [afClip(mk, 30) + ', 한 줄 정리', afClip(mk, 30) + ' — 핵심부터', '무슨 내용인가: ' + afClip(mk, 24)], v);
+        out.body = afPick(en ? [
+          (orgs[0] && orgs[0] !== mk ? 'According to the report, ' + orgs[0] + ' shared details on ' : 'According to the report, ') + mk + ' is the subject.' + (dates[0] ? ' The article points to ' + dates[0] + ' as a key date.' : '') + ' See the original for the background.',
+          'A short summary of ' + mk + '.' + (dates[0] ? ' ' + dates[0] + ' stands out in the timeline.' : '') + ' Confirm the exact criteria in the original.',
+          'The gist of ' + mk + ' in a few lines. Detailed terms are in the original article.'
+        ] : [
+          (art ? '보도에 따르면 ' : '') + (orgs[0] && orgs[0] !== mk ? orgs[0] + '에서 ' : '') + mk + ' 관련 내용을 전했습니다.' + (dates[0] ? ' 기사에는 ' + dates[0] + ' 시점이 언급됐습니다.' : '') + ' 자세한 배경은 원문에서 확인하세요.',
+          mk + ' 관련 소식을 짧게 정리했습니다.' + (dates[0] ? ' ' + dates[0] + ' 일정이 눈에 띕니다.' : '') + ' 구체적인 기준은 원문에서 확인할 수 있어요.',
+          mk + '의 요점만 몇 줄로 추렸어요. 세부 조건은 원문 기사에서 확인해 주세요.'
+        ], v);
+        out.bullets = qk.slice(0, 3).map(function (k) { return (en ? 'Keyword: ' : '핵심어: ') + k; });
+        return out;
+      }
+      if (angle === 1) {
+        out.headline = afPick(en ? ['Numbers and dates at a glance', 'The figures worth remembering', 'Key dates and numbers'] : ['숫자와 일정으로 보기', '기억할 숫자와 날짜', '숫자로 먼저 보기'], v);
+        out.body = (nums.length || dates.length)
+          ? afPick(en ? ['Key figures and dates on ' + mk + '. Check each one against the original source.', 'The numbers and dates highlighted for ' + mk + ' — verify them in the original before posting.'] : [mk + ' 관련 수치와 일정입니다. 세부 기준은 원문에서 다시 확인해 주세요.', '눈에 띄는 ' + mk + ' 숫자와 날짜만 골랐습니다. 게시 전 원문과 한 번 더 대조해 주세요.'], v)
+          : afPick(en ? ['The source gives few hard numbers, so this slide on ' + mk + ' focuses on the key terms.', 'There are no standout figures on ' + mk + ' — the key terms carry the story.'] : [mk + ' 관련 두드러진 수치가 적어 핵심어 중심으로 정리했습니다.', '숫자보다 핵심어가 중요한 내용이라 ' + mk + ' 용어 중심으로 담았습니다.'], v);
+        out.bullets = afRot(nums.map(function (n) { return (en ? 'Figure: ' : '수치: ') + n; }).concat(dates.map(function (d) { return (en ? 'Date: ' : '일정: ') + d; })), v).slice(0, 4);
+        if (!out.bullets.length) out.bullets = qk.slice(0, 3).map(function (k) { return (en ? 'Keyword: ' : '핵심어: ') + k; });
+        return out;
+      }
+      if (angle === 2) {
+        out.headline = afPick(en ? ['Who and what matter here', 'The main players and keywords', 'Subjects and keywords to know'] : ['누가, 무엇이 핵심인가', '주체와 키워드로 보기', '핵심 주체는 누구'], v);
+        var p3 = '';
+        for (var ki = 0; ki < kws.length && ki < 6; ki++) { if ((!orgs.length || kws[ki] !== orgs[0]) && !artVerbish(kws[ki])) { p3 = kws[ki]; break; } }
+        out.body = afPick(en ? [
+          (orgs[0] ? orgs[0] + ' is the main subject. ' : '') + (qk.length ? qk.slice(0, 3).join(', ') + ' are the recurring keywords.' : 'The key terms are listed below.'),
+          'Following the main names and terms helps you read the story faster.'
+        ] : [
+          (orgs[0] ? orgs[0] + ' 관련 보도로, ' : (art ? '기사 속 ' : '')) + (p3 ? p3 + ' 등이 주요 키워드로 반복됩니다.' : '핵심어를 아래에 정리했습니다.'),
+          '주요 주체와 키워드만 알면 흐름이 빨리 잡힙니다.'
+        ], v);
+        out.bullets = quotes.map(function (q) { return (en ? 'Quote: ' : '인용어: ') + q; }).concat(orgs.map(function (og) { return (en ? 'Subject: ' : '주체: ') + og; })).concat(qk.slice(3, 5).map(function (k) { return (en ? 'Keyword: ' : '핵심어: ') + k; })).slice(0, 4);
+        if (!out.bullets.length) out.bullets = qk.slice(0, 3).map(function (k) { return (en ? 'Keyword: ' : '핵심어: ') + k; });
+        return out;
+      }
+      var tail = [
+        {
+          h: en ? ['Why this matters now', 'The background in brief', 'Why it is worth a look'] : ['왜 지금 눈여겨볼까', '배경과 의미 짚어보기', '왜 이 소식인지 정리'],
+          b: en ? ['A quick look at why this is being discussed and what it means for you. Check the details in the original source.', 'Context helps: here is why the topic matters and what to check next in the original article.'] : ['이 내용이 왜 화제인지, 나에게 어떤 의미가 있는지 짧게 정리했습니다. 구체적인 기준은 원문에서 확인하세요.', '배경을 알면 이해가 쉬워집니다. 세부 내용은 출처 슬라이드의 원문을 참고하세요.'],
+          bl: en ? ['Check the date in the original', 'Confirm who it applies to', 'Look for official announcements'] : ['일정은 원문에서 확인', '대상·조건은 원문에서 확인', '공식 안내 함께 보기']
+        },
+        {
+          h: en ? ['Points easy to miss', 'What to check before you act', 'A quick checklist of details'] : ['놓치기 쉬운 확인 포인트', '체크해 둘 내용', '확인하지 않으면 아쉬운 것'],
+          b: en ? ['Small details decide the outcome. Confirm the numbers, dates and names in the original source.', 'Before sharing, double-check the key details in the original article.'] : ['작은 조건이 결과를 가릅니다. 숫자·날짜·이름은 원문과 한 번 더 대조해 주세요.', '공유하기 전에 핵심 조건과 일정을 원문에서 다시 확인해 보세요.'],
+          bl: en ? ['Numbers: check the original', 'Dates: check the original', 'Names: check the spelling'] : ['수치는 원문과 대조', '날짜는 원문에서 확인', '기관·이름 표기 확인']
+        },
+        {
+          h: en ? ['What to look at next', 'Good to read together', 'Where to go from here'] : ['이어서 볼 내용', '함께 보면 좋은 점', '더 알아보면 좋은 것'],
+          b: en ? ['One step further: read the original article for the full picture and related notices.', 'Useful follow-ups are in the original link on the sources slide.'] : ['더 정확한 내용은 원문 기사와 관련 공지를 함께 확인해 보세요.', '관련 공지와 신청 방법은 출처 슬라이드의 원문 링크에서 확인할 수 있습니다.'],
+          bl: en ? ['Open the original link', 'Check related notices', 'Save this for later'] : ['원문 링크 열어 보기', '관련 공지 확인', '필요할 때 다시 보기']
+        }
+      ][(angle - 3) % 3];
+      out.headline = afPick(tail.h, v);
+      out.body = afPick(tail.b, v);
+      out.bullets = afRot(tail.bl.concat(qk.slice(0, 3).map(function (k) { return (en ? 'Keyword: ' : '핵심어: ') + k; })), v).slice(0, 4);
+      return out;
+    }
+
+    if (type === 'quote') {
+      out.kicker = afPick(en ? ['One-line insight', 'QUOTE', 'Thought of the day'] : ['한 줄 인사이트', 'QUOTE', '오늘의 한마디'], v);
+      out.headline = afPick(en ? ['Check it once more with your own eyes.', 'Small checks make a big difference.', 'Knowing is not the same as confirming.'] : ['작은 확인이 큰 차이를 만듭니다.', '핵심만 남기면 이해가 빨라집니다.', '아는 것과 확인하는 것은 다릅니다.', afClip(mk, 20) + ', 눈으로 한 번 더 확인하세요.'], v);
+      out.body = afPick(en ? ['A one-line take on ' + afClip(mk, 26) + '. Check the exact terms and dates in the original source.', 'The takeaway on ' + afClip(mk, 26) + ' in one line. Details are on the sources slide.'] : ['오늘 다룬 ' + afClip(mk, 26) + ' 내용을 한 줄로 줄여 봤습니다. 세부 조건과 일정은 출처 슬라이드의 원문에서 확인하세요.', afClip(mk, 22) + ' — 오늘의 핵심을 한 마디로 정리했습니다. 자세한 내용은 원문을 참고하세요.'], v);
+      return out;
+    }
+
+    if (type === 'checklist') {
+      out.kicker = afPick(en ? ['CHECKLIST', 'Before you post', 'Quick check'] : ['체크리스트', '확인 목록', '실행 체크'], v);
+      out.headline = afPick(en ? ['Before you post', 'A quick checklist', '4 things to check first'] : ['게시 전 확인 목록', '바로 확인할 체크리스트', '올리기 전 4가지'], v);
+      var ck = en ? [
+        ['Re-check facts and dates in the original', 'Credit the publisher, link and date', 'Keep the AI-rework disclosure', 'Compare figures and names with the source'],
+        ['Open the original link once more', 'Check names and numbers', 'Add the source and date', 'Keep the AI notice'],
+        ['Confirm the date', 'Confirm who it applies to', 'Confirm where to apply', 'Confirm the source link']
+      ] : [
+        ['원문에서 사실·날짜 다시 확인', '매체·링크·발행일 함께 표기', 'AI 재구성 고지 유지', '수치·고유명사는 원문과 대조'],
+        ['원문 링크 한 번 더 열어 보기', '이름·숫자 표기 확인', '출처와 날짜 함께 적기', 'AI 활용 안내 남기기'],
+        ['일정 확인', '대상 확인', '신청 방법 확인', '출처 링크 확인']
+      ];
+      out.bullets = afRot(ck[v % 3], v);
+      if (mk && art) out.bullets[0] = afClip(mk, 18) + (en ? ': confirm dates & eligibility' : ' 일정·대상 확인');
+      return out;
+    }
+
+    /* outro */
+    out.kicker = afPick(en ? ['SUMMARY', 'Next step', 'Save this'] : ['정리', '다음 단계', '저장'], v);
+    out.headline = afPick(en ? ['Key points, rewritten in new words', 'Save this and check back later', 'That is today’s brief'] : ['핵심만 골라 정리했어요', '오늘 내용, 저장해 두세요', '여기까지가 오늘의 핵심입니다'], v);
+    var sum = afClip(qk.slice(0, 3).join(' · '), 60);
+    var notice = art
+      ? ((ctx.sourceName ? (en ? 'Source: ' : '출처: ') + ctx.sourceName : (en ? 'Source: the original article' : '출처: 원문 기사')) + (ctx.sourceUrl ? ' — ' + ctx.sourceUrl : '') + '. ' + (en ? 'AI rework notice: rewritten in new words from the article; no original sentence was copied. Verify facts before posting.' : 'AI 재구성 안내: 기사 원문을 그대로 옮기지 않고 핵심 사실만 새 문장으로 정리했습니다. 게시 전 원문에서 사실을 확인하세요.'))
+      : (en ? 'A short summary of ' + afClip(tp, 30) + '. Pick one thing and try it today.' : '오늘 다룬 ' + afClip(tp, 30) + ' 내용을 정리했습니다. 마음에 드는 한 가지를 골라 바로 해보세요.');
+    out.body = sum ? (en ? 'In short: ' + sum + '. ' : '한 줄 요약: ' + sum + '. ') + notice : notice;
+    out.cta = afPick(en ? ['Save & Follow', 'Save this', 'Follow for more'] : ['저장하고 팔로우하기', '저장해 두기', '팔로우하고 다음 편 받기'], v);
+    return out;
+  }
+
+  function afFinalizeSlide(raw, type) {
+    raw = raw || {};
+    var bullets = Array.isArray(raw.bullets) ? raw.bullets.slice(0, 10).map(function (b) { return afText(b, 160); }).filter(Boolean) : [];
+    if (type !== 'point' && type !== 'checklist' && type !== 'outro') bullets = [];
+    if (type === 'outro') bullets = bullets.slice(0, 2);
+    return {
+      kicker: afText(raw.kicker, 40),
+      headline: afText(raw.headline, 200),
+      body: afText(raw.body, 700),
+      bullets: bullets,
+      cta: type === 'outro' ? afText(raw.cta, 40) : ''
+    };
+  }
+
+  /* Originality guard for one slide: if any generated text overlaps the article, swap that field for a safe line until it passes. */
+  function afEnsureSafe(slide, facts, lang) {
+    if (!facts || !facts.length) return { slide: slide, originality: { checked: true, verdict: 'pass', flags: [], jaccard: 0 } };
+    var en = lang === 'en';
+    var pools = artSafePools(en);
+    var chk = checkOriginality({ title: '', slides: [slide] }, facts);
+    var step = 0;
+    while (chk.verdict !== 'pass' && step < 16) {
+      step++;
+      var flags = chk.flags || [];
+      var handled = false;
+      for (var i = 0; i < flags.length; i++) {
+        var f = flags[i];
+        if (f.type === 'VERBATIM') {
+          var mt = /^slide (\d+) (headline|body|bullet)(?: (\d+))?$/.exec(String(f.where || ''));
+          if (!mt) continue;
+          if (mt[2] === 'headline') slide.headline = pickPool(pools.headlines, step);
+          else if (mt[2] === 'body') slide.body = pickPool(pools.bodies, step);
+          else {
+            var bi = mt[3] ? (+mt[3] - 1) : 0;
+            if (Array.isArray(slide.bullets) && slide.bullets[bi] != null) slide.bullets[bi] = pickPool(pools.bullets, step + bi);
+          }
+          handled = true;
+        } else if (f.type === 'TOO_CLOSE') {
+          slide.body = pickPool(pools.bodies, step);
+          if (slide.bullets && slide.bullets.length) slide.bullets = [pickPool(pools.bullets, step)];
+          handled = true;
+        } else if (f.type === 'TITLE_COPY') {
+          handled = true;
+        }
+      }
+      if (!handled) break;
+      chk = checkOriginality({ title: '', slides: [slide] }, facts);
+    }
+    return { slide: slide, originality: chk };
+  }
+
+  function afOfflineSlide(ctx, type, v) {
+    var built = ctx.source === 'guide' ? afGuideSlide(ctx.lang, type, v, ctx.pointOrdinal || 0) : afTopicSlide(ctx, type, v);
+    var fin = afFinalizeSlide(built, type);
+    if (type === 'outro' && !fin.cta) fin.cta = ctx.lang === 'en' ? 'Save & Follow' : '저장하고 팔로우하기';
+    var safe = afEnsureSafe(fin, ctx.facts, ctx.lang);
+    return { slide: safe.slide, originality: safe.originality };
+  }
+
+  /* One-slide JSON prompt for BYOK providers (the slide is the only thing asked for). */
+  function slideAutofillPrompt(o) {
+    o = o || {};
+    var ctx = o.ctx || {};
+    var lang = ctx.lang === 'en' ? 'en' : 'ko';
+    var en = lang === 'en';
+    var type = AF_TYPES.indexOf(o.type) >= 0 ? o.type : 'point';
+    var variation = Math.max(0, parseInt(o.variation, 10) || 0);
+    var project = o.project || {};
+    var others = (project.slides || []).filter(function (_, i) { return i !== o.slideIndex; }).slice(0, 8);
+    var otherLines = others.map(function (s) {
+      return '- ' + (s.type || 'point') + ': ' + afClip(s.headline || s.body || (s.bullets || []).join(' / ') || '—', 80);
+    }).join('\n') || (en ? '(none yet)' : '(아직 없음)');
+    var typeGuide = en ? {
+      cover: 'badge (kicker) + hook headline + one-line subtitle (body). bullets empty, cta empty.',
+      point: 'short subheading (headline) + an easy 2-3 line summary (body) + 2-4 short bullets. Make it clearly different from the other point slides.',
+      checklist: 'headline + 3-4 short, immediately actionable checklist items in bullets.',
+      quote: 'a one-line insight quote (headline) + a short explanation (body). bullets empty.',
+      outro: 'summary headline + short body + save/follow/share CTA in cta' + (ctx.source === 'article' ? ' + source credit and AI-rework disclosure in body.' : '.')
+    } : {
+      cover: '상단 배지(kicker) + 후킹 제목(headline) + 한 줄 부제(body). bullets·cta는 비움.',
+      point: '핵심 소제목(headline) + 읽기 쉬운 2~3줄 요약(body) + 짧은 불릿 2~4개. 다른 포인트 슬라이드와 내용이 겹치지 않게.',
+      checklist: '제목(headline) + 바로 실행할 수 있는 체크 항목 3~4개(bullets).',
+      quote: '핵심 인사이트 한 줄 인용(headline) + 짧은 해설(body). bullets는 비움.',
+      outro: '요약 제목(headline) + 짧은 본문(body) + 저장/팔로우/공유 CTA(cta)' + (ctx.source === 'article' ? ' + 기사 출처와 AI 재구성 고지를 body에 포함.' : '.')
+    }[type] || '';
+
+    var schema = '{"kicker":"","headline":"","body":"","bullets":[],"cta":""}';
+    var rules = en ? [
+      'You write ONE slide of a social media carousel. Output one JSON object only — no markdown, no explanation, no code fences.',
+      'Output schema: ' + schema,
+      'Slide type: ' + type + ' — ' + typeGuide,
+      'Use ONLY the article excerpt and/or project notes below. Never invent numbers, dates, names or quotes that are not there.',
+      'Never copy the source. Do not reuse 8+ consecutive identical words or 12+ consecutive identical characters from the article excerpt; rewrite in fresh sentences.',
+      'No exaggeration, no personal data, no hate or sexual content.',
+      'Limits: kicker <= 20 chars, headline <= 60 chars, body <= 160 chars, each bullet <= 60 chars, max 4 bullets, cta <= 20 chars.',
+      'Write everything in English.',
+      'This is attempt #' + (variation + 1) + ': choose a fresh angle and different wording from earlier attempts on this slide.'
+    ].join('\n') : [
+      '너는 SNS 카드뉴스(캐러셀) 편집자다. 슬라이드 1장만 쓴다. JSON 객체 하나만 출력하고 마크다운·설명·코드펜스는 쓰지 않는다.',
+      '출력 스키마: ' + schema,
+      '슬라이드 유형: ' + type + ' — ' + typeGuide,
+      '아래 기사 발췌·프로젝트 메모에 있는 내용만 근거로 쓴다. 없는 숫자·날짜·이름·인용문을 지어내지 않는다.',
+      '원문을 그대로 옮기지 않는다. 기사 발췌와 8단어 이상 연속으로 같거나 한국어 12자 이상 연속으로 같은 표현을 쓰지 않고 새 문장으로 쓴다.',
+      '과장·개인정보·혐오·선정 표현을 쓰지 않는다.',
+      '길이 한도: kicker 20자 이내, headline 60자 이내, body 160자 이내, 불릿 하나 60자 이내(최대 4개), cta 20자 이내.',
+      '전부 한국어로 쓴다.',
+      '이번은 ' + (variation + 1) + '번째 시도다. 앞선 시도와 다른 각도·표현으로 쓴다.'
+    ].join('\n');
+
+    var parts = [];
+    parts.push(en ? '[Project title] ' + (afText(project.title, 60) || '(none)') : '[프로젝트 제목] ' + (afText(project.title, 60) || '(없음)'));
+    parts.push((en ? '[Other slides]' : '[다른 슬라이드]') + '\n' + otherLines);
+    parts.push((en ? '[This slide] #' : '[이 슬라이드] ') + ((o.slideIndex || 0) + 1) + ' / ' + ((project.slides || []).length || 1) + ' · type=' + type + (en ? ' · attempt #' : ' · 시도 #') + (variation + 1));
+    if (ctx.source === 'article' && ctx.article) {
+      var art = ctx.article;
+      var excerpt = art.body ? art.body.replace(/\s+/g, ' ').slice(0, 1800) : '';
+      parts.push((en ? '[Article excerpt]' : '[기사 발췌]') + '\n' + (art.title ? (en ? 'Title: ' : '제목: ') + art.title + '\n' : '') + (art.sourceName ? (en ? 'Publisher: ' : '매체: ') + art.sourceName + '\n' : '') + (art.sourceUrl ? (en ? 'Link: ' : '링크: ') + art.sourceUrl + '\n' : '') + (excerpt ? (en ? 'Body: ' : '본문: ') + excerpt : ''));
+    } else if (ctx.source === 'project') {
+      parts.push((en ? '[Project notes]' : '[프로젝트 메모]') + '\n' + (en ? 'Topic: ' : '주제: ') + (ctx.topic || '') + (ctx.keywords && ctx.keywords.length ? (en ? '\nKeywords: ' : '\n키워드: ') + ctx.keywords.join(', ') : ''));
+    } else {
+      parts.push((en ? '[No article or notes yet — write a practical, generic guide slide.]' : '[아직 기사·메모 없음 — 실전 가이드 형태의 범용 예시로 작성]'));
+    }
+    parts.push(en ? 'Return one JSON object matching the schema now.' : '지금 스키마에 맞는 JSON 객체 하나만 출력하라.');
+    return { system: rules, user: parts.join('\n\n'), version: AUTOFILL_PROMPT_VERSION, type: type, lang: lang };
+  }
+
+  function afSanitizeAiSlide(raw, type, lang) {
+    if (!raw || typeof raw !== 'object') return null;
+    var src = raw.slide && typeof raw.slide === 'object' ? raw.slide : raw;
+    var headline = afText(src.headline != null ? src.headline : (src.title != null ? src.title : ''), 200);
+    var body = afText(src.body != null ? src.body : (src.subtitle != null ? src.subtitle : ''), 700);
+    var kicker = afText(src.kicker != null ? src.kicker : (src.badge != null ? src.badge : ''), 40);
+    var cta = afText(src.cta || '', 40);
+    var bullets = [];
+    if (Array.isArray(src.bullets)) {
+      src.bullets.slice(0, 10).forEach(function (b) { var s = afText(b, 160); if (s) bullets.push(s); });
+    } else if (typeof src.bullets === 'string') {
+      src.bullets.split(/\n+/).forEach(function (b) { var s = afText(b, 160); if (s && bullets.length < 10) bullets.push(s); });
+    }
+    if (type === 'checklist') { if (bullets.length < 2 || !headline) return null; }
+    else if (type !== 'point' && !headline) return null;
+    else if (type === 'point' && !headline && !body) return null;
+    return afFinalizeSlide({ kicker: kicker, headline: headline, body: body, bullets: bullets, cta: cta }, type);
+  }
+
+  /*
+   * autofillSlide({ project, slideIndex, slide, articleContext, variation, useByok, lang }) → Promise<result>
+   *   result = { ok, slide:{kicker,headline,body,bullets,cta}, type, lang, variation, mode:'ai'|'offline',
+   *              provider, model?, contextSource:'article'|'project'|'guide', fallback, fallbackReason, originality }
+   * Context priority: ① pasted article / selected feed candidate → ② project title + other slides → ③ practical guide templates.
+   * BYOK: when a key is connected and useByok !== false, asks the model for this single slide and falls back to the
+   * offline rule writer on error, invalid output, or an originality warning.
+   */
+  function autofillSlide(o) {
+    o = o || {};
+    var slide = o.slide || {};
+    var type = AF_TYPES.indexOf(slide.type) >= 0 ? slide.type : 'point';
+    var variation = Math.max(0, parseInt(o.variation, 10) || 0);
+    var ctx = afResolveContext(o);
+    var lang = ctx.lang;
+    var slideIndex = (typeof o.slideIndex === 'number') ? o.slideIndex : 0;
+
+    function offline(extra) {
+      var res = {
+        ok: true, slide: null, type: type, lang: lang, variation: variation,
+        mode: 'offline', provider: ctx.source === 'article' ? 'article-rule' : 'offline-rules', model: 'offline-rules',
+        contextSource: ctx.source, fallback: false, fallbackReason: '',
+        originality: { checked: true, verdict: 'pass', flags: [], jaccard: 0 },
+        promptVersion: AUTOFILL_PROMPT_VERSION
+      };
+      var built = afOfflineSlide(ctx, type, variation);
+      res.slide = built.slide;
+      res.originality = built.originality;
+      if (extra) for (var k in extra) res[k] = extra[k];
+      return res;
+    }
+
+    var keyed = false;
+    try { keyed = !!(hasKey && hasKey()); } catch (e) { keyed = false; }
+    if (o.useByok === false || !keyed) return Promise.resolve(offline({}));
+
+    var provider = getActive();
+    var key = getKey(provider);
+    if (!key) return Promise.resolve(offline({}));
+    var p = slideAutofillPrompt({ type: type, ctx: ctx, variation: variation, project: o.project, slideIndex: slideIndex, slide: slide });
+    var model = getModel(provider) || pickDefaultModel(provider, null);
+    return request({
+      provider: provider, key: key, model: model, system: p.system, user: p.user, json: true,
+      temperature: Math.min(1, 0.55 + 0.07 * (variation % 6)), maxTokens: 900, timeoutMs: 25000
+    }).then(function (r) {
+      if (!r || !r.ok) return offline({ fallback: true, fallbackReason: (r && r.error && r.error.code) || 'AI_ERROR' });
+      var obj = extractJson(r.text);
+      var clean = afSanitizeAiSlide(obj, type, lang);
+      if (!clean) return offline({ fallback: true, fallbackReason: 'AI_INVALID' });
+      var chk = { checked: true, verdict: 'pass', flags: [], jaccard: 0 };
+      if (ctx.facts && ctx.facts.length) {
+        chk = checkOriginality({ title: '', slides: [clean] }, ctx.facts);
+        if (chk.verdict !== 'pass') return offline({ fallback: true, fallbackReason: 'ORIGINALITY' });
+      }
+      return {
+        ok: true, slide: clean, type: type, lang: lang, variation: variation,
+        mode: 'ai', provider: provider, model: r.model || model,
+        contextSource: ctx.source, fallback: false, fallbackReason: '',
+        originality: chk, promptVersion: AUTOFILL_PROMPT_VERSION
+      };
+    }, function () {
+      return offline({ fallback: true, fallbackReason: 'AI_ERROR' });
+    });
+  }
+
   window.CS_AI = {
     PROMPT_VERSION: PROMPT_VERSION,
+    AUTOFILL_PROMPT_VERSION: AUTOFILL_PROMPT_VERSION,
+    autofillSlide: autofillSlide,
+    slideAutofillPrompt: slideAutofillPrompt,
     buildFromArticle: buildFromArticle,
     buildFromArticleAi: buildFromArticleAi,
     rebuildArticleCaption: rebuildArticleCaption,

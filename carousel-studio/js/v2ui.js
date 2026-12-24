@@ -1784,6 +1784,36 @@
     return ui;
   }
 
+  /* ───────────── v2.3: context for per-slide auto-write ───────────── */
+  /* Priority: the article pasted in the Start tab → the article just applied → selected feed/written candidates. */
+  function getSlideContext() {
+    try {
+      var tEl = $('artTitle'), bEl = $('artBody'), sEl = $('artSource'), uEl = $('artUrl');
+      var title = tEl ? String(tEl.value || '').trim() : '';
+      var body = bEl ? String(bEl.value || '').trim() : '';
+      var sourceName = sEl ? String(sEl.value || '').trim() : '';
+      var sourceUrl = uEl ? String(uEl.value || '').trim() : '';
+      var bodyLen = body.replace(/\s+/g, ' ').length;
+      if (bodyLen >= 20 || title.length >= 2) {
+        return { title: title, body: body, sourceName: sourceName, sourceUrl: sourceUrl };
+      }
+      if (ui.article && ui.article.opts) {
+        var o = ui.article.opts;
+        var oLen = String(o.body || '').replace(/\s+/g, ' ').length;
+        if (oLen >= 20 || String(o.title || '').trim().length >= 2) {
+          return { title: o.title || '', body: o.body || '', sourceName: o.sourceName || '', sourceUrl: o.sourceUrl || '' };
+        }
+      }
+      var sel = selectedFacts();
+      if (sel.length) {
+        var main = sel[0];
+        var joined = sel.map(function (c) { return String(c.snippet || c.title || '').trim(); }).filter(Boolean).join(' ').slice(0, 4000);
+        return { title: main.title || '', body: joined, sourceName: main.publisher || '', sourceUrl: main.url || '' };
+      }
+    } catch (e) { }
+    return null;
+  }
+
   window.CS_V2UI = {
     init: init,
     onTab: onTab,
@@ -1794,6 +1824,7 @@
     openSim: openSim,
     doGenerate: doGenerate,
     openAiModal: openAiModal,
-    exportIcs: exportIcs
+    exportIcs: exportIcs,
+    getSlideContext: getSlideContext
   };
 })();

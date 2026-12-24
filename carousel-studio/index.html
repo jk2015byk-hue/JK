@@ -277,6 +277,10 @@
             <h2 data-i18n="slidesTitle">슬라이드</h2>
             <span class="hint" id="slideCountLabel"></span>
           </div>
+          <div class="row wrap slide-bulk-row">
+            <button id="btnFillEmptySlides" class="btn small slide-bulk" type="button">🪄 <span data-i18n="fillEmptyBtn">빈 슬라이드 모두 채우기</span></button>
+            <span id="fillEmptyStatus" class="status-line" role="status"></span>
+          </div>
           <ul id="slideList" class="slide-list"></ul>
           <div class="row">
             <button id="btnAddSlide" class="btn wide" type="button">＋ <span data-i18n="addSlide">슬라이드 추가</span></button>
@@ -288,6 +292,12 @@
             <h2 data-i18n="slideEditTitle">선택한 슬라이드 편집</h2>
             <span class="hint" id="editingIndexLabel"></span>
           </div>
+          <div class="row wrap slide-autofill-row">
+            <button id="btnSlideAutofill" class="btn primary slide-autofill" type="button">✨ <span data-i18n="slideAutofillBtn">이 슬라이드 자동 작성</span></button>
+            <button id="btnSlideUndoAutofill" class="btn ghost slide-autofill-undo" type="button" hidden>↩ <span data-i18n="slideAutofillUndo">되돌리기</span></button>
+          </div>
+          <span id="slideAutofillStatus" class="status-line" role="status"></span>
+          <p class="hint slide-autofill-hint" id="slideAutofillHint" data-i18n="slideAutofillHint">기사·프로젝트 맥락에 맞춰 이 슬라이드 한 장을 자동으로 씁니다. 다시 누르면 다른 표현으로 다시 씁니다.</p>
           <label class="field">
             <span data-i18n="fieldType">슬라이드 유형</span>
             <select id="fType"></select>

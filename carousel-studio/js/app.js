@@ -88,6 +88,23 @@
       artCopied: '캡션과 해시태그를 복사했어요',
       artCopyFail: '복사하지 못했어요. 캡션 상자를 길게 눌러 직접 복사해 주세요',
       artResultMeta: '{n}장 · {provider} · 표절 검사 {verdict} · 5-gram 겹침 {jac} · 테마 {theme}',
+      slideAutofillBtn: '이 슬라이드 자동 작성',
+      slideAutofillWorking: '자동 작성 중…',
+      slideAutofillUndo: '되돌리기',
+      slideAutofillUndoNone: '되돌릴 내용이 없어요',
+      slideAutofillUndone: '직전 내용으로 되돌렸어요',
+      slideAutofillHint: '기사·프로젝트 맥락에 맞춰 이 슬라이드 한 장을 자동으로 씁니다. 다시 누르면 다른 표현으로 다시 씁니다.',
+      slideAutofillDone: '{i}번 슬라이드 내용을 자동으로 작성했어요',
+      slideAutofillSrcOffline: '키 없이 오프라인 규칙으로 작성했어요',
+      slideAutofillSrcAi: 'AI({provider})로 작성했어요',
+      slideAutofillSrcFallback: 'AI 호출에 실패해 오프라인 규칙으로 작성했어요',
+      slideAutofillOrigPass: '표절 검사 PASS',
+      slideAutofillOrigWarn: '표절 검사 주의',
+      slideAutofillFail: '자동 작성에 실패했어요 — 잠시 후 다시 시도해 주세요',
+      fillEmptyBtn: '빈 슬라이드 모두 채우기',
+      fillEmptyWorking: '빈 슬라이드 채우는 중…',
+      fillEmptyNone: '비어 있는 슬라이드가 없어요',
+      fillEmptyDone: '빈 슬라이드 {n}장을 자동으로 채웠어요',
       startHint: '주제를 적고 정보 후보를 고르면 AI가 사실 요약 · 출처 표기 · 오리지널 재구성으로 카드뉴스 초안을 만듭니다.',
       startTopicLabel: '주제', startTopicPh: '예) 2027년 최저임금 인상, 소상공인이 알아야 할 것',
       startCount: '슬라이드 수', startTone: '톤', startAudience: '독자',
@@ -340,6 +357,23 @@
       artCopied: 'Caption and hashtags copied',
       artCopyFail: 'Could not copy. Long-press the caption box to copy it manually',
       artResultMeta: '{n} slides · {provider} · originality {verdict} · 5-gram overlap {jac} · theme {theme}',
+      slideAutofillBtn: 'Auto-write this slide',
+      slideAutofillWorking: 'Writing…',
+      slideAutofillUndo: 'Undo',
+      slideAutofillUndoNone: 'Nothing to undo',
+      slideAutofillUndone: 'Restored the previous content',
+      slideAutofillHint: 'Writes this single slide from the article or project context. Tap again for a different wording.',
+      slideAutofillDone: 'Wrote slide {i} automatically',
+      slideAutofillSrcOffline: 'written offline with rules (no key)',
+      slideAutofillSrcAi: 'written by AI ({provider})',
+      slideAutofillSrcFallback: 'AI call failed — written offline with rules',
+      slideAutofillOrigPass: 'Originality check PASS',
+      slideAutofillOrigWarn: 'Originality check needs review',
+      slideAutofillFail: 'Auto-write failed — please try again',
+      fillEmptyBtn: 'Fill all empty slides',
+      fillEmptyWorking: 'Filling empty slides…',
+      fillEmptyNone: 'No empty slides to fill',
+      fillEmptyDone: 'Filled {n} empty slides automatically',
       startHint: 'Type a topic and pick info candidates. AI builds a card-news draft with fact summaries, source credits and original wording.',
       startTopicLabel: 'Topic', startTopicPh: 'e.g. 2027 minimum wage — what small businesses should know',
       startCount: 'Slides', startTone: 'Tone', startAudience: 'Audience',
@@ -534,7 +568,10 @@
     dirty: false,
     sampleId: null,
     undo: null,
-    exporting: false
+    exporting: false,
+    autofillUndo: {},
+    autofillVar: {},
+    autofillBusy: false
   };
   var el = {};
 
@@ -893,6 +930,7 @@
     renderSlideList();
     fillEditor();
     drawPreview();
+    setAutofillStatus('', '');
     var on = el.slideList.querySelector('.slide-item.on');
     if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest' });
   }
@@ -951,6 +989,7 @@
     if (bodyLabel) bodyLabel.textContent = s.type === 'cover' ? (state.lang === 'en' ? 'Subtitle' : '부제') : t('fieldBody');
     var headLabel = el.fHeadline.previousElementSibling;
     if (headLabel) headLabel.textContent = s.type === 'quote' ? (state.lang === 'en' ? 'Quote' : '인용 문구') : t('fieldHeadline');
+    syncSlideAutofillUI();
   }
   function currentSlide() { return state.project.slides[state.current]; }
 
@@ -969,6 +1008,179 @@
   function fillEditorLabelsOnly(s) {
     setHidden(el.fBulletsWrap, !(s.type === 'point' || s.type === 'checklist'));
     setHidden(el.fCtaWrap, s.type !== 'outro');
+  }
+
+  /* ───────────── v2.3: per-slide auto-write ───────────── */
+  function slideIsEmpty(s) {
+    if (!s) return false;
+    if ((s.headline || '').trim() || (s.body || '').trim()) return false;
+    if (Array.isArray(s.bullets) && s.bullets.length) return false;
+    return true;
+  }
+  function slideContentSnap(s) {
+    return {
+      kicker: s.kicker || '', headline: s.headline || '', body: s.body || '',
+      bullets: (s.bullets || []).slice(), cta: s.cta || ''
+    };
+  }
+  function applySlideContent(s, c) {
+    if (!s || !c) return;
+    s.kicker = cleanStr(c.kicker, 40);
+    s.headline = cleanStr(c.headline, 200);
+    s.body = cleanStr(c.body, 700);
+    s.bullets = Array.isArray(c.bullets) ? c.bullets.slice(0, 10).map(function (b) { return cleanStr(b, 160).trim(); }).filter(Boolean) : [];
+    s.cta = cleanStr(c.cta, 40);
+  }
+  function syncSlideAutofillUI() {
+    var s = currentSlide();
+    var hasUndo = !!(s && state.autofillUndo[s.id]);
+    if (el.btnSlideUndoAutofill) setHidden(el.btnSlideUndoAutofill, !hasUndo);
+  }
+  function setAutofillStatus(text, cls) {
+    if (!el.slideAutofillStatus) return;
+    el.slideAutofillStatus.className = 'status-line' + (cls ? ' ' + cls : '');
+    el.slideAutofillStatus.textContent = text || '';
+  }
+  function getSlideContext() {
+    try { if (window.CS_V2UI && CS_V2UI.getSlideContext) return CS_V2UI.getSlideContext(); } catch (e) { }
+    return null;
+  }
+  function autofillSourceText(res, detail) {
+    if (!res) return '';
+    if (res.mode === 'ai' && !res.fallback) return t('slideAutofillSrcAi', { provider: (res.provider || 'AI') });
+    if (res.fallback) return t('slideAutofillSrcFallback') + (detail && res.fallbackReason ? ' (' + res.fallbackReason + ')' : '');
+    return t('slideAutofillSrcOffline');
+  }
+  function finishSlideAutofill(s, idx, v, res) {
+    state.autofillBusy = false;
+    var btn = el.btnSlideAutofill;
+    var span = btn ? btn.querySelector('span') : null;
+    if (btn) btn.disabled = false;
+    if (span) span.textContent = t('slideAutofillBtn');
+    if (!res || !res.ok || !res.slide) {
+      setAutofillStatus(t('slideAutofillFail'), 'bad');
+      toast(t('slideAutofillFail'));
+      return;
+    }
+    if (state.project.slides.indexOf(s) < 0) return;
+    state.autofillUndo[s.id] = slideContentSnap(s);
+    applySlideContent(s, res.slide);
+    state.autofillVar[s.id] = v + 1;
+    markDirty();
+    renderSlideList();
+    fillEditor();
+    drawPreview();
+    persist();
+    var src = autofillSourceText(res, true);
+    var srcShort = autofillSourceText(res, false);
+    var tail = (res.originality && res.originality.verdict === 'warn') ? ' · ' + t('slideAutofillOrigWarn')
+      : (res.contextSource === 'article' ? ' · ' + t('slideAutofillOrigPass') : '');
+    setAutofillStatus(src + tail, res.fallback ? '' : 'ok');
+    toast(t('slideAutofillDone', { i: idx + 1 }) + ' · ' + srcShort);
+  }
+  function doSlideAutofill() {
+    if (state.autofillBusy) return;
+    var s = currentSlide();
+    if (!s) return;
+    if (!window.CS_AI || !CS_AI.autofillSlide) { toast(t('slideAutofillFail')); return; }
+    var idx = state.current;
+    var v = state.autofillVar[s.id] || 0;
+    var btn = el.btnSlideAutofill;
+    var span = btn ? btn.querySelector('span') : null;
+    state.autofillBusy = true;
+    if (btn) btn.disabled = true;
+    if (span) span.textContent = t('slideAutofillWorking');
+    setAutofillStatus(t('slideAutofillWorking'), '');
+    CS_AI.autofillSlide({
+      project: state.project, slideIndex: idx, slide: clone(s),
+      articleContext: getSlideContext(), variation: v, useByok: true, lang: state.lang
+    }).then(function (res) { finishSlideAutofill(s, idx, v, res); }, function () { finishSlideAutofill(s, idx, v, null); });
+  }
+  function doSlideAutofillUndo() {
+    var s = currentSlide();
+    if (!s) return;
+    var snap = state.autofillUndo[s.id];
+    if (!snap) { toast(t('slideAutofillUndoNone')); return; }
+    applySlideContent(s, snap);
+    delete state.autofillUndo[s.id];
+    if (state.autofillVar[s.id]) state.autofillVar[s.id] = Math.max(0, state.autofillVar[s.id] - 1);
+    markDirty();
+    renderSlideList(); fillEditor(); drawPreview(); persist();
+    setAutofillStatus(t('slideAutofillUndone'), '');
+    toast(t('slideAutofillUndone'));
+  }
+  function finishBulkFill(snaps, filled) {
+    state.autofillBusy = false;
+    var btn = el.btnFillEmptySlides;
+    var span = btn ? btn.querySelector('span') : null;
+    if (btn) btn.disabled = false;
+    if (span) span.textContent = t('fillEmptyBtn');
+    markDirty();
+    renderSlideList(); fillEditor(); drawPreview(); persist();
+    if (!filled) {
+      if (el.fillEmptyStatus) { el.fillEmptyStatus.className = 'status-line bad'; el.fillEmptyStatus.textContent = t('slideAutofillFail'); }
+      toast(t('slideAutofillFail'));
+      return;
+    }
+    if (el.fillEmptyStatus) { el.fillEmptyStatus.className = 'status-line ok'; el.fillEmptyStatus.textContent = t('fillEmptyDone', { n: filled }); }
+    var undoAll = function () {
+      snaps.forEach(function (sp) {
+        for (var k = 0; k < state.project.slides.length; k++) {
+          if (state.project.slides[k].id === sp.id) {
+            applySlideContent(state.project.slides[k], sp.before);
+            delete state.autofillUndo[sp.id];
+            break;
+          }
+        }
+      });
+      markDirty(); renderSlideList(); fillEditor(); drawPreview(); persist();
+      toast(t('slideAutofillUndone'));
+    };
+    toast(t('fillEmptyDone', { n: filled }), t('undo'), undoAll);
+  }
+  function doFillEmptySlides() {
+    if (state.autofillBusy) return;
+    if (!window.CS_AI || !CS_AI.autofillSlide) { toast(t('slideAutofillFail')); return; }
+    var targets = [];
+    state.project.slides.forEach(function (s, i) { if (slideIsEmpty(s)) targets.push({ s: s, i: i }); });
+    if (!targets.length) {
+      if (el.fillEmptyStatus) { el.fillEmptyStatus.className = 'status-line'; el.fillEmptyStatus.textContent = ''; }
+      toast(t('fillEmptyNone'));
+      return;
+    }
+    var btn = el.btnFillEmptySlides;
+    var span = btn ? btn.querySelector('span') : null;
+    state.autofillBusy = true;
+    if (btn) btn.disabled = true;
+    if (span) span.textContent = t('fillEmptyWorking');
+    if (el.fillEmptyStatus) { el.fillEmptyStatus.className = 'status-line'; el.fillEmptyStatus.textContent = t('fillEmptyWorking'); }
+    var articleContext = getSlideContext();
+    /* one snapshot for the whole batch so an autofilled cover does not become the "other slide" keyword source for the next slide */
+    var baseProject = clone(state.project);
+    var snaps = [];
+    var filled = 0;
+    var chain = Promise.resolve();
+    targets.forEach(function (tg) {
+      chain = chain.then(function () {
+        var live = state.project.slides.indexOf(tg.s);
+        if (live < 0) return null;
+        var v = state.autofillVar[tg.s.id] || 0;
+        return CS_AI.autofillSlide({
+          project: baseProject, slideIndex: live, slide: clone(tg.s),
+          articleContext: articleContext, variation: v, useByok: true, lang: state.lang
+        }).then(function (res) {
+          if (!res || !res.ok || !res.slide) return null;
+          var before = slideContentSnap(tg.s);
+          snaps.push({ id: tg.s.id, before: before });
+          state.autofillUndo[tg.s.id] = before;
+          applySlideContent(tg.s, res.slide);
+          state.autofillVar[tg.s.id] = v + 1;
+          filled++;
+          return null;
+        }, function () { return null; });
+      });
+    });
+    chain.then(function () { finishBulkFill(snaps, filled); }, function () { finishBulkFill(snaps, filled); });
   }
 
   /* ───────────── design / brand / options sync ───────────── */
@@ -1502,6 +1714,7 @@
     var ids = ['projectTitle', 'btnSamples', 'btnJson', 'langKo', 'langEn', 'btnPro', 'previewBadge', 'slideCounter',
       'previewCanvas', 'canvasWrap', 'prevBtn', 'nextBtn', 'btnPngOne', 'btnZip', 'btnPdf', 'stageMeta',
       'rawText', 'btnAutoSplit', 'slideCountLabel', 'slideList', 'btnAddSlide', 'editingIndexLabel',
+      'btnSlideAutofill', 'btnSlideUndoAutofill', 'slideAutofillStatus', 'btnFillEmptySlides', 'fillEmptyStatus',
       'fType', 'fKicker', 'fHeadline', 'fBody', 'fBullets', 'fBulletsWrap', 'fCta', 'fCtaWrap', 'fFooter', 'fShowPage',
       'presetGrid', 'themeGrid', 'cPrimary', 'cAccent', 'cBg', 'btnResetColors', 'oPageNumbers', 'oOriginalBadge', 'oAiDisclosure', 'oSourceCitation',
       'bName', 'bHandle', 'logoPreview', 'logoInput', 'btnLogoRemove', 'btnPro2',
@@ -1564,6 +1777,9 @@
     /* content tab */
     el.btnAutoSplit.addEventListener('click', doAutoSplit);
     el.btnAddSlide.addEventListener('click', addSlide);
+    if (el.btnSlideAutofill) el.btnSlideAutofill.addEventListener('click', doSlideAutofill);
+    if (el.btnSlideUndoAutofill) el.btnSlideUndoAutofill.addEventListener('click', doSlideAutofillUndo);
+    if (el.btnFillEmptySlides) el.btnFillEmptySlides.addEventListener('click', doFillEmptySlides);
     el.fType.addEventListener('change', function () {
       var s = currentSlide(); if (!s) return;
       s.type = R.SLIDE_TYPES.indexOf(el.fType.value) >= 0 ? el.fType.value : 'point';
