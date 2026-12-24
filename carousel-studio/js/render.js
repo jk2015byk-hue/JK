@@ -522,9 +522,11 @@
     var maxW = W - 2 * M;
     var title = slide.headline || '';
     var body = slide.body || '';
+    var phTitle = env.lang === 'en' ? 'Your headline here' : '제목을 입력하세요';
 
     function headAt(sc) {
-      return wrapHead(ctx, title || ' ', maxW - 6, 700, 128 * sc, 1.12, -1);
+      /* measure and draw the same text (placeholder included) so the accent bar never overlaps it */
+      return wrapHead(ctx, title.trim() ? title : phTitle, maxW - 6, 700, 128 * sc, 1.12, -1);
     }
     function measure(sc) {
       var hl = headAt(sc), bs = 40 * Math.max(0.72, sc);
@@ -540,12 +542,11 @@
     var bs = 40 * Math.max(0.72, sc), bLH = bs * 1.56;
     var y = top;
     if (!title.trim()) {
-      drawWrapped(ctx, wrapText(ctx, env.lang === 'en' ? 'Your headline here' : '제목을 입력하세요', maxW, hLH), M, y, hLH, hs, 700, rgba(pal.ink, 0.22), 'left', -1);
-      y += hw.height;
+      drawWrapped(ctx, hw, M, y, hLH, hs, 700, rgba(pal.ink, 0.22), 'left', -1);
     } else {
       drawWrapped(ctx, hw, M, y, hLH, hs, 700, pal.ink, 'left', -1);
-      y += hw.height;
     }
+    y += hw.height;
     y += 46;
     ctx.fillStyle = pal.accent;
     roundRectPath(ctx, M, y, 132, 14, 7); ctx.fill();
@@ -591,7 +592,8 @@
 
     function layout(sc) {
       var bs = 37 * sc, bulS = 33 * sc;
-      var hl = wrapHead(ctx, title || ' ', maxW, 700, 86 * sc, 1.2, -1);
+      var phTitle = env.lang === 'en' ? 'Add a headline' : '제목을 입력하세요';
+      var hl = wrapHead(ctx, title.trim() ? title : phTitle, maxW, 700, 86 * sc, 1.2, -1);
       var hs = hl.size, hw = hl.wrap, hLH = hl.lineH;
       var bodyWrap = null, bodyH = 0, bulletRows = [], bulletsH = 0;
       if (body.trim()) {
@@ -609,7 +611,7 @@
           bulletsH += rowH + (i < bullets.length - 1 ? 16 : 0);
         }
       }
-      var total = (title.trim() ? hw.height : hs * 1.2);
+      var total = hw.height;
       if (body.trim()) total += 34 + 14 + 34 + bodyH;
       if (bullets.length) total += (body.trim() || title.trim() ? 38 : 0) + bulletsH;
       return { hs: hs, hLH: hLH, bs: bs, bulS: bulS, hw: hw, bodyWrap: bodyWrap, bodyH: bodyH, bulletRows: bulletRows, bulletsH: bulletsH, total: total };
@@ -620,11 +622,10 @@
     var y = top + Math.max(0, (limit - L.total) * 0.28);
     if (title.trim()) {
       drawWrapped(ctx, L.hw, M, y, L.hLH, L.hs, 700, pal.ink, 'left', -1);
-      y += L.hw.height;
     } else {
-      drawWrapped(ctx, wrapText(ctx, env.lang === 'en' ? 'Add a headline' : '제목을 입력하세요', maxW, L.hLH), M, y, L.hLH, L.hs, 700, rgba(pal.ink, 0.22), 'left', -1);
-      y += L.hLH;
+      drawWrapped(ctx, L.hw, M, y, L.hLH, L.hs, 700, rgba(pal.ink, 0.22), 'left', -1);
     }
+    y += L.hw.height;
     if (body.trim()) {
       y += 34;
       ctx.fillStyle = pal.primary;
@@ -662,7 +663,8 @@
 
     function layout(sc) {
       var hs = 84 * sc, bs = 34 * sc;
-      var hlQ = wrapHead(ctx, title || ' ', maxW, 700, hs, 1.3, -1);
+      var phTitle = env.lang === 'en' ? 'Add a quote' : '인용 문구를 입력하세요';
+      var hlQ = wrapHead(ctx, title.trim() ? title : phTitle, maxW, 700, hs, 1.3, -1);
       hs = hlQ.size; var hw = hlQ.wrap, hLH = hlQ.lineH;
       var bw = null, bodyH = 0;
       if (body.trim()) {
@@ -687,7 +689,7 @@
     if (title.trim()) {
       drawWrapped(ctx, L.hw, W / 2, y, L.hLH, L.hs, 700, pal.ink, 'center', -1);
     } else {
-      drawWrapped(ctx, wrapText(ctx, env.lang === 'en' ? 'Add a quote' : '인용 문구를 입력하세요', maxW, L.hLH), W / 2, y, L.hLH, L.hs, 700, rgba(pal.ink, 0.22), 'center', -1);
+      drawWrapped(ctx, L.hw, W / 2, y, L.hLH, L.hs, 700, rgba(pal.ink, 0.22), 'center', -1);
     }
     y += L.hw.height;
     /* accent underline */

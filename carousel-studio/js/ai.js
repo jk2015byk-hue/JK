@@ -606,7 +606,17 @@
     return t.length > n ? t.slice(0, n) + '…' : t;
   }
 
-  function mockGenerate(p) {
+  /* Numbers / dates only — short tokens safe to reuse in a rule-based rework. */
+  function extractBits(text) {
+    var s = String(text || '');
+    var numRe = /(?:\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s?(?:%|％|퍼센트|원|달러|유로|엔|위안|명|개|건|곳|개국|배|포인트|bp|조|억|만|천|년|개월|주|일|시간|분|세|살|층|위|톤|MW|GW|km|㎞|도|회|차례)/g;
+    var dateRe = /\d{1,2}월\s?\d{1,2}일|\d{4}년(?:\s?\d{1,2}월)?|\d{1,2}분기|상반기|하반기|올해|내년|지난달|이번 달|다음 달|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2}|\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*|\bQ[1-4]\b/gi;
+    function u(arr) { var o = {}, r = []; (arr || []).forEach(function (x) { x = String(x).replace(/\s+/g, ' ').trim(); if (x && !o[x]) { o[x] = 1; r.push(x); } }); return r; }
+    return { nums: u(s.match(numRe)).slice(0, 4), dates: u(s.match(dateRe)).slice(0, 3) };
+  }
+
+  /* Ultra-safe template (no source words at all except a 6-char title fragment). */
+  function safeMockGenerate(p) {
     var en = p.lang === 'en';
     var count = Math.max(4, Math.min(10, p.slideCount || 6));
     var facts = (p.facts && p.facts.length ? p.facts : [{ title: p.topic || '', snippet: '', publisher: '', publishedAt: null, url: '' }]).slice(0, 5);
@@ -663,6 +673,76 @@
       sourcesUsed: facts.map(function (_, idx) { return idx + 1; }),
       disclosure: en ? 'This content was created with AI assistance.' : '이 콘텐츠는 AI의 도움으로 작성되었습니다.'
     };
+  }
+
+  function mockGenerate(p) {
+    var en = p.lang === 'en';
+    var count = Math.max(4, Math.min(10, p.slideCount || 6));
+    var facts = (p.facts && p.facts.length ? p.facts : [{ title: p.topic || '', snippet: '', publisher: '', publishedAt: null, url: '' }]).slice(0, 5);
+    var topic = String(p.topic || '').slice(0, 60) || (en ? 'Today’s topic' : '오늘의 주제');
+    var topicShort = shortPiece(topic, 10);
+    var cat = guessCategory(topic + ' ' + facts.map(function (f) { return (f.title || '') + ' ' + (f.snippet || ''); }).join(' '));
+    var slides = [];
+    slides.push({
+      type: 'cover',
+      kicker: en ? 'ORIGINAL BRIEF' : '오리지널 브리핑',
+      headline: (en ? 'Brief: ' : '브리핑: ') + topicShort,
+      body: en ? 'Key facts in ' + count + ' slides, rewritten in new words from public summaries.' : '핵심 ' + (count - 2) + '가지를 짧게 정리했어요. 공개 요약을 참고해 새 문장으로 다시 쓴 초안입니다.'
+    });
+    var pointCount = Math.max(1, count - 3);
+    for (var i = 0; i < pointCount; i++) {
+      var f = facts[i % facts.length];
+      var pub = shortPiece(f.publisher || (en ? 'the report' : '보도'), 20);
+      var bits = extractBits((f.snippet || '') + ' ' + (f.title || ''));
+      var numTxt = bits.nums.slice(0, 3).join(', ');
+      var dateTxt = bits.dates.slice(0, 2).join(', ');
+      var body;
+      if (en) {
+        body = 'Rewritten from the ' + pub + ' report. ' + (numTxt ? 'Figures such as ' + numTxt + ' stand out. ' : '') + (dateTxt ? dateTxt + ' is mentioned. ' : '') + 'Confirm details in the original source.';
+      } else {
+        body = pub + ' 보도를 새 문장으로 정리한 내용입니다. ' + (numTxt ? '눈에 띄는 숫자는 ' + numTxt + '이고, ' : '') + (dateTxt ? '시점은 ' + dateTxt + '로 언급됐어요. ' : '') + '정확한 내용은 원문에서 확인하세요.';
+      }
+      var bullets = en
+        ? ['Source: ' + pub].concat(bits.nums.slice(0, 2).map(function (n) { return 'Figure: ' + n; })).concat(['Verify facts in the original'])
+        : ['출처 매체: ' + pub].concat(bits.nums.slice(0, 2).map(function (n) { return '수치: ' + n; })).concat(['원문에서 사실 확인']);
+      slides.push({
+        type: 'point',
+        kicker: (en ? 'POINT ' : '포인트 ') + ('0' + (i + 1)).slice(-2),
+        headline: en ? 'Point ' + (i + 1) + ' — ' + topicShort : '핵심 포인트 ' + (i + 1) + ' — ' + topicShort,
+        body: shortPiece(body, 300),
+        bullets: bullets.slice(0, 4),
+        sourceRefs: [i + 1]
+      });
+    }
+    slides.push({
+      type: 'checklist',
+      kicker: en ? 'COPYRIGHT SAFE' : '저작권 안전',
+      headline: en ? 'Check before you post' : '게시 전 확인 목록',
+      bullets: en
+        ? ['No article sentence was copied', 'Keep publisher, link and date', 'Re-check facts and dates in the original']
+        : ['원문 문장을 그대로 옮기지 않았어요', '매체·링크·발행일을 함께 표기해요', '원문에서 사실과 날짜를 다시 확인해요'],
+      sourceRefs: []
+    });
+    slides.push({
+      type: 'outro',
+      kicker: en ? 'AI REWORK' : 'AI 재구성',
+      headline: en ? 'A draft rewritten in new words' : '새 문장으로 다시 쓴 초안이에요',
+      body: en ? 'AI rework notice: rewritten from public RSS titles and short summaries. Verify the facts before posting.' : 'AI 재구성 안내: 공개 RSS의 제목과 짧은 요약만 참고해 새 문장으로 다시 썼습니다. 게시 전 사실을 확인하세요.',
+      cta: en ? 'Save & Follow' : '저장하고 팔로우하기',
+      sourceRefs: []
+    });
+    var titleBase = en ? topicShort + ' — key points' : topicShort + ' 핵심 정리';
+    var out = {
+      title: shortPiece(titleBase, 60),
+      subtitle: en ? 'What changed and what to check' : '달라지는 것과 확인할 것',
+      category: cat,
+      slides: slides.slice(0, count),
+      sourcesUsed: facts.map(function (_, idx) { return idx + 1; }),
+      disclosure: en ? 'This content was created with AI assistance.' : '이 콘텐츠는 AI의 도움으로 작성되었습니다.'
+    };
+    var chk = checkOriginality({ title: out.title, slides: out.slides }, p.facts || []);
+    if (chk.verdict !== 'pass') return safeMockGenerate(p);
+    return out;
   }
 
   function autoTheme(category) {

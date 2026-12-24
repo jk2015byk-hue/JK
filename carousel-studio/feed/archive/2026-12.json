@@ -1,0 +1,247 @@
+{
+ "version": 1,
+ "month": "2026-12",
+ "updatedAt": "2026-12-24T03:17:58Z",
+ "items": [
+  {
+   "id": "20261224-world-aa4245",
+   "lang": "ko",
+   "title": "글로벌 브리핑: 사형집행",
+   "publishDate": "2026-12-24",
+   "url": "https://www.yna.co.kr/view/AKR20261224076300009",
+   "path": "feed/20261224-world-aa4245.json"
+  },
+  {
+   "id": "20261224-world-381d43",
+   "lang": "ko",
+   "title": "글로벌 브리핑: 경쟁력",
+   "publishDate": "2026-12-24",
+   "url": "https://www.yna.co.kr/view/AKR20261224076800001",
+   "path": "feed/20261224-world-381d43.json"
+  },
+  {
+   "id": "20261224-us-christmas-36e1d4",
+   "lang": "en",
+   "title": "Life brief: US",
+   "publishDate": "2026-12-24",
+   "url": "https://www.bbc.co.uk/news/articles/ckgjj77x61neo?at_medium=RSS&at_campaign=rss",
+   "path": "feed/20261224-us-christmas-36e1d4.json"
+  },
+  {
+   "id": "20261224-us-china-46d73c",
+   "lang": "en",
+   "title": "World brief: US",
+   "publishDate": "2026-12-24",
+   "url": "https://www.bbc.co.uk/news/articles/cwr55m6j35r9o?at_medium=RSS&at_campaign=rss",
+   "path": "feed/20261224-us-china-46d73c.json"
+  },
+  {
+   "id": "20261224-ukraine-c585be",
+   "lang": "en",
+   "title": "AI & Tech brief: Ukraine",
+   "publishDate": "2026-12-24",
+   "url": "https://www.bbc.co.uk/news/articles/cxyvv777r1rdo?at_medium=RSS&at_campaign=rss",
+   "path": "feed/20261224-ukraine-c585be.json"
+  },
+  {
+   "id": "20261224-ukraine-af5ddb",
+   "lang": "en",
+   "title": "World brief: Ukraine",
+   "publishDate": "2026-12-24",
+   "url": "https://www.bbc.co.uk/news/articles/cqgkk722013zo?at_medium=RSS&at_campaign=rss",
+   "path": "feed/20261224-ukraine-af5ddb.json"
+  },
+  {
+   "id": "20261224-tech-a0b048",
+   "lang": "ko",
+   "title": "AI·테크 브리핑: 국가과학기술자",
+   "publishDate": "2026-12-24",
+   "url": "https://www.yna.co.kr/view/AKR20261223166800017",
+   "path": "feed/20261224-tech-a0b048.json"
+  },
+  {
+   "id": "20261224-sheikh-6a30f9",
+   "lang": "en",
+   "title": "News brief: Sheikh",
+   "publishDate": "2026-12-24",
+   "url": "https://www.bbc.co.uk/news/articles/crn44yd9q1d5o?at_medium=RSS&at_campaign=rss",
+   "path": "feed/20261224-sheikh-6a30f9.json"
+  },
+  {
+   "id": "20261224-policy-f6a351",
+   "lang": "ko",
+   "title": "정책 브리핑: 대학생들",
+   "publishDate": "2026-12-24",
+   "url": "https://www.yna.co.kr/view/AKR20261224080700704",
+   "path": "feed/20261224-policy-f6a351.json"
+  },
+  {
+   "id": "20261224-policy-bc257b",
+   "lang": "ko",
+   "title": "정책 브리핑: 이소영",
+   "publishDate": "2026-12-24",
+   "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE9XN2RhdDFvNUdYeWNJN3g4YXY2TWpJT0RGelBuNHlTNTE5QnBsVFVPU3prLVNUNkN6UEcxRjAyMTBsSk1nanpqaS1vNzBXbEhCTW5yVmRn?oc=5",
+   "path": "feed/20261224-policy-bc257b.json"
+  },
+  {
+   "id": "20261224-policy-810e34",
+   "lang": "ko",
+   "title": "정책 브리핑: 추진",
+   "publishDate": "2026-12-24",
+   "url": "https://www.yna.co.kr/view/AKR20261224078800001",
+   "path": "feed/20261224-policy-810e34.json"
+  },
+  {
+   "id": "20261224-pet-vet-ffc880",
+   "lang": "en",
+   "title": "News brief: Pet",
+   "publishDate": "2026-12-24",
+   "url": "https://www.bbc.co.uk/news/articles/c6p33w0xkvw1o?at_medium=RSS&at_campaign=rss",
+   "path": "feed/20261224-pet-vet-ffc880.json"
+  },
+  {
+   "id": "20261224-parties-e77713",
+   "lang": "en",
+   "title": "AI & Tech brief: parties",
+   "publishDate": "2026-12-24",
+   "url": "https://www.bbc.co.uk/news/articles/cmx22ln4xq17o?at_medium=RSS&at_campaign=rss",
+   "path": "feed/20261224-parties-e77713.json"
+  },
+  {
+   "id": "20261224-lord-ddba9e",
+   "lang": "en",
+   "title": "Policy brief: Lord",
+   "publishDate": "2026-12-24",
+   "url": "https://www.bbc.co.uk/news/articles/cv5yy3y80l40o?at_medium=RSS&at_campaign=rss",
+   "path": "feed/20261224-lord-ddba9e.json"
+  },
+  {
+   "id": "20261224-life-a26ddb",
+   "lang": "ko",
+   "title": "생활 브리핑: 주택공급",
+   "publishDate": "2026-12-24",
+   "url": "https://www.yna.co.kr/view/AKR20261224080600004",
+   "path": "feed/20261224-life-a26ddb.json"
+  },
+  {
+   "id": "20261224-life-84c292",
+   "lang": "ko",
+   "title": "생활 브리핑: 운전면허",
+   "publishDate": "2026-12-24",
+   "url": "https://www.yna.co.kr/view/AKR20261224076600001",
+   "path": "feed/20261224-life-84c292.json"
+  },
+  {
+   "id": "20261224-india-doctor-1cd44f",
+   "lang": "en",
+   "title": "Health brief: India",
+   "publishDate": "2026-12-24",
+   "url": "https://www.bbc.co.uk/news/articles/crq8lngkyzndo?at_medium=RSS&at_campaign=rss",
+   "path": "feed/20261224-india-doctor-1cd44f.json"
+  },
+  {
+   "id": "20261224-health-714617",
+   "lang": "ko",
+   "title": "건강 브리핑: 강추위",
+   "publishDate": "2026-12-24",
+   "url": "https://www.yna.co.kr/view/AKR20261224053000530",
+   "path": "feed/20261224-health-714617.json"
+  },
+  {
+   "id": "20261224-health-4c195d",
+   "lang": "ko",
+   "title": "건강 브리핑: 김재준",
+   "publishDate": "2026-12-24",
+   "url": "https://www.yna.co.kr/view/AKR20261224079800055",
+   "path": "feed/20261224-health-4c195d.json"
+  },
+  {
+   "id": "20261224-government-022a97",
+   "lang": "en",
+   "title": "Economy brief: government",
+   "publishDate": "2026-12-24",
+   "url": "https://www.bbc.co.uk/news/articles/c61wwn10n12eo?at_medium=RSS&at_campaign=rss",
+   "path": "feed/20261224-government-022a97.json"
+  },
+  {
+   "id": "20261224-general-f4d425",
+   "lang": "ko",
+   "title": "뉴스 브리핑: 홈플러스",
+   "publishDate": "2026-12-24",
+   "url": "https://www.yna.co.kr/view/AKR20261224079100030",
+   "path": "feed/20261224-general-f4d425.json"
+  },
+  {
+   "id": "20261224-farage-hmrc-45d6c4",
+   "lang": "en",
+   "title": "Economy brief: Farage",
+   "publishDate": "2026-12-24",
+   "url": "https://www.bbc.co.uk/news/articles/cm1ddpgq4vn1o?at_medium=RSS&at_campaign=rss",
+   "path": "feed/20261224-farage-hmrc-45d6c4.json"
+  },
+  {
+   "id": "20261224-empty-56ebdd",
+   "lang": "en",
+   "title": "Policy brief: empty",
+   "publishDate": "2026-12-24",
+   "url": "https://www.bbc.co.uk/news/articles/cqy889lv3pd8o?at_medium=RSS&at_campaign=rss",
+   "path": "feed/20261224-empty-56ebdd.json"
+  },
+  {
+   "id": "20261224-economy-d66b7d",
+   "lang": "ko",
+   "title": "경제 브리핑: 고금리",
+   "publishDate": "2026-12-24",
+   "url": "https://www.yna.co.kr/view/AKR20261224060100002",
+   "path": "feed/20261224-economy-d66b7d.json"
+  },
+  {
+   "id": "20261224-economy-c8ee82",
+   "lang": "ko",
+   "title": "경제 브리핑: 경남은행장",
+   "publishDate": "2026-12-24",
+   "url": "https://www.yna.co.kr/view/AKR20261224080000052",
+   "path": "feed/20261224-economy-c8ee82.json"
+  },
+  {
+   "id": "20261224-christmas-0a34c8",
+   "lang": "en",
+   "title": "Health brief",
+   "publishDate": "2026-12-24",
+   "url": "https://www.bbc.co.uk/news/articles/cm98xx71ex6ko?at_medium=RSS&at_campaign=rss",
+   "path": "feed/20261224-christmas-0a34c8.json"
+  },
+  {
+   "id": "20261224-ai-tech-6c835f",
+   "lang": "ko",
+   "title": "AI·테크 브리핑: 중국",
+   "publishDate": "2026-12-24",
+   "url": "https://www.yna.co.kr/view/AKR20261224080500083",
+   "path": "feed/20261224-ai-tech-6c835f.json"
+  },
+  {
+   "id": "20261224-ai-tech-0bd585",
+   "lang": "ko",
+   "title": "AI·테크 브리핑: AI",
+   "publishDate": "2026-12-24",
+   "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE5qUHdxYm51YkdQOFZ2M0Y2a3ZBeFoxLV9zTGU1Q2Z5c1pjT1hhU1FiSlVoRFV0dTJzNl9XWUJ2N3ZMRTRTSGJjUnAxYlo4QQ?oc=5",
+   "path": "feed/20261224-ai-tech-0bd585.json"
+  },
+  {
+   "id": "20261223-general-b83c99",
+   "lang": "ko",
+   "title": "뉴스 브리핑: 최저임금",
+   "publishDate": "2026-12-23",
+   "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE01S1VNMlBpVDktWnFHRTNhcVdHcFNDbm9HVXR4Q2ctUUVMRXhNX2dRVXFDcjZHVFNmZGZnenhlOGZ2eGJ1SEhLd05hdk45dUxkSjNtTWZmcF8wTE43Mm42UFc2bWJiNm41b1dpejRUY2x3S2NER1E?oc=5",
+   "path": "feed/20261223-general-b83c99.json"
+  },
+  {
+   "id": "20261223-general-12b64a",
+   "lang": "ko",
+   "title": "뉴스 브리핑: 최저임금",
+   "publishDate": "2026-12-23",
+   "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE9BdWFIS1A3WjB1aHpmeDlCWVRRNFRvamJlcHVaV01wcDVvbDVGV28yMVJtVkU4Q05heHFJM2hQNFRKakRMeEZZSjcyY09qMkFUVmthRWdoR2JhV0M4Z2V3Q29iVmlWRTJvcnRZeUx5M1NuY0k?oc=5",
+   "path": "feed/20261223-general-12b64a.json"
+  }
+ ]
+}

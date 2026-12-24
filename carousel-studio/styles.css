@@ -339,6 +339,31 @@ button { cursor: pointer; }
 .spinner { width: 20px; height: 20px; border-radius: 50%; border: 3px solid #E2DDFA; border-top-color: var(--ui-brand); animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
+/* ───────── Phase 3: copyright badge / Top5 / feed list / relay ───────── */
+.safe-badge { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 8px 0 12px; padding: 9px 11px; border-radius: 12px; background: linear-gradient(135deg, rgba(14, 159, 110, 0.12), rgba(108, 92, 231, 0.10)); border: 1px solid rgba(14, 159, 110, 0.25); }
+.safe-badge-title { font-size: 12px; font-weight: 800; color: #0B7A55; white-space: nowrap; }
+.safe-badge-body { font-size: 12px; color: var(--ui-ink2); line-height: 1.45; word-break: keep-all; }
+.btn.top5 { background: linear-gradient(135deg, #FF7A45, #FF4D6D); color: #FFFFFF; border-color: transparent; font-weight: 800; }
+.btn.top5:hover { filter: brightness(1.04); }
+.fallback-box { margin-top: 10px; padding: 10px 11px; border-radius: 12px; background: #FFF7EC; border: 1px dashed #F0B463; }
+.fallback-box .hint { margin: 0 0 8px; color: #7A4A05; font-weight: 600; }
+.feed-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto; }
+.feed-item { border: 1px solid var(--ui-line2); background: #FCFBFF; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+.feed-item.top { border-color: rgba(255, 122, 69, 0.55); background: #FFF9F4; }
+.feed-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; }
+.feed-link { color: var(--ui-ink); text-decoration: underline; word-break: break-word; }
+.feed-rank { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: #FFE8DD; color: #C2450F; }
+.feed-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 11px; color: var(--ui-muted); }
+.feed-snippet { font-size: 12px; color: var(--ui-ink2); margin: 0; line-height: 1.5; word-break: break-word; }
+.feed-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.feed-acts .btn { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+.relay-card summary { cursor: pointer; font-weight: 800; font-size: 14px; list-style: none; }
+.relay-card summary::-webkit-details-marker { display: none; }
+.relay-card summary::before { content: '▸ '; color: var(--ui-brand); }
+.relay-card[open] summary::before { content: '▾ '; }
+.relay-card[open] summary { margin-bottom: 8px; }
+.feed-status-bad { color: var(--ui-danger); }
+
 /* ───────── responsive ───────── */
 @media (max-width: 960px) {
   .app { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "editor"; padding: 12px 12px 26px; gap: 14px; }
@@ -387,6 +412,8 @@ button { cursor: pointer; }
   .slide-acts { gap: 4px; }
   .toast-action { min-height: 40px; padding: 10px 4px; }
   .q-actions .btn { min-height: 40px; padding: 8px 12px; }
+  .feed-acts .btn, #btnFeedRefresh, .fallback-box .btn, .btn.top5, .relay-card summary { min-height: 44px; }
+  .feed-acts .btn { padding: 8px 12px; }
   .field input[type="text"], .field input[type="url"], .field input[type="number"], .field input[type="password"], .field select, .key-row .btn { min-height: 44px; }
   .project-title { min-height: 44px; }
 }

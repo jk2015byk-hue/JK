@@ -1,12 +1,12 @@
 /* CarouselStudio v2 service worker — offline app shell. No external requests are cached or made. */
-var APP_VERSION = '2.0.0';
+var APP_VERSION = '2.1.0';
 var CACHE = 'carouselstudio-shell-' + APP_VERSION;
 var ASSETS = [
   './', './index.html', './styles.css', './manifest.json', './sales.json',
   './js/render.js', './js/samples.js', './js/export.js', './js/sources.js', './js/news.js', './js/relay.js',
   './js/ai.js', './js/autopilot.js', './js/simulate.js', './js/app.js', './js/v2ui.js',
   './fonts/NotoSansKR-Regular.woff2', './fonts/NotoSansKR-Medium.woff2', './fonts/NotoSansKR-Bold.woff2', './fonts/OFL.txt',
-  './feed/index.json',
+  './feed/index.json', './feed/top5.json',
   './legal/legal.css', './legal/licenses.html', './legal/terms.html', './legal/privacy.html', './legal/refund.html',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-512-maskable.png', './icons/apple-touch-icon.png'
 ];

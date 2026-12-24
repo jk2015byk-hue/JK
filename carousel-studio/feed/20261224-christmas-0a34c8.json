@@ -1,0 +1,191 @@
+{
+ "version": 2,
+ "id": "20261224-christmas-0a34c8",
+ "topic": "Christmas",
+ "lang": "en",
+ "title": "Health brief",
+ "publishDate": "2026-12-24",
+ "category": "health",
+ "publisher": "BBC News",
+ "sourceUrl": "https://www.bbc.co.uk/news/articles/cm98xx71ex6ko?at_medium=RSS&at_campaign=rss",
+ "summary": [
+  "A recent report covers this topic.",
+  "Check the original source for exact dates and figures.",
+  "Credit the publisher and link when you share it."
+ ],
+ "keywords": [
+  "Christmas",
+  "cancer",
+  "since",
+  "daunting",
+  "health"
+ ],
+ "disclosure": "AI rework notice: rewritten in new words from public RSS titles and short summaries. No article text was copied. Verify facts in the original source before posting.",
+ "sources": [
+  {
+   "id": "src1",
+   "title": "I struggle to eat since having cancer - Christmas is daunting",
+   "url": "https://www.bbc.co.uk/news/articles/cm98xx71ex6ko?at_medium=RSS&at_campaign=rss",
+   "publisher": "BBC News",
+   "publishedAt": "2026-12-24",
+   "accessedAt": "2026-12-24T03:17:58Z",
+   "kind": "press",
+   "origin": "feed"
+  }
+ ],
+ "originality": {
+  "checked": true,
+  "verdict": "pass",
+  "flags": []
+ },
+ "project": {
+  "version": 2,
+  "title": "Health brief",
+  "preset": "instagram",
+  "theme": "mint-fresh",
+  "colors": {
+   "primary": null,
+   "accent": null,
+   "bg": null
+  },
+  "brand": {
+   "name": "",
+   "handle": "@your.handle",
+   "logo": null
+  },
+  "options": {
+   "pageNumbers": true,
+   "originalBadge": true,
+   "aiDisclosure": true,
+   "sourceCitation": true
+  },
+  "slides": [
+   {
+    "id": "s_cover",
+    "type": "cover",
+    "kicker": "TODAY’S Health",
+    "headline": "Health brief",
+    "body": "Health · 3 key facts · sources cited",
+    "bullets": [],
+    "footer": "",
+    "showPage": true,
+    "cta": ""
+   },
+   {
+    "id": "s_p1",
+    "type": "point",
+    "kicker": "01 · KEY POINT",
+    "headline": "Point 1",
+    "body": "A recent report covers this topic.",
+    "bullets": [],
+    "footer": "",
+    "showPage": true,
+    "cta": ""
+   },
+   {
+    "id": "s_p2",
+    "type": "point",
+    "kicker": "02 · NUMBERS & TIMING",
+    "headline": "Point 2",
+    "body": "Check the original source for exact dates and figures.",
+    "bullets": [],
+    "footer": "",
+    "showPage": true,
+    "cta": ""
+   },
+   {
+    "id": "s_p3",
+    "type": "point",
+    "kicker": "03 · CHECK",
+    "headline": "Point 3",
+    "body": "Credit the publisher and link when you share it.",
+    "bullets": [],
+    "footer": "",
+    "showPage": true,
+    "cta": ""
+   },
+   {
+    "id": "s_check",
+    "type": "checklist",
+    "kicker": "COPYRIGHT SAFE",
+    "headline": "Check before you post",
+    "body": "",
+    "bullets": [
+     "No article sentence was copied",
+     "Publisher, link and date are credited",
+     "Facts re-checked in the original before posting"
+    ],
+    "footer": "",
+    "showPage": true,
+    "cta": ""
+   },
+   {
+    "id": "s_src",
+    "type": "checklist",
+    "kicker": "SOURCES",
+    "headline": "Sources",
+    "body": "",
+    "bullets": [
+     "① BBC News (2026-12-24) — I struggle to eat since having cancer - Christmas is daunting"
+    ],
+    "footer": "",
+    "showPage": true,
+    "cta": ""
+   },
+   {
+    "id": "s_outro",
+    "type": "outro",
+    "kicker": "AI REWORK",
+    "headline": "A draft rewritten in new words",
+    "body": "AI rework notice: rewritten in new words from public RSS titles and short summaries. No article text was copied. Verify facts in the original source before posting.",
+    "bullets": [],
+    "footer": "",
+    "showPage": true,
+    "cta": "Save & Follow"
+   }
+  ],
+  "origin": {
+   "kind": "ai",
+   "topic": "Christmas",
+   "lang": "en",
+   "sources": [
+    {
+     "id": "src1",
+     "title": "I struggle to eat since having cancer - Christmas is daunting",
+     "url": "https://www.bbc.co.uk/news/articles/cm98xx71ex6ko?at_medium=RSS&at_campaign=rss",
+     "publisher": "BBC News",
+     "publishedAt": "2026-12-24",
+     "accessedAt": "2026-12-24T03:17:58Z",
+     "kind": "press",
+     "origin": "feed"
+    }
+   ],
+   "ai": {
+    "provider": "template",
+    "model": "rule-based",
+    "promptVersion": "cs-relay-1.0",
+    "generatedAt": "2026-12-24T03:17:58Z",
+    "editedByHuman": false
+   },
+   "originality": {
+    "checked": true,
+    "verdict": "pass"
+   },
+   "template": true
+  }
+ },
+ "relay": {
+  "runId": "20261224T031744Z",
+  "provider": "template",
+  "model": "rule-based",
+  "elapsedMs": 1,
+  "promptVersion": "cs-relay-1.0",
+  "generator": "carousel-relay cs-relay-1.0"
+ },
+ "checks": {
+  "originality": "pass",
+  "schema": "ok",
+  "disclosure": true,
+  "sourceUrlHttps": true
+ }
+}

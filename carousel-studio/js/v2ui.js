@@ -18,7 +18,8 @@
     qItem: null,
     lastBanner: '',
     liveResult: null,
-    applyArmed: false
+    applyArmed: false,
+    feed: { loaded: false, loading: false, ok: false, items: [], updatedAt: null, top5: { ko: [], en: [] }, promise: null }
   };
 
   function lang() { return APP.state.lang === 'en' ? 'en' : 'ko'; }
@@ -102,6 +103,7 @@
       var meta = mk('div', 'cand-meta');
       if (c.publisher) meta.appendChild(mk('span', 'cand-publisher', c.publisher));
       if (c.publishedAt) meta.appendChild(mk('span', 'cand-date', c.publishedAt));
+      if (c.feedTopic && (c.title || '').indexOf(c.feedTopic) < 0) meta.appendChild(mk('span', 'cand-topic', '#' + c.feedTopic));
       if (typeof c.relevance === 'number' && c.relevance > 0) meta.appendChild(mk('span', 'cand-rel', t('candRelevance', { n: Math.round(c.relevance * 100) })));
       body.appendChild(meta);
       if (c.snippet) body.appendChild(mk('p', 'cand-snippet', c.snippet.slice(0, 300)));
@@ -131,30 +133,241 @@
     s.className = 'status-line' + (cls ? ' ' + cls : '');
   }
 
-  function feedCandidatesFromIndex(index, topic, langCode) {
+  /* ───────────── Phase 3: feed (index + Top 5) ───────────── */
+  function feedItemToCandidate(it, topic) {
+    if (!it) return null;
+    var url = CS_NEWS.validHttpsUrl(it.url || it.sourceUrl || '');
+    var snippet = String(it.snippet || (Array.isArray(it.summary) ? it.summary.join(' · ') : ''));
+    var c = CS_NEWS.normalize({
+      title: it.title || it.topic || '',
+      url: url,
+      publisher: it.publisher || 'CarouselStudio feed',
+      publishedAt: it.publishDate || it.publishedAt || null,
+      snippet: snippet.slice(0, 300),
+      kind: 'press'
+    }, 'feed', topic || it.topic || it.title || '');
+    if (!c) return null;
+    c.feedId = it.id || '';
+    c.feedPath = it.path || ('feed/' + (it.id || '') + '.json');
+    c.feedTopic = it.topic || '';
+    c.feedCategory = it.category || '';
+    c.keywords = Array.isArray(it.keywords) ? it.keywords : [];
+    if (Array.isArray(it.summary)) c.feedSummary = it.summary.slice(0, 3);
+    if (typeof it.rank === 'number') c.top5Rank = it.rank;
+    return c;
+  }
+
+  function feedPool(fd) {
+    fd = fd || ui.feed;
+    var out = [], seen = {};
+    var t5 = (fd.top5 && fd.top5[lang()]) || [];
+    t5.forEach(function (it) { if (it && it.id && !seen[it.id]) { seen[it.id] = 1; out.push(it); } });
+    (fd.items || []).forEach(function (it) { if (it && it.id && !seen[it.id]) { seen[it.id] = 1; out.push(it); } });
+    return out;
+  }
+
+  function feedCandidatesFromIndex(index, topic, langCode, top5lang) {
+    var merged = [], seen = {};
+    (top5lang || []).forEach(function (it) { if (it && it.id && !seen[it.id]) { seen[it.id] = 1; merged.push(it); } });
+    ((index && index.items) || []).forEach(function (it) { if (it && it.id && !seen[it.id]) { seen[it.id] = 1; merged.push(it); } });
+    var q = String(topic || '').trim();
+    var scored = merged.map(function (it, idx) {
+      var s = q ? CS_NEWS.matchScore(q, it) : 1;
+      if (q && it.lang && langCode && it.lang !== langCode) s = Math.max(0.2, Math.round(s * 80) / 100);
+      return { it: it, s: s, idx: idx, langOk: !it.lang || !langCode || it.lang === langCode };
+    }).filter(function (x) { return x.s >= 0.2; });
+    scored.sort(function (a, b) {
+      if (q) return (b.langOk ? 1 : 0) - (a.langOk ? 1 : 0) || (b.s - a.s) || (a.idx - b.idx);
+      return (b.langOk ? 1 : 0) - (a.langOk ? 1 : 0) || (a.idx - b.idx);
+    });
     var out = [];
-    (index.items || []).forEach(function (it) {
-      if (!it) return;
-      if (it.lang && it.lang !== langCode) return;
-      var rel = CS_NEWS.relevance(topic, (it.topic || '') + ' ' + (it.title || ''));
-      if (rel < 0.2) return;
-      var path = String(it.path || '');
-      var url = '';
-      try { url = CS_NEWS.validHttpsUrl(new URL(path, location.href).href); } catch (e) { url = ''; }
-      var c = CS_NEWS.normalize({
-        title: it.title || it.topic || '', url: url, publisher: 'CarouselStudio feed', publishedAt: it.publishDate || null,
-        snippet: '', kind: 'blog'
-      }, 'feed', topic);
-      if (c) { c.relevance = rel; out.push(c); }
+    scored.slice(0, 12).forEach(function (x) {
+      var c = feedItemToCandidate(x.it, q || x.it.topic || '');
+      if (c) { c.relevance = q ? x.s : c.relevance; out.push(c); }
     });
     return CS_NEWS.dedupe(out).slice(0, 12);
   }
 
+  function setFeedStatus(text, cls) {
+    var s = $('feedStatus');
+    if (!s) return;
+    s.textContent = text || '';
+    s.className = 'hint' + (cls ? ' ' + cls : '');
+  }
+
+  function fmtStamp(iso) {
+    if (!iso) return '—';
+    try {
+      var d = new Date(iso);
+      return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(d).replace(',', '');
+    } catch (e) { return '—'; }
+  }
+
+  function loadFeed(force) {
+    if (ui.feed.loading && ui.feed.promise) return ui.feed.promise;
+    if (ui.feed.loaded && !force) return Promise.resolve(ui.feed);
+    ui.feed.loading = true;
+    setFeedStatus(t('feedLoading'));
+    var p = Promise.all([CS_RELAY.loadFeedIndex(), CS_RELAY.loadTop5(lang())]).then(function (rs) {
+      var idx = rs[0], t5 = rs[1];
+      ui.feed.loading = false;
+      ui.feed.loaded = true;
+      ui.feed.ok = !!(idx && idx.ok);
+      ui.feed.items = (idx && idx.items) ? idx.items : [];
+      ui.feed.updatedAt = (idx && idx.updatedAt) || (t5 && t5.updatedAt) || null;
+      ui.feed.top5 = (t5 && t5.ok) ? { ko: t5.ko || [], en: t5.en || [] } : { ko: [], en: [] };
+      renderFeedList();
+      return ui.feed;
+    }).catch(function () {
+      ui.feed.loading = false; ui.feed.loaded = true; ui.feed.ok = false;
+      renderFeedList();
+      return ui.feed;
+    });
+    ui.feed.promise = p;
+    return p;
+  }
+
+  function renderFeedList() {
+    var list = $('feedList');
+    if (!list) return;
+    clear(list);
+    var top5 = (ui.feed.top5 && ui.feed.top5[lang()]) || [];
+    var topIds = {};
+    var rows = top5.map(function (it) { topIds[it.id] = 1; return { it: it, top: true }; });
+    (ui.feed.items || []).forEach(function (it) { if (!topIds[it.id]) rows.push({ it: it, top: false }); });
+    rows = rows.slice(0, 24);
+    var empty = !rows.length;
+    setHidden($('feedEmpty'), !empty);
+    if (empty) { $('feedEmpty').textContent = t('feedEmpty'); setFeedStatus(t('feedEmptyShort'), 'feed-status-bad'); return; }
+    setFeedStatus(t('feedUpdated', { n: (ui.feed.items || []).length, t: fmtStamp(ui.feed.updatedAt) }), 'ok');
+    rows.forEach(function (row, i) {
+      var it = row.it;
+      var li = mk('li', 'feed-item' + (row.top ? ' top' : ''));
+      var titleRow = mk('div', 'feed-title-row');
+      if (row.top) titleRow.appendChild(mk('span', 'feed-rank', 'TOP ' + (it.rank || (i + 1))));
+      var url = CS_NEWS.validHttpsUrl(it.url || it.sourceUrl || '');
+      if (url) {
+        var a = mk('a', 'feed-link', it.title || it.topic || '');
+        a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        titleRow.appendChild(a);
+      } else {
+        titleRow.appendChild(mk('span', 'feed-link', it.title || it.topic || ''));
+      }
+      li.appendChild(titleRow);
+      var meta = mk('div', 'feed-meta');
+      if (it.publisher) meta.appendChild(mk('span', '', it.publisher));
+      if (it.publishDate || it.publishedAt) meta.appendChild(mk('span', '', it.publishDate || it.publishedAt));
+      if (it.topic) meta.appendChild(mk('span', '', '#' + it.topic));
+      if (it.sourcesCount) meta.appendChild(mk('span', '', t('feedSources', { n: it.sourcesCount })));
+      li.appendChild(meta);
+      var snip = String(it.snippet || (Array.isArray(it.summary) ? it.summary.join(' · ') : ''));
+      if (snip) li.appendChild(mk('p', 'feed-snippet', snip.slice(0, 300)));
+      var acts = mk('div', 'feed-acts');
+      var bCand = mk('button', 'btn small', '＋ ' + t('feedAddCand'));
+      bCand.type = 'button';
+      bCand.addEventListener('click', function () { doFeedAddCandidate(it); });
+      var bLoad = mk('button', 'btn small primary', '↗ ' + t('feedLoad'));
+      bLoad.type = 'button';
+      bLoad.addEventListener('click', function () { doFeedLoad(it, bLoad); });
+      acts.appendChild(bCand); acts.appendChild(bLoad);
+      li.appendChild(acts);
+      list.appendChild(li);
+    });
+  }
+
+  function doFeedAddCandidate(it) {
+    var c = feedItemToCandidate(it, $('startTopic').value.trim() || it.topic || '');
+    if (!c) { toast(t('feedLoadFail')); return; }
+    addCandidates([c]);
+    hideFallback();
+    setInfoStatus(t('feedCandAdded'));
+    toast(t('feedCandAdded'));
+  }
+
+  function doFeedLoad(it, btn) {
+    if (btn) btn.disabled = true;
+    var path = it.path || ('feed/' + it.id + '.json');
+    CS_RELAY.loadFeedItem(path).then(function (r) {
+      if (btn) btn.disabled = false;
+      var proj = r.ok && r.data && r.data.project ? APP.validateProject(r.data.project) : null;
+      if (!proj) { toast(t('feedLoadFail')); return; }
+      var ok = window.CS.applyExternalProject(proj, { silent: false });
+      if (ok) {
+        APP.switchTab('content');
+        setInfoStatus(t('feedLoaded', { n: proj.slides.length }));
+      }
+    }).catch(function () { if (btn) btn.disabled = false; toast(t('feedLoadFail')); });
+  }
+
+  function showFallback(q) {
+    var box = $('startFallback');
+    if (!box) return;
+    $('startFallbackMsg').textContent = q ? t('fbMsgQ', { q: q }) : t('fbMsg');
+    setHidden(box, false);
+  }
+  function hideFallback() { if ($('startFallback')) setHidden($('startFallback'), true); }
+
+  function doTop5() {
+    var btn = $('btnTop5');
+    if (btn) btn.disabled = true;
+    hideFallback();
+    setInfoStatus(t('fetching'));
+    loadFeed(false).then(function (fd) {
+      var top5 = (fd.top5 && fd.top5[lang()]) || [];
+      var useIndex = false;
+      if (!top5.length) {
+        top5 = (fd.items || []).filter(function (it) { return !it.lang || it.lang === lang(); }).slice(0, 5);
+        useIndex = true;
+      }
+      if (!top5.length) top5 = (fd.items || []).slice(0, 5);
+      if (!top5.length) {
+        if (btn) btn.disabled = false;
+        setInfoStatus(t('top5None'), 'bad');
+        showFallback('');
+        return;
+      }
+      var picked = top5.slice(0, 5);
+      var cands = [];
+      picked.forEach(function (it, i) {
+        var c = feedItemToCandidate(it, it.topic || it.title || '');
+        if (c) { c.relevance = Math.max(0.5, 1 - i * 0.05); if (!c.top5Rank) c.top5Rank = i + 1; cands.push(c); }
+      });
+      if (!cands.length) { if (btn) btn.disabled = false; setInfoStatus(t('top5None'), 'bad'); return; }
+      ui.candidates = [];
+      ui.selected = {};
+      addCandidates(cands);
+      ui.selected = {};
+      ui.candidates.forEach(function (c) { ui.selected[c.id] = true; });
+      renderCandidates();
+      setInfoStatus(useIndex ? t('top5Fallback', { n: cands.length }) : t('top5Found', { n: cands.length }));
+      if (btn) btn.disabled = false;
+      toast(useIndex ? t('top5Fallback', { n: cands.length }) : t('top5Found', { n: cands.length }));
+    });
+  }
+
+  function doShowLatest() {
+    hideFallback();
+    $('startTopic').value = '';
+    doFetchInfo();
+  }
+
+  function doGroundingFallback() {
+    if (!CS_AI.getKey('gemini')) {
+      setInfoStatus(t('infoNeedKey'), 'bad');
+      openAiModal('gemini');
+      return;
+    }
+    if (!$('startTopic').value.trim()) { toast(t('infoNeedTopic')); $('startTopic').focus(); return; }
+    hideFallback();
+    setRadio('startSource', 'byok');
+    doFetchInfo();
+  }
+
   function doFetchInfo() {
     var topic = $('startTopic').value.trim();
-    if (!topic) { toast(t('infoNeedTopic')); $('startTopic').focus(); return; }
     var mode = radioVal('startSource');
     $('candidateEmpty').removeAttribute('data-msg');
+    hideFallback();
     if (mode === 'manual') {
       setHidden($('manualBox'), false);
       $('manualText').focus();
@@ -168,54 +381,84 @@
     span.textContent = t('fetching');
     setInfoStatus(t('fetching'));
 
-    var p;
+    function finish() { btn.disabled = false; span.textContent = old; renderCandidates(); }
+
     if (mode === 'byok') {
+      if (!topic) { finish(); toast(t('infoNeedTopic')); setInfoStatus(t('infoNeedTopic'), 'bad'); return; }
       if (!CS_AI.getKey('gemini')) {
-        btn.disabled = false; span.textContent = old;
+        finish();
         setInfoStatus(t('infoNeedKey'), 'bad');
         openAiModal('gemini');
         return;
       }
-      p = CS_AI.groundingSearch(topic, lang()).then(function (r) {
+      CS_AI.groundingSearch(topic, lang()).then(function (r) {
         if (!r.ok) {
-          var msg = t(CS_SIM.errorMessageKey(r.error && r.error.code));
-          setInfoStatus(msg, 'bad');
-          return 0;
+          setInfoStatus(t(CS_SIM.errorMessageKey(r.error && r.error.code)), 'bad');
+          finish();
+          return;
         }
         var n = addCandidates(r.candidates || []);
-        setInfoStatus(n ? t('infoFound', { n: n }) : t('infoGroundingNone'));
-        return n;
-      });
-    } else {
-      p = CS_RELAY.loadFeedIndex().then(function (idx) {
-        if (idx.ok) {
-          var fc = feedCandidatesFromIndex(idx, topic, lang());
-          if (fc.length) {
-            var n = addCandidates(fc);
-            setInfoStatus(t('infoFound', { n: n }));
-            return n;
-          }
-        }
-        if (CS_AI.getKey('gemini')) {
-          return CS_AI.groundingSearch(topic, lang()).then(function (r) {
-            if (r.ok && r.candidates && r.candidates.length) {
-              var n2 = addCandidates(r.candidates);
-              setInfoStatus(t('infoFound', { n: n2 }));
-              return n2;
-            }
-            $('candidateEmpty').setAttribute('data-msg', t('infoEmpty'));
-            setInfoStatus(t('infoEmpty'));
-            return 0;
-          });
-        }
-        $('candidateEmpty').setAttribute('data-msg', t('infoFeedNone'));
-        setInfoStatus(t('infoFeedNone'));
-        return 0;
-      });
+        if (n) setInfoStatus(t('infoFound', { n: n }));
+        else { setInfoStatus(t('infoGroundingNone')); showFallback(topic); }
+        finish();
+      }).catch(function () { finish(); });
+      return;
     }
-    p.then(function () { btn.disabled = false; span.textContent = old; renderCandidates(); })
-      .catch(function () { btn.disabled = false; span.textContent = old; setInfoStatus(t('infoEmpty'), 'bad'); renderCandidates(); });
+
+    /* auto: static feed (index + top5) → optional Gemini grounding → 3-way fallback box */
+    loadFeed(false).then(function (fd) {
+      var pool = feedPool(fd);
+      var q = topic;
+      var scored = [];
+      if (!q) {
+        scored = pool.map(function (it, idx) { return { it: it, s: 1, idx: idx, langOk: !it.lang || it.lang === lang() }; });
+        scored.sort(function (a, b) { return (b.langOk ? 1 : 0) - (a.langOk ? 1 : 0) || a.idx - b.idx; });
+      } else {
+        scored = pool.map(function (it, idx) {
+          var sc = CS_NEWS.matchScore(q, it);
+          if (sc > 0 && it.lang && it.lang !== lang()) sc = Math.max(0.2, Math.round(sc * 80) / 100);
+          return { it: it, s: sc, idx: idx, langOk: !it.lang || it.lang === lang() };
+        }).filter(function (x) { return x.s >= 0.2; });
+        scored.sort(function (a, b) { return (b.langOk ? 1 : 0) - (a.langOk ? 1 : 0) || (b.s - a.s) || (a.idx - b.idx); });
+      }
+      var picked = scored.slice(0, 12);
+      if (picked.length) {
+        var cands = [];
+        picked.forEach(function (x) {
+          var c = feedItemToCandidate(x.it, q || x.it.topic || '');
+          if (c) { c.relevance = q ? x.s : c.relevance; cands.push(c); }
+        });
+        var n = addCandidates(cands);
+        setInfoStatus(q ? t('infoFound', { n: n }) : t('latestLoaded', { n: n }));
+        finish();
+        return;
+      }
+      /* 0 matches: Gemini grounding if a key exists, else immediate fallback buttons */
+      if (CS_AI.getKey('gemini')) {
+        CS_AI.groundingSearch(q, lang()).then(function (r) {
+          if (r.ok && r.candidates && r.candidates.length) {
+            var n2 = addCandidates(r.candidates);
+            setInfoStatus(t('infoFound', { n: n2 }));
+          } else {
+            $('candidateEmpty').setAttribute('data-msg', t('infoNoMatch', { q: q }));
+            setInfoStatus(t('infoNoMatch', { q: q }));
+            showFallback(q);
+          }
+          finish();
+        }).catch(function () { showFallback(q); finish(); });
+        return;
+      }
+      $('candidateEmpty').setAttribute('data-msg', t('infoNoMatch', { q: q }));
+      setInfoStatus(t('infoNoMatch', { q: q }));
+      showFallback(q);
+      finish();
+    }).catch(function () {
+      setInfoStatus(t('infoEmpty'), 'bad');
+      showFallback(topic);
+      finish();
+    });
   }
+
 
   function doManualAdd() {
     var txt = $('manualText').value;
@@ -816,11 +1059,13 @@
     }
 
     function collectFacts() {
-      /* Feed candidates first, else Gemini grounding when a key exists. Manual source mode → no external info. */
+      /* Feed candidates first (index + Top 5), else Gemini grounding when a key exists. Manual source mode → no external info. */
       if (s.sourceMode === 'manual') return Promise.resolve([]);
-      return CS_RELAY.loadFeedIndex().then(function (idx) {
-        if (idx.ok) {
-          var fc = feedCandidatesFromIndex(idx, topic, langCode);
+      return Promise.all([CS_RELAY.loadFeedIndex(), CS_RELAY.loadTop5(langCode)]).then(function (rs) {
+        var idx = rs[0], t5 = rs[1];
+        var top5lang = (t5 && t5.ok) ? (t5[langCode] || []) : [];
+        if (idx && idx.ok) {
+          var fc = feedCandidatesFromIndex(idx, topic, langCode, top5lang);
           if (fc.length) return fc.slice(0, 3);
         }
         if (s.sourceMode !== 'manual' && CS_AI.getKey('gemini')) {
@@ -1111,6 +1356,94 @@
     runCycle();
   }
 
+  /* ───────────── optional relay dispatch UI (session-only PAT) ───────────── */
+  function relayMask(p) { return CS_RELAY.maskPat ? CS_RELAY.maskPat(p) : '••••'; }
+  function syncRelayUI() {
+    var s = CS_RELAY.loadSession();
+    var patEl = $('relayPat');
+    if (!patEl) return;
+    if (s && s.pat) {
+      patEl.placeholder = relayMask(s.pat);
+      $('relayPatStatus').textContent = t('relayPatSaved', { p: relayMask(s.pat) });
+      $('relayPatStatus').className = 'status-line ok';
+      if (!$('relayOwner').value) $('relayOwner').value = s.owner || '';
+      if (!$('relayRepo').value) $('relayRepo').value = s.repo || '';
+    } else {
+      patEl.placeholder = 'github_pat_…';
+      $('relayPatStatus').textContent = t('relayPatNone');
+      $('relayPatStatus').className = 'status-line';
+    }
+  }
+  function doRelaySave(silent) {
+    var cur = CS_RELAY.loadSession() || {};
+    var pat = $('relayPat').value.trim() || cur.pat || '';
+    var owner = $('relayOwner').value.trim() || cur.owner || '';
+    var repo = $('relayRepo').value.trim() || cur.repo || '';
+    if (!pat || !/^[A-Za-z0-9_.-]+$/.test(owner) || !/^[A-Za-z0-9_.-]+$/.test(repo)) {
+      if (!silent) toast(t('relayNeed'));
+      return null;
+    }
+    var ok = CS_RELAY.saveSession({ pat: pat, owner: owner, repo: repo });
+    if (!ok) { if (!silent) toast(t('relayNeed')); return null; }
+    $('relayPat').value = '';
+    $('relayPat').type = 'password';
+    syncRelayUI();
+    if (!silent) toast(t('relaySaved'));
+    return CS_RELAY.loadSession();
+  }
+  function doRelayDelete() {
+    CS_RELAY.clearSession();
+    $('relayPat').value = ''; $('relayPat').type = 'password';
+    syncRelayUI();
+    toast(t('relayRemoved'));
+  }
+  function doRelayDispatch() {
+    var s = doRelaySave(true);
+    if (!s) { toast(t('relayNeed')); return; }
+    var keyword = $('relayKeyword').value.trim();
+    var topic = $('startTopic').value.trim();
+    var count = parseInt($('relayCount').value, 10) || 1;
+    var btn = $('btnRelayDispatch');
+    btn.disabled = true;
+    $('relayStatus').textContent = t('relaySending');
+    $('relayStatus').className = 'status-line';
+    CS_RELAY.dispatch({ keyword: keyword, topic: topic, count: count }).then(function (r) {
+      btn.disabled = false;
+      if (r.ok) {
+        $('relayStatus').textContent = t('relaySent');
+        $('relayStatus').className = 'status-line ok';
+      } else {
+        var msg;
+        if (r.message === 'AUTH') msg = t('relayFailAuth');
+        else if (r.message === 'NOT_FOUND') msg = t('relayFail404');
+        else if (r.message === 'BAD_REPO' || r.message === 'RELAY_NOT_CONFIGURED') msg = t('relayNeed');
+        else if (r.message === 'BAD_INPUT') msg = t('relayFailInput');
+        else msg = t('relayFail', { s: r.status || 'network' });
+        $('relayStatus').textContent = msg;
+        $('relayStatus').className = 'status-line bad';
+      }
+    });
+  }
+  function bindRelayShow() {
+    var btn = $('btnRelayShow'), input = $('relayPat');
+    if (!btn || !input) return;
+    function down() {
+      var s = CS_RELAY.loadSession();
+      if (!input.value && s && s.pat) input.value = s.pat;
+      input.type = 'text';
+    }
+    function up() {
+      input.type = 'password';
+      var s = CS_RELAY.loadSession();
+      if (s && s.pat && input.value === s.pat) { input.value = ''; input.placeholder = relayMask(s.pat); }
+    }
+    btn.addEventListener('pointerdown', down);
+    btn.addEventListener('pointerup', up);
+    btn.addEventListener('pointerleave', up);
+    btn.addEventListener('pointercancel', up);
+    btn.addEventListener('blur', up);
+  }
+
   /* ───────────── hooks ───────────── */
   function onTab(tab) {
     if (tab === 'auto') {
@@ -1121,6 +1454,8 @@
     if (tab === 'start') {
       if (!$('startTopic').value) $('startTopic').value = APP.state.project.title && APP.state.project.title !== '새 캐러셀' && APP.state.project.title !== 'New carousel' ? APP.state.project.title : '';
       renderCandidates();
+      if (ui.feed.loaded) renderFeedList(); else loadFeed(false);
+      syncRelayUI();
     }
   }
 
@@ -1128,6 +1463,7 @@
     var tr = $('startTone'), ar = $('startAudience');
     /* option text handled by data-i18n */
     renderCandidates();
+    renderFeedList();
     renderQueue();
     updateQuota();
     if (ui.aiDraft) showAiResult(ui.aiDraft);
@@ -1174,6 +1510,22 @@
     $('btnSimulateFromStart').addEventListener('click', function () { openSim({}); });
     $('btnSim').addEventListener('click', function () { openSim({}); });
     $('btnSimRun').addEventListener('click', function () { openSim({}); });
+    /* Phase 3: feed / Top 5 / fallback / relay */
+    if ($('btnTop5')) $('btnTop5').addEventListener('click', doTop5);
+    if ($('btnFeedRefresh')) $('btnFeedRefresh').addEventListener('click', function () { loadFeed(true); });
+    if ($('btnShowLatest')) $('btnShowLatest').addEventListener('click', doShowLatest);
+    if ($('btnGrounding')) $('btnGrounding').addEventListener('click', doGroundingFallback);
+    if ($('btnSimFallback')) $('btnSimFallback').addEventListener('click', function () { openSim({}); });
+    if ($('relayCount')) {
+      var rsel = $('relayCount'); clear(rsel);
+      for (var rn = 1; rn <= 5; rn++) rsel.appendChild(optionEl(String(rn), String(rn)));
+      rsel.value = '1';
+    }
+    if ($('btnRelaySave')) $('btnRelaySave').addEventListener('click', function () { doRelaySave(false); });
+    if ($('btnRelayDelete')) $('btnRelayDelete').addEventListener('click', doRelayDelete);
+    if ($('btnRelayDispatch')) $('btnRelayDispatch').addEventListener('click', doRelayDispatch);
+    bindRelayShow();
+    syncRelayUI();
     document.querySelectorAll('input[name="startSource"]').forEach(function (r) {
       r.addEventListener('change', function () { if (r.value === 'manual' && r.checked) setHidden($('manualBox'), false); });
     });

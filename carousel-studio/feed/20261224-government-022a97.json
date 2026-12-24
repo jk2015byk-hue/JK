@@ -1,0 +1,196 @@
+{
+ "version": 2,
+ "id": "20261224-government-022a97",
+ "topic": "government",
+ "lang": "en",
+ "title": "Economy brief: government",
+ "publishDate": "2026-12-24",
+ "category": "economy",
+ "publisher": "BBC News",
+ "sourceUrl": "https://www.bbc.co.uk/news/articles/c61wwn10n12eo?at_medium=RSS&at_campaign=rss",
+ "summary": [
+  "The report focuses on government.",
+  "Named in the report: Stormont, Tuesday.",
+  "Check the original source for exact criteria and exceptions, and always credit the publisher."
+ ],
+ "keywords": [
+  "government",
+  "Stormont",
+  "Burnham",
+  "buckle",
+  "budget",
+  "negotiations",
+  "economy"
+ ],
+ "disclosure": "AI rework notice: rewritten in new words from public RSS titles and short summaries. No article text was copied. Verify facts in the original source before posting.",
+ "sources": [
+  {
+   "id": "src1",
+   "title": "Burnham says government did not buckle in Stormont budget negotiations",
+   "url": "https://www.bbc.co.uk/news/articles/c61wwn10n12eo?at_medium=RSS&at_campaign=rss",
+   "publisher": "BBC News",
+   "publishedAt": "2026-12-24",
+   "accessedAt": "2026-12-24T03:17:58Z",
+   "kind": "press",
+   "origin": "feed"
+  }
+ ],
+ "originality": {
+  "checked": true,
+  "verdict": "pass",
+  "flags": []
+ },
+ "project": {
+  "version": 2,
+  "title": "Economy brief: government",
+  "preset": "instagram",
+  "theme": "clean-editorial",
+  "colors": {
+   "primary": null,
+   "accent": null,
+   "bg": null
+  },
+  "brand": {
+   "name": "",
+   "handle": "@your.handle",
+   "logo": null
+  },
+  "options": {
+   "pageNumbers": true,
+   "originalBadge": true,
+   "aiDisclosure": true,
+   "sourceCitation": true
+  },
+  "slides": [
+   {
+    "id": "s_cover",
+    "type": "cover",
+    "kicker": "TODAY’S Economy",
+    "headline": "Economy brief: government",
+    "body": "Economy · 3 key facts · sources cited",
+    "bullets": [],
+    "footer": "",
+    "showPage": true,
+    "cta": ""
+   },
+   {
+    "id": "s_p1",
+    "type": "point",
+    "kicker": "01 · KEY POINT",
+    "headline": "What happened with government",
+    "body": "The report focuses on government.",
+    "bullets": [],
+    "footer": "",
+    "showPage": true,
+    "cta": ""
+   },
+   {
+    "id": "s_p2",
+    "type": "point",
+    "kicker": "02 · NUMBERS & TIMING",
+    "headline": "By the numbers",
+    "body": "Named in the report: Stormont, Tuesday.",
+    "bullets": [],
+    "footer": "",
+    "showPage": true,
+    "cta": ""
+   },
+   {
+    "id": "s_p3",
+    "type": "point",
+    "kicker": "03 · CHECK",
+    "headline": "Before you post",
+    "body": "Check the original source for exact criteria and exceptions, and always credit the publisher.",
+    "bullets": [
+     "Named: Stormont",
+     "Named: Tuesday"
+    ],
+    "footer": "",
+    "showPage": true,
+    "cta": ""
+   },
+   {
+    "id": "s_check",
+    "type": "checklist",
+    "kicker": "COPYRIGHT SAFE",
+    "headline": "Check before you post",
+    "body": "",
+    "bullets": [
+     "No article sentence was copied",
+     "Publisher, link and date are credited",
+     "Facts re-checked in the original before posting"
+    ],
+    "footer": "",
+    "showPage": true,
+    "cta": ""
+   },
+   {
+    "id": "s_src",
+    "type": "checklist",
+    "kicker": "SOURCES",
+    "headline": "Sources",
+    "body": "",
+    "bullets": [
+     "① BBC News (2026-12-24) — Burnham says government did not buckle in Stormont budget negotiations"
+    ],
+    "footer": "",
+    "showPage": true,
+    "cta": ""
+   },
+   {
+    "id": "s_outro",
+    "type": "outro",
+    "kicker": "AI REWORK",
+    "headline": "A draft rewritten in new words",
+    "body": "AI rework notice: rewritten in new words from public RSS titles and short summaries. No article text was copied. Verify facts in the original source before posting.",
+    "bullets": [],
+    "footer": "",
+    "showPage": true,
+    "cta": "Save & Follow"
+   }
+  ],
+  "origin": {
+   "kind": "ai",
+   "topic": "government",
+   "lang": "en",
+   "sources": [
+    {
+     "id": "src1",
+     "title": "Burnham says government did not buckle in Stormont budget negotiations",
+     "url": "https://www.bbc.co.uk/news/articles/c61wwn10n12eo?at_medium=RSS&at_campaign=rss",
+     "publisher": "BBC News",
+     "publishedAt": "2026-12-24",
+     "accessedAt": "2026-12-24T03:17:58Z",
+     "kind": "press",
+     "origin": "feed"
+    }
+   ],
+   "ai": {
+    "provider": "template",
+    "model": "rule-based",
+    "promptVersion": "cs-relay-1.0",
+    "generatedAt": "2026-12-24T03:17:58Z",
+    "editedByHuman": false
+   },
+   "originality": {
+    "checked": true,
+    "verdict": "pass"
+   },
+   "template": true
+  }
+ },
+ "relay": {
+  "runId": "20261224T031744Z",
+  "provider": "template",
+  "model": "rule-based",
+  "elapsedMs": 0,
+  "promptVersion": "cs-relay-1.0",
+  "generator": "carousel-relay cs-relay-1.0"
+ },
+ "checks": {
+  "originality": "pass",
+  "schema": "ok",
+  "disclosure": true,
+  "sourceUrlHttps": true
+ }
+}

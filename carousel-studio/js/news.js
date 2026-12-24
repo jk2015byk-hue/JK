@@ -102,6 +102,87 @@
     return Math.max(0, Math.min(1, Math.round((hit / keys.length) * 100) / 100));
   }
 
+  /* ── Phase 3: token + synonym matching for the static news feed ── */
+  var KO_TAIL = /(?:에서는|에서도|으로부터|이라며|이라고|한다는|했다는|입니다|합니다|한다|했다|이다|은|는|이|가|을|를|의|에|에서|에게|께|로|으로|와|과|도|만|까지|부터|보다|처럼|라도|라고|엔|에선|이란|란|이며|이고|인|만큼|대로|조차|마저|밖에|뿐)$/;
+  function stemKo(w) {
+    var x = String(w || '');
+    for (var i = 0; i < 2; i++) { var y = x.replace(KO_TAIL, ''); if (y.length >= 2 && y !== x) x = y; else break; }
+    return x;
+  }
+  function tokenArr(text) {
+    var s = String(text || '').toLowerCase();
+    var words = s.split(/[^0-9a-z\uac00-\ud7a3]+/).filter(Boolean);
+    var map = {};
+    words.forEach(function (w) {
+      var t = w;
+      if (/[\uac00-\ud7a3]/.test(t)) t = stemKo(t);
+      if (/^[a-z]{4,}$/.test(t)) t = t.slice(0, 4); /* rough English stem */
+      if (t.length >= 2) map[t] = 1;
+      if (/[\uac00-\ud7a3]/.test(w)) {
+        var han = w.replace(/[^\uac00-\ud7a3]/g, '');
+        if (han.length >= 2) for (var i = 0; i < han.length - 1; i++) map[han.slice(i, i + 2)] = 1;
+      }
+    });
+    return Object.keys(map);
+  }
+  var SYNONYMS = {
+    'ai': ['인공지능', 'artificial intelligence', 'llm', 'chatgpt', 'openai', '머신러닝', '테크'],
+    '인공지능': ['ai', 'llm', 'chatgpt', 'openai'],
+    '경제': ['economy', 'economic', 'finance', 'market', 'business', '금융', '증시', '시장'],
+    'economy': ['경제', 'finance', 'business', 'market', '금융', '시장'],
+    '최저임금': ['minimum wage', '임금', '급여', '알바', '아르바이트'],
+    'minimum': ['최저임금', 'wage', '임금'],
+    '소상공인': ['small business', '자영업', '자영업자', '상인'],
+    'small': ['소상공인', '자영업', 'business'],
+    '부동산': ['real estate', '아파트', '집값', '분양', 'housing', 'property'],
+    '주식': ['stock', '증시', '코스피', '코스닥', 'shares'],
+    '금리': ['interest rate', '한국은행', 'central bank', 'fed'],
+    '기술': ['tech', 'technology', '테크'],
+    'tech': ['기술', '테크', 'technology'],
+    '건강': ['health', '의료', '병원', 'medical', 'healthcare'],
+    'health': ['건강', '의료', 'medical', 'healthcare'],
+    '정책': ['policy', '정부', 'government', '규제', '법안', '정치'],
+    'policy': ['정책', '정부', 'government', '정치'],
+    '글로벌': ['world', 'global', '국제', '해외', 'international'],
+    'world': ['글로벌', '국제', '해외', 'global'],
+    '생활': ['life', '일상', '사회', 'society', 'culture'],
+    '반도체': ['semiconductor', 'chip', 'chips', '삼성', '하이닉스'],
+    '환율': ['currency', 'exchange', '달러', 'dollar', 'won'],
+    '물가': ['inflation', 'prices', 'cpi'],
+    '세금': ['tax', 'taxes', '연말정산'],
+    '지원금': ['subsidy', '보조금', 'allowance']
+  };
+  function queryExpansion(query) {
+    var base = tokenArr(query);
+    var set = {};
+    base.forEach(function (t) { set[t] = 1; });
+    var ql = String(query || '').toLowerCase();
+    Object.keys(SYNONYMS).forEach(function (k) {
+      if (ql.indexOf(k) >= 0) SYNONYMS[k].forEach(function (s) { tokenArr(s).forEach(function (t) { set[t] = 1; }); });
+    });
+    return Object.keys(set);
+  }
+  /* 0 = no match; 0.2..1 = keyword/synonym match score for a feed index/top5 item. */
+  function matchScore(query, item) {
+    var q = String(query || '').trim();
+    if (!q) return 0;
+    var base = tokenArr(q);
+    if (!base.length) return 0;
+    var it = item || {};
+    var text = [it.title || '', it.topic || '', Array.isArray(it.keywords) ? it.keywords.join(' ') : '', it.snippet || '', it.publisher || '', it.category || ''].join(' ').toLowerCase();
+    var tmap = {};
+    tokenArr(text).forEach(function (t) { tmap[t] = 1; });
+    var hit = function (t) { return !!(tmap[t] || (t && text.indexOf(t) >= 0)); };
+    var baseHits = 0;
+    base.forEach(function (t) { if (hit(t)) baseHits++; });
+    if (!baseHits) return 0;
+    var all = queryExpansion(q);
+    var hits = 0;
+    all.forEach(function (t) { if (hit(t)) hits++; });
+    var score = 0.7 * (baseHits / base.length) + 0.3 * (hits / Math.min(all.length, 8));
+    return Math.max(0.2, Math.min(1, Math.round(score * 100) / 100));
+  }
+
   var idSeq = 1;
   function newId(prefix) {
     idSeq++;
@@ -257,6 +338,8 @@
     dedupe: dedupe,
     isDuplicate: isDuplicate,
     relevance: relevance,
+    matchScore: matchScore,
+    queryExpansion: queryExpansion,
     sortByFreshness: sortByFreshness,
     markStale: markStale,
     ageDays: ageDays,

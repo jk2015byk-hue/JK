@@ -84,10 +84,15 @@
             <h2 data-i18n="startTitle">새로운 시작</h2>
             <p class="hint" data-i18n="startHint">주제를 적고 정보 후보를 고르면 AI가 사실 요약 · 출처 표기 · 오리지널 재구성으로 카드뉴스 초안을 만듭니다.</p>
           </div>
+          <div class="safe-badge" id="copyrightBadge" role="note">
+            <span class="safe-badge-title" data-i18n="safeBadgeTitle">🛡️ 저작권 안전 재가공</span>
+            <span class="safe-badge-body" data-i18n="safeBadgeBody">원문 복붙 0 · 핵심 사실만 새 문장으로 · 출처(매체·링크·발행일) · AI 활용 고지 자동 적용</span>
+          </div>
           <label class="field">
             <span data-i18n="startTopicLabel">주제</span>
             <input id="startTopic" type="text" maxlength="120" data-i18n-placeholder="startTopicPh">
           </label>
+          <p class="hint" data-i18n="startTopicHint">주제는 선택이에요. 비워 두고 [정보 가져오기]를 누르면 최신 전체 피드를 바로 가져와요.</p>
           <div class="grid-3">
             <label class="field"><span data-i18n="startCount">슬라이드 수</span><select id="startCount"></select></label>
             <label class="field"><span data-i18n="startTone">톤</span><select id="startTone">
@@ -113,8 +118,30 @@
           </div>
           <div class="row wrap">
             <button id="btnFetchInfo" class="btn primary" type="button">🔎 <span data-i18n="btnFetchInfo">정보 가져오기</span></button>
+            <button id="btnTop5" class="btn top5" type="button">🔥 <span data-i18n="btnTop5">오늘의 Top 5 뉴스 가져오기</span></button>
             <span id="infoStatus" class="status-line" role="status"></span>
           </div>
+          <div id="startFallback" class="fallback-box" hidden>
+            <p id="startFallbackMsg" class="hint"></p>
+            <div class="row wrap">
+              <button id="btnShowLatest" class="btn small" type="button">📰 <span data-i18n="fbShowLatest">최신 인기 뉴스 보기</span></button>
+              <button id="btnGrounding" class="btn small" type="button">✨ <span data-i18n="fbGrounding">내 AI 키로 웹 검색(Gemini 그라운딩)</span></button>
+              <button id="btnSimFallback" class="btn small" type="button">▶ <span data-i18n="fbSim">시뮬레이션 체험</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="feedCard">
+          <div class="card-head inline">
+            <h2 data-i18n="feedTitle">오늘의 뉴스 피드</h2>
+            <span class="hint" id="feedStatus" role="status"></span>
+          </div>
+          <p class="hint" data-i18n="feedHint">매일 아침 공개 RSS에서 핵심 사실만 새 문장으로 재가공해 자동 업데이트됩니다. [후보로]는 카드뉴스 재료로, [초안 불러오기]는 완성된 초안을 편집기로 바로 엽니다.</p>
+          <div class="row wrap">
+            <button id="btnFeedRefresh" class="btn small" type="button">🔄 <span data-i18n="feedRefresh">피드 새로고침</span></button>
+          </div>
+          <ul id="feedList" class="feed-list"></ul>
+          <p id="feedEmpty" class="empty-note" data-i18n="feedEmpty" hidden></p>
         </div>
 
         <div class="card">
@@ -165,6 +192,32 @@
             </div>
           </div>
         </div>
+
+        <details class="card relay-card" id="relayCard">
+          <summary data-i18n="relayTitle">⚙️ 선택: 내 저장소에서 무인 실행 요청 (GitHub Actions 중계)</summary>
+          <p class="hint" data-i18n="relayHint">내 저장소(포크)의 carousel-relay 워크플로에 키워드로 RSS 수집·재가공을 요청할 수 있어요. 공개 사이트 방문자는 남의 저장소에 요청할 수 없고, 내 저장소에서만 가능합니다. 토큰은 이 탭 세션(sessionStorage)에만 저장되며 코드·내보내기 파일에 기록되지 않습니다.</p>
+          <div class="grid-3">
+            <label class="field"><span data-i18n="relayOwner">저장소 소유자</span><input id="relayOwner" type="text" maxlength="60" placeholder="your-github-id" autocomplete="off" spellcheck="false"></label>
+            <label class="field"><span data-i18n="relayRepo">저장소 이름</span><input id="relayRepo" type="text" maxlength="60" placeholder="JK" autocomplete="off" spellcheck="false"></label>
+            <label class="field"><span data-i18n="relayKeyword">키워드 (선택)</span><input id="relayKeyword" type="text" maxlength="80" data-i18n-placeholder="relayKeywordPh" autocomplete="off"></label>
+          </div>
+          <label class="field"><span data-i18n="relayPatLabel">GitHub Fine-grained PAT (해당 저장소 Actions: read and write)</span>
+            <div class="key-row">
+              <input id="relayPat" type="password" maxlength="200" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+              <button id="btnRelayShow" class="btn small" type="button" data-i18n="relayShow">누르는 동안 보기</button>
+              <button id="btnRelaySave" class="btn small" type="button" data-i18n="relaySave">세션에 저장</button>
+              <button id="btnRelayDelete" class="btn small danger" type="button" data-i18n="relayDelete">토큰 삭제</button>
+            </div>
+          </label>
+          <div class="grid-2">
+            <label class="field"><span data-i18n="relayCount">만들 항목 수 (1–5)</span><select id="relayCount"></select></label>
+            <div class="field"><span data-i18n="relayPatState">토큰 상태</span><span id="relayPatStatus" class="status-line" role="status"></span></div>
+          </div>
+          <div class="row wrap">
+            <button id="btnRelayDispatch" class="btn" type="button">🚀 <span data-i18n="relayDispatch">중계 실행 요청</span></button>
+            <span id="relayStatus" class="status-line" role="status"></span>
+          </div>
+        </details>
       </div>
 
       <div class="tab-panel" id="panel-content">
