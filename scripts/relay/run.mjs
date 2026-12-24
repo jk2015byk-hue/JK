@@ -9,7 +9,7 @@
 // Security: keys are never printed, logged, written to files or committed.
 
 import {
-  collectDirect, collectKeyword, classifyCategory, relevance, scoreForTop, dedupeItems, titleSimilar, sleep
+  collectDirect, collectKeyword, classifyCategory, classifyItem, relevance, scoreForTop, dedupeItems, titleSimilar, sleep
 } from './collect.mjs';
 import { summarizeItem, redactKeys, PROMPT_VERSION } from './summarize.mjs';
 import { buildFeedItem, writeFeed, readExistingFeed, MAX_ITEMS } from './build-feed.mjs';
@@ -110,7 +110,7 @@ async function main() {
     const dr = await collectDirect({ langs, delayMs, timeoutMs, perFeed: 25 });
     reports.push(...dr.reports);
     pool = dr.items;
-    for (const it of pool) it.category = classifyCategory(it.title + ' ' + it.snippet, it.lang);
+    for (const it of pool) it.category = classifyItem(it);
     let errCount = reports.filter(r => !r.ok).length;
     log('[collect] direct feeds: ' + reports.length + ' requested, ' + errCount + ' errors, ' + pool.length + ' unique items');
     if (pool.length === 0) {
@@ -128,9 +128,19 @@ async function main() {
         for (const kw of String(args.keywords).split(',').map(s => s.trim()).filter(Boolean)) {
           const kr = await collectKeyword(kw, { langs, delayMs, timeoutMs, perFeed: 20 });
           reports.push(...kr.reports);
-          const picks = kr.items.filter(it => (it.relevance || 0) >= 0.2)
-            .sort((a, b) => (b.relevance - a.relevance) || (b.publishedTs - a.publishedTs)).slice(0, 2);
-          for (const it of picks) { it.topic = kw; it.category = classifyCategory(it.title + ' ' + it.snippet, it.lang); kwExtra.push(it); }
+          /* keyword picks: prefer newsy coverage over promotional/PR-style titles and keep publishers distinct */
+          const promo = /(출시|선보|이벤트|할인|판매|모집|캠페인|후원|협약|수상|인증|오픈|출범|기념|론칭)/;
+          const kwPool = kr.items.filter(it => (it.relevance || 0) >= 0.2);
+          const picks = [];
+          const seenPub = new Set();
+          for (const it of kwPool) {
+            if (picks.length >= 2) break;
+            if (promo.test(it.title)) continue;
+            if (seenPub.has(it.publisher)) continue;
+            picks.push(it); seenPub.add(it.publisher);
+          }
+          if (!picks.length) picks.push(...kwPool.slice(0, 2));
+          for (const it of picks) { it.topic = kw; it.category = classifyItem(it); kwExtra.push(it); }
           log('[collect] seed keyword="' + kw + '" → ' + picks.length + ' pick(s)');
           if (delayMs) await sleep(delayMs);
         }

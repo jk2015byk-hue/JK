@@ -32,7 +32,7 @@ export function kstDateStr(d) {
 export function slugOf(text) {
   const s = String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   if (!s) return 'brief';
-  const parts = s.split('-').filter(Boolean);
+  const parts = Array.from(new Set(s.split('-').filter(Boolean)));
   let out = '';
   for (const p of parts) { if ((out + (out ? '-' : '') + p).length > 12) break; out += (out ? '-' : '') + p; }
   return out.slice(0, 12) || 'brief';
@@ -128,7 +128,7 @@ export function buildProject(item, summary, meta) {
     slides,
     origin: {
       kind: 'ai',
-      topic: clip(item.topic || (summary.keywords && summary.keywords[0]) || catLabel, 120),
+      topic: clip(item.topic || summary.topic || (summary.keywords && summary.keywords[0]) || catLabel, 120),
       lang,
       sources,
       ai: {
@@ -243,7 +243,7 @@ export function buildFeedItem(item, sumResult, opts = {}) {
   const feedItem = {
     version: 2,
     id,
-    topic: clip(item.topic || (summary.keywords && summary.keywords[0]) || CAT_LABEL[lang][summary.category || 'general'], 60),
+    topic: clip(item.topic || summary.topic || (summary.keywords && summary.keywords[0]) || CAT_LABEL[lang][summary.category || 'general'], 60),
     lang,
     title: project.title,
     publishDate: item.publishedAt || kstDateStr(),
