@@ -1,5 +1,5 @@
-/* JK 스마트 앱 허브 — 오프라인 캐시 서비스 워커 (v9: AI 사무실 추가) */
-const CACHE = 'jk-hub-v9';
+/* JK 스마트 앱 허브 — 오프라인 캐시 서비스 워커 (v10: AI 사무실 6개 부서·뮤즈팀 반영) */
+const CACHE = 'jk-hub-v10';
 const SHELL = [
   './',
   './index.html',

@@ -25,32 +25,52 @@
     { id: 'all', label: '전체' },
     { id: 'jk', label: 'JK 전담' },
     { id: 'joint', label: '공동' },
-    { id: 'je', label: 'JE 측' }
+    { id: 'je', label: 'JE 측' },
+    { id: 'muse', label: 'Muse' }
   ];
   var MTS_OWNERS = [
     { id: 'all', label: '전체' },
     { id: 'jk', label: 'JK·공동' },
-    { id: 'je', label: 'JE 측' }
+    { id: 'je', label: 'JE 측' },
+    { id: 'muse', label: 'Muse' }
   ];
 
-  /* 담당 구분: je = JE 측, joint = 공동, jk = JK 전담(AI 직원 포함) */
+  /* 담당 구분: je = JE 측, joint = 공동, muse = 뮤즈팀(별도 팀), jk = JK 전담(AI 직원 포함) */
   function ownerGroup(t) {
     var o = (t && t.owner) || '';
     if (o === 'JE 측') return 'je';
     if (o === '공동') return 'joint';
+    if (o === 'Muse') return 'muse';
     return 'jk';
   }
   function inJkScope(t, scope) {
     var g = ownerGroup(t);
     if (scope === 'jkonly') return g === 'jk';
     if (scope === 'je') return g === 'je';
-    return g !== 'je';
+    return g === 'jk' || g === 'joint';
   }
   function ownerTagText(t) {
     var g = ownerGroup(t);
     if (g === 'je') return 'JE 측';
     if (g === 'joint') return '공동';
+    if (g === 'muse') return 'Muse · 별도 팀';
     return '';
+  }
+  function ownerTagClass(g) {
+    if (g === 'je') return 'owner-je';
+    if (g === 'joint') return 'owner-joint';
+    if (g === 'muse') return 'owner-muse';
+    return '';
+  }
+  function deptAgentLine(dept) {
+    var a = (dept && dept.agent) || 'AI 직원';
+    return a.indexOf('·') >= 0 ? a : a + ' · AI 직원';
+  }
+  function matchesOwnerFilter(d, filterId) {
+    var g = ownerGroup(d);
+    if (filterId === 'all') return true;
+    if (filterId === 'jk') return g === 'jk' || g === 'joint';
+    return g === filterId;
   }
 
   var S = {
@@ -374,7 +394,7 @@
     top.appendChild(el('div', 'desk-ava', dept.emoji));
     var id = el('div', 'desk-id');
     id.appendChild(el('h4', null, dept.name));
-    id.appendChild(el('p', null, (dept.agent || 'AI 직원') + ' · AI 직원'));
+    id.appendChild(el('p', null, deptAgentLine(dept)));
     top.appendChild(id);
     card.appendChild(top);
 
@@ -438,7 +458,7 @@
     meta.appendChild(el('span', 'dept-chip', dept.emoji + ' ' + dept.name));
     meta.appendChild(el('span', 'badge ' + (STATUS_CLASS[task.status] || 'badge-muted'), STATUS_LABEL[task.status] || task.status));
     var ot = ownerTagText(task);
-    if (ot) meta.appendChild(el('span', 'owner-tag ' + (ot === 'JE 측' ? 'owner-je' : 'owner-joint'), ot));
+    if (ot) meta.appendChild(el('span', 'owner-tag ' + ownerTagClass(ownerGroup(task)), ot));
     if (task.links && task.links.length) {
       var a = makeLink('결과물', task.links[0].url, 'badge badge-muted');
       if (a) meta.appendChild(a);
@@ -510,8 +530,12 @@
     var desks = $('jkDesks');
     clear(desks);
     for (var d = 0; d < S.depts.length; d++) {
-      desks.appendChild(buildJkDesk(S.depts[d], mine, latest));
+      var dk = S.depts[d];
+      if (dk.id === 'muse') continue; /* 🪄 뮤즈팀은 별도 팀 — JK 사무실 집계에서 제외 */
+      desks.appendChild(buildJkDesk(dk, mine, latest));
     }
+    var museNote = $('jkMuseNote');
+    if (museNote) museNote.hidden = !S.deptMap.muse;
 
     var tl = $('jkTimeline');
     clear(tl);
@@ -548,7 +572,7 @@
     top.appendChild(el('div', 'desk-ava', dept.emoji));
     var id = el('div', 'desk-id');
     id.appendChild(el('h4', null, dept.name));
-    id.appendChild(el('p', null, (dept.agent || 'AI 직원') + ' · AI 직원'));
+    id.appendChild(el('p', null, deptAgentLine(dept)));
     top.appendChild(id);
     card.appendChild(top);
 
@@ -731,7 +755,8 @@
     meta.appendChild(el('span', 'dept-chip dept-' + t.dept, dept.emoji + ' ' + dept.name));
     if (t.owner) {
       var og = ownerGroup(t);
-      meta.appendChild(el('span', 'owner' + (og === 'je' ? ' owner-je' : og === 'joint' ? ' owner-joint' : ''), t.owner));
+      var ocls = ownerTagClass(og);
+      meta.appendChild(el('span', 'owner' + (ocls ? ' ' + ocls : ''), t.owner));
     }
     if (t.local) meta.appendChild(el('span', 'local-tag', '내가 추가'));
     main.appendChild(meta);
@@ -795,9 +820,7 @@
       var allD = allDecisions();
       for (var k = 0; k < MTS_OWNERS.length; k++) {
         (function (o) {
-          var n = o.id === 'all' ? allD.length : allD.filter(function (d) {
-            return o.id === 'je' ? ownerGroup(d) === 'je' : ownerGroup(d) !== 'je';
-          }).length;
+          var n = allD.filter(function (d) { return matchesOwnerFilter(d, o.id); }).length;
           var b = el('button', 'chip');
           b.type = 'button';
           b.setAttribute('data-mowner', o.id);
@@ -817,10 +840,7 @@
   function filteredDecisions() {
     return allDecisions().filter(function (d) {
       if (S.mtsArea !== 'all' && d.area !== S.mtsArea) return false;
-      var g = ownerGroup(d);
-      if (S.mtsOwner === 'je' && g !== 'je') return false;
-      if (S.mtsOwner === 'jk' && g === 'je') return false;
-      return true;
+      return matchesOwnerFilter(d, S.mtsOwner);
     });
   }
 
@@ -863,9 +883,8 @@
     var top = el('div', 'decision-top');
     top.appendChild(el('time', null, (d.date || '').replace(/-/g, '.')));
     top.appendChild(el('span', 'area-chip', d.area || '운영규칙'));
-    var og = ownerGroup(d);
-    if (og === 'je') top.appendChild(el('span', 'owner-tag owner-je', 'JE 측'));
-    else if (og === 'joint') top.appendChild(el('span', 'owner-tag owner-joint', '공동'));
+    var ot = ownerTagText(d);
+    if (ot) top.appendChild(el('span', 'owner-tag ' + ownerTagClass(ownerGroup(d)), ot));
     if (d.local) top.appendChild(el('span', 'local-tag', '내가 추가'));
     card.appendChild(top);
     card.appendChild(el('h4', null, d.title));
