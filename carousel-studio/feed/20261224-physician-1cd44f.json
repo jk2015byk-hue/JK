@@ -188,5 +188,14 @@
   "schema": "ok",
   "disclosure": true,
   "sourceUrlHttps": true
- }
+ },
+ "bodyBrief": [
+  "This brief gathers what BBC News reported on 2026-12-24 about Physician Taking: Indias Medical, rewritten in fresh sentences for a quick card-news read.",
+  "The report covers a recent development; details are in the original source.",
+  "The report gives few hard numbers, so this brief focuses on what changed and who it affects.",
+  "Names in the report: India, An Indian.",
+  "Health stories often travel a long road from study to everyday practice, so context matters more than a headline number.",
+  "Until follow-up studies and official guidance arrive, treat bold claims with caution.",
+  "Before you post or share, double-check dates, figures and eligibility in the original article and credit BBC News with the link."
+ ]
 }

@@ -13,7 +13,7 @@
   <div class="top"><a href="../index.html">← CarouselStudio</a><span class="en">Privacy Policy</span></div>
   <div class="card">
     <h1>개인정보처리방침</h1>
-    <p class="meta">시행일: 2026-12-24 · 버전 2.0</p>
+    <p class="meta">시행일: 2026-12-24 · 버전 2.1</p>
     <p class="note"><strong>요약:</strong> 이 앱은 서버도, 회원가입도, 쿠키·추적·분석도 없습니다. 운영자가 수집·보관하는 개인정보는 0건입니다.</p>
 
     <h2>1. 수집하는 정보</h2>
@@ -40,7 +40,9 @@
 
     <h2>4. 뉴스·정보 후보</h2>
     <ul>
-      <li>뉴스 기사의 <strong>제목·매체명·날짜·링크·짧은 스니펫</strong>만 다루며 기사 본문이나 이미지는 수집·저장하지 않습니다.</li>
+      <li>뉴스 기사의 <strong>제목·매체명·날짜·링크·짧은 스니펫</strong>만 다루며 기사 이미지는 수집·저장하지 않습니다.</li>
+      <li>사용자가 원문 링크를 넣고 [📥 본문 가져오기]를 누르면, 그 <strong>공개 https:// 주소 1건</strong>만 브라우저에서 직접 읽거나 공개 리더(https://r.jina.ai)를 거쳐 읽어 기사 입력란에 표시합니다. 전달되는 것은 사용자가 입력한 그 URL뿐이며, 읽어온 본문은 기기에서만 쓰이고 운영자 서버에 저장되지 않습니다.</li>
+      <li>가져온 본문은 재가공 엔진(표절 검사)을 거쳐 새 문장으로 다시 쓰이며, 원문 문장을 그대로 카드에 옮기지 않습니다.</li>
       <li>뉴스 이미지를 불러오지 않으므로 추적 픽셀도 없습니다.</li>
     </ul>
 
@@ -54,7 +56,7 @@
     <p>이 앱은 아동을 대상으로 하지 않으며 아동의 개인정보를 수집하지 않습니다.</p>
 
     <h2>7. 국외 이전</h2>
-    <p>운영자가 보유하는 서버·데이터가 없으므로 운영자에 의한 국외 이전은 없습니다. BYOK 사용 시의 전송은 사용자가 직접 선택한 AI 사업자와의 관계에서 이루어집니다.</p>
+    <p>운영자가 보유하는 서버·데이터가 없으므로 운영자에 의한 국외 이전은 없습니다. BYOK 사용 시의 전송은 사용자가 직접 선택한 AI 사업자와의 관계에서 이루어지며, [📥 본문 가져오기]를 눌렀을 때 공개 리더(r.jina.ai)로 전달되는 것은 사용자가 입력한 기사 URL 1건뿐입니다.</p>
 
     <h2>8. 열람·삭제·문의</h2>
     <ul>
@@ -66,7 +68,7 @@
     <p>본 방침이 바뀌면 이 페이지의 시행일과 버전을 갱신해 게시합니다.</p>
 
     <h2 class="en">English summary</h2>
-    <p class="en">CarouselStudio is a static browser app with no server, no account, no cookies, no analytics and no data collection. Projects stay in your browser (localStorage / IndexedDB). If you connect your own free AI key, it is stored in sessionStorage by default (localStorage only if you choose “Remember on this device”) and only the selected candidates’ titles, short summaries and the topic are sent to your chosen provider (Google Gemini, Groq or OpenRouter). Article body text and images are never fetched. Keys are never included in project JSON, exports, logs or public feeds.</p>
+    <p class="en">CarouselStudio is a static browser app with no server, no account, no cookies, no analytics and no data collection. Projects stay in your browser (localStorage / IndexedDB). If you connect your own free AI key, it is stored in sessionStorage by default (localStorage only if you choose “Remember on this device”) and only the selected candidates’ titles, short summaries and the topic are sent to your chosen provider (Google Gemini, Groq or OpenRouter). If you type a public https:// article link and press [Fetch body], only that URL is requested — directly or via the public reader r.jina.ai — and the returned text fills the article form in your browser; images are not fetched and nothing is stored on a server. Keys are never included in project JSON, exports, logs or public feeds.</p>
   </div>
   <footer>CarouselStudio · <a href="terms.html">이용약관</a> · <a href="privacy.html">개인정보</a> · <a href="refund.html">환불</a> · <a href="licenses.html">라이선스</a></footer>
 </div>

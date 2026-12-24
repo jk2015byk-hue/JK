@@ -189,5 +189,14 @@
   "schema": "ok",
   "disclosure": true,
   "sourceUrlHttps": true
- }
+ },
+ "bodyBrief": [
+  "This brief gathers what BBC News reported on 2026-12-24 about Russian Attacks: Leave Least, rewritten in fresh sentences for a quick card-news read.",
+  "The report covers a recent development; details are in the original source.",
+  "The report gives few hard numbers, so this brief focuses on what changed and who it affects.",
+  "Names in the report: Ukraine, Christmas.",
+  "International stories involve several countries and interests, so one announcement rarely tells the whole story.",
+  "Follow-up talks and reactions from each side will make the direction clearer.",
+  "Before you post or share, double-check dates, figures and eligibility in the original article and credit BBC News with the link."
+ ]
 }

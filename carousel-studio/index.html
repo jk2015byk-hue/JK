@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CarouselStudio — 오리지널 카드뉴스·캐러셀 생성기</title>
 <meta name="description" content="노트를 붙여넣으면 4~10장 오리지널 카드뉴스·캐러셀 PNG·PDF로 만들어 주는 브라우저 앱. 로그인·서버 없이 이 기기에서만 동작합니다.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.groq.com https://generativelanguage.googleapis.com https://openrouter.ai https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.groq.com https://generativelanguage.googleapis.com https://openrouter.ai https://api.github.com https://r.jina.ai; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#6C5CE7">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -92,14 +92,32 @@
             <span data-i18n="artBodyLabel">기사 본문 / 요약 붙여넣기</span>
             <textarea id="artBody" class="art-body-input" rows="8" maxlength="8000" data-i18n-placeholder="artBodyPh"></textarea>
           </label>
-          <div class="grid-2">
-            <label class="field"><span data-i18n="artSourceLabel">출처 매체명 (선택)</span><input id="artSource" type="text" maxlength="40" data-i18n-placeholder="artSourcePh" autocomplete="off"></label>
-            <label class="field"><span data-i18n="artUrlLabel">원문 링크 (선택, https://)</span><input id="artUrl" type="url" maxlength="300" placeholder="https://..." autocomplete="off"></label>
+          <label class="field"><span data-i18n="artSourceLabel">출처 매체명 (선택)</span><input id="artSource" type="text" maxlength="40" data-i18n-placeholder="artSourcePh" autocomplete="off"></label>
+          <div class="field">
+            <span data-i18n="artUrlLabel">원문 링크 (선택, https://)</span>
+            <div class="art-url-row">
+              <input id="artUrl" type="url" maxlength="300" placeholder="https://..." autocomplete="off" aria-label="원문 링크">
+              <button id="btnArticleFetch" class="btn art-fetch" type="button">📥 <span data-i18n="artFetchBtn">본문 가져오기</span></button>
+            </div>
+            <p id="artFetchHint" class="hint art-fetch-hint" data-i18n="artFetchHint">공개 https:// 기사 주소만 읽어요. 사이트가 막으면 공개 리더(r.jina.ai)를 거쳐 읽고, 그래도 안 되면 본문을 붙여넣도록 안내합니다.</p>
+            <span id="artFetchStatus" class="status-line" role="status"></span>
           </div>
-          <label class="field">
-            <span data-i18n="artThemeLabel">테마</span>
-            <select id="artTheme"></select>
-          </label>
+          <div class="grid-2">
+            <label class="field">
+              <span data-i18n="artCountLabel">슬라이드 장수</span>
+              <select id="artCount">
+                <option value="auto" data-i18n="artCountAuto">자동 (7~10장)</option>
+                <option value="7" data-i18n="artCount7">7장</option>
+                <option value="8" data-i18n="artCount8">8장</option>
+                <option value="9" data-i18n="artCount9">9장</option>
+                <option value="10" data-i18n="artCount10">10장</option>
+              </select>
+            </label>
+            <label class="field">
+              <span data-i18n="artThemeLabel">테마</span>
+              <select id="artTheme"></select>
+            </label>
+          </div>
           <div class="row wrap">
             <button id="btnArticleMake" class="btn primary art-make" type="button">✨ <span data-i18n="artMakeBtn">기사로 카드뉴스 바로 만들기</span></button>
             <span id="artStatus" class="status-line" role="status"></span>
@@ -294,6 +312,7 @@
           </div>
           <div class="row wrap slide-autofill-row">
             <button id="btnSlideAutofill" class="btn primary slide-autofill" type="button">✨ <span data-i18n="slideAutofillBtn">이 슬라이드 자동 작성</span></button>
+            <button id="btnSlideAppend" class="btn slide-append" type="button">➕ <span data-i18n="slideAppendBtn">내용 추가</span></button>
             <button id="btnSlideUndoAutofill" class="btn ghost slide-autofill-undo" type="button" hidden>↩ <span data-i18n="slideAutofillUndo">되돌리기</span></button>
           </div>
           <span id="slideAutofillStatus" class="status-line" role="status"></span>

@@ -498,6 +498,211 @@
     };
   }
 
+  /* ───────────── v2.4: article body fetch (public https URL → readable text) ───────────── */
+  var READER_BASE = 'https://r.jina.ai/';
+  var PRESS_NAME_BY_HOST = {
+    'yna.co.kr': '연합뉴스', 'yonhapnews.co.kr': '연합뉴스', 'newsis.com': '뉴시스', 'mk.co.kr': '매일경제',
+    'hankyung.com': '한국경제', 'chosun.com': '조선일보', 'joongang.co.kr': '중앙일보', 'donga.com': '동아일보',
+    'hani.co.kr': '한겨레', 'khan.co.kr': '경향신문', 'sedaily.com': '서울경제', 'etnews.com': '전자신문',
+    'fnnews.com': '파이낸셜뉴스', 'zdnet.co.kr': '지디넷코리아', 'bridgenews.co.kr': '브릿지경제',
+    'bbc.com': 'BBC News', 'bbc.co.uk': 'BBC News', 'cnn.com': 'CNN', 'reuters.com': 'Reuters',
+    'apnews.com': 'AP News', 'nytimes.com': 'The New York Times', 'theguardian.com': 'The Guardian',
+    'bloomberg.com': 'Bloomberg', 'cnbc.com': 'CNBC', 'npr.org': 'NPR', 'techcrunch.com': 'TechCrunch',
+    'wsj.com': 'The Wall Street Journal', 'ft.com': 'Financial Times', 'nikkei.com': 'Nikkei'
+  };
+
+  /* Only public https URLs: no javascript:, http:, credentials, localhost, single-label hosts, IP literals or odd ports. */
+  function isPublicArticleUrl(v) {
+    var href = validHttpsUrl(v);
+    if (!href) return '';
+    var u;
+    try { u = new URL(href); } catch (e) { return ''; }
+    var h = String(u.hostname || '').toLowerCase();
+    if (!h) return '';
+    if (u.port && u.port !== '443') return '';
+    if (h.indexOf('[') >= 0 || /^[0-9.]+$/.test(h)) return '';
+    if (h === 'localhost' || /\.(?:localhost|local|internal|home\.arpa)$/.test(h)) return '';
+    if (h.indexOf('.') < 0) return '';
+    if (/^(?:0|10|127)\./.test(h) || /^192\.168\./.test(h) || /^169\.254\./.test(h) || /^172\.(?:1[6-9]|2\d|3[01])\./.test(h)) return '';
+    return href;
+  }
+
+  function publisherFromUrl(url) {
+    var h = hostOf(url);
+    if (!h) return '';
+    var keys = Object.keys(PRESS_NAME_BY_HOST);
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (h === k || h.slice(-(k.length + 1)) === '.' + k) return PRESS_NAME_BY_HOST[k];
+    }
+    return h.slice(0, 40);
+  }
+
+  function readerCleanInline(s) {
+    return String(s == null ? '' : s)
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/https?:\/\/\S+/g, ' ')
+      .replace(/[*_`~>#|]+/g, ' ')
+      .replace(/^\s*(?:[-+•·]|\d+[.)])\s+/, '')
+      .replace(/\s+/g, ' ').trim();
+  }
+
+  var READER_BOILER = /^(?:광고|닫기|공유|북마크|댓글|구독|프린트|더보기|메뉴|로그인|회원가입|검색|이전|다음|목록|제보|좋아요|슬퍼요|화나요|후속요청|URL이 복사되었습니다|글자크기|북마크\s|공유하기|댓글\s?작성|이미지\s?확대|사진\s?설명|기사\s?본문|관련\s?기사|추천\s?기사|함께\s?(?:보면|읽기)\s?좋은)/;
+
+  function readerLooksLikeProse(s) {
+    if (!s || s.length < 45) return false;
+    if (READER_BOILER.test(s) && s.length < 80) return false;
+    if (/https?:\/\//i.test(s)) return false;
+    if (/^\[[^\]]*\]\([^)]*\)$/.test(s)) return false;
+    var ko = (s.match(/[\uac00-\ud7a3]/g) || []).length;
+    var words = s.split(/\s+/).length;
+    var sentenceEnd = /[.!?。…]\s?$/.test(s) || /[.!?。]\s/.test(s + ' ');
+    return (ko >= 12 || words >= 8) && (sentenceEnd || s.length >= 90);
+  }
+
+  /* Jina Reader markdown/text → { ok, title, body, published }.
+     Keeps the longest run of prose paragraphs (nav/menus/ads dropped), 12 paragraphs / 5000 chars max. */
+  function extractReaderArticle(raw) {
+    var s = String(raw == null ? '' : raw).replace(/\r\n?/g, '\n');
+    if (!s.replace(/\s+/g, '')) return { ok: false, reason: 'EMPTY' };
+    if (/^Warning:\s*Target URL returned error/im.test(s)) return { ok: false, reason: 'TARGET_ERROR' };
+    var tm = s.match(/^Title:\s*(.+)$/m);
+    var title = tm ? readerCleanInline(tm[1]).slice(0, 200) : '';
+    var pm = s.match(/^Published Time:\s*(.+)$/m);
+    var published = pm ? readerCleanInline(pm[1]).slice(0, 40) : '';
+    var idx = s.indexOf('Markdown Content:');
+    var content = idx >= 0 ? s.slice(idx + 17) : s;
+    var rawBlocks = content.split(/\n{2,}/);
+    var blocks = [];
+    for (var bi = 0; bi < rawBlocks.length; bi++) {
+      var b = rawBlocks[bi];
+      if (!b || !b.trim()) continue;
+      var firstLine = b.split('\n')[0].trim();
+      if (/^#\s+/.test(firstLine) && !title) { title = readerCleanInline(firstLine.replace(/^#+\s*/, '')).slice(0, 200); }
+      var hadLinks = (b.match(/\]\(/g) || []).length;
+      var imgsOnly = /^\s*(?:!\[[^\]]*\]\([^)]*\)\s*)+$/.test(b);
+      if (imgsOnly) continue;
+      var flat = b.split('\n').map(readerCleanInline).filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+      if (!flat || flat.length < 25) continue;
+      if (hadLinks >= 2 && flat.length < 140) continue;
+      if (/^#+\s/.test(firstLine) && flat.length < 90) continue;
+      if (READER_BOILER.test(flat) && flat.length < 90) continue;
+      if (!readerLooksLikeProse(flat)) continue;
+      blocks.push({ pos: bi, t: flat, len: flat.length });
+    }
+    var pick = [];
+    if (blocks.length) {
+      /* longest run of blocks allowing up to 2 skipped blocks between kept paragraphs */
+      var bestStart = 0, bestEnd = 0, bestLen = -1;
+      var st = 0, acc = blocks[0].len;
+      for (var i = 1; i <= blocks.length; i++) {
+        if (i < blocks.length && blocks[i].pos - blocks[i - 1].pos <= 3) { acc += blocks[i].len; continue; }
+        if (acc > bestLen) { bestLen = acc; bestStart = st; bestEnd = i - 1; }
+        if (i < blocks.length) { st = i; acc = blocks[i].len; }
+      }
+      for (var k = bestStart; k <= bestEnd; k++) pick.push(blocks[k].t);
+    }
+    if (!pick.length) return { ok: false, reason: 'NO_BODY' };
+    var out = [], total = 0;
+    for (var j = 0; j < pick.length && out.length < 12; j++) {
+      var p = pick[j].slice(0, 520);
+      if (out.indexOf(p) >= 0) continue;
+      if (total + p.length > 5000) break;
+      out.push(p); total += p.length;
+    }
+    var body = out.join('\n\n');
+    if (!body || body.replace(/\s+/g, '').length < 120) return { ok: false, reason: 'NO_BODY' };
+    if (!title) title = out[0].slice(0, 80);
+    return { ok: true, title: title, body: body, published: published };
+  }
+
+  /* Direct HTML fetch (CORS-friendly sites): title + <article>/<main> paragraphs. */
+  function extractHtmlArticle(html) {
+    var doc = null;
+    try { doc = new DOMParser().parseFromString(String(html || ''), 'text/html'); } catch (e) { doc = null; }
+    if (!doc) return { ok: false, reason: 'PARSE' };
+    var title = '';
+    var metas = doc.querySelectorAll('meta[property="og:title"], meta[name="twitter:title"], meta[name="title"]');
+    for (var i = 0; i < metas.length; i++) {
+      var c = metas[i].getAttribute('content');
+      if (c && c.trim()) { title = c.trim(); break; }
+    }
+    if (!title) { var tt = doc.querySelector('title'); if (tt) title = String(tt.textContent || '').trim(); }
+    if (!title) { var h1 = doc.querySelector('h1'); if (h1) title = String(h1.textContent || '').trim(); }
+    var drop = doc.querySelectorAll('script, style, noscript, nav, header, footer, aside, form, iframe, svg, figure, figcaption');
+    for (var j = 0; j < drop.length; j++) { try { drop[j].parentNode.removeChild(drop[j]); } catch (e) { } }
+    var scope = doc.querySelector('article') || doc.querySelector('main') || doc.body;
+    if (!scope) return { ok: false, reason: 'NO_SCOPE' };
+    var ps = scope.querySelectorAll('p');
+    var out = [];
+    for (var k = 0; k < ps.length && out.length < 14; k++) {
+      var tx = String(ps[k].textContent || '').replace(/\s+/g, ' ').trim();
+      if (tx.length >= 40 && out.indexOf(tx) < 0) out.push(tx.slice(0, 520));
+    }
+    var body = out.join('\n\n').slice(0, 5000);
+    if (!body || body.replace(/\s+/g, '').length < 120) return { ok: false, reason: 'NO_BODY' };
+    return { ok: true, title: readerCleanInline(title).slice(0, 200), body: body };
+  }
+
+  function fetchWithTimeout(url, opts, ms) {
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = null;
+    var o = {};
+    for (var k in (opts || {})) o[k] = opts[k];
+    if (ctrl) {
+      o.signal = ctrl.signal;
+      timer = setTimeout(function () { try { ctrl.abort(); } catch (e) { } }, ms || 8000);
+    }
+    return fetch(url, o).then(function (res) { if (timer) clearTimeout(timer); return res; }, function (e) { if (timer) clearTimeout(timer); throw e; });
+  }
+
+  /*
+   * fetchArticleText(url, opts) → Promise<{ ok, via:'direct'|'reader', title, body, source, url, published }
+   *   or { ok:false, reason:'INVALID'|'TIMEOUT'|'NETWORK'|'TARGET_ERROR'|'HTTP_xxx'|'NO_BODY'|'EMPTY' }
+   * 1) direct fetch (works on CORS-permitting sites and same-origin CSP), 2) public HTTPS reader https://r.jina.ai/{url}
+   *    (timeout 8s; one retry with 14s when the reader cold-start aborts). Only the one URL the user typed is read.
+   */
+  function fetchArticleText(url, opts) {
+    opts = opts || {};
+    var href = isPublicArticleUrl(url);
+    if (!href) return Promise.resolve({ ok: false, reason: 'INVALID' });
+    var source = publisherFromUrl(href);
+    var timeoutMs = opts.timeoutMs || 8000;
+    var retryMs = opts.retryMs || 14000;
+    var directMs = opts.directTimeoutMs || 6000;
+    function viaReader(attempt) {
+      var readerUrl = READER_BASE + href;
+      return fetchWithTimeout(readerUrl, { method: 'GET', credentials: 'omit', cache: 'no-store', headers: { 'Accept': 'text/plain' } }, attempt ? retryMs : timeoutMs).then(function (res) {
+        if (!res || !res.ok) {
+          if (!attempt && res && res.status === 429) return viaReader(1);
+          return { ok: false, reason: 'HTTP_' + (res ? res.status : 0), url: href, source: source };
+        }
+        return res.text().then(function (txt) {
+          var p = extractReaderArticle(txt);
+          if (p && p.ok && p.body) return { ok: true, via: 'reader', title: p.title || '', body: p.body, published: p.published || '', url: href, source: source };
+          return { ok: false, reason: (p && p.reason) || 'EMPTY', url: href, source: source };
+        });
+      }, function (e) {
+        var aborted = e && (e.name === 'AbortError' || /abort/i.test(String(e.message || '')));
+        if (!attempt && aborted) return viaReader(1);
+        return { ok: false, reason: aborted ? 'TIMEOUT' : 'NETWORK', url: href, source: source };
+      });
+    }
+    return fetchWithTimeout(href, { method: 'GET', credentials: 'omit', redirect: 'follow', headers: { 'Accept': 'text/html,text/plain;q=0.9' } }, directMs).then(function (res) {
+      if (!res || !res.ok) throw new Error('HTTP_' + (res ? res.status : 0));
+      return res.text().then(function (txt) { return { res: res, txt: txt }; });
+    }).then(function (r) {
+      var ct = String((r.res.headers && r.res.headers.get && r.res.headers.get('content-type')) || '').toLowerCase();
+      var parsed = ct.indexOf('html') >= 0 ? extractHtmlArticle(r.txt) : { ok: true, title: '', body: String(r.txt || '').trim().slice(0, 5000) };
+      if (parsed && parsed.ok && parsed.body && parsed.body.replace(/\s+/g, '').length >= 120) {
+        return { ok: true, via: 'direct', title: parsed.title || '', body: parsed.body, url: href, source: source };
+      }
+      throw new Error('NO_BODY');
+    }).catch(function () { return viaReader(0); });
+  }
+
   window.CS_NEWS = {
     cleanStr: cleanStr,
     splitSentences: splitSentences,
@@ -519,6 +724,11 @@
     parseManual: parseManual,
     mockCandidates: mockCandidates,
     ngrams: ngrams,
-    jaccard: jaccard
+    jaccard: jaccard,
+    isPublicArticleUrl: isPublicArticleUrl,
+    publisherFromUrl: publisherFromUrl,
+    extractReaderArticle: extractReaderArticle,
+    extractHtmlArticle: extractHtmlArticle,
+    fetchArticleText: fetchArticleText
   };
 })();

@@ -1,5 +1,5 @@
 /* CarouselStudio v2 service worker — offline app shell. No external requests are cached or made. */
-var APP_VERSION = '2.3.0';
+var APP_VERSION = '2.4.0';
 var CACHE = 'carouselstudio-shell-' + APP_VERSION;
 var ASSETS = [
   './', './index.html', './styles.css', './manifest.json', './sales.json',

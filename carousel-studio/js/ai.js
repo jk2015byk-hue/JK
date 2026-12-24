@@ -1002,7 +1002,83 @@
     }];
   }
 
-  /* Deterministic rule-based rework: extracted numbers, dates, subjects and keywords → new sentences. */
+  /* v2.4: choose 7–10 slides from the article's length, paragraphs, figures and keywords. */
+  function pickArticleSlideCount(m) {
+    if (!m) return 7;
+    var flatLen = String(m.flat || '').length;
+    var sentences = (m.sentences || []).length;
+    var facts = (m.nums || []).length + (m.dates || []).length + (m.orgs || []).length;
+    var kws = (m.keywords || []).length;
+    var score = 0;
+    if (flatLen >= 550) score++;
+    if (flatLen >= 1100) score++;
+    if (flatLen >= 1900) score++;
+    if (sentences >= 9) score++;
+    if (sentences >= 15) score++;
+    if (facts >= 7) score++;
+    if (facts >= 10) score++;
+    if (kws >= 8 && facts >= 5) score++;
+    return 7 + Math.min(3, Math.floor(score / 2));
+  }
+
+  /* Category-aware context lines for the background / outlook / action angles (generic, no invented facts). */
+  var ART_BG_KO = {
+    economy: ['경제·금융 소식은 기준 시점과 적용 대상에 따라 체감이 크게 달라집니다. 비슷한 발표가 앞뒤로 이어졌는지 함께 보면 흐름이 잡힙니다.', '숫자 하나만 보면 놓치기 쉬운 전제가 있습니다. 어떤 기준과 기간을 두고 나온 발표인지 함께 살펴보는 것이 좋습니다.'],
+    policy: ['정책·행정 소식은 누가, 언제부터, 어떤 조건으로 적용되는지가 핵심입니다. 비슷한 제도가 이어졌는지 함께 보면 맥락이 분명해집니다.', '제도가 발표에서 끝나지 않고 안내와 시행으로 이어지는 경우가 많아, 배경과 취지를 함께 보면 이해가 쉽습니다.'],
+    tech: ['기술·산업 소식은 누가 먼저 움직이는지, 실제 서비스에 언제 적용되는지가 관전 포인트입니다.', '새 기술이나 서비스 소식은 발표와 실제 적용 사이의 간격을 함께 봐야 의미가 분명해집니다.'],
+    life: ['생활 밀착 소식은 내 일상에 어떻게 적용되는지가 핵심입니다. 조건과 시기가 사례마다 다를 수 있습니다.', '일상과 맞닿은 내용일수록 대상과 조건이 세부적으로 나뉘는 경우가 많습니다.'],
+    health: ['건강·의료 소식은 연구 단계와 실제 적용 사이에 시간이 걸리는 경우가 많습니다. 수치보다 맥락을 함께 보는 것이 중요합니다.', '의료 정보는 대상과 전제 조건이 중요해, 한 줄 결론만으로 판단하기 어려운 경우가 많습니다.'],
+    culture: ['문화·콘텐츠 소식은 누가, 무엇을, 어떤 방식으로 선보이는지가 핵심입니다.', '문화 이슈는 작품·행사·참여 방식이 함께 소개되는 경우가 많아 세부 정보를 같이 보면 이해가 쉽습니다.'],
+    other: ['이번 소식은 단독 발표보다 주변 맥락을 함께 봐야 의미가 분명해집니다.', '발표 하나만 보면 놓치기 쉬운 전제가 있습니다. 관련 내용을 함께 보면 이해가 넓어집니다.']
+  };
+  var ART_OUT_KO = {
+    economy: ['당장의 수치보다 앞으로 이어질 후속 조치와 공식 발표를 지켜보는 것이 중요합니다.', '발표가 실제 생활에 반영되기까지는 시간이 걸릴 수 있어, 후속 안내가 나오는지 함께 보면 좋습니다.'],
+    policy: ['시행 시점과 세부 지침이 나오면 대상과 신청 방법이 더 분명해집니다.', '적용 범위와 예외 조건이 뒤늦게 정해지는 경우가 있어, 공식 안내가 나오는지 확인하는 것이 좋습니다.'],
+    tech: ['발표 뒤 실제 출시·적용 단계에서 속도와 범위가 달라질 수 있어 후속 소식을 함께 보는 것이 좋습니다.', '기술 변화는 실제 서비스에 녹아들기까지 시간이 걸리므로, 다음 단계 발표를 지켜볼 만합니다.'],
+    life: ['실제 이용이나 신청 전에 대상과 일정이 바뀌지 않았는지 공식 안내를 확인하는 것이 안전합니다.', '생활 정보는 변경 안내가 잦은 편이라, 실행 전에 최신 공지를 한 번 더 보는 것이 좋습니다.'],
+    health: ['후속 연구와 공식 기관의 안내가 나오기 전까지는 과장된 해석을 경계하는 것이 좋습니다.', '개인의 상황에 따라 적용이 달라질 수 있어, 전문가나 공식 기관 안내를 함께 보는 것이 안전합니다.'],
+    culture: ['이번 소식을 계기로 관련 작품이나 행사 소식도 이어질 수 있어 후속 소식을 지켜볼 만합니다.', '참여나 관람을 계획한다면 일정과 예매 정보가 추가로 공개되는지 확인해 보세요.'],
+    other: ['후속 발표와 공식 안내를 함께 확인하면 더 정확한 판단이 가능합니다.', '남은 궁금증은 공식 안내와 원문에서 확인하는 것이 가장 정확합니다.']
+  };
+  var ART_BG_EN = {
+    economy: ['Money stories can feel very different depending on the reference period and who they apply to. Looking at what came before helps frame the number.', 'A single figure rarely tells the whole story — the basis and the time window behind it matter.'],
+    policy: ['Policy news hinges on who is covered, from when, and under what conditions. Placing it next to similar measures helps the context click.', 'Rules often move from announcement to guidance to enforcement, so the background explains a lot.'],
+    tech: ['Tech stories are best read by asking who moves first and when the change reaches real products and services.', 'There is often a gap between an announcement and real-world rollout — watching both keeps the story clear.'],
+    life: ['Everyday stories matter most through how they apply to daily life. Conditions and timing can differ from case to case.', 'Practical news usually splits into fine-print eligibility and dates.'],
+    health: ['Health stories often travel a long road from study to everyday practice, so context matters more than a headline number.', 'Medical news depends on who is included and under what conditions.'],
+    culture: ['Culture news is about who is making or showing what, and how audiences can take part.', 'These stories usually come with schedules and participation details worth checking.'],
+    other: ['A single announcement rarely tells the whole story — nearby context makes the meaning clearer.', 'Looking at the surrounding coverage fills in the gaps.']
+  };
+  var ART_OUT_EN = {
+    economy: ['Watch the follow-up measures and official releases — they matter more than the headline number.', 'It can take time before a decision shows up in daily life, so keep an eye out for follow-up guidance.'],
+    policy: ['Once implementation guidance arrives, eligibility and how to apply will become clearer.', 'Scope and exceptions are sometimes settled later, so check for official updates.'],
+    tech: ['Rollout speed and reach can shift after the announcement — follow-up news is worth tracking.', 'It takes time for technology to reach everyday services, so watch the next milestone.'],
+    life: ['Before you act, check that eligibility and dates have not changed in the official notice.', 'Practical notices change often — re-check the latest announcement before applying or booking.'],
+    health: ['Until follow-up studies and official guidance arrive, treat bold claims with caution.', 'Personal situations differ, so check official health guidance alongside this brief.'],
+    culture: ['More related releases or events may follow — worth keeping an eye on.', 'If you plan to take part, watch for schedule and booking details.'],
+    other: ['Follow-up releases and official notices will sharpen the picture.', 'For anything still unclear, the original source is the most accurate place to check.']
+  };
+  var ART_TODO_KO = {
+    economy: ['가계·사업에 미칠 영향을 확인하고, 비슷한 제도가 있는지 찾아보세요.', '신청이나 적용 대상에 해당하는지 먼저 확인해 보세요.', '숫자와 기준일을 메모해 두고 발표 시점과 비교해 보세요.'],
+    policy: ['신청 기간·대상·준비물을 공식 안내에서 확인하세요.', '비슷한 지원 제도가 함께 운영되는지 찾아보세요.', '변경 사항이 있는지 공식 누리집 공지를 다시 확인하세요.'],
+    tech: ['실제로 쓸 수 있는 기능인지, 출시 시점은 언제인지 확인하세요.', '관련 서비스의 조건과 요금을 함께 비교해 보세요.', '업데이트 소식이 나오면 직접 사용해 보고 기록해 두세요.'],
+    life: ['대상과 일정이 바뀌지 않았는지 공식 안내를 확인하세요.', '주변 사람과 나눠 볼 때 출처를 함께 적어 주세요.', '실행 전에 준비물과 신청 방법을 한 번 더 점검하세요.'],
+    health: ['증상과 상황에 따라 다르니 전문가 안내를 함께 확인하세요.', '검사·진료 대상과 비용은 의료기관 안내를 확인하세요.', '건강 정보는 공신력 있는 기관의 안내를 우선 확인하세요.'],
+    culture: ['일정·장소·예매 방법을 공식 공지에서 확인하세요.', '참여 전에 취소·변경 규정을 함께 확인하세요.', '관련 작품이나 행사가 더 있는지 찾아보세요.'],
+    other: ['원문에서 세부 조건과 일정을 확인하세요.', '관련 공식 안내가 있는지 함께 찾아보세요.', '저장해 두고 필요할 때 다시 확인하세요.']
+  };
+  var ART_TODO_EN = {
+    economy: ['Check whether it applies to you or your business, and look for similar schemes.', 'Note the figures and the reference date so you can compare later.', 'Look up any related notices before acting.'],
+    policy: ['Check dates, eligibility and documents in the official notice.', 'See whether similar programs run alongside it.', 'Re-check the official site for any changes.'],
+    tech: ['Check when it actually launches and what is available to you.', 'Compare terms and pricing across related services.', 'Try the update once it arrives and note how it works.'],
+    life: ['Confirm eligibility and dates in the official notice.', 'Share the source credit when you pass it on.', 'Double-check what you need before applying or booking.'],
+    health: ['Situations differ — check guidance from a professional too.', 'Check eligibility and costs with the clinic or official source.', 'Prefer guidance from established health bodies.'],
+    culture: ['Confirm dates, venue and booking in the official notice.', 'Check cancellation and change rules before joining.', 'Look for related works or events.'],
+    other: ['Confirm details and dates in the original source.', 'Look for related official notices.', 'Save this and check again when you need it.']
+  };
+
+  /* Deterministic rule-based rework: extracted numbers, dates, subjects and keywords → new sentences.
+     Points are split into distinct angles so 3–6 point slides never repeat each other. */
   function composeArticleRework(m, o, lang, slidesCount) {
     var en = lang === 'en';
     var catL = en ? (ART_CAT_EN[m.category] || 'News') : (ART_CAT_KO[m.category] || '뉴스');
@@ -1014,7 +1090,8 @@
     var dates = (m.dates || []).slice(0, 4);
     var orgs = (m.orgs || []).slice(0, 3);
     var quotes = (m.quoted || []).slice(0, 2);
-    var pointCount = Math.max(1, Math.min(6, slidesCount - 4));
+    var pointCount = Math.max(3, Math.min(6, slidesCount - 4));
+    var cat = (ART_BG_KO[m.category] ? m.category : 'other');
     var slides = [];
 
     if (en) {
@@ -1033,47 +1110,91 @@
 
     var points = [];
     if (en) {
+      /* 01 one-line summary */
       points.push({
         type: 'point', kicker: 'POINT 01', headline: 'The story in one line',
-        body: 'According to the report, ' + (orgs[0] ? orgs[0] + ' shared details about ' : '') + mainKw + '.' +
-          (dates[0] ? ' The article points to ' + dates[0] + ' as a key date.' : '') + ' Check the original article for background.',
+        body: 'According to the report, ' + (orgs[0] && normText(orgs[0]) !== normText(mainKw) ? orgs[0] + ' shared details about ' : '') + mainKw + '.' +
+          (dates[0] ? ' The article points to ' + dates[0] + ' as a key date.' : '') + ' Check the original article for the full background.',
         bullets: qk.slice(0, 3).map(function (k) { return 'Keyword: ' + k; })
       });
+      /* 02 numbers & dates */
       points.push({
-        type: 'point', kicker: 'POINT 02', headline: 'Numbers and dates',
-        body: (nums.length || dates.length) ? 'Figures and dates mentioned in the article. Verify each one in the original source.' : 'The article highlights few hard numbers, so this brief focuses on its key terms.',
-        bullets: nums.slice(0, 2).map(function (n) { return 'Figure: ' + n; }).concat(dates.slice(0, 2).map(function (d) { return 'Date: ' + d; }))
+        type: 'point', kicker: 'POINT 02', headline: 'Numbers and dates at a glance',
+        body: (nums.length || dates.length)
+          ? 'Figures and dates mentioned in the report' + (nums.length ? ': ' + nums.slice(0, 3).join(', ') : '') + '. Verify each one in the original source before sharing.'
+          : 'The report highlights few hard numbers, so this slide focuses on the key terms of ' + mainKw + '.',
+        bullets: nums.slice(0, 2).map(function (n) { return 'Figure: ' + n; }).concat(dates.slice(0, 2).map(function (d) { return 'Date: ' + d; })).slice(0, 4)
       });
+      /* 03 actors & issues */
+      var p3kw = '';
+      for (var ke = 0; ke < kw.length && ke < 6; ke++) { if ((!orgs.length || kw[ke] !== orgs[0]) && !artVerbish(kw[ke])) { p3kw = kw[ke]; break; } }
       points.push({
         type: 'point', kicker: 'POINT 03', headline: 'Who and what matter',
-        body: (orgs[0] ? orgs[0] + ' is the main subject. ' : '') + (qk.length ? qk.slice(0, 3).join(', ') + ' are the recurring keywords.' : 'The key terms are listed below.'),
-        bullets: quotes.map(function (q) { return 'Quote: ' + q; }).concat(orgs.map(function (og) { return 'Subject: ' + og; })).concat(qk.slice(3, 5).map(function (k) { return 'Keyword: ' + k; }))
+        body: (orgs.length ? orgs.slice(0, 2).join(' and ') + ' are the main names in the report. ' : 'The main actors are the parties behind ') +
+          (p3kw ? p3kw + ' and the people it affects.' : 'this issue.') + (quotes.length ? ' The report also quotes “' + quotes[0] + '”.' : ''),
+        bullets: quotes.map(function (q) { return 'Quote: ' + q; }).concat(orgs.map(function (og) { return 'Subject: ' + og; })).concat(qk.slice(3, 5).map(function (k) { return 'Keyword: ' + k; })).slice(0, 4)
+      });
+      /* 04 background */
+      points.push({
+        type: 'point', kicker: 'POINT 04', headline: 'Background you should know',
+        body: ART_BG_EN[cat][0],
+        bullets: ['Why now: ' + artClipEnd(mainKw, 24) + ' is the trigger', 'Read the earlier coverage for comparison', 'Context: ' + catL]
+      });
+      /* 05 outlook */
+      points.push({
+        type: 'point', kicker: 'POINT 05', headline: 'Impact and what comes next',
+        body: ART_OUT_EN[cat][0],
+        bullets: ['Watch official follow-ups', 'Check who is affected', 'Revisit the original link'].concat(qk.slice(0, 2).map(function (k) { return 'Keyword: ' + k; })).slice(0, 4)
+      });
+      /* 06 how to use it */
+      points.push({
+        type: 'point', kicker: 'POINT 06', headline: 'What to do with this',
+        body: 'Practical step: ' + ART_TODO_EN[cat][0] + ' Save this brief and check the source link before you act.',
+        bullets: ART_TODO_EN[cat].slice(0, 3)
       });
     } else {
+      /* 01 한 줄 요약 */
       points.push({
         type: 'point', kicker: '포인트 01', headline: artClipEnd(mainKw + ' 소식, 한 줄 정리', 60),
         body: '보도에 따르면 ' + (orgs[0] && mainKw !== orgs[0] ? orgs[0] + '에서 ' : '') + mainKw + ' 관련 내용을 전했습니다.' +
           (dates[0] ? ' 기사에는 ' + dates[0] + ' 시점이 언급됐습니다.' : '') + ' 자세한 배경은 원문에서 확인하세요.',
         bullets: qk.slice(0, 3).map(function (k) { return '핵심어: ' + k; })
       });
+      /* 02 숫자와 일정 */
       points.push({
         type: 'point', kicker: '포인트 02', headline: '숫자와 일정으로 보기',
-        body: (nums.length || dates.length) ? '기사에서 확인된 수치와 일정입니다. 세부 기준은 원문에서 다시 확인해 주세요.' : '두드러진 수치가 적은 기사라, 핵심어 중심으로 내용을 정리했습니다.',
-        bullets: nums.slice(0, 2).map(function (n) { return '수치: ' + n; }).concat(dates.slice(0, 2).map(function (d) { return '일정: ' + d; }))
+        body: (nums.length || dates.length)
+          ? '기사에서 확인된 수치와 일정입니다' + (nums.length ? ' — ' + nums.slice(0, 3).join(', ') : '') + '. 세부 기준과 적용 시점은 원문에서 다시 확인해 주세요.'
+          : '두드러진 수치가 적은 기사라, 무엇이 바뀌고 누구에게 해당되는지를 중심으로 정리했습니다.',
+        bullets: nums.slice(0, 2).map(function (n) { return '수치: ' + n; }).concat(dates.slice(0, 2).map(function (d) { return '일정: ' + d; })).slice(0, 4)
       });
+      /* 03 주요 주체와 쟁점 */
       var p3kw = '';
       for (var ki = 0; ki < kw.length && ki < 6; ki++) { if ((!orgs.length || kw[ki] !== orgs[0]) && !artVerbish(kw[ki])) { p3kw = kw[ki]; break; } }
       points.push({
         type: 'point', kicker: '포인트 03', headline: '누가, 무엇이 핵심인가',
-        body: (orgs[0] ? orgs[0] + ' 관련 보도로, ' : '기사 속 ') + (p3kw ? p3kw + ' 등이 주요 키워드로 반복됩니다.' : '핵심어를 아래에 정리했습니다.'),
-        bullets: quotes.map(function (q) { return '인용어: ' + q; }).concat(orgs.map(function (og) { return '주체: ' + og; })).concat(qk.slice(3, 5).map(function (k) { return '핵심어: ' + k; }))
+        body: (orgs.length ? orgs.slice(0, 2).join(', ') + ' 등이 주요 주체로 등장합니다. ' : '기사 속 주요 주체는 ') +
+          (p3kw ? p3kw + ' 관련 당사자들입니다.' : '원문에서 확인할 수 있습니다.') + (quotes.length ? ' “' + quotes[0] + '”라는 표현도 눈에 띕니다.' : ''),
+        bullets: quotes.map(function (q) { return '인용어: ' + q; }).concat(orgs.map(function (og) { return '주체: ' + og; })).concat(qk.slice(3, 5).map(function (k) { return '핵심어: ' + k; })).slice(0, 4)
       });
-      var extraKo = [
-        { kicker: '포인트 04', headline: '함께 보면 좋은 점', body: '세부 내용과 기준은 출처 슬라이드의 원문 링크에서 확인할 수 있습니다.' },
-        { kicker: '포인트 05', headline: '게시 전 한 번 더', body: '날짜와 수치는 발표 시점에 따라 달라질 수 있어 원문 대조를 권합니다.' },
-        { kicker: '포인트 06', headline: '이어서 확인할 것', body: '관련 공지와 신청 방법은 해당 기관의 공식 안내를 참고하세요.' }
-      ];
-      extraKo.forEach(function (x) { points.push({ type: 'point', kicker: x.kicker, headline: x.headline, body: x.body, bullets: [] }); });
+      /* 04 배경과 원인 */
+      points.push({
+        type: 'point', kicker: '포인트 04', headline: '왜 지금, 배경은',
+        body: ART_BG_KO[cat][0],
+        bullets: ['배경: ' + artClipEnd(mainKw, 24) + ' 이슈', '비슷한 이전 소식과 비교', catL + ' 분야 흐름']
+      });
+      /* 05 영향과 전망 */
+      points.push({
+        type: 'point', kicker: '포인트 05', headline: '앞으로 달라질 것',
+        body: ART_OUT_KO[cat][0],
+        bullets: ['공식 후속 발표 확인', '내게 해당되는 대상인지 점검', '원문 링크 다시 보기'].concat(qk.slice(0, 2).map(function (k) { return '핵심어: ' + k; })).slice(0, 4)
+      });
+      /* 06 활용과 실천 */
+      points.push({
+        type: 'point', kicker: '포인트 06', headline: '이렇게 활용해 보세요',
+        body: '실천 포인트: ' + ART_TODO_KO[cat][0] + ' 필요할 때 다시 볼 수 있게 저장해 두세요.',
+        bullets: ART_TODO_KO[cat].slice(0, 3)
+      });
     }
     points = points.slice(0, pointCount);
     points.forEach(function (p) { if (p.bullets.length > 4) p.bullets = p.bullets.slice(0, 4); slides.push(p); });
@@ -1253,6 +1374,8 @@
       facts: facts,
       model: m,
       lang: lang,
+      slidesCount: project.slides.length,
+      autoCount: !!(extra && extra.autoCount),
       titleAlts: (extra && extra.titleAlts) || [],
       originality: (extra && extra.originality) || { checked: true, verdict: 'pass', flags: [], jaccard: 0 },
       repairs: (extra && extra.repairs) || 0,
@@ -1268,12 +1391,54 @@
    * { ok, project, facts, model, lang, originality, repairs, provider, caption, hashtags, captionText }
    * Fully offline rule-based rework: no network, no key required. Always passes checkOriginality.
    */
+  function resolveArticleCount(m, input) {
+    if (input === 'auto' || input == null || input === '') return { count: pickArticleSlideCount(m), auto: true };
+    return { count: Math.max(7, Math.min(10, parseInt(input, 10) || 7)), auto: false };
+  }
+
+  /* Pad or trim point slides so the project lands on exactly `target` slides (cover + points + checklist + source + outro). */
+  function fitArticleSlideCount(project, target, m, o, lang) {
+    var slides = project.slides || [];
+    if (slides.length === target) return project;
+    if (slides.length < target) {
+      var rule = composeArticleRework(m, o, lang, target);
+      var rulePoints = (rule.slides || []).filter(function (s) { return s.type === 'point'; });
+      var have = slides.filter(function (s) { return s.type === 'point'; }).length;
+      var need = target - slides.length;
+      for (var k = have; k < rulePoints.length && need > 0; k++) {
+        var src = rulePoints[k];
+        var add = {
+          type: 'point',
+          kicker: String(src.kicker || '').slice(0, 40), headline: String(src.headline || '').slice(0, 200),
+          body: String(src.body || '').slice(0, 700),
+          bullets: (src.bullets || []).slice(0, 10).map(function (b) { return String(b).slice(0, 160); }),
+          footer: '', showPage: true, cta: ''
+        };
+        var insertAt = slides.length;
+        for (var i = 0; i < slides.length; i++) {
+          if (slides[i].type !== 'point' && slides[i].type !== 'cover') { insertAt = i; break; }
+        }
+        slides.splice(insertAt, 0, add);
+        need--;
+      }
+    } else {
+      while (slides.length > target) {
+        var lastPoint = -1;
+        for (var j = slides.length - 2; j >= 0; j--) { if (slides[j].type === 'point') { lastPoint = j; break; } }
+        if (lastPoint < 0) break;
+        slides.splice(lastPoint, 1);
+      }
+    }
+    return project;
+  }
+
   function buildFromArticle(o) {
     o = o || {};
     var m = CS_NEWS.analyzeArticle({ title: o.title, body: o.body });
     if (!m) return { ok: false, error: 'EMPTY' };
     var lang = (o.lang === 'en' || o.lang === 'ko') ? o.lang : m.lang;
-    var slidesCount = Math.max(5, Math.min(10, parseInt(o.slidesCount, 10) || 7));
+    var rc = resolveArticleCount(m, o.slidesCount);
+    var slidesCount = rc.count;
     var facts = articleFacts(m, o, lang);
     var aiOut = composeArticleRework(m, o, lang, slidesCount);
     var theme = (typeof o.theme === 'string' && o.theme) ? o.theme : autoTheme(m.category);
@@ -1284,7 +1449,7 @@
     var guard = verifyArticleOriginality(project, facts, lang, aiOut.titles);
     if (project.origin) project.origin.originality = { checked: true, verdict: guard.originality.verdict };
     appendSourceLink(project, lang);
-    return finishArticleResult(project, facts, m, o, lang, { titleAlts: aiOut.titles, repairs: guard.repairs, originality: guard.originality });
+    return finishArticleResult(project, facts, m, o, lang, { titleAlts: aiOut.titles, repairs: guard.repairs, originality: guard.originality, slidesCount: slidesCount, autoCount: rc.auto });
   }
 
   /* BYOK path: turn a validated model output for an article into a guarded project (falls back to rule-based if it fails). */
@@ -1293,17 +1458,19 @@
     var m = CS_NEWS.analyzeArticle({ title: o.title, body: o.body });
     if (!m) return { ok: false, error: 'EMPTY' };
     var lang = (o.lang === 'en' || o.lang === 'ko') ? o.lang : m.lang;
+    var rc = resolveArticleCount(m, o.slidesCount);
     var facts = articleFacts(m, o, lang);
     var theme = (typeof o.theme === 'string' && o.theme) ? o.theme : autoTheme(m.category);
     var project = assembleProject({
       aiOut: aiOut, facts: facts, topic: o.topic || aiOut.title || '', lang: lang,
       provider: (meta && meta.provider) || 'gemini', model: (meta && meta.model) || '', originality: { checked: true, verdict: 'pass' }, template: false, theme: theme
     });
+    fitArticleSlideCount(project, rc.count, m, o, lang);
     var guard = verifyArticleOriginality(project, facts, lang, []);
     if (guard.originality.verdict !== 'pass') return { ok: false, error: 'ORIGINALITY' };
     if (project.origin) project.origin.originality = { checked: true, verdict: guard.originality.verdict };
     appendSourceLink(project, lang);
-    return finishArticleResult(project, facts, m, o, lang, { titleAlts: [], repairs: guard.repairs, originality: guard.originality });
+    return finishArticleResult(project, facts, m, o, lang, { titleAlts: [], repairs: guard.repairs, originality: guard.originality, slidesCount: project.slides.length, autoCount: rc.auto });
   }
 
   /* Caption/hashtags for an already-built article project (e.g. after switching UI language). */
@@ -1920,11 +2087,305 @@
     });
   }
 
+  /* ───────────── v2.4: append content to the selected slide (existing content kept) ───────────── */
+  var APPEND_PROMPT_VERSION = 'cs-v2.4-append';
+
+  function apHas(slide, text) {
+    var n = normText(text);
+    if (!n) return true;
+    var all = normText([slide.kicker, slide.headline, slide.body].concat(Array.isArray(slide.bullets) ? slide.bullets : []).concat([slide.cta]).join(' '));
+    if (all.indexOf(n) >= 0) return true;
+    return !!hasCharRun(n, all, 12);
+  }
+
+  /* The new addition alone must pass the originality guard against the article (existing slide text is already safe). */
+  function apSafeText(ctx, text, kind) {
+    if (!ctx.facts || !ctx.facts.length) return true;
+    var probe = kind === 'bullet' || kind === 'cta'
+      ? { type: 'point', headline: '', body: '', bullets: [text] }
+      : { type: 'quote', headline: '', body: text, bullets: [] };
+    var chk = checkOriginality({ title: '', slides: [probe] }, ctx.facts);
+    return chk.verdict === 'pass';
+  }
+
+  function apJoinBody(body, text, max) {
+    var b = String(body || '').trim();
+    var t = String(text || '').trim();
+    if (!t) return b;
+    if (!b) return t.slice(0, max);
+    var room = max - b.length - 1;
+    if (room < 10) return b;
+    var add = t.length > room ? t.slice(0, room - 1).replace(/[\s·,，、-]+$/, '') + '…' : t;
+    return b + ' ' + add;
+  }
+
+  function apApplyAppend(slide, type, add) {
+    var out = { kicker: slide.kicker || '', headline: slide.headline || '', body: slide.body || '', bullets: (slide.bullets || []).slice(), cta: slide.cta || '' };
+    var txt = afText(add.text, 160);
+    if (type === 'outro' && add.kind === 'cta' && !out.cta) {
+      out.cta = txt.slice(0, 40);
+    } else if ((type === 'point' || type === 'checklist') && (add.kind === 'bullet' || out.body.length > 600) && out.bullets.length < 10) {
+      out.bullets.push(txt);
+    } else {
+      var joined = apJoinBody(out.body, txt, 700);
+      if (joined === out.body) {
+        if ((type === 'point' || type === 'checklist') && out.bullets.length < 10) out.bullets.push(txt);
+      } else out.body = joined;
+    }
+    return afFinalizeSlide(out, type);
+  }
+
+  function apCand(text, kind) { return { text: afText(text, 160), kind: kind || 'body' }; }
+
+  /* Context-driven additions for each slide type (from the article / project keywords, figures, dates, actors). */
+  function apCandidates(ctx, type) {
+    var en = ctx.lang === 'en';
+    var art = ctx.source === 'article';
+    var kws = (ctx.keywords || []).slice();
+    if (!kws.length) kws = afTitleTokens(ctx.topic);
+    var qk = kws.filter(function (k) { return !artVerbish(k); });
+    if (!qk.length) qk = kws.slice();
+    var mk = afClip(ctx.mainKw || qk[0] || ctx.topic || (en ? 'today’s topic' : '오늘의 주제'), 26);
+    var nums = (ctx.nums || []).slice();
+    var dates = (ctx.dates || []).slice();
+    var orgs = (ctx.orgs || []).slice();
+    var quotes = (ctx.quoted || []).slice();
+    var srcName = ctx.sourceName || (en ? 'the original article' : '원문 기사');
+    var cat = ART_BG_KO[ctx.category] ? ctx.category : 'other';
+    var out = [];
+
+    if (type === 'cover') {
+      if (art) out.push(apCand(en ? 'Rewritten in new words from ' + srcName + '.' : srcName + ' 보도를 새 문장으로 다시 정리했습니다.', 'body'));
+      if (qk.length) out.push(apCand(en ? 'Topics: ' + qk.slice(0, 3).join(', ') + '.' : '다루는 주제: ' + qk.slice(0, 3).join(', ') + '.', 'body'));
+      if (nums.length) out.push(apCand(en ? 'Key figures: ' + nums.slice(0, 3).join(', ') + '.' : '주요 수치: ' + nums.slice(0, 3).join(', ') + '.', 'body'));
+      if (dates.length) out.push(apCand(en ? 'Check dates like ' + dates.slice(0, 2).join(', ') + ' in the original.' : dates.slice(0, 2).join(', ') + ' 등 일정은 원문에서 확인하세요.', 'body'));
+      out.push(apCand(en ? 'Swipe to the end for the checklist.' : '끝까지 넘겨 확인 목록도 챙겨 보세요.', 'body'));
+      out.push(apCand(en ? 'Save this for later.' : '저장해 두고 필요할 때 다시 보세요.', 'body'));
+      out.push(apCand(en ? 'Details are in the original source.' : '세부 내용은 원문에서 확인할 수 있어요.', 'body'));
+      return out;
+    }
+    if (type === 'point') {
+      nums.forEach(function (n) { out.push(apCand((en ? 'Figure: ' : '수치: ') + n, 'bullet')); });
+      dates.forEach(function (d) { out.push(apCand((en ? 'Date: ' : '일정: ') + d, 'bullet')); });
+      orgs.forEach(function (o) { out.push(apCand((en ? 'Subject: ' : '주체: ') + o, 'bullet')); });
+      quotes.forEach(function (q) { out.push(apCand((en ? 'Quote: ' : '인용어: ') + q, 'bullet')); });
+      qk.forEach(function (k) { out.push(apCand((en ? 'Keyword: ' : '핵심어: ') + k, 'bullet')); });
+      ART_TODO_KO[cat].forEach(function (line, i) { out.push(apCand(en ? ART_TODO_EN[cat][i % 3] : line, 'bullet')); });
+      out.push(apCand(en ? ART_BG_EN[cat][1] : ART_BG_KO[cat][1], 'body'));
+      out.push(apCand(en ? ART_OUT_EN[cat][1] : ART_OUT_KO[cat][1], 'body'));
+      out.push(apCand(en ? (art ? 'Source: ' + srcName + ' — check the original link for details.' : 'Tip: keep one idea per slide for easier reading.') : (art ? '출처: ' + srcName + ' — 세부 내용은 원문 링크에서 확인하세요.' : '팁: 슬라이드마다 메시지 하나만 두면 읽기 쉬워요.'), 'body'));
+      return out;
+    }
+    if (type === 'checklist') {
+      qk.slice(0, 4).forEach(function (k) { out.push(apCand(k + (en ? ': check dates & details' : ' 일정·대상 확인'), 'bullet')); });
+      orgs.slice(0, 2).forEach(function (o) { out.push(apCand(o + (en ? ': check the official notice' : ' 공식 안내 확인'), 'bullet')); });
+      out.push(apCand(en ? 'Open the original link once more' : '원문 링크 한 번 더 열어 보기', 'bullet'));
+      out.push(apCand(en ? 'Confirm figures with the source' : '수치는 원문과 다시 대조', 'bullet'));
+      out.push(apCand(en ? 'Keep the source credit and date' : '출처 매체와 날짜 함께 적기', 'bullet'));
+      out.push(apCand(en ? 'Double-check names and spellings' : '기관·이름 표기 확인', 'bullet'));
+      out.push(apCand(en ? 'Save this before you post' : '게시 전 저장해 두기', 'bullet'));
+      return out;
+    }
+    if (type === 'quote') {
+      out.push(apCand(en ? 'The key is to check ' + mk + ' in the original source yourself.' : '핵심은 ' + mk + ' 내용을 원문에서 직접 확인하는 것입니다.', 'body'));
+      if (nums.length) out.push(apCand(en ? 'A figure like ' + nums[0] + ' is worth re-checking.' : nums[0] + ' 같은 수치는 한 번 더 확인해 보세요.', 'body'));
+      if (dates.length) out.push(apCand(en ? 'Timing like ' + dates[0] + ' can change — check the original.' : dates[0] + ' 일정은 바뀔 수 있으니 원문을 확인하세요.', 'body'));
+      if (qk.length) out.push(apCand(en ? 'One keyword to keep in mind: ' + qk[0] + '.' : '기억할 핵심어는 ' + qk[0] + '입니다.', 'body'));
+      out.push(apCand(en ? 'Credit the source when you share it.' : '공유할 때 출처를 함께 남기면 신뢰가 더해집니다.', 'body'));
+      out.push(apCand(en ? 'Small checks make a big difference.' : '작은 확인이 큰 차이를 만듭니다.', 'body'));
+      return out;
+    }
+    /* outro */
+    out.push(apCand(en ? 'Try this today: open the original link and check the details.' : '오늘 바로 해볼 일: 원문 링크를 열어 세부 일정과 대상을 확인해 보세요.', 'body'));
+    out.push(apCand(en ? 'Save this and check back when the date gets closer.' : '저장해 두고 일정이 다가오면 다시 확인하세요.', 'body'));
+    if (qk.length) out.push(apCand(en ? 'One keyword to remember: ' + qk[0] + '.' : '기억할 핵심어: ' + qk[0] + '.', 'body'));
+    if (art) out.push(apCand(en ? 'Credit ' + srcName + ' and link the original when you share.' : '공유할 때 ' + srcName + ' 출처와 원문 링크를 함께 남겨 주세요.', 'body'));
+    if (!en) out.push(apCand('댓글로 질문이 오면 원문 링크를 함께 안내해 주세요.', 'body'));
+    out.push(apCand(en ? 'Follow for more briefs' : '팔로우하고 다음 편 받기', 'cta'));
+    out.push(apCand(en ? 'Save this' : '저장해 두기', 'cta'));
+    return out;
+  }
+
+  /* Practical fallback tips per slide type, used once the article/project context is exhausted. */
+  function apTipPool(lang, type) {
+    var en = lang === 'en';
+    var bulletTypes = (type === 'point' || type === 'checklist');
+    var kind = bulletTypes ? 'bullet' : 'body';
+    var pools = {
+      ko: {
+        cover: ['한 장에 메시지 하나씩, 짧게 읽히도록 구성했어요.', '제목만 봐도 내용이 짐작되도록 다듬어 보세요.', '핵심 독자는 누구인지 떠올리며 읽어 보세요.', '스와이프할 이유를 첫 장에 남겨 보세요.', '사진이나 표지를 바꾸면 분위기가 달라져요.', '저장할 가치가 있는 정보만 담았어요.'],
+        point: ['한 슬라이드에는 메시지 하나만 담으면 읽기 쉬워요.', '제목은 20자 안팎으로 짧게 다듬어 보세요.', '불릿은 세 개 이하로 유지하면 눈에 잘 들어와요.', '숫자는 단위와 기준을 함께 적어 주세요.', '어려운 용어는 쉬운 말로 바꿔 보세요.', '사례를 하나 곁들이면 이해가 빨라져요.', '강조색은 한 군데에만 쓰면 시선이 모여요.', '마지막 불릿은 행동으로 이어지게 써 보세요.'],
+        quote: ['짧은 문장일수록 오래 기억에 남아요.', '인용 아래에 한 줄 이유를 덧붙이면 설득력이 생겨요.', '출처나 배경을 한 마디 덧붙여 보세요.', '따옴표 안 문장은 30자 안팎이 보기 좋아요.'],
+        checklist: ['게시 전에 제목과 첫 문장을 소리 내어 읽어 보세요.', '맞춤법과 띄어쓰기를 한 번 더 확인하세요.', '사진·표의 저작권도 함께 확인하세요.', '댓글에 달릴 질문을 미리 예상해 두세요.', '링크가 열리는지 직접 눌러 확인하세요.', '다음 편에 다룰 주제를 메모해 두세요.'],
+        outro: ['저장과 팔로우를 유도하는 한 줄을 넣어 보세요.', '다음 편 예고를 한 줄 덧붙이면 기대감이 생겨요.', '댓글로 의견을 남기도록 부드럽게 권해 보세요.', '저장해 두면 나중에 다시 보기 편해요.', '공유할 때 출처를 함께 남겨 주세요.']
+      },
+      en: {
+        cover: ['One message per slide keeps it easy to read.', 'Make the headline clear at a glance.', 'Think of who will save this and why.', 'Give readers a reason to swipe on the first slide.', 'A new cover image can change the whole mood.', 'Only keep what is worth saving.'],
+        point: ['Keep one idea per slide for easy reading.', 'Trim the headline to about 20 characters.', 'Three bullets or fewer catch the eye best.', 'Add units and a reference point to any figure.', 'Swap jargon for plain words.', 'One short example makes it click.', 'Use the accent colour in one place only.', 'End the last bullet with an action.'],
+        quote: ['Short lines are remembered longer.', 'Add one line of reason under the quote.', 'Add a short note on the source or context.', 'Keep the quoted line around 30 characters.'],
+        checklist: ['Read the headline and first line aloud before posting.', 'Do one more spelling and spacing check.', 'Check image and table rights too.', 'Predict the questions you may get in comments.', 'Click the link to make sure it opens.', 'Note the topic for your next post.'],
+        outro: ['Add a short line inviting a save and follow.', 'A one-line teaser for the next post builds anticipation.', 'Gently invite readers to comment.', 'Save this so it is easy to find again.', 'Keep the source credit when you share.']
+      }
+    };
+    var pool = (pools[en ? 'en' : 'ko'][type] || pools[en ? 'en' : 'ko'].point).slice();
+    return pool.map(function (t) { return { text: t, kind: (type === 'outro' && /follow|팔로우/.test(t)) ? 'cta' : kind }; });
+  }
+
+  function appendSlideOffline(ctx, slide, type, iteration) {
+    var base = afFinalizeSlide({ kicker: slide.kicker, headline: slide.headline, body: slide.body, bullets: slide.bullets, cta: slide.cta }, type);
+    var ctxCands = apCandidates(ctx, type);
+    var tipPool = apTipPool(ctx.lang, type);
+    var cands = ctxCands.concat(tipPool);
+    var picked = null, exhausted = false;
+    for (var i = 0; i < cands.length; i++) {
+      var c = cands[i];
+      if (!c.text) continue;
+      if (type === 'outro' && c.kind === 'cta' && base.cta) continue;
+      if (apHas(base, c.text)) continue;
+      if (!apSafeText(ctx, c.text, c.kind)) continue;
+      picked = c;
+      if (i >= ctxCands.length) exhausted = true;
+      break;
+    }
+    if (!picked) {
+      exhausted = true;
+      var tips = apTipPool(ctx.lang, type);
+      for (var k = 0; k < tips.length; k++) {
+        var t = tips[(iteration + k) % tips.length];
+        if (type === 'outro' && t.kind === 'cta' && base.cta) continue;
+        if (!apHas(base, t.text) && apSafeText(ctx, t.text, t.kind)) { picked = t; break; }
+      }
+    }
+    if (!picked) {
+      var n = iteration + 1;
+      picked = {
+        text: ctx.lang === 'en' ? ('Extra tip ' + n + ': double-check the facts in the original before posting.') : ('추가 팁 ' + n + ': 게시 전 원문에서 사실을 한 번 더 확인하세요.'),
+        kind: (type === 'point' || type === 'checklist') ? 'bullet' : 'body'
+      };
+    }
+    var next = apApplyAppend(base, type, picked);
+    var safe = afEnsureSafe(next, ctx.facts, ctx.lang);
+    safe.slide.type = type;
+    return { slide: safe.slide, added: picked, exhausted: exhausted, originality: safe.originality };
+  }
+
+  /* One-addition JSON prompt for BYOK providers (only the new piece is asked for). */
+  function slideAppendPrompt(o) {
+    o = o || {};
+    var ctx = o.ctx || {};
+    var lang = ctx.lang === 'en' ? 'en' : 'ko';
+    var en = lang === 'en';
+    var type = AF_TYPES.indexOf(o.type) >= 0 ? o.type : 'point';
+    var slide = o.slide || {};
+    var project = o.project || {};
+    var schema = '{"text":"","kind":"bullet|body"}';
+    var rules = en ? [
+      'You EXTEND one existing social media carousel slide by adding ONE short new piece of content. Never rewrite, replace or remove what is already there.',
+      'Output one JSON object only: ' + schema + ' (no markdown, no explanation)',
+      'kind: "bullet" for point/checklist slides (short item, <= 60 chars); "body" otherwise (one supporting sentence, <= 140 chars).',
+      'Use ONLY the article excerpt / project notes below. Never invent numbers, dates, names or quotes. Do not copy the source — no 8+ identical words or 12+ identical characters in a row.',
+      'The new text must not repeat anything already on the slide.',
+      'Write everything in English.'
+    ].join('\n') : [
+      '너는 SNS 카드뉴스 슬라이드 1장에 내용을 "추가"만 한다. 이미 있는 내용은 바꾸거나 지우지 않는다.',
+      'JSON 객체 하나만 출력하라: ' + schema + ' (마크다운·설명 금지)',
+      'kind: point/checklist 슬라이드면 "bullet"(짧은 불릿 항목, 60자 이내), 그 밖에는 "body"(보충 문장 1줄, 140자 이내).',
+      '아래 기사 발췌·프로젝트 메모에 있는 내용만 근거로 쓴다. 없는 숫자·날짜·이름·인용문을 지어내지 않는다. 원문을 그대로 옮기지 말고 8단어(한국어 12자) 이상 연속으로 같게 쓰지 않는다.',
+      '이미 슬라이드에 있는 내용과 겹치지 않는 새 내용을 고른다.',
+      '전부 한국어로 쓴다.'
+    ].join('\n');
+    var existing = [slide.kicker, slide.headline, slide.body].concat(Array.isArray(slide.bullets) ? slide.bullets : []).concat([slide.cta]).filter(Boolean).join(' / ') || '—';
+    var parts = [];
+    parts.push(en ? '[Slide type] ' + type : '[슬라이드 유형] ' + type);
+    parts.push((en ? '[Existing slide content — do not repeat]' : '[기존 슬라이드 내용 — 되풀이 금지]') + '\n' + existing);
+    parts.push((en ? '[Project title] ' : '[프로젝트 제목] ') + (afText(project.title, 60) || (en ? '(none)' : '(없음)')));
+    if (ctx.source === 'article' && ctx.article) {
+      var art = ctx.article;
+      var excerpt = art.body ? art.body.replace(/\s+/g, ' ').slice(0, 1500) : '';
+      parts.push((en ? '[Article excerpt]' : '[기사 발췌]') + '\n' + (art.title ? (en ? 'Title: ' : '제목: ') + art.title + '\n' : '') + (art.sourceName ? (en ? 'Publisher: ' : '매체: ') + art.sourceName + '\n' : '') + (excerpt ? (en ? 'Body: ' : '본문: ') + excerpt : ''));
+    } else if (ctx.source === 'project') {
+      parts.push((en ? '[Project notes]' : '[프로젝트 메모]') + '\n' + (en ? 'Topic: ' : '주제: ') + (ctx.topic || '') + (ctx.keywords && ctx.keywords.length ? (en ? '\nKeywords: ' : '\n키워드: ') + ctx.keywords.join(', ') : ''));
+    } else {
+      parts.push(en ? '[No article or notes yet — add a practical, generic tip.]' : '[아직 기사·메모 없음 — 실전 보충 팁을 추가]');
+    }
+    parts.push(en ? 'Return one JSON object now.' : '지금 JSON 객체 하나만 출력하라.');
+    return { system: rules, user: parts.join('\n\n'), version: APPEND_PROMPT_VERSION, type: type, lang: lang };
+  }
+
+  /*
+   * appendSlideContent({ project, slideIndex, slide, articleContext, iteration, useByok, lang }) → Promise<result>
+   *   result = { ok, slide (full updated content), added:{text,kind}, type, lang, iteration, mode:'ai'|'offline',
+   *              provider, model?, contextSource, fallback, fallbackReason, exhausted, originality }
+   * Keeps the existing slide content and appends one new piece (bullet/sentence/checklist item/tip).
+   * BYOK: asks for that one addition first; falls back to the offline rule writer on error, duplicate or originality warning.
+   */
+  function appendSlideContent(o) {
+    o = o || {};
+    var slide = o.slide || {};
+    var type = AF_TYPES.indexOf(slide.type) >= 0 ? slide.type : 'point';
+    var iteration = Math.max(0, parseInt(o.iteration, 10) || 0);
+    var ctx = afResolveContext(o);
+    var lang = ctx.lang;
+    var slideIndex = (typeof o.slideIndex === 'number') ? o.slideIndex : 0;
+
+    function offline(extra) {
+      var res = {
+        ok: true, slide: null, added: null, type: type, lang: lang, iteration: iteration, mode: 'offline',
+        provider: ctx.source === 'article' ? 'article-rule' : 'offline-rules', model: 'offline-rules',
+        contextSource: ctx.source, fallback: false, fallbackReason: '', exhausted: false,
+        originality: { checked: true, verdict: 'pass', flags: [], jaccard: 0 }, promptVersion: APPEND_PROMPT_VERSION
+      };
+      var built = appendSlideOffline(ctx, slide, type, iteration);
+      res.slide = built.slide; res.added = built.added; res.exhausted = built.exhausted; res.originality = built.originality;
+      if (extra) for (var k in extra) res[k] = extra[k];
+      return res;
+    }
+
+    var keyed = false;
+    try { keyed = !!(hasKey && hasKey()); } catch (e) { keyed = false; }
+    if (o.useByok === false || !keyed) return Promise.resolve(offline({}));
+    var provider = getActive();
+    var key = getKey(provider);
+    if (!key) return Promise.resolve(offline({}));
+    var p = slideAppendPrompt({ type: type, ctx: ctx, project: o.project, slideIndex: slideIndex, slide: slide, iteration: iteration });
+    var model = getModel(provider) || pickDefaultModel(provider, null);
+    var baseSlide = afFinalizeSlide({ kicker: slide.kicker, headline: slide.headline, body: slide.body, bullets: slide.bullets, cta: slide.cta }, type);
+    return request({
+      provider: provider, key: key, model: model, system: p.system, user: p.user, json: true,
+      temperature: 0.5, maxTokens: 400, timeoutMs: 20000
+    }).then(function (r) {
+      if (!r || !r.ok) return offline({ fallback: true, fallbackReason: (r && r.error && r.error.code) || 'AI_ERROR' });
+      var obj = extractJson(r.text);
+      var raw = obj ? (obj.text != null ? obj.text : (obj.sentence != null ? obj.sentence : (obj.line != null ? obj.line : (obj.bullet != null ? obj.bullet : '')))) : '';
+      var text = afText(raw, 160);
+      if (!text || text.length < 3 || apHas(baseSlide, text)) return offline({ fallback: true, fallbackReason: 'AI_INVALID' });
+      var wantKind = obj && (obj.kind === 'bullet' || obj.kind === 'body' || obj.kind === 'cta') ? obj.kind : ((type === 'point' || type === 'checklist') ? 'bullet' : 'body');
+      if (type !== 'point' && type !== 'checklist' && !(type === 'outro' && wantKind === 'cta')) wantKind = 'body';
+      if (type === 'outro' && wantKind === 'cta' && baseSlide.cta) wantKind = 'body';
+      if (!apSafeText(ctx, text, wantKind)) return offline({ fallback: true, fallbackReason: 'ORIGINALITY' });
+      var add = { text: text, kind: wantKind };
+      var next = apApplyAppend(baseSlide, type, add);
+      var safe = afEnsureSafe(next, ctx.facts, ctx.lang);
+      safe.slide.type = type;
+      return {
+        ok: true, slide: safe.slide, added: add, type: type, lang: lang, iteration: iteration, mode: 'ai',
+        provider: provider, model: r.model || model, contextSource: ctx.source, fallback: false, fallbackReason: '',
+        exhausted: false, originality: safe.originality, promptVersion: APPEND_PROMPT_VERSION
+      };
+    }, function () {
+      return offline({ fallback: true, fallbackReason: 'AI_ERROR' });
+    });
+  }
+
   window.CS_AI = {
     PROMPT_VERSION: PROMPT_VERSION,
     AUTOFILL_PROMPT_VERSION: AUTOFILL_PROMPT_VERSION,
+    APPEND_PROMPT_VERSION: APPEND_PROMPT_VERSION,
     autofillSlide: autofillSlide,
     slideAutofillPrompt: slideAutofillPrompt,
+    appendSlideContent: appendSlideContent,
+    slideAppendPrompt: slideAppendPrompt,
+    pickArticleSlideCount: pickArticleSlideCount,
     buildFromArticle: buildFromArticle,
     buildFromArticleAi: buildFromArticleAi,
     rebuildArticleCaption: rebuildArticleCaption,

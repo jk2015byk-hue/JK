@@ -189,5 +189,13 @@
   "schema": "ok",
   "disclosure": true,
   "sourceUrlHttps": true
- }
+ },
+ "bodyBrief": [
+  "The report covers a recent development; details are in the original source.",
+  "The report gives few hard numbers, so this brief focuses on what changed and who it affects.",
+  "Names in the report: Albany, Legs.",
+  "A single announcement rarely tells the whole story — nearby context makes the meaning clearer.",
+  "Follow-up releases and official notices will sharpen the picture.",
+  "Before you post or share, double-check dates, figures and eligibility in the original article and credit NPR with the link."
+ ]
 }

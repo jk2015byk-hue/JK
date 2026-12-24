@@ -188,5 +188,13 @@
   "schema": "ok",
   "disclosure": true,
   "sourceUrlHttps": true
- }
+ },
+ "bodyBrief": [
+  "This brief gathers what BBC News reported on 2026-12-24 about Farage Levies: Being Probed, rewritten in fresh sentences for a quick card-news read.",
+  "The report covers a recent development; details are in the original source.",
+  "The report gives few hard numbers, so this brief focuses on what changed and who it affects.",
+  "Policy news hinges on who is covered, from when, and under what conditions. Placing it next to similar measures helps the context click.",
+  "Once implementation guidance arrives, eligibility and how to apply will become clearer.",
+  "Before you post or share, double-check dates, figures and eligibility in the original article and credit BBC News with the link."
+ ]
 }

@@ -187,5 +187,14 @@
   "schema": "ok",
   "disclosure": true,
   "sourceUrlHttps": true
- }
+ },
+ "bodyBrief": [
+  "This brief gathers what BBC News reported on 2026-12-24 about Hollywood Honours: Remarkable Clint, rewritten in fresh sentences for a quick card-news read.",
+  "The report covers a recent development; details are in the original source.",
+  "The report gives few hard numbers, so this brief focuses on what changed and who it affects.",
+  "No single organisation dominates the report — the key terms carry the story.",
+  "A single announcement rarely tells the whole story — nearby context makes the meaning clearer.",
+  "Follow-up releases and official notices will sharpen the picture.",
+  "Before you post or share, double-check dates, figures and eligibility in the original article and credit BBC News with the link."
+ ]
 }

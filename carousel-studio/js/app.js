@@ -61,11 +61,11 @@
       aiKeyTitleShort: 'AI 키', tabStart: '시작', tabAuto: '자동',
       startTitle: '새로운 시작',
       artCardTitle: '📰 기사로 바로 카드뉴스 만들기',
-      artCardHint: '기사 제목과 본문을 붙여 넣고 버튼 한 번이면 7장 카드뉴스와 SNS 캡션이 완성됩니다. 원문 문장은 그대로 옮기지 않고 새 문장으로 재구성합니다.',
+      artCardHint: '기사 제목과 본문을 붙여 넣거나 원문 링크로 본문을 가져와, 버튼 한 번이면 7~10장 카드뉴스와 SNS 캡션이 완성됩니다. 원문 문장은 그대로 옮기지 않고 새 문장으로 재구성합니다.',
       artHeadlineLabel: '기사 제목 (선택)',
       artHeadlinePh: '예) 서울시 청년AI성장권 신청 시작',
       artBodyLabel: '기사 본문 / 요약 붙여넣기',
-      artBodyPh: '기사 본문 또는 요약을 여기에 붙여넣으세요. 링크만으로는 원문을 읽어오지 않습니다.',
+      artBodyPh: '기사 본문 또는 요약을 여기에 붙여넣으세요. 원문 링크가 있으면 [📥 본문 가져오기]로 본문을 채울 수 있어요.',
       artSourceLabel: '출처 매체명 (선택)',
       artSourcePh: '예) 연합뉴스',
       artUrlLabel: '원문 링크 (선택, https://)',
@@ -74,11 +74,23 @@
       artMakeBtn: '기사로 카드뉴스 바로 만들기',
       artBodyNeed: '기사 본문을 붙여넣어 주세요.',
       artBodyShort: '본문이 너무 짧아요. 기사 내용을 조금 더 붙여넣어 주세요.',
-      artUrlOnly: '보안(CORS) 정책상 기사 본문을 함께 붙여넣어 주세요.',
+      artUrlOnly: '본문이 비어 있어요. [📥 본문 가져오기]를 먼저 눌러 보거나, CORS 제한이 있는 사이트는 기사 본문을 복사해 붙여넣어 주세요.',
       artUrlBad: 'https://로 시작하는 링크만 사용할 수 있어요. 링크 없이 진행합니다.',
       artGenerating: '기사로 카드뉴스 만드는 중…',
       artAiWorking: 'AI로 재구성하는 중…',
-      artDoneStatus: '편집기로 적용됨 · 7장 준비 완료',
+      artDoneStatus: '편집기로 적용됨 · {n}장 준비 완료',
+      artCountLabel: '슬라이드 장수',
+      artCountAuto: '자동 (7~10장)',
+      artCount7: '7장', artCount8: '8장', artCount9: '9장', artCount10: '10장',
+      artFetchBtn: '본문 가져오기',
+      artFetchHint: '공개 https:// 기사 주소만 읽어요. 사이트가 막으면 공개 리더(r.jina.ai)를 거쳐 읽고, 그래도 안 되면 본문을 붙여넣도록 안내합니다.',
+      artFetchWorking: '본문을 가져오는 중…',
+      artFetchDone: '본문을 가져왔어요 · 제목·본문·매체를 채웠습니다',
+      artFetchDoneReader: '본문을 가져왔어요 (공개 리더 경유) · 제목·본문·매체를 채웠습니다',
+      artFetchBlocked: '해당 사이트는 자동 본문 읽기가 차단돼 있어요. 기사 본문을 복사해 아래 칸에 붙여넣어 주세요.',
+      artFetchBad: 'https://로 시작하는 공개 기사 주소만 읽을 수 있어요.',
+      artFetchTimeout: '본문을 가져오는 시간이 초과됐어요. 잠시 후 다시 시도하거나 기사 본문을 붙여넣어 주세요.',
+      artFetchNeedUrl: '먼저 원문 링크(https://)를 입력해 주세요.',
       artAppliedToast: '편집기로 적용됨 · {n}장 카드뉴스가 콘텐츠 탭에 준비됐어요',
       artSafePass: '🛡️ 원문 복붙 0 · 표절 검사 PASS',
       artSafeWarn: '⚠️ 표절 검사 재확인 필요',
@@ -93,7 +105,13 @@
       slideAutofillUndo: '되돌리기',
       slideAutofillUndoNone: '되돌릴 내용이 없어요',
       slideAutofillUndone: '직전 내용으로 되돌렸어요',
-      slideAutofillHint: '기사·프로젝트 맥락에 맞춰 이 슬라이드 한 장을 자동으로 씁니다. 다시 누르면 다른 표현으로 다시 씁니다.',
+      slideAutofillHint: '기사·프로젝트 맥락에 맞춰 이 슬라이드 한 장을 자동으로 씁니다. 다시 누르면 다른 표현으로 다시 씁니다. ➕ 내용 추가는 기존 내용을 유지한 채 보충 문장·불릿을 덧붙입니다.',
+      slideAppendBtn: '내용 추가',
+      slideAppendWorking: '내용 추가 중…',
+      slideAppendDone: '{i}번 슬라이드에 내용을 추가했어요',
+      slideAppendTipDone: '{i}번 슬라이드에 실전 보충 팁을 덧붙였어요',
+      slideAppendFail: '내용을 추가하지 못했어요 — 잠시 후 다시 시도해 주세요',
+      slideAppendAlready: '이 슬라이드에 더 추가할 내용이 없어요',
       slideAutofillDone: '{i}번 슬라이드 내용을 자동으로 작성했어요',
       slideAutofillSrcOffline: '키 없이 오프라인 규칙으로 작성했어요',
       slideAutofillSrcAi: 'AI({provider})로 작성했어요',
@@ -139,13 +157,14 @@
       fbGrounding: '내 AI 키로 웹 검색(Gemini 그라운딩)',
       fbSim: '시뮬레이션 체험',
       feedTitle: '오늘의 뉴스 피드',
-      feedHint: '매일 아침 공개 RSS에서 핵심 사실만 새 문장으로 재가공해 자동 업데이트됩니다. [후보로]는 카드뉴스 재료로, [초안 불러오기]는 완성된 초안을 편집기로 바로 엽니다.',
+      feedHint: '매일 아침 공개 RSS에서 핵심 사실만 새 문장으로 재가공해 자동 업데이트됩니다. [후보로]는 카드뉴스 재료로, [초안 불러오기]는 완성된 초안을, [본문 가져와서 7~10장 만들기]는 재가공 브리핑 문단을 기사 칸에 채워 바로 7~10장으로 만듭니다.',
       feedRefresh: '피드 새로고침',
       feedLoading: '피드를 불러오는 중…',
       feedUpdated: '기사 {n}건 · 업데이트 {t}',
       feedEmpty: '아직 준비된 뉴스 피드가 없어요. 잠시 후 [피드 새로고침]을 눌러 주세요.',
       feedEmptyShort: '피드 없음',
-      feedAddCand: '후보로', feedLoad: '초안 불러오기',
+      feedAddCand: '후보로', feedLoad: '초안 불러오기', feedBodyBtn: '본문 가져와서 7~10장 만들기', candBodyBtn: '본문 불러오기',
+      feedBodyLoading: '본문 불러오는 중…', feedBodyFail: '피드 본문을 불러오지 못했어요', feedBodyDone: '재가공 브리핑 문단을 채워 카드뉴스로 정리했어요',
       feedCandAdded: '후보에 추가했어요',
       feedLoaded: '초안을 불러왔어요 — {n}장',
       feedLoadFail: '피드 항목을 불러오지 못했어요',
@@ -330,11 +349,11 @@
       aiKeyTitleShort: 'AI key', tabStart: 'Start', tabAuto: 'Auto',
       startTitle: 'Start fresh',
       artCardTitle: '📰 Article to carousel in one click',
-      artCardHint: 'Paste an article title and body and one tap builds a 7-slide carousel plus an SNS caption. Sentences are rewritten — never copied.',
+      artCardHint: 'Paste an article title and body, or fetch the body from a link, and one tap builds a 7–10 slide carousel plus an SNS caption. Sentences are rewritten — never copied.',
       artHeadlineLabel: 'Article title (optional)',
       artHeadlinePh: 'e.g. Seoul opens youth AI voucher applications',
       artBodyLabel: 'Paste the article body / summary',
-      artBodyPh: 'Paste the article body or a summary here. A link alone cannot be fetched.',
+      artBodyPh: 'Paste the article body or a summary here. With a link you can fill it via [📥 Fetch body].',
       artSourceLabel: 'Publisher (optional)',
       artSourcePh: 'e.g. Yonhap News',
       artUrlLabel: 'Original link (optional, https://)',
@@ -343,11 +362,23 @@
       artMakeBtn: 'Make a carousel from the article',
       artBodyNeed: 'Paste the article body first.',
       artBodyShort: 'That is too short. Paste a little more of the article.',
-      artUrlOnly: 'Due to browser security (CORS) policy, please paste the article text as well.',
+      artUrlOnly: 'The body is empty. Try [📥 Fetch body] first — or, if a site blocks CORS, copy and paste the article text.',
       artUrlBad: 'Only links starting with https:// are accepted. Continuing without the link.',
       artGenerating: 'Building your carousel…',
       artAiWorking: 'Reworking with AI…',
-      artDoneStatus: 'Applied to the editor · 7 slides ready',
+      artDoneStatus: 'Applied to the editor · {n} slides ready',
+      artCountLabel: 'Slides',
+      artCountAuto: 'Auto (7–10)',
+      artCount7: '7 slides', artCount8: '8 slides', artCount9: '9 slides', artCount10: '10 slides',
+      artFetchBtn: 'Fetch body',
+      artFetchHint: 'Reads public https:// article links only. If the site blocks it, a public reader (r.jina.ai) is used; if that fails we ask you to paste the body.',
+      artFetchWorking: 'Fetching the article body…',
+      artFetchDone: 'Article body fetched · title, body and publisher filled in',
+      artFetchDoneReader: 'Article body fetched (via public reader) · title, body and publisher filled in',
+      artFetchBlocked: 'This site blocks automatic article reading. Please copy the article body and paste it in the box below.',
+      artFetchBad: 'Only public article links starting with https:// can be read.',
+      artFetchTimeout: 'Fetching took too long. Try again in a moment or paste the article body.',
+      artFetchNeedUrl: 'Enter the original link (https://) first.',
       artAppliedToast: 'Applied to the editor · {n} slides are ready in the Content tab',
       artSafePass: '🛡️ 0 copied sentences · Originality check PASS',
       artSafeWarn: '⚠️ Originality check needs a review',
@@ -362,7 +393,13 @@
       slideAutofillUndo: 'Undo',
       slideAutofillUndoNone: 'Nothing to undo',
       slideAutofillUndone: 'Restored the previous content',
-      slideAutofillHint: 'Writes this single slide from the article or project context. Tap again for a different wording.',
+      slideAutofillHint: 'Writes this single slide from the article or project context. Tap again for a different wording. ➕ Add content keeps what is there and appends one new bullet or sentence.',
+      slideAppendBtn: 'Add content',
+      slideAppendWorking: 'Adding…',
+      slideAppendDone: 'Added content to slide {i}',
+      slideAppendTipDone: 'Added a practical tip to slide {i}',
+      slideAppendFail: 'Could not add content — please try again',
+      slideAppendAlready: 'Nothing left to add to this slide',
       slideAutofillDone: 'Wrote slide {i} automatically',
       slideAutofillSrcOffline: 'written offline with rules (no key)',
       slideAutofillSrcAi: 'written by AI ({provider})',
@@ -408,13 +445,14 @@
       fbGrounding: 'Web search with my AI key (Gemini grounding)',
       fbSim: 'Try the simulation',
       feedTitle: 'Today’s news feed',
-      feedHint: 'Updated every morning from public RSS: core facts rewritten in new sentences. [Add] makes a candidate, [Open draft] loads the finished draft into the editor.',
+      feedHint: 'Updated every morning from public RSS: core facts rewritten in new sentences. [Add] makes a candidate, [Open draft] loads the finished draft, and [Fetch body → 7–10 slides] fills the article fields with the reworked briefing and builds 7–10 slides right away.',
       feedRefresh: 'Refresh feed',
       feedLoading: 'Loading feed…',
       feedUpdated: '{n} items · updated {t}',
       feedEmpty: 'No news feed is ready yet. Press [Refresh feed] again in a moment.',
       feedEmptyShort: 'No feed',
-      feedAddCand: 'Add', feedLoad: 'Open draft',
+      feedAddCand: 'Add', feedLoad: 'Open draft', feedBodyBtn: 'Fetch body → 7–10 slides', candBodyBtn: 'Load body',
+      feedBodyLoading: 'Loading the briefing…', feedBodyFail: 'Could not load the feed body', feedBodyDone: 'Briefing paragraphs filled — carousel built',
       feedCandAdded: 'Added to candidates',
       feedLoaded: 'Draft loaded — {n} slides',
       feedLoadFail: 'Could not load this feed item',
@@ -571,6 +609,8 @@
     exporting: false,
     autofillUndo: {},
     autofillVar: {},
+    appendVar: {},
+    undoKind: {},
     autofillBusy: false
   };
   var el = {};
@@ -1064,6 +1104,8 @@
     }
     if (state.project.slides.indexOf(s) < 0) return;
     state.autofillUndo[s.id] = slideContentSnap(s);
+    state.undoKind[s.id] = 'autofill';
+    state.appendVar[s.id] = 0;
     applySlideContent(s, res.slide);
     state.autofillVar[s.id] = v + 1;
     markDirty();
@@ -1103,7 +1145,12 @@
     if (!snap) { toast(t('slideAutofillUndoNone')); return; }
     applySlideContent(s, snap);
     delete state.autofillUndo[s.id];
-    if (state.autofillVar[s.id]) state.autofillVar[s.id] = Math.max(0, state.autofillVar[s.id] - 1);
+    if (state.undoKind[s.id] === 'append') {
+      if (state.appendVar[s.id]) state.appendVar[s.id] = Math.max(0, state.appendVar[s.id] - 1);
+    } else if (state.autofillVar[s.id]) {
+      state.autofillVar[s.id] = Math.max(0, state.autofillVar[s.id] - 1);
+    }
+    delete state.undoKind[s.id];
     markDirty();
     renderSlideList(); fillEditor(); drawPreview(); persist();
     setAutofillStatus(t('slideAutofillUndone'), '');
@@ -1173,6 +1220,8 @@
           var before = slideContentSnap(tg.s);
           snaps.push({ id: tg.s.id, before: before });
           state.autofillUndo[tg.s.id] = before;
+          state.undoKind[tg.s.id] = 'autofill';
+          state.appendVar[tg.s.id] = 0;
           applySlideContent(tg.s, res.slide);
           state.autofillVar[tg.s.id] = v + 1;
           filled++;
@@ -1181,6 +1230,55 @@
       });
     });
     chain.then(function () { finishBulkFill(snaps, filled); }, function () { finishBulkFill(snaps, filled); });
+  }
+
+  /* ───────────── v2.4: ➕ add content to the selected slide (keeps existing content) ───────────── */
+  function finishSlideAppend(s, idx, it, res) {
+    state.autofillBusy = false;
+    var btn = el.btnSlideAppend;
+    var span = btn ? btn.querySelector('span') : null;
+    if (btn) btn.disabled = false;
+    if (span) span.textContent = t('slideAppendBtn');
+    if (!res || !res.ok || !res.slide) {
+      setAutofillStatus(t('slideAppendFail'), 'bad');
+      toast(t('slideAppendFail'));
+      return;
+    }
+    if (state.project.slides.indexOf(s) < 0) return;
+    state.autofillUndo[s.id] = slideContentSnap(s);
+    state.undoKind[s.id] = 'append';
+    applySlideContent(s, res.slide);
+    state.appendVar[s.id] = it + 1;
+    markDirty();
+    renderSlideList();
+    fillEditor();
+    drawPreview();
+    persist();
+    var src = autofillSourceText(res, true);
+    var srcShort = autofillSourceText(res, false);
+    var tail = (res.originality && res.originality.verdict === 'warn') ? ' · ' + t('slideAutofillOrigWarn')
+      : (res.contextSource === 'article' ? ' · ' + t('slideAutofillOrigPass') : '');
+    var doneKey = res.exhausted ? 'slideAppendTipDone' : 'slideAppendDone';
+    setAutofillStatus(t(doneKey, { i: idx + 1 }) + ' · ' + src + tail, res.fallback ? '' : 'ok');
+    toast(t(doneKey, { i: idx + 1 }) + ' · ' + srcShort);
+  }
+  function doSlideAppend() {
+    if (state.autofillBusy) return;
+    var s = currentSlide();
+    if (!s) return;
+    if (!window.CS_AI || !CS_AI.appendSlideContent) { toast(t('slideAppendFail')); return; }
+    var idx = state.current;
+    var it = state.appendVar[s.id] || 0;
+    var btn = el.btnSlideAppend;
+    var span = btn ? btn.querySelector('span') : null;
+    state.autofillBusy = true;
+    if (btn) btn.disabled = true;
+    if (span) span.textContent = t('slideAppendWorking');
+    setAutofillStatus(t('slideAppendWorking'), '');
+    CS_AI.appendSlideContent({
+      project: state.project, slideIndex: idx, slide: clone(s),
+      articleContext: getSlideContext(), iteration: it, useByok: true, lang: state.lang
+    }).then(function (res) { finishSlideAppend(s, idx, it, res); }, function () { finishSlideAppend(s, idx, it, null); });
   }
 
   /* ───────────── design / brand / options sync ───────────── */
@@ -1714,7 +1812,7 @@
     var ids = ['projectTitle', 'btnSamples', 'btnJson', 'langKo', 'langEn', 'btnPro', 'previewBadge', 'slideCounter',
       'previewCanvas', 'canvasWrap', 'prevBtn', 'nextBtn', 'btnPngOne', 'btnZip', 'btnPdf', 'stageMeta',
       'rawText', 'btnAutoSplit', 'slideCountLabel', 'slideList', 'btnAddSlide', 'editingIndexLabel',
-      'btnSlideAutofill', 'btnSlideUndoAutofill', 'slideAutofillStatus', 'btnFillEmptySlides', 'fillEmptyStatus',
+      'btnSlideAutofill', 'btnSlideAppend', 'btnSlideUndoAutofill', 'slideAutofillStatus', 'btnFillEmptySlides', 'fillEmptyStatus',
       'fType', 'fKicker', 'fHeadline', 'fBody', 'fBullets', 'fBulletsWrap', 'fCta', 'fCtaWrap', 'fFooter', 'fShowPage',
       'presetGrid', 'themeGrid', 'cPrimary', 'cAccent', 'cBg', 'btnResetColors', 'oPageNumbers', 'oOriginalBadge', 'oAiDisclosure', 'oSourceCitation',
       'bName', 'bHandle', 'logoPreview', 'logoInput', 'btnLogoRemove', 'btnPro2',
@@ -1778,6 +1876,7 @@
     el.btnAutoSplit.addEventListener('click', doAutoSplit);
     el.btnAddSlide.addEventListener('click', addSlide);
     if (el.btnSlideAutofill) el.btnSlideAutofill.addEventListener('click', doSlideAutofill);
+    if (el.btnSlideAppend) el.btnSlideAppend.addEventListener('click', doSlideAppend);
     if (el.btnSlideUndoAutofill) el.btnSlideUndoAutofill.addEventListener('click', doSlideAutofillUndo);
     if (el.btnFillEmptySlides) el.btnFillEmptySlides.addEventListener('click', doFillEmptySlides);
     el.fType.addEventListener('change', function () {

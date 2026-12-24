@@ -189,5 +189,13 @@
   "schema": "ok",
   "disclosure": true,
   "sourceUrlHttps": true
- }
+ },
+ "bodyBrief": [
+  "The report covers a recent development; details are in the original source.",
+  "The report gives few hard numbers, so this brief focuses on what changed and who it affects.",
+  "Names in the report: Gerstner, Nvidia, CoreWeave.",
+  "Tech stories are best read by asking who moves first and when the change reaches real products and services.",
+  "Rollout speed and reach can shift after the announcement — follow-up news is worth tracking.",
+  "Before you post or share, double-check dates, figures and eligibility in the original article and credit CNBC with the link."
+ ]
 }

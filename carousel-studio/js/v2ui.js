@@ -108,6 +108,14 @@
       if (typeof c.relevance === 'number' && c.relevance > 0) meta.appendChild(mk('span', 'cand-rel', t('candRelevance', { n: Math.round(c.relevance * 100) })));
       body.appendChild(meta);
       if (c.snippet) body.appendChild(mk('p', 'cand-snippet', c.snippet.slice(0, 300)));
+      if (c.feedPath) {
+        var cActs = mk('div', 'cand-acts');
+        var cBody = mk('button', 'btn small cand-body-btn', '📥 ' + t('candBodyBtn'));
+        cBody.type = 'button';
+        cBody.addEventListener('click', function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); doCandidateArticle(c, cBody); });
+        cActs.appendChild(cBody);
+        body.appendChild(cActs);
+      }
       li.appendChild(body);
       list.appendChild(li);
     });
@@ -270,7 +278,10 @@
       var bLoad = mk('button', 'btn small primary', '↗ ' + t('feedLoad'));
       bLoad.type = 'button';
       bLoad.addEventListener('click', function () { doFeedLoad(it, bLoad); });
-      acts.appendChild(bCand); acts.appendChild(bLoad);
+      var bBody = mk('button', 'btn small feed-art', '📥 ' + t('feedBodyBtn'));
+      bBody.type = 'button';
+      bBody.addEventListener('click', function () { doFeedArticle(it, bBody); });
+      acts.appendChild(bCand); acts.appendChild(bLoad); acts.appendChild(bBody);
       li.appendChild(acts);
       list.appendChild(li);
     });
@@ -760,7 +771,9 @@
     var url = CS_NEWS.validHttpsUrl(urlRaw);
     if (urlRaw && !url && status) { status.classList.add('bad'); status.textContent = t('artUrlBad'); }
     var theme = ($('artTheme') && $('artTheme').value) || '';
-    var opts = { title: title, body: body, sourceName: srcName, sourceUrl: url, theme: theme, slidesCount: 7 };
+    var countRaw = ($('artCount') && $('artCount').value) || 'auto';
+    var slidesCount = countRaw === 'auto' ? 'auto' : Math.max(7, Math.min(10, parseInt(countRaw, 10) || 7));
+    var opts = { title: title, body: body, sourceName: srcName, sourceUrl: url, theme: theme, slidesCount: slidesCount };
     var btn = $('btnArticleMake');
     var span = btn.querySelector('span');
     var oldLabel = span.textContent;
@@ -782,7 +795,7 @@
       renderArticleResult(res);
       if (status) {
         status.classList.remove('bad'); status.classList.add('ok');
-        status.textContent = t('artDoneStatus') + ((urlRaw && !url) ? ' · ' + t('artUrlBad') : '');
+        status.textContent = t('artDoneStatus', { n: res.project.slides.length }) + ((urlRaw && !url) ? ' · ' + t('artUrlBad') : '');
       }
       toast(t('artAppliedToast', { n: res.project.slides.length }));
       finish();
@@ -806,7 +819,8 @@
           publisher: srcName || (langDet === 'en' ? 'User-submitted article' : '사용자 입력 기사'),
           publishedAt: null, kind: 'unknown', origin: 'manual'
         }];
-        var prompt = CS_AI.buildPrompt({ topic: title || fTitle, lang: langDet, slideCount: 7, tone: 'friendly', audience: 'general', facts: facts });
+        var targetCount = slidesCount === 'auto' ? (CS_AI.pickArticleSlideCount ? CS_AI.pickArticleSlideCount(m) : 7) : slidesCount;
+        var prompt = CS_AI.buildPrompt({ topic: title || fTitle, lang: langDet, slideCount: targetCount, tone: 'friendly', audience: 'general', facts: facts });
         var provider = CS_AI.getActive();
         var key = CS_AI.getKey(provider);
         var model = CS_AI.getModel(provider) || CS_AI.pickDefaultModel(provider, null);
@@ -814,7 +828,7 @@
           var res2 = null;
           if (r && r.ok && r.aiOut) {
             try {
-              res2 = CS_AI.buildFromArticleAi(r.aiOut, { title: title, body: body, sourceName: srcName, sourceUrl: url, theme: theme, lang: langDet, topic: title }, { provider: provider, model: r.model || model });
+              res2 = CS_AI.buildFromArticleAi(r.aiOut, { title: title, body: body, sourceName: srcName, sourceUrl: url, theme: theme, lang: langDet, topic: title, slidesCount: targetCount }, { provider: provider, model: r.model || model });
             } catch (e) { res2 = null; }
           }
           if (res2 && res2.ok) applyAndShow(res2);
@@ -824,6 +838,114 @@
       } catch (e) { /* fall through to offline */ }
     }
     offlineRun();
+  }
+
+  /* ───────────── v2.4: feed briefing → article form, URL body fetch ───────────── */
+  function fillArticleFields(o) {
+    if ($('artTitle')) $('artTitle').value = String(o.title || '').slice(0, 200);
+    if ($('artBody')) $('artBody').value = String(o.body || '').slice(0, 8000);
+    if (o.sourceName != null && $('artSource')) $('artSource').value = String(o.sourceName || '').slice(0, 40);
+    if (o.sourceUrl != null && $('artUrl')) $('artUrl').value = String(o.sourceUrl || '').slice(0, 300);
+  }
+
+  function setArtFetchStatus(text, cls) {
+    var st = $('artFetchStatus');
+    if (!st) return;
+    st.className = 'status-line' + (cls ? ' ' + cls : '');
+    st.textContent = text || '';
+  }
+
+  /* Reworked briefing paragraphs stored in feed/{id}.json (bodyBrief/paragraphs), with safe fallbacks. */
+  function articleBodyFromFeed(d) {
+    if (!d) return '';
+    if (Array.isArray(d.bodyBrief) && d.bodyBrief.length) return d.bodyBrief.join('\n\n');
+    if (Array.isArray(d.paragraphs) && d.paragraphs.length) return d.paragraphs.join('\n\n');
+    if (Array.isArray(d.summary) && d.summary.length) return d.summary.join(' ');
+    var p = d.project || {};
+    return (p.slides || []).filter(function (x) { return x.type === 'point' && (x.body || '').trim(); }).map(function (x) { return x.body; }).join('\n\n');
+  }
+
+  function applyFeedArticle(d, btn) {
+    var body = articleBodyFromFeed(d);
+    if (!body || body.replace(/\s+/g, ' ').length < 30) { if (btn) btn.disabled = false; toast(t('feedBodyFail')); return; }
+    var title = String(d.topic || d.title || '').trim();
+    var src = String(d.publisher || '').trim();
+    var url = CS_NEWS.validHttpsUrl(d.sourceUrl || (d.sources && d.sources[0] && d.sources[0].url) || '');
+    if (APP && APP.switchTab) APP.switchTab('start');
+    fillArticleFields({ title: title, body: body, sourceName: src, sourceUrl: url });
+    setArtFetchStatus(t('feedBodyDone'), 'ok');
+    var card = $('articleCard');
+    if (card && card.scrollIntoView) { try { card.scrollIntoView({ block: 'start' }); } catch (e) { } }
+    doArticleMake();
+    if (btn) btn.disabled = false;
+  }
+
+  function doFeedArticle(it, btn) {
+    if (btn) btn.disabled = true;
+    var path = it.path || ('feed/' + it.id + '.json');
+    CS_RELAY.loadFeedItem(path).then(function (r) {
+      if (!r || !r.ok || !r.data) { if (btn) btn.disabled = false; toast(t('feedBodyFail')); return; }
+      applyFeedArticle(r.data, btn);
+    }).catch(function () { if (btn) btn.disabled = false; toast(t('feedBodyFail')); });
+  }
+
+  function doCandidateArticle(c, btn) {
+    if (!c) return;
+    var path = c.feedPath || (c.feedId ? ('feed/' + c.feedId + '.json') : '');
+    if (!path) { toast(t('feedBodyFail')); return; }
+    if (btn) btn.disabled = true;
+    CS_RELAY.loadFeedItem(path).then(function (r) {
+      if (!r || !r.ok || !r.data) { if (btn) btn.disabled = false; toast(t('feedBodyFail')); return; }
+      applyFeedArticle(r.data, btn);
+    }).catch(function () { if (btn) btn.disabled = false; toast(t('feedBodyFail')); });
+  }
+
+  /* 📥 본문 가져오기: public https URL → direct fetch (CORS-friendly) → public reader (r.jina.ai) → friendly notice. */
+  function doArticleFetch() {
+    var btn = $('btnArticleFetch');
+    var raw = ($('artUrl') && $('artUrl').value || '').trim();
+    if (!raw) {
+      setArtFetchStatus(t('artFetchNeedUrl'), 'bad');
+      toast(t('artFetchNeedUrl'));
+      if ($('artUrl')) $('artUrl').focus();
+      return;
+    }
+    var href = CS_NEWS.isPublicArticleUrl(raw);
+    if (!href) {
+      setArtFetchStatus(t('artFetchBad'), 'bad');
+      toast(t('artFetchBad'));
+      return;
+    }
+    var span = btn ? btn.querySelector('span') : null;
+    var oldLabel = span ? span.textContent : '';
+    if (btn) btn.disabled = true;
+    if (span) span.textContent = t('artFetchWorking');
+    setArtFetchStatus(t('artFetchWorking'), '');
+    CS_NEWS.fetchArticleText(href).then(function (r) {
+      if (btn) btn.disabled = false;
+      if (span) span.textContent = oldLabel;
+      if (!r || !r.ok) {
+        var msg = (r && r.reason === 'TIMEOUT') ? t('artFetchTimeout') : t('artFetchBlocked');
+        setArtFetchStatus(msg, 'bad');
+        toast(msg);
+        return;
+      }
+      fillArticleFields({
+        title: r.title || ($('artTitle') ? $('artTitle').value : ''),
+        body: r.body,
+        sourceName: r.source || ($('artSource') ? $('artSource').value : ''),
+        sourceUrl: r.url || href
+      });
+      var done = r.via === 'reader' ? t('artFetchDoneReader') : t('artFetchDone');
+      var tail = r.published ? ' · ' + String(r.published).replace('T', ' ').replace(/\+\d{2}:\d{2}$/, '').slice(0, 20) : '';
+      setArtFetchStatus(done + tail, 'ok');
+      toast(done);
+    }, function () {
+      if (btn) btn.disabled = false;
+      if (span) span.textContent = oldLabel;
+      setArtFetchStatus(t('artFetchBlocked'), 'bad');
+      toast(t('artFetchBlocked'));
+    });
   }
 
   /* ───────────── BYOK modal ───────────── */
@@ -1722,6 +1844,7 @@
     fillArticleThemes();
     if ($('btnArticleMake')) $('btnArticleMake').addEventListener('click', doArticleMake);
     if ($('btnArtCopy')) $('btnArtCopy').addEventListener('click', doArticleCopy);
+    if ($('btnArticleFetch')) $('btnArticleFetch').addEventListener('click', doArticleFetch);
 
     /* AI modal bindings */
     $('btnAiKey').addEventListener('click', function () { openAiModal(); });
