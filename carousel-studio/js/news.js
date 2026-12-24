@@ -328,8 +328,181 @@
     return dedupe(out);
   }
 
+  /* ───────────── article analysis (rule-based article → card news input) ───────────── */
+  var ART_NUM_RE = /(?:\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)(?:\s?(?:천|백|만|억|조)\s?\d*)*\s?(?:%|％|퍼센트|원|달러|유로|엔|위안|명|개|건|곳|개국|배|포인트|bp|톤|MW|GW|km|㎞|회|차례|兆|億|万)/g;
+  var ART_KO_DATE_RE = /(?:\d{4}년\s?)?\d{1,2}월\s?\d{1,2}일|\d{4}년(?:\s?\d{1,2}월)?|\d{1,2}분기|상반기|하반기|올해|내년|지난해|지난달|이번 달|다음 달|\d+\s?(?:주|개월)\s?(?:이내에?|후|전|만에|뒤|앞당겨|단축해|빨라져|늦어져)/g;
+  var ART_EN_DATE_RE = /\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2}\b|\b\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\b|\bQ[1-4]\b|\b(?:this|next|last)\s+(?:year|month|week)\b/gi;
+  var ART_QUOTE_RE = /[“"「『']([^”"」』']{2,24})[”"」』']/g;
+  var ART_ORG_RE = /(?:[가-힣A-Za-z]{2,10})(?:정부|시청|구청|도청|위원회|은행|공사|공단|협회|그룹|법원|검찰|경찰|대학|병원|연구원|재단|조합|기업|진흥원|센터|시|도|구|군|부|청|처|원)/g;
+  var ART_ORG_STOP = { '우리도': 1, '정도': 1, '이번': 1, '지난': 1, '때문': 1, '는다': 1, '는다는': 1, '라는': 1, '일부': 1, '대부분': 1, '중심': 1, '관심': 1, '결과': 1, '원인': 1, '배경': 1, '기록': 1, '수준': 1, '전체': 1, '목표': 1, '방침': 1, '계획': 1, '내용': 1, '사업': 1, '신청': 1, '자격': 1, '기준': 1 };
+  var ART_GENERIC_KO = { '기자': 1, '뉴스': 1, '속보': 1, '종합': 1, '단독': 1, '사진': 1, '영상': 1, '오늘': 1, '내일': 1, '어제': 1, '관련': 1, '대한': 1, '위해': 1, '통해': 1, '따라': 1, '지난': 1, '이번': 1, '올해': 1, '내년': 1, '가운데': 1, '밝혔다': 1, '말했다': 1, '전했다': 1, '나타났다': 1, '있었다': 1, '한다': 1, '했다': 1, '이다': 1, '된다': 1, '않다': 1, '보다': 1, '모든': 1, '에서': 1, '으로': 1, '에게': 1, '까지': 1, '부터': 1, '거듭': 1, '다시': 1, '관계자': 1, '정부': 1, '사람': 1, '경우': 1, '때문': 1, '대해': 1, '대한': 1, '있는': 1, '없는': 1, '어떤': 1, '무엇': 1, '누구': 1, '언제': 1, '어디': 1, '어떻게': 1, '매우': 1, '가장': 1, '함께': 1 };
+  var ART_EN_STOP = { 'the': 1, 'and': 1, 'for': 1, 'with': 1, 'that': 1, 'this': 1, 'from': 1, 'have': 1, 'will': 1, 'would': 1, 'could': 1, 'should': 1, 'have': 1, 'has': 1, 'had': 1, 'was': 1, 'were': 1, 'are': 1, 'is': 1, 'been': 1, 'being': 1, 'its': 1, 'their': 1, 'they': 1, 'them': 1, 'than': 1, 'then': 1, 'into': 1, 'over': 1, 'under': 1, 'about': 1, 'after': 1, 'before': 1, 'between': 1, 'said': 1, 'says': 1, 'say': 1, 'also': 1, 'more': 1, 'most': 1, 'some': 1, 'such': 1, 'which': 1, 'while': 1, 'when': 1, 'where': 1, 'what': 1, 'who': 1, 'how': 1, 'why': 1, 'not': 1, 'but': 1, 'you': 1, 'your': 1, 'our': 1, 'out': 1, 'off': 1, 'per': 1, 'via': 1, 'new': 1, 'one': 1, 'two': 1, 'may': 1, 'can': 1, 'all': 1, 'any': 1, 'own': 1, 'now': 1, 'just': 1, 'like': 1, 'news': 1, 'report': 1, 'reports': 1, 'year': 1, 'years': 1, 'day': 1, 'days': 1, 'week': 1, 'month': 1, 'today': 1, 'tomorrow': 1, 'yesterday': 1 };
+  var ART_PARTICLE_RE = /(?:에서는|에서도|으로부터|에게서|에게는|이라고는|이라며|이라고|한다는|했다는|입니다|이었어요|했습니다|합니다|한다고|했다고|된다고|한다|했다|된다|이다|이며|이고|이란|이라도|라고|하고|하며|하면|해서|해도|해야|에서|에게|으로|까지|부터|보다|처럼|라도|만큼|대로|조차|마저|밖에|에는|에도|에선|으로는|으로도|로는|로서|로써|에게도|까지는|부터는|들이|들은|들을|들도|들과|들에|들의|으로서|은|는|이|가|을|를|의|에|로|와|과|도|만|께|엔)$/;
+  var ART_VERB_RE = /(?:하는|되는|찾는|누른|줄었다|늘었다|했습니다|합니다|한다|했다|입니다|이다|모든|위한|통한|따른|밝혔다|말했다|전했다|나타났다|있었다|없다|있다|않았다|않는다)$/;
+  var ART_EN_VERBS = { 'launch': 1, 'launches': 1, 'launched': 1, 'launching': 1, 'begin': 1, 'begins': 1, 'began': 1, 'start': 1, 'starts': 1, 'started': 1, 'open': 1, 'opens': 1, 'opened': 1, 'announce': 1, 'announces': 1, 'announced': 1, 'plan': 1, 'plans': 1, 'planned': 1, 'say': 1, 'says': 1, 'said': 1, 'will': 1, 'take': 1, 'takes': 1, 'accept': 1, 'accepts': 1, 'provide': 1, 'provides': 1, 'offer': 1, 'offers': 1, 'cover': 1, 'covers': 1, 'send': 1, 'sends': 1, 'receive': 1, 'receives': 1, 'rise': 1, 'rises': 1, 'fall': 1, 'falls': 1, 'win': 1, 'wins': 1, 'cut': 1, 'cuts': 1, 'hold': 1, 'holds': 1, 'face': 1, 'faces': 1, 'seek': 1, 'seeks': 1, 'urge': 1, 'urges': 1, 'call': 1, 'calls': 1, 'make': 1, 'makes': 1, 'get': 1, 'gets': 1, 'set': 1, 'sets': 1, 'use': 1, 'uses': 1, 'need': 1, 'needs': 1, 'allow': 1, 'allows': 1, 'help': 1, 'helps': 1 };
+
+  function artUniq(arr) {
+    var seen = {}, out = [];
+    (arr || []).forEach(function (x) {
+      var k = String(x || '').trim();
+      if (k && !seen[k]) { seen[k] = 1; out.push(k); }
+    });
+    return out;
+  }
+
+  function artNorm(s) { return String(s || '').toLowerCase().replace(/[^0-9a-z\uac00-\ud7a3]/g, ''); }
+
+  /* Sentence split without regex lookbehind (Safari/iOS safe). */
+  function splitSentences(text) {
+    var s = String(text || '').replace(/\r\n?/g, '\n');
+    var out = [];
+    var buf = '';
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i);
+      if (ch === '\n') {
+        var t0 = buf.replace(/\s+/g, ' ').trim();
+        if (t0) out.push(t0);
+        buf = '';
+        continue;
+      }
+      buf += ch;
+      if (ch === '.' || ch === '!' || ch === '?' || ch === '。' || ch === '!' || ch === '?' || ch === '…') {
+        var nxt = s.charAt(i + 1);
+        if (nxt === '' || /\s/.test(nxt) || nxt === '"' || nxt === '”' || nxt === ')' || nxt === '\'') {
+          var t1 = buf.replace(/\s+/g, ' ').trim();
+          if (t1) out.push(t1);
+          buf = '';
+        }
+      }
+    }
+    var rest = buf.replace(/\s+/g, ' ').trim();
+    if (rest) out.push(rest);
+    return out;
+  }
+
+  function artStem(w) {
+    var x = String(w || '');
+    for (var k = 0; k < 2; k++) {
+      var y = x.replace(ART_PARTICLE_RE, '');
+      if (y === x) break;
+      x = y;
+    }
+    return x;
+  }
+
+  function detectLang(title, body) {
+    var s = String(title || '') + ' ' + String(body || '');
+    var ko = (s.match(/[\uac00-\ud7a3]/g) || []).length;
+    var en = (s.match(/[A-Za-z]/g) || []).length;
+    if (ko + en === 0) return 'ko';
+    return ko / (ko + en) >= 0.2 ? 'ko' : 'en';
+  }
+
+  function categoryOf(text) {
+    var t = String(text || '').toLowerCase();
+    var defs = [
+      ['tech', /ai|인공지능|반도체|로봇|클라우드|데이터|스마트폰|소프트웨어|테크|디지털|플랫폼|챗gpt|빅데이터|앱|it\b|기술/g],
+      ['economy', /주식|증시|금리|환율|세금|연말정산|임금|물가|경제|투자|코인|비트|달러|펀드|예금|무역|수출|gdp|예산|재정|은행|대출|소득|매출|영업이익/g],
+      ['health', /건강|병원|의료|백신|임상|질병|치료|감염|메르스|독감|암\b|의사|간호|환자/g],
+      ['culture', /영화|음악|드라마|아이돌|축제|전시|공연|패션|예능|방송|웹툰|팝|콘서트/g],
+      ['policy', /정부|서울시|국회|법안|개정|정책|지원|신청|사업|공고|모집|위원회|행정|조례|규제|허가|시행|도입|공무원|시민/g],
+      ['life', /생활|요리|여행|쇼핑|반려|날씨|육아|주거|아파트|부동산|교통|지하철|버스|주민/g]
+    ];
+    var best = 'other', bestScore = 0;
+    defs.forEach(function (d) {
+      var m = t.match(d[1]);
+      var sc = m ? m.length : 0;
+      if (sc > bestScore) { bestScore = sc; best = d[0]; }
+    });
+    return bestScore > 0 ? best : 'other';
+  }
+
+  function analyzeArticle(input) {
+    var title = cleanStr(input && input.title, 200);
+    var rawBody = String((input && input.body) || '').replace(/\r\n?/g, '\n');
+    var body = rawBody.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ' ').replace(/[ \t]+/g, ' ').replace(/\n{2,}/g, '\n').trim().slice(0, 12000);
+    if (!body) return null;
+    var flat = body.replace(/\s+/g, ' ');
+    var allText = (title ? title + ' ' : '') + flat;
+    var lang = detectLang(title, flat);
+    var sentences = splitSentences(body).filter(function (x) { return artNorm(x).length >= 6; });
+
+    var nums = artUniq((allText.match(ART_NUM_RE) || []).map(function (x) { return x.replace(/\s+/g, ' ').trim(); })).slice(0, 6);
+    var dates = artUniq((allText.match(ART_KO_DATE_RE) || []).concat(allText.match(ART_EN_DATE_RE) || []).map(function (x) { return x.replace(/\s+/g, ' ').trim(); })).slice(0, 6);
+
+    var quoted = [];
+    var qm, qre = new RegExp(ART_QUOTE_RE.source, 'g');
+    while ((qm = qre.exec(allText)) && quoted.length < 4) {
+      var q = qm[1].replace(/\s+/g, ' ').trim();
+      var qn = artNorm(q);
+      if (qn.length >= 2 && qn.length <= 8) quoted.push(q);
+    }
+    quoted = artUniq(quoted);
+
+    /* organisations / subjects */
+    var orgCount = {}, orgOrder = [];
+    var om, ore = new RegExp(ART_ORG_RE.source, 'g');
+    while ((om = ore.exec(allText))) {
+      var o = om[0];
+      if (o.length < 2 || o.length > 16) continue;
+      if (ART_ORG_STOP[o] || ART_GENERIC_KO[o]) continue;
+      if (!orgCount[o]) { orgCount[o] = 0; orgOrder.push(o); }
+      orgCount[o]++;
+    }
+    var titleHas = function (w) { return title.toLowerCase().indexOf(w.toLowerCase()) >= 0; };
+    var orgs = orgOrder.filter(function (o) { return orgCount[o] >= 2 || titleHas(o); });
+    orgs.sort(function (a, b) { return (orgCount[b] - orgCount[a]) || (orgOrder.indexOf(a) - orgOrder.indexOf(b)); });
+    orgs = orgs.slice(0, 4);
+
+    /* keywords: title-weighted token frequency */
+    function tokensOf(text, weight, into, order) {
+      var parts = String(text || '').split(/[^0-9A-Za-z\uac00-\ud7a3]+/);
+      parts.forEach(function (p0) {
+        var w = p0;
+        if (!w || w.length < 2) return;
+        if (/^\d+$/.test(w)) return;
+        if (/[\uac00-\ud7a3]/.test(w)) {
+          w = artStem(w);
+          if (w.length < 2) return;
+          if (ART_GENERIC_KO[w] || ART_VERB_RE.test(w)) return;
+          if (/^\d/.test(w) && w.length < 3) return;
+        } else {
+          var low = w.toLowerCase();
+          if (low.length < 2 || ART_EN_STOP[low] || ART_EN_VERBS[low]) return;
+          if (low.length > 20) { low = low.slice(0, 20); w = w.slice(0, 20); }
+          w = p0.slice(0, 20);
+        }
+        var key = w.toLowerCase();
+        if (!into[key]) { into[key] = { w: w, score: 0, order: order.n++ }; }
+        into[key].score += weight;
+        if (w.length >= 3 && w.length <= 10) into[key].score += 0.4 * weight;
+      });
+    }
+    var kwMap = {}, ord = { n: 0 };
+    tokensOf(title, 3, kwMap, ord);
+    tokensOf(flat, 1, kwMap, ord);
+    var kws = Object.keys(kwMap).map(function (k) { return kwMap[k]; });
+    kws.sort(function (a, b) { return (b.score - a.score) || (a.order - b.order); });
+    var keywords = kws.slice(0, 10).map(function (x) { return x.w; });
+
+    var cat = categoryOf(allText);
+    var titleTerms = [];
+    var tMap = {}; var tOrd = { n: 0 };
+    tokensOf(title, 1, tMap, tOrd);
+    Object.keys(tMap).sort(function (a, b) { return (tMap[b].score - tMap[a].score) || (tMap[a].order - tMap[b].order); }).forEach(function (k) { titleTerms.push(tMap[k].w); });
+
+    return {
+      lang: lang, title: title, body: body, flat: flat, sentences: sentences,
+      nums: nums, dates: dates, quoted: quoted, orgs: orgs, keywords: keywords, titleTerms: titleTerms.slice(0, 8),
+      category: cat, stats: { chars: flat.length, sentences: sentences.length }
+    };
+  }
+
   window.CS_NEWS = {
     cleanStr: cleanStr,
+    splitSentences: splitSentences,
+    analyzeArticle: analyzeArticle,
+    detectArticleLang: detectLang,
     validHttpsUrl: validHttpsUrl,
     hostOf: hostOf,
     classifyKind: classifyKind,

@@ -79,6 +79,46 @@
       </nav>
 
       <div class="tab-panel" id="panel-start" hidden>
+        <div class="card article-card" id="articleCard">
+          <div class="card-head">
+            <h2 data-i18n="artCardTitle">📰 기사로 바로 카드뉴스 만들기</h2>
+            <p class="hint" data-i18n="artCardHint">기사 제목과 본문을 붙여 넣고 버튼 한 번이면 7장 카드뉴스와 SNS 캡션이 완성됩니다. 원문 문장은 그대로 옮기지 않고 새 문장으로 재구성합니다.</p>
+          </div>
+          <label class="field">
+            <span data-i18n="artHeadlineLabel">기사 제목 (선택)</span>
+            <input id="artTitle" type="text" maxlength="200" data-i18n-placeholder="artHeadlinePh" autocomplete="off">
+          </label>
+          <label class="field">
+            <span data-i18n="artBodyLabel">기사 본문 / 요약 붙여넣기</span>
+            <textarea id="artBody" class="art-body-input" rows="8" maxlength="8000" data-i18n-placeholder="artBodyPh"></textarea>
+          </label>
+          <div class="grid-2">
+            <label class="field"><span data-i18n="artSourceLabel">출처 매체명 (선택)</span><input id="artSource" type="text" maxlength="40" data-i18n-placeholder="artSourcePh" autocomplete="off"></label>
+            <label class="field"><span data-i18n="artUrlLabel">원문 링크 (선택, https://)</span><input id="artUrl" type="url" maxlength="300" placeholder="https://..." autocomplete="off"></label>
+          </div>
+          <label class="field">
+            <span data-i18n="artThemeLabel">테마</span>
+            <select id="artTheme"></select>
+          </label>
+          <div class="row wrap">
+            <button id="btnArticleMake" class="btn primary art-make" type="button">✨ <span data-i18n="artMakeBtn">기사로 카드뉴스 바로 만들기</span></button>
+            <span id="artStatus" class="status-line" role="status"></span>
+          </div>
+          <div id="artResult" class="art-result" hidden>
+            <div class="art-badges">
+              <span id="artSafeBadge" class="art-badge safe">🛡️ 원문 복붙 0 · 표절 검사 PASS</span>
+              <span id="artAppliedBadge" class="art-badge applied" hidden>✅ 편집기로 적용됨</span>
+            </div>
+            <p id="artResultMeta" class="hint"></p>
+            <ul id="artThumbs" class="sim-thumbs"></ul>
+            <div class="art-caption-head">
+              <strong data-i18n="artCaptionTitle">복붙용 캡션 + 해시태그</strong>
+              <button id="btnArtCopy" class="btn small" type="button">📋 <span data-i18n="artCopyBtn">캡션 복사</span></button>
+            </div>
+            <pre id="artCaption" class="art-caption" tabindex="0"></pre>
+          </div>
+        </div>
+
         <div class="card">
           <div class="card-head">
             <h2 data-i18n="startTitle">새로운 시작</h2>

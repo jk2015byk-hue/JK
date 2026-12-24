@@ -364,6 +364,22 @@ button { cursor: pointer; }
 .relay-card[open] summary { margin-bottom: 8px; }
 .feed-status-bad { color: var(--ui-danger); }
 
+/* ───────── v2.2: article → card news ───────── */
+.article-card { border-color: rgba(108, 92, 231, 0.35); background: linear-gradient(180deg, rgba(108, 92, 231, 0.07), rgba(255, 255, 255, 0) 140px), var(--ui-panel); }
+.article-card .card-head h2 { font-size: 16px; }
+.art-body-input { min-height: 190px; line-height: 1.55; resize: vertical; }
+.btn.art-make, .art-make { min-height: 44px; padding-left: 16px; padding-right: 16px; }
+.art-result { margin-top: 14px; border: 1px solid var(--ui-line2); border-radius: 14px; padding: 12px; background: var(--ui-panel2); }
+.art-badges { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin-bottom: 6px; }
+.art-badge { display: inline-flex; align-items: center; min-height: 26px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap; }
+.art-badge.safe { background: #E7F6EE; color: #0B7A55; border: 1px solid rgba(14, 159, 110, 0.3); }
+.art-badge.applied { background: var(--ui-soft); color: var(--ui-brand); border: 1px solid rgba(108, 92, 231, 0.3); }
+.art-badge.warn { background: #FFF3DC; color: #9A6400; border: 1px solid #F0B463; }
+.art-copy-proxy { position: fixed; left: -9999px; top: 0; opacity: 0; pointer-events: none; }
+.art-caption-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 12px 0 6px; font-size: 13px; }
+.art-caption { margin: 0; padding: 10px 12px; border-radius: 12px; background: #fff; border: 1px solid var(--ui-line); font: inherit; font-size: 12px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; max-height: 280px; overflow: auto; user-select: text; -webkit-user-select: text; }
+.art-result .sim-thumbs { margin-top: 6px; }
+
 /* ───────── responsive ───────── */
 @media (max-width: 960px) {
   .app { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "editor"; padding: 12px 12px 26px; gap: 14px; }
@@ -413,6 +429,8 @@ button { cursor: pointer; }
   .toast-action { min-height: 40px; padding: 10px 4px; }
   .q-actions .btn { min-height: 40px; padding: 8px 12px; }
   .feed-acts .btn, #btnFeedRefresh, .fallback-box .btn, .btn.top5, .relay-card summary { min-height: 44px; }
+  .art-make, #btnArticleMake { min-height: 44px; }
+  .art-body-input { min-height: 200px; font-size: 16px; }
   .feed-acts .btn { padding: 8px 12px; }
   .field input[type="text"], .field input[type="url"], .field input[type="number"], .field input[type="password"], .field select, .key-row .btn { min-height: 44px; }
   .project-title { min-height: 44px; }

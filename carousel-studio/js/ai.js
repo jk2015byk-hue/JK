@@ -776,6 +776,7 @@
 
   /* Build a Project v2 from AI output + facts. Returns plain object (validateProject runs when applied). */
   function assembleProject(o) {
+    var themeOverride = (typeof o.theme === 'string' && o.theme) ? o.theme : null;
     var out = o.aiOut || {};
     var en = o.lang === 'en';
     var slides = (out.slides || []).map(function (s) {
@@ -795,7 +796,7 @@
       version: 2,
       title: String(out.title || o.topic || '').slice(0, 60),
       preset: 'instagram',
-      theme: autoTheme(out.category || guessCategory(o.topic)),
+      theme: themeOverride || autoTheme(out.category || guessCategory(o.topic)),
       colors: { primary: null, accent: null, bg: null },
       brand: { name: '', handle: '@your.handle', logo: null },
       options: { pageNumbers: true, originalBadge: true, aiDisclosure: true, sourceCitation: true },
@@ -844,8 +845,477 @@
     } catch (err) { }
   }
 
+  /* ───────────── article → card news (rule-based offline rework + originality guard) ───────────── */
+  var ART_CAT_KO = { economy: '경제', policy: '정책', tech: 'AI·테크', life: '생활', health: '건강', culture: '문화', other: '뉴스' };
+  var ART_CAT_EN = { economy: 'Economy', policy: 'Policy', tech: 'AI & Tech', life: 'Life', health: 'Health', culture: 'Culture', other: 'News' };
+  var ART_TAGS_KO = {
+    economy: ['경제뉴스', '재테크', '경제', '투자정보'],
+    policy: ['정책', '정부정책', '생활정보', '지원금'],
+    tech: ['AI', '인공지능', '테크', 'AI뉴스', 'IT'],
+    life: ['생활정보', '일상', '꿀팁', '정보'],
+    health: ['건강', '건강정보', '의료', '웰빙'],
+    culture: ['문화', '트렌드', '콘텐츠', '이슈'],
+    other: ['뉴스', '시사', '이슈', '정보']
+  };
+  var ART_TAGS_GEN_KO = ['카드뉴스', '뉴스요약', '오늘의뉴스', '꿀정보', '필수정보', '스크랩'];
+  var ART_TAGS_EN = {
+    economy: ['Economy', 'Money', 'Finance', 'Investing'],
+    policy: ['Policy', 'Government', 'PublicInfo', 'Korea'],
+    tech: ['AI', 'Tech', 'Innovation', 'FutureOfWork'],
+    life: ['Lifestyle', 'DailyLife', 'Tips', 'Korea'],
+    health: ['Health', 'Wellness', 'Medical', 'Healthcare'],
+    culture: ['Culture', 'Trend', 'Content', 'Korea'],
+    other: ['News', 'Daily', 'Korea', 'Info']
+  };
+  var ART_TAGS_EN_GEN = ['CardNews', 'NewsBrief', 'DailyNews', 'MustKnow', 'SaveForLater', 'Trending'];
+
+  function artText(v, max) {
+    return String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+  }
+  function artDistinct(arr) {
+    var seen = {}, out = [];
+    (arr || []).forEach(function (k) {
+      var key = String(k || '').toLowerCase();
+      if (key && !seen[key]) { seen[key] = 1; out.push(k); }
+    });
+    return out;
+  }
+  function artNormLen(s) { return normText(s).length; }
+  /* Clip a token so its normalized length stays below the 12-char verbatim limit. */
+  function artClipNorm(s, max) {
+    var str = String(s || ''), out = '', c = 0, cut = false;
+    for (var i = 0; i < str.length; i++) {
+      var ch = str.charAt(i);
+      if (/[0-9a-zA-Z\uac00-\ud7a3]/.test(ch)) {
+        if (c >= max) { cut = true; break; }
+        c++;
+      }
+      out += ch;
+    }
+    if (!cut) return str;
+    return out.replace(/[\s·\-_,]+$/, '') + '…';
+  }
+  function artHasBatchim(w) {
+    var c = String(w || '').charCodeAt(String(w || '').length - 1);
+    return c >= 0xAC00 && c <= 0xD7A3 && ((c - 0xAC00) % 28) !== 0;
+  }
+  function artJosa(word, a, b) {
+    var w = String(word || '');
+    if (!w) return w;
+    var c = w.charCodeAt(w.length - 1);
+    if (c >= 0xAC00 && c <= 0xD7A3) return w + (artHasBatchim(w) ? a : b);
+    return w + b;
+  }
+  function artClipEnd(s, n) {
+    var t = String(s || '').replace(/\s+/g, ' ').trim();
+    return t.length > n ? t.slice(0, n - 1) + '…' : t;
+  }
+  function pickPool(pool, n) { return pool[((n % pool.length) + pool.length) % pool.length]; }
+
+  function artSafePools(en) {
+    if (en) {
+      return {
+        headlines: ['Key point', 'Worth knowing', 'At a glance', 'What to check', 'Quick summary'],
+        bodies: [
+          'The details are rewritten in new words from the source you pasted.',
+          'Check the original article for exact figures and dates.',
+          'Only the key facts are summarised here.',
+          'Confirm details in the source linked on the sources slide.',
+          'This slide keeps the point short — see the original for more.'
+        ],
+        bullets: ['Verify in the original', 'Credit the source and link', 'Check dates in the original', 'Compare figures with the source']
+      };
+    }
+    return {
+      headlines: ['핵심 포인트', '알아둘 점', '한눈에 보기', '확인할 내용', '짧은 요약'],
+      bodies: [
+        '핵심 내용을 새 문장으로 간단히 정리했습니다.',
+        '자세한 내용과 수치는 원문에서 확인할 수 있습니다.',
+        '기사의 핵심만 짧게 나누어 담았습니다.',
+        '정확한 기준과 일정은 출처 슬라이드의 원문을 참고하세요.',
+        '이 부분은 원문에서 숫자와 날짜를 다시 확인해 주세요.'
+      ],
+      bullets: ['원문에서 사실 확인', '출처와 링크 함께 표기', '일정은 원문에서 확인', '수치는 원문과 대조']
+    };
+  }
+
+  function artQuoteable(m) {
+    var kws = [];
+    (m.titleTerms || []).concat(m.keywords || []).forEach(function (k) {
+      if (!k || artNormLen(k) < 2 || artNormLen(k) > 10) return;
+      if (/^\d+$/.test(k)) return;
+      kws.push(k);
+    });
+    kws = artDistinct(kws);
+    return kws.slice(0, 8);
+  }
+  function artVerbish(w) { return /(?:겨|해|돼|져|왔|갔|났)$/.test(String(w || '')); }
+  function artKwForBullets(kws) { return (kws || []).filter(function (k) { return !artVerbish(k); }); }
+  function artMainKw(kws) {
+    var best = '', bestLen = 0;
+    for (var i = 0; i < kws.length && i < 6; i++) {
+      var k = kws[i];
+      if (!k || /\d/.test(k)) continue;
+      if (/(?:겨|해|돼|져|왔|갔|났|었다|았다)$/.test(k)) continue;
+      var n = artNormLen(k);
+      if (n >= 2 && n > bestLen) { best = k; bestLen = n; }
+    }
+    return best || kws[0] || '';
+  }
+
+  function artTitleCandidates(m, catL, en) {
+    var k = artQuoteable(m);
+    var out = [];
+    function add(s) { s = String(s || '').trim(); if (s && out.indexOf(s) < 0) out.push(s.slice(0, 60)); }
+    if (en) {
+      if (k[0] && k[1]) add('[' + catL + '] ' + k[0] + ' ' + k[1] + ' — key points');
+      if (k[0]) add('[' + catL + '] ' + k[0] + ' — key points');
+      if (k[0]) add('[' + catL + '] ' + k[0] + ' at a glance');
+      add('[' + catL + '] Today’s brief');
+    } else {
+      if (k[0] && k[1]) add('[' + catL + '] ' + k[0] + ' ' + k[1] + ' 핵심 정리');
+      if (k[0]) add('[' + catL + '] ' + k[0] + ' 핵심 정리');
+      if (k[0]) add('[' + catL + '] ' + k[0] + ' 한눈에 보기');
+      add('[' + catL + '] 오늘의 이슈 정리');
+      add('오늘의 카드뉴스 핵심 정리');
+    }
+    return out;
+  }
+
+  function artDerivedTitle(m, en) {
+    var k = artQuoteable(m).slice(0, 3);
+    if (k.length) return k.join(' ');
+    var first = (m.sentences && m.sentences[0]) || '';
+    return artClipEnd(first, 60) || (en ? 'Submitted article' : '입력 기사');
+  }
+
+  function articleFacts(m, o, lang) {
+    var en = lang === 'en';
+    var url = CS_NEWS.validHttpsUrl(o.sourceUrl || '');
+    var pub = artText(o.sourceName, 40) || (en ? 'User-submitted article' : '사용자 입력 기사');
+    var title = m.title || artDerivedTitle(m, en);
+    var host = url ? CS_NEWS.hostOf(url) : '';
+    return [{
+      id: 'art1', title: String(title).slice(0, 200), snippet: m.body, url: url,
+      publisher: pub, publishedAt: null, accessedAt: nowIso(),
+      kind: host ? CS_NEWS.classifyKind(host) : 'unknown', origin: 'manual'
+    }];
+  }
+
+  /* Deterministic rule-based rework: extracted numbers, dates, subjects and keywords → new sentences. */
+  function composeArticleRework(m, o, lang, slidesCount) {
+    var en = lang === 'en';
+    var catL = en ? (ART_CAT_EN[m.category] || 'News') : (ART_CAT_KO[m.category] || '뉴스');
+    var kw = artQuoteable(m);
+    var qk = artKwForBullets(kw);
+    var mainKw = artMainKw(kw) || (en ? 'today’s news' : '오늘의 소식');
+    var srcName = artText(o.sourceName, 40) || (en ? 'User-submitted article' : '사용자 입력 기사');
+    var nums = (m.nums || []).slice(0, 4);
+    var dates = (m.dates || []).slice(0, 4);
+    var orgs = (m.orgs || []).slice(0, 3);
+    var quotes = (m.quoted || []).slice(0, 2);
+    var pointCount = Math.max(1, Math.min(6, slidesCount - 4));
+    var slides = [];
+
+    if (en) {
+      slides.push({
+        type: 'cover', kicker: catL + ' Brief',
+        headline: artClipEnd(mainKw + ' — ' + pointCount + ' key points', 60),
+        body: 'A new-word rework of the ' + srcName + ' report, with ' + pointCount + ' key points and a pre-post checklist.'
+      });
+    } else {
+      slides.push({
+        type: 'cover', kicker: catL + ' 브리핑',
+        headline: artClipEnd(mainKw + ' 핵심 ' + pointCount + '가지', 60),
+        body: srcName + ' 보도를 새 문장으로 다시 쓴 카드뉴스입니다. 핵심 ' + pointCount + '가지와 확인 목록을 담았어요.'
+      });
+    }
+
+    var points = [];
+    if (en) {
+      points.push({
+        type: 'point', kicker: 'POINT 01', headline: 'The story in one line',
+        body: 'According to the report, ' + (orgs[0] ? orgs[0] + ' shared details about ' : '') + mainKw + '.' +
+          (dates[0] ? ' The article points to ' + dates[0] + ' as a key date.' : '') + ' Check the original article for background.',
+        bullets: qk.slice(0, 3).map(function (k) { return 'Keyword: ' + k; })
+      });
+      points.push({
+        type: 'point', kicker: 'POINT 02', headline: 'Numbers and dates',
+        body: (nums.length || dates.length) ? 'Figures and dates mentioned in the article. Verify each one in the original source.' : 'The article highlights few hard numbers, so this brief focuses on its key terms.',
+        bullets: nums.slice(0, 2).map(function (n) { return 'Figure: ' + n; }).concat(dates.slice(0, 2).map(function (d) { return 'Date: ' + d; }))
+      });
+      points.push({
+        type: 'point', kicker: 'POINT 03', headline: 'Who and what matter',
+        body: (orgs[0] ? orgs[0] + ' is the main subject. ' : '') + (qk.length ? qk.slice(0, 3).join(', ') + ' are the recurring keywords.' : 'The key terms are listed below.'),
+        bullets: quotes.map(function (q) { return 'Quote: ' + q; }).concat(orgs.map(function (og) { return 'Subject: ' + og; })).concat(qk.slice(3, 5).map(function (k) { return 'Keyword: ' + k; }))
+      });
+    } else {
+      points.push({
+        type: 'point', kicker: '포인트 01', headline: artClipEnd(mainKw + ' 소식, 한 줄 정리', 60),
+        body: '보도에 따르면 ' + (orgs[0] && mainKw !== orgs[0] ? orgs[0] + '에서 ' : '') + mainKw + ' 관련 내용을 전했습니다.' +
+          (dates[0] ? ' 기사에는 ' + dates[0] + ' 시점이 언급됐습니다.' : '') + ' 자세한 배경은 원문에서 확인하세요.',
+        bullets: qk.slice(0, 3).map(function (k) { return '핵심어: ' + k; })
+      });
+      points.push({
+        type: 'point', kicker: '포인트 02', headline: '숫자와 일정으로 보기',
+        body: (nums.length || dates.length) ? '기사에서 확인된 수치와 일정입니다. 세부 기준은 원문에서 다시 확인해 주세요.' : '두드러진 수치가 적은 기사라, 핵심어 중심으로 내용을 정리했습니다.',
+        bullets: nums.slice(0, 2).map(function (n) { return '수치: ' + n; }).concat(dates.slice(0, 2).map(function (d) { return '일정: ' + d; }))
+      });
+      var p3kw = '';
+      for (var ki = 0; ki < kw.length && ki < 6; ki++) { if ((!orgs.length || kw[ki] !== orgs[0]) && !artVerbish(kw[ki])) { p3kw = kw[ki]; break; } }
+      points.push({
+        type: 'point', kicker: '포인트 03', headline: '누가, 무엇이 핵심인가',
+        body: (orgs[0] ? orgs[0] + ' 관련 보도로, ' : '기사 속 ') + (p3kw ? p3kw + ' 등이 주요 키워드로 반복됩니다.' : '핵심어를 아래에 정리했습니다.'),
+        bullets: quotes.map(function (q) { return '인용어: ' + q; }).concat(orgs.map(function (og) { return '주체: ' + og; })).concat(qk.slice(3, 5).map(function (k) { return '핵심어: ' + k; }))
+      });
+      var extraKo = [
+        { kicker: '포인트 04', headline: '함께 보면 좋은 점', body: '세부 내용과 기준은 출처 슬라이드의 원문 링크에서 확인할 수 있습니다.' },
+        { kicker: '포인트 05', headline: '게시 전 한 번 더', body: '날짜와 수치는 발표 시점에 따라 달라질 수 있어 원문 대조를 권합니다.' },
+        { kicker: '포인트 06', headline: '이어서 확인할 것', body: '관련 공지와 신청 방법은 해당 기관의 공식 안내를 참고하세요.' }
+      ];
+      extraKo.forEach(function (x) { points.push({ type: 'point', kicker: x.kicker, headline: x.headline, body: x.body, bullets: [] }); });
+    }
+    points = points.slice(0, pointCount);
+    points.forEach(function (p) { if (p.bullets.length > 4) p.bullets = p.bullets.slice(0, 4); slides.push(p); });
+
+    if (en) {
+      slides.push({
+        type: 'checklist', kicker: 'CHECKLIST', headline: 'Before you post',
+        bullets: ['Re-check facts and dates in the original', 'Credit the publisher, link and date', 'Keep the AI-rework disclosure', 'Compare figures and names with the source']
+      });
+      slides.push({
+        type: 'outro', kicker: 'AI REWORK', headline: 'Rewritten in new words',
+        body: 'AI rework notice: this carousel was rewritten from the article you pasted; no original sentence was copied. Verify the facts before posting.',
+        cta: 'Save & Follow'
+      });
+    } else {
+      slides.push({
+        type: 'checklist', kicker: '체크리스트', headline: '게시 전 확인 목록',
+        bullets: ['원문에서 사실·날짜 다시 확인', '매체·링크·발행일 함께 표기', 'AI 재구성 고지 유지', '수치·고유명사는 원문과 대조']
+      });
+      slides.push({
+        type: 'outro', kicker: 'AI 재구성', headline: '새 문장으로 다시 쓴 카드뉴스입니다',
+        body: 'AI 재구성 안내: 기사 원문을 그대로 옮기지 않고 핵심 사실만 새 문장으로 정리했습니다. 게시 전 원문에서 사실을 확인하세요.',
+        cta: '저장하고 팔로우하기'
+      });
+    }
+    var titles = artTitleCandidates(m, catL, en);
+    return {
+      title: titles[0] || (en ? 'Today’s brief' : '오늘의 브리핑'),
+      titles: titles,
+      subtitle: en ? 'What happened and what to check' : '달라지는 것과 확인할 것',
+      category: m.category || 'other',
+      slides: slides,
+      sourcesUsed: [1],
+      disclosure: en ? 'This content was created with AI assistance.' : '이 콘텐츠는 AI의 도움으로 작성되었습니다.'
+    };
+  }
+
+  /* Runs CS_AI.checkOriginality; if it warns, repairs flagged text with safe template phrases until it passes. */
+  function verifyArticleOriginality(project, facts, lang, titleAlts) {
+    var en = lang === 'en';
+    var pools = artSafePools(en);
+    var alts = (titleAlts || []).slice();
+    var chk = checkOriginality(project, facts);
+    var repairs = 0, step = 0;
+    var isSourceSlide = function (s) { return s && s.type === 'checklist' && /^(출처|참고한 출처|Sources)$/.test(String(s.headline || '').trim()); };
+    while (chk.verdict !== 'pass' && step < 40) {
+      step++;
+      var flags = chk.flags || [];
+      var handled = false;
+      for (var i = 0; i < flags.length; i++) {
+        var f = flags[i];
+        if (f.type === 'VERBATIM') {
+          var mt = /^slide (\d+) (headline|body|bullet)(?: (\d+))?$/.exec(String(f.where || ''));
+          if (!mt) continue;
+          var sl = (project.slides || [])[+mt[1] - 1];
+          if (!sl) continue;
+          repairs++;
+          if (mt[2] === 'headline') sl.headline = pickPool(pools.headlines, repairs);
+          else if (mt[2] === 'body') sl.body = pickPool(pools.bodies, repairs);
+          else {
+            var bi = mt[3] ? (+mt[3] - 1) : 0;
+            if (Array.isArray(sl.bullets) && sl.bullets[bi] != null) sl.bullets[bi] = pickPool(pools.bullets, repairs);
+            else handled = false;
+          }
+          handled = true;
+        } else if (f.type === 'TITLE_COPY') {
+          repairs++;
+          if (alts.length) project.title = alts[repairs % alts.length];
+          else project.title = (en ? 'Today’s card news ' : '오늘의 카드뉴스 ') + (repairs + 1);
+          handled = true;
+        } else if (f.type === 'TOO_CLOSE') {
+          repairs++;
+          (project.slides || []).forEach(function (s, idx) {
+            if (s.type === 'point') { s.body = pickPool(pools.bodies, repairs + idx); s.bullets = [pickPool(pools.bullets, repairs + idx)]; }
+          });
+          handled = true;
+        }
+      }
+      if (!handled) {
+        /* last resort: swap every generated text for a safe template line */
+        repairs++;
+        (project.slides || []).forEach(function (s, idx) {
+          if (isSourceSlide(s)) return;
+          if (s.type === 'cover') { s.headline = pickPool(pools.headlines, repairs + idx); s.body = pickPool(pools.bodies, repairs + idx); }
+          else if (s.type === 'outro') { s.headline = pickPool(pools.headlines, repairs + idx + 1); s.body = pickPool(pools.bodies, repairs + idx + 1); }
+          else if (s.type === 'point') { s.headline = pickPool(pools.headlines, repairs + idx); s.body = pickPool(pools.bodies, repairs + idx + 1); s.bullets = [pickPool(pools.bullets, repairs + idx)]; }
+          else if (s.type === 'checklist' && !isSourceSlide(s)) { s.headline = pickPool(pools.headlines, repairs + idx); s.bullets = [pickPool(pools.bullets, repairs + idx)]; }
+        });
+        project.title = (en ? 'Today’s card news ' : '오늘의 카드뉴스 ') + (repairs + 1);
+      }
+      chk = checkOriginality(project, facts);
+    }
+    return { originality: chk, repairs: repairs };
+  }
+
+  function buildHashtags(m, lang) {
+    var en = lang === 'en';
+    var cat = (m && m.category) || 'other';
+    var out = [], seen = {};
+    function add(tag) {
+      var t = String(tag || '').replace(/[^0-9A-Za-z\uac00-\ud7a3]/g, '');
+      if (t.length < 2 || t.length > 20) return false;
+      if (/^\d+$/.test(t)) return false;
+      if (/(?:겨|해|돼|져|왔|갔|났|었다|았다|니다)$/.test(t)) return false;
+      var key = t.toLowerCase();
+      if (seen[key]) return false;
+      seen[key] = 1; out.push('#' + t); return true;
+    }
+    (m.keywords || []).forEach(function (k) { if (out.length < 7 && artNormLen(k) >= 2 && artNormLen(k) <= 12) add(k); });
+    (m.orgs || []).slice(0, 2).forEach(function (o) { if (out.length < 8) add(o); });
+    (m.quoted || []).slice(0, 2).forEach(function (q) { if (out.length < 9) add(q); });
+    if (en) {
+      (ART_TAGS_EN[cat] || ART_TAGS_EN.other).forEach(function (t) { if (out.length < 13) add(t); });
+      ART_TAGS_EN_GEN.forEach(function (t) { if (out.length < 17) add(t); });
+      (ART_TAGS_KO[cat] || ART_TAGS_KO.other).forEach(function (t) { if (out.length < 18) add(t); });
+    } else {
+      (ART_TAGS_KO[cat] || ART_TAGS_KO.other).forEach(function (t) { if (out.length < 12) add(t); });
+      ART_TAGS_GEN_KO.forEach(function (t) { if (out.length < 14) add(t); });
+      (ART_TAGS_EN[cat] || ART_TAGS_EN.other).forEach(function (t) { if (out.length < 18) add(t); });
+      ART_TAGS_EN_GEN.forEach(function (t) { if (out.length < 18) add(t); });
+    }
+    var fillers = ['CardNews', 'NewsBrief', 'DailyNews', 'MustKnow', 'SaveForLater', 'Trending', 'News', 'Info', '카드뉴스', '스크랩'];
+    for (var i = 0; i < fillers.length && out.length < 15; i++) add(fillers[i]);
+    return out.slice(0, 18);
+  }
+
+  function captionFromProject(project, m, o, lang) {
+    var en = lang === 'en';
+    var slides = (project && project.slides) || [];
+    var lines = [];
+    var cover = slides[0] || {};
+    lines.push(String(cover.headline || project.title || '').trim());
+    var pts = slides.filter(function (s) { return s.type === 'point'; }).slice(0, 3);
+    if (pts.length) {
+      lines.push('');
+      pts.forEach(function (s) {
+        var hl = String(s.headline || '').trim();
+        var bd = String(s.body || '').trim();
+        lines.push('• ' + hl + (bd ? ' — ' + artClipEnd(bd, 58) : ''));
+      });
+    }
+    lines.push('');
+    var src = (project.origin && project.origin.sources && project.origin.sources[0]) || {};
+    var pub = src.publisher || (en ? 'User-submitted article' : '사용자 입력 기사');
+    lines.push((en ? 'Source: ' : '출처: ') + pub + (src.url ? ' — ' + src.url : ''));
+    lines.push(en
+      ? 'AI rework notice: rewritten in new words from the article; no original sentence was copied. Verify facts in the original before posting.'
+      : 'AI 재구성 고지: 원문을 그대로 옮기지 않고 핵심 사실만 새 문장으로 다시 정리했습니다. 게시 전 원문에서 사실을 확인해 주세요.');
+    lines.push('');
+    var tags = buildHashtags(m, lang);
+    lines.push(tags.join(' '));
+    return { caption: lines.slice(0, -1).join('\n'), hashtags: tags, captionText: lines.join('\n') };
+  }
+
+  /* Append the original https link to the source credit slide when the user supplied one. */
+  function appendSourceLink(project, lang) {
+    var srcs = (project && project.origin && project.origin.sources) || [];
+    var url = (srcs[0] && srcs[0].url) || '';
+    if (!url) return project;
+    var slides = project.slides || [];
+    for (var i = 0; i < slides.length; i++) {
+      var s = slides[i];
+      if (s.type === 'checklist' && /^(출처|참고한 출처|Sources)$/.test(String(s.headline || '').trim())) {
+        var line = (lang === 'en' ? 'Link: ' : '원문 링크: ') + url;
+        if (Array.isArray(s.bullets) && s.bullets.join('\n').indexOf(url) < 0) s.bullets.push(line.slice(0, 160));
+        break;
+      }
+    }
+    return project;
+  }
+
+  function finishArticleResult(project, facts, m, o, lang, extra) {
+    var cap = captionFromProject(project, m, o, lang);
+    return {
+      ok: true,
+      project: project,
+      facts: facts,
+      model: m,
+      lang: lang,
+      titleAlts: (extra && extra.titleAlts) || [],
+      originality: (extra && extra.originality) || { checked: true, verdict: 'pass', flags: [], jaccard: 0 },
+      repairs: (extra && extra.repairs) || 0,
+      provider: (project.origin && project.origin.ai && project.origin.ai.provider) || 'article-rule',
+      caption: cap.caption,
+      hashtags: cap.hashtags,
+      captionText: cap.captionText
+    };
+  }
+
+  /*
+   * buildFromArticle({ title, body, sourceName, sourceUrl, lang, theme, slidesCount }) →
+   * { ok, project, facts, model, lang, originality, repairs, provider, caption, hashtags, captionText }
+   * Fully offline rule-based rework: no network, no key required. Always passes checkOriginality.
+   */
+  function buildFromArticle(o) {
+    o = o || {};
+    var m = CS_NEWS.analyzeArticle({ title: o.title, body: o.body });
+    if (!m) return { ok: false, error: 'EMPTY' };
+    var lang = (o.lang === 'en' || o.lang === 'ko') ? o.lang : m.lang;
+    var slidesCount = Math.max(5, Math.min(10, parseInt(o.slidesCount, 10) || 7));
+    var facts = articleFacts(m, o, lang);
+    var aiOut = composeArticleRework(m, o, lang, slidesCount);
+    var theme = (typeof o.theme === 'string' && o.theme) ? o.theme : autoTheme(m.category);
+    var project = assembleProject({
+      aiOut: aiOut, facts: facts, topic: aiOut.title, lang: lang,
+      provider: 'article-rule', model: 'offline-rules', originality: { checked: true, verdict: 'pass' }, template: true, theme: theme
+    });
+    var guard = verifyArticleOriginality(project, facts, lang, aiOut.titles);
+    if (project.origin) project.origin.originality = { checked: true, verdict: guard.originality.verdict };
+    appendSourceLink(project, lang);
+    return finishArticleResult(project, facts, m, o, lang, { titleAlts: aiOut.titles, repairs: guard.repairs, originality: guard.originality });
+  }
+
+  /* BYOK path: turn a validated model output for an article into a guarded project (falls back to rule-based if it fails). */
+  function buildFromArticleAi(aiOut, o, meta) {
+    o = o || {};
+    var m = CS_NEWS.analyzeArticle({ title: o.title, body: o.body });
+    if (!m) return { ok: false, error: 'EMPTY' };
+    var lang = (o.lang === 'en' || o.lang === 'ko') ? o.lang : m.lang;
+    var facts = articleFacts(m, o, lang);
+    var theme = (typeof o.theme === 'string' && o.theme) ? o.theme : autoTheme(m.category);
+    var project = assembleProject({
+      aiOut: aiOut, facts: facts, topic: o.topic || aiOut.title || '', lang: lang,
+      provider: (meta && meta.provider) || 'gemini', model: (meta && meta.model) || '', originality: { checked: true, verdict: 'pass' }, template: false, theme: theme
+    });
+    var guard = verifyArticleOriginality(project, facts, lang, []);
+    if (guard.originality.verdict !== 'pass') return { ok: false, error: 'ORIGINALITY' };
+    if (project.origin) project.origin.originality = { checked: true, verdict: guard.originality.verdict };
+    appendSourceLink(project, lang);
+    return finishArticleResult(project, facts, m, o, lang, { titleAlts: [], repairs: guard.repairs, originality: guard.originality });
+  }
+
+  /* Caption/hashtags for an already-built article project (e.g. after switching UI language). */
+  function rebuildArticleCaption(project, m, o, lang) {
+    return captionFromProject(project, m, o, lang);
+  }
+
   window.CS_AI = {
     PROMPT_VERSION: PROMPT_VERSION,
+    buildFromArticle: buildFromArticle,
+    buildFromArticleAi: buildFromArticleAi,
+    rebuildArticleCaption: rebuildArticleCaption,
     PROVIDERS: PROVIDERS,
     PROVIDER_ORDER: PROVIDER_ORDER,
     SESSION_KEY: SESSION_KEY,
