@@ -1,247 +1,247 @@
 {
  "version": 1,
  "month": "2026-12",
- "updatedAt": "2026-12-24T03:17:58Z",
+ "updatedAt": "2026-12-24T04:12:19Z",
  "items": [
   {
-   "id": "20261224-world-aa4245",
+   "id": "20261224-world-74412d",
    "lang": "ko",
-   "title": "글로벌 브리핑: 사형집행",
+   "title": "[글로벌] 대러 무기 공급 중단",
    "publishDate": "2026-12-24",
-   "url": "https://www.yna.co.kr/view/AKR20261224076300009",
-   "path": "feed/20261224-world-aa4245.json"
+   "url": "https://www.yna.co.kr/view/AKR20261224081300009",
+   "path": "feed/20261224-world-74412d.json"
   },
   {
-   "id": "20261224-world-381d43",
-   "lang": "ko",
-   "title": "글로벌 브리핑: 경쟁력",
-   "publishDate": "2026-12-24",
-   "url": "https://www.yna.co.kr/view/AKR20261224076800001",
-   "path": "feed/20261224-world-381d43.json"
-  },
-  {
-   "id": "20261224-us-christmas-36e1d4",
+   "id": "20261224-stake-golden-f246c4",
    "lang": "en",
-   "title": "Life brief: US",
+   "title": "Stake in Warriors Proprietor Valued",
    "publishDate": "2026-12-24",
-   "url": "https://www.bbc.co.uk/news/articles/ckgjj77x61neo?at_medium=RSS&at_campaign=rss",
-   "path": "feed/20261224-us-christmas-36e1d4.json"
+   "url": "https://www.cnbc.com/2026/12/23/stake-in-golden-state-warriors-parent-company-being-sold-for-about-11-billion-valuation.html",
+   "path": "feed/20261224-stake-golden-f246c4.json"
   },
   {
-   "id": "20261224-us-china-46d73c",
+   "id": "20261224-spacex-26538d",
    "lang": "en",
-   "title": "World brief: US",
+   "title": "SpaceX Reviews 'widespread' Unapproved Drone Use in Ukraine",
    "publishDate": "2026-12-24",
-   "url": "https://www.bbc.co.uk/news/articles/cwr55m6j35r9o?at_medium=RSS&at_campaign=rss",
-   "path": "feed/20261224-us-china-46d73c.json"
+   "url": "https://www.cnbc.com/2026/12/23/spacex-starlink-ukraine-drone-use.html",
+   "path": "feed/20261224-spacex-26538d.json"
   },
   {
-   "id": "20261224-ukraine-c585be",
+   "id": "20261224-south-koreas-fc78e5",
    "lang": "en",
-   "title": "AI & Tech brief: Ukraine",
+   "title": "South Korea's 'split of a Lifetime' Closes",
    "publishDate": "2026-12-24",
-   "url": "https://www.bbc.co.uk/news/articles/cxyvv777r1rdo?at_medium=RSS&at_campaign=rss",
-   "path": "feed/20261224-ukraine-c585be.json"
+   "url": "https://www.bbc.co.uk/news/articles/cmn44v8jndqvo?at_medium=RSS&at_campaign=rss",
+   "path": "feed/20261224-south-koreas-fc78e5.json"
   },
   {
-   "id": "20261224-ukraine-af5ddb",
+   "id": "20261224-russian-af5ddb",
    "lang": "en",
-   "title": "World brief: Ukraine",
+   "title": "Russian Attacks Leave at Least 14 Dead in Ukraine",
    "publishDate": "2026-12-24",
    "url": "https://www.bbc.co.uk/news/articles/cqgkk722013zo?at_medium=RSS&at_campaign=rss",
-   "path": "feed/20261224-ukraine-af5ddb.json"
+   "path": "feed/20261224-russian-af5ddb.json"
   },
   {
-   "id": "20261224-tech-a0b048",
+   "id": "20261224-policy-e662e0",
    "lang": "ko",
-   "title": "AI·테크 브리핑: 국가과학기술자",
+   "title": "[정책] 지방이전 상호금융 민간조합 자율성",
    "publishDate": "2026-12-24",
-   "url": "https://www.yna.co.kr/view/AKR20261223166800017",
-   "path": "feed/20261224-tech-a0b048.json"
-  },
-  {
-   "id": "20261224-sheikh-6a30f9",
-   "lang": "en",
-   "title": "News brief: Sheikh",
-   "publishDate": "2026-12-24",
-   "url": "https://www.bbc.co.uk/news/articles/crn44yd9q1d5o?at_medium=RSS&at_campaign=rss",
-   "path": "feed/20261224-sheikh-6a30f9.json"
-  },
-  {
-   "id": "20261224-policy-f6a351",
-   "lang": "ko",
-   "title": "정책 브리핑: 대학생들",
-   "publishDate": "2026-12-24",
-   "url": "https://www.yna.co.kr/view/AKR20261224080700704",
-   "path": "feed/20261224-policy-f6a351.json"
+   "url": "https://www.yna.co.kr/view/AKR20261224081100002",
+   "path": "feed/20261224-policy-e662e0.json"
   },
   {
    "id": "20261224-policy-bc257b",
    "lang": "ko",
-   "title": "정책 브리핑: 이소영",
+   "title": "[정책] 중기장관 간편결제",
    "publishDate": "2026-12-24",
    "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE9XN2RhdDFvNUdYeWNJN3g4YXY2TWpJT0RGelBuNHlTNTE5QnBsVFVPU3prLVNUNkN6UEcxRjAyMTBsSk1nanpqaS1vNzBXbEhCTW5yVmRn?oc=5",
    "path": "feed/20261224-policy-bc257b.json"
   },
   {
-   "id": "20261224-policy-810e34",
+   "id": "20261224-policy-69ada5",
    "lang": "ko",
-   "title": "정책 브리핑: 추진",
+   "title": "[정책] 탄핵소추단 법관 증인 재판",
    "publishDate": "2026-12-24",
-   "url": "https://www.yna.co.kr/view/AKR20261224078800001",
-   "path": "feed/20261224-policy-810e34.json"
+   "url": "https://www.yna.co.kr/view/AKR20261224077200001",
+   "path": "feed/20261224-policy-69ada5.json"
   },
   {
-   "id": "20261224-pet-vet-ffc880",
+   "id": "20261224-physician-1cd44f",
    "lang": "en",
-   "title": "News brief: Pet",
-   "publishDate": "2026-12-24",
-   "url": "https://www.bbc.co.uk/news/articles/c6p33w0xkvw1o?at_medium=RSS&at_campaign=rss",
-   "path": "feed/20261224-pet-vet-ffc880.json"
-  },
-  {
-   "id": "20261224-parties-e77713",
-   "lang": "en",
-   "title": "AI & Tech brief: parties",
-   "publishDate": "2026-12-24",
-   "url": "https://www.bbc.co.uk/news/articles/cmx22ln4xq17o?at_medium=RSS&at_campaign=rss",
-   "path": "feed/20261224-parties-e77713.json"
-  },
-  {
-   "id": "20261224-lord-ddba9e",
-   "lang": "en",
-   "title": "Policy brief: Lord",
-   "publishDate": "2026-12-24",
-   "url": "https://www.bbc.co.uk/news/articles/cv5yy3y80l40o?at_medium=RSS&at_campaign=rss",
-   "path": "feed/20261224-lord-ddba9e.json"
-  },
-  {
-   "id": "20261224-life-a26ddb",
-   "lang": "ko",
-   "title": "생활 브리핑: 주택공급",
-   "publishDate": "2026-12-24",
-   "url": "https://www.yna.co.kr/view/AKR20261224080600004",
-   "path": "feed/20261224-life-a26ddb.json"
-  },
-  {
-   "id": "20261224-life-84c292",
-   "lang": "ko",
-   "title": "생활 브리핑: 운전면허",
-   "publishDate": "2026-12-24",
-   "url": "https://www.yna.co.kr/view/AKR20261224076600001",
-   "path": "feed/20261224-life-84c292.json"
-  },
-  {
-   "id": "20261224-india-doctor-1cd44f",
-   "lang": "en",
-   "title": "Health brief: India",
+   "title": "Physician Tackling India's Medical Titans to Protect Kids",
    "publishDate": "2026-12-24",
    "url": "https://www.bbc.co.uk/news/articles/crq8lngkyzndo?at_medium=RSS&at_campaign=rss",
-   "path": "feed/20261224-india-doctor-1cd44f.json"
+   "path": "feed/20261224-physician-1cd44f.json"
+  },
+  {
+   "id": "20261224-pet-ffc880",
+   "lang": "en",
+   "title": "Pet Proprietors Handed Extra Details on Veterinary Bills",
+   "publishDate": "2026-12-24",
+   "url": "https://www.bbc.co.uk/news/articles/c6p33w0xkvw1o?at_medium=RSS&at_campaign=rss",
+   "path": "feed/20261224-pet-ffc880.json"
+  },
+  {
+   "id": "20261224-oecd-31-693f1d",
+   "lang": "ko",
+   "title": "[경제] 노동생산성 OECD 31위",
+   "publishDate": "2026-12-24",
+   "url": "https://www.yna.co.kr/view/AKR20261224081900073",
+   "path": "feed/20261224-oecd-31-693f1d.json"
+  },
+  {
+   "id": "20261224-novelist-818903",
+   "lang": "en",
+   "title": "Kennedy Passes Away at 98",
+   "publishDate": "2026-12-24",
+   "url": "https://www.npr.org/2026/12/23/511471769/william-kennedy-dead",
+   "path": "feed/20261224-novelist-818903.json"
+  },
+  {
+   "id": "20261224-know-5fa289",
+   "lang": "en",
+   "title": "The Referral Link Economy",
+   "publishDate": "2026-12-24",
+   "url": "https://www.npr.org/2026/12/23/nx-s1-6085763/what-to-know-about-the-affiliate-link-economy-behind-gift-guide-revenue-and-shop-slop",
+   "path": "feed/20261224-know-5fa289.json"
+  },
+  {
+   "id": "20261224-hollywood-9acd6e",
+   "lang": "en",
+   "title": "Hollywood Honours 'remarkable' Eastwood",
+   "publishDate": "2026-12-24",
+   "url": "https://www.bbc.co.uk/news/articles/cmeww1742pv7o?at_medium=RSS&at_campaign=rss",
+   "path": "feed/20261224-hollywood-9acd6e.json"
+  },
+  {
+   "id": "20261224-health-aeb3c0",
+   "lang": "ko",
+   "title": "[건강] 개발 메르스 치료항체 임상시험",
+   "publishDate": "2026-12-24",
+   "url": "https://www.yna.co.kr/view/AKR20261224082700530",
+   "path": "feed/20261224-health-aeb3c0.json"
   },
   {
    "id": "20261224-health-714617",
    "lang": "ko",
-   "title": "건강 브리핑: 강추위",
+   "title": "[건강] 강추위 한랭질환 저체온증 동상",
    "publishDate": "2026-12-24",
    "url": "https://www.yna.co.kr/view/AKR20261224053000530",
    "path": "feed/20261224-health-714617.json"
   },
   {
-   "id": "20261224-health-4c195d",
+   "id": "20261224-general-ed56dc",
    "lang": "ko",
-   "title": "건강 브리핑: 김재준",
+   "title": "[뉴스] 토스뱅크 식사지원",
    "publishDate": "2026-12-24",
-   "url": "https://www.yna.co.kr/view/AKR20261224079800055",
-   "path": "feed/20261224-health-4c195d.json"
+   "url": "https://www.yna.co.kr/view/AKR20261224071700371",
+   "path": "feed/20261224-general-ed56dc.json"
   },
   {
-   "id": "20261224-government-022a97",
-   "lang": "en",
-   "title": "Economy brief: government",
-   "publishDate": "2026-12-24",
-   "url": "https://www.bbc.co.uk/news/articles/c61wwn10n12eo?at_medium=RSS&at_campaign=rss",
-   "path": "feed/20261224-government-022a97.json"
-  },
-  {
-   "id": "20261224-general-f4d425",
+   "id": "20261224-fp-7-world-e9c616",
    "lang": "ko",
-   "title": "뉴스 브리핑: 홈플러스",
+   "title": "[글로벌] 우크라 탄도미사일 FP-7",
    "publishDate": "2026-12-24",
-   "url": "https://www.yna.co.kr/view/AKR20261224079100030",
-   "path": "feed/20261224-general-f4d425.json"
+   "url": "https://www.yna.co.kr/view/AKR20261224077900704",
+   "path": "feed/20261224-fp-7-world-e9c616.json"
   },
   {
-   "id": "20261224-farage-hmrc-45d6c4",
+   "id": "20261224-farage-45d6c4",
    "lang": "en",
-   "title": "Economy brief: Farage",
+   "title": "Reform UK: Farage Levies Not Probed by HMRC",
    "publishDate": "2026-12-24",
    "url": "https://www.bbc.co.uk/news/articles/cm1ddpgq4vn1o?at_medium=RSS&at_campaign=rss",
-   "path": "feed/20261224-farage-hmrc-45d6c4.json"
+   "path": "feed/20261224-farage-45d6c4.json"
   },
   {
-   "id": "20261224-empty-56ebdd",
+   "id": "20261224-economy-a0da76",
+   "lang": "ko",
+   "title": "[경제] 소상공인 카카오톡",
+   "publishDate": "2026-12-24",
+   "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9YbXJuNTNlOHlBX2RXY2Q4djhiWEkyRzRTc3ptUkdWcE9kVV9ZZ2hiUmZWWWZOOVkyRTdmQjFLeWNscU5uWkpfdm9qb0VjWjJvZEI1dkFObS1wdw?oc=5",
+   "path": "feed/20261224-economy-a0da76.json"
+  },
+  {
+   "id": "20261224-economy-05cd05",
+   "lang": "ko",
+   "title": "[경제] 프로야구 두산 곽빈 계약",
+   "publishDate": "2026-12-24",
+   "url": "https://www.yna.co.kr/view/AKR20261224081800007",
+   "path": "feed/20261224-economy-05cd05.json"
+  },
+  {
+   "id": "20261224-china-seal-46d73c",
    "lang": "en",
-   "title": "Policy brief: empty",
+   "title": "US, China Seal a Pact to Prolong Trade Pause for Six Months",
    "publishDate": "2026-12-24",
-   "url": "https://www.bbc.co.uk/news/articles/cqy889lv3pd8o?at_medium=RSS&at_campaign=rss",
-   "path": "feed/20261224-empty-56ebdd.json"
+   "url": "https://www.bbc.co.uk/news/articles/cwr55m6j35r9o?at_medium=RSS&at_campaign=rss",
+   "path": "feed/20261224-china-seal-46d73c.json"
   },
   {
-   "id": "20261224-economy-d66b7d",
-   "lang": "ko",
-   "title": "경제 브리핑: 고금리",
-   "publishDate": "2026-12-24",
-   "url": "https://www.yna.co.kr/view/AKR20261224060100002",
-   "path": "feed/20261224-economy-d66b7d.json"
-  },
-  {
-   "id": "20261224-economy-c8ee82",
-   "lang": "ko",
-   "title": "경제 브리핑: 경남은행장",
-   "publishDate": "2026-12-24",
-   "url": "https://www.yna.co.kr/view/AKR20261224080000052",
-   "path": "feed/20261224-economy-c8ee82.json"
-  },
-  {
-   "id": "20261224-christmas-0a34c8",
+   "id": "20261224-altimeters-df208f",
    "lang": "en",
-   "title": "Health brief",
+   "title": "Gerstner Returns to Acquiring Nvidia, CoreWeave",
    "publishDate": "2026-12-24",
-   "url": "https://www.bbc.co.uk/news/articles/cm98xx71ex6ko?at_medium=RSS&at_campaign=rss",
-   "path": "feed/20261224-christmas-0a34c8.json"
+   "url": "https://www.cnbc.com/2026/12/23/nvidia-and-coreweave-too-cheap-to-ignore-says-altimeters-gerstner.html",
+   "path": "feed/20261224-altimeters-df208f.json"
   },
   {
-   "id": "20261224-ai-tech-6c835f",
+   "id": "20261224-ai-tech-7c4adb",
    "lang": "ko",
-   "title": "AI·테크 브리핑: 중국",
+   "title": "[AI·테크] 신세계면세점 뷰티 플랫폼 기획전",
    "publishDate": "2026-12-24",
-   "url": "https://www.yna.co.kr/view/AKR20261224080500083",
-   "path": "feed/20261224-ai-tech-6c835f.json"
+   "url": "https://www.yna.co.kr/view/AKR20261224079200030",
+   "path": "feed/20261224-ai-tech-7c4adb.json"
   },
   {
-   "id": "20261224-ai-tech-0bd585",
+   "id": "20261224-ai-tech-34ec26",
    "lang": "ko",
-   "title": "AI·테크 브리핑: AI",
+   "title": "[AI·테크] 서울시 청년AI성장권 신청",
    "publishDate": "2026-12-24",
-   "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE5qUHdxYm51YkdQOFZ2M0Y2a3ZBeFoxLV9zTGU1Q2Z5c1pjT1hhU1FiSlVoRFV0dTJzNl9XWUJ2N3ZMRTRTSGJjUnAxYlo4QQ?oc=5",
-   "path": "feed/20261224-ai-tech-0bd585.json"
+   "url": "https://www.yna.co.kr/view/AKR20261224083100004",
+   "path": "feed/20261224-ai-tech-34ec26.json"
   },
   {
-   "id": "20261223-general-b83c99",
+   "id": "20261224-80-life-8089aa",
    "lang": "ko",
-   "title": "뉴스 브리핑: 최저임금",
+   "title": "[생활] 부여 단독주택 80대 숨져",
+   "publishDate": "2026-12-24",
+   "url": "https://www.yna.co.kr/view/AKR20261224083800063",
+   "path": "feed/20261224-80-life-8089aa.json"
+  },
+  {
+   "id": "20261224-300-life-84c292",
+   "lang": "ko",
+   "title": "[생활] 경기교육청 300억 운전면허 지원사업",
+   "publishDate": "2026-12-24",
+   "url": "https://www.yna.co.kr/view/AKR20261224076600001",
+   "path": "feed/20261224-300-life-84c292.json"
+  },
+  {
+   "id": "20261223-kenya-f83208",
+   "lang": "en",
+   "title": "Kenya Now Clear of Ebola",
+   "publishDate": "2026-12-23",
+   "url": "https://www.bbc.co.uk/news/articles/cqm22902kn23o?at_medium=RSS&at_campaign=rss",
+   "path": "feed/20261223-kenya-f83208.json"
+  },
+  {
+   "id": "20261223-economy-b83c99",
+   "lang": "ko",
+   "title": "[경제] 최저임금 맞벌이 대도시 렌트비",
    "publishDate": "2026-12-23",
    "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE01S1VNMlBpVDktWnFHRTNhcVdHcFNDbm9HVXR4Q2ctUUVMRXhNX2dRVXFDcjZHVFNmZGZnenhlOGZ2eGJ1SEhLd05hdk45dUxkSjNtTWZmcF8wTE43Mm42UFc2bWJiNm41b1dpejRUY2x3S2NER1E?oc=5",
-   "path": "feed/20261223-general-b83c99.json"
+   "path": "feed/20261223-economy-b83c99.json"
   },
   {
-   "id": "20261223-general-12b64a",
+   "id": "20261223-economy-12b64a",
    "lang": "ko",
-   "title": "뉴스 브리핑: 최저임금",
+   "title": "[경제] 최저임금 실질임금 이중과제",
    "publishDate": "2026-12-23",
    "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE9BdWFIS1A3WjB1aHpmeDlCWVRRNFRvamJlcHVaV01wcDVvbDVGV28yMVJtVkU4Q05heHFJM2hQNFRKakRMeEZZSjcyY09qMkFUVmthRWdoR2JhV0M4Z2V3Q29iVmlWRTJvcnRZeUx5M1NuY0k?oc=5",
-   "path": "feed/20261223-general-12b64a.json"
+   "path": "feed/20261223-economy-12b64a.json"
   }
  ]
 }

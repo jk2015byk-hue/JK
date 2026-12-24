@@ -1,35 +1,32 @@
 {
  "version": 2,
- "id": "20261224-lord-ddba9e",
- "topic": "Lord",
+ "id": "20261224-novelist-818903",
+ "topic": "Novelist William: Kennedy Made",
  "lang": "en",
- "title": "Policy brief: Lord",
+ "title": "Kennedy Passes Away at 98",
  "publishDate": "2026-12-24",
- "category": "policy",
- "publisher": "BBC News",
- "sourceUrl": "https://www.bbc.co.uk/news/articles/cv5yy3y80l40o?at_medium=RSS&at_campaign=rss",
+ "category": "general",
+ "publisher": "NPR",
+ "sourceUrl": "https://www.npr.org/2026/12/23/511471769/william-kennedy-dead",
  "summary": [
-  "The report focuses on Lord.",
-  "Named in the report: Al Carns, DSO.",
-  "Check the original source for exact criteria and exceptions, and always credit the publisher."
+  "The report covers a recent development; details are in the original source.",
+  "Names in the report include Albany and Legs.",
+  "Check the original for exact terms, and credit the publisher and link when you share."
  ],
  "keywords": [
-  "Lord",
-  "minister",
-  "stolen",
-  "medals",
-  "ex",
-  "policy"
+  "Novelist William: Kennedy Made",
+  "News",
+  "general"
  ],
  "disclosure": "AI rework notice: rewritten in new words from public RSS titles and short summaries. No article text was copied. Verify facts in the original source before posting.",
  "sources": [
   {
    "id": "src1",
-   "title": "Lord offers £50k for ex-minister's stolen medals",
-   "url": "https://www.bbc.co.uk/news/articles/cv5yy3y80l40o?at_medium=RSS&at_campaign=rss",
-   "publisher": "BBC News",
+   "title": "Novelist William Kennedy, who made Albany his muse, dies at 98",
+   "url": "https://www.npr.org/2026/12/23/511471769/william-kennedy-dead",
+   "publisher": "NPR",
    "publishedAt": "2026-12-24",
-   "accessedAt": "2026-12-24T03:17:58Z",
+   "accessedAt": "2026-12-24T04:12:19Z",
    "kind": "press",
    "origin": "feed"
   }
@@ -41,9 +38,9 @@
  },
  "project": {
   "version": 2,
-  "title": "Policy brief: Lord",
+  "title": "Kennedy Passes Away at 98",
   "preset": "instagram",
-  "theme": "soft-pastel",
+  "theme": "clean-editorial",
   "colors": {
    "primary": null,
    "accent": null,
@@ -64,9 +61,9 @@
    {
     "id": "s_cover",
     "type": "cover",
-    "kicker": "TODAY’S Policy",
-    "headline": "Policy brief: Lord",
-    "body": "Policy · 3 key facts · sources cited",
+    "kicker": "TODAY’S News",
+    "headline": "Kennedy Passes Away at 98",
+    "body": "News · 3 key facts · sources cited",
     "bullets": [],
     "footer": "",
     "showPage": true,
@@ -76,8 +73,8 @@
     "id": "s_p1",
     "type": "point",
     "kicker": "01 · KEY POINT",
-    "headline": "What happened with Lord",
-    "body": "The report focuses on Lord.",
+    "headline": "What the report says",
+    "body": "The report covers a recent development; details are in the original source.",
     "bullets": [],
     "footer": "",
     "showPage": true,
@@ -88,7 +85,7 @@
     "type": "point",
     "kicker": "02 · NUMBERS & TIMING",
     "headline": "By the numbers",
-    "body": "Named in the report: Al Carns, DSO.",
+    "body": "Names in the report include Albany and Legs.",
     "bullets": [],
     "footer": "",
     "showPage": true,
@@ -99,11 +96,11 @@
     "type": "point",
     "kicker": "03 · CHECK",
     "headline": "Before you post",
-    "body": "Check the original source for exact criteria and exceptions, and always credit the publisher.",
+    "body": "Check the original for exact terms, and credit the publisher and link when you share.",
     "bullets": [
-     "Named: Al Carns",
-     "Named: DSO",
-     "Named: OBE"
+     "Named: Albany",
+     "Named: Legs",
+     "Named: Ironweed"
     ],
     "footer": "",
     "showPage": true,
@@ -131,7 +128,7 @@
     "headline": "Sources",
     "body": "",
     "bullets": [
-     "① BBC News (2026-12-24) — Lord offers £50k for ex-minister's stolen medals"
+     "① NPR (2026-12-24) — Novelist William Kennedy, who made Albany his muse, dies at 98"
     ],
     "footer": "",
     "showPage": true,
@@ -151,16 +148,16 @@
   ],
   "origin": {
    "kind": "ai",
-   "topic": "Lord",
+   "topic": "Novelist William: Kennedy Made",
    "lang": "en",
    "sources": [
     {
      "id": "src1",
-     "title": "Lord offers £50k for ex-minister's stolen medals",
-     "url": "https://www.bbc.co.uk/news/articles/cv5yy3y80l40o?at_medium=RSS&at_campaign=rss",
-     "publisher": "BBC News",
+     "title": "Novelist William Kennedy, who made Albany his muse, dies at 98",
+     "url": "https://www.npr.org/2026/12/23/511471769/william-kennedy-dead",
+     "publisher": "NPR",
      "publishedAt": "2026-12-24",
-     "accessedAt": "2026-12-24T03:17:58Z",
+     "accessedAt": "2026-12-24T04:12:19Z",
      "kind": "press",
      "origin": "feed"
     }
@@ -168,8 +165,8 @@
    "ai": {
     "provider": "template",
     "model": "rule-based",
-    "promptVersion": "cs-relay-1.0",
-    "generatedAt": "2026-12-24T03:17:58Z",
+    "promptVersion": "cs-relay-1.1",
+    "generatedAt": "2026-12-24T04:12:19Z",
     "editedByHuman": false
    },
    "originality": {
@@ -180,12 +177,12 @@
   }
  },
  "relay": {
-  "runId": "20261224T031744Z",
+  "runId": "20261224T041206Z",
   "provider": "template",
   "model": "rule-based",
   "elapsedMs": 1,
-  "promptVersion": "cs-relay-1.0",
-  "generator": "carousel-relay cs-relay-1.0"
+  "promptVersion": "cs-relay-1.1",
+  "generator": "carousel-relay cs-relay-1.1"
  },
  "checks": {
   "originality": "pass",

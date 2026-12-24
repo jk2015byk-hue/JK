@@ -1,34 +1,32 @@
 {
  "version": 2,
- "id": "20261224-sheikh-6a30f9",
- "topic": "Sheikh",
+ "id": "20261224-spacex-26538d",
+ "topic": "SpaceX Uncovered: Widespread Unapproved",
  "lang": "en",
- "title": "News brief: Sheikh",
+ "title": "SpaceX Reviews 'widespread' Unapproved Drone Use in Ukraine",
  "publishDate": "2026-12-24",
- "category": "general",
- "publisher": "BBC News",
- "sourceUrl": "https://www.bbc.co.uk/news/articles/crn44yd9q1d5o?at_medium=RSS&at_campaign=rss",
+ "category": "tech",
+ "publisher": "CNBC",
+ "sourceUrl": "https://www.cnbc.com/2026/12/23/spacex-starlink-ukraine-drone-use.html",
  "summary": [
-  "The report focuses on Sheikh.",
-  "Named in the report: Bangladesh.",
-  "Check the original source for exact criteria and exceptions, and always credit the publisher."
+  "The report covers a recent development; details are in the original source.",
+  "Names in the report include Ukraine and Starlink.",
+  "Check the original for exact terms, and credit the publisher and link when you share."
  ],
  "keywords": [
-  "Sheikh",
-  "Hasina",
-  "Bangladesh",
-  "dividing",
-  "general"
+  "SpaceX Uncovered: Widespread Unapproved",
+  "AI & Tech",
+  "tech"
  ],
  "disclosure": "AI rework notice: rewritten in new words from public RSS titles and short summaries. No article text was copied. Verify facts in the original source before posting.",
  "sources": [
   {
    "id": "src1",
-   "title": "Why Sheikh Hasina's vow to return is dividing Bangladesh",
-   "url": "https://www.bbc.co.uk/news/articles/crn44yd9q1d5o?at_medium=RSS&at_campaign=rss",
-   "publisher": "BBC News",
+   "title": "SpaceX says it found ‘extensive’ unauthorized drone use by Ukraine after Starlink speed limits",
+   "url": "https://www.cnbc.com/2026/12/23/spacex-starlink-ukraine-drone-use.html",
+   "publisher": "CNBC",
    "publishedAt": "2026-12-24",
-   "accessedAt": "2026-12-24T03:17:58Z",
+   "accessedAt": "2026-12-24T04:12:19Z",
    "kind": "press",
    "origin": "feed"
   }
@@ -40,9 +38,9 @@
  },
  "project": {
   "version": 2,
-  "title": "News brief: Sheikh",
+  "title": "SpaceX Reviews 'widespread' Unapproved Drone Use in Ukraine",
   "preset": "instagram",
-  "theme": "clean-editorial",
+  "theme": "midnight-pro",
   "colors": {
    "primary": null,
    "accent": null,
@@ -63,9 +61,9 @@
    {
     "id": "s_cover",
     "type": "cover",
-    "kicker": "TODAY’S News",
-    "headline": "News brief: Sheikh",
-    "body": "News · 3 key facts · sources cited",
+    "kicker": "TODAY’S AI & Tech",
+    "headline": "SpaceX Reviews 'widespread' Unapproved Drone Use in Ukraine",
+    "body": "AI & Tech · 3 key facts · sources cited",
     "bullets": [],
     "footer": "",
     "showPage": true,
@@ -75,8 +73,8 @@
     "id": "s_p1",
     "type": "point",
     "kicker": "01 · KEY POINT",
-    "headline": "What happened with Sheikh",
-    "body": "The report focuses on Sheikh.",
+    "headline": "What the report says",
+    "body": "The report covers a recent development; details are in the original source.",
     "bullets": [],
     "footer": "",
     "showPage": true,
@@ -87,7 +85,7 @@
     "type": "point",
     "kicker": "02 · NUMBERS & TIMING",
     "headline": "By the numbers",
-    "body": "Named in the report: Bangladesh.",
+    "body": "Names in the report include Ukraine and Starlink.",
     "bullets": [],
     "footer": "",
     "showPage": true,
@@ -98,9 +96,11 @@
     "type": "point",
     "kicker": "03 · CHECK",
     "headline": "Before you post",
-    "body": "Check the original source for exact criteria and exceptions, and always credit the publisher.",
+    "body": "Check the original for exact terms, and credit the publisher and link when you share.",
     "bullets": [
-     "Named: Bangladesh"
+     "Named: Ukraine",
+     "Named: Starlink",
+     "Named: Elon Musk"
     ],
     "footer": "",
     "showPage": true,
@@ -128,7 +128,7 @@
     "headline": "Sources",
     "body": "",
     "bullets": [
-     "① BBC News (2026-12-24) — Why Sheikh Hasina's vow to return is dividing Bangladesh"
+     "① CNBC (2026-12-24) — SpaceX says it found ‘extensive’ unauthorized drone use by Ukraine after Starlink speed limits"
     ],
     "footer": "",
     "showPage": true,
@@ -148,16 +148,16 @@
   ],
   "origin": {
    "kind": "ai",
-   "topic": "Sheikh",
+   "topic": "SpaceX Uncovered: Widespread Unapproved",
    "lang": "en",
    "sources": [
     {
      "id": "src1",
-     "title": "Why Sheikh Hasina's vow to return is dividing Bangladesh",
-     "url": "https://www.bbc.co.uk/news/articles/crn44yd9q1d5o?at_medium=RSS&at_campaign=rss",
-     "publisher": "BBC News",
+     "title": "SpaceX says it found ‘extensive’ unauthorized drone use by Ukraine after Starlink speed limits",
+     "url": "https://www.cnbc.com/2026/12/23/spacex-starlink-ukraine-drone-use.html",
+     "publisher": "CNBC",
      "publishedAt": "2026-12-24",
-     "accessedAt": "2026-12-24T03:17:58Z",
+     "accessedAt": "2026-12-24T04:12:19Z",
      "kind": "press",
      "origin": "feed"
     }
@@ -165,8 +165,8 @@
    "ai": {
     "provider": "template",
     "model": "rule-based",
-    "promptVersion": "cs-relay-1.0",
-    "generatedAt": "2026-12-24T03:17:58Z",
+    "promptVersion": "cs-relay-1.1",
+    "generatedAt": "2026-12-24T04:12:19Z",
     "editedByHuman": false
    },
    "originality": {
@@ -177,12 +177,12 @@
   }
  },
  "relay": {
-  "runId": "20261224T031744Z",
+  "runId": "20261224T041206Z",
   "provider": "template",
   "model": "rule-based",
   "elapsedMs": 1,
-  "promptVersion": "cs-relay-1.0",
-  "generator": "carousel-relay cs-relay-1.0"
+  "promptVersion": "cs-relay-1.1",
+  "generator": "carousel-relay cs-relay-1.1"
  },
  "checks": {
   "originality": "pass",

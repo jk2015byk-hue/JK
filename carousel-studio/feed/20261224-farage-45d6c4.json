@@ -1,26 +1,22 @@
 {
  "version": 2,
- "id": "20261224-farage-hmrc-45d6c4",
- "topic": "Farage",
+ "id": "20261224-farage-45d6c4",
+ "topic": "Farage Levies: Being Probed",
  "lang": "en",
- "title": "Economy brief: Farage",
+ "title": "Reform UK: Farage Levies Not Probed by HMRC",
  "publishDate": "2026-12-24",
- "category": "economy",
+ "category": "policy",
  "publisher": "BBC News",
  "sourceUrl": "https://www.bbc.co.uk/news/articles/cm1ddpgq4vn1o?at_medium=RSS&at_campaign=rss",
  "summary": [
-  "The report focuses on Farage.",
-  "Named in the report: all over, HMRC.",
-  "Check the original source for exact criteria and exceptions, and always credit the publisher."
+  "The report covers a recent development; details are in the original source.",
+  "Names in the report include HMRC and Reform UK.",
+  "Check the original for exact terms, and credit the publisher and link when you share."
  ],
  "keywords": [
-  "Farage",
-  "HMRC",
-  "Reform",
-  "taxes",
-  "UK",
-  "investigated",
-  "economy"
+  "Farage Levies: Being Probed",
+  "Policy",
+  "policy"
  ],
  "disclosure": "AI rework notice: rewritten in new words from public RSS titles and short summaries. No article text was copied. Verify facts in the original source before posting.",
  "sources": [
@@ -30,7 +26,7 @@
    "url": "https://www.bbc.co.uk/news/articles/cm1ddpgq4vn1o?at_medium=RSS&at_campaign=rss",
    "publisher": "BBC News",
    "publishedAt": "2026-12-24",
-   "accessedAt": "2026-12-24T03:17:57Z",
+   "accessedAt": "2026-12-24T04:12:19Z",
    "kind": "press",
    "origin": "feed"
   }
@@ -42,9 +38,9 @@
  },
  "project": {
   "version": 2,
-  "title": "Economy brief: Farage",
+  "title": "Reform UK: Farage Levies Not Probed by HMRC",
   "preset": "instagram",
-  "theme": "clean-editorial",
+  "theme": "soft-pastel",
   "colors": {
    "primary": null,
    "accent": null,
@@ -65,9 +61,9 @@
    {
     "id": "s_cover",
     "type": "cover",
-    "kicker": "TODAY’S Economy",
-    "headline": "Economy brief: Farage",
-    "body": "Economy · 3 key facts · sources cited",
+    "kicker": "TODAY’S Policy",
+    "headline": "Reform UK: Farage Levies Not Probed by HMRC",
+    "body": "Policy · 3 key facts · sources cited",
     "bullets": [],
     "footer": "",
     "showPage": true,
@@ -77,8 +73,8 @@
     "id": "s_p1",
     "type": "point",
     "kicker": "01 · KEY POINT",
-    "headline": "What happened with Farage",
-    "body": "The report focuses on Farage.",
+    "headline": "What the report says",
+    "body": "The report covers a recent development; details are in the original source.",
     "bullets": [],
     "footer": "",
     "showPage": true,
@@ -89,7 +85,7 @@
     "type": "point",
     "kicker": "02 · NUMBERS & TIMING",
     "headline": "By the numbers",
-    "body": "Named in the report: all over, HMRC.",
+    "body": "Names in the report include HMRC and Reform UK.",
     "bullets": [],
     "footer": "",
     "showPage": true,
@@ -100,9 +96,8 @@
     "type": "point",
     "kicker": "03 · CHECK",
     "headline": "Before you post",
-    "body": "Check the original source for exact criteria and exceptions, and always credit the publisher.",
+    "body": "Check the original for exact terms, and credit the publisher and link when you share.",
     "bullets": [
-     "Named: all over",
      "Named: HMRC",
      "Named: Reform UK"
     ],
@@ -152,7 +147,7 @@
   ],
   "origin": {
    "kind": "ai",
-   "topic": "Farage",
+   "topic": "Farage Levies: Being Probed",
    "lang": "en",
    "sources": [
     {
@@ -161,7 +156,7 @@
      "url": "https://www.bbc.co.uk/news/articles/cm1ddpgq4vn1o?at_medium=RSS&at_campaign=rss",
      "publisher": "BBC News",
      "publishedAt": "2026-12-24",
-     "accessedAt": "2026-12-24T03:17:57Z",
+     "accessedAt": "2026-12-24T04:12:19Z",
      "kind": "press",
      "origin": "feed"
     }
@@ -169,8 +164,8 @@
    "ai": {
     "provider": "template",
     "model": "rule-based",
-    "promptVersion": "cs-relay-1.0",
-    "generatedAt": "2026-12-24T03:17:57Z",
+    "promptVersion": "cs-relay-1.1",
+    "generatedAt": "2026-12-24T04:12:19Z",
     "editedByHuman": false
    },
    "originality": {
@@ -181,12 +176,12 @@
   }
  },
  "relay": {
-  "runId": "20261224T031744Z",
+  "runId": "20261224T041206Z",
   "provider": "template",
   "model": "rule-based",
-  "elapsedMs": 1,
-  "promptVersion": "cs-relay-1.0",
-  "generator": "carousel-relay cs-relay-1.0"
+  "elapsedMs": 0,
+  "promptVersion": "cs-relay-1.1",
+  "generator": "carousel-relay cs-relay-1.1"
  },
  "checks": {
   "originality": "pass",

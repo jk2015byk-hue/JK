@@ -1,36 +1,32 @@
 {
  "version": 2,
- "id": "20261224-ukraine-af5ddb",
- "topic": "Ukraine",
+ "id": "20261224-altimeters-df208f",
+ "topic": "Altimeters Gerstner: Won Endorse",
  "lang": "en",
- "title": "World brief: Ukraine",
+ "title": "Gerstner Returns to Acquiring Nvidia, CoreWeave",
  "publishDate": "2026-12-24",
- "category": "world",
- "publisher": "BBC News",
- "sourceUrl": "https://www.bbc.co.uk/news/articles/cqgkk722013zo?at_medium=RSS&at_campaign=rss",
+ "category": "tech",
+ "publisher": "CNBC",
+ "sourceUrl": "https://www.cnbc.com/2026/12/23/nvidia-and-coreweave-too-cheap-to-ignore-says-altimeters-gerstner.html",
  "summary": [
-  "The report focuses on Ukraine.",
-  "Named in the report: Ukraine, Christmas.",
-  "Check the original source for exact criteria and exceptions, and always credit the publisher."
+  "The report covers a recent development; details are in the original source.",
+  "Names in the report include Gerstner and Nvidia.",
+  "Check the original for exact terms, and credit the publisher and link when you share."
  ],
  "keywords": [
-  "Ukraine",
-  "Christmas",
-  "Russian",
-  "strikes",
-  "least",
-  "ceasefire",
-  "world"
+  "Altimeters Gerstner: Won Endorse",
+  "AI & Tech",
+  "tech"
  ],
  "disclosure": "AI rework notice: rewritten in new words from public RSS titles and short summaries. No article text was copied. Verify facts in the original source before posting.",
  "sources": [
   {
    "id": "src1",
-   "title": "Russian strikes kill at least 14 in Ukraine as Christmas ceasefire approaches",
-   "url": "https://www.bbc.co.uk/news/articles/cqgkk722013zo?at_medium=RSS&at_campaign=rss",
-   "publisher": "BBC News",
+   "title": "Altimeter’s Gerstner got back into buying Nvidia and CoreWeave after stocks got ‘too cheap to ignore’",
+   "url": "https://www.cnbc.com/2026/12/23/nvidia-and-coreweave-too-cheap-to-ignore-says-altimeters-gerstner.html",
+   "publisher": "CNBC",
    "publishedAt": "2026-12-24",
-   "accessedAt": "2026-12-24T03:17:58Z",
+   "accessedAt": "2026-12-24T04:12:19Z",
    "kind": "press",
    "origin": "feed"
   }
@@ -42,9 +38,9 @@
  },
  "project": {
   "version": 2,
-  "title": "World brief: Ukraine",
+  "title": "Gerstner Returns to Acquiring Nvidia, CoreWeave",
   "preset": "instagram",
-  "theme": "bold-contrast",
+  "theme": "midnight-pro",
   "colors": {
    "primary": null,
    "accent": null,
@@ -65,9 +61,9 @@
    {
     "id": "s_cover",
     "type": "cover",
-    "kicker": "TODAY’S World",
-    "headline": "World brief: Ukraine",
-    "body": "World · 3 key facts · sources cited",
+    "kicker": "TODAY’S AI & Tech",
+    "headline": "Gerstner Returns to Acquiring Nvidia, CoreWeave",
+    "body": "AI & Tech · 3 key facts · sources cited",
     "bullets": [],
     "footer": "",
     "showPage": true,
@@ -77,8 +73,8 @@
     "id": "s_p1",
     "type": "point",
     "kicker": "01 · KEY POINT",
-    "headline": "What happened with Ukraine",
-    "body": "The report focuses on Ukraine.",
+    "headline": "What the report says",
+    "body": "The report covers a recent development; details are in the original source.",
     "bullets": [],
     "footer": "",
     "showPage": true,
@@ -89,7 +85,7 @@
     "type": "point",
     "kicker": "02 · NUMBERS & TIMING",
     "headline": "By the numbers",
-    "body": "Named in the report: Ukraine, Christmas.",
+    "body": "Names in the report include Gerstner and Nvidia.",
     "bullets": [],
     "footer": "",
     "showPage": true,
@@ -100,11 +96,11 @@
     "type": "point",
     "kicker": "03 · CHECK",
     "headline": "Before you post",
-    "body": "Check the original source for exact criteria and exceptions, and always credit the publisher.",
+    "body": "Check the original for exact terms, and credit the publisher and link when you share.",
     "bullets": [
-     "Named: Ukraine",
-     "Named: Christmas",
-     "Named: Kyiv"
+     "Named: Gerstner",
+     "Named: Nvidia",
+     "Named: CoreWeave"
     ],
     "footer": "",
     "showPage": true,
@@ -132,7 +128,7 @@
     "headline": "Sources",
     "body": "",
     "bullets": [
-     "① BBC News (2026-12-24) — Russian strikes kill at least 14 in Ukraine as Christmas ceasefire approaches"
+     "① CNBC (2026-12-24) — Altimeter’s Gerstner got back into buying Nvidia and CoreWeave after stocks got ‘too cheap to ignore’"
     ],
     "footer": "",
     "showPage": true,
@@ -152,16 +148,16 @@
   ],
   "origin": {
    "kind": "ai",
-   "topic": "Ukraine",
+   "topic": "Altimeters Gerstner: Won Endorse",
    "lang": "en",
    "sources": [
     {
      "id": "src1",
-     "title": "Russian strikes kill at least 14 in Ukraine as Christmas ceasefire approaches",
-     "url": "https://www.bbc.co.uk/news/articles/cqgkk722013zo?at_medium=RSS&at_campaign=rss",
-     "publisher": "BBC News",
+     "title": "Altimeter’s Gerstner got back into buying Nvidia and CoreWeave after stocks got ‘too cheap to ignore’",
+     "url": "https://www.cnbc.com/2026/12/23/nvidia-and-coreweave-too-cheap-to-ignore-says-altimeters-gerstner.html",
+     "publisher": "CNBC",
      "publishedAt": "2026-12-24",
-     "accessedAt": "2026-12-24T03:17:58Z",
+     "accessedAt": "2026-12-24T04:12:19Z",
      "kind": "press",
      "origin": "feed"
     }
@@ -169,8 +165,8 @@
    "ai": {
     "provider": "template",
     "model": "rule-based",
-    "promptVersion": "cs-relay-1.0",
-    "generatedAt": "2026-12-24T03:17:58Z",
+    "promptVersion": "cs-relay-1.1",
+    "generatedAt": "2026-12-24T04:12:19Z",
     "editedByHuman": false
    },
    "originality": {
@@ -181,12 +177,12 @@
   }
  },
  "relay": {
-  "runId": "20261224T031744Z",
+  "runId": "20261224T041206Z",
   "provider": "template",
   "model": "rule-based",
-  "elapsedMs": 0,
-  "promptVersion": "cs-relay-1.0",
-  "generator": "carousel-relay cs-relay-1.0"
+  "elapsedMs": 1,
+  "promptVersion": "cs-relay-1.1",
+  "generator": "carousel-relay cs-relay-1.1"
  },
  "checks": {
   "originality": "pass",

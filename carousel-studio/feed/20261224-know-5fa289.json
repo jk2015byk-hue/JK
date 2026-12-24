@@ -1,36 +1,32 @@
 {
  "version": 2,
- "id": "20261224-parties-e77713",
- "topic": "parties",
+ "id": "20261224-know-5fa289",
+ "topic": "Know Affiliate: Link Economy",
  "lang": "en",
- "title": "AI & Tech brief: parties",
+ "title": "The Referral Link Economy",
  "publishDate": "2026-12-24",
- "category": "tech",
- "publisher": "BBC News",
- "sourceUrl": "https://www.bbc.co.uk/news/articles/cmx22ln4xq17o?at_medium=RSS&at_campaign=rss",
+ "category": "economy",
+ "publisher": "NPR",
+ "sourceUrl": "https://www.npr.org/2026/12/23/nx-s1-6085763/what-to-know-about-the-affiliate-link-economy-behind-gift-guide-revenue-and-shop-slop",
  "summary": [
-  "The report focuses on parties.",
-  "Named in the report: Mass, Sydney.",
-  "Check the original source for exact criteria and exceptions, and always credit the publisher."
+  "The report covers a recent development; details are in the original source.",
+  "Background and context are in the original source.",
+  "Check the original for exact terms, and credit the publisher and link when you share."
  ],
  "keywords": [
-  "parties",
-  "Sydney",
-  "Christmas",
-  "Mass",
-  "urinal",
-  "councils",
-  "tech"
+  "Know Affiliate: Link Economy",
+  "Economy",
+  "economy"
  ],
  "disclosure": "AI rework notice: rewritten in new words from public RSS titles and short summaries. No article text was copied. Verify facts in the original source before posting.",
  "sources": [
   {
    "id": "src1",
-   "title": "'Mass urinal': Sydney councils are fed up with backpackers' rowdy Christmas beach parties",
-   "url": "https://www.bbc.co.uk/news/articles/cmx22ln4xq17o?at_medium=RSS&at_campaign=rss",
-   "publisher": "BBC News",
+   "title": "What to know about the affiliate link economy behind gift guide revenue and shop slop",
+   "url": "https://www.npr.org/2026/12/23/nx-s1-6085763/what-to-know-about-the-affiliate-link-economy-behind-gift-guide-revenue-and-shop-slop",
+   "publisher": "NPR",
    "publishedAt": "2026-12-24",
-   "accessedAt": "2026-12-24T03:17:58Z",
+   "accessedAt": "2026-12-24T04:12:19Z",
    "kind": "press",
    "origin": "feed"
   }
@@ -42,9 +38,9 @@
  },
  "project": {
   "version": 2,
-  "title": "AI & Tech brief: parties",
+  "title": "The Referral Link Economy",
   "preset": "instagram",
-  "theme": "midnight-pro",
+  "theme": "clean-editorial",
   "colors": {
    "primary": null,
    "accent": null,
@@ -65,9 +61,9 @@
    {
     "id": "s_cover",
     "type": "cover",
-    "kicker": "TODAY’S AI & Tech",
-    "headline": "AI & Tech brief: parties",
-    "body": "AI & Tech · 3 key facts · sources cited",
+    "kicker": "TODAY’S Economy",
+    "headline": "The Referral Link Economy",
+    "body": "Economy · 3 key facts · sources cited",
     "bullets": [],
     "footer": "",
     "showPage": true,
@@ -77,8 +73,8 @@
     "id": "s_p1",
     "type": "point",
     "kicker": "01 · KEY POINT",
-    "headline": "What happened with parties",
-    "body": "The report focuses on parties.",
+    "headline": "What the report says",
+    "body": "The report covers a recent development; details are in the original source.",
     "bullets": [],
     "footer": "",
     "showPage": true,
@@ -89,7 +85,7 @@
     "type": "point",
     "kicker": "02 · NUMBERS & TIMING",
     "headline": "By the numbers",
-    "body": "Named in the report: Mass, Sydney.",
+    "body": "Background and context are in the original source.",
     "bullets": [],
     "footer": "",
     "showPage": true,
@@ -100,11 +96,9 @@
     "type": "point",
     "kicker": "03 · CHECK",
     "headline": "Before you post",
-    "body": "Check the original source for exact criteria and exceptions, and always credit the publisher.",
+    "body": "Check the original for exact terms, and credit the publisher and link when you share.",
     "bullets": [
-     "Named: Mass",
-     "Named: Sydney",
-     "Named: Christmas"
+     "Re-check figures in the original"
     ],
     "footer": "",
     "showPage": true,
@@ -132,7 +126,7 @@
     "headline": "Sources",
     "body": "",
     "bullets": [
-     "① BBC News (2026-12-24) — 'Mass urinal': Sydney councils are fed up with backpackers' rowdy Christmas beach parties"
+     "① NPR (2026-12-24) — What to know about the affiliate link economy behind gift guide revenue and shop slop"
     ],
     "footer": "",
     "showPage": true,
@@ -152,16 +146,16 @@
   ],
   "origin": {
    "kind": "ai",
-   "topic": "parties",
+   "topic": "Know Affiliate: Link Economy",
    "lang": "en",
    "sources": [
     {
      "id": "src1",
-     "title": "'Mass urinal': Sydney councils are fed up with backpackers' rowdy Christmas beach parties",
-     "url": "https://www.bbc.co.uk/news/articles/cmx22ln4xq17o?at_medium=RSS&at_campaign=rss",
-     "publisher": "BBC News",
+     "title": "What to know about the affiliate link economy behind gift guide revenue and shop slop",
+     "url": "https://www.npr.org/2026/12/23/nx-s1-6085763/what-to-know-about-the-affiliate-link-economy-behind-gift-guide-revenue-and-shop-slop",
+     "publisher": "NPR",
      "publishedAt": "2026-12-24",
-     "accessedAt": "2026-12-24T03:17:58Z",
+     "accessedAt": "2026-12-24T04:12:19Z",
      "kind": "press",
      "origin": "feed"
     }
@@ -169,8 +163,8 @@
    "ai": {
     "provider": "template",
     "model": "rule-based",
-    "promptVersion": "cs-relay-1.0",
-    "generatedAt": "2026-12-24T03:17:58Z",
+    "promptVersion": "cs-relay-1.1",
+    "generatedAt": "2026-12-24T04:12:19Z",
     "editedByHuman": false
    },
    "originality": {
@@ -181,12 +175,12 @@
   }
  },
  "relay": {
-  "runId": "20261224T031744Z",
+  "runId": "20261224T041206Z",
   "provider": "template",
   "model": "rule-based",
-  "elapsedMs": 0,
-  "promptVersion": "cs-relay-1.0",
-  "generator": "carousel-relay cs-relay-1.0"
+  "elapsedMs": 2,
+  "promptVersion": "cs-relay-1.1",
+  "generator": "carousel-relay cs-relay-1.1"
  },
  "checks": {
   "originality": "pass",

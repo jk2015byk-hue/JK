@@ -1,37 +1,37 @@
 {
  "version": 2,
- "id": "20261224-economy-d66b7d",
- "topic": "고금리",
+ "id": "20261223-economy-b83c99",
+ "topic": "최저임금",
  "lang": "ko",
- "title": "경제 브리핑: 고금리",
- "publishDate": "2026-12-24",
+ "title": "[경제] 최저임금 맞벌이 대도시 렌트비",
+ "publishDate": "2026-12-23",
  "category": "economy",
- "publisher": "연합뉴스",
- "sourceUrl": "https://www.yna.co.kr/view/AKR20261224060100002",
+ "publisher": "미주조선일보",
+ "sourceUrl": "https://news.google.com/rss/articles/CBMidkFVX3lxTE01S1VNMlBpVDktWnFHRTNhcVdHcFNDbm9HVXR4Q2ctUUVMRXhNX2dRVXFDcjZHVFNmZGZnenhlOGZ2eGJ1SEhLd05hdk45dUxkSjNtTWZmcF8wTE43Mm42UFc2bWJiNm41b1dpejRUY2x3S2NER1E?oc=5",
  "summary": [
-  "고금리 관련 보도에서 눈에 띄는 숫자는 1%입니다.",
-  "세부 배경은 원문 기사에서 확인할 수 있습니다.",
-  "게시 전 원문에서 기준과 예외 조건을 다시 확인하고, 매체와 링크를 함께 밝혀 주세요."
+  "최저임금 맞벌이 대도시 렌트비 관련 보도가 나왔습니다.",
+  "세부 배경과 기준은 원문 기사에서 확인할 수 있습니다.",
+  "게시 전 원문에서 사실관계를 다시 확인하고, 매체와 링크를 함께 밝혀 주세요."
  ],
  "keywords": [
-  "고금리",
-  "개인사업자",
-  "연체율",
-  "대출",
-  "불경기",
-  "돌파",
+  "최저임금 맞벌이 대도시 렌트비",
+  "최저임금",
+  "맞벌이",
+  "대도시",
+  "렌트비",
+  "경제",
   "economy"
  ],
  "disclosure": "AI 재구성 안내: 공개 RSS의 제목과 짧은 요약만 참고해 핵심 사실을 새로운 문장으로 다시 썼습니다. 원문을 복제하지 않았어요. 게시 전 원문에서 사실을 확인하세요.",
  "sources": [
   {
    "id": "src1",
-   "title": "고금리·불경기에…개인사업자 대출 연체율 첫 1% 돌파",
-   "url": "https://www.yna.co.kr/view/AKR20261224060100002",
-   "publisher": "연합뉴스",
-   "publishedAt": "2026-12-24",
-   "accessedAt": "2026-12-24T03:17:57Z",
-   "kind": "press",
+   "title": "최저임금 맞벌이로는 대도시 렌트비 감당 못해",
+   "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE01S1VNMlBpVDktWnFHRTNhcVdHcFNDbm9HVXR4Q2ctUUVMRXhNX2dRVXFDcjZHVFNmZGZnenhlOGZ2eGJ1SEhLd05hdk45dUxkSjNtTWZmcF8wTE43Mm42UFc2bWJiNm41b1dpejRUY2x3S2NER1E?oc=5",
+   "publisher": "미주조선일보",
+   "publishedAt": "2026-12-23",
+   "accessedAt": "2026-12-24T04:12:19Z",
+   "kind": "unknown",
    "origin": "feed"
   }
  ],
@@ -42,7 +42,7 @@
  },
  "project": {
   "version": 2,
-  "title": "경제 브리핑: 고금리",
+  "title": "[경제] 최저임금 맞벌이 대도시 렌트비",
   "preset": "instagram",
   "theme": "clean-editorial",
   "colors": {
@@ -66,7 +66,7 @@
     "id": "s_cover",
     "type": "cover",
     "kicker": "오늘의 경제",
-    "headline": "경제 브리핑: 고금리",
+    "headline": "[경제] 최저임금 맞벌이 대도시 렌트비",
     "body": "경제 · 핵심 사실 3줄 · 출처 표기",
     "bullets": [],
     "footer": "",
@@ -77,11 +77,9 @@
     "id": "s_p1",
     "type": "point",
     "kicker": "01 · 핵심",
-    "headline": "고금리 무슨 일인가",
-    "body": "고금리 관련 보도에서 눈에 띄는 숫자는 1%입니다.",
-    "bullets": [
-     "수치: 1%"
-    ],
+    "headline": "최저임금 맞벌이 대도시 렌트비 관련 보도",
+    "body": "최저임금 맞벌이 대도시 렌트비 관련 보도가 나왔습니다.",
+    "bullets": [],
     "footer": "",
     "showPage": true,
     "cta": ""
@@ -90,11 +88,9 @@
     "id": "s_p2",
     "type": "point",
     "kicker": "02 · 숫자와 일정",
-    "headline": "숫자·일정으로 보기",
-    "body": "세부 배경은 원문 기사에서 확인할 수 있습니다.",
-    "bullets": [
-     "· 1%"
-    ],
+    "headline": "숫자와 일정으로 보기",
+    "body": "세부 배경과 기준은 원문 기사에서 확인할 수 있습니다.",
+    "bullets": [],
     "footer": "",
     "showPage": true,
     "cta": ""
@@ -104,7 +100,7 @@
     "type": "point",
     "kicker": "03 · 확인",
     "headline": "원문에서 확인할 점",
-    "body": "게시 전 원문에서 기준과 예외 조건을 다시 확인하고, 매체와 링크를 함께 밝혀 주세요.",
+    "body": "게시 전 원문에서 사실관계를 다시 확인하고, 매체와 링크를 함께 밝혀 주세요.",
     "bullets": [
      "정확한 수치와 일정은 원문 대조"
     ],
@@ -134,7 +130,7 @@
     "headline": "참고한 출처",
     "body": "",
     "bullets": [
-     "① 연합뉴스 (2026-12-24) — 고금리·불경기에…개인사업자 대출 연체율 첫 1% 돌파"
+     "① 미주조선일보 (2026-12-23) — 최저임금 맞벌이로는 대도시 렌트비 감당 못해"
     ],
     "footer": "",
     "showPage": true,
@@ -154,25 +150,25 @@
   ],
   "origin": {
    "kind": "ai",
-   "topic": "고금리",
+   "topic": "최저임금",
    "lang": "ko",
    "sources": [
     {
      "id": "src1",
-     "title": "고금리·불경기에…개인사업자 대출 연체율 첫 1% 돌파",
-     "url": "https://www.yna.co.kr/view/AKR20261224060100002",
-     "publisher": "연합뉴스",
-     "publishedAt": "2026-12-24",
-     "accessedAt": "2026-12-24T03:17:57Z",
-     "kind": "press",
+     "title": "최저임금 맞벌이로는 대도시 렌트비 감당 못해",
+     "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE01S1VNMlBpVDktWnFHRTNhcVdHcFNDbm9HVXR4Q2ctUUVMRXhNX2dRVXFDcjZHVFNmZGZnenhlOGZ2eGJ1SEhLd05hdk45dUxkSjNtTWZmcF8wTE43Mm42UFc2bWJiNm41b1dpejRUY2x3S2NER1E?oc=5",
+     "publisher": "미주조선일보",
+     "publishedAt": "2026-12-23",
+     "accessedAt": "2026-12-24T04:12:19Z",
+     "kind": "unknown",
      "origin": "feed"
     }
    ],
    "ai": {
     "provider": "template",
     "model": "rule-based",
-    "promptVersion": "cs-relay-1.0",
-    "generatedAt": "2026-12-24T03:17:57Z",
+    "promptVersion": "cs-relay-1.1",
+    "generatedAt": "2026-12-24T04:12:19Z",
     "editedByHuman": false
    },
    "originality": {
@@ -183,12 +179,12 @@
   }
  },
  "relay": {
-  "runId": "20261224T031744Z",
+  "runId": "20261224T041206Z",
   "provider": "template",
   "model": "rule-based",
   "elapsedMs": 0,
-  "promptVersion": "cs-relay-1.0",
-  "generator": "carousel-relay cs-relay-1.0"
+  "promptVersion": "cs-relay-1.1",
+  "generator": "carousel-relay cs-relay-1.1"
  },
  "checks": {
   "originality": "pass",

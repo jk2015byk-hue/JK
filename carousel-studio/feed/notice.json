@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-24T03:17:58Z",
+ "updatedAt": "2026-12-24T04:12:19Z",
  "policy": {
   "ko": "이 피드는 공개 HTTPS RSS(연합뉴스·매일경제·전자신문·BBC·CNBC·TechCrunch·NPR 등)의 제목·링크·매체·발행일과 짧은 스니펫만 참고해 핵심 사실을 새로운 문장으로 재구성했습니다. 기사 원문 본문은 수집·저장하지 않으며 원문 문장을 복제하지 않습니다. 모든 항목에는 출처와 AI 재구성 안내가 포함됩니다.",
   "en": "This feed rewrites core facts in new sentences from public HTTPS RSS metadata only (title, link, publisher, date and a short snippet) of outlets such as Yonhap, Maeil Business, ETNews, BBC, CNBC, TechCrunch and NPR. Article bodies are never fetched or stored and no article sentence is copied. Every item credits its source and carries an AI rework notice."
