@@ -1,4 +1,4 @@
-/* CarouselStudio — app state, i18n, UI, auto-split (safe DOM only: no innerHTML) */
+/* CarouselStudio — app state, i18n, UI, auto-split (safe DOM only: textContent / canvas fillText) */
 (function () {
   'use strict';
 
@@ -20,9 +20,9 @@
       exportPdfShort: 'PDF', exportPdf: 'PDF 내보내기 (LinkedIn 업로드용)',
       tabContent: '콘텐츠', tabDesign: '디자인', tabBrand: '브랜드', tabExport: '내보내기',
       autoSplitTitle: '노트를 슬라이드로 자동 분할',
-      autoSplitHint: '줄바꿈·글머리표·문장을 읽어 5~10장으로 나눕니다.',
+      autoSplitHint: '줄바꿈·글머리표·문장을 읽어 4~10장으로 나눕니다.',
       autoSplitPh: '여기에 노트·대본·글머리표를 붙여넣으세요.\n\n첫 줄은 표지 제목이 됩니다.\n예)\n연말정산 놓치기 쉬운 공제 5가지\n- 카드 공제율: 체크카드가 유리\n- 월세 세액공제: 계약서·이체내역 미리 준비\n- 의료비·교육비: 가족 것까지 한 번에\n- 연금저축·IRP: 중도 인출 어려움 주의\n- 민감정보는 빼고 사실은 꼭 확인',
-      autoSplitBtn: '5~10장으로 자동 분할',
+      autoSplitBtn: '4~10장으로 자동 분할',
       slidesTitle: '슬라이드',
       addSlide: '슬라이드 추가',
       slideEditTitle: '선택한 슬라이드 편집',
@@ -46,26 +46,124 @@
       brandName: '크리에이터·브랜드 이름', brandHandle: '핸들 (@handle)',
       brandLogo: '로고 이미지 (선택)', logoChoose: '이미지 선택', logoRemove: '로고 제거',
       logoHint: '로고는 이 기기 브라우저에만 저장되며 서버로 전송되지 않습니다.',
-      proTitle: 'Pro 미리보기·판매 링크',
-      optProPreview: 'Pro 미리보기 (체험용 — 워터마크 제거 + Pro 테마 2종)',
-      proPreviewHint: '체험용 토글이며 실제 결제는 없습니다.',
-      proLinkLabel: '판매 페이지 링크 (Gumroad·크몽, 선택)',
-      proLinkHint: '링크를 넣으면 Pro 안내 창의 버튼이 그 주소로 연결됩니다. 비워 두면 결제는 연결되지 않은 상태로 안내만 표시됩니다.',
+      proTitle: 'CarouselStudio Pro 오프라인 에디션',
+      proBrandHint: '온라인 무료판에는 워터마크 제거·Pro 테마 체험이 없습니다. 워터마크 없는 오프라인 버전은 Pro 안내 창에서 확인하세요.',
+      proMore: 'Pro 오프라인 에디션 안내',
+      optSourceCitation: '출처 표기(출처 슬라이드·SOURCES.txt 포함)',
+      proWatermarkNote: '무료 온라인판은 항상 CarouselStudio 워터마크가 표시됩니다. 워터마크 없는 오프라인 버전은 Pro 오프라인 에디션입니다.',
       exportTitle: '내보내기', exportJson: '프로젝트 JSON 저장', importJson: '프로젝트 JSON 불러오기',
       dataTitle: '저장·초기화',
       autosaveHint: '작업 내용은 이 브라우저에 자동 저장됩니다. 서버 업로드는 없습니다.',
       newProject: '빈 프로젝트로 새로 시작',
-      footNote: '100% 브라우저에서 동작 · 로그인 없음 · 이미지·텍스트가 외부로 전송되지 않습니다.',
+      footNote: '키를 연결하지 않으면 기기 밖으로 전송되지 않습니다. AI 키를 연결하면 선택한 주제·정보 후보만 해당 AI 서비스로 전송됩니다.',
+      footFont: '글꼴: Noto Sans KR (SIL OFL 1.1)',
+      licenses: '라이선스', terms: '이용약관', privacy: '개인정보', refund: '환불',
+      aiKeyTitleShort: 'AI 키', tabStart: '시작', tabAuto: '자동',
+      startTitle: '새로운 시작',
+      startHint: '주제를 적고 정보 후보를 고르면 AI가 사실 요약 · 출처 표기 · 오리지널 재구성으로 카드뉴스 초안을 만듭니다.',
+      startTopicLabel: '주제', startTopicPh: '예) 2027년 최저임금 인상, 소상공인이 알아야 할 것',
+      startCount: '슬라이드 수', startTone: '톤', startAudience: '독자',
+      toneFriendly: '친근한 정보', toneExpert: '전문가 해설', toneBold: '짧고 굵게',
+      audGeneral: '일반 독자', audSmallBiz: '소상공인', audWorker: '직장인', audStudent: '학생', audInvestor: '투자자',
+      sourceModeLabel: '정보 가져오기 방식',
+      sourceModeAuto: '자동(피드·검색)', sourceModeByok: '내 AI 키로 검색', sourceModeManual: '직접 메모',
+      btnFetchInfo: '정보 가져오기', fetching: '가져오는 중…',
+      infoEmpty: '후보를 찾지 못했어요 — 직접 메모로 계속하거나 AI 키를 연결해 주세요.',
+      infoFeedNone: '아직 준비된 피드가 없어요. 직접 메모로 계속하거나 내 AI 키(Gemini 검색)를 연결해 주세요.',
+      infoFound: '후보 {n}건을 가져왔어요', infoNeedTopic: '주제를 먼저 입력해 주세요', infoNeedKey: '먼저 무료 AI 키를 연결해 주세요',
+      infoByokNeedsGemini: '내 AI 키 검색은 Gemini 키로 동작해요. AI 키 설정에서 Gemini를 골라 주세요.',
+      infoGroundingNone: '검색 결과에서 출처를 찾지 못했어요. 직접 메모로 계속해 주세요.',
+      candTitle: '가져온 정보 후보', candSelectAll: '☑ 전체 선택',
+      copyrightWarn: '뉴스 원문 복붙 금지 — 제목·링크·짧은 메모만으로 사실 요약과 출처 표기를 합니다.',
+      candEmptyHint: '후보를 찾지 못했어요. 내 메모 추가로 직접 출처와 사실을 적거나, AI 키를 연결해 주세요.',
+      candSelected: '{n}건 선택', candMinOne: '최소 1건 선택', candSelectAllClear: '☐ 전체 해제',
+      candOfficial: '공식', candPress: '언론', candBlog: '블로그', candUnknown: '출처 미확인', candManual: '내 메모', candMock: '모의', candStale: '오래된 정보(30일+)',
+      candRelevance: '관련도 {n}%',
+      btnAddManual: '＋ 내 메모 추가', manualLabel: '메모·요약 붙여넣기',
+      manualTextPh: '기억나는 사실이나 한 줄 요약만 적어 주세요. (원문 본문 붙여넣기 금지)',
+      manualUrlLabel: '원문 링크 (필수, https://)',
+      manualWarn: '원문 기사 본문을 복사해 붙여넣지 마세요. 기억나는 사실이나 한 줄 요약만 적어 주세요.',
+      manualAdd: '후보에 추가', cancel: '취소',
+      manualNeedText: '메모 내용을 적어 주세요', manualNeedUrl: '원문 링크(https://)를 입력해 주세요', manualAdded: '후보에 추가했어요',
+      makeTitle: '만들기', btnAiGenerate: 'AI로 자동 제작', aiGenerating: '만드는 중…', simFromStart: '시뮬레이션으로 먼저 보기',
+      aiNeedSources: '출처 후보를 최소 1건 고르면 AI 자동 제작을 쓸 수 있어요. 키가 없으면 오프라인 규칙 기반 템플릿으로 만들어요.',
+      aiSelectFirst: '후보를 최소 1건 선택해 주세요',
+      aiApply: '편집기로 적용', aiRegenerate: '다시 뽑기', aiDiscard: '버리기',
+      aiDraftBanner: 'AI 초안입니다. 게시 전 사실을 확인해 주세요.',
+      aiMockBanner: '모의 응답으로 만든 초안입니다. 저장되지 않았어요 — 적용을 누르면 편집기에 들어갑니다.',
+      aiTemplateBanner: '키가 없어 오프라인 규칙 기반 템플릿으로 만들었어요. 내용을 꼭 손봐 주세요. AI 초안입니다.',
+      aiApplied: '편집기에 적용했어요 — {n}장', aiDiscarded: '초안을 버렸어요',
+      aiNeedKey: '무료 AI 키를 먼저 연결해 주세요(또는 모의 응답으로 보기)', aiKeyOk: '키 연결됨', aiKeyBad: '키가 올바르지 않거나 꺼져 있어요',
+      aiRateLimit: '무료 한도에 도달했어요. {t} 이후 다시 시도해 주세요',
+      aiCorsBlocked: '이 브라우저에서는 직접 호출이 막혀 있어요 — 다른 키 또는 직접 메모를 써 주세요',
+      aiServerBusy: 'AI 서버가 잠시 바쁘거나 연결이 끊겼어요', aiBadRequest: '입력이 너무 길어요 — 후보를 줄여 다시 시도해 주세요',
+      aiTimeout: 'AI 응답이 늦어 시간이 초과됐어요', aiJsonFail: 'AI가 형식을 어겼어요 — 규칙 기반 템플릿으로 대신 만들었어요',
+      aiModelMissing: '선택한 모델을 찾을 수 없어요 — 모델 목록을 다시 불러와 주세요',
+      aiOrigPass: '표절 검사 통과', aiOrigWarn: '원문과 비슷한 문장이 있어요 — 다시 뽑기를 권해요',
+      aiOrigVerbatim: '원문과 {n}자 이상 겹치는 문장이 있어요', aiOrigTitle: '출처 제목과 거의 같은 제목이에요', aiOrigClose: '원문과 표현이 가까워요',
+      aiFallbackNote: '실제 호출에 실패해 규칙 기반 템플릿으로 대신 만들었어요',
+      aiKeyTitle: '무료 AI 키 (BYOK)',
+      aiKeyPrivacy: '이 키로 보낼 수 있는 것: 선택한 정보 후보의 제목·요약 스니펫과 주제만 해당 프로바이더로 전송합니다. 다른 곳으로는 아무것도 보내지 않으며 추적·분석 코드가 없습니다.',
+      aiKeyProvider: '프로바이더', aiKeyField: 'API 키', aiKeyShow: '누르는 동안 보기', aiKeyDelete: '키 삭제',
+      aiKeyModelLabel: '모델', aiKeyLoadModels: '모델 목록 불러오기', aiKeyLoading: '불러오는 중…',
+      aiKeyModelAuto: '자동(가벼운 무료 모델 우선)',
+      aiKeyFallbackNote: '목록을 불러오지 못해 내장 기본 목록을 씁니다. 모델은 바뀔 수 있어요.',
+      aiKeyStorageLabel: '저장 위치', aiKeySession: '이 탭에만(기본) — 창을 닫으면 삭제', aiKeyLocal: '이 기기에 기억',
+      aiKeyWarn: '기기에 저장하면 브라우저에 평문으로 남습니다. 공용 PC에선 피하세요.',
+      aiKeyBrowserWarn: '브라우저에 입력한 키는 이 기기의 앱·확장 프로그램이 읽을 수 있습니다. 무료 티어 전용 키를 발급하고 한도·사용량을 주기적으로 확인하세요.',
+      aiKeyTest: '연결 테스트', aiKeyTestOk: '연결됨 — 모델 {n}개를 찾았어요', aiKeyTestFail: '연결 실패',
+      aiKeySaved: '키를 탭 세션에 저장했어요', aiKeySavedLocal: '키를 이 기기에 저장했어요', aiKeyRemoved: '키를 삭제했어요',
+      aiKeyEmpty: 'API 키를 입력해 주세요', aiKeyFormat: '키 형식이 이 프로바이더와 달라 보여요 — 그래도 저장합니다. 아래 [연결 테스트]로 확인하세요',
+      aiKeyConnected: '연결됨', aiKeyNotTested: '아직 확인하지 않음', aiKeyDeleteDone: '키를 삭제했어요 — AI 요청 버튼이 비활성됩니다',
+      autoTitle: '자동 발행 설정', autoDaily: '하루에 몇 개', autoHour: '발행 시간대 (KST)',
+      autoDailyHint: '무료 AI 한도와 렌더 시간을 생각해 1~3개를 권장해요. (1~10)',
+      autoTopics: '주제 풀 (한 줄에 하나)', autoTopicsPh: 'AI 카드뉴스 도구 오픈소스 동향\n2027년 최저임금 소상공인 영향',
+      autoEnable: '자동 제작을 켬(앱이 열려 있을 때만 실행)',
+      autoBrowserOnly: '앱이 열려 있을 때만 실행돼요. 무인 실행은 저장소 중계 모드에서만 가능해요.',
+      autoQuota: '하루 쿼터: 오늘 {used} / {daily} 생성됨 · 남은 {left} · 마지막 실행 {last}',
+      autoQuotaFull: '오늘 쿼터를 다 썼어요 — 내일 다시 가능해요',
+      autoRunNow: '지금 한 바퀴 실행', autoRunning: '만드는 중…', autoPause: '일시정지', autoResume: '다시 시작', autoPaused: '일시정지됨',
+      autoSim: '시뮬레이션(7일 미리보기)', autoIcs: '일정(.ics) 내보내기',
+      autoNeedTopics: '주제 풀에 주제를 한 줄 이상 적어 주세요', autoNoSlot: '지금은 만들 수 있는 항목이 없어요',
+      autoCycleDone: '{n}건을 만들었어요 — 발행 큐에서 검토해 주세요', autoCycleFallback: '키 없이 규칙 기반 템플릿으로 만들었어요 — 내용을 꼭 손봐 주세요',
+      autoIcsDone: '일정 파일(.ics)을 저장했어요',
+      queueTitle: '발행 큐', queueEmpty: '큐가 비어 있어요. 위에서 [지금 한 바퀴 실행]을 눌러 첫 항목을 만들어 보세요.',
+      qApprovalGate: '검토 대기를 거쳐 [검토 완료]를 눌러야 내보내기·공유가 열려요. 승인 전에는 내보낼 수 없습니다.',
+      qPending: '대기', qScheduled: '예약', qGenerating: '제작 중', qReview: '검토 대기', qReady: '게시 준비', qPublished: '게시됨', qError: '실패', qCanceled: '취소',
+      qPreview: '미리보기', qEdit: '편집', qApprove: '검토 완료', qExport: 'ZIP', qPdf: 'PDF', qShare: '공유', qDelete: '삭제', qRetry: '다시 시도', qMarkPosted: '올렸어요', qKeySettings: '내 키 설정',
+      qDeleting: '항목을 삭제했어요', qApproved: '검토 완료 — 게시 준비 상태로 옮겼어요', qExported: 'ZIP으로 내보냈어요 ({n}장)', qPdfDone: 'PDF로 내보냈어요',
+      qShared: '공유 시트를 열었어요', qShareUnsupported: '이 기기에서는 공유 시트를 지원하지 않아 ZIP으로 저장했어요', qMarkedPosted: '게시됨으로 표시했어요',
+      qGateBlocked: '검토 완료를 먼저 눌러 주세요', qNoProject: '저장된 프로젝트를 찾지 못했어요', qPreviewOpen: '큐 항목 미리보기',
+      qSources: '출처 {n}건', qStatusLabel: '{s}',
+      simTitle: '시뮬레이션', simMode: '테스트 모드 · 저장 안 함', simMock: '모의 응답 사용(네트워크 0회)', simLive: '실제로 1회 호출해 보기(키 필요)',
+      simStep1: '① 정보 수집', simStep2: '② AI 구성', simStep3: '③ 슬라이드 렌더', simStep4: '④ 내보내기', simStep5: '⑤ 발행 타임라인',
+      simNoSideEffect: '결과는 저장되지 않습니다. 저장소·현재 프로젝트·외부 상태를 바꾸지 않으며, 모의 응답은 네트워크를 쓰지 않습니다.',
+      simRun: '시뮬레이션 다시 실행', simReroll: '모의 후보 다시 만들기', simPrompt: '프롬프트 보기', simNoApply: '결과 적용 안 함 · 닫기', simApply: '이 결과를 편집기로 적용',
+      simLog: '단계별 로그', simCasesTitle: '자동 체크리스트 (S-1~S-6)', simPass: '통과', simFail: '실패',
+      simCollectLine: '이 주제로 후보 {n}건을 쓸 예정입니다. 후보 미리보기:',
+      simStep2Line: '모델: {model} · 프롬프트 {chars}자 · 예상 입력 {inTok}토큰 · 예상 출력 {outTok}토큰 · 요청 1회(수리 최대 1)',
+      simQuotaLine: '예상 한도 소비: 무료 일일 요청의 약 1~2%',
+      simChecksLine: '넘침 없음 {r}/{n} · 출처 슬라이드 {src} · AI 고지 {ai} · 표절 검사 {orig}',
+      simExportLine: '내보내기 예상: {file} · PNG {n}장({w}×{h}) · PDF {n}쪽 · 약 {mb}MB',
+      simTimelineLine: '{days}일: 하루 {daily}개 → {req}건 중 {gen}건 생성 가능 · 이월 {carry}건',
+      simTimelineLine2: '발행 시간대 {hour}:00(KST) 시작 · 예상 1건당 18~30초 · 예상 총 {min}~{max}분',
+      simLiveNote: '실제 호출 테스트는 키가 연결된 경우에만 켜집니다.', simLiveNoKey: '키가 없어 실제 호출은 꺼져 있어요 — AI 키를 연결하세요',
+      simRunLive: '실제 1회 호출 테스트', simLiveOk: '실제 호출 성공 — {n}장 구성을 받았어요', simLiveFail: '실제 호출 실패',
+      tLastSlide: '마지막 슬라이드는 삭제할 수 없어요',
+      tUpdateReady: '새 버전이 준비됐어요', reload: '새로고침',
+      tAutoDoneShort: '노트가 짧아 {n}장으로 만들었어요 — 내용을 더 넣으면 5~10장이 돼요',
+      tLogoUnsupported: '지원하지 않는 로고 형식(PNG·JPEG·WebP만)이라 제거했어요',
+      tProOnlineNote: '온라인 무료판은 체험용 Pro 토글이 종료되었습니다. 워터마크 없는 버전은 Pro 오프라인 에디션입니다.',
       sampleModalTitle: '샘플 템플릿 불러오기',
       sampleModalHint: '현재 작업을 샘플로 바꿉니다. 필요하면 먼저 JSON으로 저장하세요.',
       close: '닫기',
-      proBadge: 'PRO', proChip: 'Pro 미리보기 · 체험용',
-      proModalTitle: 'CarouselStudio Pro', proSoon: '출시 예정',
-      proLead: '무료 버전은 지금도 모든 기능을 쓸 수 있습니다. Pro는 내보낸 이미지의 워터마크를 없애고, 전용 테마 팩과 추가 타이포 옵션을 더할 예정입니다.',
-      proFeatures: ['워터마크 제거 — 내보낸 PNG·PDF에 CarouselStudio 표기 없음', 'Pro 브랜드 팩 — 포레스트 저널 · 오션 블루 테마 2종', '커스텀 폰트 팩 — 준비 중', '브랜드 키트·템플릿 추가 팩 — 준비 중'],
-      proPrice: '예정 가격: $19–$29 (일회성). 국내 결제는 크몽을 통한 별도 안내 예정입니다. 결제는 아직 연결되어 있지 않으며, 판매 링크를 설정하면 아래 버튼이 그 페이지로 연결됩니다.',
-      proNotConnected: '아직 판매 페이지가 설정되지 않았습니다. (브랜드 탭 → 판매 페이지 링크에서 설정)',
-      proBuy: '구매 페이지 열기',
+      proBadge: 'PRO', proChip: '',
+      proModalTitle: 'CarouselStudio Pro · Offline Edition', proSoon: '판매 준비 중',
+      proLead: '무료 온라인판은 이 브라우저에서 바로 쓰는 카드뉴스 생성기입니다. Pro 오프라인 에디션은 내보낸 PNG·PDF의 워터마크를 없애고, Pro 테마 2종(포레스트 저널 · 오션 블루)과 템플릿·상업 라이선스를 담은 일회성 오프라인 패키지입니다.',
+      proFeatures: ['워터마크 제거 — 내보낸 PNG·PDF에 CarouselStudio 표기 없음', 'Pro 테마 2종 — 포레스트 저널 · 오션 블루', '오프라인 실행(설치·서버·로그인 없음)', '상업용 콘텐츠 제작 라이선스(재판매 제외)'],
+      proPrice: '가격과 구매는 판매 페이지에서 안내합니다. 온라인 무료판은 계속 무료이며, 워터마크가 항상 표시됩니다.',
+      proNotConnected: '판매 페이지가 아직 등록되지 않았어요 — 곧 판매를 시작합니다.',
+      proBuy: '구매 페이지 열기', proBuyKmong: '크몽에서 구매', proBuyGumroad: 'Buy on Gumroad',
       prev: '이전 슬라이드', next: '다음 슬라이드',
       up: '위로 이동', down: '아래로 이동', dup: '복제', del: '삭제',
       undo: '되돌리기',
@@ -79,8 +177,8 @@
       tJsonSaved: '프로젝트 JSON을 저장했어요',
       tImported: '프로젝트를 불러왔어요',
       tImportFail: 'JSON 파일을 읽지 못했어요 (형식 확인)',
-      tProLocked: 'Pro 미리보기를 켜면 쓸 수 있는 테마예요',
-      tProOffSwitched: 'Pro 미리보기를 껐어요 — 기본 테마로 바꿨습니다',
+      tProLocked: 'Pro 오프라인 에디션 전용 테마예요',
+      tProOffSwitched: '무료 테마로 바꿨습니다',
       tLinkBad: '판매 링크는 https:// 로 시작하는 주소를 넣어 주세요',
       tLogoBig: '이미지는 2MB 이하만 불러올 수 있어요',
       tLogoFail: '로고 이미지를 읽지 못했어요',
@@ -105,9 +203,9 @@
       exportPdfShort: 'PDF', exportPdf: 'Export PDF (for LinkedIn)',
       tabContent: 'Content', tabDesign: 'Design', tabBrand: 'Brand', tabExport: 'Export',
       autoSplitTitle: 'Turn notes into slides',
-      autoSplitHint: 'Reads lines, bullets and sentences to build 5–10 slides.',
+      autoSplitHint: 'Reads lines, bullets and sentences to build 4–10 slides.',
       autoSplitPh: 'Paste notes, a script or bullet points here.\n\nThe first line becomes the cover title.\nExample:\n5 deductions you miss at year-end\n- Card deduction: debit cards earn more\n- Rent tax credit: keep lease and transfers\n- Medical & education: family receipts too\n- Pension savings & IRP: mind the lock-in\n- Leave sensitive data out, verify facts',
-      autoSplitBtn: 'Auto-split into 5–10 slides',
+      autoSplitBtn: 'Auto-split into 4–10 slides',
       slidesTitle: 'Slides',
       addSlide: 'Add slide',
       slideEditTitle: 'Edit selected slide',
@@ -131,26 +229,124 @@
       brandName: 'Creator / brand name', brandHandle: 'Handle (@handle)',
       brandLogo: 'Logo image (optional)', logoChoose: 'Choose image', logoRemove: 'Remove logo',
       logoHint: 'Your logo stays in this browser only and is never uploaded.',
-      proTitle: 'Pro preview & sales link',
-      optProPreview: 'Pro preview (demo — removes watermark + unlocks 2 Pro themes)',
-      proPreviewHint: 'A demo toggle only; no payment takes place.',
-      proLinkLabel: 'Sales page URL (Gumroad / Kmong, optional)',
-      proLinkHint: 'When set, the button in the Pro dialog opens this URL. Left empty, the app only explains Pro — no checkout is wired.',
+      proTitle: 'CarouselStudio Pro · Offline Edition',
+      proBrandHint: 'The free online version has no watermark removal or Pro theme demo. Watermark-free files are in the Pro Offline Edition.',
+      proMore: 'About Pro Offline Edition',
+      optSourceCitation: 'Show sources (source slide + SOURCES.txt)',
+      proWatermarkNote: 'The free online version always shows the CarouselStudio watermark. Watermark-free files are the Pro Offline Edition.',
       exportTitle: 'Export', exportJson: 'Save project JSON', importJson: 'Load project JSON',
       dataTitle: 'Storage & reset',
       autosaveHint: 'Your work autosaves in this browser. Nothing is uploaded.',
       newProject: 'Start a blank project',
-      footNote: 'Runs 100% in your browser · no login · your images and text never leave this device.',
+      footNote: 'Nothing leaves this device unless you connect a key. With an AI key, only the chosen topic and info candidates go to that AI service.',
+      footFont: 'Typeface: Noto Sans KR (SIL OFL 1.1)',
+      licenses: 'Licenses', terms: 'Terms', privacy: 'Privacy', refund: 'Refunds',
+      aiKeyTitleShort: 'AI key', tabStart: 'Start', tabAuto: 'Auto',
+      startTitle: 'Start fresh',
+      startHint: 'Type a topic and pick info candidates. AI builds a card-news draft with fact summaries, source credits and original wording.',
+      startTopicLabel: 'Topic', startTopicPh: 'e.g. 2027 minimum wage — what small businesses should know',
+      startCount: 'Slides', startTone: 'Tone', startAudience: 'Audience',
+      toneFriendly: 'Friendly guide', toneExpert: 'Expert brief', toneBold: 'Short & punchy',
+      audGeneral: 'General readers', audSmallBiz: 'Small business', audWorker: 'Office workers', audStudent: 'Students', audInvestor: 'Investors',
+      sourceModeLabel: 'How to get info',
+      sourceModeAuto: 'Auto (feed/search)', sourceModeByok: 'Search with my key', sourceModeManual: 'My own notes',
+      btnFetchInfo: 'Fetch info', fetching: 'Fetching…',
+      infoEmpty: 'No candidates found — add your own notes or connect an AI key.',
+      infoFeedNone: 'No feed is ready yet. Continue with your own notes or connect a Gemini key for search.',
+      infoFound: '{n} candidates fetched', infoNeedTopic: 'Enter a topic first', infoNeedKey: 'Connect a free AI key first',
+      infoByokNeedsGemini: 'Search with your own key needs a Gemini key. Pick Gemini in AI key settings.',
+      infoGroundingNone: 'No sources came back from search. Continue with your own notes.',
+      candTitle: 'Info candidates', candSelectAll: '☑ Select all',
+      copyrightWarn: 'Never paste article text — use titles, links and short notes only. Summaries are rewritten with source credits.',
+      candEmptyHint: 'No candidates yet. Add a note with its source link, or connect an AI key.',
+      candSelected: '{n} selected', candMinOne: 'Pick at least 1', candSelectAllClear: '☐ Clear all',
+      candOfficial: 'Official', candPress: 'Press', candBlog: 'Blog', candUnknown: 'Unverified source', candManual: 'My note', candMock: 'Demo', candStale: 'Older than 30 days',
+      candRelevance: 'Relevance {n}%',
+      btnAddManual: '＋ Add my notes', manualLabel: 'Paste a note or summary',
+      manualTextPh: 'Write the facts you remember as one short summary (never paste article body text)',
+      manualUrlLabel: 'Source link (required, https://)',
+      manualWarn: 'Do not copy article body text. Write only the facts you remember or a one-line summary.',
+      manualAdd: 'Add to candidates', cancel: 'Cancel',
+      manualNeedText: 'Write a note first', manualNeedUrl: 'Enter a source link (https://)', manualAdded: 'Added to candidates',
+      makeTitle: 'Create', btnAiGenerate: 'Make with AI', aiGenerating: 'Generating…', simFromStart: 'Preview with Simulation',
+      aiNeedSources: 'Pick at least one source candidate to use AI generation. Without a key, the offline rule-based template is used.',
+      aiSelectFirst: 'Select at least one candidate',
+      aiApply: 'Use in editor', aiRegenerate: 'Regenerate', aiDiscard: 'Discard',
+      aiDraftBanner: 'AI draft. Verify facts before posting.',
+      aiMockBanner: 'Draft from a mock response. Nothing was saved — press Use in editor to apply it.',
+      aiTemplateBanner: 'Made with the offline rule-based template (no key). Please review the text. AI draft.',
+      aiApplied: 'Applied to the editor — {n} slides', aiDiscarded: 'Draft discarded',
+      aiNeedKey: 'Connect a free AI key first (or use mock response)', aiKeyOk: 'Key connected', aiKeyBad: 'Key is not valid or is disabled',
+      aiRateLimit: 'Free limit reached. Try again after {t}',
+      aiCorsBlocked: 'Direct calls are blocked in this browser — try another key or your own notes',
+      aiServerBusy: 'The AI server is busy or the connection dropped', aiBadRequest: 'Input is too long — reduce candidates and retry',
+      aiTimeout: 'The AI response timed out', aiJsonFail: 'AI broke the format — used the rule-based template instead',
+      aiModelMissing: 'Model not found — reload the model list',
+      aiOrigPass: 'Originality check passed', aiOrigWarn: 'Some sentences are close to the source — regenerate recommended',
+      aiOrigVerbatim: 'A sentence overlaps the source by {n}+ characters', aiOrigTitle: 'Title is almost identical to a source title', aiOrigClose: 'Wording is close to the source',
+      aiFallbackNote: 'The live call failed, so the rule-based template was used instead',
+      aiKeyTitle: 'Free AI key (BYOK)',
+      aiKeyPrivacy: 'Only the selected candidates’ titles, short summaries and the topic are sent to that provider. Nothing goes anywhere else. No tracking code.',
+      aiKeyProvider: 'Provider', aiKeyField: 'API key', aiKeyShow: 'Hold to view', aiKeyDelete: 'Delete key',
+      aiKeyModelLabel: 'Model', aiKeyLoadModels: 'Load models', aiKeyLoading: 'Loading…',
+      aiKeyModelAuto: 'Auto (lightest free model first)',
+      aiKeyFallbackNote: 'Could not load the list — using the built-in fallback list. Models change often.',
+      aiKeyStorageLabel: 'Store in', aiKeySession: 'This tab only (default) — cleared when closed', aiKeyLocal: 'Remember on this device',
+      aiKeyWarn: 'Remembering stores it as plain text in this browser. Avoid on shared PCs.',
+      aiKeyBrowserWarn: 'Keys typed in a browser can be read by apps and extensions on this device. Use a free-tier-only key and check your usage regularly.',
+      aiKeyTest: 'Test connection', aiKeyTestOk: 'Connected — {n} models found', aiKeyTestFail: 'Connection failed',
+      aiKeySaved: 'Key saved for this tab', aiKeySavedLocal: 'Key saved on this device', aiKeyRemoved: 'Key deleted',
+      aiKeyEmpty: 'Enter an API key', aiKeyFormat: 'This key does not look like the provider format — saving anyway. Check with Test connection.',
+      aiKeyConnected: 'Connected', aiKeyNotTested: 'Not tested yet', aiKeyDeleteDone: 'Key deleted — AI buttons are disabled',
+      autoTitle: 'Auto-publish settings', autoDaily: 'Posts per day', autoHour: 'Start hour (KST)',
+      autoDailyHint: '1–3 is recommended given free AI limits and render time. (1–10)',
+      autoTopics: 'Topic pool (one per line)', autoTopicsPh: 'Open-source AI card news tools\n2027 minimum wage impact on small business',
+      autoEnable: 'Turn on auto creation (runs only while the app is open)',
+      autoBrowserOnly: 'Runs only while the app is open. Unattended runs are only possible with the repo relay (Phase 3).',
+      autoQuota: 'Daily quota: {used} / {daily} made today · {left} left · last run {last}',
+      autoQuotaFull: 'Today’s quota is used up — try again tomorrow',
+      autoRunNow: 'Run one cycle now', autoRunning: 'Working…', autoPause: 'Pause', autoResume: 'Resume', autoPaused: 'Paused',
+      autoSim: 'Simulation (7-day preview)', autoIcs: 'Export schedule (.ics)',
+      autoNeedTopics: 'Add at least one topic to the pool', autoNoSlot: 'Nothing to create right now',
+      autoCycleDone: 'Made {n} item(s) — review them in the queue', autoCycleFallback: 'Made with the rule-based template (no key) — please review',
+      autoIcsDone: 'Schedule file (.ics) saved',
+      queueTitle: 'Publish queue', queueEmpty: 'The queue is empty. Press [Run one cycle now] to create the first item.',
+      qApprovalGate: 'Export and share unlock only after you press [Approve]. Nothing is exported before approval.',
+      qPending: 'Pending', qScheduled: 'Scheduled', qGenerating: 'Generating', qReview: 'Needs review', qReady: 'Ready to post', qPublished: 'Published', qError: 'Failed', qCanceled: 'Canceled',
+      qPreview: 'Preview', qEdit: 'Edit', qApprove: 'Approve', qExport: 'ZIP', qPdf: 'PDF', qShare: 'Share', qDelete: 'Delete', qRetry: 'Retry', qMarkPosted: 'Mark posted', qKeySettings: 'Key settings',
+      qDeleting: 'Item deleted', qApproved: 'Approved — moved to Ready to post', qExported: 'Exported ZIP ({n} slides)', qPdfDone: 'Exported PDF',
+      qShared: 'Share sheet opened', qShareUnsupported: 'Sharing is not supported here — saved as ZIP instead', qMarkedPosted: 'Marked as published', qRetryDone: 'Regenerated',
+      qGateBlocked: 'Press Approve first', qNoProject: 'Saved project not found', qPreviewOpen: 'Queue item preview',
+      qSources: '{n} sources', qStatusLabel: '{s}',
+      simTitle: 'Simulation', simMode: 'Test mode · not saved', simMock: 'Mock response (0 network calls)', simLive: 'One real call (needs key)',
+      simStep1: '① Collect info', simStep2: '② AI outline', simStep3: '③ Render slides', simStep4: '④ Export', simStep5: '⑤ Publish timeline',
+      simNoSideEffect: 'Nothing is saved. Storage, the current project and outside state are untouched. Mock responses use no network.',
+      simRun: 'Run simulation again', simReroll: 'Reroll mock candidates', simPrompt: 'View prompt', simNoApply: 'Discard result · Close', simApply: 'Apply this result to the editor',
+      simLog: 'Step log', simCasesTitle: 'Auto checklist (S-1–S-6)', simPass: 'pass', simFail: 'fail',
+      simCollectLine: 'Will use {n} candidate(s) for this topic. Candidate preview:',
+      simStep2Line: 'Model: {model} · prompt {chars} chars · est. input {inTok} tok · est. output {outTok} tok · 1 request (max 1 repair)',
+      simQuotaLine: 'Estimated quota use: about 1–2% of the free daily requests',
+      simChecksLine: 'Rendered {r}/{n} · source slide {src} · AI disclosure {ai} · originality {orig}',
+      simExportLine: 'Export estimate: {file} · {n} PNG ({w}×{h}) · {n}-page PDF · about {mb} MB',
+      simTimelineLine: '{days} days: {daily}/day → {gen} of {req} can be created · carried over {carry}',
+      simTimelineLine2: 'Starts at {hour}:00 (KST) · 18–30s per item · about {min}–{max} min total',
+      simLiveNote: 'The real-call test turns on only when a key is connected.', simLiveNoKey: 'No key — real call is off. Connect an AI key.',
+      simRunLive: 'One real call test', simLiveOk: 'Live call succeeded — got a {n}-slide outline', simLiveFail: 'Live call failed',
+      tLastSlide: 'You need at least one slide',
+      tUpdateReady: 'A new version is ready', reload: 'Reload',
+      tAutoDoneShort: 'Short note — made {n} slides. Add more lines for 5–10.',
+      tLogoUnsupported: 'Unsupported logo format (PNG/JPEG/WebP only) — removed',
+      tProOnlineNote: 'The demo Pro toggle is gone in the free online version. Watermark-free files are in the Pro Offline Edition.',
       sampleModalTitle: 'Load a sample template',
       sampleModalHint: 'This replaces your current work. Export JSON first if you want to keep it.',
       close: 'Close',
-      proBadge: 'PRO', proChip: 'Pro preview · demo',
-      proModalTitle: 'CarouselStudio Pro', proSoon: 'Coming soon',
-      proLead: 'The free version already includes every export. Pro will remove the watermark from exported files and add dedicated theme and typography packs.',
-      proFeatures: ['Watermark-free — no CarouselStudio credit on exported PNG/PDF', 'Pro brand pack — Forest Journal & Ocean Blue themes', 'Custom font pack — coming soon', 'Extra brand kit & template packs — coming soon'],
-      proPrice: 'Planned price: $19–$29 (one-time). Checkout is not connected yet; once a sales link is set it will open from the button below.',
-      proNotConnected: 'No sales page is configured yet. (Brand tab → Sales page URL)',
-      proBuy: 'Open sales page',
+      proBadge: 'PRO', proChip: '',
+      proModalTitle: 'CarouselStudio Pro · Offline Edition', proSoon: 'Coming soon',
+      proLead: 'The free online version runs right in this browser. The Pro Offline Edition removes the watermark from exported PNG/PDF files and adds 2 Pro themes (Forest Journal · Ocean Blue), templates and a commercial-use licence as a one-time offline package.',
+      proFeatures: ['Watermark-free — no CarouselStudio credit on exported PNG/PDF', '2 Pro themes — Forest Journal · Ocean Blue', 'Runs offline (no install, server or login)', 'Commercial content licence (no resale)'],
+      proPrice: 'Price and checkout are listed on the sales page. The online version stays free and always shows the watermark.',
+      proNotConnected: 'The sales page is not registered yet — sales are coming soon.',
+      proBuy: 'Open sales page', proBuyKmong: 'Buy on Kmong', proBuyGumroad: 'Buy on Gumroad',
       prev: 'Previous slide', next: 'Next slide',
       up: 'Move up', down: 'Move down', dup: 'Duplicate', del: 'Delete',
       undo: 'Undo',
@@ -164,8 +360,8 @@
       tJsonSaved: 'Project JSON saved',
       tImported: 'Project loaded',
       tImportFail: 'Could not read that JSON file (check the format)',
-      tProLocked: 'Turn on Pro preview to use this theme',
-      tProOffSwitched: 'Pro preview off — switched to a free theme',
+      tProLocked: 'Pro Offline Edition theme only',
+      tProOffSwitched: 'Switched to a free theme',
       tLinkBad: 'Sales link must start with https://',
       tLogoBig: 'Images up to 2MB only',
       tLogoFail: 'Could not read the logo image',
@@ -212,13 +408,50 @@
   }
   function hexOrNull(v) { return (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v)) ? v.toLowerCase() : null; }
   function validLogo(v) {
-    return (typeof v === 'string' && v.length < 1600000 && /^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,[A-Za-z0-9+/=]+$/.test(v)) ? v : null;
+    if (typeof v !== 'string' || v.length >= 1600000) return null;
+    var m = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$/.exec(v);
+    if (!m) return null;
+    var sig = { png: 'iVBORw0KGgo', jpeg: '/9j/', webp: 'UklGR' }[m[1]];
+    if (m[2].indexOf(sig) !== 0) return null;
+    return v;
   }
   function validLink(v) {
     if (typeof v !== 'string') return '';
     v = v.trim();
     if (!v || v.length > 300) return '';
-    try { var u = new URL(v); return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : ''; } catch (e) { return ''; }
+    try {
+      var u = new URL(v);
+      if (u.protocol !== 'https:') return '';
+      if (u.username || u.password) return '';
+      if (!u.hostname || u.hostname.indexOf('.') < 0) return '';
+      return u.href;
+    } catch (e) { return ''; }
+  }
+  function cleanSource(s) {
+    if (!s || typeof s !== 'object') return null;
+    var url = validLink(s.url || '');
+    var title = cleanStr(s.title, 200);
+    if (!title && !url) return null;
+    var kind = ['press', 'official', 'blog', 'unknown'].indexOf(s.kind) >= 0 ? s.kind : 'unknown';
+    var origin = ['feed', 'grounding', 'manual', 'mock'].indexOf(s.origin) >= 0 ? s.origin : 'manual';
+    var pubd = (typeof s.publishedAt === 'string' && /^\d{4}-\d{2}-\d{2}/.test(s.publishedAt)) ? s.publishedAt.slice(0, 10) : null;
+    var acc = (typeof s.accessedAt === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(s.accessedAt)) ? s.accessedAt.slice(0, 24) : null;
+    return { id: cleanStr(s.id, 40), title: title, url: url, publisher: cleanStr(s.publisher, 40), publishedAt: pubd, accessedAt: acc, kind: kind, origin: origin };
+  }
+  function cleanOrigin(o) {
+    if (!o || typeof o !== 'object') return null;
+    var kind = ['ai', 'manual', 'sample', 'import'].indexOf(o.kind) >= 0 ? o.kind : 'manual';
+    var sources = Array.isArray(o.sources) ? o.sources.slice(0, 5).map(cleanSource).filter(Boolean) : [];
+    var ai = null;
+    if (o.ai && typeof o.ai === 'object') {
+      ai = { provider: cleanStr(o.ai.provider, 30), model: cleanStr(o.ai.model, 80), promptVersion: cleanStr(o.ai.promptVersion, 20), generatedAt: cleanStr(o.ai.generatedAt, 30), editedByHuman: !!o.ai.editedByHuman };
+    }
+    var orig = null;
+    if (o.originality && typeof o.originality === 'object') {
+      var v = ['pass', 'warn', 'rewritten'].indexOf(o.originality.verdict) >= 0 ? o.originality.verdict : 'pass';
+      orig = { checked: !!o.originality.checked, verdict: v };
+    }
+    return { kind: kind, topic: cleanStr(o.topic, 120), lang: o.lang === 'en' ? 'en' : 'ko', sources: sources, ai: ai, originality: orig, template: !!o.template };
   }
   function cleanSlide(s) {
     if (!s || typeof s !== 'object') return null;
@@ -239,27 +472,28 @@
   function validateProject(p) {
     if (!p || typeof p !== 'object') return null;
     var preset = R.PRESETS[p.preset] ? p.preset : 'instagram';
-    var theme = R.getTheme(typeof p.theme === 'string' ? p.theme : '').id;
+    var themeObj = R.getTheme(typeof p.theme === 'string' ? p.theme : '');
+    if (themeObj.pro) themeObj = R.getTheme('clean-editorial'); /* online free build: Pro themes stay locked */
     var brand = (p.brand && typeof p.brand === 'object') ? p.brand : {};
     var options = (p.options && typeof p.options === 'object') ? p.options : {};
     var colors = (p.colors && typeof p.colors === 'object') ? p.colors : {};
     var slides = Array.isArray(p.slides) ? p.slides.slice(0, 40).map(cleanSlide).filter(Boolean) : [];
     if (!slides.length) slides.push(blankSlide('cover'));
     return {
-      version: 1,
+      version: 2,
       title: cleanStr(p.title, 60) || 'CarouselStudio',
       preset: preset,
-      theme: theme,
+      theme: themeObj.id,
       colors: { primary: hexOrNull(colors.primary), accent: hexOrNull(colors.accent), bg: hexOrNull(colors.bg) },
       brand: { name: cleanStr(brand.name, 40), handle: cleanStr(brand.handle, 40), logo: validLogo(brand.logo) },
       options: {
         pageNumbers: options.pageNumbers !== false,
         originalBadge: options.originalBadge !== false,
         aiDisclosure: !!options.aiDisclosure,
-        proPreview: !!options.proPreview,
-        proLink: validLink(options.proLink)
+        sourceCitation: options.sourceCitation !== false
       },
-      slides: slides
+      slides: slides,
+      origin: cleanOrigin(p.origin)
     };
   }
   function blankSlide(type) {
@@ -269,35 +503,48 @@
       footer: '', showPage: true, cta: ''
     };
   }
-  function blankProject() {
+  var BLANK_STR = {
+    ko: { title: '새 캐러셀', brand: '내 브랜드', handle: '@your.handle', coverKicker: '오리지널 가이드', pointKicker: '포인트 01' },
+    en: { title: 'New carousel', brand: 'Your brand', handle: '@your.handle', coverKicker: 'ORIGINAL GUIDE', pointKicker: 'POINT 01' }
+  };
+  function blankProject(lang) {
+    var L = BLANK_STR[lang === 'en' ? 'en' : 'ko'];
     return {
-      version: 1, title: '새 캐러셀', preset: 'instagram', theme: 'clean-editorial',
+      version: 2, title: L.title, preset: 'instagram', theme: 'clean-editorial',
       colors: { primary: null, accent: null, bg: null },
-      brand: { name: '내 브랜드', handle: '@your.handle', logo: null },
-      options: { pageNumbers: true, originalBadge: true, aiDisclosure: false, proPreview: false, proLink: '' },
+      brand: { name: L.brand, handle: L.handle, logo: null },
+      options: { pageNumbers: true, originalBadge: true, aiDisclosure: false, sourceCitation: true },
       slides: [
-        { id: 's' + Math.random().toString(36).slice(2, 9), type: 'cover', kicker: '오리지널 가이드', headline: '', body: '', bullets: [], footer: '', showPage: true, cta: '' },
-        { id: 's' + Math.random().toString(36).slice(2, 9), type: 'point', kicker: '포인트 01', headline: '', body: '', bullets: [], footer: '', showPage: true, cta: '' }
-      ]
+        { id: 's' + Math.random().toString(36).slice(2, 9), type: 'cover', kicker: L.coverKicker, headline: '', body: '', bullets: [], footer: '', showPage: true, cta: '' },
+        { id: 's' + Math.random().toString(36).slice(2, 9), type: 'point', kicker: L.pointKicker, headline: '', body: '', bullets: [], footer: '', showPage: true, cta: '' }
+      ],
+      origin: null
     };
   }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
 
   /* ───────────── storage ───────────── */
   var saveTimer = null;
+  function safeProjectCopy() {
+    try {
+      if (window.CS_AI && CS_AI.stripSecrets) return CS_AI.stripSecrets(state.project);
+    } catch (e) { }
+    return state.project;
+  }
   function persist(now) {
     if (saveTimer) clearTimeout(saveTimer);
     var run = function () {
       saveTimer = null;
       try {
-        localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, lang: state.lang, project: state.project }));
+        localStorage.setItem(STORE_KEY, JSON.stringify({ v: 2, lang: state.lang, project: safeProjectCopy() }));
         localStorage.setItem(LANG_KEY, state.lang);
       } catch (e) {
         try {
           var copy = clone(state.project);
           if (copy.brand && copy.brand.logo) {
             copy.brand.logo = null;
-            localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, lang: state.lang, project: copy }));
+            if (window.CS_AI && CS_AI.stripSecrets) copy = CS_AI.stripSecrets(copy);
+            localStorage.setItem(STORE_KEY, JSON.stringify({ v: 2, lang: state.lang, project: copy }));
             state.project.brand.logo = null;
             toast(t('tQuota'));
           }
@@ -311,9 +558,12 @@
       var raw = localStorage.getItem(STORE_KEY);
       if (!raw) return null;
       var obj = JSON.parse(raw);
-      var p = validateProject(obj && obj.project ? obj.project : obj);
+      var rawProject = obj && obj.project ? obj.project : obj;
+      var p = validateProject(rawProject);
       if (!p) return null;
-      return { project: p, lang: (obj.lang === 'en' || obj.lang === 'ko') ? obj.lang : 'ko' };
+      var hadPro = !!(rawProject && ((rawProject.options && rawProject.options.proPreview) || R.getTheme(String(rawProject.theme || '')).pro));
+      var hadBadLogo = !!(rawProject && rawProject.brand && rawProject.brand.logo && !p.brand.logo);
+      return { project: p, lang: (obj.lang === 'en' || obj.lang === 'ko') ? obj.lang : 'ko', hadPro: hadPro, hadBadLogo: hadBadLogo };
     } catch (e) { return null; }
   }
 
@@ -375,6 +625,7 @@
   }
   function handleLogoFile(file) {
     if (!file) return;
+    if (['image/png', 'image/jpeg', 'image/webp'].indexOf(file.type) < 0) { toast(t('tLogoUnsupported')); return; }
     if (file.size > 2 * 1024 * 1024) { toast(t('tLogoBig')); return; }
     var fr = new FileReader();
     fr.onload = function () {
@@ -419,8 +670,6 @@
     R.renderSlide(ctx, state.project, state.current, state.lang, state.logoImg);
     el.slideCounter.textContent = (state.current + 1) + ' / ' + state.project.slides.length;
     el.previewBadge.textContent = t('previewBadge');
-    setHidden(el.proChip, !state.project.options.proPreview);
-    el.proChip.textContent = t('proChip');
     var theme = R.getTheme(state.project.theme);
     el.stageMeta.textContent = t('metaSize', { w: p.w, h: p.h }) + ' · ' + t('metaSlides', { n: state.project.slides.length }) + ' · ' + theme.name[state.lang];
     el.prevBtn.disabled = state.current <= 0;
@@ -476,8 +725,7 @@
       var defs = [
         { cls: 'up', txt: '↑', label: t('up'), fn: function () { moveSlide(i, -1); } },
         { cls: 'down', txt: '↓', label: t('down'), fn: function () { moveSlide(i, 1); } },
-        { cls: 'dup', txt: '⧉', label: t('dup'), fn: function () { duplicateSlide(i); } },
-        { cls: 'del', txt: '✕', label: t('del'), fn: function () { deleteSlide(i); } }
+        { cls: 'dup', txt: '⧉', label: t('dup'), fn: function () { duplicateSlide(i); } }
       ];
       defs.forEach(function (d) {
         var b = mk('button', 'icon-btn ' + d.cls, d.txt);
@@ -488,6 +736,15 @@
         acts.appendChild(b);
       });
       li.appendChild(acts);
+      var delBtn = mk('button', 'icon-btn del', '✕');
+      delBtn.type = 'button';
+      delBtn.title = t('del'); delBtn.setAttribute('aria-label', t('del') + ' — ' + (i + 1));
+      if (state.project.slides.length <= 1) {
+        delBtn.disabled = true;
+        delBtn.title = t('tLastSlide'); delBtn.setAttribute('aria-label', t('tLastSlide'));
+      }
+      delBtn.addEventListener('click', function (ev) { ev.stopPropagation(); deleteSlide(i); });
+      li.appendChild(delBtn);
       el.slideList.appendChild(li);
     });
   }
@@ -521,7 +778,7 @@
     renderSlideList(); fillEditor(); drawPreview(); persist();
   }
   function deleteSlide(i) {
-    if (state.project.slides.length <= 1) { toast(t('tSlideDeleted')); return; }
+    if (state.project.slides.length <= 1) { toast(t('tLastSlide')); return; }
     snapshot();
     state.project.slides.splice(i, 1);
     if (state.current >= state.project.slides.length) state.current = state.project.slides.length - 1;
@@ -622,8 +879,9 @@
       b.appendChild(sw); b.appendChild(nm);
       if (th.pro) b.appendChild(mk('span', 'pro-tag', t('proBadge')));
       b.addEventListener('click', function () {
-        if (th.pro && !state.project.options.proPreview) {
+        if (th.pro) {
           toast(t('tProLocked'));
+          openProModal();
           return;
         }
         state.project.theme = th.id;
@@ -636,12 +894,11 @@
   }
   function syncThemeSelection() {
     var cards = el.themeGrid.querySelectorAll('.theme-card');
-    var proOn = !!state.project.options.proPreview;
     for (var i = 0; i < cards.length; i++) {
       var th = R.getTheme(cards[i].getAttribute('data-theme'));
       var on = th.id === state.project.theme;
       cards[i].classList.toggle('on', on);
-      cards[i].classList.toggle('locked', th.pro && !proOn);
+      cards[i].classList.toggle('locked', !!th.pro);
       cards[i].setAttribute('aria-pressed', on ? 'true' : 'false');
     }
   }
@@ -658,8 +915,7 @@
     el.oPageNumbers.checked = state.project.options.pageNumbers !== false;
     el.oOriginalBadge.checked = state.project.options.originalBadge !== false;
     el.oAiDisclosure.checked = !!state.project.options.aiDisclosure;
-    el.oProPreview.checked = !!state.project.options.proPreview;
-    el.proLink.value = state.project.options.proLink || '';
+    if (el.oSourceCitation) el.oSourceCitation.checked = state.project.options.sourceCitation !== false;
     var p = R.PRESETS[state.project.preset];
     el.exportInfo.textContent = t('exportInfo', { w: p.w, h: p.h, n: state.project.slides.length, date: X.stamp() });
     el.zipLabel.textContent = t('zipLabel', { n: state.project.slides.length });
@@ -691,10 +947,13 @@
 
   /* ───────────── auto split ───────────── */
   function sentenceSplit(text) {
-    var parts = String(text).split(/(?<=[.!?。！？])\s+|(?<=[다요]\.)\s+/);
+    var s = String(text).replace(/\r/g, '');
+    /* No lookbehind: replace whitespace after sentence punctuation with \u0001, then split (old Safari safe). */
+    var marked = s.replace(/([.!?。！？]|[다요][.!?。！？])\s+/g, '$1\u0001');
+    var parts = marked.split('\u0001');
     var out = [];
     for (var i = 0; i < parts.length; i++) if (parts[i] && parts[i].trim()) out.push(parts[i].trim());
-    return out.length ? out : [String(text).trim()];
+    return out.length ? out : [s.trim()];
   }
   function splitHeadlineBody(text) {
     var s = text.trim();
@@ -860,7 +1119,7 @@
     state.current = 0;
     markDirty();
     renderSlideList(); fillEditor(); syncDesignUI(); drawPreview(); persist();
-    offerUndo(t('tAutoDone', { n: slides.length }));
+    offerUndo(slides.length < 5 ? t('tAutoDoneShort', { n: slides.length }) : t('tAutoDone', { n: slides.length }));
   }
 
   /* ───────────── samples / json / new / pro ───────────── */
@@ -894,10 +1153,18 @@
   }
   function openModal(modal) { setHidden(modal, false); }
   function closeModals() {
-    [el.sampleModal, el.proModal].forEach(function (m) { setHidden(m, true); });
+    var ms = document.querySelectorAll('.modal');
+    for (var i = 0; i < ms.length; i++) setHidden(ms[i], true);
+  }
+  function proLinkForLang() {
+    var entry = state.sales && state.sales.links && state.sales.links[state.lang];
+    var url = validLink(entry && entry.url || '');
+    var def = state.lang === 'en' ? t('proBuyGumroad') : t('proBuyKmong');
+    var label = entry && typeof entry.label === 'string' && entry.label ? entry.label.slice(0, 40) : def;
+    return { url: url, label: label };
   }
   function updateProLinkUI() {
-    var link = validLink(state.project.options.proLink);
+    if (!el.proModal) return;
     el.proModalTitle.textContent = t('proModalTitle');
     el.proSoon.textContent = t('proSoon');
     el.proLead.textContent = t('proLead');
@@ -906,9 +1173,10 @@
       el.proFeatureList.appendChild(mk('li', '', f));
     });
     el.proPrice.textContent = t('proPrice');
-    if (link) {
-      el.proBuyLink.href = link;
-      el.proBuyLink.textContent = t('proBuy') + ' ↗';
+    var info = proLinkForLang();
+    if (info.url) {
+      el.proBuyLink.href = info.url;
+      el.proBuyLink.textContent = info.label + ' ↗';
       setHidden(el.proBuyLink, false);
       setHidden(el.proNotConnected, true);
     } else {
@@ -920,8 +1188,24 @@
   }
   function openProModal() { updateProLinkUI(); openModal(el.proModal); }
 
+  function loadSales() {
+    return fetch('sales.json', { cache: 'no-cache', credentials: 'omit' }).then(function (res) {
+      if (!res.ok) return null;
+      return res.json();
+    }).then(function (data) {
+      if (!data || typeof data !== 'object' || !data.links) return;
+      state.sales = { links: {} };
+      ['ko', 'en'].forEach(function (l) {
+        var e = data.links[l];
+        if (e && typeof e === 'object') state.sales.links[l] = { label: typeof e.label === 'string' ? e.label.slice(0, 40) : '', url: validLink(e.url || ''), market: l === 'ko' ? 'kmong' : 'gumroad' };
+      });
+      updateProLinkUI();
+    }).catch(function () { });
+  }
+
   function saveJson() {
-    var data = JSON.stringify({ app: 'CarouselStudio', version: 1, exportedAt: new Date().toISOString(), project: state.project }, null, 2);
+    var safe = safeProjectCopy();
+    var data = JSON.stringify({ app: 'CarouselStudio', version: 2, exportedAt: new Date().toISOString(), project: safe }, null, 2);
     var blob = new Blob([data], { type: 'application/json' });
     X.downloadBlob(blob, 'carouselstudio-' + X.safeSlug(state.project.title) + '-' + X.stamp() + '.json');
     toast(t('tJsonSaved'));
@@ -949,8 +1233,7 @@
   }
   function newProject() {
     snapshot();
-    state.project = blankProject();
-    state.project.brand.handle = state.lang === 'en' ? '@your.handle' : '@your.handle';
+    state.project = blankProject(state.lang);
     state.current = 0;
     state.dirty = true; state.sampleId = null; state.logoImg = null;
     syncAll();
@@ -1014,6 +1297,14 @@
   }
 
   /* ───────────── language ───────────── */
+  function isBlankTemplate(p) {
+    if (!p || !Array.isArray(p.slides) || !p.slides.length) return false;
+    for (var i = 0; i < p.slides.length; i++) {
+      var s = p.slides[i];
+      if ((s.headline || '').trim() || (s.body || '').trim() || (s.bullets && s.bullets.length)) return false;
+    }
+    return true;
+  }
   function setLang(lang) {
     if (lang === state.lang) return;
     state.lang = lang;
@@ -1024,6 +1315,9 @@
         state.project = validateProject(s.build(lang));
         state.current = 0;
       }
+    } else if (state.sampleId === null && !state.dirty && isBlankTemplate(state.project)) {
+      state.project = validateProject(blankProject(lang));
+      state.current = 0;
     }
     applyStaticStrings();
     buildPresetGrid();
@@ -1037,6 +1331,7 @@
     updateProLinkUI();
     drawPreview();
     persist(true);
+    if (window.CS_V2UI && CS_V2UI.onLangChange) { try { CS_V2UI.onLangChange(); } catch (e) { } }
   }
 
   function fillTypeOptions() {
@@ -1057,19 +1352,21 @@
       tabs[i].classList.toggle('on', on);
       tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
     }
-    ['content', 'design', 'brand', 'export'].forEach(function (k) {
-      setHidden($('panel-' + k), k !== tab);
+    ['start', 'content', 'design', 'brand', 'export', 'auto'].forEach(function (k) {
+      var pn = $('panel-' + k);
+      if (pn) setHidden(pn, k !== tab);
     });
+    if (window.CS_V2UI && CS_V2UI.onTab) { try { CS_V2UI.onTab(tab); } catch (e) { } }
   }
 
   /* ───────────── wiring ───────────── */
   function collectEls() {
-    var ids = ['projectTitle', 'btnSamples', 'btnJson', 'langKo', 'langEn', 'btnPro', 'previewBadge', 'slideCounter', 'proChip',
+    var ids = ['projectTitle', 'btnSamples', 'btnJson', 'langKo', 'langEn', 'btnPro', 'previewBadge', 'slideCounter',
       'previewCanvas', 'canvasWrap', 'prevBtn', 'nextBtn', 'btnPngOne', 'btnZip', 'btnPdf', 'stageMeta',
       'rawText', 'btnAutoSplit', 'slideCountLabel', 'slideList', 'btnAddSlide', 'editingIndexLabel',
       'fType', 'fKicker', 'fHeadline', 'fBody', 'fBullets', 'fBulletsWrap', 'fCta', 'fCtaWrap', 'fFooter', 'fShowPage',
-      'presetGrid', 'themeGrid', 'cPrimary', 'cAccent', 'cBg', 'btnResetColors', 'oPageNumbers', 'oOriginalBadge', 'oAiDisclosure',
-      'bName', 'bHandle', 'logoPreview', 'logoInput', 'btnLogoRemove', 'oProPreview', 'proLink',
+      'presetGrid', 'themeGrid', 'cPrimary', 'cAccent', 'cBg', 'btnResetColors', 'oPageNumbers', 'oOriginalBadge', 'oAiDisclosure', 'oSourceCitation',
+      'bName', 'bHandle', 'logoPreview', 'logoInput', 'btnLogoRemove', 'btnPro2',
       'exportInfo', 'zipLabel', 'btnZip2', 'btnPngOne2', 'btnPdf2', 'btnJsonSave', 'jsonInput', 'progress', 'progressBar', 'progressText', 'btnNew',
       'sampleModal', 'sampleList', 'proModal', 'proModalTitle', 'proSoon', 'proLead', 'proFeatureList', 'proPrice', 'proBuyLink', 'proNotConnected',
       'toast', 'toastMsg', 'toastAction', 'busy', 'busyText'];
@@ -1091,6 +1388,7 @@
     el.langKo.addEventListener('click', function () { setLang('ko'); });
     el.langEn.addEventListener('click', function () { setLang('en'); });
     el.btnPro.addEventListener('click', openProModal);
+    if (el.btnPro2) el.btnPro2.addEventListener('click', openProModal);
     el.toastAction.addEventListener('click', function () {
       var fn = toastAction;
       toastAction = null;
@@ -1171,6 +1469,11 @@
     el.oAiDisclosure.addEventListener('change', function () {
       state.project.options.aiDisclosure = el.oAiDisclosure.checked; markDirty(); drawPreview(); persist();
     });
+    if (el.oSourceCitation) el.oSourceCitation.addEventListener('change', function () {
+      state.project.options.sourceCitation = el.oSourceCitation.checked;
+      if (el.oAiDisclosure) el.oAiDisclosure.checked = !!state.project.options.aiDisclosure;
+      markDirty(); drawPreview(); persist();
+    });
 
     /* brand tab */
     el.bName.addEventListener('input', function () {
@@ -1187,21 +1490,7 @@
       state.project.brand.logo = null; state.logoImg = null;
       syncBrandUI(); markDirty(); drawPreview(); persist();
     });
-    el.oProPreview.addEventListener('change', function () {
-      state.project.options.proPreview = el.oProPreview.checked;
-      if (!el.oProPreview.checked) {
-        var th = R.getTheme(state.project.theme);
-        if (th.pro) { state.project.theme = 'clean-editorial'; toast(t('tProOffSwitched')); }
-      }
-      markDirty(); syncDesignUI(); drawPreview(); persist();
-    });
-    el.proLink.addEventListener('change', function () {
-      var v = el.proLink.value.trim();
-      if (v && !validLink(v)) { toast(t('tLinkBad')); el.proLink.value = state.project.options.proLink || ''; return; }
-      state.project.options.proLink = v ? validLink(v) : '';
-      el.proLink.value = state.project.options.proLink;
-      markDirty(); updateProLinkUI(); persist();
-    });
+    el.oProPreview && el.oProPreview.addEventListener('change', function () {});
 
     /* export tab */
     el.btnJsonSave.addEventListener('click', saveJson);
@@ -1212,31 +1501,78 @@
     el.btnNew.addEventListener('click', newProject);
   }
 
+  /* ───────────── topbar height var (M-1) ───────────── */
+  function syncTopbarHeight() {
+    var bar = document.querySelector('.topbar');
+    if (!bar) return;
+    var apply = function () {
+      var h = Math.ceil(bar.getBoundingClientRect().height);
+      if (h > 0) document.documentElement.style.setProperty('--topbar-h', h + 'px');
+    };
+    apply();
+    if ('ResizeObserver' in window) { new ResizeObserver(apply).observe(bar); }
+    else { window.addEventListener('resize', apply); }
+    window.addEventListener('orientationchange', function () { setTimeout(apply, 120); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(apply);
+  }
+
+  /* ───────────── service worker (m-7: new-version toast) ───────────── */
+  function registerSW() {
+    if (!('serviceWorker' in navigator)) return;
+    var hadController = !!navigator.serviceWorker.controller;
+    var reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadController) { hadController = true; return; }
+      if (reloaded) return;
+      reloaded = true;
+      window.location.reload();
+    });
+    try {
+      navigator.serviceWorker.register('sw.js', { scope: './' }).then(function (reg) {
+        function notify(worker) {
+          toast(t('tUpdateReady'), t('reload'), function () {
+            try { worker.postMessage({ type: 'SKIP_WAITING' }); } catch (e) { }
+          });
+        }
+        if (reg.waiting) notify(reg.waiting);
+        reg.addEventListener('updatefound', function () {
+          var nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', function () {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) notify(nw);
+          });
+        });
+        setInterval(function () { try { reg.update().catch(function () { }); } catch (e) { } }, 60 * 60 * 1000);
+      }).catch(function () { });
+    } catch (e) { }
+  }
+
   /* ───────────── boot ───────────── */
   function boot() {
     collectEls();
     var stored = loadStored();
+    var firstRun = false;
     if (stored) {
       state.project = stored.project;
       state.lang = stored.lang;
       state.sampleId = null;
       state.dirty = false;
+      if (stored.hadPro) setTimeout(function () { toast(t('tProOnlineNote')); }, 600);
+      if (stored.hadBadLogo) setTimeout(function () { toast(t('tLogoUnsupported')); }, 1200);
     } else {
       state.lang = 'ko';
-      state.project = validateProject(SAMPLES[0].build('ko'));
-      state.sampleId = SAMPLES[0].id;
+      state.project = validateProject(blankProject('ko'));
+      state.sampleId = null;
       state.dirty = false;
+      firstRun = true;
     }
     fillTypeOptions();
     wire();
     buildSampleList();
     syncAll();
     loadLogoFromProject();
-    switchTab('content');
-
-    if ('serviceWorker' in navigator) {
-      try { navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () { }); } catch (e) { }
-    }
+    syncTopbarHeight();
+    loadSales();
 
     var ready = R.ensureFonts().then(function () {
       drawPreview();
@@ -1248,8 +1584,45 @@
       parseNotesToSlides: parseNotesToSlides,
       validateProject: validateProject,
       selectSlide: selectSlide,
-      setLang: setLang
+      setLang: setLang,
+      switchTab: switchTab,
+      validLink: validLink,
+      validLogo: validLogo,
+      sentenceSplit: sentenceSplit,
+      blankProject: blankProject,
+      applyExternalProject: function (p, opts) {
+        var v = validateProject(p);
+        if (!v) return false;
+        snapshot();
+        state.project = v;
+        state.current = 0;
+        state.dirty = true; state.sampleId = null;
+        state.logoImg = null;
+        syncAll();
+        loadLogoFromProject();
+        persist(true);
+        if (!(opts && opts.silent)) offerUndo(t('tAiApplied', { n: v.slides.length }));
+        return true;
+      },
+      syncTopbarHeight: syncTopbarHeight
     };
+    var bridge = {
+      state: state, el: el, t: t, toast: toast, offerUndo: offerUndo, snapshot: snapshot, persist: persist,
+      syncAll: syncAll, renderSlideList: renderSlideList, fillEditor: fillEditor, drawPreview: drawPreview,
+      switchTab: switchTab, validateProject: validateProject, blankProject: blankProject, cleanStr: cleanStr,
+      validLink: validLink, mk: mk, clear: clear, setHidden: setHidden, $: $, openModal: openModal, closeModals: closeModals,
+      loadLogoFromProject: loadLogoFromProject, applyStaticStrings: applyStaticStrings, updateProLinkUI: updateProLinkUI,
+      openProModal: openProModal, markDirty: markDirty, saveJson: saveJson
+    };
+    window.CS_APP = bridge;
+    if (window.CS_V2UI && window.CS_V2UI.init) {
+      try { window.CS_V2UI.init(bridge); } catch (e) { }
+    }
+    var qtab = null;
+    try { qtab = new URLSearchParams(location.search).get('tab'); } catch (e) { }
+    if (qtab && ['start', 'content', 'design', 'brand', 'export', 'auto'].indexOf(qtab) >= 0) switchTab(qtab);
+    else switchTab(firstRun ? 'start' : 'content');
+    registerSW();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

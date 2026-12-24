@@ -1,9 +1,13 @@
-/* CarouselStudio service worker — offline app shell (v1). No external requests are cached or made. */
-var CACHE = 'carouselstudio-shell-v1';
+/* CarouselStudio v2 service worker — offline app shell. No external requests are cached or made. */
+var APP_VERSION = '2.0.0';
+var CACHE = 'carouselstudio-shell-' + APP_VERSION;
 var ASSETS = [
-  './', './index.html', './styles.css', './manifest.json',
-  './js/render.js', './js/samples.js', './js/export.js', './js/app.js',
-  './fonts/NotoSansKR-Regular.woff2', './fonts/NotoSansKR-Medium.woff2', './fonts/NotoSansKR-Bold.woff2',
+  './', './index.html', './styles.css', './manifest.json', './sales.json',
+  './js/render.js', './js/samples.js', './js/export.js', './js/sources.js', './js/news.js', './js/relay.js',
+  './js/ai.js', './js/autopilot.js', './js/simulate.js', './js/app.js', './js/v2ui.js',
+  './fonts/NotoSansKR-Regular.woff2', './fonts/NotoSansKR-Medium.woff2', './fonts/NotoSansKR-Bold.woff2', './fonts/OFL.txt',
+  './feed/index.json',
+  './legal/legal.css', './legal/licenses.html', './legal/terms.html', './legal/privacy.html', './legal/refund.html',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-512-maskable.png', './icons/apple-touch-icon.png'
 ];
 
@@ -38,14 +42,33 @@ self.addEventListener('fetch', function (e) {
   var scope = self.registration.scope;
   if (url.href.indexOf(scope) !== 0) return;
 
+  /* Static JSON feed (Phase 3): network-first so freshly built feeds show up right away. */
+  if (url.pathname.indexOf('/feed/') >= 0 || url.pathname.slice(-6) === '/feed') {
+    e.respondWith(
+      fetch(req, { cache: 'no-store' }).then(function (res) {
+        if (res && res.ok && res.type === 'basic') {
+          var cp = res.clone();
+          caches.open(CACHE).then(function (c) { c.put(req, cp); });
+        }
+        return res;
+      }).catch(function () {
+        return caches.match(req).then(function (r) { return r || new Response('', { status: 404 }); });
+      })
+    );
+    return;
+  }
+
   if (req.mode === 'navigate') {
     e.respondWith(
       fetch(req).then(function (res) {
-        var cp = res.clone();
-        caches.open(CACHE).then(function (c) { c.put('./index.html', cp.clone()); c.put('./', cp); });
+        if (res && res.ok) {
+          var cp = res.clone();
+          var key = (url.pathname === scope || url.pathname === scope + 'index.html') ? './index.html' : req;
+          caches.open(CACHE).then(function (c) { c.put(key, cp.clone()); if (key === './index.html') c.put('./', cp); });
+        }
         return res;
       }).catch(function () {
-        return caches.match('./index.html').then(function (r) { return r || caches.match('./'); });
+        return caches.match(req).then(function (r) { return r || caches.match('./index.html').then(function (r2) { return r2 || caches.match('./'); }); });
       })
     );
     return;

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CarouselStudio — 오리지널 카드뉴스·캐러셀 생성기</title>
-<meta name="description" content="노트를 붙여넣으면 5~10장 오리지널 카드뉴스·캐러셀 PNG·PDF로 만들어 주는 브라우저 앱. 로그인·서버 없이 이 기기에서만 동작합니다.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="노트를 붙여넣으면 4~10장 오리지널 카드뉴스·캐러셀 PNG·PDF로 만들어 주는 브라우저 앱. 로그인·서버 없이 이 기기에서만 동작합니다.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.groq.com https://generativelanguage.googleapis.com https://openrouter.ai https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#6C5CE7">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -36,6 +36,7 @@
       <div class="top-actions">
         <button id="btnSamples" class="btn ghost" type="button">✨ <span data-i18n="samples">샘플</span></button>
         <button id="btnJson" class="btn ghost" type="button"><span data-i18n="json">JSON</span></button>
+        <button id="btnAiKey" class="btn ghost" type="button">🔑 <span data-i18n="aiKeyTitleShort">AI 키</span><span id="aiKeyDot" class="key-dot" aria-hidden="true"></span></button>
         <div class="lang-switch" role="group" aria-label="Language">
           <button id="langKo" class="on" type="button">한국어</button>
           <button id="langEn" type="button">EN</button>
@@ -51,7 +52,7 @@
         <div class="stage-bar">
           <span class="badge" id="previewBadge">미리보기</span>
           <span class="counter" id="slideCounter">1 / 1</span>
-          <span class="pro-chip" id="proChip" hidden>Pro 미리보기 · 체험용</span>
+          <button id="btnSim" class="btn small ghost" type="button">▶ <span data-i18n="simTitle">시뮬레이션</span></button>
         </div>
         <div class="canvas-wrap" id="canvasWrap">
           <canvas id="previewCanvas" width="1080" height="1350"></canvas>
@@ -68,22 +69,113 @@
     </section>
 
     <section class="editor" aria-label="Editor">
-      <nav class="tabs" role="tablist">
+      <nav class="tabs" role="tablist" id="tabBar">
+        <button class="tab" data-tab="start" role="tab" aria-selected="false" type="button" data-i18n="tabStart">시작</button>
         <button class="tab on" data-tab="content" role="tab" aria-selected="true" type="button" data-i18n="tabContent">콘텐츠</button>
         <button class="tab" data-tab="design" role="tab" aria-selected="false" type="button" data-i18n="tabDesign">디자인</button>
         <button class="tab" data-tab="brand" role="tab" aria-selected="false" type="button" data-i18n="tabBrand">브랜드</button>
         <button class="tab" data-tab="export" role="tab" aria-selected="false" type="button" data-i18n="tabExport">내보내기</button>
+        <button class="tab" data-tab="auto" role="tab" aria-selected="false" type="button" data-i18n="tabAuto">자동</button>
       </nav>
+
+      <div class="tab-panel" id="panel-start" hidden>
+        <div class="card">
+          <div class="card-head">
+            <h2 data-i18n="startTitle">새로운 시작</h2>
+            <p class="hint" data-i18n="startHint">주제를 적고 정보 후보를 고르면 AI가 사실 요약 · 출처 표기 · 오리지널 재구성으로 카드뉴스 초안을 만듭니다.</p>
+          </div>
+          <label class="field">
+            <span data-i18n="startTopicLabel">주제</span>
+            <input id="startTopic" type="text" maxlength="120" data-i18n-placeholder="startTopicPh">
+          </label>
+          <div class="grid-3">
+            <label class="field"><span data-i18n="startCount">슬라이드 수</span><select id="startCount"></select></label>
+            <label class="field"><span data-i18n="startTone">톤</span><select id="startTone">
+              <option value="friendly" data-i18n="toneFriendly">친근한 정보</option>
+              <option value="expert" data-i18n="toneExpert">전문가 해설</option>
+              <option value="bold" data-i18n="toneBold">짧고 굵게</option>
+            </select></label>
+            <label class="field"><span data-i18n="startAudience">독자</span><select id="startAudience">
+              <option value="general" data-i18n="audGeneral">일반 독자</option>
+              <option value="smallbiz" data-i18n="audSmallBiz">소상공인</option>
+              <option value="worker" data-i18n="audWorker">직장인</option>
+              <option value="student" data-i18n="audStudent">학생</option>
+              <option value="investor" data-i18n="audInvestor">투자자</option>
+            </select></label>
+          </div>
+          <div class="field">
+            <span data-i18n="sourceModeLabel">정보 가져오기 방식</span>
+            <div class="radio-row" role="radiogroup" id="startSourceMode">
+              <label class="check"><input type="radio" name="startSource" value="auto" checked><span data-i18n="sourceModeAuto">자동(피드·검색)</span></label>
+              <label class="check"><input type="radio" name="startSource" value="byok"><span data-i18n="sourceModeByok">내 AI 키로 검색</span></label>
+              <label class="check"><input type="radio" name="startSource" value="manual"><span data-i18n="sourceModeManual">직접 메모</span></label>
+            </div>
+          </div>
+          <div class="row wrap">
+            <button id="btnFetchInfo" class="btn primary" type="button">🔎 <span data-i18n="btnFetchInfo">정보 가져오기</span></button>
+            <span id="infoStatus" class="status-line" role="status"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head inline">
+            <h2 data-i18n="candTitle">가져온 정보 후보</h2>
+            <span class="hint" id="candidateCount"></span>
+          </div>
+          <p class="hint warn-note" data-i18n="copyrightWarn">뉴스 원문 복붙 금지 — 제목·링크·짧은 메모만으로 사실 요약과 출처 표기를 합니다.</p>
+          <ul id="candidateList" class="candidate-list"></ul>
+          <p id="candidateEmpty" class="empty-note" hidden></p>
+          <div class="row wrap">
+            <button id="btnSelectAll" class="btn small" type="button" data-i18n="candSelectAll">☑ 전체 선택</button>
+            <button id="btnAddManual" class="btn small" type="button" data-i18n="btnAddManual">＋ 내 메모 추가</button>
+            <span id="selectedSummary" class="hint" role="status"></span>
+          </div>
+          <div id="manualBox" class="manual-box" hidden>
+            <label class="field"><span data-i18n="manualLabel">메모·요약 붙여넣기</span>
+              <textarea id="manualText" rows="4" maxlength="3000" data-i18n-placeholder="manualTextPh"></textarea>
+            </label>
+            <label class="field"><span data-i18n="manualUrlLabel">원문 링크 (필수, https://)</span>
+              <input id="manualUrl" type="url" maxlength="300" placeholder="https://...">
+            </label>
+            <p class="hint" data-i18n="manualWarn">원문 기사 본문을 복사해 붙여넣지 마세요. 기억나는 사실이나 한 줄 요약만 적어 주세요.</p>
+            <div class="row wrap">
+              <button id="btnManualAdd" class="btn primary" type="button" data-i18n="manualAdd">후보에 추가</button>
+              <button id="btnManualCancel" class="btn ghost" type="button" data-i18n="cancel">취소</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 data-i18n="makeTitle">만들기</h2>
+            <p class="hint" data-i18n="aiNeedSources">출처 후보를 최소 1건 고르면 AI 자동 제작을 쓸 수 있어요. 키가 없으면 오프라인 규칙 기반 템플릿으로 만들어요.</p>
+          </div>
+          <div class="row wrap">
+            <button id="btnAiGenerate" class="btn primary" type="button">✨ <span data-i18n="btnAiGenerate">AI로 자동 제작</span></button>
+            <button id="btnSimulateFromStart" class="btn" type="button">▶ <span data-i18n="simFromStart">시뮬레이션으로 먼저 보기</span></button>
+          </div>
+          <div id="aiResult" class="ai-result" hidden>
+            <p id="aiResultBanner" class="ai-banner"></p>
+            <ul id="aiThumbs" class="sim-thumbs"></ul>
+            <p id="aiResultMeta" class="hint"></p>
+            <div class="row wrap">
+              <button id="btnAiApply" class="btn primary" type="button" data-i18n="aiApply">편집기로 적용</button>
+              <button id="btnAiRegenerate" class="btn" type="button" data-i18n="aiRegenerate">다시 뽑기</button>
+              <button id="btnAiDiscard" class="btn ghost" type="button" data-i18n="aiDiscard">버리기</button>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <div class="tab-panel" id="panel-content">
         <div class="card">
           <div class="card-head">
             <h2 data-i18n="autoSplitTitle">노트를 슬라이드로 자동 분할</h2>
-            <p class="hint" data-i18n="autoSplitHint">줄바꿈·글머리표·문장을 읽어 5~10장으로 나눕니다.</p>
+            <p class="hint" data-i18n="autoSplitHint">줄바꿈·글머리표·문장을 읽어 4~10장으로 나눕니다.</p>
           </div>
           <textarea id="rawText" class="raw-input" rows="7" data-i18n-placeholder="autoSplitPh"></textarea>
           <div class="row">
-            <button id="btnAutoSplit" class="btn primary wide" type="button">✨ <span data-i18n="autoSplitBtn">5~10장으로 자동 분할</span></button>
+            <button id="btnAutoSplit" class="btn primary wide" type="button">✨ <span data-i18n="autoSplitBtn">4~10장으로 자동 분할</span></button>
           </div>
         </div>
 
@@ -164,6 +256,8 @@
           <label class="check"><input id="oPageNumbers" type="checkbox" checked><span data-i18n="optPageNumbers">전체 페이지 번호 표시</span></label>
           <label class="check"><input id="oOriginalBadge" type="checkbox" checked><span data-i18n="optOriginalBadge">“Original Content” 배지 표시</span></label>
           <label class="check"><input id="oAiDisclosure" type="checkbox"><span data-i18n="optAiDisclosure">AI 활용 안내 문구 표시</span></label>
+          <label class="check"><input id="oSourceCitation" type="checkbox" checked><span data-i18n="optSourceCitation">출처 표기(출처 슬라이드·SOURCES.txt 포함)</span></label>
+          <p class="hint" data-i18n="proWatermarkNote">무료 온라인판은 항상 CarouselStudio 워터마크가 표시됩니다. 워터마크 없는 오프라인 버전은 Pro 오프라인 에디션입니다.</p>
         </div>
       </div>
 
@@ -176,20 +270,16 @@
             <span data-i18n="brandLogo">로고 이미지 (선택)</span>
             <div class="logo-row">
               <img id="logoPreview" class="logo-preview" alt="" hidden>
-              <label class="btn small file-btn"><span data-i18n="logoChoose">이미지 선택</span><input id="logoInput" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden></label>
+              <label class="btn small file-btn"><span data-i18n="logoChoose">이미지 선택</span><input id="logoInput" type="file" accept="image/png,image/jpeg,image/webp" hidden></label>
               <button id="btnLogoRemove" class="btn small ghost" type="button" data-i18n="logoRemove">로고 제거</button>
             </div>
-            <p class="hint" data-i18n="logoHint">로고는 이 기기 브라우저에만 저장되며 서버로 전송되지 않습니다.</p>
+            <p class="hint" data-i18n="logoHint">로고는 이 기기 브라우저에만 저장되며 서버로 전송되지 않습니다. PNG·JPEG·WebP만 지원합니다.</p>
           </div>
         </div>
         <div class="card">
-          <div class="card-head"><h2 data-i18n="proTitle">Pro 미리보기·판매 링크</h2></div>
-          <label class="check"><input id="oProPreview" type="checkbox"><span data-i18n="optProPreview">Pro 미리보기 (체험용 — 워터마크 제거 + Pro 테마 2종)</span></label>
-          <p class="hint" data-i18n="proPreviewHint">체험용 토글이며 실제 결제는 없습니다.</p>
-          <label class="field"><span data-i18n="proLinkLabel">판매 페이지 링크 (Gumroad·크몽, 선택)</span>
-            <input id="proLink" type="url" maxlength="300" placeholder="https://...">
-          </label>
-          <p class="hint" data-i18n="proLinkHint">링크를 넣으면 Pro 안내 창의 버튼이 그 주소로 연결됩니다. 비워 두면 결제는 연결되지 않은 상태로 안내만 표시됩니다.</p>
+          <div class="card-head"><h2 data-i18n="proTitle">CarouselStudio Pro 오프라인 에디션</h2></div>
+          <p class="hint" data-i18n="proBrandHint">온라인 무료판에는 워터마크 제거·Pro 테마 체험이 없습니다. 워터마크 없는 오프라인 버전은 Pro 안내 창에서 확인하세요.</p>
+          <button id="btnPro2" class="btn pro" type="button" data-i18n="proMore">Pro 오프라인 에디션 안내</button>
         </div>
       </div>
 
@@ -212,10 +302,69 @@
           <button id="btnNew" class="btn ghost danger wide" type="button" data-i18n="newProject">빈 프로젝트로 새로 시작</button>
         </div>
       </div>
+
+      <div class="tab-panel" id="panel-auto" hidden>
+        <div class="card">
+          <div class="card-head">
+            <h2 data-i18n="autoTitle">자동 발행 설정</h2>
+            <p class="hint" data-i18n="autoBrowserOnly">앱이 열려 있을 때만 실행돼요. 무인 실행은 저장소 중계 모드(Phase 3)에서만 가능해요.</p>
+          </div>
+          <div class="grid-2">
+            <label class="field"><span data-i18n="autoDaily">하루에 몇 개</span>
+              <input id="autoDaily" type="number" min="1" max="10" step="1" value="3" inputmode="numeric">
+            </label>
+            <label class="field"><span data-i18n="autoHour">발행 시간대 (KST)</span>
+              <select id="autoHour"></select>
+            </label>
+          </div>
+          <p class="hint" data-i18n="autoDailyHint">무료 AI 한도와 렌더 시간을 생각해 1~3개를 권장해요. (1~10)</p>
+          <label class="field"><span data-i18n="autoTopics">주제 풀 (한 줄에 하나)</span>
+            <textarea id="autoTopics" rows="5" maxlength="6000" data-i18n-placeholder="autoTopicsPh"></textarea>
+          </label>
+          <label class="check"><input id="autoEnabled" type="checkbox"><span data-i18n="autoEnable">자동 제작을 켬(앱이 열려 있을 때만 실행)</span></label>
+          <div class="field">
+            <span data-i18n="sourceModeLabel">정보 가져오기 방식</span>
+            <div class="radio-row" role="radiogroup" id="autoSourceMode">
+              <label class="check"><input type="radio" name="autoSource" value="auto" checked><span data-i18n="sourceModeAuto">자동(피드·검색)</span></label>
+              <label class="check"><input type="radio" name="autoSource" value="byok"><span data-i18n="sourceModeByok">내 AI 키로 검색</span></label>
+              <label class="check"><input type="radio" name="autoSource" value="manual"><span data-i18n="sourceModeManual">직접 메모</span></label>
+            </div>
+          </div>
+          <div id="autoQuotaBar" class="quota-bar" role="status"></div>
+          <div class="row wrap">
+            <button id="btnAutoRunNow" class="btn primary" type="button">▷ <span data-i18n="autoRunNow">지금 한 바퀴 실행</span></button>
+            <button id="btnAutoPause" class="btn" type="button">‖ <span data-i18n="autoPause">일시정지</span></button>
+            <button id="btnAutoSim" class="btn" type="button">▶ <span data-i18n="autoSim">시뮬레이션(7일 미리보기)</span></button>
+            <button id="btnAutoIcs" class="btn ghost" type="button" data-i18n="autoIcs">일정(.ics) 내보내기</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head inline">
+            <h2 data-i18n="queueTitle">발행 큐</h2>
+            <span class="hint" id="queueCount"></span>
+          </div>
+          <p class="hint" data-i18n="qApprovalGate">검토 대기를 거쳐 [검토 완료]를 눌러야 내보내기·공유가 열려요. 승인 전에는 내보낼 수 없습니다.</p>
+          <ul id="queueList" class="queue-list"></ul>
+          <p id="queueEmpty" class="empty-note" data-i18n="queueEmpty">큐가 비어 있어요. 위에서 [지금 한 바퀴 실행]을 눌러 첫 항목을 만들어 보세요.</p>
+        </div>
+      </div>
     </section>
   </main>
 
-  <footer class="foot"><span data-i18n="footNote">100% 브라우저에서 동작 · 로그인 없음 · 이미지·텍스트가 외부로 전송되지 않습니다.</span></footer>
+  <footer class="foot">
+    <span data-i18n="footNote">키를 연결하지 않으면 기기 밖으로 전송되지 않습니다. AI 키를 연결하면 선택한 주제·정보 후보만 해당 AI 서비스로 전송됩니다.</span>
+    <span class="foot-links">
+      <a href="fonts/OFL.txt" target="_blank" rel="noopener noreferrer" data-i18n="footFont">글꼴: Noto Sans KR (SIL OFL 1.1)</a>
+      <span aria-hidden="true">·</span>
+      <a href="legal/licenses.html" data-i18n="licenses">라이선스</a>
+      <span aria-hidden="true">·</span>
+      <a href="legal/terms.html" data-i18n="terms">이용약관</a>
+      <span aria-hidden="true">·</span>
+      <a href="legal/privacy.html" data-i18n="privacy">개인정보</a>
+      <span aria-hidden="true">·</span>
+      <a href="legal/refund.html" data-i18n="refund">환불</a>
+    </span>
+  </footer>
 </div>
 
 <div class="modal" id="sampleModal" hidden role="dialog" aria-modal="true" aria-labelledby="sampleModalTitle">
@@ -231,13 +380,94 @@
 <div class="modal" id="proModal" hidden role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
   <div class="modal-back" data-close></div>
   <div class="modal-card">
-    <h3 class="pro-head"><span id="proModalTitle">CarouselStudio Pro</span> <span id="proSoon" class="soon">출시 예정</span></h3>
+    <h3 class="pro-head"><span id="proModalTitle">CarouselStudio Pro · Offline Edition</span> <span id="proSoon" class="soon"></span></h3>
     <p id="proLead"></p>
     <ul id="proFeatureList" class="pro-list"></ul>
     <p id="proPrice" class="hint"></p>
     <p id="proNotConnected" class="hint"></p>
     <div class="modal-actions">
       <a id="proBuyLink" class="btn primary" target="_blank" rel="noopener noreferrer" hidden></a>
+      <a class="btn ghost" href="legal/terms.html" data-i18n="terms">이용약관</a>
+      <a class="btn ghost" href="legal/refund.html" data-i18n="refund">환불</a>
+      <button class="btn ghost" type="button" data-close data-i18n="close">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="aiModal" hidden role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">
+  <div class="modal-back" data-close></div>
+  <div class="modal-card">
+    <h3 id="aiModalTitle" data-i18n="aiKeyTitle">무료 AI 키 (BYOK)</h3>
+    <p class="hint" data-i18n="aiKeyPrivacy">이 키로 보낼 수 있는 것: 선택한 정보 후보의 제목·요약 스니펫과 주제만 해당 프로바이더로 전송합니다. 다른 곳으로는 아무것도 보내지 않으며 추적·분석 코드가 없습니다.</p>
+    <div class="field">
+      <span data-i18n="aiKeyProvider">프로바이더</span>
+      <div class="radio-row" id="aiProviderRow" role="radiogroup">
+        <label class="check"><input type="radio" name="aiProvider" value="gemini" checked><span>Google Gemini</span></label>
+        <label class="check"><input type="radio" name="aiProvider" value="groq"><span>Groq</span></label>
+        <label class="check"><input type="radio" name="aiProvider" value="openrouter"><span>OpenRouter</span></label>
+      </div>
+    </div>
+    <label class="field"><span data-i18n="aiKeyField">API 키</span>
+      <div class="key-row">
+        <input id="aiKeyInput" type="password" autocomplete="off" spellcheck="false" maxlength="200" placeholder="••••••••••••">
+        <button id="btnAiShow" class="btn small" type="button" data-i18n="aiKeyShow">누르는 동안 보기</button>
+        <button id="btnAiDelete" class="btn small danger" type="button" data-i18n="aiKeyDelete">키 삭제</button>
+      </div>
+    </label>
+    <p id="aiKeyStatus" class="status-line" role="status"></p>
+    <div class="field">
+      <span data-i18n="aiKeyModelLabel">모델</span>
+      <div class="key-row">
+        <select id="aiModelSelect"></select>
+        <button id="btnAiModels" class="btn small" type="button" data-i18n="aiKeyLoadModels">모델 목록 불러오기</button>
+      </div>
+      <p id="aiModelNote" class="hint"></p>
+    </div>
+    <div class="field">
+      <span data-i18n="aiKeyStorageLabel">저장 위치</span>
+      <div class="radio-row" role="radiogroup">
+        <label class="check"><input type="radio" name="aiStorage" value="session" checked><span data-i18n="aiKeySession">이 탭에만(기본) — 창을 닫으면 삭제</span></label>
+        <label class="check"><input type="radio" name="aiStorage" value="local"><span data-i18n="aiKeyLocal">이 기기에 기억</span></label>
+      </div>
+      <p class="hint warn-note" data-i18n="aiKeyWarn">기기에 저장하면 브라우저에 평문으로 남습니다. 공용 PC에선 피하세요.</p>
+    </div>
+    <p class="hint" data-i18n="aiKeyBrowserWarn">브라우저에 입력한 키는 이 기기의 앱·확장 프로그램이 읽을 수 있습니다. 무료 티어 전용 키를 발급하고 한도·사용량을 주기적으로 확인하세요.</p>
+    <div class="modal-actions">
+      <button id="btnAiTest" class="btn primary" type="button" data-i18n="aiKeyTest">연결 테스트</button>
+      <button class="btn ghost" type="button" data-close data-i18n="close">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="simModal" hidden role="dialog" aria-modal="true" aria-labelledby="simModalTitle">
+  <div class="modal-back" data-close></div>
+  <div class="modal-card wide-card">
+    <h3 class="sim-head"><span id="simModalTitle" data-i18n="simTitle">시뮬레이션</span> <span class="soon" data-i18n="simMode">테스트 모드 · 저장 안 함</span></h3>
+    <p class="hint" data-i18n="simNoSideEffect">결과는 저장되지 않습니다. 저장소·현재 프로젝트·외부 상태를 바꾸지 않으며, 모의 응답은 네트워크를 쓰지 않습니다.</p>
+    <ol class="sim-steps">
+      <li data-i18n="simStep1">① 정보 수집</li>
+      <li data-i18n="simStep2">② AI 구성</li>
+      <li data-i18n="simStep3">③ 슬라이드 렌더</li>
+      <li data-i18n="simStep4">④ 내보내기</li>
+      <li data-i18n="simStep5">⑤ 발행 타임라인</li>
+    </ol>
+    <div id="simBody" class="sim-body"></div>
+    <details id="simLogWrap" class="sim-log"><summary data-i18n="simLog">단계별 로그</summary><pre id="simLog"></pre></details>
+    <div class="modal-actions">
+      <button id="btnSimRun" class="btn primary" type="button" data-i18n="simRun">시뮬레이션 다시 실행</button>
+      <button class="btn ghost" type="button" data-close data-i18n="simNoApply">결과 적용 안 함 · 닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="qModal" hidden role="dialog" aria-modal="true" aria-labelledby="qModalTitle">
+  <div class="modal-back" data-close></div>
+  <div class="modal-card wide-card">
+    <h3 id="qModalTitle"></h3>
+    <p id="qModalMeta" class="hint"></p>
+    <ul id="qThumbs" class="sim-thumbs"></ul>
+    <div class="modal-actions">
+      <button id="btnQEdit" class="btn primary" type="button" data-i18n="qEdit">편집</button>
       <button class="btn ghost" type="button" data-close data-i18n="close">닫기</button>
     </div>
   </div>
@@ -255,6 +485,13 @@
 <script src="js/render.js"></script>
 <script src="js/samples.js"></script>
 <script src="js/export.js"></script>
+<script src="js/sources.js"></script>
+<script src="js/news.js"></script>
+<script src="js/relay.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/autopilot.js"></script>
+<script src="js/simulate.js"></script>
 <script src="js/app.js"></script>
+<script src="js/v2ui.js"></script>
 </body>
 </html>

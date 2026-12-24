@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "links": {
+    "ko": { "label": "크몽에서 구매", "url": "", "market": "kmong" },
+    "en": { "label": "Buy on Gumroad", "url": "", "market": "gumroad" }
+  }
+}

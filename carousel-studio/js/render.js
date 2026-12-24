@@ -3,6 +3,8 @@
   'use strict';
 
   var FONT_STACK = 'CarouselKR, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif';
+  /* Online free build: watermark always shown. The paid offline Pro edition ships its own render.js with PRO_EDITION = true. */
+  var PRO_EDITION = false;
 
   /* ───────────── Themes (original palettes) ───────────── */
   var THEMES = [
@@ -444,7 +446,7 @@
       ctx.fillText(pg, rightX, yText);
       rightW = ctx.measureText(pg).width;
     }
-    if (!opt.proPreview) {
+    if (!PRO_EDITION) {
       setFont(ctx, 500, 21, 0);
       var wm = 'CarouselStudio';
       var wmW = ctx.measureText(wm).width;
