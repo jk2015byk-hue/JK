@@ -2125,6 +2125,24 @@
     lbl.textContent = target === 'top3' ? t('autoPipeGoTop3') : (target === 'article' ? t('autoPipeGoArticle') : t('autoPipeGoTop5'));
   }
 
+  /* v3.1: series-pick weighting — money/policy/deadline/monetisation topics over simple trivia or accidents. */
+  function pipeTopicScore(it) {
+    var txt = [it.topic || '', it.title || '', it.category || '', (it.keywords || []).join(' '), (Array.isArray(it.summary) ? it.summary.join(' ') : '')].join(' ');
+    var score = 0;
+    var cat = String(it.category || '').toLowerCase();
+    if (cat === 'economy') score += 3;
+    else if (cat === 'policy') score += 2.6;
+    else if (cat === 'tech') score += 1.8;
+    else if (cat === 'health') score += 1.0;
+    else if (cat === 'life') score += 0.4;
+    else if (cat === 'world') score += 0.3;
+    var good = txt.match(/(?:신청|지원금|지원|접수|마감|기간|일정|세금|공제|연말정산|요금|가격|환율|금리|주식|투자|수익|부업|월급|연봉|대출|보험|연금|적금|정책|법안|개정|시행|보조금|바우처|성장권|쿠폰|할인|리워드|정산|플랫폼|수수료|출시|업데이트|무료|가입|인상|인하|절감|절약|voucher|tax|policy|price|rate|fund|salary|loan|grant|subsidy|schedule|deadline|apply|application|launch|update|free|fee|invest|income|dollar|market)/gi) || [];
+    var bad = txt.match(/(?:숨져|사망|부상|체포|구속|기소|화재|사고|날씨|운세|별자리|인사말|명언|상식|역사|유래|레시피|died|dead|killed|crash|arrest|weather|horoscope|recipe)/gi) || [];
+    score += Math.min(3, good.length * 0.7);
+    score -= Math.min(4, bad.length * 2);
+    return Math.round(score * 100) / 100;
+  }
+
   function pipeFeedTop(target) {
     var lg = lang();
     var fd = ui.feed || {};
@@ -2132,7 +2150,10 @@
     if (!top.length) top = (fd.items || []).filter(function (it) { return !it.lang || it.lang === lg; });
     if (!top.length) top = (fd.items || []).slice();
     var n = target === 'top3' ? 3 : 5;
-    return top.slice(0, n);
+    /* rank by series-pick score first, original feed rank as tie-breaker */
+    var ranked = top.map(function (it, idx) { return { it: it, s: pipeTopicScore(it), r: (typeof it.rank === 'number' ? it.rank : idx + 1), idx: idx }; });
+    ranked.sort(function (a, b) { return (b.s - a.s) || (a.r - b.r) || (a.idx - b.idx); });
+    return ranked.slice(0, n).map(function (x) { return x.it; });
   }
 
   /* Stage 1 source: today's Top 5 / Top 3 feed items (with their rewritten bodyBrief) or the article typed in the Start tab. */
@@ -2176,7 +2197,8 @@
               url: url || '',
               category: (d && d.category) || it.category || '',
               publishedAt: (d && d.publishDate) || it.publishedAt || it.publishDate || null,
-              rank: it.rank || (idx + 1)
+              rank: it.rank || (idx + 1),
+              topicScore: pipeTopicScore({ topic: (d && d.topic) || it.topic || '', title: (d && d.topic) || it.title || '', category: (d && d.category) || it.category || '', keywords: it.keywords, summary: it.summary })
             });
           });
         });
@@ -2510,7 +2532,10 @@
         slides: s.project.slides.length, theme: s.themeId, themeName: pipeThemeName(s.themeId),
         originality: s.verdict, jaccard: (s.orig && s.orig.jaccard != null) ? s.orig.jaccard : 0, flags: s.flags, rebuilds: s.rebuilds,
         threeLines: !!threeLines, sourceIncluded: !!s.checks.source, aiDisclosure: !!s.checks.ai,
-        captionFile: s.folder + '/caption.txt', pngs: pngs, pngBytes: s.pngBytes
+        captionFile: s.folder + '/caption.txt', pngs: pngs, pngBytes: s.pngBytes,
+        coverHeadline: (s.project.slides[0] && s.project.slides[0].headline) || '',
+        visualTypes: (s.project.slides || []).filter(function (x) { return x.type === 'point'; }).map(function (x) { return (x.visual && x.visual.type) || 'none'; }),
+        topicScore: (typeof s.raw.topicScore === 'number') ? s.raw.topicScore : null
       });
     });
     var label = target === 'top3' ? (lg === 'en' ? 'Today’s Top 3' : '오늘의 Top 3') : (target === 'article' ? (lg === 'en' ? 'Current article' : '현재 입력 기사') : (lg === 'en' ? 'Today’s Top 5' : '오늘의 Top 5'));
@@ -2520,7 +2545,7 @@
     var pngOk = allPngOk && totalPng === totalSlides && totalPng > 0;
     var checks = { verbatim: verbatim, source: allSource, aiDisclosure: allAi, threeLines: threeLines ? allThree : true, passCount: passCount, pngOk: pngOk, totalPng: totalPng };
     var report = {
-      version: '3.0.0', generator: 'CarouselStudio one-click auto pipeline', generatedAt: new Date().toISOString(),
+      version: '3.1.0', generator: 'CarouselStudio one-click auto pipeline', generatedAt: new Date().toISOString(),
       date: day, lang: lg, target: target, zipName: zipName, count: sets.length, totalPng: totalPng, totalSlides: totalSlides,
       options: { slidesCount: pipe.work.countRaw, threeLines: !!threeLines },
       checks: checks, sets: reportSets

@@ -5,6 +5,8 @@
   var FONT_STACK = 'CarouselKR, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif';
   /* Online free build: watermark always shown. The paid offline Pro edition ships its own render.js with PRO_EDITION = true. */
   var PRO_EDITION = false;
+  /* v3.1: layout probe of the last rendered slide (vertical extents) — used by the render tests to prove 0 overlap / 0 clipping. */
+  var lastLayout = null;
 
   /* ───────────── Themes (original palettes) ───────────── */
   var THEMES = [
@@ -508,12 +510,181 @@
     return { top: top, bottom: bottom, h: bottom - top };
   }
 
+  /* ───────────── v3.1: visual block (big number / mini timeline / compare / keyword) ───────────── */
+  function normalizeVisual(v) {
+    if (!v || typeof v !== 'object') return null;
+    var type = ['bignumber', 'timeline', 'compare', 'keyword'].indexOf(v.type) >= 0 ? v.type : '';
+    if (!type) return null;
+    var items = Array.isArray(v.items) ? v.items.slice(0, 4).filter(function (x) { return x && (x.v || x.t); }).map(function (x) { return { v: String(x.v || '').slice(0, 20), t: String(x.t || '').slice(0, 40) }; }) : [];
+    if (type === 'bignumber' && !String(v.value || '').trim()) return null;
+    if ((type === 'timeline' || type === 'compare') && items.length < 2) return null;
+    if (type === 'keyword' && !String(v.keyword || '').trim() && !(v.tags && v.tags.length)) return null;
+    return { type: type, value: String(v.value || '').slice(0, 20), label: String(v.label || '').slice(0, 60), items: items, keyword: String(v.keyword || '').slice(0, 30), tags: (Array.isArray(v.tags) ? v.tags : []).slice(0, 5).map(function (x) { return String(x).slice(0, 24); }) };
+  }
+
+  function drawVisualBlock(ctx, vis, x, y, w, h, pal, env) {
+    var en = env.lang === 'en';
+    var r = Math.min(28, h * 0.16);
+    ctx.save();
+    ctx.fillStyle = rgba(pal.primary, 0.10);
+    roundRectPath(ctx, x, y, w, h, r); ctx.fill();
+    ctx.strokeStyle = rgba(pal.primary, 0.28); ctx.lineWidth = 2;
+    roundRectPath(ctx, x + 1, y + 1, w - 2, h - 2, Math.max(2, r - 1)); ctx.stroke();
+    ctx.fillStyle = pal.accent;
+    roundRectPath(ctx, x + 18, y + h * 0.22, 8, h * 0.56, 4); ctx.fill();
+    var padL = 48, padR = 30, padT = Math.max(12, h * 0.10), padB = Math.max(10, h * 0.08);
+    var ix = x + padL, iy = y + padT, iw = w - padL - padR, ih = h - padT - padB;
+    var capSize = Math.max(18, Math.min(26, h * 0.11));
+    var capDef = vis.type === 'bignumber' ? (en ? 'Key figure' : '핵심 수치') : vis.type === 'timeline' ? (en ? 'Timeline' : '일정 한눈에') : vis.type === 'compare' ? (en ? 'Compare' : '숫자 비교') : (en ? 'Key terms' : '핵심 키워드');
+    var cap = vis.label || capDef;
+    setFont(ctx, 700, capSize, 1.0);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = pal.primary;
+    ctx.fillText(fitText(ctx, cap, iw), ix, iy + capSize * 0.55);
+    var bodyTop = iy + capSize + Math.max(6, h * 0.035);
+    var bodyBottom = y + h - padB;
+    var bodyH = bodyBottom - bodyTop;
+
+    if (vis.type === 'bignumber') {
+      var val = vis.value;
+      var mm = /^([+\-▲▼]?\s*[\d,.]+(?:\s?(?:천|백|만|억|조))?)\s*(.*)$/.exec(val);
+      var numPart = mm ? mm[1].trim() : val, unitPart = mm ? mm[2].trim() : '';
+      var sizeMax = Math.max(44, Math.min(150, bodyH * 0.86));
+      setFont(ctx, 700, sizeMax, -1);
+      var w1 = ctx.measureText(numPart).width;
+      setFont(ctx, 700, sizeMax * 0.52, 0);
+      var w2 = unitPart ? ctx.measureText(unitPart).width + sizeMax * 0.08 : 0;
+      var size = sizeMax;
+      if (w1 + w2 > iw) size = Math.max(26, sizeMax * iw / (w1 + w2));
+      var midY = bodyTop + bodyH / 2 + size * 0.02;
+      setFont(ctx, 700, size, -1); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = pal.ink;
+      var nw = ctx.measureText(numPart).width;
+      ctx.fillText(fitText(ctx, numPart, iw), ix, midY);
+      if (unitPart) {
+        setFont(ctx, 700, size * 0.52, 0);
+        ctx.fillStyle = pal.primary;
+        ctx.fillText(fitText(ctx, unitPart, iw - Math.min(nw, iw)), ix + Math.min(nw, iw) + size * 0.08, midY + size * 0.16);
+      }
+    } else if (vis.type === 'timeline') {
+      var items = vis.items.slice(0, 3);
+      var n = items.length, slotW = iw / n;
+      var vSize = Math.max(19, Math.min(38, bodyH * 0.25));
+      var lineY = bodyTop + bodyH * 0.40;
+      var tS = Math.max(17, Math.min(24, bodyH * 0.15));
+      ctx.strokeStyle = rgba(pal.ink, 0.22); ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(ix + slotW / 2, lineY); ctx.lineTo(ix + iw - slotW / 2, lineY); ctx.stroke();
+      for (var ti = 0; ti < n; ti++) {
+        var it = items[ti];
+        var cx = ix + slotW * (ti + 0.5);
+        ctx.fillStyle = pal.primary;
+        ctx.beginPath(); ctx.arc(cx, lineY, Math.max(9, vSize * 0.3), 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = pal.onPrimary;
+        ctx.beginPath(); ctx.arc(cx, lineY, Math.max(3.5, vSize * 0.11), 0, Math.PI * 2); ctx.fill();
+        setFont(ctx, 700, vSize, -0.5);
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = pal.ink;
+        ctx.fillText(fitText(ctx, String(it.v || ''), slotW - 16), cx, lineY - vSize * 1.05);
+        if (it.t) {
+          setFont(ctx, 500, tS, 0); ctx.fillStyle = pal.inkSoft; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          var tw = wrapText(ctx, String(it.t), slotW - 18, tS * 1.3);
+          var ty0 = lineY + Math.max(14, vSize * 0.72);
+          var maxL = Math.max(1, Math.floor((bodyBottom - ty0) / (tS * 1.3)));
+          for (var li = 0; li < Math.min(tw.lines.length, maxL, 2); li++) ctx.fillText(fitText(ctx, tw.lines[li].text, slotW - 12), cx, ty0 + li * tS * 1.3 + tS / 2);
+        }
+      }
+    } else if (vis.type === 'compare') {
+      var items2 = vis.items.slice(0, 3);
+      var n2 = items2.length, slotW2 = iw / n2;
+      var nums = items2.map(function (x) { var q = /^([\d,]+(?:\.\d+)?)/.exec(String(x.v || '')); return q ? parseFloat(q[1].replace(/,/g, '')) : null; });
+      var units = items2.map(function (x) { var q = /^[\d,]+(?:\.\d+)?\s*(.*)$/.exec(String(x.v || '')); return q ? (q[1] || '').trim() : ''; });
+      var maxNum = Math.max.apply(null, nums.map(function (x) { return x == null || isNaN(x) ? -1 : x; }));
+      var allNum = maxNum > 0 && nums.every(function (x) { return x != null && !isNaN(x); }) && units.every(function (u) { return u === units[0]; });
+      var barArea = allNum ? Math.max(12, bodyH * 0.14) : 0;
+      var tS2 = Math.max(17, Math.min(24, bodyH * 0.15));
+      for (var ci = 0; ci < n2; ci++) {
+        var it2 = items2[ci];
+        var cx2 = ix + slotW2 * (ci + 0.5);
+        if (ci > 0) {
+          ctx.strokeStyle = rgba(pal.ink, 0.12); ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(ix + slotW2 * ci, bodyTop + bodyH * 0.10); ctx.lineTo(ix + slotW2 * ci, bodyTop + bodyH * 0.90); ctx.stroke();
+        }
+        var tv = String(it2.v || ''), tt = String(it2.t || '');
+        var tArea = tt ? Math.max(tS2 * 1.3 + 6, Math.min(bodyH * 0.34, tS2 * 1.3 * 2 + 6)) : 0;
+        var vArea = Math.max(24, bodyH - tArea - barArea - (barArea ? 8 : 0));
+        var vMax = Math.max(26, Math.min(66, vArea * 0.86));
+        setFont(ctx, 700, vMax, -1);
+        var vw = ctx.measureText(tv).width;
+        var vS = vw > slotW2 - 22 ? Math.max(16, vMax * (slotW2 - 22) / vw) : vMax;
+        setFont(ctx, 700, vS, -1);
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = pal.primary;
+        ctx.fillText(fitText(ctx, tv, slotW2 - 14), cx2, bodyTop + vArea * 0.50);
+        var cy = bodyTop + vArea;
+        if (allNum) {
+          var barW = Math.max(10, (slotW2 - 40) * (nums[ci] / maxNum));
+          ctx.fillStyle = rgba(pal.primary, 0.75);
+          roundRectPath(ctx, cx2 - (slotW2 - 40) / 2, cy + 2, barW, Math.max(8, barArea * 0.52), Math.max(4, barArea * 0.26)); ctx.fill();
+          cy += barArea + 8;
+        }
+        if (tt) {
+          setFont(ctx, 500, tS2, 0); ctx.fillStyle = pal.inkSoft; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          var tw2 = wrapText(ctx, tt, slotW2 - 18, tS2 * 1.3);
+          var maxL2 = Math.max(1, Math.floor((bodyBottom - cy) / (tS2 * 1.3)));
+          for (var lj = 0; lj < Math.min(tw2.lines.length, maxL2, 2); lj++) ctx.fillText(fitText(ctx, tw2.lines[lj].text, slotW2 - 12), cx2, cy + lj * tS2 * 1.3 + tS2 / 2);
+        }
+      }
+    } else {
+      var kw = vis.keyword || (en ? 'Key terms' : '핵심 키워드');
+      var tags = vis.tags || [];
+      var tagH = tags.length ? Math.max(32, Math.min(46, bodyH * 0.24)) : 0;
+      var kwArea = bodyH - (tags.length ? tagH + 14 : 0);
+      var kSize = Math.max(28, Math.min(78, kwArea * 0.76));
+      setFont(ctx, 700, kSize, -1);
+      var kwW = ctx.measureText(kw).width;
+      if (kwW > iw) kSize = Math.max(20, kSize * iw / kwW);
+      setFont(ctx, 700, kSize, -1);
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = pal.ink;
+      ctx.fillText(fitText(ctx, kw, iw), ix, bodyTop + kwArea * 0.52);
+      if (tags.length) {
+        var px = ix, py = bodyTop + kwArea + 10;
+        var fs = Math.max(16, Math.min(24, tagH * 0.58));
+        for (var gi = 0; gi < tags.length; gi++) {
+          var tg = String(tags[gi]);
+          setFont(ctx, 700, fs, 0);
+          var tw3 = ctx.measureText(tg).width + 26;
+          if (px + tw3 > ix + iw) break;
+          ctx.fillStyle = rgba(pal.primary, 0.16);
+          roundRectPath(ctx, px, py, tw3, tagH, tagH / 2); ctx.fill();
+          ctx.fillStyle = pal.primary; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(tg, px + tw3 / 2, py + tagH / 2 + 1);
+          px += tw3 + 10;
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  /* Small bridge hint line (arrow badge + one short line) at the bottom of a point slide. */
+  function drawBridge(ctx, text, env, pal, x, y, maxW) {
+    var size = 24, r = 17;
+    ctx.save();
+    ctx.fillStyle = pal.primary;
+    ctx.beginPath(); ctx.arc(x + r, y + r, r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = pal.onPrimary; ctx.lineWidth = 3.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x + r, y + r - 6); ctx.lineTo(x + r, y + r + 5);
+    ctx.moveTo(x + r - 5.5, y + r - 0.5); ctx.lineTo(x + r, y + r + 5); ctx.lineTo(x + r + 5.5, y + r - 0.5);
+    ctx.stroke();
+    setFont(ctx, 700, size, 0);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = pal.inkSoft;
+    ctx.fillText(fitText(ctx, text, maxW - r * 2 - 18), x + r * 2 + 14, y + r + 1);
+    ctx.restore();
+  }
+
   function drawCover(ctx, slide, env, pal) {
     var W = env.W, M = env.M;
     var box = contentBox(env);
     var kickerH = 0;
     if (slide.kicker && slide.kicker.trim()) {
-      drawKicker(ctx, slide.kicker, M, box.top, pal);
+      drawKicker(ctx, slide.kicker, M, box.top, pal, { maxW: W - 2 * M });
       kickerH = 56 + 46;
     }
     var hintH = 96;
@@ -571,6 +742,7 @@
     var W = env.W, M = env.M;
     var box = contentBox(env);
     var maxW = W - 2 * M;
+    var lay = env.lay || {};
 
     /* ghost index number behind */
     ctx.save();
@@ -582,13 +754,23 @@
 
     var kickerH = 0;
     if (slide.kicker && slide.kicker.trim()) {
-      drawKicker(ctx, slide.kicker, M, box.top, pal);
+      drawKicker(ctx, slide.kicker, M, box.top, pal, { maxW: maxW });
       kickerH = 56 + 44;
     }
     var top = box.top + kickerH;
     var limit = box.bottom - top;
     var title = slide.headline || '', body = slide.body || '';
     var bullets = (slide.bullets || []).filter(function (b) { return String(b).trim(); });
+    /* v3.1: bottom visual block (big number / mini timeline / compare / keyword) + bridge hint */
+    var vis = normalizeVisual(slide.visual);
+    var bridge = String(slide.bridge || '').trim().replace(/^↓\s*/, '');
+    var bridgeArea = bridge ? 44 + 14 : 0;
+    var visGap = 30;
+    function visHFor(sc) {
+      if (!vis) return 0;
+      var base = Math.min(290, Math.max(150, box.h * 0.27));
+      return Math.round(base * Math.max(0.72, Math.min(1, 0.55 + 0.45 * sc)));
+    }
 
     function layout(sc) {
       var bs = 37 * sc, bulS = 33 * sc;
@@ -622,12 +804,17 @@
       var total = hw.height;
       if (body.trim()) total += 34 + 14 + 34 + bodyH;
       if (bullets.length) total += (body.trim() || title.trim() ? 38 : 0) + bulletsH;
-      return { hs: hs, hLH: hLH, bs: bs, bulS: bulS, hw: hw, bodyWrap: bodyWrap, bodyH: bodyH, bulletRows: bulletRows, bulletsH: bulletsH, total: total };
+      var extra = 0;
+      if (vis) extra += visGap + visHFor(sc);
+      if (bridge) extra += bridgeArea;
+      return { hs: hs, hLH: hLH, bs: bs, bulS: bulS, hw: hw, bodyWrap: bodyWrap, bodyH: bodyH, bulletRows: bulletRows, bulletsH: bulletsH, total: total, extra: extra };
     }
 
-    var sc = fitScale(function (s) { return layout(s).total; }, limit, 0.42, 1);
+    var sc = fitScale(function (s) { var Q = layout(s); return Q.total + Q.extra; }, limit, 0.42, 1);
     var L = layout(sc);
-    var y = top + Math.max(0, (limit - L.total) * 0.28);
+    var grand = L.total + L.extra;
+    var y = top + Math.max(0, (limit - grand) * 0.14);
+    lay.contentTop = Math.round(y);
     if (title.trim()) {
       drawWrapped(ctx, L.hw, M, y, L.hLH, L.hs, 700, pal.ink, 'left', -1);
     } else {
@@ -645,13 +832,32 @@
     if (L.bulletRows.length) {
       y += 38;
       var iconS = L.bulS * 1.12;
-      for (var i = 0; i < L.bulletRows.length; i++) {
-        var row = L.bulletRows[i];
+      for (var bi = 0; bi < L.bulletRows.length; bi++) {
+        var row = L.bulletRows[bi];
         drawBulletIcon(ctx, M + 2, y + 4, iconS, pal);
         drawWrapped(ctx, row.wrap, M + iconS + 24, y, L.bulS * 1.5, L.bulS, 500, pal.ink, 'left', 0);
         y += row.h + 16;
       }
+      y -= 16;
     }
+    lay.contentBottom = Math.round(y);
+    if (vis) {
+      var vh = visHFor(sc);
+      var vy = Math.min(y + visGap, box.bottom - vh - bridgeArea);
+      lay.visualTop = Math.round(vy);
+      lay.visualH = vh;
+      lay.visualType = vis.type;
+      drawVisualBlock(ctx, vis, M, vy, maxW, vh, pal, env);
+      lay.visualBottom = Math.round(vy + vh);
+      y = vy + vh;
+    }
+    if (bridge) {
+      var by = vis ? Math.min(y + 14, box.bottom - 44) : Math.min(Math.max(y + 14, box.bottom - 44), box.bottom - 44);
+      lay.bridgeTop = Math.round(by);
+      lay.bridgeBottom = Math.round(by + 34);
+      drawBridge(ctx, bridge, env, pal, M, by, maxW);
+    }
+    lay.boxTop = box.top; lay.boxBottom = box.bottom;
   }
 
   function drawQuote(ctx, slide, env, pal) {
@@ -715,9 +921,10 @@
     var W = env.W, M = env.M;
     var box = contentBox(env);
     var maxW = W - 2 * M;
+    var lay = env.lay || {};
     var kickerH = 0;
     if (slide.kicker && slide.kicker.trim()) {
-      drawKicker(ctx, slide.kicker, M, box.top, pal);
+      drawKicker(ctx, slide.kicker, M, box.top, pal, { maxW: maxW });
       kickerH = 56 + 36;
     }
     var top = box.top + kickerH;
@@ -747,10 +954,11 @@
       }
       return total;
     }
-    var sc = fitScale(measure, limit, 0.42, 1);
+    var sc = fitScale(measure, limit, 0.42, items.length <= 3 ? 1.16 : 1);
     var L = layout(sc);
     var totalH = measure(sc);
     var y = top + Math.max(0, (limit - totalH) * 0.12);
+    lay.itemCount = items.length;
     if (title.trim()) {
       drawWrapped(ctx, L.hw, M, y, L.hLH, L.hs, 700, pal.ink, 'left', -1);
       y += L.hw.height;
@@ -777,67 +985,101 @@
       drawWrapped(ctx, w, M + L.padX + L.badge + 20, ty, L.its * 1.45, L.its, 500, pal.ink, 'left', 0);
       y += rowH + L.gap;
     }
+    lay.checklistBottom = Math.round(y - L.gap);
+    lay.boxTop = box.top; lay.boxBottom = box.bottom;
   }
 
+  /* v3.1: ending slide — big one-line takeaway + CTA button, handle pill with a clear gap, source/AI notice as a small footnote. */
   function drawOutro(ctx, slide, env, pal) {
     var W = env.W, M = env.M;
     var box = contentBox(env);
     var maxW = W - 2 * M - 40;
+    var lay = env.lay || {};
+    var en = env.lang === 'en';
     var kicker = slide.kicker && slide.kicker.trim();
     var title = slide.headline || '', body = slide.body || '';
     var brand = env.project.brand || {};
-    var cta = String(slide.cta || '').trim() || (env.lang === 'en' ? 'Save & Follow' : '저장하고 팔로우하기');
+    var cta = String(slide.cta || '').trim() || (en ? 'Save & Follow' : '저장하고 팔로우하기');
     var handle = String(slide.footer || brand.handle || '').trim();
 
-    function layout(sc) {
-      var hs = 98 * sc, bs = 37 * sc, cs = 34 * sc;
-      var hlO = wrapHead(ctx, title || ' ', maxW, 700, hs, 1.18, -1);
-      hs = hlO.size; var hw = hlO.wrap, hLH = hlO.lineH;
-      var bw = null, bodyH = 0;
-      if (body.trim()) { setFont(ctx, 400, bs, 0); bw = wrapText(ctx, body, maxW - 60, bs * 1.55); bodyH = 36 + bw.height; }
-      setFont(ctx, 700, cs, 0.5);
-      var ctaLabel = cta;
-      var ctaW = ctx.measureText(ctaLabel).width + 84 + 50;
-      var total = (kicker ? 56 + 40 : 0) + hw.height + bodyH + 56 + 92 + (handle ? 40 + 50 : 0);
-      return { hs: hs, hLH: hLH, bs: bs, cs: cs, hw: hw, bw: bw, bodyH: bodyH, cta: ctaLabel, ctaW: ctaW, total: total };
+    /* footnote: source credit, checklist note and AI notice lines, small and pinned to the bottom of the content box */
+    var noteLines = String(body || '').split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
+    function footAt(fs) {
+      setFont(ctx, 400, fs, 0);
+      var lh = fs * 1.5, lines = [];
+      noteLines.forEach(function (ln) {
+        var w = wrapText(ctx, ln, maxW, lh);
+        w.lines.forEach(function (l) { lines.push(l.text); });
+      });
+      return { fs: fs, lh: lh, lines: lines, h: lines.length * lh };
     }
-    var sc = fitScale(function (s) { return layout(s).total; }, box.h, 0.42, 1);
+    var fCap = Math.min(230, Math.max(90, box.h * 0.30));
+    var foot = footAt(24);
+    while ((foot.h > fCap || foot.lines.length > 6) && foot.fs > 16) foot = footAt(foot.fs - 1);
+    var footH = foot.h;
+    var footTop = box.bottom - footH;
+    var mainBottom = footTop - 30;
+    var mainH = mainBottom - box.top;
+
+    var btnH = 98, hp = 64, gapCta = 44, gapHandle = 44;
+    function layout(sc) {
+      var hs = 94 * sc, cs = 34 * sc;
+      var hlO = wrapHead(ctx, title || (en ? 'Closing headline' : '마무리 문구를 입력하세요'), maxW, 700, hs, 1.18, -1);
+      hs = hlO.size; var hw = hlO.wrap, hLH = hlO.lineH;
+      setFont(ctx, 700, cs, 0.5);
+      var ctaW = Math.min(ctx.measureText(cta).width + 84 + 50 + 40, maxW);
+      var total = (kicker ? 56 + 34 : 0) + hw.height + (title.trim() ? gapCta : 0) + btnH + (handle ? gapHandle + hp : 0);
+      return { hs: hs, hLH: hLH, cs: cs, hw: hw, ctaW: ctaW, total: total };
+    }
+    var sc = fitScale(function (s) { return layout(s).total; }, mainH, 0.40, 1);
     var L = layout(sc);
-    var y = box.top + Math.max(0, (box.h - L.total) / 2);
+    var y = box.top + Math.max(0, (mainH - L.total) * 0.44);
+    lay.boxTop = box.top; lay.boxBottom = Math.min(box.bottom, env.H - 128);
     if (kicker) {
       var kw = pillWidth(ctx, kicker, 25, 28);
       drawKicker(ctx, kicker, (W - kw) / 2, y, pal, { tone: 'accent' });
-      y += 56 + 40;
+      y += 56 + 34;
     }
-    if (title.trim()) {
-      drawWrapped(ctx, L.hw, W / 2, y, L.hLH, L.hs, 700, pal.ink, 'center', -1);
-      y += L.hw.height;
-    } else {
-      drawWrapped(ctx, wrapText(ctx, env.lang === 'en' ? 'Closing headline' : '마무리 문구를 입력하세요', maxW, L.hLH), W / 2, y, L.hLH, L.hs, 700, rgba(pal.ink, 0.22), 'center', -1);
-      y += L.hLH;
-    }
-    if (body.trim()) {
-      y += 36;
-      drawWrapped(ctx, L.bw, W / 2, y, L.bs * 1.55, L.bs, 400, pal.inkSoft, 'center', 0);
-      y += L.bodyH;
-    }
+    drawWrapped(ctx, L.hw, W / 2, y, L.hLH, L.hs, 700, title.trim() ? pal.ink : rgba(pal.ink, 0.22), 'center', -1);
+    y += L.hw.height;
+    if (title.trim()) y += gapCta;
     /* CTA button */
-    y += 56;
-    var bh = 92, bw2 = Math.min(L.ctaW, W - 2 * M);
+    var bw2 = Math.min(L.ctaW, maxW);
     var bx = (W - bw2) / 2;
     ctx.fillStyle = pal.primary;
-    roundRectPath(ctx, bx, y, bw2, bh, bh / 2); ctx.fill();
+    roundRectPath(ctx, bx, y, bw2, btnH, btnH / 2); ctx.fill();
     setFont(ctx, 700, L.cs, 0.5);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = pal.onPrimary;
-    var arrow = '  →';
-    ctx.fillText(fitText(ctx, L.cta + arrow, bw2 - 60), W / 2, y + bh / 2 + 1);
-    y += bh;
+    ctx.fillText(fitText(ctx, cta + '  →', bw2 - 64), W / 2, y + btnH / 2 + 1);
+    lay.btnTop = Math.round(y); lay.btnBottom = Math.round(y + btnH); lay.btnW = Math.round(bw2); lay.btnH = btnH;
+    y += btnH;
     if (handle) {
-      y += 40;
-      setFont(ctx, 700, 34, 0.5);
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = pal.primary;
-      ctx.fillText(fitText(ctx, handle, maxW), W / 2, y + 22);
+      y += gapHandle;
+      setFont(ctx, 700, 31, 0.5);
+      var hw2 = Math.min(ctx.measureText(handle).width + 72, maxW);
+      var hx = (W - hw2) / 2;
+      ctx.fillStyle = rgba(pal.primary, 0.12);
+      roundRectPath(ctx, hx, y, hw2, hp, hp / 2); ctx.fill();
+      ctx.fillStyle = pal.primary; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(fitText(ctx, handle, hw2 - 48), W / 2, y + hp / 2 + 1);
+      lay.handlePill = true; lay.handleTop = Math.round(y); lay.handleBottom = Math.round(y + hp);
+      lay.handleGap = lay.handleTop - lay.btnBottom;
+      y += hp;
     }
+    lay.mainBottom = Math.round(y);
+    /* footnote pinned to the bottom, separated by a hairline */
+    if (noteLines.length) {
+      ctx.strokeStyle = rgba(pal.ink, 0.14); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(M + 36, footTop - 14); ctx.lineTo(W - M - 36, footTop - 14); ctx.stroke();
+      setFont(ctx, 400, foot.fs, 0);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = rgba(pal.ink, 0.62);
+      for (var fi = 0; fi < foot.lines.length; fi++) ctx.fillText(foot.lines[fi], W / 2, footTop + fi * foot.lh + foot.lh / 2);
+    }
+    lay.footnoteTop = noteLines.length ? Math.round(footTop) : 0;
+    lay.footnoteBottom = noteLines.length ? Math.round(footTop + footH) : 0;
+    lay.footnoteLines = foot.lines.length;
+    lay.footnoteFont = foot.fs;
   }
 
   /* ───────────── main entry ───────────── */
@@ -858,7 +1100,8 @@
       project: project, preset: preset,
       contentTop: Math.round(H * 0.155),
       contentBottom: H - 128 - 36 - (opt.aiDisclosure ? 34 : 0),
-      logoImg: logoImg || null
+      logoImg: logoImg || null,
+      lay: { index: index, type: slide.type || 'point', W: W, H: H }
     };
     drawHeader(ctx, env, pal);
     var type = slide.type || 'point';
@@ -868,6 +1111,7 @@
     else if (type === 'outro') drawOutro(ctx, slide, env, pal);
     else drawPoint(ctx, slide, env, pal, index);
     drawFooter(ctx, slide, env, pal, index, slides.length);
+    lastLayout = env.lay;
     ctx.restore();
   }
 
@@ -889,6 +1133,7 @@
     resolvePalette: resolvePalette,
     renderSlide: renderSlide,
     ensureFonts: ensureFonts,
+    getLastLayout: function () { return lastLayout; },
     hexToRgb: hexToRgb,
     rgba: rgba,
     relLum: relLum

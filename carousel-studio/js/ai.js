@@ -414,6 +414,9 @@
     var threeRule = p.threeLines ? (en
       ? '\n10. THREE-LINE MODE: every point slide MUST have exactly 3 lines. Set body to "" (empty string) and put exactly 3 short, clear bullets — each line one key fact, about 25–70 characters, no long paragraph.'
       : '\n10. 3줄 요약 모드: 각 point 슬라이드는 반드시 정확히 3줄이다. body는 빈 문자열("")로 두고, bullets에 짧고 명확한 핵심 줄을 정확히 3개 넣는다. 각 줄은 22~45자 내외로 한눈에 읽히게 쓰고, 장황한 문단은 쓰지 않는다.') : '';
+    var hookRule = en
+      ? '\n11. COVER HOOK: do not spell out the conclusion in the cover headline. Write a 25–50 character hook built on a question, curiosity, a number or the reader’s benefit (e.g. "… — 3 key points that affect you", "…, what changes for you?").'
+      : '\n11. 표지 후킹: cover의 headline은 결론을 다 말하지 말고 질문·호기심·숫자·독자 이익 중 하나를 자극하는 25~50자 후킹 카피로 쓴다(예: "…, 지금 꼭 알아야 할 3가지", "…? 이 3가지만 알면 돼요").';
     if (en) {
       system = 'You are a social media carousel editor. Goal: write an original card-news script from ONLY the [FACTS] below.\n\n' +
         'Rules:\n1. Output one JSON object only. No markdown, no explanation, no code fences.\n' +
@@ -424,7 +427,7 @@
         '6. sourceRefs holds only the [FACTS] numbers supporting that slide.\n' +
         '7. Limits: title <=60 chars, subtitle <=120, headline <=60, body <=160, bullet <=70, max 5 bullets.\n' +
         '8. Order: cover, point (3-6), optional quote, checklist, outro. Total slides = slideCount.\n' +
-        '9. Write entirely in English.\n' + threeRule + '\n\nOutput JSON schema:\n' + schema;
+        '9. Write entirely in English.\n' + threeRule + hookRule + '\n\nOutput JSON schema:\n' + schema;
     } else {
       system = '너는 SNS 카드뉴스(캐러셀) 편집자다. 목표: 아래 [사실 목록]만 근거로 독자가 저장해 갈 만한 오리지널 카드뉴스 대본을 만든다.\n\n' +
         '반드시 지키는 규칙:\n1. 출력은 JSON 객체 하나만. 마크다운·설명·코드펜스 금지.\n' +
@@ -434,7 +437,7 @@
         '5. 개인정보(연락처·계좌·주민번호·주소)·혐오·차별·선정 표현을 쓰지 않는다.\n' +
         '6. 각 슬라이드의 sourceRefs에는 그 슬라이드의 근거가 된 [사실 목록] 번호만 넣는다.\n' +
         '7. 제목·본문·불릿 한도: title ≤60자, subtitle ≤120자, headline ≤60자, body ≤160자, bullet ≤70자, 최대 5개.\n' +
-        '8. 슬라이드 구성: [cover, point(3~6), (선택)quote, checklist, outro] 순서. 요청 장수 = slideCount.\n9. 전부 한국어로 쓴다.\n' + threeRule + '\n\n출력 JSON 스키마:\n' + schema;
+        '8. 슬라이드 구성: [cover, point(3~6), (선택)quote, checklist, outro] 순서. 요청 장수 = slideCount.\n9. 전부 한국어로 쓴다.\n' + threeRule + hookRule + '\n\n출력 JSON 스키마:\n' + schema;
     }
     var user = (en
       ? '[Topic] ' + p.topic + '\n[Language] en   [Slides] ' + slideCount + '   [Tone] ' + p.tone + '   [Audience] ' + p.audience + '\n[Today] ' + (p.today || new Date().toISOString().slice(0, 10)) + '\n\n[FACTS]\n' + factLines
@@ -792,7 +795,9 @@
         body: String(s.body || '').slice(0, 700),
         bullets: Array.isArray(s.bullets) ? s.bullets.slice(0, 10).map(function (b) { return String(b).slice(0, 160); }).filter(function (b) { return b.trim(); }) : [],
         footer: '', showPage: true,
-        cta: String(s.cta || '').slice(0, 40)
+        cta: String(s.cta || '').slice(0, 40),
+        visual: (s.visual && typeof s.visual === 'object') ? s.visual : null,
+        bridge: String(s.bridge || '').slice(0, 80)
       };
     });
     if (slides.length && slides[0].type !== 'cover') slides[0].type = 'cover';
@@ -1195,6 +1200,160 @@
     return tlClean(lines, maxLen, en ? 'en' : 'ko', angle);
   }
 
+  /* ───────────── v3.1: visual blocks, bridge hints & cover hook copy ───────────── */
+  var ART_ANGLE_KO = ['한 줄 요약', '숫자와 일정', '주체와 쟁점', '배경', '전망', '활용'];
+  var ART_ANGLE_EN = ['In one line', 'Numbers & dates', 'Who & what', 'Background', 'Outlook', 'How to use'];
+  var ART_VIS_DATE_RES = [
+    /\d{4}\s?[-./]\s?\d{1,2}\s?[-./]\s?\d{1,2}/g,
+    /(?:\d{4}년\s?)?\d{1,2}월\s?\d{1,2}일/g,
+    /\d{4}년(?:\s?\d{1,2}월)?/g,
+    /\d{1,2}분기|상반기|하반기|올해|내년|지난해|지난달|이번 달|다음 달/g,
+    /\d+\s?(?:주|개월)\s?(?:이내에?|후|전|만에|뒤|앞당겨|단축해|빨라져|늦어져)/g
+  ];
+  var ART_VIS_EN_DATE_RE = /\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2}\b|\b\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\b|\bQ[1-4]\b/gi;
+  var ART_VIS_NUM_RE = /(?:\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)(?:\s?(?:천|백|만|억|조)\s?\d*)*\s?(?:%|％|퍼센트|원|달러|유로|엔|위안|명|개|건|곳|개국|배|포인트|bp|톤|MW|GW|km|㎞|회|차례|위|대|세|살|층|시간|분)/g;
+  var ART_TAG_STOP = { in: 1, on: 1, of: 1, to: 1, at: 1, by: 1, for: 1, and: 1, the: 1, original: 1, number: 1, number_: 1, brief: 1, report: 1, news: 1, today: 1, update: 1, read: 1, here: 1, more: 1, know: 0 };
+
+  /* Scans the article text for dates and numbers (richer than analyzeArticle.nums) — used only for the visual block. */
+  function artVisScan(m, o) {
+    var text = String((o && o.title) || (m && m.title) || '') + ' ' + String((m && (m.flat || m.body)) || '');
+    var dates = [], nums = [];
+    function push(arr, v, max) {
+      v = String(v || '').replace(/\s+/g, ' ').trim();
+      if (v && arr.indexOf(v) < 0 && arr.length < max) arr.push(v);
+    }
+    ART_VIS_DATE_RES.forEach(function (rx) {
+      var mm; rx.lastIndex = 0;
+      while ((mm = rx.exec(text))) push(dates, mm[0], 6);
+    });
+    var em; ART_VIS_EN_DATE_RE.lastIndex = 0;
+    while ((em = ART_VIS_EN_DATE_RE.exec(text))) push(dates, em[0], 6);
+    var masked = text.replace(/https?:\/\/\S+/g, ' ');
+    ART_VIS_DATE_RES.forEach(function (rx) { masked = masked.replace(rx, ' '); });
+    masked = masked.replace(ART_VIS_EN_DATE_RE, ' ');
+    var nm; ART_VIS_NUM_RE.lastIndex = 0;
+    while ((nm = ART_VIS_NUM_RE.exec(masked))) push(nums, nm[0], 6);
+    return { dates: dates, nums: nums };
+  }
+  function artFmtDateVis(v, en) {
+    var mm = /^(\d{4})\s?[-./]\s?(\d{1,2})\s?[-./]\s?(\d{1,2})$/.exec(String(v || ''));
+    if (mm) {
+      var mo = parseInt(mm[2], 10), d = parseInt(mm[3], 10);
+      if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) {
+        return en ? (['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][mo - 1] + ' ' + d) : (mo + '월 ' + d + '일');
+      }
+    }
+    return String(v || '');
+  }
+  /* One visual per point angle: big number box, mini timeline / compare block, or a keyword card as the no-number fallback. */
+  function artVisPool(scan, en, mainKw, tags, srcName) {
+    var pool = [];
+    if (srcName) tags = (tags || []).filter(function (t) { return normText(t) !== normText(srcName); });
+    var nums = (scan && scan.nums) || [];
+    var dates = ((scan && scan.dates) || []).map(function (d) { return artFmtDateVis(d, en); });
+    var uniq = function (arr) { var o = {}, r = []; arr.forEach(function (x) { if (x && !o[x]) { o[x] = 1; r.push(x); } }); return r; };
+    dates = uniq(dates); nums = uniq(nums);
+    var mk = mainKw || (en ? 'Key figure' : '핵심 수치');
+    if (nums.length) pool.push({ type: 'bignumber', value: nums[0].slice(0, 16), label: (en ? 'Key number' : '기사 속 숫자') });
+    var dateOnly = dates.filter(function (d) { return /(?:월|일|년|분기|반기|올해|내년|지난해|지난달|이번 달|다음 달|Q[1-4]|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/.test(d); });
+    if (dateOnly.length >= 2) {
+      pool.push({ type: 'timeline', label: en ? 'Timeline' : '일정 한눈에', items: dateOnly.slice(0, 3).map(function (d, i) { return { v: d.slice(0, 16), t: (en ? ['Reference date', 'Key date', 'Next date'] : ['기준 시점', '확인할 일정', '추가 일정'])[i] || '' }; }) });
+    } else if (dates.length >= 1 && nums.length >= 1) {
+      pool.push({ type: 'compare', label: en ? 'At a glance' : '한눈에 비교', items: [{ v: dates[0].slice(0, 16), t: en ? 'Date' : '일정' }, { v: nums[0].slice(0, 16), t: (en ? (mainKw || 'Figure') : (mainKw || '수치')).slice(0, 24) }] });
+    }
+    if (nums.length >= 2) {
+      pool.push({ type: 'compare', label: en ? 'Compare the numbers' : '숫자 비교', items: nums.slice(0, 3).map(function (n, i) { return { v: n.slice(0, 16), t: (en ? ['Key figure', 'Compare', 'Reference'] : ['핵심 수치', '비교 수치', '참고 수치'])[i] || '' }; }) });
+    }
+    if (tags && tags.length) pool.push({ type: 'keyword', label: en ? 'Key terms' : '핵심 키워드', keyword: mk.slice(0, 24), tags: tags.slice(0, 4) });
+    if (dates.length >= 1) pool.push({ type: 'bignumber', value: dates[0].slice(0, 16), label: en ? 'Reference date' : '기준 시점' });
+    if (!pool.length) pool.push({ type: 'keyword', label: en ? 'Key terms' : '핵심 키워드', keyword: mk.slice(0, 24), tags: [] });
+    return pool;
+  }
+  function artVisAt(pool, idx, en) {
+    if (!pool || !pool.length) return null;
+    var src = pool[idx % pool.length];
+    var v = JSON.parse(JSON.stringify(src));
+    if (v.type === 'keyword' && Array.isArray(v.tags) && v.tags.length && idx > 0) {
+      /* rotate keyword + chips so repeated keyword cards across point slides look different */
+      var wordTags = v.tags.filter(function (x) { return x && !/^\d/.test(x) && x !== v.keyword; });
+      if (wordTags.length) {
+        var k = idx % wordTags.length;
+        var nkw = wordTags[k];
+        var rest = [];
+        if (v.keyword) rest.push(v.keyword);
+        v.tags.forEach(function (x) { if (x !== nkw && rest.indexOf(x) < 0) rest.push(x); });
+        v.keyword = nkw;
+        v.tags = rest.slice(0, 4);
+        v.label = en ? 'Key terms' : '핵심 키워드';
+      }
+    }
+    return v;
+  }
+  function artBridgeText(idx, pointCount, en) {
+    var labels = en ? ART_ANGLE_EN : ART_ANGLE_KO;
+    if (idx < pointCount - 1) {
+      var nxt = labels[Math.min(labels.length - 1, idx + 1)];
+      return (en ? '↓ Next: ' : '↓ 다음 장: ') + nxt;
+    }
+    return en ? '↓ Last slide: source, AI notice & save tips' : '↓ 마지막 장: 출처·AI 안내·저장 팁';
+  }
+  function artAngleLabel(idx, en) {
+    var labels = en ? ART_ANGLE_EN : ART_ANGLE_KO;
+    return labels[idx] || (en ? 'More' : '추가');
+  }
+  function artTags(m) {
+    var out = [];
+    function add(k) {
+      var s = String(k || '').trim();
+      if (!s || s.length < 2 || s.length > 14 || /^\d+$/.test(s)) return;
+      if (ART_TAG_STOP[s.toLowerCase()] === 1) return;
+      if (/^\d/.test(s) || /^(?:수치|소식|원문|기사|내용|관련|확인|정리|기준|방법|대상|발표|공개|시작|진행|운영|참여|이용|제공|결과|계획|관계자)$/.test(s)) return;
+      var n = normText(s);
+      if (!n || normText(out.join('')).indexOf(n) >= 0) return;
+      out.push(s);
+    }
+    (m.titleTerms || []).forEach(add);
+    (m.keywords || []).forEach(add);
+    return out.slice(0, 4);
+  }
+  /* Cover hook headline: question / curiosity / number / reader benefit instead of repeating the conclusion. */
+  function artHookHeadline(mainKw, pointCount, cat, en) {
+    var kw = mainKw || (en ? 'today’s news' : '오늘의 소식');
+    if (en) {
+      if (cat === 'policy' || cat === 'health') return kw + ', what changes for you? ' + pointCount + ' key points';
+      return kw + ' — ' + pointCount + ' key points that affect you';
+    }
+    if (cat === 'policy' || cat === 'health') return kw + '? 이 ' + pointCount + '가지만 알면 돼요';
+    return kw + ', 지금 꼭 알아야 할 ' + pointCount + '가지';
+  }
+
+  /* v3.1: attach visual blocks, bridge hints and angle tags to any article project (rule-based or BYOK). */
+  function artAttachVisuals(project, m, o, lang) {
+    if (!project || !Array.isArray(project.slides) || !m) return project;
+    var en = lang === 'en';
+    o = o || {};
+    var kw = artQuoteable(m);
+    var mainKw = artMainKw(kw) || (en ? 'today’s news' : '오늘의 소식');
+    var vpool = artVisPool(artVisScan(m, o), en, mainKw, artTags(m), (o && o.sourceName) || '');
+    var pts = project.slides.filter(function (s) { return s && s.type === 'point'; });
+    var n = pts.length, ord = 0;
+    project.slides.forEach(function (s) {
+      if (!s || s.type !== 'point') return;
+      if (!s.visual) s.visual = artVisAt(vpool, ord, en);
+      if (!s.bridge) s.bridge = artBridgeText(ord, n, en);
+      var k = String(s.kicker || '').trim();
+      if (/^(포인트|POINT)\s*\d+$/i.test(k)) s.kicker = k + ' · ' + artAngleLabel(ord, en);
+      ord++;
+    });
+    /* checklist: compress to at most 3 action items (source citation checklist is never touched) */
+    project.slides.forEach(function (s) {
+      if (!s || s.type !== 'checklist') return;
+      if (/^(출처|참고한 출처|Sources)$/.test(String(s.headline || '').trim())) return;
+      if (Array.isArray(s.bullets) && s.bullets.length > 3) s.bullets = s.bullets.slice(0, 3);
+    });
+    return project;
+  }
+
   /* Deterministic rule-based rework: extracted numbers, dates, subjects and keywords → new sentences.
      Points are split into distinct angles so 3–6 point slides never repeat each other.
      v2.5: slidesCount 5 / 6 use compact layouts (no separate checklist/source slide); threeLines (default ON)
@@ -1220,7 +1379,7 @@
     if (en) {
       slides.push({
         type: 'cover', kicker: catL + ' Brief',
-        headline: artClipEnd(mainKw + ' — ' + pointCount + ' key points', 60),
+        headline: artClipEnd(artHookHeadline(mainKw, pointCount, cat, true), 60),
         body: compact
           ? 'A new-word rework of the ' + srcName + ' report, with ' + pointCount + ' key points plus source and AI notes.'
           : 'A new-word rework of the ' + srcName + ' report, with ' + pointCount + ' key points and a pre-post checklist.'
@@ -1228,7 +1387,7 @@
     } else {
       slides.push({
         type: 'cover', kicker: catL + ' 브리핑',
-        headline: artClipEnd(mainKw + ' 핵심 ' + pointCount + '가지', 60),
+        headline: artClipEnd(artHookHeadline(mainKw, pointCount, cat, false), 60),
         body: srcName + ' 보도를 새 문장으로 다시 쓴 카드뉴스입니다. ' + (compact
           ? '핵심 ' + pointCount + '가지와 출처·AI 안내를 담았어요.'
           : '핵심 ' + pointCount + '가지와 확인 목록을 담았어요.')
@@ -1324,6 +1483,13 @@
       });
     }
     points = points.slice(0, pointCount);
+    /* v3.1: angle tag on the kicker (standalone context for slides 2–3), visual block data, bridge hint */
+    var vpool = artVisPool(artVisScan(m, o), en, mainKw, artTags(m), (o && o.sourceName) || '');
+    points.forEach(function (p, idx) {
+      p.kicker = (en ? 'POINT ' : '포인트 ') + ((idx + 1) < 10 ? '0' : '') + (idx + 1) + ' · ' + artAngleLabel(idx, en);
+      p.visual = artVisAt(vpool, idx, en);
+      p.bridge = artBridgeText(idx, pointCount, en);
+    });
     if (threeLines) {
       var tlCtx = { nums: nums, dates: dates, orgs: orgs, quotes: quotes, mainKw: mainKw, cat: cat, catL: catL, p3kw: p3kw };
       points.forEach(function (p, idx) {
@@ -1340,18 +1506,18 @@
       if (slidesCount >= 6) {
         slides.push({
           type: 'checklist', kicker: 'CHECKLIST', headline: 'Before you post',
-          bullets: ['Double-check facts and dates with the report', 'Credit the publisher, link and date', 'Keep the AI-rework disclosure', 'Compare figures and names with the source']
+          bullets: ['Verify — facts and dates with the report', 'Credit — publisher, link and date', 'Keep — the AI-rework disclosure']
         });
       }
       if (compact) {
         slides.push({
-          type: 'outro', kicker: 'AI REWORK', headline: 'Rewritten in new words',
+          type: 'outro', kicker: 'AI REWORK', headline: 'Save these key points for later',
           body: 'Source: ' + srcName + '\nQuick check: confirm figures and dates with the outlet · credit the publisher and link\nAI rework notice: rewritten from the article in new sentences; no original sentence was copied.',
           cta: 'Save & Follow'
         });
       } else {
         slides.push({
-          type: 'outro', kicker: 'AI REWORK', headline: 'Rewritten in new words',
+          type: 'outro', kicker: 'AI REWORK', headline: 'Save these key points for later',
           body: 'AI rework notice: this carousel was rewritten from the article you pasted; no original sentence was copied. Verify the facts before posting.',
           cta: 'Save & Follow'
         });
@@ -1360,18 +1526,18 @@
       if (slidesCount >= 6) {
         slides.push({
           type: 'checklist', kicker: '체크리스트', headline: '게시 전 확인 목록',
-          bullets: ['원문에서 사실·날짜 다시 확인', '매체·링크·발행일 함께 표기', 'AI 재구성 고지 유지', '수치·고유명사는 원문과 대조']
+          bullets: ['확인하기 — 원문에서 사실·날짜·수치', '표기하기 — 매체·링크·발행일 함께', '남기기 — AI 재구성 고지 문구']
         });
       }
       if (compact) {
         slides.push({
-          type: 'outro', kicker: 'AI 재구성', headline: '새 문장으로 다시 쓴 카드뉴스입니다',
+          type: 'outro', kicker: 'AI 재구성', headline: '오늘 챙길 것, 저장해 두고 다시 보세요',
           body: '출처: ' + srcName + '\n게시 전 확인: 원문에서 사실·날짜 다시 확인 · 매체와 링크 표기\nAI 재구성 안내: 원문을 그대로 옮기지 않고 핵심 사실만 새 문장으로 정리했습니다. 게시 전 원문에서 사실을 확인하세요.',
           cta: '저장하고 팔로우하기'
         });
       } else {
         slides.push({
-          type: 'outro', kicker: 'AI 재구성', headline: '새 문장으로 다시 쓴 카드뉴스입니다',
+          type: 'outro', kicker: 'AI 재구성', headline: '오늘 챙길 것, 저장해 두고 다시 보세요',
           body: 'AI 재구성 안내: 기사 원문을 그대로 옮기지 않고 핵심 사실만 새 문장으로 정리했습니다. 게시 전 원문에서 사실을 확인하세요.',
           cta: '저장하고 팔로우하기'
         });
@@ -1667,7 +1833,9 @@
       type: 'point', kicker: String(src.kicker || '').slice(0, 40), headline: String(src.headline || '').slice(0, 200),
       body: String(src.body || '').slice(0, 700),
       bullets: (src.bullets || []).slice(0, 10).map(function (b) { return String(b).slice(0, 160); }),
-      footer: '', showPage: true, cta: ''
+      footer: '', showPage: true, cta: '',
+      visual: src.visual ? JSON.parse(JSON.stringify(src.visual)) : null,
+      bridge: String(src.bridge || '').slice(0, 80)
     };
   }
   function cloneRuleChecklist(src) {
@@ -1784,6 +1952,7 @@
     var guard = verifyArticleOriginality(project, facts, lang, aiOut.titles);
     var finalOrig = guard.originality;
     if (threeLines) finalOrig = finalizeThreeLines(project, facts, m, o, lang);
+    artAttachVisuals(project, m, o, lang);
     if (project.origin) project.origin.originality = { checked: true, verdict: finalOrig.verdict };
     appendSourceLink(project, lang);
     return finishArticleResult(project, facts, m, o, lang, { titleAlts: aiOut.titles, repairs: guard.repairs, originality: finalOrig, slidesCount: project.slides.length, autoCount: rc.auto });
@@ -1809,6 +1978,7 @@
     var guard = verifyArticleOriginality(project, facts, lang, []);
     var finalOrig = guard.originality;
     if (threeLines) finalOrig = finalizeThreeLines(project, facts, m, o, lang);
+    artAttachVisuals(project, m, o, lang);
     if (finalOrig.verdict !== 'pass') return { ok: false, error: 'ORIGINALITY' };
     if (project.origin) project.origin.originality = { checked: true, verdict: finalOrig.verdict };
     appendSourceLink(project, lang);
@@ -2194,13 +2364,13 @@
       out.kicker = afPick(en ? ['CHECKLIST', 'Before you post', 'Quick check'] : ['체크리스트', '확인 목록', '실행 체크'], v);
       out.headline = afPick(en ? ['Before you post', 'A quick checklist', '4 things to check first'] : ['게시 전 확인 목록', '바로 확인할 체크리스트', '올리기 전 4가지'], v);
       var ck = en ? [
-        ['Re-check facts and dates in the original', 'Credit the publisher, link and date', 'Keep the AI-rework disclosure', 'Compare figures and names with the source'],
-        ['Open the original link once more', 'Check names and numbers', 'Add the source and date', 'Keep the AI notice'],
-        ['Confirm the date', 'Confirm who it applies to', 'Confirm where to apply', 'Confirm the source link']
+        ['Verify — facts and dates with the report', 'Credit — publisher, link and date', 'Keep — the AI-rework disclosure'],
+        ['Open — the source link once more', 'Check — names, dates and numbers', 'Add — the source credit and date'],
+        ['Confirm — dates and deadlines', 'Confirm — eligibility and steps', 'Confirm — who to contact']
       ] : [
-        ['원문에서 사실·날짜 다시 확인', '매체·링크·발행일 함께 표기', 'AI 재구성 고지 유지', '수치·고유명사는 원문과 대조'],
-        ['원문 링크 한 번 더 열어 보기', '이름·숫자 표기 확인', '출처와 날짜 함께 적기', 'AI 활용 안내 남기기'],
-        ['일정 확인', '대상 확인', '신청 방법 확인', '출처 링크 확인']
+        ['확인하기 — 원문의 사실·날짜·수치', '표기하기 — 매체·링크·발행일', '남기기 — AI 재구성 고지'],
+        ['열어 보기 — 원문 링크 다시 확인', '대조하기 — 이름·숫자 표기', '적기 — 출처와 날짜'],
+        ['점검하기 — 일정과 마감', '확인하기 — 대상과 자격', '살펴보기 — 신청 방법']
       ];
       out.bullets = afRot(ck[v % 3], v);
       if (mk && art) out.bullets[0] = afClip(mk, 18) + (en ? ': confirm dates & eligibility' : ' 일정·대상 확인');
@@ -2292,17 +2462,17 @@
       return '- ' + (s.type || 'point') + ': ' + afClip(s.headline || s.body || (s.bullets || []).join(' / ') || '—', 80);
     }).join('\n') || (en ? '(none yet)' : '(아직 없음)');
     var typeGuide = en ? {
-      cover: 'badge (kicker) + hook headline + one-line subtitle (body). bullets empty, cta empty.',
+      cover: 'badge (kicker) + hook headline — a question, curiosity, a number or the reader’s benefit, not the full conclusion — + one-line subtitle (body). bullets empty, cta empty.',
       point: 'short subheading (headline) + an easy 2-3 line summary (body) + 2-4 short bullets. Make it clearly different from the other point slides.',
-      checklist: 'headline + 3-4 short, immediately actionable checklist items in bullets.',
+      checklist: 'headline + exactly 3 concrete, immediately actionable checklist items in bullets — each starts with a verb (e.g. Verify — …, Credit — …, Keep — …).',
       quote: 'a one-line insight quote (headline) + a short explanation (body). bullets empty.',
-      outro: 'summary headline + short body + save/follow/share CTA in cta' + (ctx.source === 'article' ? ' + source credit and AI-rework disclosure in body.' : '.')
+      outro: 'one-line takeaway headline + save/follow CTA in cta; put source credit and AI-rework notice as short footnote lines in body (each line <= 80 chars)' + (ctx.source === 'article' ? ' — first line "Source: …"' : '.') + '.'
     } : {
-      cover: '상단 배지(kicker) + 후킹 제목(headline) + 한 줄 부제(body). bullets·cta는 비움.',
+      cover: '상단 배지(kicker) + 후킹 제목(headline: 질문·호기심·숫자·독자 이익 중심, 결론 전부 노출 금지) + 한 줄 부제(body). bullets·cta는 비움.',
       point: '핵심 소제목(headline) + 읽기 쉬운 2~3줄 요약(body) + 짧은 불릿 2~4개. 다른 포인트 슬라이드와 내용이 겹치지 않게.',
-      checklist: '제목(headline) + 바로 실행할 수 있는 체크 항목 3~4개(bullets).',
+      checklist: '제목(headline) + 동사로 시작하는 구체적 행동 체크 항목 정확히 3개(bullets, 예: 확인하기 — …, 표기하기 — …, 남기기 — …).',
       quote: '핵심 인사이트 한 줄 인용(headline) + 짧은 해설(body). bullets는 비움.',
-      outro: '요약 제목(headline) + 짧은 본문(body) + 저장/팔로우/공유 CTA(cta)' + (ctx.source === 'article' ? ' + 기사 출처와 AI 재구성 고지를 body에 포함.' : '.')
+      outro: '한 줄 핵심 메시지 제목(headline) + 저장/팔로우/공유 CTA(cta); 출처와 AI 재구성 고지는 body에 짧은 각주 줄로 분리(한 줄 80자 이내)' + (ctx.source === 'article' ? ' — 첫 줄 "출처: …"' : '.') + '.'
     }[type] || '';
 
     var schema = '{"kicker":"","headline":"","body":"","bullets":[],"cta":""}';

@@ -758,6 +758,24 @@
     }
     return { kind: kind, topic: cleanStr(o.topic, 120), lang: o.lang === 'en' ? 'en' : 'ko', sources: sources, ai: ai, originality: orig, template: !!o.template };
   }
+  function cleanVisual(v) {
+    if (!v || typeof v !== 'object') return null;
+    var type = ['bignumber', 'timeline', 'compare', 'keyword'].indexOf(v.type) >= 0 ? v.type : '';
+    if (!type) return null;
+    var items = Array.isArray(v.items) ? v.items.slice(0, 4).map(function (it) {
+      if (!it || typeof it !== 'object') return null;
+      return { v: cleanStr(it.v, 20), t: cleanStr(it.t, 40) };
+    }).filter(function (x) { return x && (x.v || x.t); }) : [];
+    var out = {
+      type: type, value: cleanStr(v.value, 20), label: cleanStr(v.label, 60),
+      items: items, keyword: cleanStr(v.keyword, 30),
+      tags: Array.isArray(v.tags) ? v.tags.slice(0, 5).map(function (x) { return cleanStr(x, 24); }).filter(Boolean) : []
+    };
+    if (type === 'bignumber' && !out.value) return null;
+    if ((type === 'timeline' || type === 'compare') && !items.length) return null;
+    if (type === 'keyword' && !out.keyword && !out.tags.length) return null;
+    return out;
+  }
   function cleanSlide(s) {
     if (!s || typeof s !== 'object') return null;
     var type = R.SLIDE_TYPES.indexOf(s.type) >= 0 ? s.type : 'point';
@@ -771,7 +789,9 @@
       bullets: bullets,
       footer: cleanStr(s.footer, 40),
       showPage: s.showPage !== false,
-      cta: cleanStr(s.cta, 40)
+      cta: cleanStr(s.cta, 40),
+      visual: cleanVisual(s.visual),
+      bridge: cleanStr(s.bridge, 80)
     };
   }
   function validateProject(p) {
