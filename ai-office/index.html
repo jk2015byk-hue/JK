@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AI 사무실 — JK의 1인 AI 회사 · MBS·MTS·매뉴얼</title>
 <meta name="description" content="JK 님의 1인 AI 회사 대시보드 — 6개 부서 AI 직원의 오늘 업무 기록(MBS), 목표·결정 회고(MTS), 일 하나에 매뉴얼 하나(스킬)를 한 화면에서 봅니다. 서버비 0원, 데이터는 이 파일과 기기에만 저장됩니다.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://generativelanguage.googleapis.com https://api.groq.com https://api.openai.com https://api.anthropic.com; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#eef1f8">
@@ -30,6 +30,11 @@
         <span class="dot" aria-hidden="true"></span>
         <span class="n-long">● 노션 DB 연동 완료</span>
         <span class="n-short">● 노션 연동 완료</span>
+      </button>
+      <button id="aiBtn" class="ai-badge" type="button" aria-haspopup="dialog" aria-controls="aiModal" title="외부 AI 연결 — Gemini · Groq · OpenAI · Claude">
+        <span aria-hidden="true">🔑</span>
+        <span class="ai-long">AI 연결</span>
+        <span class="ai-short">AI 연결</span>
       </button>
       <button id="themeBtn" class="icon-btn" type="button" aria-label="다크 모드로 전환" aria-pressed="false">🌙</button>
     </div>
@@ -61,6 +66,15 @@
         <span id="updatedLabel">마지막 기록</span>
       </div>
     </div>
+
+    <button class="card ai-cta" id="aiCta" type="button" aria-label="AI 비서에게 물어보기 — AI 연결 창 열기">
+      <span class="ai-cta-ic" aria-hidden="true">✨</span>
+      <span class="ai-cta-txt">
+        <b>AI 비서에게 물어보기</b>
+        <small>오늘 우선순위 · 확인 대기 정리 · 뮤즈팀에 넘길 작업 — 내 AI 키로 바로</small>
+      </span>
+      <span class="ai-cta-state" id="aiCtaState">🔑 키 연결하기</span>
+    </button>
 
     <div class="card" id="loadError" hidden>
       <div class="empty">
@@ -367,6 +381,85 @@
       <button class="btn btn-ghost btn-sm" id="mm-prev" type="button">← 이전 카드</button>
       <span class="pos" id="mm-pos">1 / 5 카드</span>
       <button class="btn btn-ghost btn-sm" id="mm-next" type="button">다음 카드 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- 🔑 AI 연결 (BYOK) · AI 비서 -->
+<div class="modal" id="aiModal" hidden>
+  <div class="modal-bd" data-close></div>
+  <div class="modal-panel ai-panel" role="dialog" aria-modal="true" aria-labelledby="aiTitle">
+    <div class="modal-head">
+      <div class="m-emoji" aria-hidden="true">🔑</div>
+      <div class="modal-head-txt">
+        <h3 id="aiTitle">🔑 AI 연결 — 내 키로 외부 AI 쓰기</h3>
+        <p>Gemini · Groq · OpenAI · Claude 키를 넣으면 이 화면에서 바로 호출합니다</p>
+      </div>
+      <button class="modal-close" id="aiClose" type="button" aria-label="AI 연결 닫기">✕</button>
+    </div>
+
+    <section class="ai-sec" aria-labelledby="aiProvHeading">
+      <h4 id="aiProvHeading">1️⃣ 제공사 선택</h4>
+      <div class="ai-prov" id="aiProvTabs" role="tablist" aria-label="AI 제공사 선택">
+        <button class="ai-prov-btn" type="button" role="tab" data-prov="gemini" aria-selected="true" aria-controls="aiProvDesc">Gemini <span class="ai-free">무료 추천</span></button>
+        <button class="ai-prov-btn" type="button" role="tab" data-prov="groq" aria-selected="false" aria-controls="aiProvDesc" tabindex="-1">Groq <span class="ai-free">무료 추천</span></button>
+        <button class="ai-prov-btn" type="button" role="tab" data-prov="openai" aria-selected="false" aria-controls="aiProvDesc" tabindex="-1">OpenAI <span class="ai-pay">ChatGPT API</span></button>
+        <button class="ai-prov-btn" type="button" role="tab" data-prov="anthropic" aria-selected="false" aria-controls="aiProvDesc" tabindex="-1">Claude <span class="ai-pay">Anthropic API</span></button>
+      </div>
+      <div class="ai-prov-desc" id="aiProvDesc" role="tabpanel" aria-live="polite"></div>
+      <p class="ai-warn">⚠️ 웹 구독(ChatGPT Plus·Claude Pro 등)과 API 과금은 별도입니다 — 무료 티어·가격은 각 제공사 콘솔에서 확인하세요.</p>
+    </section>
+
+    <section class="ai-sec" aria-labelledby="aiKeyHeading">
+      <h4 id="aiKeyHeading">2️⃣ API 키 연결</h4>
+      <div class="ai-key-row">
+        <div class="ai-key-field">
+          <label class="sr-only" for="aiKeyInput">API 키 입력</label>
+          <input id="aiKeyInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200" placeholder="API 키 붙여넣기">
+          <button id="aiKeyToggle" class="ai-eye" type="button" aria-label="입력한 키 표시" aria-pressed="false">👁️</button>
+        </div>
+        <button id="aiKeySave" class="btn btn-pri" type="button">저장</button>
+      </div>
+      <div class="ai-key-meta">
+        <span id="aiKeyMask" class="ai-key-mask">저장된 키 없음</span>
+        <span id="aiStoreNote" class="ai-store-note">기본: 이 탭에서만 유지 — 탭을 닫으면 자동 삭제</span>
+      </div>
+      <label class="ai-check" for="aiRemember"><input type="checkbox" id="aiRemember"> <span>이 브라우저에만 기억(localStorage) — 체크하면 다음 방문에도 유지</span></label>
+      <div class="ai-key-actions">
+        <button id="aiTestBtn" class="btn" type="button">🔌 연결 테스트</button>
+        <button id="aiKeyDelete" class="btn btn-danger" type="button">🗑 키 삭제</button>
+      </div>
+      <div class="ai-test-status" id="aiTestStatus" role="status" aria-live="polite"></div>
+      <p class="ai-secure">🔒 키는 서버로 전송되지 않으며, 선택한 AI 제공사 API로만 직접 호출됩니다.</p>
+    </section>
+
+    <section class="ai-sec ai-ask" id="aiAskSec" aria-labelledby="aiAskHeading">
+      <h4 id="aiAskHeading">3️⃣ ✨ AI 비서에게 물어보기</h4>
+      <p class="ai-ask-sub">오늘의 부서별 현황·완료·확인 대기를 요약한 컨텍스트를 자동으로 넣어 묻습니다.</p>
+      <div class="ai-qchips" id="aiChips" role="group" aria-label="빠른 질문">
+        <button class="chip ai-chip" type="button" data-q="오늘 우선순위 3가지 추천">오늘 우선순위 3가지 추천</button>
+        <button class="chip ai-chip" type="button" data-q="확인 대기 건 정리">확인 대기 건 정리</button>
+        <button class="chip ai-chip" type="button" data-q="뮤즈팀에 넘길 작업 고르기">뮤즈팀에 넘길 작업 고르기</button>
+      </div>
+      <div class="ai-ask-row">
+        <label class="sr-only" for="aiQuestion">AI 비서에게 질문</label>
+        <input id="aiQuestion" type="text" maxlength="400" autocomplete="off" placeholder="자유 질문 — 예: 오늘 뮤즈팀에 뭘 맡길까?">
+        <button id="aiAskBtn" class="btn btn-pri" type="button">AI에게 묻기</button>
+      </div>
+      <div class="ai-answer" id="aiAnswerBox" hidden>
+        <div class="ai-answer-head">
+          <span class="ai-answer-badge" id="aiAnswerBadge"></span>
+          <div class="ai-answer-actions">
+            <button id="aiCopyBtn" class="btn btn-sm" type="button">📋 복사</button>
+            <button id="aiTicketBtn" class="btn btn-sm" type="button">🗒 노션 MBS 티켓 초안 복사</button>
+          </div>
+        </div>
+        <div class="ai-answer-text" id="aiAnswer" role="region" aria-label="AI 비서 응답" tabindex="0"></div>
+      </div>
+    </section>
+
+    <div class="modal-actions">
+      <button class="btn" id="aiOk" type="button">닫기</button>
     </div>
   </div>
 </div>
