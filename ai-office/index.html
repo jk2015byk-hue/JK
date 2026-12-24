@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI 사무실 — JK의 1인 AI 회사 · MBS·MTS·매뉴얼</title>
+<meta name="description" content="JK 님의 1인 AI 회사 대시보드 — 4개 부서 AI 직원의 오늘 업무 기록(MBS), 목표·결정 회고(MTS), 일 하나에 매뉴얼 하나(스킬)를 한 화면에서 봅니다. 서버비 0원, 데이터는 이 파일과 기기에만 저장됩니다.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#eef1f8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AI 사무실">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <div class="brand-tile" aria-hidden="true">🏢</div>
+      <div class="brand-txt">
+        <h1>AI 사무실</h1>
+        <p id="brandSub">JK의 1인 AI 회사 · 4개 부서</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="notionBtn" class="notion-badge" type="button" aria-haspopup="dialog" aria-controls="notionModal" title="노션 MBS·MTS 연결 방법 보기">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="n-long">노션 DB 연결 대기 · 1분 연결 방법</span>
+        <span class="n-short">노션 연결 대기</span>
+      </button>
+      <button id="themeBtn" class="icon-btn" type="button" aria-label="다크 모드로 전환" aria-pressed="false">🌙</button>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" id="tabsBar" aria-label="AI 사무실 화면">
+  <div class="tabs-in" role="tablist" aria-label="화면 전환">
+    <button class="tab" id="tab-home" role="tab" data-tab="home" aria-selected="true" aria-controls="view-home" aria-label="사무실"><span class="t-long">🏢 사무실</span><span class="t-short" aria-hidden="true">🏢 사무실</span></button>
+    <button class="tab" id="tab-mbs" role="tab" data-tab="mbs" aria-selected="false" aria-controls="view-mbs" tabindex="-1" aria-label="MBS 업무기록"><span class="t-long">📋 MBS 업무기록</span><span class="t-short" aria-hidden="true">📋 MBS</span></button>
+    <button class="tab" id="tab-mts" role="tab" data-tab="mts" aria-selected="false" aria-controls="view-mts" tabindex="-1" aria-label="MTS 목표·결정"><span class="t-long">🧭 MTS 목표·결정</span><span class="t-short" aria-hidden="true">🧭 MTS</span></button>
+    <button class="tab" id="tab-manuals" role="tab" data-tab="manuals" aria-selected="false" aria-controls="view-manuals" tabindex="-1" aria-label="매뉴얼(스킬)"><span class="t-long">📘 매뉴얼(스킬)</span><span class="t-short" aria-hidden="true">📘 매뉴얼</span></button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- ───────── 1. 사무실 홈 ───────── -->
+  <section class="view" id="view-home" role="tabpanel" aria-labelledby="tab-home">
+    <div class="hero card">
+      <div>
+        <p class="eyebrow" id="todayLabel">오늘</p>
+        <h2>오늘도 <em>4개 부서</em>가 일하고 있습니다</h2>
+        <p class="sub" id="heroSub">부서 카드를 누르면 그 부서의 MBS 기록만 골라서 볼 수 있어요.</p>
+      </div>
+      <div class="hero-meta">
+        <span class="pulse"><i aria-hidden="true"></i>자동 운영 중</span>
+        <span id="updatedLabel">마지막 기록</span>
+      </div>
+    </div>
+
+    <div class="card" id="loadError" hidden>
+      <div class="empty">
+        <b>업무 기록 데이터를 불러오지 못했습니다</b>
+        <span>data/office.json 파일을 확인한 뒤 다시 시도해 주세요.</span>
+        <button class="btn btn-pri" id="retryBtn" type="button">다시 불러오기</button>
+      </div>
+    </div>
+
+    <div class="kpis" id="kpis" aria-label="오늘의 핵심 지표"></div>
+
+    <div class="sec-head">
+      <h3>부서별 AI 직원 책상</h3>
+      <span>카드를 누르면 그 부서의 MBS 기록으로 이동</span>
+    </div>
+    <div class="desks" id="desks"></div>
+
+    <div class="sec-head">
+      <h3>오늘의 타임라인</h3>
+      <span id="timelineCount"></span>
+    </div>
+    <div class="timeline card" id="timeline"></div>
+  </section>
+
+  <!-- ───────── 2. MBS 업무기록 ───────── -->
+  <section class="view" id="view-mbs" role="tabpanel" aria-labelledby="tab-mbs" hidden>
+    <div class="page-head">
+      <div>
+        <h2>📋 MBS 업무기록</h2>
+        <p>한 일은 기록이 됩니다 — 완료 · 진행중 · 확인대기 · 보류</p>
+      </div>
+      <div class="page-actions">
+        <button class="btn btn-pri" id="btnAddTask" type="button">＋ 새 업무</button>
+        <button class="btn" id="btnExport" type="button">⬇ JSON 내보내기</button>
+      </div>
+    </div>
+
+    <form class="card addform" id="taskForm" hidden novalidate>
+      <h4>새 업무 추가</h4>
+      <div class="form-grid">
+        <div class="field">
+          <label for="tf-date">날짜</label>
+          <input id="tf-date" name="date" type="date" required>
+        </div>
+        <div class="field">
+          <label for="tf-dept">부서</label>
+          <select id="tf-dept" name="dept"></select>
+        </div>
+        <div class="field full">
+          <label for="tf-title">업무명</label>
+          <input id="tf-title" name="title" type="text" maxlength="200" placeholder="예: 블로그 3편 발행" required>
+        </div>
+        <div class="field">
+          <label for="tf-owner">담당</label>
+          <input id="tf-owner" name="owner" type="text" maxlength="60" placeholder="비워 두면 부서 AI 직원">
+        </div>
+        <div class="field">
+          <label for="tf-status">상태</label>
+          <select id="tf-status" name="status">
+            <option value="done">완료</option>
+            <option value="doing">진행중</option>
+            <option value="wait">확인대기</option>
+            <option value="hold">보류</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label for="tf-url">결과물 링크 (https://)</label>
+          <input id="tf-url" name="url" type="url" inputmode="url" placeholder="https://…">
+        </div>
+        <div class="field full">
+          <label for="tf-summary">요약</label>
+          <textarea id="tf-summary" name="summary" maxlength="600" placeholder="무엇을 했는지 한두 줄로 적어 주세요"></textarea>
+        </div>
+      </div>
+      <p class="form-err" id="tf-err" hidden></p>
+      <div class="form-actions">
+        <button class="btn btn-ghost" id="tf-cancel" type="button">취소</button>
+        <button class="btn btn-pri" id="tf-save" type="submit">저장</button>
+      </div>
+    </form>
+
+    <div class="card filters">
+      <div class="search-row">
+        <span class="search-ic" aria-hidden="true">🔎</span>
+        <label class="sr-only" for="mbsSearch">MBS 업무기록 검색</label>
+        <input id="mbsSearch" type="search" placeholder="업무명 · 요약 · 담당 · 날짜 검색" autocomplete="off">
+        <button class="search-clr" id="mbsClear" type="button" aria-label="검색어 지우기" hidden>✕</button>
+      </div>
+      <div class="filter-row">
+        <span class="flabel">부서</span>
+        <div class="chips" id="deptChips" role="group" aria-label="부서 필터"></div>
+      </div>
+      <div class="filter-row">
+        <span class="flabel">상태</span>
+        <div class="chips" id="statusChips" role="group" aria-label="상태 필터"></div>
+      </div>
+    </div>
+
+    <div class="list-meta" id="mbsCount"></div>
+    <div class="mbs-list" id="mbsList"></div>
+  </section>
+
+  <!-- ───────── 3. MTS 목표·결정 ───────── -->
+  <section class="view" id="view-mts" role="tabpanel" aria-labelledby="tab-mts" hidden>
+    <div class="page-head">
+      <div>
+        <h2>🧭 MTS 목표·결정</h2>
+        <p>무엇을, 왜 이렇게 정했는지 남깁니다 — 다음에 같은 고민을 반복하지 않도록</p>
+      </div>
+      <div class="page-actions">
+        <button class="btn btn-pri" id="btnAddDecision" type="button">＋ 새 결정 기록</button>
+      </div>
+    </div>
+
+    <form class="card addform" id="decisionForm" hidden novalidate>
+      <h4>새 결정 기록</h4>
+      <div class="form-grid">
+        <div class="field">
+          <label for="df-date">날짜</label>
+          <input id="df-date" name="date" type="date" required>
+        </div>
+        <div class="field">
+          <label for="df-area">영역</label>
+          <select id="df-area" name="area">
+            <option value="수익화">수익화</option>
+            <option value="콘텐츠">콘텐츠</option>
+            <option value="앱">앱</option>
+            <option value="운영규칙">운영규칙</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label for="df-title">결정 제목</label>
+          <input id="df-title" name="title" type="text" maxlength="200" placeholder="예: 카드뉴스는 5~8장으로 통일" required>
+        </div>
+        <div class="field full">
+          <label for="df-decision">무엇을 결정했나</label>
+          <textarea id="df-decision" name="decision" maxlength="800" placeholder="정한 내용을 한두 문장으로"></textarea>
+        </div>
+        <div class="field full">
+          <label for="df-reason">왜 이렇게 정했나</label>
+          <textarea id="df-reason" name="reason" maxlength="800" placeholder="근거 · 비교했던 대안 · 겪은 문제"></textarea>
+        </div>
+        <div class="field full">
+          <label for="df-next">다음 액션</label>
+          <input id="df-next" name="next" type="text" maxlength="400" placeholder="이어서 할 일 한 줄">
+        </div>
+      </div>
+      <p class="form-err" id="df-err" hidden></p>
+      <div class="form-actions">
+        <button class="btn btn-ghost" id="df-cancel" type="button">취소</button>
+        <button class="btn btn-pri" id="df-save" type="submit">저장</button>
+      </div>
+    </form>
+
+    <div class="sec-head">
+      <h3>핵심 목표</h3>
+      <span>지금 가장 중요한 세 가지</span>
+    </div>
+    <div class="goals" id="goals"></div>
+
+    <div class="sec-head">
+      <h3>의사결정 회고 로그</h3>
+      <span>언제 · 무엇을 · 왜 · 다음 액션</span>
+    </div>
+    <div class="decisions" id="decisionList"></div>
+  </section>
+
+  <!-- ───────── 4. 매뉴얼(스킬) ───────── -->
+  <section class="view" id="view-manuals" role="tabpanel" aria-labelledby="tab-manuals" hidden>
+    <div class="page-head">
+      <div>
+        <h2>📘 매뉴얼(스킬)</h2>
+        <p>일 하나에 매뉴얼 하나 — 목표 · 절차 · 금지 사항 3단 구성</p>
+      </div>
+    </div>
+    <div class="manuals" id="manuals"></div>
+  </section>
+
+  <footer class="foot">
+    <span id="footNote">서버비 0원 · 데이터는 이 파일에만 저장</span>
+    <span>외부 CDN 0 · 모든 기록은 공개해도 안전한 요약만 · <a href="https://jk2015byk-hue.github.io/JK/launcher/">앱 허브로 돌아가기</a></span>
+  </footer>
+</main>
+
+<!-- 노션 1분 연결 안내 -->
+<div class="modal" id="notionModal" hidden>
+  <div class="modal-bd" data-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="notionTitle">
+    <div class="modal-head">
+      <div class="m-emoji" aria-hidden="true">📓</div>
+      <div class="modal-head-txt">
+        <h3 id="notionTitle">노션 MBS·MTS 연결 — 1분이면 끝</h3>
+        <p>연결하면 매일 밤 23:55 기록이 노션에도 자동으로 쌓입니다</p>
+      </div>
+      <button class="modal-close" id="notionClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <ol class="steps-3">
+      <li>
+        <span class="num" aria-hidden="true">1</span>
+        <div><b>노션에 빈 페이지 1개 만들기</b><span>아무 이름으로 새 페이지를 하나 만듭니다. 예: AI 사무실</span></div>
+      </li>
+      <li>
+        <span class="num" aria-hidden="true">2</span>
+        <div><b>오른쪽 위 ⋯ → Connections → Pickle 추가</b><span>페이지 메뉴에서 연결(Connections)을 열고 Pickle을 검색해 추가합니다.</span></div>
+      </li>
+      <li>
+        <span class="num" aria-hidden="true">3</span>
+        <div><b>매일 밤 23:55 자동 기록 시작</b><span>그 페이지 아래에 MBS 업무 기록 DB와 MTS 목표·결정 DB가 만들어지고 오늘의 업무·결정이 자동으로 기록됩니다.</span></div>
+      </li>
+    </ol>
+    <div class="note-box"><b>현재 상태</b> — 공유된 일반 페이지가 아직 없어 연결 대기 중입니다. 빈 페이지 1개를 만들고 Pickle을 연결하면 다음 밤부터 자동으로 채워집니다.</div>
+    <div class="note-box info"><b>연결 전에도 괜찮아요</b> — 이 웹앱은 data/office.json과 이 기기의 저장소(localStorage)로 계속 기록됩니다. 여기서 추가한 업무·결정은 JSON으로 내보낼 수 있습니다.</div>
+    <div class="modal-actions">
+      <button class="btn btn-pri" id="notionOk" type="button">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- 매뉴얼 카드 뷰어 -->
+<div class="modal" id="manualModal" hidden>
+  <div class="modal-bd" data-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="mm-title">
+    <div class="modal-head">
+      <div class="m-emoji" id="mm-emoji" aria-hidden="true">📘</div>
+      <div class="modal-head-txt">
+        <h3 id="mm-title">매뉴얼</h3>
+        <p id="mm-tag">매뉴얼</p>
+      </div>
+      <button class="modal-close" id="mm-close" type="button" aria-label="매뉴얼 닫기">✕</button>
+    </div>
+
+    <div class="m-sec goal-sec">
+      <h5>🎯 목표</h5>
+      <div id="mm-goal"></div>
+    </div>
+    <div class="m-sec">
+      <h5>🧭 절차</h5>
+      <ol id="mm-steps"></ol>
+    </div>
+    <div class="m-sec dont-sec">
+      <h5>⚠️ 금지 사항</h5>
+      <ul id="mm-donts"></ul>
+    </div>
+
+    <div class="m-nav">
+      <button class="btn btn-ghost btn-sm" id="mm-prev" type="button">← 이전 카드</button>
+      <span class="pos" id="mm-pos">1 / 5 카드</span>
+      <button class="btn btn-ghost btn-sm" id="mm-next" type="button">다음 카드 →</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

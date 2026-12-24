@@ -1,0 +1,1033 @@
+{
+  "meta": {
+    "app": "AI 사무실",
+    "owner": "JK",
+    "tagline": "JK의 1인 AI 회사",
+    "version": "1.0.0",
+    "latestDate": "2026-12-24",
+    "updatedAt": "2026-12-24T16:55:00+09:00",
+    "source": "2026-12-23 ~ 2026-12-24 업무 기록 요약",
+    "routines": {
+      "active": 13,
+      "paused": 9,
+      "items": [
+        "☀️ 아침 브리핑",
+        "🎤 K-컬처 2편 발행",
+        "🐶 반려동물 케어 쇼츠 2편",
+        "💎 해외 수익화 Top10 · 인생지혜",
+        "💵 글로벌 수익 기회 조사",
+        "📅 오전·오후 중요일정 알림",
+        "📈 주식·블로그 매일 발행",
+        "📬 아웃리치 회신 감시",
+        "📰 코리아타임즈 영어코치 업데이트",
+        "📱 아침 앱 목록 업데이트",
+        "🛡️ 사기예방 쇼츠 2편",
+        "🥐 트렌드 한입 쇼츠 1편",
+        "🧪 ChemReg Radar 월간 보고서"
+      ],
+      "pausedItems": [
+        "🐾 강아지·아기 고양이 15초 쇼츠",
+        "👗 AI 패션 쇼츠",
+        "💳 소액입금 확인",
+        "📈 업비트 1주 시뮬레이션 검증",
+        "📑 국내외 증권사 리포트",
+        "📰 4대 테마 쇼츠",
+        "📺 대기 영상 업로드",
+        "🚨 오늘의 사건사고",
+        "🛒 디지털 상품 등록 재개"
+      ]
+    }
+  },
+  "goals": [
+    {
+      "id": "goal-revenue",
+      "emoji": "🎯",
+      "title": "수익 직결 트랙에 집중",
+      "detail": "광고·제휴에만 기대지 않고 디지털 상품과 웹앱으로 실제 매출을 만듭니다. 저효율 콘텐츠는 최소 유지로 줄입니다.",
+      "metric": "디지털 상품 4건 등재 · Gumroad 2건 LIVE · 크몽 2건 심사 중",
+      "tone": "money"
+    },
+    {
+      "id": "goal-office",
+      "emoji": "🏢",
+      "title": "AI 사무실이 매일 스스로 기록",
+      "detail": "4개 부서 · 13개 운영 루틴이 매일 돌고, 밤 23:55에 오늘의 업무 기록(MBS)과 결정(MTS)이 자동으로 쌓입니다.",
+      "metric": "운영 루틴 13개 · 매일 밤 23:55 자동 기록",
+      "tone": "content"
+    },
+    {
+      "id": "goal-apps",
+      "emoji": "💻",
+      "title": "직접 쓰는 앱을 제품으로",
+      "detail": "매일 쓰는 웹앱을 카드뉴스·영어 학습·스타일링 같은 제품으로 다듬어 라이브 앱 포트폴리오로 키웁니다.",
+      "metric": "라이브 웹앱 20종 · CarouselStudio v2.5",
+      "tone": "app"
+    }
+  ],
+  "departments": [
+    {
+      "id": "content",
+      "emoji": "📝",
+      "name": "콘텐츠팀",
+      "agent": "콘텐츠 에디터",
+      "role": "쇼츠·블로그·카드뉴스를 기획하고 제작·발행합니다.",
+      "status": "가동 중",
+      "tone": "ok",
+      "color": "#6d5efc",
+      "accent": "#a78bfa",
+      "deskNote": "쇼츠 4종 · 블로그 13편 · K-컬처 2편 · 카드뉴스 21장",
+      "links": [
+        { "label": "트렌드 한입 유튜브", "url": "https://www.youtube.com/@trendhanipkr" },
+        { "label": "trendhanipjk 블로그", "url": "https://trendhanipjk.blogspot.com/" },
+        { "label": "trendmoneyjk 블로그", "url": "https://trendmoneyjk.blogspot.com/" }
+      ]
+    },
+    {
+      "id": "money",
+      "emoji": "💰",
+      "name": "수익화·상품팀",
+      "agent": "상품 매니저",
+      "role": "디지털 상품 기획·출시와 수익 기회 조사를 맡습니다.",
+      "status": "확인 대기 3",
+      "tone": "warn",
+      "color": "#f59e0b",
+      "accent": "#fbbf24",
+      "deskNote": "Gumroad 2건 LIVE · 크몽 2건 심사 · 플래너·강의 패키지",
+      "links": [
+        { "label": "Gumroad 판매 페이지", "url": "https://jkstudio2026.gumroad.com/l/ai-instructor-pack-korean-edition" }
+      ]
+    },
+    {
+      "id": "app",
+      "emoji": "💻",
+      "name": "앱개발팀",
+      "agent": "프로덕트 엔지니어",
+      "role": "웹앱 기획·개발·배포와 테스트를 담당합니다.",
+      "status": "가동 중",
+      "tone": "ok",
+      "color": "#0ea5e9",
+      "accent": "#38bdf8",
+      "deskNote": "CarouselStudio v2.0 → v2.5 · 영어코치 v30 · 스타일 에디트 72종",
+      "links": [
+        { "label": "CarouselStudio", "url": "https://jk2015byk-hue.github.io/JK/carousel-studio/" },
+        { "label": "AI 영·중 회화 코치", "url": "https://jk2015byk-hue.github.io/JK/english-coach/" },
+        { "label": "AI 스타일 에디트", "url": "https://jk2015byk-hue.github.io/JK/ai-style-edit/" }
+      ]
+    },
+    {
+      "id": "ops",
+      "emoji": "🛡️",
+      "name": "보안·일정팀",
+      "agent": "오피스 매니저",
+      "role": "아침 브리핑·일정 알림·보안 모니터링·자동화를 맡습니다.",
+      "status": "확인 대기 2",
+      "tone": "warn",
+      "color": "#10b981",
+      "accent": "#34d399",
+      "deskNote": "브리핑 2회 · 일정 알림 4회 · Slack Stage 1 · 보안 알림 점검",
+      "links": [
+        { "label": "JK 스마트 앱 허브", "url": "https://jk2015byk-hue.github.io/JK/launcher/" }
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "mbs-20261224-050",
+      "date": "2026-12-24",
+      "time": "15:44",
+      "title": "CarouselStudio v2.5.0 — 5~8장 · 3줄 요약 · 미리보기",
+      "dept": "app",
+      "owner": "프로덕트 엔지니어",
+      "status": "done",
+      "summary": "장수 자동 5~8장, 슬라이드마다 3줄 요약 모드, 그리드+스와이프 전체 미리보기를 추가했습니다.",
+      "links": [
+        { "label": "CarouselStudio 열기", "url": "https://jk2015byk-hue.github.io/JK/carousel-studio/" }
+      ]
+    },
+    {
+      "id": "mbs-20261224-049",
+      "date": "2026-12-24",
+      "time": "14:34",
+      "title": "CarouselStudio v2.4.0 — 본문 가져오기 · 7~10장 · 내용 추가",
+      "dept": "app",
+      "owner": "프로덕트 엔지니어",
+      "status": "done",
+      "summary": "URL·피드에서 기사 본문을 가져와 7~10장으로 나누고, 슬라이드별 내용 추가·되돌리기를 넣었습니다.",
+      "links": [
+        { "label": "CarouselStudio 열기", "url": "https://jk2015byk-hue.github.io/JK/carousel-studio/" }
+      ]
+    },
+    {
+      "id": "mbs-20261224-048",
+      "date": "2026-12-24",
+      "time": "15:02",
+      "title": "CarouselStudio v2 방향 확정 — Phase 2까지 일괄 진행",
+      "dept": "app",
+      "owner": "프로덕트 엔지니어",
+      "status": "done",
+      "summary": "파트너 최종 선택을 받아 Phase 2까지 한 번에 진행으로 확정. 직접 사용 전까지 정밀 재검수·추가 수정은 보류합니다.",
+      "links": []
+    },
+    {
+      "id": "mbs-20261224-047",
+      "date": "2026-12-24",
+      "time": "14:32",
+      "title": "CarouselStudio v2.3.0 — 슬라이드별 자동 작성",
+      "dept": "app",
+      "owner": "프로덕트 엔지니어",
+      "status": "done",
+      "summary": "슬라이드 역할에 맞춰 ✨ 자동 작성·되돌리기·빈 슬라이드 모두 채우기를 추가했습니다. 로컬 65/65 · 라이브 26/26 통과.",
+      "links": [
+        { "label": "CarouselStudio 열기", "url": "https://jk2015byk-hue.github.io/JK/carousel-studio/" }
+      ]
+    },
+    {
+      "id": "mbs-20261224-046",
+      "date": "2026-12-24",
+      "time": "14:30",
+      "title": "보안 알림 모니터링 — 새 기기 로그인·패스키 생성",
+      "dept": "ops",
+      "owner": "오피스 매니저",
+      "status": "wait",
+      "summary": "Google 데이터 액세스 허용과 네이버 패스키 생성·새 기기 로그인 알림 5건을 확인해 본인 여부 확인 카드로 전달했습니다.",
+      "links": []
+    },
+    {
+      "id": "mbs-20261224-045",
+      "date": "2026-12-24",
+      "time": "14:05",
+      "title": "CarouselStudio v2.2.0 — 기사 입력 → 카드뉴스",
+      "dept": "app",
+      "owner": "프로덕트 엔지니어",
+      "status": "done",
+      "summary": "기사를 붙여넣으면 7장 카드뉴스와 캡션·해시태그를 한 번에 만듭니다. 로컬 33/33 · 라이브 20/20 통과.",
+      "links": [
+        { "label": "CarouselStudio 열기", "url": "https://jk2015byk-hue.github.io/JK/carousel-studio/" }
+      ]
+    },
+    {
+      "id": "mbs-20261224-044",
+      "date": "2026-12-24",
+      "time": "14:05",
+      "title": "오후 중요일정 · 필수 할일 알림",
+      "dept": "ops",
+      "owner": "오피스 매니저",
+      "status": "done",
+      "summary": "캘린더와 두 메일함을 조회해 오후 신규 중요 메일 3건(구독 만료 안내, 평가 스크리너, 워크스페이스 평가판)을 정리해 전했습니다.",
+      "links": []
+    },
+    {
+      "id": "mbs-20261224-043",
+      "date": "2026-12-24",
+      "time": "13:24",
+      "title": "오늘의 Top 3 카드뉴스 21장 · 캡션 제작",
+      "dept": "content",
+      "owner": "콘텐츠 에디터",
+      "status": "done",
+      "summary": "노동생산성 OECD 31위, 지방이전 상호금융, 서울시 청년AI성장권을 1080×1350 7장씩 총 21장으로 만들고 복붙용 캡션·국영문 해시태그를 전달했습니다.",
+      "links": [
+        { "label": "CarouselStudio 열기", "url": "https://jk2015byk-hue.github.io/JK/carousel-studio/" }
+      ]
+    },
+    {
+      "id": "mbs-20261224-042",
+      "date": "2026-12-24",
+      "time": "12:36",
+      "title": "피드 분류·제목 품질 개선 (cs-relay 1.1)",
+      "dept": "app",
+      "owner": "프로덕트 엔지니어",
+      "status": "done",
+      "summary": "규칙 기반 제목·카테고리 오분류를 고치고 피드 30건을 다시 만들었습니다. 셀프테스트 66/66 통과.",
+      "links": [
+        { "label": "CarouselStudio 열기", "url": "https://jk2015byk-hue.github.io/JK/carousel-studio/" }
+      ]
+    },
+    {
+      "id": "mbs-20261224-041",
+      "date": "2026-12-24",
+      "time": "11:54",
+      "title": "CarouselStudio v2.1.0 — Phase 3 중계기 · Top 5 뉴스",
+      "dept": "app",
+      "owner": "프로덕트 엔지니어",
+      "status": "done",
+      "summary": "무료 중계기로 키워드 정보 가져오기와 Top 5 뉴스를 연결했습니다. 라이브 E2E 38/38 통과.",
+      "links": [
+        { "label": "CarouselStudio 열기", "url": "https://jk2015byk-hue.github.io/JK/carousel-studio/" }
+      ]
+    },
+    {
+      "id": "mbs-20261224-040",
+      "date": "2026-12-24",
+      "time": "11:12",
+      "title": "CarouselStudio v2.0.0 — Phase 1+2 배포",
+      "dept": "app",
+      "owner": "프로덕트 엔지니어",
+      "status": "done",
+      "summary": "무료 AI 키(BYOK) 직접 입력, 일일 N개 큐·시뮬레이션 모드를 넣고 라이브 35/35 · 보안 스캔 0건을 확인했습니다.",
+      "links": [
+        { "label": "CarouselStudio 열기", "url": "https://jk2015byk-hue.github.io/JK/carousel-studio/" }
+      ]
+    },
+    {
+      "id": "mbs-20261224-039",
+      "date": "2026-12-24",
+      "time": "10:59",
+      "title": "CarouselStudio v2 설계안 (BYOK · 자동 중계)",
+      "dept": "app",
+      "owner": "프로덕트 엔지니어",
+      "status": "done",
+      "summary": "BYOK·일일 큐·중계 서버 구조를 담은 1,386줄 설계안과 결정 포인트 3개를 정리했습니다.",
+      "links": []
+    },
+    {
+      "id": "mbs-20261224-038",
+      "date": "2026-12-24",
+      "time": "10:35",
+      "title": "Slack 'JK AI Studio' Stage 1 완결 · 활용법 안내",
+      "dept": "ops",
+      "owner": "오피스 매니저",
+      "status": "done",
+      "summary": "무료 워크스페이스(5채널 + 봇 앱)를 만들고 연결 승인 뒤 토큰을 안전하게 저장해 채널 목록 조회까지 통과했습니다.",
+      "links": []
+    },
+    {
+      "id": "mbs-20261224-037",
+      "date": "2026-12-24",
+      "time": "10:17",
+      "title": "대학생 집회 기사 한·영 발행",
+      "dept": "content",
+      "owner": "콘텐츠 에디터",
+      "status": "done",
+      "summary": "국문은 trendhanipjk, 영문은 trendmoneyjk에 발행하고 해시태그·구독 CTA 규칙을 적용했습니다.",
+      "links": [
+        { "label": "trendhanipjk", "url": "https://trendhanipjk.blogspot.com/" },
+        { "label": "trendmoneyjk", "url": "https://trendmoneyjk.blogspot.com/" }
+      ]
+    },
+    {
+      "id": "mbs-20261224-036",
+      "date": "2026-12-24",
+      "time": "10:35",
+      "title": "K-컬처 2편 — SBS 가요대전 30주년 · 명동 성탄 축제",
+      "dept": "content",
+      "owner": "콘텐츠 에디터",
+      "status": "done",
+      "summary": "두 소재를 블로그(국·영문)·Medium·YouTube에 발행하고 영문 해시태그를 반영했습니다.",
+      "links": [
+        { "label": "trendhanipjk", "url": "https://trendhanipjk.blogspot.com/" }
+      ]
+    },
+    {
+      "id": "mbs-20261224-035",
+      "date": "2026-12-24",
+      "time": "09:49",
+      "title": "해외 수익화 Top10 · 인생지혜",
+      "dept": "content",
+      "owner": "콘텐츠 에디터",
+      "status": "done",
+      "summary": "해외 수익화 Top10과 인생지혜 글·영상을 발행했습니다.",
+      "links": [
+        { "label": "trendmoneyjk", "url": "https://trendmoneyjk.blogspot.com/" }
+      ]
+    },
+    {
+      "id": "mbs-20261224-034",
+      "date": "2026-12-24",
+      "time": "09:49",
+      "title": "Slack 워크스페이스 구축 착수",
+      "dept": "ops",
+      "owner": "오피스 매니저",
+      "status": "done",
+      "summary": "무료 워크스페이스·5채널·봇 앱을 만들고 OAuth 허용 승인을 요청했습니다.",
+      "links": []
+    },
+    {
+      "id": "mbs-20261224-033",
+      "date": "2026-12-24",
+      "time": "09:49",
+      "title": "CarouselStudio Pro 출시 패키지 준비",
+      "dept": "money",
+      "owner": "상품 매니저",
+      "status": "done",
+      "summary": "티어별 ZIP 5종·판매 원고·썸네일 2종을 만들고 개인정보 0건을 확인해 판매 페이지 문구를 준비했습니다.",
+      "links": [
+        { "label": "CarouselStudio", "url": "https://jk2015byk-hue.github.io/JK/carousel-studio/" }
+      ]
+    },
+    {
+      "id": "mbs-20261224-032",
+      "date": "2026-12-24",
+      "time": "09:35",
+      "title": "비증시 멀티카테고리 블로그 13편 발행",
+      "dept": "content",
+      "owner": "콘텐츠 에디터",
+      "status": "done",
+      "summary": "trendmoneyjk 11편 · trendhanipjk 2편을 발행하고 본문 이미지 30/30 정상 응답을 확인했습니다.",
+      "links": [
+        { "label": "trendmoneyjk", "url": "https://trendmoneyjk.blogspot.com/" }
+      ]
+    },
+    {
+      "id": "mbs-20261224-031",
+      "date": "2026-12-24",
+      "time": "09:35",
+      "title": "CarouselStudio 첫 배포 — 카드뉴스·캐러셀 생성기",
+      "dept": "app",
+      "owner": "프로덕트 엔지니어",
+      "status": "done",
+      "summary": "노트·기사를 5~10장 오리지널 카드뉴스로 만드는 100% 브라우저 앱. 테마 8종·KO/EN·PNG ZIP/PDF 내보내기, 로컬 40/40 · 라이브 14/14 통과.",
+      "links": [
+        { "label": "CarouselStudio 열기", "url": "https://jk2015byk-hue.github.io/JK/carousel-studio/" }
+      ]
+    },
+    {
+      "id": "mbs-20261224-030",
+      "date": "2026-12-24",
+      "time": "09:09",
+      "title": "수익화 웹앱 5선 협의 → CarouselStudio 착수",
+      "dept": "app",
+      "owner": "프로덕트 엔지니어",
+      "status": "done",
+      "summary": "파트너와 겹치지 않는 수익화 웹앱 5선을 골라 1번 캐러셀 생성기 제작을 시작했습니다.",
+      "links": []
+    },
+    {
+      "id": "mbs-20261224-029",
+      "date": "2026-12-24",
+      "time": "09:05",
+      "title": "글로벌 수익 기회 매일 조사",
+      "dept": "money",
+      "owner": "상품 매니저",
+      "status": "done",
+      "summary": "한국 거주자가 무위험으로 시작할 신규 플랫폼은 없는 것으로 확인해 조사 결과만 기록했습니다.",
+      "links": []
+    },
+    {
+      "id": "mbs-20261224-028",
+      "date": "2026-12-24",
+      "time": "09:05",
+      "title": "오전 중요일정 · 필수 할일 알림",
+      "dept": "ops",
+      "owner": "오피스 매니저",
+      "status": "done",
+      "summary": "캘린더·메일을 조회해 오늘 만료되는 복구 연락처와 새 기기 로그인 등 확인할 항목을 전했습니다.",
+      "links": []
+    },
+    {
+      "id": "mbs-20261224-027",
+      "date": "2026-12-24",
+      "time": "08:50",
+      "title": "반려동물 케어 2편 발행",
+      "dept": "content",
+      "owner": "콘텐츠 에디터",
+      "status": "done",
+      "summary": "YouTube 공개 2편과 블로그·메일 발송까지 마쳤습니다.",
+      "links": [
+        { "label": "트렌드 한입 유튜브", "url": "https://www.youtube.com/@trendhanipkr" }
+      ]
+    },
+    {
+      "id": "mbs-20261224-026",
+      "date": "2026-12-24",
+      "time": "08:50",
+      "title": "유튜브 부업 영상 2편 팩트체크",
+      "dept": "content",
+      "owner": "콘텐츠 에디터",
+      "status": "done",
+      "summary": "인스타 사진 보너스 조건과 유료 강의 유입 구조, 중고거래 부업의 자격 리스크를 분석해 기회 관점으로 정리했습니다.",
+      "links": []
+    },
+    {
+      "id": "mbs-20261224-025",
+      "date": "2026-12-24",
+      "time": "08:50",
+      "title": "사기예방 쇼츠 2편 — 딥페이크 투자 · 구인 스미싱",
+      "dept": "content",
+      "owner": "콘텐츠 에디터",
+      "status": "done",
+      "summary": "사기예방 마스터 가이드의 H-02·C-09 유형으로 쇼츠 2편을 제작했습니다.",
+      "links": []
+    },
+    {
+      "id": "mbs-20261224-024",
+      "date": "2026-12-24",
+      "time": "08:00",
+      "title": "AI 스타일 에디트 72종 확장",
+      "dept": "app",
+      "owner": "프로덕트 엔지니어",
+      "status": "done",
+      "summary": "패션 아이템 72종 스타일링 프리뷰 앱을 72종으로 확장해 업데이트했습니다.",
+      "links": [
+        { "label": "AI 스타일 에디트", "url": "https://jk2015byk-hue.github.io/JK/ai-style-edit/" }
+      ]
+    },
+    {
+      "id": "mbs-20261224-023",
+      "date": "2026-12-24",
+      "time": "08:00",
+      "title": "앱 목록 변동 보고",
+      "dept": "ops",
+      "owner": "오피스 매니저",
+      "status": "done",
+      "summary": "영어코치 v30과 AI 스타일 에디트 72종 확장을 앱 목록 변화로 보고했습니다.",
+      "links": [
+        { "label": "JK 스마트 앱 허브", "url": "https://jk2015byk-hue.github.io/JK/launcher/" }
+      ]
+    },
+    {
+      "id": "mbs-20261224-022",
+      "date": "2026-12-24",
+      "time": "08:00",
+      "title": "트렌드 한입 쇼츠 1편 — 공공기관 지방이전 174곳",
+      "dept": "content",
+      "owner": "콘텐츠 에디터",
+      "status": "done",
+      "summary": "제2차 공공기관 지방이전 대상 174곳을 1편 쇼츠로 제작·발행했습니다.",
+      "links": [
+        { "label": "트렌드 한입 유튜브", "url": "https://www.youtube.com/@trendhanipkr" }
+      ]
+    },
+    {
+      "id": "mbs-20261224-021",
+      "date": "2026-12-24",
+      "time": "07:00",
+      "title": "코리아타임즈 영어코치 v30",
+      "dept": "app",
+      "owner": "프로덕트 엔지니어",
+      "status": "done",
+      "summary": "오늘의 기사 Top 5를 새로 고르고 단어·표현·질문을 업데이트해 v30으로 배포했습니다.",
+      "links": [
+        { "label": "AI 영·중 회화 코치", "url": "https://jk2015byk-hue.github.io/JK/english-coach/" }
+      ]
+    },
+    {
+      "id": "mbs-20261224-020",
+      "date": "2026-12-24",
+      "time": "07:00",
+      "title": "아침 브리핑 · 메일 발송",
+      "dept": "ops",
+      "owner": "오피스 매니저",
+      "status": "done",
+      "summary": "밤새 스캔한 뉴스·일정·할 일을 정리한 아침 브리핑 카드를 전하고 메일로도 보냈습니다.",
+      "links": []
+    },
+    {
+      "id": "mbs-20261224-019",
+      "date": "2026-12-24",
+      "time": "04:02",
+      "title": "크몽 디지털 상품 2건 심사 제출",
+      "dept": "money",
+      "owner": "상품 매니저",
+      "status": "wait",
+      "summary": "일일 등록 한도에 걸려 다음 날 오전 재개해 2027 플래너·AI 강의 30강 패키지 2건을 모두 심사 제출했습니다(승인 전).",
+      "links": []
+    },
+    {
+      "id": "mbs-20261224-018",
+      "date": "2026-12-24",
+      "time": "",
+      "title": "CarouselStudio v2 정밀 재검수 · 추가 수정",
+      "dept": "app",
+      "owner": "프로덕트 엔지니어",
+      "status": "hold",
+      "summary": "파트너가 직접 써 본 뒤 결정하기로 해 당분간 보류합니다.",
+      "links": []
+    },
+    {
+      "id": "mbs-20261223-017",
+      "date": "2026-12-23",
+      "time": "20:12",
+      "title": "Gumroad 2건 LIVE 게시",
+      "dept": "money",
+      "owner": "상품 매니저",
+      "status": "done",
+      "summary": "2027 수익화 플래너와 AI 강의 30강 패키지를 Gumroad에 게시해 구매 페이지가 열렸습니다.",
+      "links": [
+        { "label": "2027 수익화 플래너", "url": "https://jkstudio2026.gumroad.com/l/2027-solopreneur-monetization-planner" },
+        { "label": "AI 강의 30강 패키지", "url": "https://jkstudio2026.gumroad.com/l/ai-instructor-pack-korean-edition" }
+      ]
+    },
+    {
+      "id": "mbs-20261223-016",
+      "date": "2026-12-23",
+      "time": "19:53",
+      "title": "크몽·Gumroad 디지털 상품 4건 일괄 등록 착수",
+      "dept": "money",
+      "owner": "상품 매니저",
+      "status": "done",
+      "summary": "두 패키지를 크몽 2건·Gumroad 2건으로 등록하도록 승인받아 진행했습니다.",
+      "links": []
+    },
+    {
+      "id": "mbs-20261223-015",
+      "date": "2026-12-23",
+      "time": "19:43",
+      "title": "AI 강의 패키지 검수 · 품질 보완",
+      "dept": "money",
+      "owner": "상품 매니저",
+      "status": "done",
+      "summary": "ZIP 무결성·메타데이터·개인정보 재스캔을 통과하고, 표 정렬과 용량 표기·파일명을 판매 원고와 맞췄습니다.",
+      "links": []
+    },
+    {
+      "id": "mbs-20261223-014",
+      "date": "2026-12-23",
+      "time": "18:34",
+      "title": "AI 실무 강의 30강 · PPT 308장 판매 패키지 제작",
+      "dept": "money",
+      "owner": "상품 매니저",
+      "status": "done",
+      "summary": "티어별 ZIP 3종, 썸네일 2종, 크몽·Gumroad 상세 원고를 만들고 회사명·개인정보를 정제했습니다.",
+      "links": [
+        { "label": "AI 강의 30강 패키지", "url": "https://jkstudio2026.gumroad.com/l/ai-instructor-pack-korean-edition" }
+      ]
+    },
+    {
+      "id": "mbs-20261223-013",
+      "date": "2026-12-23",
+      "time": "18:15",
+      "title": "2027 1인 사업자 수익화 플래너 패키지 제작",
+      "dept": "money",
+      "owner": "상품 매니저",
+      "status": "done",
+      "summary": "국·영문 PDF, 자동수식 Excel, 노션 템플릿, 썸네일, 판매 원고를 완성해 저장소에 올렸습니다.",
+      "links": [
+        { "label": "2027 수익화 플래너", "url": "https://jkstudio2026.gumroad.com/l/2027-solopreneur-monetization-planner" }
+      ]
+    },
+    {
+      "id": "mbs-20261223-012",
+      "date": "2026-12-23",
+      "time": "18:15",
+      "title": "YouTube 조회수 Top 3 분석",
+      "dept": "content",
+      "owner": "콘텐츠 에디터",
+      "status": "done",
+      "summary": "생활 금융·세금(1천 회대), 대형 K-POP 뉴스(900회대), 반려동물 건강 팁(273회)을 터진 아이템으로 정리했습니다.",
+      "links": []
+    },
+    {
+      "id": "mbs-20261223-011",
+      "date": "2026-12-23",
+      "time": "18:22",
+      "title": "쇼핑 파트너 PC 로그인 알림 본인 확인",
+      "dept": "ops",
+      "owner": "오피스 매니저",
+      "status": "wait",
+      "summary": "낯선 PC에서의 로그인 알림을 확인해 본인 여부를 묻는 카드로 전달했습니다.",
+      "links": []
+    },
+    {
+      "id": "mbs-20261223-010",
+      "date": "2026-12-23",
+      "time": "17:32",
+      "title": "쿠팡파트너스 중지 · 루틴 문구 정리",
+      "dept": "money",
+      "owner": "상품 매니저",
+      "status": "done",
+      "summary": "상품 영상 루틴에서 쿠팡파트너스 링크·확인 문구를 제거하고 상태 확인 항목에서도 뺐습니다.",
+      "links": []
+    },
+    {
+      "id": "mbs-20261223-009",
+      "date": "2026-12-23",
+      "time": "14:01",
+      "title": "오후 중요일정 · 필수 할일 알림",
+      "dept": "ops",
+      "owner": "오피스 매니저",
+      "status": "done",
+      "summary": "오늘 마감 항목과 오전 대비 변동 사항을 정리해 카드로 전했습니다.",
+      "links": []
+    },
+    {
+      "id": "mbs-20261223-008",
+      "date": "2026-12-23",
+      "time": "10:47",
+      "title": "애드센스 점검 · 블로그 4곳 필수 페이지 보강",
+      "dept": "content",
+      "owner": "콘텐츠 에디터",
+      "status": "done",
+      "summary": "연결된 블로그 4곳에 소개·문의하기·개인정보처리방침 페이지를 만들고 상단 메뉴와 검색 설명을 연결했습니다.",
+      "links": [
+        { "label": "trendhanipjk", "url": "https://trendhanipjk.blogspot.com/" },
+        { "label": "trendmoneyjk", "url": "https://trendmoneyjk.blogspot.com/" }
+      ]
+    },
+    {
+      "id": "mbs-20261223-007",
+      "date": "2026-12-23",
+      "time": "10:21",
+      "title": "K-컬처 2편 — 성시경 신곡 · 크래시2",
+      "dept": "content",
+      "owner": "콘텐츠 에디터",
+      "status": "done",
+      "summary": "2선(국·영문 블로그, Medium, YouTube)을 발행하고 영문 해시태그를 반영했습니다.",
+      "links": [
+        { "label": "trendhanipjk", "url": "https://trendhanipjk.blogspot.com/" }
+      ]
+    },
+    {
+      "id": "mbs-20261223-006",
+      "date": "2026-12-23",
+      "time": "09:49",
+      "title": "해외 구독자용 영문 해시태그 추가 — 블로그 4편 수정",
+      "dept": "content",
+      "owner": "콘텐츠 에디터",
+      "status": "done",
+      "summary": "영상 설명과 블로그 4편에 영문 해시태그를 붙이고 필수 규칙으로 저장했습니다.",
+      "links": []
+    },
+    {
+      "id": "mbs-20261223-005",
+      "date": "2026-12-23",
+      "time": "09:27",
+      "title": "해외 수익화 Top10 · 인생지혜",
+      "dept": "content",
+      "owner": "콘텐츠 에디터",
+      "status": "done",
+      "summary": "글 발행을 완료하고 영상 2편은 업로드 지연으로 저장 보관을 선택했습니다.",
+      "links": []
+    },
+    {
+      "id": "mbs-20261223-004",
+      "date": "2026-12-23",
+      "time": "09:27",
+      "title": "비증시 멀티카테고리 블로그 13편",
+      "dept": "content",
+      "owner": "콘텐츠 에디터",
+      "status": "done",
+      "summary": "13편을 발행하고 영문 해시태그로 일부를 수정했습니다.",
+      "links": [
+        { "label": "trendmoneyjk", "url": "https://trendmoneyjk.blogspot.com/" }
+      ]
+    },
+    {
+      "id": "mbs-20261223-003",
+      "date": "2026-12-23",
+      "time": "09:27",
+      "title": "사기예방 쇼츠 2편",
+      "dept": "content",
+      "owner": "콘텐츠 에디터",
+      "status": "done",
+      "summary": "사기예방 마스터 가이드에서 2편을 골라 쇼츠로 제작했습니다.",
+      "links": []
+    },
+    {
+      "id": "mbs-20261223-002",
+      "date": "2026-12-23",
+      "time": "09:04",
+      "title": "파트너와 수익화 현황 협의 · 변화안 진행",
+      "dept": "money",
+      "owner": "상품 매니저",
+      "status": "done",
+      "summary": "실측 매출과 진행 현황을 협의해 수익 직결 트랙 집중·콘텐츠 최소 유지 방향으로 정하고 역할 분담을 요청했습니다.",
+      "links": []
+    },
+    {
+      "id": "mbs-20261223-001",
+      "date": "2026-12-23",
+      "time": "04:25",
+      "title": "정기 작업 일시정지 → 5개 중지 · 13개 루틴 재개",
+      "dept": "ops",
+      "owner": "오피스 매니저",
+      "status": "done",
+      "summary": "활성 정기 작업을 모두 멈춘 뒤 5개 콘텐츠 루틴만 제작중지로 두고 나머지 13개 루틴을 재개했습니다.",
+      "links": []
+    },
+    {
+      "id": "mbs-20261223-000",
+      "date": "2026-12-23",
+      "time": "05:54",
+      "title": "외부 메일 승인 후 발송 규칙 저장 · 취소 회신 발송",
+      "dept": "ops",
+      "owner": "오피스 매니저",
+      "status": "done",
+      "summary": "외부 회신 원문을 확인해 보여 드린 뒤 승인받아 취소 메일을 보내고, 외부 메일은 승인 후 발송 규칙으로 저장했습니다.",
+      "links": []
+    },
+    {
+      "id": "mbs-20261223-00a",
+      "date": "2026-12-23",
+      "time": "06:41",
+      "title": "코리아타임즈 영어코치 v29 업데이트",
+      "dept": "app",
+      "owner": "프로덕트 엔지니어",
+      "status": "done",
+      "summary": "오늘의 기사와 단어·표현을 새로 고쳐 v29로 업데이트했습니다.",
+      "links": [
+        { "label": "AI 영·중 회화 코치", "url": "https://jk2015byk-hue.github.io/JK/english-coach/" }
+      ]
+    },
+    {
+      "id": "mbs-20261223-00b",
+      "date": "2026-12-23",
+      "time": "07:00",
+      "title": "아침 브리핑 · 메일 발송",
+      "dept": "ops",
+      "owner": "오피스 매니저",
+      "status": "done",
+      "summary": "뉴스·아이디어 50선·일정을 담은 아침 브리핑을 전하고 메일로도 보냈습니다.",
+      "links": []
+    },
+    {
+      "id": "mbs-20261223-00c",
+      "date": "2026-12-23",
+      "time": "07:03",
+      "title": "트렌드 한입 — 정부 '3대 민생 프로젝트'",
+      "dept": "content",
+      "owner": "콘텐츠 에디터",
+      "status": "done",
+      "summary": "YouTube·블로그·메일 발송까지 완료했습니다.",
+      "links": [
+        { "label": "트렌드 한입 유튜브", "url": "https://www.youtube.com/@trendhanipkr" }
+      ]
+    },
+    {
+      "id": "mbs-20261223-00d",
+      "date": "2026-12-23",
+      "time": "07:03",
+      "title": "반려동물 케어 2편 — 발바닥 균열 · 물그릇 세척",
+      "dept": "content",
+      "owner": "콘텐츠 에디터",
+      "status": "done",
+      "summary": "강아지 발바닥 균열과 고양이 물그릇 세척을 주제로 2편을 발행했습니다.",
+      "links": []
+    },
+    {
+      "id": "mbs-20261223-00e",
+      "date": "2026-12-23",
+      "time": "09:00",
+      "title": "글로벌 수익 기회 매일 조사",
+      "dept": "money",
+      "owner": "상품 매니저",
+      "status": "done",
+      "summary": "AI 데이터·거래소 런치풀을 조회했으나 신규 무위험 플랫폼은 없었습니다.",
+      "links": []
+    },
+    {
+      "id": "mbs-20261223-00f",
+      "date": "2026-12-23",
+      "time": "17:00",
+      "title": "틱톡 1,000명 4주 성장 플랜",
+      "dept": "money",
+      "owner": "상품 매니저",
+      "status": "doing",
+      "summary": "팔로워 582명·프로필 링크 비활성을 확인하고 4주 달성 플랜을 전달했습니다.",
+      "links": [
+        { "label": "틱톡 계정", "url": "https://www.tiktok.com/@user7744704681151" }
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "mts-20261224-01",
+      "date": "2026-12-24",
+      "area": "운영규칙",
+      "title": "AI 사무실 — 웹앱 + 노션 MBS·MTS + 밤 23:55 자동 기록 '둘 다 구축'",
+      "decision": "AI 사무실 웹앱을 만들고, 노션에 MBS(업무 기록)·MTS(목표·결정) DB를 두고, 매일 밤 23:55에 자동으로 기록이 쌓이게 합니다.",
+      "reason": "오늘 한 일·정한 이유·업무 매뉴얼이 한 곳에 남아야 같은 실수를 반복하지 않고 일이 사람 손을 덜 타게 됩니다.",
+      "next": "매일 23:55 동기화 루틴 가동 · 노션에 빈 페이지 1개를 만들어 연결하면 자동 기록 시작"
+    },
+    {
+      "id": "mts-20261224-02",
+      "date": "2026-12-24",
+      "area": "앱",
+      "title": "CarouselStudio v2.5 — 5~8장 · 3줄 요약 · 미리보기",
+      "decision": "카드뉴스는 5~8장을 기본으로 하고, 본문 슬라이드는 3줄 요약 모드로 만들며, 그리드+스와이프 미리보기로 확인한 뒤 내보냅니다.",
+      "reason": "카드뉴스는 짧고 빠르게 읽혀야 저장·공유가 늘고, 만들기 전에 눈으로 확인해야 다시 만드는 일이 줄어듭니다.",
+      "next": "직접 써 본 피드백을 v2 다음 단계에 반영"
+    },
+    {
+      "id": "mts-20261224-03",
+      "date": "2026-12-24",
+      "area": "앱",
+      "title": "CarouselStudio v2 — Phase 2까지 일괄 진행, 정밀 재검수는 보류",
+      "decision": "v1의 판매 패키지를 기다리지 않고 Phase 2(BYOK·일일 큐·시뮬레이션)까지 한 번에 진행하고, 정밀 재검수·추가 수정은 직접 사용 후 결정합니다.",
+      "reason": "직접 써 보기 전의 과도한 검수보다 실제 사용 피드백이 다음 개선 방향을 더 정확하게 알려 줍니다.",
+      "next": "실사용 피드백 수신 → 필요한 수정만 반영"
+    },
+    {
+      "id": "mts-20261223-04",
+      "date": "2026-12-23",
+      "area": "수익화",
+      "title": "수익 직결 트랙 집중 · 콘텐츠 최소 유지",
+      "decision": "저효율 콘텐츠는 최소 유지로 줄이고, 디지털 상품·웹앱·광고 같은 매출 직결 트랙에 시간을 집중합니다.",
+      "reason": "실측 매출이 아직 0에 가까워 발행량만 늘리는 방식으로는 수익이 나지 않습니다.",
+      "next": "12-27 공통 점검에서 트랙별 성과 확인"
+    },
+    {
+      "id": "mts-20261223-05",
+      "date": "2026-12-23",
+      "area": "수익화",
+      "title": "쿠팡파트너스 중지",
+      "decision": "상품 영상 루틴에서 쿠팡파트너스 링크와 상태 확인 절차를 제거하고 아마존 어소시에이트만 사용합니다.",
+      "reason": "원격 로그인이 차단돼 2·3단계 진행을 확인할 수 없었고, 링크 동작도 검증되지 않았습니다.",
+      "next": "패션 루틴 문구 정리 상태 유지"
+    },
+    {
+      "id": "mts-20261223-06",
+      "date": "2026-12-23",
+      "area": "운영규칙",
+      "title": "외부 메일은 승인 후 발송",
+      "decision": "견적·문의·취소 등 외부로 나가는 회신 메일은 초안과 수신자를 먼저 보여 드리고 명시 승인을 받은 뒤에만 발송합니다.",
+      "reason": "대외로 나간 말은 되돌릴 수 없고, 상대가 받는 인상은 JK 님 이름으로 남기 때문입니다.",
+      "next": "모든 외부 답장에 같은 절차 적용"
+    },
+    {
+      "id": "mts-20261223-07",
+      "date": "2026-12-23",
+      "area": "운영규칙",
+      "title": "5개 루틴 제작중지 · 13개 루틴 재개",
+      "decision": "AI 패션·사건사고·반려동물·4대 테마·증권사 리포트 5개 루틴은 제작중지로 두고, 나머지 13개 정기 루틴은 재개합니다.",
+      "reason": "전부 멈춘 상태에서 꼭 필요한 루틴만 골라 다시 돌리기 위해서입니다.",
+      "next": "재개한 13개 루틴 매일 실행 상태 확인"
+    },
+    {
+      "id": "mts-20261223-08",
+      "date": "2026-12-23",
+      "area": "수익화",
+      "title": "디지털 상품 4건 일괄 등록",
+      "decision": "2027 수익화 플래너와 AI 실무 강의 30강 패키지를 크몽 2건·Gumroad 2건으로 등록합니다.",
+      "reason": "이미 완성된 교안·PPT·플래너를 상품으로 만들어 수익화의 첫 판매 통로를 엽니다.",
+      "next": "Gumroad 2건 LIVE 확인 완료 · 크몽 2건 승인 결과 확인"
+    },
+    {
+      "id": "mts-20261223-09",
+      "date": "2026-12-23",
+      "area": "콘텐츠",
+      "title": "해외 구독자용 영문 해시태그 필수",
+      "decision": "K-컬처·해외 수익화 등 콘텐츠에 영문 해시태그를 함께 붙이고 블로그에도 반영합니다.",
+      "reason": "해외 구독자가 검색·추천으로 유입되게 하려면 영문 태그가 필요합니다.",
+      "next": "발행 전 확인 항목에 영문 해시태그 포함"
+    },
+    {
+      "id": "mts-20261211-10",
+      "date": "2026-12-11",
+      "area": "운영규칙",
+      "title": "무료 크레딧 절약 · 60% 이관 규칙",
+      "decision": "사용량이 60%를 넘으면 남은 작업을 파트너 측에 넘기고, 루틴 편수도 줄여서 운용합니다.",
+      "reason": "무료 크레딧이 매일 오전에 소진돼 중요한 일을 마무리하지 못하는 일이 반복됐습니다.",
+      "next": "루틴 편수 축소 유지"
+    },
+    {
+      "id": "mts-20261207-11",
+      "date": "2026-12-07",
+      "area": "콘텐츠",
+      "title": "블로그·유튜브 전부 수익화 중심",
+      "decision": "블로그와 유튜브 콘텐츠 모두 수익화 CTA와 고단가 키워드를 넣어 만듭니다.",
+      "reason": "조회수보다 수익으로 이어지는 콘텐츠가 우선입니다.",
+      "next": "새 콘텐츠 루틴에도 같은 원칙 적용"
+    },
+    {
+      "id": "mts-20261204-12",
+      "date": "2026-12-04",
+      "area": "수익화",
+      "title": "수익화 최우선 원칙",
+      "decision": "모든 작업에서 수익화를 최우선 목표로 두고 매일 수익 기회를 조사합니다.",
+      "reason": "직접 쓰는 앱과 콘텐츠가 결국 수입으로 이어져야 지속할 수 있습니다.",
+      "next": "매일 09:00 수익 기회 조사 지속"
+    }
+  ],
+  "manuals": [
+    {
+      "id": "manual-cardnews",
+      "emoji": "🖼️",
+      "title": "카드뉴스 5~8장 · 3줄 요약",
+      "tag": "앱 · CarouselStudio",
+      "updated": "2026-12-24",
+      "goal": "기사·메모를 5~8장 카드뉴스로 빠르게 — 읽는 사람이 3초 안에 핵심을 잡게 만듭니다.",
+      "steps": [
+        "기사 본문이나 메모를 넣고 장수는 자동(5~8장)으로 둡니다.",
+        "표지는 제목 한 줄 + 핵심 수치, 본문 슬라이드는 3줄 요약 모드를 씁니다.",
+        "슬라이드별 ✨ 자동 작성으로 채우고, 문장이 어색하면 되돌린 뒤 다시 씁니다.",
+        "표절·원문 과다 인용 검사를 통과한 것만 내보냅니다.",
+        "미리보기(그리드·스와이프)로 모바일에서 확인한 뒤 PNG·PDF로 저장합니다."
+      ],
+      "donts": [
+        "원문 문장을 그대로 길게 옮기지 않습니다 — 요약·재가공만.",
+        "출처 표기 슬라이드를 빼지 않습니다.",
+        "확인하지 않은 수치·인용을 넣지 않습니다."
+      ]
+    },
+    {
+      "id": "manual-hashtag",
+      "emoji": "#️⃣",
+      "title": "블로그 해시태그 · 구독 CTA",
+      "tag": "콘텐츠",
+      "updated": "2026-12-23",
+      "goal": "국내·해외 구독자가 검색과 추천으로도 들어오게 — 해시태그와 구독 유도를 매번 붙입니다.",
+      "steps": [
+        "국문·영문 해시태그를 글 끝에 함께 붙입니다.",
+        "첫 문단에 검색 키워드를 자연스럽게 넣습니다.",
+        "중간과 끝에 구독 CTA를 한 번씩 넣습니다.",
+        "발행 전 제목·검색 설명·이미지 대체텍스트를 확인합니다.",
+        "섹션 순서(도입 → 본문 → 정리 → 안내)를 점검한 뒤 발행합니다."
+      ],
+      "donts": [
+        "해시태그만 수십 개 붙이지 않습니다 — 15~20개 안팎.",
+        "같은 문구를 글마다 복사하지 않습니다.",
+        "사실과 다른 낚시 제목을 쓰지 않습니다."
+      ]
+    },
+    {
+      "id": "manual-mail",
+      "emoji": "✉️",
+      "title": "외부 메일 승인 후 발송",
+      "tag": "운영규칙",
+      "updated": "2026-12-23",
+      "goal": "되돌릴 수 없는 대외 발송은 초안을 보여 드리고 명시 승인을 받은 뒤에만 보냅니다.",
+      "steps": [
+        "받은 메일 원문과 요청 내용을 먼저 확인합니다.",
+        "받는 사람·제목·본문 초안을 작성합니다.",
+        "초안과 수신자를 카드로 보여 드립니다.",
+        "명시 승인을 받습니다.",
+        "승인 범위 그대로 발송하고 결과를 기록합니다."
+      ],
+      "donts": [
+        "승인 없는 발송·대량 발송을 하지 않습니다.",
+        "승인받은 내용과 다른 문구를 넣지 않습니다.",
+        "원문을 확인하지 않고 회신하지 않습니다."
+      ]
+    },
+    {
+      "id": "manual-product",
+      "emoji": "📦",
+      "title": "디지털 상품 출시 보안·무결성 검수",
+      "tag": "수익화",
+      "updated": "2026-12-23",
+      "goal": "사기 전에 믿을 수 있는 파일로 — 개인정보 0건, 깨진 파일 0건을 만듭니다.",
+      "steps": [
+        "ZIP 파일 무결성을 검사합니다.",
+        "PDF·PPTX의 메타데이터와 본문에서 개인정보·회사명을 스캔합니다.",
+        "표 정렬·페이지 구분 등 눈으로 확인합니다.",
+        "파일명·용량 표기를 판매 원고와 똑같이 맞춥니다.",
+        "업로드 후 파일 수와 체크섬을 대조합니다."
+      ],
+      "donts": [
+        "검수 전에는 게시하지 않습니다.",
+        "회사명·메일 주소·내부 경로·도구 이름을 남기지 않습니다.",
+        "깨진 파일이나 빠진 티어를 올리지 않습니다."
+      ]
+    },
+    {
+      "id": "manual-sync",
+      "emoji": "🌙",
+      "title": "밤 23:55 MBS·MTS 자동 기록 + 노션 연동",
+      "tag": "운영",
+      "updated": "2026-12-24",
+      "goal": "오늘 한 일과 정한 이유가 매일 밤 자동으로 남아, 내일의 판단이 빨라지게 합니다.",
+      "steps": [
+        "23:55에 오늘의 업무 기록·결정·결과물 링크를 모읍니다.",
+        "AI 사무실 데이터를 갱신해 웹에 반영합니다.",
+        "노션이 연결돼 있으면 같은 내용을 MBS·MTS DB에 기록합니다.",
+        "비밀값·개인정보·내부 경로가 없는지 확인합니다.",
+        "노션 연결: 빈 페이지 1개 생성 → 오른쪽 위 ⋯ → Connections → Pickle 추가."
+      ],
+      "donts": [
+        "미완료 작업을 완료로 적지 않습니다.",
+        "비밀번호·토큰·메일 주소·IP를 기록하지 않습니다.",
+        "같은 기록을 중복으로 넣지 않습니다."
+      ]
+    }
+  ]
+}
