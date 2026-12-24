@@ -16,6 +16,42 @@
   var STATUS_CLASS = { done: 'badge-ok', doing: 'badge-info', wait: 'badge-warn', hold: 'badge-hold' };
   var AREAS = ['수익화', '콘텐츠', '앱', '운영규칙'];
   var WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+  var JK_SCOPES = [
+    { id: 'jk', label: '전체(JK+공동)', sub: 'JK 님 전담과 공동 항목' },
+    { id: 'jkonly', label: 'JK 전담만', sub: 'AI 직원이 직접 한 일' },
+    { id: 'je', label: 'JE 측만', sub: 'JE 님 측 담당 항목' }
+  ];
+  var OWNER_FILTERS = [
+    { id: 'all', label: '전체' },
+    { id: 'jk', label: 'JK 전담' },
+    { id: 'joint', label: '공동' },
+    { id: 'je', label: 'JE 측' }
+  ];
+  var MTS_OWNERS = [
+    { id: 'all', label: '전체' },
+    { id: 'jk', label: 'JK·공동' },
+    { id: 'je', label: 'JE 측' }
+  ];
+
+  /* 담당 구분: je = JE 측, joint = 공동, jk = JK 전담(AI 직원 포함) */
+  function ownerGroup(t) {
+    var o = (t && t.owner) || '';
+    if (o === 'JE 측') return 'je';
+    if (o === '공동') return 'joint';
+    return 'jk';
+  }
+  function inJkScope(t, scope) {
+    var g = ownerGroup(t);
+    if (scope === 'jkonly') return g === 'jk';
+    if (scope === 'je') return g === 'je';
+    return g !== 'je';
+  }
+  function ownerTagText(t) {
+    var g = ownerGroup(t);
+    if (g === 'je') return 'JE 측';
+    if (g === 'joint') return '공동';
+    return '';
+  }
 
   var S = {
     base: null,
@@ -31,7 +67,11 @@
     tab: 'home',
     dept: 'all',
     status: 'all',
+    owner: 'all',
     q: '',
+    jkScope: 'jk',
+    mtsArea: 'all',
+    mtsOwner: 'all',
     manualIdx: 0,
     lastFocus: null,
     toastTimer: 0
@@ -151,6 +191,7 @@
             decision: typeof d.decision === 'string' ? d.decision.slice(0, 800) : '',
             reason: typeof d.reason === 'string' ? d.reason.slice(0, 800) : '',
             next: typeof d.next === 'string' ? d.next.slice(0, 400) : '',
+            owner: typeof d.owner === 'string' ? d.owner : '',
             local: true
           };
         });
@@ -237,6 +278,7 @@
     if (name === 'mts') renderMts();
     if (name === 'manuals') renderManuals();
     if (name === 'home') renderHome();
+    if (name === 'jk') renderJk();
     if (!keepScroll) {
       try { window.scrollTo(0, 0); } catch (e) {}
     }
@@ -245,6 +287,7 @@
   function goDept(deptId) {
     S.dept = deptId;
     S.status = 'all';
+    S.owner = 'all';
     S.q = '';
     var input = $('mbsSearch');
     if (input) input.value = '';
@@ -394,6 +437,8 @@
     var meta = el('div', 'tl-meta');
     meta.appendChild(el('span', 'dept-chip', dept.emoji + ' ' + dept.name));
     meta.appendChild(el('span', 'badge ' + (STATUS_CLASS[task.status] || 'badge-muted'), STATUS_LABEL[task.status] || task.status));
+    var ot = ownerTagText(task);
+    if (ot) meta.appendChild(el('span', 'owner-tag ' + (ot === 'JE 측' ? 'owner-je' : 'owner-joint'), ot));
     if (task.links && task.links.length) {
       var a = makeLink('결과물', task.links[0].url, 'badge badge-muted');
       if (a) meta.appendChild(a);
@@ -402,6 +447,143 @@
     if (task.summary) body.appendChild(el('p', 'tl-sum', task.summary));
     item.appendChild(body);
     return item;
+  }
+
+  /* ───────── JK 사무실 ───────── */
+  function renderJkScopeChips() {
+    var box = $('jkScopeChips');
+    if (!box) return;
+    clear(box);
+    var all = allTasks();
+    for (var i = 0; i < JK_SCOPES.length; i++) {
+      (function (sc) {
+        var n = all.filter(function (t) { return inJkScope(t, sc.id); }).length;
+        var b = el('button', 'chip');
+        b.type = 'button';
+        b.setAttribute('data-scope', sc.id);
+        b.setAttribute('aria-pressed', S.jkScope === sc.id ? 'true' : 'false');
+        b.appendChild(el('span', null, sc.label));
+        b.appendChild(el('span', 'n', String(n)));
+        b.addEventListener('click', function () {
+          S.jkScope = sc.id;
+          renderJk();
+        });
+        box.appendChild(b);
+      })(JK_SCOPES[i]);
+    }
+  }
+
+  function renderJk() {
+    renderJkScopeChips();
+    var latest = latestDate();
+    var all = allTasks();
+    var scope = S.jkScope;
+    var mine = all.filter(function (t) { return inJkScope(t, scope); });
+    var today = mine.filter(function (t) { return t.date === latest; });
+    var todayDone = today.filter(function (t) { return t.status === 'done'; }).length;
+    var waitAll = mine.filter(function (t) { return t.status === 'wait'; }).length;
+    var routines = (S.meta && S.meta.routines) || { active: 0, paused: 0 };
+    var scDef = null;
+    for (var s = 0; s < JK_SCOPES.length; s++) if (JK_SCOPES[s].id === scope) scDef = JK_SCOPES[s];
+    var scopeLabel = scDef ? scDef.label : '전체(JK+공동)';
+
+    var kpis = $('jkKpis');
+    clear(kpis);
+    var kpiData = [
+      { cls: 'k-brand', ic: '🗂️', label: '누적 기록', val: mine.length, unit: '건', sub: scopeLabel },
+      { cls: 'k-ok', ic: '✅', label: '오늘 완료', val: todayDone, unit: '건', sub: fmtShortDate(latest) + ' 기준' },
+      { cls: 'k-warn', ic: '⏳', label: '확인 대기', val: waitAll, unit: '건', sub: '승인 · 본인 확인 필요' },
+      { cls: 'k-info', ic: '🔁', label: '운영 루틴', val: routines.active, unit: '개', sub: '일시정지 ' + routines.paused + '개' }
+    ];
+    for (var i = 0; i < kpiData.length; i++) {
+      var k = kpiData[i];
+      var card = el('div', 'kpi ' + k.cls);
+      card.appendChild(el('div', 'k-ic', k.ic));
+      card.appendChild(el('p', 'k-label', k.label));
+      var v = el('p', 'k-val', String(k.val));
+      v.appendChild(el('small', null, k.unit));
+      card.appendChild(v);
+      card.appendChild(el('p', 'k-sub', k.sub));
+      kpis.appendChild(card);
+    }
+
+    var desks = $('jkDesks');
+    clear(desks);
+    for (var d = 0; d < S.depts.length; d++) {
+      desks.appendChild(buildJkDesk(S.depts[d], mine, latest));
+    }
+
+    var tl = $('jkTimeline');
+    clear(tl);
+    var ordered = today.slice().sort(function (a, b) {
+      var at = a.time || '99:99', bt = b.time || '99:99';
+      if (at !== bt) return at.localeCompare(bt);
+      return 0;
+    });
+    var tc = $('jkTimelineCount');
+    if (tc) tc.textContent = ordered.length + '건 · ' + fmtShortDate(latest) + ' · ' + scopeLabel;
+    if (!ordered.length) {
+      var emp = el('div', 'empty');
+      emp.appendChild(el('b', null, '이 범위의 오늘 기록이 없습니다'));
+      emp.appendChild(el('span', null, '범위 칩을 바꿔 보면 다른 담당의 기록도 볼 수 있어요.'));
+      tl.appendChild(emp);
+    }
+    for (var j = 0; j < ordered.length; j++) tl.appendChild(buildTimelineItem(ordered[j]));
+  }
+
+  function buildJkDesk(dept, mine, latest) {
+    var rows = mine.filter(function (t) { return t.dept === dept.id; });
+    var joint = rows.filter(function (t) { return ownerGroup(t) === 'joint'; }).length;
+    var jeOnly = rows.filter(function (t) { return ownerGroup(t) === 'je'; }).length;
+    var todayDone = rows.filter(function (t) { return t.date === latest && t.status === 'done'; }).length;
+    var wait = rows.filter(function (t) { return t.status === 'wait'; }).length;
+
+    var card = el('article', 'desk dept-' + dept.id);
+    card.setAttribute('data-dept', dept.id);
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button');
+    card.setAttribute('aria-label', dept.name + ' MBS 업무기록 보기');
+
+    var top = el('div', 'desk-top');
+    top.appendChild(el('div', 'desk-ava', dept.emoji));
+    var id = el('div', 'desk-id');
+    id.appendChild(el('h4', null, dept.name));
+    id.appendChild(el('p', null, dept.agent || 'AI 직원'));
+    top.appendChild(id);
+    card.appendChild(top);
+
+    var stat = el('div', 'desk-stat');
+    stat.appendChild(el('span', null, 'JK·공동'));
+    stat.appendChild(el('b', null, String(rows.length)));
+    stat.appendChild(el('span', null, '건'));
+    if (joint > 0) stat.appendChild(el('span', 'badge badge-ok', '공동 ' + joint));
+    else if (jeOnly > 0) stat.appendChild(el('span', 'badge badge-warn', 'JE 측 ' + jeOnly));
+    else stat.appendChild(el('span', 'badge badge-muted', 'JK 전담'));
+    card.appendChild(stat);
+
+    card.appendChild(el('p', 'desk-note', '오늘 완료 ' + todayDone + '건 · 확인 대기 ' + wait + '건'));
+
+    var go = el('button', 'desk-go', 'MBS 업무기록 보기 →');
+    go.type = 'button';
+    go.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      goDept(dept.id);
+    });
+    card.appendChild(go);
+
+    card.addEventListener('click', function (ev) {
+      var t = ev.target;
+      if (t && t.closest && t.closest('a')) return;
+      goDept(dept.id);
+    });
+    card.addEventListener('keydown', function (ev) {
+      if (ev.target !== card) return;
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        goDept(dept.id);
+      }
+    });
+    return card;
   }
 
   /* ───────── MBS ───────── */
@@ -452,12 +634,36 @@
     }
   }
 
+  function renderOwnerChips() {
+    var box = $('ownerChips');
+    if (!box) return;
+    clear(box);
+    var all = allTasks();
+    for (var i = 0; i < OWNER_FILTERS.length; i++) {
+      (function (o) {
+        var n = o.id === 'all' ? all.length : all.filter(function (t) { return ownerGroup(t) === o.id; }).length;
+        var b = el('button', 'chip');
+        b.type = 'button';
+        b.setAttribute('data-owner', o.id);
+        b.setAttribute('aria-pressed', S.owner === o.id ? 'true' : 'false');
+        b.appendChild(el('span', null, o.label));
+        b.appendChild(el('span', 'n', String(n)));
+        b.addEventListener('click', function () {
+          S.owner = o.id;
+          renderMbs();
+        });
+        box.appendChild(b);
+      })(OWNER_FILTERS[i]);
+    }
+  }
+
   function filteredTasks() {
     var all = allTasks();
     var q = S.q.trim().toLowerCase();
     return all.filter(function (t) {
       if (S.dept !== 'all' && t.dept !== S.dept) return false;
       if (S.status !== 'all' && t.status !== S.status) return false;
+      if (S.owner !== 'all' && ownerGroup(t) !== S.owner) return false;
       if (q) {
         var dept = S.deptMap[t.dept];
         var hay = [t.date || '', t.time || '', t.title, t.summary, t.owner, dept ? dept.name : '', STATUS_LABEL[t.status] || ''].join(' ').toLowerCase();
@@ -470,17 +676,18 @@
   function renderMbs() {
     renderDeptChips();
     renderStatusChips();
+    renderOwnerChips();
     var all = allTasks();
     var list = filteredTasks();
     var meta = $('mbsCount');
-    var filterOn = S.dept !== 'all' || S.status !== 'all' || S.q.trim() !== '';
+    var filterOn = S.dept !== 'all' || S.status !== 'all' || S.owner !== 'all' || S.q.trim() !== '';
     meta.textContent = filterOn ? ('전체 ' + all.length + '건 중 ' + list.length + '건 표시') : ('전체 ' + all.length + '건');
 
-    if (S.dept !== 'all' || S.status !== 'all' || S.q.trim() !== '') {
+    if (S.dept !== 'all' || S.status !== 'all' || S.owner !== 'all' || S.q.trim() !== '') {
       var reset = el('button', 'btn btn-sm btn-ghost', '필터 초기화');
       reset.type = 'button';
       reset.addEventListener('click', function () {
-        S.dept = 'all'; S.status = 'all'; S.q = '';
+        S.dept = 'all'; S.status = 'all'; S.owner = 'all'; S.q = '';
         var inp = $('mbsSearch'); if (inp) inp.value = '';
         var clr = $('mbsClear'); if (clr) clr.hidden = true;
         renderMbs();
@@ -522,7 +729,10 @@
 
     var meta = el('div', 'mbs-meta');
     meta.appendChild(el('span', 'dept-chip dept-' + t.dept, dept.emoji + ' ' + dept.name));
-    if (t.owner) meta.appendChild(el('span', 'owner', t.owner));
+    if (t.owner) {
+      var og = ownerGroup(t);
+      meta.appendChild(el('span', 'owner' + (og === 'je' ? ' owner-je' : og === 'joint' ? ' owner-joint' : ''), t.owner));
+    }
     if (t.local) meta.appendChild(el('span', 'local-tag', '내가 추가'));
     main.appendChild(meta);
 
@@ -556,7 +766,66 @@
   }
 
   /* ───────── MTS ───────── */
+  function renderMtsFilters() {
+    var abox = $('mtsAreaChips');
+    if (abox) {
+      clear(abox);
+      var areas = [{ id: 'all', label: '전체' }].concat(AREAS.map(function (a) { return { id: a, label: a }; }));
+      var all = allDecisions();
+      for (var i = 0; i < areas.length; i++) {
+        (function (a) {
+          var n = a.id === 'all' ? all.length : all.filter(function (d) { return d.area === a.id; }).length;
+          var b = el('button', 'chip');
+          b.type = 'button';
+          b.setAttribute('data-area', a.id);
+          b.setAttribute('aria-pressed', S.mtsArea === a.id ? 'true' : 'false');
+          b.appendChild(el('span', null, a.label));
+          b.appendChild(el('span', 'n', String(n)));
+          b.addEventListener('click', function () {
+            S.mtsArea = a.id;
+            renderMts();
+          });
+          abox.appendChild(b);
+        })(areas[i]);
+      }
+    }
+    var obox = $('mtsOwnerChips');
+    if (obox) {
+      clear(obox);
+      var allD = allDecisions();
+      for (var k = 0; k < MTS_OWNERS.length; k++) {
+        (function (o) {
+          var n = o.id === 'all' ? allD.length : allD.filter(function (d) {
+            return o.id === 'je' ? ownerGroup(d) === 'je' : ownerGroup(d) !== 'je';
+          }).length;
+          var b = el('button', 'chip');
+          b.type = 'button';
+          b.setAttribute('data-mowner', o.id);
+          b.setAttribute('aria-pressed', S.mtsOwner === o.id ? 'true' : 'false');
+          b.appendChild(el('span', null, o.label));
+          b.appendChild(el('span', 'n', String(n)));
+          b.addEventListener('click', function () {
+            S.mtsOwner = o.id;
+            renderMts();
+          });
+          obox.appendChild(b);
+        })(MTS_OWNERS[k]);
+      }
+    }
+  }
+
+  function filteredDecisions() {
+    return allDecisions().filter(function (d) {
+      if (S.mtsArea !== 'all' && d.area !== S.mtsArea) return false;
+      var g = ownerGroup(d);
+      if (S.mtsOwner === 'je' && g !== 'je') return false;
+      if (S.mtsOwner === 'jk' && g === 'je') return false;
+      return true;
+    });
+  }
+
   function renderMts() {
+    renderMtsFilters();
     var goals = $('goals');
     clear(goals);
     for (var i = 0; i < S.goals.length; i++) {
@@ -571,10 +840,17 @@
 
     var box = $('decisionList');
     clear(box);
-    var list = allDecisions();
+    var all = allDecisions();
+    var list = filteredDecisions();
+    var cnt = $('mtsCount');
+    if (cnt) {
+      var on = S.mtsArea !== 'all' || S.mtsOwner !== 'all';
+      cnt.textContent = on ? ('전체 ' + all.length + '건 중 ' + list.length + '건 표시') : ('결정 ' + all.length + '건 · 목표 ' + S.goals.length + '건');
+    }
     if (!list.length) {
       var emp = el('div', 'card empty');
-      emp.appendChild(el('b', null, '아직 기록된 결정이 없습니다'));
+      emp.appendChild(el('b', null, '조건에 맞는 목표·결정이 없습니다'));
+      emp.appendChild(el('span', null, '영역·담당 필터를 바꿔 보세요.'));
       box.appendChild(emp);
       return;
     }
@@ -587,6 +863,9 @@
     var top = el('div', 'decision-top');
     top.appendChild(el('time', null, (d.date || '').replace(/-/g, '.')));
     top.appendChild(el('span', 'area-chip', d.area || '운영규칙'));
+    var og = ownerGroup(d);
+    if (og === 'je') top.appendChild(el('span', 'owner-tag owner-je', 'JE 측'));
+    else if (og === 'joint') top.appendChild(el('span', 'owner-tag owner-joint', '공동'));
     if (d.local) top.appendChild(el('span', 'local-tag', '내가 추가'));
     card.appendChild(top);
     card.appendChild(el('h4', null, d.title));
@@ -788,6 +1067,7 @@
       decision: $('df-decision').value.trim().slice(0, 800),
       reason: $('df-reason').value.trim().slice(0, 800),
       next: $('df-next').value.trim().slice(0, 400),
+      owner: '',
       local: true
     };
     S.userDecisions.unshift(item);
@@ -888,6 +1168,7 @@
         decision: typeof x.decision === 'string' ? x.decision : '',
         reason: typeof x.reason === 'string' ? x.reason : '',
         next: typeof x.next === 'string' ? x.next : '',
+        owner: typeof x.owner === 'string' ? x.owner : '',
         local: false
       };
     });

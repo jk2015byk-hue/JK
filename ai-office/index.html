@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AI 사무실 — JK의 1인 AI 회사 · MBS·MTS·매뉴얼</title>
-<meta name="description" content="JK 님의 1인 AI 회사 대시보드 — 4개 부서 AI 직원의 오늘 업무 기록(MBS), 목표·결정 회고(MTS), 일 하나에 매뉴얼 하나(스킬)를 한 화면에서 봅니다. 서버비 0원, 데이터는 이 파일과 기기에만 저장됩니다.">
+<meta name="description" content="JK 님의 1인 AI 회사 대시보드 — 5개 부서 AI 직원의 오늘 업무 기록(MBS), 목표·결정 회고(MTS), 일 하나에 매뉴얼 하나(스킬)를 한 화면에서 봅니다. 서버비 0원, 데이터는 이 파일과 기기에만 저장됩니다.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
@@ -22,14 +22,14 @@
       <div class="brand-tile" aria-hidden="true">🏢</div>
       <div class="brand-txt">
         <h1>AI 사무실</h1>
-        <p id="brandSub">JK의 1인 AI 회사 · 4개 부서</p>
+        <p id="brandSub">JK의 1인 AI 회사 · 5개 부서</p>
       </div>
     </div>
     <div class="top-actions">
-      <button id="notionBtn" class="notion-badge" type="button" aria-haspopup="dialog" aria-controls="notionModal" title="노션 MBS·MTS 연결 방법 보기">
+      <button id="notionBtn" class="notion-badge is-on" type="button" aria-haspopup="dialog" aria-controls="notionModal" title="노션 MBS·MTS 연동 정보 보기">
         <span class="dot" aria-hidden="true"></span>
-        <span class="n-long">노션 DB 연결 대기 · 1분 연결 방법</span>
-        <span class="n-short">노션 연결 대기</span>
+        <span class="n-long">● 노션 DB 연동 완료</span>
+        <span class="n-short">● 노션 연동 완료</span>
       </button>
       <button id="themeBtn" class="icon-btn" type="button" aria-label="다크 모드로 전환" aria-pressed="false">🌙</button>
     </div>
@@ -38,7 +38,8 @@
 
 <nav class="tabs" id="tabsBar" aria-label="AI 사무실 화면">
   <div class="tabs-in" role="tablist" aria-label="화면 전환">
-    <button class="tab" id="tab-home" role="tab" data-tab="home" aria-selected="true" aria-controls="view-home" aria-label="사무실"><span class="t-long">🏢 사무실</span><span class="t-short" aria-hidden="true">🏢 사무실</span></button>
+    <button class="tab" id="tab-home" role="tab" data-tab="home" aria-selected="true" aria-controls="view-home" aria-label="사무실"><span class="t-long">🏢 사무실</span><span class="t-short" aria-hidden="true">🏢 전체</span></button>
+    <button class="tab" id="tab-jk" role="tab" data-tab="jk" aria-selected="false" aria-controls="view-jk" tabindex="-1" aria-label="JK 사무실"><span class="t-long">👤 JK 사무실</span><span class="t-short" aria-hidden="true">👤 JK</span></button>
     <button class="tab" id="tab-mbs" role="tab" data-tab="mbs" aria-selected="false" aria-controls="view-mbs" tabindex="-1" aria-label="MBS 업무기록"><span class="t-long">📋 MBS 업무기록</span><span class="t-short" aria-hidden="true">📋 MBS</span></button>
     <button class="tab" id="tab-mts" role="tab" data-tab="mts" aria-selected="false" aria-controls="view-mts" tabindex="-1" aria-label="MTS 목표·결정"><span class="t-long">🧭 MTS 목표·결정</span><span class="t-short" aria-hidden="true">🧭 MTS</span></button>
     <button class="tab" id="tab-manuals" role="tab" data-tab="manuals" aria-selected="false" aria-controls="view-manuals" tabindex="-1" aria-label="매뉴얼(스킬)"><span class="t-long">📘 매뉴얼(스킬)</span><span class="t-short" aria-hidden="true">📘 매뉴얼</span></button>
@@ -52,7 +53,7 @@
     <div class="hero card">
       <div>
         <p class="eyebrow" id="todayLabel">오늘</p>
-        <h2>오늘도 <em>4개 부서</em>가 일하고 있습니다</h2>
+        <h2>오늘도 <em>5개 부서</em>가 일하고 있습니다</h2>
         <p class="sub" id="heroSub">부서 카드를 누르면 그 부서의 MBS 기록만 골라서 볼 수 있어요.</p>
       </div>
       <div class="hero-meta">
@@ -82,6 +83,37 @@
       <span id="timelineCount"></span>
     </div>
     <div class="timeline card" id="timeline"></div>
+  </section>
+
+  <!-- ───────── 1-B. JK 사무실 ───────── -->
+  <section class="view" id="view-jk" role="tabpanel" aria-labelledby="tab-jk" hidden>
+    <div class="page-head">
+      <div>
+        <h2>👤 JK 사무실</h2>
+        <p>JK 님 전담과 공동 항목만 모아 봅니다 — JE 측 항목은 칩으로 바로 비교할 수 있어요</p>
+      </div>
+    </div>
+
+    <div class="card filters jk-scope">
+      <div class="filter-row">
+        <span class="flabel">범위</span>
+        <div class="chips" id="jkScopeChips" role="group" aria-label="담당 범위"></div>
+      </div>
+    </div>
+
+    <div class="kpis" id="jkKpis" aria-label="JK 사무실 핵심 지표"></div>
+
+    <div class="sec-head">
+      <h3>부서별 — JK·공동 기준</h3>
+      <span>카드를 누르면 그 부서의 MBS 기록으로 이동</span>
+    </div>
+    <div class="desks desks-5" id="jkDesks"></div>
+
+    <div class="sec-head">
+      <h3>오늘의 타임라인 — JK·공동</h3>
+      <span id="jkTimelineCount"></span>
+    </div>
+    <div class="timeline card" id="jkTimeline"></div>
   </section>
 
   <!-- ───────── 2. MBS 업무기록 ───────── -->
@@ -156,6 +188,10 @@
         <span class="flabel">상태</span>
         <div class="chips" id="statusChips" role="group" aria-label="상태 필터"></div>
       </div>
+      <div class="filter-row">
+        <span class="flabel">담당</span>
+        <div class="chips" id="ownerChips" role="group" aria-label="담당 필터"></div>
+      </div>
     </div>
 
     <div class="list-meta" id="mbsCount"></div>
@@ -214,6 +250,18 @@
       </div>
     </form>
 
+    <div class="card filters">
+      <div class="filter-row">
+        <span class="flabel">영역</span>
+        <div class="chips" id="mtsAreaChips" role="group" aria-label="영역 필터"></div>
+      </div>
+      <div class="filter-row">
+        <span class="flabel">담당</span>
+        <div class="chips" id="mtsOwnerChips" role="group" aria-label="담당 필터"></div>
+      </div>
+    </div>
+    <div class="list-meta" id="mtsCount"></div>
+
     <div class="sec-head">
       <h3>핵심 목표</h3>
       <span>지금 가장 중요한 세 가지</span>
@@ -251,29 +299,39 @@
     <div class="modal-head">
       <div class="m-emoji" aria-hidden="true">📓</div>
       <div class="modal-head-txt">
-        <h3 id="notionTitle">노션 MBS·MTS 연결 — 1분이면 끝</h3>
-        <p>연결하면 매일 밤 23:55 기록이 노션에도 자동으로 쌓입니다</p>
+        <h3 id="notionTitle">● 노션 DB 연동 완료</h3>
+        <p>매일 밤 23:55 기록이 노션 MBS·MTS DB에도 자동으로 쌓입니다</p>
       </div>
       <button class="modal-close" id="notionClose" type="button" aria-label="닫기">✕</button>
     </div>
-    <ol class="steps-3">
+    <div class="n-status"><span class="dot" aria-hidden="true"></span><b>연결됨</b><span>부모 페이지 — AI 사무실</span></div>
+    <ol class="steps-3 n-dbs">
       <li>
-        <span class="num" aria-hidden="true">1</span>
-        <div><b>노션에 빈 페이지 1개 만들기</b><span>아무 이름으로 새 페이지를 하나 만듭니다. 예: AI 사무실</span></div>
+        <span class="num" aria-hidden="true">📋</span>
+        <div>
+          <b>MBS 업무 기록 DB</b>
+          <span>업무 67건 · 부서 5개(콘텐츠·영상·수익화·상품·앱개발·보안·일정) · ID 기준 중복 방지</span>
+          <a class="n-db-link" href="https://app.notion.com/p/f5130ee9db148230a7b1811c84303cfd" target="_blank" rel="noopener noreferrer">노션에서 MBS DB 열기 ↗</a>
+        </div>
       </li>
       <li>
-        <span class="num" aria-hidden="true">2</span>
-        <div><b>오른쪽 위 ⋯ → Connections → Pickle 추가</b><span>페이지 메뉴에서 연결(Connections)을 열고 Pickle을 검색해 추가합니다.</span></div>
+        <span class="num" aria-hidden="true">🧭</span>
+        <div>
+          <b>MTS 목표·결정 DB</b>
+          <span>목표 3건 · 결정 19건 · 영역(수익화·콘텐츠·앱·운영규칙)</span>
+          <a class="n-db-link" href="https://app.notion.com/p/e3730ee9db1482a79a3201f2ab2322bd" target="_blank" rel="noopener noreferrer">노션에서 MTS DB 열기 ↗</a>
+        </div>
       </li>
       <li>
-        <span class="num" aria-hidden="true">3</span>
-        <div><b>매일 밤 23:55 자동 기록 시작</b><span>그 페이지 아래에 MBS 업무 기록 DB와 MTS 목표·결정 DB가 만들어지고 오늘의 업무·결정이 자동으로 기록됩니다.</span></div>
+        <span class="num" aria-hidden="true">🌙</span>
+        <div><b>매일 밤 23:55 자동 동기화</b><span>오늘의 업무(MBS)와 결정(MTS)이 같은 ID로 노션에도 자동 기록됩니다.</span></div>
       </li>
     </ol>
-    <div class="note-box"><b>현재 상태</b> — 공유된 일반 페이지가 아직 없어 연결 대기 중입니다. 빈 페이지 1개를 만들고 Pickle을 연결하면 다음 밤부터 자동으로 채워집니다.</div>
-    <div class="note-box info"><b>연결 전에도 괜찮아요</b> — 이 웹앱은 data/office.json과 이 기기의 저장소(localStorage)로 계속 기록됩니다. 여기서 추가한 업무·결정은 JSON으로 내보낼 수 있습니다.</div>
+    <div class="note-box ok"><b>연동 완료</b> — 노션 <a href="https://app.notion.com/p/AI-16430ee9db148274b23b018dd4e5e81b" target="_blank" rel="noopener noreferrer">AI 사무실</a> 페이지 아래에 두 DB가 있고, 공개해도 안전한 요약만 기록합니다.</div>
+    <div class="note-box info"><b>이 기기 기록도 함께</b> — 이 웹앱은 data/office.json과 이 기기의 저장소(localStorage)로 계속 기록됩니다. 여기서 추가한 업무·결정은 JSON으로 내보낼 수 있습니다.</div>
     <div class="modal-actions">
-      <button class="btn btn-pri" id="notionOk" type="button">확인</button>
+      <a class="btn btn-pri" href="https://app.notion.com/p/AI-16430ee9db148274b23b018dd4e5e81b" target="_blank" rel="noopener noreferrer">AI 사무실 노션 페이지 열기 ↗</a>
+      <button class="btn" id="notionOk" type="button">닫기</button>
     </div>
   </div>
 </div>
