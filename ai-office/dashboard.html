@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>📊 AI 사무실 전사 대시보드 — 7개 부서 한눈에</title>
+<meta name="description" content="JK 님의 1인 AI 회사 전사 대시보드 — 7개 부서 AI 직원의 진행 현황과 확인 대기를 한 화면에서 보고, 지시문을 바로 복사해 일을 진행합니다.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#eef1f8">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="dashboard.css">
+</head>
+<body class="dash-body">
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <div class="brand-tile" aria-hidden="true">📊</div>
+      <div class="brand-txt">
+        <h1>AI 사무실 전사 대시보드</h1>
+        <p id="dashSub">JK의 1인 AI 회사 · 7개 부서 한눈에</p>
+      </div>
+    </div>
+    <div class="top-actions dash-actions">
+      <a class="btn btn-sm dash-top-btn" href="./index.html">🏢 사무실 열기</a>
+      <button class="btn btn-sm dash-top-btn" id="dashRefresh" type="button">🔄 새로고침</button>
+      <a class="btn btn-sm dash-top-btn" href="https://app.notion.com/p/AI-44030ee9db1481099d24f150c2b74204" target="_blank" rel="noopener noreferrer">🤝 협력 AI 지시문 ↗</a>
+      <button id="themeBtn" class="icon-btn" type="button" aria-label="다크 모드로 전환" aria-pressed="false">🌙</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap dash-wrap">
+
+  <div class="page-head dash-head">
+    <div>
+      <p class="eyebrow" id="dashToday">오늘</p>
+      <h2>7개 부서 현황을 한 화면에서 보고, 바로 지시합니다</h2>
+      <p>행을 누르면 그 부서의 기록으로 이동하고, <b>📋 지시 복사</b>로 실행용 지시문을 클립보드에 바로 담습니다.</p>
+    </div>
+    <div class="hero-meta">
+      <span class="pulse"><i aria-hidden="true"></i>office.json 기준</span>
+      <span id="dashUpdated">마지막 기록</span>
+    </div>
+  </div>
+
+  <div class="card" id="dashError" hidden>
+    <div class="empty">
+      <b>업무 기록 데이터를 불러오지 못했습니다</b>
+      <span>data/office.json 파일을 확인한 뒤 새로고침해 주세요.</span>
+      <button class="btn btn-pri" id="dashRetry" type="button">다시 불러오기</button>
+    </div>
+  </div>
+
+  <!-- 1. 전사 KPI 4칸 -->
+  <div class="kpis dash-kpis" id="dashKpis" aria-label="전사 핵심 지표"></div>
+
+  <!-- 2. 7개 팀 상태 매트릭스 + 바로 일 시키기 -->
+  <div class="sec-head">
+    <h3>7개 팀 상태 매트릭스</h3>
+    <span>🟢 정상 · 🟡 확인대기 · ⚪ 대기 — 행을 누르면 기록 보기</span>
+  </div>
+  <section class="card dash-panel dash-matrix-panel" aria-label="부서 상태 매트릭스">
+    <div class="dm-head" aria-hidden="true">
+      <span class="dm-name">아이콘·부서명</span>
+      <span class="dm-signal">상태</span>
+      <span class="dm-counts">완료 / 진행 / 대기</span>
+      <span class="dm-mini">완료율</span>
+      <span class="dm-latest">최신 현황</span>
+      <span class="dm-actions">바로 일 시키기</span>
+    </div>
+    <div id="dashMatrix"></div>
+  </section>
+
+  <div class="dash-two">
+    <!-- 3. 부서별 업무 비중 -->
+    <section aria-labelledby="barsTitle">
+      <div class="sec-head">
+        <h3 id="barsTitle">부서별 업무 비중</h3>
+        <span id="dashBarsNote">막대 = 최다 부서 대비 · % = 전체 대비</span>
+      </div>
+      <div class="card dash-panel" id="dashBars"></div>
+    </section>
+
+    <!-- 4. 바로 처리할 일 -->
+    <section aria-labelledby="attnTitle">
+      <div class="sec-head">
+        <h3 id="attnTitle">⚡ 바로 처리할 일</h3>
+        <span id="dashAttnNote"></span>
+      </div>
+      <div class="card dash-panel dash-attn" id="dashAttn"></div>
+    </section>
+  </div>
+
+  <!-- 5. 빠른 실행 링크 -->
+  <div class="sec-head">
+    <h3>빠른 실행 링크</h3>
+    <span>자주 쓰는 작업 바로가기</span>
+  </div>
+  <nav class="card dash-links" aria-label="빠른 실행 링크">
+    <a class="ql" href="https://jk2015byk-hue.github.io/JK/carousel-studio/" target="_blank" rel="noopener noreferrer">🎨 CarouselStudio ↗</a>
+    <a class="ql" href="./index.html">🏢 AI 사무실</a>
+    <a class="ql" href="https://app.notion.com/p/f5130ee9db148230a7b1811c84303cfd" target="_blank" rel="noopener noreferrer">📋 노션 MBS ↗</a>
+    <a class="ql" href="https://app.notion.com/p/e3730ee9db1482a79a3201f2ab2322bd" target="_blank" rel="noopener noreferrer">🧭 노션 MTS ↗</a>
+    <a class="ql" href="https://app.notion.com/p/AI-44030ee9db1481099d24f150c2b74204" target="_blank" rel="noopener noreferrer">🤝 협력 AI 지시문 ↗</a>
+    <a class="ql" href="https://jkstudio2026.gumroad.com/l/ai-instructor-pack-korean-edition" target="_blank" rel="noopener noreferrer">🛒 Gumroad ↗</a>
+    <a class="ql" href="https://www.youtube.com/@trendhanipkr" target="_blank" rel="noopener noreferrer">▶️ 유튜브 트렌드 한입 ↗</a>
+    <a class="ql" href="https://trendhanipjk.blogspot.com/" target="_blank" rel="noopener noreferrer">📝 trendhanipjk ↗</a>
+    <a class="ql" href="https://trendmoneyjk.blogspot.com/" target="_blank" rel="noopener noreferrer">💰 trendmoneyjk ↗</a>
+  </nav>
+
+  <footer class="foot">
+    <span id="dashFoot">서버비 0원 · 데이터는 office.json · 외부 CDN 0</span>
+    <span><a href="./index.html">🏢 AI 사무실</a> · <a href="https://jk2015byk-hue.github.io/JK/launcher/">앱 허브로 돌아가기</a></span>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="dashboard.js"></script>
+</body>
+</html>

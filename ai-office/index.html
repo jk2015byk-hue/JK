@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AI 사무실 — JK의 1인 AI 회사 · MBS·MTS·매뉴얼</title>
-<meta name="description" content="JK 님의 1인 AI 회사 대시보드 — 6개 부서 AI 직원의 오늘 업무 기록(MBS), 목표·결정 회고(MTS), 일 하나에 매뉴얼 하나(스킬)를 한 화면에서 봅니다. 서버비 0원, 데이터는 이 파일과 기기에만 저장됩니다.">
+<meta name="description" content="JK 님의 1인 AI 회사 대시보드 — 7개 부서 AI 직원의 오늘 업무 기록(MBS), 목표·결정 회고(MTS), 일 하나에 매뉴얼 하나(스킬)를 한 화면에서 봅니다. 서버비 0원, 데이터는 이 파일과 기기에만 저장됩니다.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://generativelanguage.googleapis.com https://api.groq.com https://api.openai.com https://api.anthropic.com; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
@@ -22,10 +22,11 @@
       <div class="brand-tile" aria-hidden="true">🏢</div>
       <div class="brand-txt">
         <h1>AI 사무실</h1>
-        <p id="brandSub">JK의 1인 AI 회사 · 6개 부서</p>
+        <p id="brandSub">JK의 1인 AI 회사 · 7개 부서</p>
       </div>
     </div>
     <div class="top-actions">
+      <a href="dashboard.html" class="dash-link" title="전사 대시보드 열기 — 7개 부서 한눈에"><span aria-hidden="true">📊</span><span class="d-long">대시보드</span><span aria-hidden="true">↗</span></a>
       <button id="notionBtn" class="notion-badge is-on" type="button" aria-haspopup="dialog" aria-controls="notionModal" title="노션 MBS·MTS 연동 정보 보기">
         <span class="dot" aria-hidden="true"></span>
         <span class="n-long">● 노션 DB 연동 완료</span>
@@ -58,7 +59,7 @@
     <div class="hero card">
       <div>
         <p class="eyebrow" id="todayLabel">오늘</p>
-        <h2>오늘도 <em>6개 부서</em>가 일하고 있습니다</h2>
+        <h2>오늘도 <em>7개 부서</em>가 일하고 있습니다</h2>
         <p class="sub" id="heroSub">부서 카드를 누르면 그 부서의 MBS 기록만 골라서 볼 수 있어요.</p>
       </div>
       <div class="hero-meta">
@@ -104,7 +105,7 @@
     <div class="page-head">
       <div>
         <h2>👤 JK 사무실</h2>
-        <p>JK 님 전담과 공동 항목만 모아 봅니다 — JE 측은 칩으로 바로 비교하고, 🪄 뮤즈팀은 별도 팀으로 분리했어요</p>
+        <p>JK 님 전담과 공동 항목만 모아 봅니다 — JE 측은 칩으로 바로 비교하고, ✅ 최종점검팀은 핵심 게이트로 포함, 🪄 뮤즈팀은 별도 팀으로 분리했어요</p>
       </div>
     </div>
 
@@ -325,7 +326,7 @@
         <span class="num" aria-hidden="true">📋</span>
         <div>
           <b>MBS 업무 기록 DB</b>
-          <span>업무 68건 · 6개 부서 · ID 기준 중복 방지</span>
+          <span>업무 69건 · 7개 부서 · ID 기준 중복 방지</span>
           <a class="n-db-link" href="https://app.notion.com/p/f5130ee9db148230a7b1811c84303cfd" target="_blank" rel="noopener noreferrer">노션에서 MBS DB 열기 ↗</a>
         </div>
       </li>
@@ -333,7 +334,7 @@
         <span class="num" aria-hidden="true">🧭</span>
         <div>
           <b>MTS 목표·결정 DB</b>
-          <span>목표 3건 · 결정 20건 · 영역(수익화·콘텐츠·앱·운영규칙)</span>
+          <span>목표 3건 · 결정 21건 · 영역(수익화·콘텐츠·앱·운영규칙)</span>
           <a class="n-db-link" href="https://app.notion.com/p/e3730ee9db1482a79a3201f2ab2322bd" target="_blank" rel="noopener noreferrer">노션에서 MTS DB 열기 ↗</a>
         </div>
       </li>

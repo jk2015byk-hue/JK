@@ -331,6 +331,8 @@
     var routines = (S.meta && S.meta.routines) || { active: 0, paused: 0 };
 
     $('todayLabel').textContent = fmtLongDate(latest);
+    var heroEm = document.querySelector('.hero h2 em');
+    if (heroEm && S.depts.length) heroEm.textContent = S.depts.length + '개 부서';
     $('heroSub').textContent = S.depts.length + '개 부서 · 운영 루틴 ' + routines.active + '개가 함께 일했습니다. ' +
       '부서 카드를 누르면 그 부서의 MBS 기록만 골라서 볼 수 있어요.';
     $('updatedLabel').textContent = '마지막 기록 ' + fmtShortDate(latest) + ' ' + timeFromIso(S.meta && S.meta.updatedAt);
@@ -360,7 +362,10 @@
     var desks = $('desks');
     clear(desks);
     for (var d = 0; d < S.depts.length; d++) {
-      desks.appendChild(buildDesk(S.depts[d], latest, all));
+      var dcard = buildDesk(S.depts[d], latest, all);
+      /* ✅ 최종점검팀은 전사 최종 게이트 — 3×2 그리드 아래 전체 폭 와이드 배너 */
+      if (S.depts[d].id === 'qa') dcard.classList.add('desk-featured');
+      desks.appendChild(dcard);
     }
 
     /* 오늘의 타임라인 */
@@ -403,7 +408,14 @@
     top.appendChild(id);
     card.appendChild(top);
 
-    card.appendChild(el('p', 'desk-role', dept.role || ''));
+    if (dept.description) {
+      var roleP = el('p', 'desk-role');
+      if (dept.role) roleP.appendChild(el('span', 'desk-kicker', dept.role + ' · '));
+      roleP.appendChild(document.createTextNode(dept.description));
+      card.appendChild(roleP);
+    } else {
+      card.appendChild(el('p', 'desk-role', dept.role || ''));
+    }
 
     var stat = el('div', 'desk-stat');
     stat.appendChild(el('span', null, '오늘 완료'));
@@ -1411,7 +1423,7 @@
       '② 실행 순서·작업 목록 (각 줄은 "- "로 시작)',
       '③ 마지막에 "## 노션 MBS 티켓 초안" 섹션을 아래 6줄 형식으로 붙인다.',
       '제목: ...',
-      '부서: ... (콘텐츠팀·영상팀·수익화·상품팀·앱개발팀·보안·일정팀·뮤즈팀 중 하나)',
+      '부서: ... (콘텐츠팀·영상팀·수익화·상품팀·앱개발팀·보안·일정팀·뮤즈팀·최종점검팀 중 하나)',
       '담당: ...',
       '상태: 확인대기',
       '요약: ...',
@@ -2046,7 +2058,20 @@
     loadUser();
     renderBrand();
     renderHome();
-    switchTab('home');
+
+    /* 딥링크: ?dept=qa · ?status=wait · ?owner=muse → MBS 필터로 바로 이동 */
+    var qs = null;
+    try { qs = new URLSearchParams(window.location.search); } catch (e) { qs = null; }
+    var qDept = qs ? qs.get('dept') : null;
+    var qStatus = qs ? qs.get('status') : null;
+    var qOwner = qs ? qs.get('owner') : null;
+    var deep = false;
+    if (qDept && S.deptMap[qDept]) { S.dept = qDept; deep = true; }
+    if (qStatus && STATUS_LABEL[qStatus]) { S.status = qStatus; deep = true; }
+    if (qOwner) {
+      for (var oi = 0; oi < OWNER_FILTERS.length; oi++) if (OWNER_FILTERS[oi].id === qOwner) { S.owner = qOwner; deep = true; }
+    }
+    if (deep) switchTab('mbs'); else switchTab('home');
   }
 
   function loadError() {
