@@ -15,7 +15,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-crr2026v02'; style-src 'unsafe-inline'; img-src 'self'; font-src 'none'; connect-src https://api.openai.com https://generativelanguage.googleapis.com https://api.gdeltproject.org https://www.federalregister.gov https://api.openalex.org https://api.crossref.org https://api.groq.com https://openrouter.ai https://api.anthropic.com; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
-<title>ChemReg Radar v0.7 — 5개국 규제·정부정책 알림 비서 (KR/EN) · BYK 제품 영향</title>
+<title>ChemReg Radar v0.8 — 5개국 규제·정부정책 알림 비서 (KR/EN) · BYK 제품 영향</title>
 <style nonce="crr2026v02">
   :root{
     --navy:#11314F; --navy-2:#1B4468; --ink:#16202B; --muted:#5C6B7A;
@@ -436,7 +436,7 @@
       <div class="logo">🧪</div>
       <div>
         <h1>ChemReg Radar</h1>
-        <small>REGULATORY &amp; POLICY ASSISTANT · v0.7 · 5 COUNTRY · KR/EN · GROQ AI · WEEKLY</small>
+        <small>REGULATORY &amp; POLICY ASSISTANT · v0.8 · 5 COUNTRY · KR/EN · GROQ AI · WEEKLY</small>
       </div>
     </div>
 
@@ -1068,7 +1068,8 @@ const REGS = [
     tags:['PPWR','PFAS'],
     summary:[
       'PPWR 공식 일정: 2025-01-22 관보 공포 · 2025-02-11 발효 · 2026-08-12 일반 적용 · 2026-12-31 Art.5(2) 집행위·ECHA 우려물질 보고서 · 2030-01-01 재활용성·재생원료 목표.',
-      'ECHA는 2026-12-09 Art.5(2)에 따른 포장 내 우려물질(SoC) 보고서를 공개했습니다. 최종 목록·우선순위는 아직 확정되지 않았고(향후 REACH 제한이나 재활용 설계 기준으로 이어질 수 있음), 집행위가 유럽의회·이사회에 제출하는 보고서는 2026-12-31이 법정 기한입니다.',
+      'ECHA는 2026-12-09 Art.5(2)에 따른 포장 내 우려물질(SoC) 보고서를 공개했습니다. 포장 관련 화학물질 6,000여 종을 조사해 약 2,500종으로 추리고 그중 약 700종을 잠재적 우려물질, 약 100종을 추가 평가 후보로 추렸으나, 함량·용도·의도적 첨가 여부(IAS/NIAS) 정보 공백으로 확정 목록·우선순위표는 내지 못했습니다. ECHA는 재료·용도별 표적 평가와 REACH 제한 로드맵을 통한 접근을 권고했고, 집행위가 유럽의회·이사회에 제출하는 Art.5(2) 보고서는 2026-12-31이 법정 기한이지만 2027년 1분기로 넘어갈 전망입니다.',
+      '한편 2026-12-23 관보에 실린 규정 (EU) 2026/2859는 PPWR 제45조(3)의 EPR 대표자 지정 의무를 EU 역내 설립 생산자가 다른 회원국에 연 1톤 미만의 포장을 출하하는 경우 2032-01-01까지 유예했습니다(2026-12-26 발효, 역외 설립 생산자는 기존 의무 유지, 위반 시 관할 당국이 대표자 지정을 요구할 수 있음).',
       '포장·포장재 규정(PPWR, EU 2025/40)은 2026년 8월 12일부터 EU 전역에 적용 중이고, 같은 날 식품접촉 포장의 PFAS 한도(개별 25 ppb · 합계 250 ppb · 50 ppm)가 시행됐습니다.',
       '한도는 개별 PFAS 25 ppb, 합계 PFAS 250 ppb, 폴리머 PFAS 포함 50 ppm(측정 방법에 따라)입니다.',
       '식품접촉 포장을 EU에 반입·유통하는 브랜드·수입자·제조자가 직접 책임지며, 공급망에 PFAS-free 증빙을 요구하는 사례가 늘고 있습니다.'
@@ -1082,7 +1083,9 @@ const REGS = [
     clauses:[
       {ref:'PPWR Art. 5(5) — 식품접촉 포장 PFAS 한도', url:'https://eur-lex.europa.eu/eli/reg/2025/40/oj'},
       {ref:'PPWR Art. 5(1)·(4) — 우려물질 최소화·중금속 한도', url:'https://eur-lex.europa.eu/eli/reg/2025/40/oj'},
-      {ref:'집행위 PPWR 적용 개시 보도자료 (2026-08-11)', url:'https://environment.ec.europa.eu/news/new-eu-rules-packaging-enter-application-2026-08-11_en'}
+      {ref:'집행위 PPWR 적용 개시 보도자료 (2026-08-11)', url:'https://environment.ec.europa.eu/news/new-eu-rules-packaging-enter-application-2026-08-11_en'},
+      {ref:'ECHA Art.5(2) 우려물질 보고서 (2026-12-09, DOI)', url:'https://doi.org/10.2823/9262773'},
+      {ref:'Regulation (EU) 2026/2859 — EPR 대표자 지정 유예 (2026-12-23)', url:'https://eur-lex.europa.eu/eli/reg/2026/2859/oj'}
     ],
     notice:{
       subject:'[규제 동향] EU PPWR 시행에 따른 식품접촉 포장 PFAS 한도 안내',
@@ -1130,19 +1133,20 @@ const REGS = [
   },
   {
     id:'r3',
-    title:'EU 범용 PFAS 제한 — SEAC 최종 의견 채택, 위원회 초안 대기',
+    title:'EU 범용 PFAS 제한 — RAC·SEAC 최종 의견 집행위 제출(2026-12-14), 위원회 초안 대기',
     authority:'ECHA · RAC/SEAC → European Commission',
-    published:'2023-01-13 (제안) / 2025-08-20 (갱신안)',
+    published:'2023-01-13 (제안) / 2025-08-20 (갱신안) / 2026-12-14 (최종 의견)',
     effective:'미정 — 발효 후 기본 18개월, 유예 용도 6.5·13.5년',
     transition:'위원회 초안 → 회원국 투표 → 관보 게재 후 발효. 현재 확정된 날짜 없음',
     nextDate:'',
     severity:'watch',
     tags:['PFAS'],
     summary:[
-      '2026년 11월 19일 ECHA 사회경제분석위원회(SEAC)가 PFAS 범용 제한안에 대한 최종 의견을 채택했습니다. 이로써 ECHA의 과학적 평가 절차가 마무리되고 파일이 집행위로 넘어갑니다.',
-      'SEAC는 용도별 유예와 단계적 전환을 전제로 한 그룹 금지를 지지했고, 기본 18개월 전환기간이 적절하다고 봤습니다. 인쇄·실란트·기계·의료·군사·기술섬유 등 8개 분야는 비례성 판단 전까지 한시 유예를 권고했습니다.',
-      '법적 구속력은 아직 없습니다. 집행위 초안은 의견 접수 후 3개월 내 마련되어야 하며, 이후 REACH 위원회 투표와 유럽의회·이사회 검토가 남아 있습니다.',
-      '2026-12-11 환경이사회에서는 네덜란드·프랑스·룩셈부르크·스웨덴·덴마크가 집행위에 제한 절차를 서두르라고 요구했고, 독일은 전면 금지에 반대하며 위험 기반·용도별 접근을 주장했습니다.'
+      '2026년 12월 14일 ECHA가 RAC(위해성평가위원회)와 SEAC(사회경제분석위원회)의 최종 의견을 집행위에 제출하고 전체 의견서 패키지를 공개했습니다. RAC는 3월, SEAC는 11월 19일에 채택했으며, 이로써 ECHA의 과학적 평가가 끝나고 제한 절차가 집행위로 넘어갔습니다.',
+      '두 위원회 모두 EU 전역 제한이 필요하다고 봤지만 유예 범위에는 차이가 있습니다. RAC는 유예 용도에 배출 최소화(현장별 PFAS 관리계획·배출 모니터링·공급망 소통·표시)를 요구하고 PPE 외 유예에는 소극적이며, SEAC는 대체재가 없는 용도에 한시 유예를 폭넓게 인정하되 재활용 소재(플라스틱·종이·섬유) 유예는 결론을 내리지 못했고 8개 미평가 분야(인쇄·실링·기계·의료·군사·화약·기술섬유·산업 일반)는 평가 전까지 한시 유예를 권고했습니다.',
+      '법적 구속력은 아직 없습니다. REACH 제73조에 따라 집행위는 SEAC 의견 접수(2026-12-14) 후 3개월 안인 2027년 3월 중순께 부속서 XVII 개정 초안을 마련해야 하며, 이후 REACH 위원회 표결(55% 회원국·65% 인구)과 유럽의회·이사회 3개월 검토가 남아 있어 채택은 2027년 말, 적용은 2029년 중반 이후로 보는 시각이 많습니다.',
+      '2026-12-11 환경이사회에서는 네덜란드·프랑스·룩셈부르크·스웨덴·덴마크가 집행위에 제한 절차를 서두르라고 요구했고, 독일은 전면 금지에 반대하며 위험 기반·용도별 접근을 주장했습니다.',
+      '별도로 EU POPs 규정(위임규칙 (EU) 2026/1972·2026/2035, 2026-12-16 적용)이 장쇄 PFCA(C9~C21)와 중쇄 염화파라핀(MCCP)을 부속서 I에 추가했습니다. LC-PFCA·염 합계 25 ppb, 관련물질 260 ppb, MCCP 1,000 mg/kg(0.1%) 한도가 물질·혼합물·기사에 적용됩니다(일부 재생 원료 제품은 2028-12-16까지 특례).'
     ],
     actions:[
       '자사 제품군을 PFAS 포함/비함유/불명으로 3분류하고, 불명 항목부터 공급사 확인',
@@ -1153,6 +1157,9 @@ const REGS = [
     clauses:[
       {ref:'ECHA SEAC 최종 의견 채택 보도 (2026-11-19)', url:'https://echa.europa.eu/-/seac-adopts-final-opinion-on-universal-pfas-restriction'},
       {ref:'REACH Articles 69–73 — 제한 절차', url:'https://eur-lex.europa.eu/eli/reg/2006/1907/oj'},
+      {ref:'ECHA PFAS 최종 의견 공개 (2026-12-14)', url:'https://echa.europa.eu/-/echa-publishes-opinions-on-pfas-restriction-proposal'},
+      {ref:'위임규칙 (EU) 2026/1972 — LC-PFCA POPs (2026-12-16 적용)', url:'https://eur-lex.europa.eu/eli/reg_del/2026/1972/oj'},
+      {ref:'위임규칙 (EU) 2026/2035 — MCCP POPs (2026-12-16 적용)', url:'https://eur-lex.europa.eu/eli/reg_del/2026/2035/oj'},
       {ref:'집행위 PFAS 제한 입장 (2026-11-23)', url:'https://agenceurope.eu/en/bulletin/article/13988/6/'}
     ],
     notice:{
@@ -1212,7 +1219,8 @@ const REGS = [
     summary:[
       'EPA는 PFAS 보고 규칙의 제출 개시일을 2027년 1월 31일(또는 후속 최종규칙 발효 60일 후)로 정했습니다.',
       '2011년 1월 1일 이후 PFAS 또는 PFAS 함유 기사를 상업적 목적으로 제조·수입한 모든 기업이 대상이며, 최소량 기준(de minimis)이 없습니다.',
-      'PTFE 개스킷·불소 코팅 장비·불소계 HDPE 용기처럼 "완제품에 들어 있는 PFAS"도 수입했다면 범위에 들어갑니다.'
+      'PTFE 개스킷·불소 코팅 장비·불소계 HDPE 용기처럼 "완제품에 들어 있는 PFAS"도 수입했다면 범위에 들어갑니다.',
+      '2026-12-23 EPA가 개정 최종규칙을 백악관 정보규제국(OMB/OIRA, RIN 2070-AL29)에 검토용으로 보냈고, 2026-12-25 기준 연방관보 게재 전입니다. 게재 전까지는 2027-01-31 개시일이 그대로 유효하며, 2025-11-13 제안(0.1% de minimis·완제품 수입 면제 등)이 확정되면 대상 기업이 131,411곳에서 255곳으로 줄어들 수 있습니다.'
     ],
     actions:[
       '2011~2022년 수입 원료·기사 중 불소계 소재 목록화(구매 이력·통관 기록)',
@@ -1317,7 +1325,8 @@ const REGS = [
     summary:[
       'CLP 개정으로 공급자 지정, 디지털 라벨, 접이식 라벨, 소포장 규정이 2026년 7월 1일부터 적용됩니다.',
       '독성센터 신고 의무는 2027년 1월 1일부터 유통업자까지 확대되고, 혼합물 라벨에 분류 기여 물질명을 표시해야 합니다.',
-      '라벨 서식(최소 크기·픽토그램·글꼴)과 광고·원거리판매 표시 의무는 2028년 1월 1일로 연기됐습니다. 기존 재고는 2028~2029년까지 유예됩니다.'
+      '라벨 서식(최소 크기·픽토그램·글꼴)과 광고·원거리판매 표시 의무는 2028년 1월 1일로 연기됐습니다. 기존 재고는 2028~2029년까지 유예됩니다.',
+      '또한 2027-01-01부터 혼합물 라벨의 제품 식별자(Contains)에 ED·PBT/vPvB·PMT/vPvM 분류에 기여하는 물질명도 표시해야 하고, 2027-02-01부터 제23차 ATP(위임규칙 (EU) 2025/1222)의 신규 22건·개정 10건 분류가 의무 적용됩니다. 2026년 12월 ECHA RAC은 ortho-프탈레이트 그룹을 인체·환경 ED 1류 및 생식독성으로 분류하도록 권고했고(법제화 전), 이들 물질이 새로 분류되면 라벨·SDS 갱신이 이어집니다.'
     ],
     actions:[
       '2027년 이후 발행·개정되는 SDS와 라벨 템플릿을 개정 기준으로 업데이트',
@@ -1328,7 +1337,8 @@ const REGS = [
     clauses:[
       {ref:'EU 2024/2865 — CLP 개정', url:'https://eur-lex.europa.eu/eli/reg/2024/2865/oj'},
       {ref:'EU 2025/2439 — 적용일 연기', url:'https://eur-lex.europa.eu/eli/reg/2025/2439/oj'},
-      {ref:'집행위 CLP 개정 안내 (2024-12-10)', url:'https://single-market-economy.ec.europa.eu/news/new-rules-enter-force-ensure-safer-use-chemicals-eu-market-2024-12-10_en'}
+      {ref:'집행위 CLP 개정 안내 (2024-12-10)', url:'https://single-market-economy.ec.europa.eu/news/new-rules-enter-force-ensure-safer-use-chemicals-eu-market-2024-12-10_en'},
+      {ref:'위임규칙 (EU) 2025/1222 — CLP 제23차 ATP (2027-02-01 적용)', url:'https://eur-lex.europa.eu/eli/reg_del/2025/1222/oj'}
     ],
     notice:{
       subject:'[안내] EU CLP 개정 적용 일정 — 라벨·SDS 업데이트 계획',
@@ -1352,7 +1362,7 @@ const REGS = [
     summary:[
       '2026년 2월 4일 n-헥산(110-54-3)과 비스페놀AF 및 그 염이 후보목록에 추가되어 총 253개 항목이 됐습니다.',
       'n-헥산은 코팅·세정제·폴리머 공정에 쓰여 도료·잉크 원료의 불순물로 남을 수 있습니다.',
-      '후보목록 추가는 즉시 효력이 있어, 0.1% 초과 함유 제품은 고객 고지와 SCIP 등록 의무가 발생합니다. 2026년 하반기 갱신은 없을 전망이며 다음 갱신은 2027년 2월경으로 예상됩니다.'
+      '후보목록 추가는 즉시 효력이 있어, 0.1% 초과 함유 제품은 고객 고지와 SCIP 등록 의무가 발생합니다. 2026년 하반기 갱신은 없었고 다음 갱신은 2027년 2월경(일부 매체는 2027년 6월)으로 예상됩니다. ECHA는 후보목록 등 법적 의무 목록을 ECHA CHEM으로 이전 중이며 기존 테이블은 2027-01-14까지 유지됩니다.'
     ],
     actions:[
       'n-헥산 잔류량이 0.1%를 넘는 원료·혼합물 확인',
@@ -1500,18 +1510,20 @@ const COUNTRY_REGS = [
     summary: [
       '포장·포장재 규정(PPWR, EU 2025/40)이 2026년 8월 12일부터 적용되면서, EU에 포장을 출하하는 제조사는 적합성 평가를 거쳐 EU 적합성 선언(DoC)을 작성·보관해야 합니다.',
       'DoC에는 중금속 4종 합계 100 ppm 이하, 식품접촉 포장 PFAS 한도, 유해물질(SoC) 최소화 원칙의 이행이 포함됩니다. PFAS·중금속은 포장 단위 전체(잉크·코팅·접착제 포함)에 적용됩니다.',
-      '집행위는 2026년 12월 31일까지 포장 내 유해물질 실태 보고서를 낼 예정이며, ECHA의 공식 SoC 목록은 이후 단계에서 나옵니다. 고객사가 DoC용 원료 성적서를 요구하는 사례가 늘고 있습니다.'
+      '집행위는 2026년 12월 31일까지 포장 내 유해물질 실태 보고서를 낼 예정이지만 업계는 2027년 1분기로 미뤄질 것으로 보고 있습니다. ECHA 보고서(2026-12-09)는 확정 우려물질 목록 없이 데이터 공백을 지적했고, 조정 라벨 이행법(Art.12(6))은 2026-08-12 기한을 넘겨 2027년 2분기 채택이 예상됩니다. 고객사가 DoC용 원료 성적서를 요구하는 사례가 늘고 있습니다.',
+      'EPR 대표자 지정 의무(Art.45(3))는 규정 (EU) 2026/2859로 EU 역내 설립 생산자가 다른 회원국에 연 1톤 미만 포장을 출하하는 경우 2032-01-01까지 유예되고(2026-12-26 발효), 역외 생산자는 기존 의무가 유지됩니다.'
     ],
     actions: [
       '고객사 포장 DoC에 들어갈 원료별 중금속·PFAS 성적서와 성분표 준비',
       '잉크·코팅·접착제 포함 포장 단위 전체 기준으로 자료 제공 범위 정리',
-      '2026-12-31 집행위 SoC 보고서·ECHA 목록 발표를 모니터링해 DoC 문구 갱신'
+      '2026-12-31 이후 집행위 SoC 보고서(2027년 1분기 전망)·조정 라벨 이행법(2027년 2분기 전망) 발표를 모니터링해 DoC 문구 갱신'
     ],
     products: { p4: 'direct', p1: 'indirect', p3: 'indirect' },
     clauses: [
       { ref: 'Regulation (EU) 2025/40 — PPWR', url: 'https://eur-lex.europa.eu/eli/reg/2025/40/oj' },
       { ref: '집행위 PPWR 이행·일정 안내', url: 'https://green-forum.ec.europa.eu/green-business/packaging-and-packaging-waste-regulation-implementation_en' },
-      { ref: 'PPWR Art. 5·15·38·39 — SoC·적합성 평가·DoC', url: 'https://eur-lex.europa.eu/eli/reg/2025/40/oj' }
+      { ref: 'PPWR Art. 5·15·38·39 — SoC·적합성 평가·DoC', url: 'https://eur-lex.europa.eu/eli/reg/2025/40/oj' },
+      { ref: 'Regulation (EU) 2026/2859 — EPR 대표자 지정 유예 (2026-12-26 발효)', url: 'https://eur-lex.europa.eu/eli/reg/2026/2859/oj' }
     ]
   },
   {
@@ -1771,7 +1783,8 @@ const COUNTRY_REGS = [
       '2025년 8월 7일 화관법 개정으로 유해화학물질이 인체급성유해성·인체만성유해성·생태유해성·사고대비물질로 재편됐습니다. 신규 지정 물질은 2026년 1월·7월부터 지정고시에 반영됐습니다.',
       '기존에 취급하던 사업장은 표시·수입신고 2026-07-01, 취급기준 2027-01-01, 화학사고예방관리계획서·영업허가 2028-01-01 등 항목별 유예기한을 적용받습니다.',
       '코팅·잉크·첨가제 원료 중 신규 지정 물질이 있으면 취급시설 기준·종사자 교육·장외영향 정보를 갱신해야 합니다.',
-      '2026-12-07 화학물질안전원공고 제2026-120호로 인체등유해성물질 지정고시 개정안이 재행정예고됐습니다(의견 2026-12-17까지). 신규 64종 지정·기존 3종 개정이 담겼고, 큐멘 0.1~1.0% 함유 연료 혼합물은 「석유 및 석유대체연료 사업법」과의 중복규제를 피하도록 2028-01-01 시행·2년 경과조치를 적용합니다.'
+      '2026-12-07 화학물질안전원공고 제2026-120호로 인체등유해성물질 지정고시 개정안이 재행정예고됐습니다(의견 2026-12-17까지). 신규 64종 지정·기존 3종 개정이 담겼고, 큐멘 0.1~1.0% 함유 연료 혼합물은 「석유 및 석유대체연료 사업법」과의 중복규제를 피하도록 2028-01-01 시행·2년 경과조치를 적용합니다.',
+      '2026-12-16 화학물질안전원고시 제2026-21호「화학물질의 유해성심사결과」가 즉시 시행됐습니다(신규물질 46종 유해성심사 결과 추가, 63종 갱신, 염화에틸포름산염 평가 결과 추가, 경과조치 없음). 12-07 재행정예고한 인체등유해성물질 64종 지정 개정안은 2026-12-28 기준 확정 고시 전이므로 공포·시행 시점을 계속 확인해야 합니다.'
     ],
     actions: [
       '국내 취급 원료를 인체등유해성물질 지정고시와 대조',
@@ -1817,16 +1830,17 @@ const COUNTRY_REGS = [
     id: 'r26',
     title: '한국 식약처 화장품 안전기준 개정 — 자외선 차단 성분 추가·염모제 목록 정비',
     authority: '식품의약품안전처 · 화장품 안전기준 등에 관한 규정 (고시 제2026-16호)',
-    published: '2026-03-18 (고시 시행)',
-    effective: '2026-03-18 (즉시 적용)',
-    transition: '신규 자외선 차단 성분은 사용한도 5%, 흡입 노출 제품 사용 금지',
-    nextDate: '',
+    published: '2026-03-18 (고시 시행) / 2026-12-01 (화장품법 시행령·시행규칙 공포)',
+    effective: '2026-03-18 (즉시 적용) / 2026-12-31 (화장품법 시행령·시행규칙)',
+    transition: '신규 자외선 차단 성분은 사용한도 5%, 흡입 노출 제품 사용 금지. 화장품법 시행령은 2026-12-31 시행',
+    nextDate: '2026-12-31',
     severity: 'info',
     tags: ['화장품', '식약처', '안전기준'],
     summary: [
       '식약처가 2026년 3월 18일 「화장품 안전기준 등에 관한 규정」을 개정해 자외선 차단 성분 페닐렌 비스-디페닐트리아진을 사용상 제한 원료로 추가했습니다(한도 5%, 흡입 노출 제품 금지).',
       '염모제 성분만 사용 가능한 원료 목록을 정비하고, 디옥산·포름알데히드·유리알칼리 유통 화장품 시험방법도 변경했습니다.',
-      '국내 화장품 원료 공급사는 고객사 PIF·시험성적서 갱신에 필요한 사용한도·시험방법 자료를 최신 기준으로 제공해야 합니다.'
+      '국내 화장품 원료 공급사는 고객사 PIF·시험성적서 갱신에 필요한 사용한도·시험방법 자료를 최신 기준으로 제공해야 합니다.',
+      '또한 화장품법 시행령(대통령령 제36901호, 2026-12-01 공포)과 시행규칙(총리령 제2176호)이 2026-12-31 시행됩니다. 화장품안전정보센터 지정·화장품통합정보시스템(한국의약품안전관리원 위탁), AI 생성물을 이용해 의사·약사 등 전문가가 추천·보증하는 것처럼 소비자를 오인시키는 광고 금지(1차 광고업무정지 2개월~), 위해 화장품 회수계획서 제출기한 5일→3일 단축이 담겼습니다.'
     ],
     actions: [
       '국내향 화장품 원료의 사용금지·사용한도 목록 최신본 대조',
@@ -2521,8 +2535,8 @@ function applyStaticLang() {
   const en = isEn();
   document.documentElement.lang = en ? 'en' : 'ko';
   document.title = en
-    ? 'ChemReg Radar v0.7 — 5-jurisdiction chemical & cosmetics regulatory and policy monitor'
-    : 'ChemReg Radar v0.7 — 5개국 화학·화장품 규제·정책 알림 비서';
+    ? 'ChemReg Radar v0.8 — 5-jurisdiction chemical & cosmetics regulatory and policy monitor'
+    : 'ChemReg Radar v0.8 — 5개국 화학·화장품 규제·정책 알림 비서';
   $$('[data-en]').forEach(function (el) {
     if (!el.hasAttribute('data-ko')) el.setAttribute('data-ko', el.innerHTML);
     el.innerHTML = en ? el.getAttribute('data-en') : el.getAttribute('data-ko');
@@ -2580,7 +2594,8 @@ const EN_REG = {
     authority: 'European Commission · DG ENV', published: 'OJ 22 Jan 2025 · in force 11 Feb 2025',
     effective: 'General application 12 Aug 2026 (Art. 5(5) PFAS limits apply the same day)', transition: 'No grace period for the food-contact PFAS limits · substances-of-concern report due 31 Dec 2026',
     summary: ['PPWR official timeline: OJ 22 Jan 2025 · in force 11 Feb 2025 · general application 12 Aug 2026 · Art. 5(2) Commission/ECHA substances-of-concern report 31 Dec 2026 · recyclability and recycled-content targets 1 Jan 2030.',
-      'ECHA published its Article 5(2) report on substances of concern (SoC) in packaging on 9 December 2026. No final list or priority ranking is fixed yet (it may feed future REACH restrictions or design-for-recycling criteria), and the Commission’s report to the European Parliament and Council is legally due on 31 December 2026.',
+      'ECHA published its Article 5(2) report on substances of concern (SoC) in packaging on 9 December 2026. It screened more than 6,000 packaging-related chemicals, narrowed them to about 2,500, identified about 700 potential SoCs and shortlisted about 100, but data gaps on concentrations, uses and intentional vs non-intentionally added status (IAS/NIAS) prevented a conclusive list or priority ranking. ECHA recommends targeted, material-by-material assessment and the REACH restriction roadmap; the Commission’s Article 5(2) report to the European Parliament and Council is legally due on 31 December 2026 but is expected to slip to Q1 2027.',
+      'Meanwhile Regulation (EU) 2026/2859, published in the Official Journal on 23 December 2026, suspends the Article 45(3) EPR authorised-representative duty until 1 January 2032 for EU-established producers placing less than 1 tonne of packaging per calendar year in another Member State (in force 26 December 2026; third-country producers keep the existing duty, and authorities can require a representative if the producer breaches EPR obligations).',
       'The Packaging and Packaging Waste Regulation (PPWR, EU 2025/40) has applied across the EU since 12 August 2026, and the PFAS limits for food-contact packaging (25 ppb each, 250 ppb sum, 50 ppm) took effect the same day.',
       'The limits are 25 ppb for any individual PFAS, 250 ppb for the sum of PFAS, and 50 ppm if PFAS are present as polymeric PFAS (depending on the test method).',
       'Brands, importers and manufacturers placing food-contact packaging on the EU market carry the obligation, and more supply chains now request PFAS-free evidence.'],
@@ -2602,14 +2617,15 @@ const EN_REG = {
     scope: 'Products containing D4·D5·D6 at 0.1% or more (cosmetics, coatings)', limit: '0.1% w/w each'
   },
   r3: {
-    title: 'EU universal PFAS restriction — SEAC adopts final opinion, Commission draft pending',
-    authority: 'ECHA · RAC/SEAC → European Commission', published: '13 Jan 2023 (proposal) / 20 Aug 2025 (update)',
+    title: 'EU universal PFAS restriction — RAC and SEAC final opinions sent to Commission (14 Dec 2026), draft amendment pending',
+    authority: 'ECHA · RAC/SEAC → European Commission', published: '13 Jan 2023 (proposal) / 20 Aug 2025 (update) / 14 Dec 2026 (final opinions)',
     effective: 'TBC — 18 months after entry into force by default; 6.5 / 13.5 years for derogated uses',
     transition: 'Commission draft → Member State vote → OJ publication. No confirmed date yet',
-    summary: ['On 19 November 2026 ECHA’s Socio-Economic Analysis Committee (SEAC) adopted its final opinion on the universal PFAS restriction, completing ECHA’s scientific assessment and passing the file to the Commission.',
-      'SEAC supported a group restriction with use-specific derogations and staged transition, considering a default 18-month transition appropriate. Eight sectors (printing, sealants, machinery, medical, military, technical textiles and others) were recommended for temporary derogations pending proportionality assessment.',
-      'There is no legal obligation yet. The Commission draft is due within three months of the opinion, followed by the REACH Committee vote and Parliament/Council scrutiny.',
-      'At the Environment Council on 11 December 2026, the Netherlands, France, Luxembourg, Sweden and Denmark urged the Commission to move quickly, while Germany opposed a total ban and called for a risk-based, use-specific approach.'],
+    summary: ['On 14 December 2026 ECHA delivered the final opinions of its Risk Assessment Committee (RAC) and Socio-Economic Analysis Committee (SEAC) to the European Commission and published the full opinions package. RAC adopted in March and SEAC on 19 November; ECHA’s scientific assessment is now complete and the restriction file is with the Commission.',
+      'Both committees support an EU-wide restriction but differ on derogations. RAC calls for emission-minimisation measures for derogated uses (site-specific PFAS management plans, emission monitoring, supply-chain communication, labelling) and is restrictive on derogations beyond PPE; SEAC supports broad time-limited, use-specific derogations where alternatives are unavailable, could not conclude on derogations for recycled plastics, paper and textiles, and recommends temporary derogations for the eight sectors not assessed in detail (printing, sealing, machinery, other medical, military, explosives, technical textiles, wider industrial uses).',
+      'There is still no legal obligation. Under REACH Article 73 the Commission should prepare a draft Annex XVII amendment within three months of receiving the SEAC opinion (by mid-March 2027), followed by the REACH Committee vote (55% of Member States, 65% of population) and three months of Parliament/Council scrutiny. Adoption is widely expected in late 2027, with application from about mid-2029.',
+      'At the Environment Council on 11 December 2026, the Netherlands, France, Luxembourg, Sweden and Denmark urged the Commission to move quickly, while Germany opposed a total ban and called for a risk-based, use-specific approach.',
+      'Separately, the EU POPs Regulation (Delegated Regulations (EU) 2026/1972 and 2026/2035, applying from 16 December 2026) added long-chain PFCAs (C9–C21) and medium-chain chlorinated paraffins (MCCP) to Annex I: 25 ppb for LC-PFCA and its salts combined, 260 ppb for related substances, and 1,000 mg/kg (0.1%) for MCCP in substances, mixtures and articles (with a derogation for some recycled materials until 16 December 2028).'],
     actions: ['Classify the product portfolio as PFAS-containing / PFAS-free / unknown, starting with the unknowns',
       'Prepare technical data and samples for PFAS-free alternatives (non-fluorinated leveling, defoaming, release)',
       'Tell customers consistently that this is not yet a legal restriction and that you are monitoring it'],
@@ -2634,7 +2650,8 @@ const EN_REG = {
     transition: 'Six-month reporting window (12 months for small article importers); retroactive to 2011–2022 manufacture/import',
     summary: ['EPA set the start of TSCA PFAS reporting for 31 January 2027 (or 60 days after the final amended rule).',
       'Any company that manufactured or imported PFAS, or articles containing PFAS, for commercial purposes since 1 January 2011 is covered, with no de minimis threshold.',
-      'PFAS in finished goods — PTFE gaskets, fluoropolymer-coated equipment, fluorinated HDPE containers — is in scope if imported.'],
+      'PFAS in finished goods — PTFE gaskets, fluoropolymer-coated equipment, fluorinated HDPE containers — is in scope if imported.',
+      'On 23 December 2026 EPA sent the amended final rule to the White House OMB/OIRA for review (RIN 2070-AL29); it had not been published in the Federal Register as of 25 December. Until then the 31 January 2027 start date stands, and if the 13 November 2025 proposal (0.1% de minimis, exemption for imported articles) is finalised, affected firms could fall from 131,411 to 255.'],
     actions: ['List fluorinated materials among 2011–2022 imported raw materials and articles (purchase and customs records)',
       'Ask suppliers for PFAS content, CAS numbers and concentration declarations',
       'If US exports are small, document the basis for a “not subject to reporting” position'],
@@ -2671,7 +2688,8 @@ const EN_REG = {
     transition: 'Stock placed before 1 Jul 2026 until 1 Jul 2028; before 1 Jan 2027 until 1 Jan 2029',
     summary: ['The CLP revision introduces supplier appointment, digital and fold-out labels and small-packaging rules from 1 July 2026.',
       'Poison-centre notification extends to distributors from 1 January 2027, and mixture labels must name substances contributing to classification.',
-      'Label format (minimum size, pictograms, font) and advertising/distance-selling requirements were postponed to 1 January 2028, with stock deferrals to 2028–2029.'],
+      'Label format (minimum size, pictograms, font) and advertising/distance-selling requirements were postponed to 1 January 2028, with stock deferrals to 2028–2029.',
+      'Also from 1 January 2027 the mixture product identifier (Contains) must name substances contributing to ED, PBT/vPvB or PMT/vPvM classification, and from 1 February 2027 the 23rd ATP (Delegated Regulation (EU) 2025/1222) applies with 22 new and 10 amended classifications. In December 2026 ECHA’s RAC recommended classifying the ortho-phthalate group as ED category 1 (human health and environment) and toxic for reproduction (not yet law).'],
     actions: ['Update SDS and label templates issued or revised after 2027 to the revised rules',
       'Check hazard communication on advertising and online sales pages',
       'Set up a process to give distributor customers poison-centre information'],
@@ -2683,7 +2701,7 @@ const EN_REG = {
     transition: 'None — Article 33 notification and SCIP if above 0.1%',
     summary: ['On 4 February 2026 n-hexane (110-54-3) and bisphenol AF and its salts were added, bringing the Candidate List to 253 entries.',
       'n-Hexane is used in coatings, cleaning and polymer processes and can remain as an impurity in paint and ink raw materials.',
-      'Listing takes effect immediately: products above 0.1% trigger customer notification and SCIP registration. No further 2026 update is expected; the next is due around February 2027.'],
+      'Listing takes effect immediately: products above 0.1% trigger customer notification and SCIP registration. There was no further update in 2026; the next is expected around February 2027 (some sources say June 2027). ECHA is migrating obligation lists such as the Candidate List to ECHA CHEM and will maintain the legacy table until 14 January 2027.'],
     actions: ['Check raw materials and mixtures for n-hexane residues above 0.1%',
       'Update customer Article 33 statements and SCIP data',
       'Add new substances to the monitoring list for the February 2027 update'],
@@ -2746,10 +2764,11 @@ const EN_REG = {
     effective: '12 Aug 2026 (conformity assessment and DoC)', transition: 'Technical documentation 5 years for single-use, 10 years for reusable packaging; Commission SoC report by 31 Dec 2026',
     summary: ['With PPWR applying from 12 August 2026, manufacturers placing packaging on the EU market must carry out conformity assessment and draw up an EU declaration of conformity.',
       'The DoC covers the 100 ppm sum limit for four heavy metals, the PFAS limits for food-contact packaging and the minimisation of substances of concern. PFAS and heavy metals apply to the whole packaging unit, including inks, coatings and adhesives.',
-      'The Commission is due to report on substances of concern in packaging by 31 December 2026, with ECHA’s official SoC list to follow. Customers increasingly ask for raw-material certificates to support their DoC.'],
+      'The Commission is due to report on substances of concern in packaging by 31 December 2026, but industry expects a slip to Q1 2027. ECHA’s report of 9 December 2026 flagged data gaps and set no conclusive SoC list, and the harmonised labelling implementing act (Art. 12(6)) missed its 12 August 2026 deadline and is now expected in Q2 2027. Customers increasingly ask for raw-material certificates to support their DoC.',
+      'The EPR authorised-representative duty (Art. 45(3)) is suspended until 1 January 2032 by Regulation (EU) 2026/2859 for EU-established producers placing less than 1 tonne of packaging per year in another Member State (in force 26 December 2026); third-country producers keep the existing duty.'],
     actions: ['Prepare heavy-metal and PFAS certificates and composition data per raw material for customer DoCs',
       'Define the data scope at packaging-unit level, including inks, coatings and adhesives',
-      'Monitor the Commission SoC report and ECHA list to update DoC wording'],
+      'Monitor the Commission SoC report (expected Q1 2027) and the labelling act (expected Q2 2027) to update DoC wording'],
     scope: 'Packaging placed on the EU market', limit: 'DoC · heavy metals 100 ppm · food-contact PFAS limits'
   },
   r15: {
@@ -2871,7 +2890,8 @@ const EN_REG = {
     summary: ['The 7 August 2025 CCA amendment regrouped hazardous chemicals into acute human hazard, chronic human hazard, ecological hazard and accident-preparation substances. New designations were reflected in January and July 2026.',
       'Existing handlers get item-specific deferrals: labelling and import notification 1 July 2026, handling standards 1 January 2027, and chemical accident prevention plan and business licence 1 January 2028.',
       'If newly designated substances appear in coating, ink or additive raw materials, facility standards, worker training and off-site impact information must be updated.',
-      'On 7 December 2026 NICS re-opened the administrative notice (Notice 2026-120) on the hazardous-substance designation list, with comments due 17 December 2026: 64 new substances and 3 amendments. Fuel mixtures containing 0.1–1.0% cumene get a 1 January 2028 application date and a two-year transition to avoid overlap with the petroleum products act.'],
+      'On 7 December 2026 NICS re-opened the administrative notice (Notice 2026-120) on the hazardous-substance designation list, with comments due 17 December 2026: 64 new substances and 3 amendments. Fuel mixtures containing 0.1–1.0% cumene get a 1 January 2028 application date and a two-year transition to avoid overlap with the petroleum products act.',
+      'On 16 December 2026 NICS Notice 2026-21 on hazard review results took effect immediately: hazard review results for 46 new substances, updates for 63 listed substances and an evaluation result for ethyl chloroformate, with no transition period. The 64-substance designation amendment re-notified on 7 December had not been finally promulgated as of 28 December 2026, so its publication and application dates need continued tracking.'],
     actions: ['Compare domestically handled raw materials with the designation notices',
       'Check facilities, storage and labelling for substances due under handling standards on 1 Jan 2027',
       'Notify importers and customers of classification and SDS changes'],
@@ -2893,10 +2913,11 @@ const EN_REG = {
   r26: {
     title: 'Korea MFDS cosmetics safety standards — new UV filter and hair dye list clean-up',
     authority: 'Ministry of Food and Drug Safety · Regulations on Cosmetics Safety Standards (Notice 2026-16)',
-    published: '18 Mar 2026 (notice in force)', effective: '18 Mar 2026 (immediate)', transition: 'New UV filter limited to 5%, prohibited in products with inhalation exposure',
+    published: '18 Mar 2026 (notice in force) / 1 Dec 2026 (Cosmetics Act decree and rules promulgated)', effective: '18 Mar 2026 (immediate) / 31 Dec 2026 (Cosmetics Act decree and rules)', transition: 'New UV filter limited to 5%, prohibited in products with inhalation exposure. Cosmetics Act decree applies from 31 Dec 2026',
     summary: ['MFDS amended the cosmetics safety standards on 18 March 2026, adding the UV filter phenylene bis-diphenyltriazine as a restricted ingredient (5% limit, prohibited in inhalation-exposure products).',
       'The positive list of hair dye ingredients was cleaned up, and test methods for dioxane, formaldehyde and free alkali in marketed cosmetics were changed.',
-      'Domestic cosmetic raw material suppliers must provide use limits and test-method data on the latest basis for customers’ PIF and test report updates.'],
+      'Domestic cosmetic raw material suppliers must provide use limits and test-method data on the latest basis for customers’ PIF and test report updates.',
+      'In addition, the Cosmetics Act enforcement decree (Presidential Decree No. 36901, promulgated 1 December 2026) and enforcement rules (Prime Minister’s Ordinance No. 2176) apply from 31 December 2026. They cover designation of a cosmetics safety information centre and the integrated information system (operated by KIDS), a ban on advertising that uses AI-generated figures to make consumers think doctors or pharmacists recommend or endorse a product (first violation: two-month advertising suspension), and a cut in the deadline for a recall plan for harmful cosmetics from five days to three.'],
     actions: ['Compare domestic cosmetic raw materials with the latest prohibited/restricted lists',
       'Check the 5% limit and inhalation prohibition for products with the new UV filter',
       'Provide data for customers’ PIF and test report updates'],
@@ -5079,8 +5100,8 @@ function wireOptA() {
 document.addEventListener('DOMContentLoaded', wireOptA);
 
 /* ---------------- 16d. 주간 갱신 표시 ---------------- */
-const APP_VER = 'v0.7';
-const DB_VER = '2026-12-14';                 /* 내장 규제 DB 최종 확인일 */
+const APP_VER = 'v0.8';
+const DB_VER = '2026-12-28';                 /* 내장 규제 DB 최종 확인일 */
 const LS_LAST_SYNC = 'crr.lastSync.v1';
 const WEEKLY_DAY = 1;                        /* 매주 월요일 */
 const WEEKLY_HOUR = 8;                       /* 08:00 KST */
@@ -5695,8 +5716,8 @@ const BYK_IMPACT = {
       { ko: 'PFAS-free 페이지에서 식품접촉용 대체 첨가제 기술을 용도별로 안내합니다.', en: 'The PFAS-free hub lists alternative technologies for food-contact uses.', src: 'pfasFree' }
     ],
     actions: {
-      ko: ['고객사 DoC용으로 원료별 중금속·PFAS 성적서와 성분표를 포장 단위 기준으로 정리', '잉크·코팅·접착제까지 포함한 자료 제공 범위를 문서로 합의', '2026-12-31 집행위 SoC 보고서와 ECHA 목록 발표를 모니터링해 DoC 문구 갱신'],
-      en: ['Prepare heavy-metal and PFAS certificates per raw material, scoped to the whole packaging unit, for customer DoCs', 'Agree in writing how far the data package reaches (inks, coatings, adhesives)', 'Track the 31 Dec 2026 Commission SoC report and ECHA list, then update DoC wording']
+      ko: ['고객사 DoC용으로 원료별 중금속·PFAS 성적서와 성분표를 포장 단위 기준으로 정리', '잉크·코팅·접착제까지 포함한 자료 제공 범위를 문서로 합의', '2027년 1분기 집행위 SoC 보고서와 ECHA 후속 목록, 2027년 2분기 조정 라벨 이행법을 모니터링해 DoC 문구 갱신'],
+      en: ['Prepare heavy-metal and PFAS certificates per raw material, scoped to the whole packaging unit, for customer DoCs', 'Agree in writing how far the data package reaches (inks, coatings, adhesives)', 'Track the Q1 2027 Commission SoC report, ECHA follow-up list and Q2 2027 labelling act, then update DoC wording']
     }
   },
   siloxane: {
