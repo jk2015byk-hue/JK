@@ -15,7 +15,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-mpr2026v01'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'none'; connect-src https://api.gdeltproject.org https://www.federalregister.gov https://api.openalex.org https://api.crossref.org https://www.ebi.ac.uk https://api.groq.com https://openrouter.ai https://api.openai.com https://api.anthropic.com https://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
-<title>Microplastics RegMonitor v1.2 — 글로벌 미세플라스틱 규제 모니터 · BYK 제품 영향</title>
+<title>Microplastics RegMonitor v1.3 — 글로벌 미세플라스틱 규제 모니터 · BYK 제품 영향</title>
 <style nonce="mpr2026v01">
   :root{
     --navy:#11314F; --navy-2:#1B4468; --ink:#16202B; --muted:#5C6B7A;
@@ -380,7 +380,7 @@
       <div class="logo">🌊</div>
       <div>
         <h1>Microplastics<br>RegMonitor</h1>
-        <small>GLOBAL MP REGULATION · v1.2 · GROQ AI · WEEKLY</small>
+        <small>GLOBAL MP REGULATION · v1.3 · GROQ AI · WEEKLY</small>
       </div>
     </div>
 
@@ -509,7 +509,7 @@
         </div>
         <div class="pad">
           <div class="scroll-x"><table class="ctable" id="cmpTable"></table></div>
-          <p style="font-size:10.5px;color:#8A99A6;margin:9px 0 0" data-en="Based on checks as of 2026-12-14. Bold dates are confirmed effective dates; “(draft) / pending” items are still in the legislative process.">※ 2026-12-14 확인 기준. 굵게 표시된 날짜는 확정 시행일, ‘(안)·계류’는 입법 진행 중인 사항입니다.</p>
+          <p style="font-size:10.5px;color:#8A99A6;margin:9px 0 0" data-en="Based on checks as of 2026-12-28. Bold dates are confirmed effective dates; “(draft) / pending” items are still in the legislative process.">※ 2026-12-28 확인 기준. 굵게 표시된 날짜는 확정 시행일, ‘(안)·계류’는 입법 진행 중인 사항입니다.</p>
         </div>
       </div>
       <div class="panel">
@@ -646,7 +646,7 @@ AQUACER 513,폴리에틸렌 왁스,9002-88-4,3,수성 왁스"></textarea>
       <div class="panel">
         <div class="panel-h">
           <h3><span data-en="Impact from a BYK business perspective">BYK 사업 관점 영향</span> <span class="sub" data-en="Regulations, deadlines and action points by industry tag">적용 산업 태그별 규제·마감·대응 포인트</span></h3>
-          <div class="right"><span class="badge ghost" data-en="Data as of 2026-12-14">기준일 2026-12-14</span></div>
+          <div class="right"><span class="badge ghost" data-en="Data as of 2026-12-28">기준일 2026-12-28</span></div>
         </div>
         <div class="pad">
           <div id="impactCards"></div>
@@ -757,7 +757,7 @@ window.fetch = function (input, init) {
 </script>
 <script nonce="mpr2026v01">
 /* ---------------- 2. constants & curated regulation DB ---------------- */
-const AS_OF = '2026-12-14';            /* 내장 규제 DB 최종 확인일(데이터 기준) — 화면의 '기준일'은 KST 오늘 */
+const AS_OF = '2026-12-28';            /* 내장 규제 DB 최종 확인일(데이터 기준) — 화면의 '기준일'은 KST 오늘 */
 /* PPWR — Regulation (EU) 2025/40 정본 일정 (ChemReg Radar와 동일).
    검증: OJ 2025-01-22 공포 · 2025-02-11 발효 · 2026-08-12 일반 적용 · Art.5(2) 집행위·ECHA 우려물질 보고 2026-12-31 · 2030-01-01 재활용성·재생원료. */
 const PPWR = {
@@ -994,7 +994,8 @@ const REGS = [
       '2026년 6월 개정으로 ① 의약품 면제 문구가 명확해지고 ② 연 1톤 이하 PPORD(제품·공정 지향 연구개발) 면제가 신설되고 ③ 고체 기질 면제가 “1년 이상 지속되는 고체 기질에 영구 고정”으로 정리됐습니다.',
       '코팅·잉크·접착제는 대부분 고체 기질 면제(5(c))에 해당하지만, 이 조항의 개정 적용일이 2028년 6월 22일이라는 점이 중요합니다. 그 전까지는 기존 문언으로 해석해야 하므로, “경화 후 고정”을 입증하는 자료(경화 조건·용출 시험)를 준비하는 편이 안전합니다.',
       '고객사·규제 컨설턴트가 2026년 이후 자료를 요구하는 경우가 있으니, 사내 규제 검토 메모를 최신 개정에 맞춰 갱신해야 합니다.',
-      'ECHA는 2026-12-02 제78항 설명서(Explanatory Guide) 2.0판을 냈습니다. 개정 규정을 반영해 의약품 면제가 임상시험까지 확대되고, PPORD(연 1톤 이하) 면제에는 IFUD·보고 의무가 없으며, 공급할 때마다 IFUD를 제공하고 SDS로 갈음할 경우 종이 SDS를 함께 보내야 합니다. 다음 연례 배출 보고는 2027-05-31(2026년 자료)입니다.'
+      'ECHA는 2026-12-02 제78항 설명서(Explanatory Guide) 2.0판을 냈습니다. 개정 규정을 반영해 의약품 면제가 임상시험까지 확대되고, PPORD(연 1톤 이하) 면제에는 IFUD·보고 의무가 없으며, 공급할 때마다 IFUD를 제공하고 SDS로 갈음할 경우 종이 SDS를 함께 보내야 합니다. 다음 연례 배출 보고는 2027-05-31(2026년 자료)입니다.',
+      '설명서 2.0은 범위 경계 사례도 추가했습니다. 글리터 젤펜·워터비즈·배스슬라임·글리터 캔들, 스티로폼 비즈가 든 슬라임·플레이폼은 Entry 78 적용 대상이고, 봉제인형 가짜 털·플라스틱 보석·구멍 없는 시퀸·스티커·폴리에스터 폼폼·스노우글로브는 적용 제외입니다. 최종 사용 기간이 1년 미만인 매니큐어 피막 같은 용도는 2028-06-22부터 고체기질 면제(5(c))를 받을 수 없으며, EU 역외 제조사가 선임한 유일대리인(OR)의 제12항 보고 책임과 펠릿 규정(EU) 2025/2365 제10조 픽토그램·표시 연계도 정리했습니다.'
     ],
     actions: [
       '코팅·잉크·접착제의 고체기질 면제 근거를 “1년 이상 지속” 조건으로 재검토',
@@ -1043,11 +1044,12 @@ const REGS = [
     scope: 'EU 시장에 유통되는 모든 포장재(식품접촉 포장 포함)',
     limit: '식품접촉 포장 PFAS 한도 즉시 적용 · 2030년까지 전 포장 재활용 가능·재생원료 목표',
     exempt: '일부 단일사용 포장은 2030년부터 제한, 재사용 목표는 단계적',
-    report: '2026-12-31까지 포장 내 유해물질 존재 보고서(Art.5(2)) · 2028년부터 조정 라벨',
+    report: 'Art.5(2) 보고서 법정 기한 2026-12-31(2027년 1분기 전망) · 조정 라벨 이행법 2027년 2분기 전망 · EPR 대표자 지정 유예 2032-01-01까지',
     tags: ['packaging', 'ink', 'coating', 'adhesive'],
     summary: [
       'PPWR 공식 일정: 2025-01-22 관보 공포 · 2025-02-11 발효 · 2026-08-12 일반 적용 · 2026-12-31 Art.5(2) 집행위·ECHA 우려물질 보고서 · 2030-01-01 재활용성·재생원료 목표.',
-      'ECHA는 2026-12-09 Art.5(2)에 따른 포장 내 우려물질(SoC) 보고서를 공개했습니다. 최종 목록·우선순위는 아직 확정되지 않았고(향후 REACH 제한이나 재활용 설계 기준으로 이어질 수 있음), 집행위가 유럽의회·이사회에 제출하는 보고서는 2026-12-31이 법정 기한입니다.',
+      'ECHA는 2026-12-09 Art.5(2)에 따른 포장 내 우려물질(SoC) 보고서를 공개했습니다. 포장 관련 화학물질 6,000여 종을 조사해 약 2,500종으로 추리고 그중 약 700종을 잠재적 우려물질, 약 100종을 추가 평가 후보로 추렸으나, 함량·용도·의도적 첨가 여부(IAS/NIAS) 정보 공백으로 확정 목록·우선순위표는 내지 못했습니다. ECHA는 재료·용도별 표적 평가와 REACH 제한 로드맵을 통한 접근을 권고했고, 집행위가 유럽의회·이사회에 제출하는 Art.5(2) 보고서는 2026-12-31이 법정 기한이지만 2027년 1분기로 넘어갈 전망입니다.',
+      '한편 2026-12-23 관보에 실린 규정 (EU) 2026/2859는 PPWR 제45조(3)의 EPR 대표자 지정 의무를 EU 역내 설립 생산자가 다른 회원국에 연 1톤 미만의 포장을 출하하는 경우 2032-01-01까지 유예했습니다(2026-12-26 발효, 역외 설립 생산자는 기존 의무 유지, 위반 시 관할 당국이 대표자 지정을 요구할 수 있음).',
       'PPWR은 2026년 8월 12일부터 EU 전역에 적용 중입니다. 같은 날 식품접촉 포장의 PFAS 한도(개별 25 ppb · 합계 250 ppb · 50 ppm)가 시행돼, 한도를 넘는 포장은 EU 시장에 더 이상 나올 수 없습니다.',
       '미세플라스틱은 PPWR에서 직접 금지 대상은 아니지만, “포장 내 유해물질” 검토와 2026년 12월 31일 유해물질 보고서(Art.5(2))에 미세플라스틱 방출 가능성이 검토 항목으로 들어갑니다. 재활용성·재생원료 요건은 잉크·코팅·접착제의 설계(탈잉크성, 재펄프성)에 직접 영향을 줍니다.',
       '잉크·코팅 원료사는 “재활용 가능 포장 설계” 가이드(deinking, barrier 감소, 모노머터리얼)를 고객사에 제공하는 것이 곧 영업 기회입니다.'
@@ -1060,7 +1062,9 @@ const REGS = [
     links: [
       { t: 'EUR-Lex 원문 (2025/40)', u: 'https://eur-lex.europa.eu/eli/reg/2025/40/oj' },
       { t: 'EC 적용 개시 보도 (2026-08-11)', u: 'https://environment.ec.europa.eu/news/new-eu-rules-packaging-enter-application-2026-08-11_en' },
-      { t: 'PPWR 이행 타임라인', u: 'https://green-forum.ec.europa.eu/green-business/packaging-and-packaging-waste-regulation-implementation_en' }
+      { t: 'PPWR 이행 타임라인', u: 'https://green-forum.ec.europa.eu/green-business/packaging-and-packaging-waste-regulation-implementation_en' },
+      { t: 'ECHA Art.5(2) 우려물질 보고서 (DOI)', u: 'https://doi.org/10.2823/9262773' },
+      { t: 'Regulation (EU) 2026/2859 (EPR 대표자 유예)', u: 'https://eur-lex.europa.eu/eli/reg/2026/2859/oj' }
     ]
   },
   {
@@ -1146,10 +1150,10 @@ const REGS = [
   },
   {
     id: 'us-ccl6-ucmr6', ctry: 'US', status: 'pending', sev: 'watch',
-    title: 'EPA CCL 6 초안에 미세플라스틱 포함 — UCMR 6(2027~2031) 경로 열림',
+    title: 'EPA CCL 6 초안에 미세플라스틱 포함 — UCMR 6 최종안은 제외 예정(2026-12)',
     short: 'CCL 6 · UCMR 6 모니터링',
     authority: 'U.S. EPA', instrument: 'Safe Drinking Water Act · CCL 6 / UCMR 6',
-    published: 'CCL 6 초안 2026-04-02 · UCMR 6 초안 2026-07', effective: 'UCMR 6 모니터링 기간 2027~2031 (확정 시)',
+    published: 'CCL 6 초안 2026-04-02 · UCMR 6 초안 2026-07 · EPA SAB 브리핑 2026-12-07', effective: 'UCMR 6 모니터링 기간 2027~2031 (미세플라스틱 제외 예정)',
     nextDate: null,
     scope: '공공 상수도 시스템(모니터링 대상 규모에 따라)',
     limit: 'CCL 6에 “미세플라스틱”이 화학물질군으로 포함(75종 화학물질·9종 미생물·4개 군)',
@@ -1159,7 +1163,8 @@ const REGS = [
     summary: [
       '2026년 4월 2일 EPA가 발표한 제6차 오염물질 후보목록(CCL 6) 초안에 미세플라스틱이 화학물질군으로 들어갔습니다. CCL 등재는 UCMR(비규제 오염물질 모니터링 규칙) 편입의 전 단계입니다.',
       '다만 2026년 7월 발표된 UCMR 6 초안(30종)에는 미세플라스틱·나노플라스틱이 빠졌습니다. 7개 주지사의 2025년 말 청원과 14개 주 법무장관 요청에도 EPA는 모니터링하지 않기로 했습니다.',
-      '그래서 “규제 확정”이 아니라 “모니터링 편입 여부가 2027년 모니터링 주기 시작 전에 결정되는 상태”로 보는 것이 정확합니다.'
+      '그래서 “규제 확정”이 아니라 “모니터링 편입 여부가 2027년 모니터링 주기 시작 전에 결정되는 상태”로 보는 것이 정확합니다.',
+      '2026-12-07 EPA 과학자문위원회(SAB) 브리핑에서 EPA는 “현 시점 UCMR 6 틀 안에서 미세플라스틱 모니터링을 강제하기 어렵다”며 미세플라스틱을 뺀 채 UCMR 6을 최종 확정하겠다고 밝혔고, UCMR 7 편입도 약속하지 않았습니다. 2026-12-10 공개된 GAO 보고서는 미세플라스틱 인체·환경 영향 연구의 기초적 공백(정의·시험법·참고물질 표준 부재, 독성 연구 60편 중 12편만 품질기준 충족)을 지적했으며, EPA는 측정법 연구 보조금 신청 마감을 2027-02-03으로 공고했습니다.'
     ],
     actions: [
       '미국 상수도·식품접촉 고객사의 미세플라스틱 시험 요구 동향 파악',
@@ -1185,7 +1190,8 @@ const REGS = [
     summary: [
       '2025년 말 7개 주지사(미시간·뉴저지·델라웨어·일리노이·메릴랜드·위스콘신·코네티컷)가 음용수 미세플라스틱 모니터링을 청원했고, 2026년 3월 MAHA 연합도 같은 요구를 했습니다. EPA는 2026년 4월 “미세플라스틱을 우선 오염물질군으로 고려”한다고 발표했지만, 7월 UCMR 6 초안에서는 제외했습니다.',
       '이에 2026년 10월 29일 Tlaib 의원이 Monitor Microplastics Now Act(H.R.10947)를, 11월 5일 Mace 의원이 PURGE Act(H.R.10957)를 발의했습니다. 둘 다 위원회 단계이며 아직 법률이 아닙니다.',
-      '미국은 연방 규제 공백을 주(캘리포니아·일리노이 등)와 소송·청원이 메우는 구조입니다. 연방 동향은 “법안 발의” 수준으로 추적하되, 실제 컴플라이언스는 주법·고객사 요구로 대응하는 편이 현실적입니다.'
+      '미국은 연방 규제 공백을 주(캘리포니아·일리노이 등)와 소송·청원이 메우는 구조입니다. 연방 동향은 “법안 발의” 수준으로 추적하되, 실제 컴플라이언스는 주법·고객사 요구로 대응하는 편이 현실적입니다.',
+      '2026-12-07 EPA SAB에서 EPA는 미세플라스틱을 제외한 UCMR 6 최종 확정 계획을 밝혔고, 7개 주지사 청원과 주 법무장관들의 요청에도 모니터링 불가 입장을 유지했습니다. 2026-12-10 GAO 보고서 공개와 NIST 표준시험법 마련 촉구(메들리 상원의원 서한)로 측정법 표준화 압박은 오히려 커지고 있습니다.'
     ],
     actions: [
       '미국 고객사 대응은 연방법이 아닌 주법·구매규격 기준으로 정리',
@@ -1235,7 +1241,8 @@ const REGS = [
     summary: [
       '캘리포니아는 2018년 SB 1422로 음용수 미세플라스틱 정의·시험법·4년 모니터링을 의무화했습니다. 주 수자원관리위원회(DDW)가 정책핸드북으로 약 30개 수도시스템의 분기 시험을 시행하고 있습니다.',
       '2024년 SB 1147은 OEHHA에 음용수·병입수 미세플라스틱 안전수준 지침 마련을 지시했습니다. 아직 “규제 기준”은 아니고 모니터링·지침 단계입니다.',
-      '시료당 약 2,000달러, 20~50µm 검출한계라는 비용·기술 한계가 보고서에 명시돼 있습니다. 이는 분석·저감 기술 시장의 진입 근거가 됩니다.'
+      '시료당 약 2,000달러, 20~50µm 검출한계라는 비용·기술 한계가 보고서에 명시돼 있습니다. 이는 분석·저감 기술 시장의 진입 근거가 됩니다.',
+      '다만 2026-12-16 CalMatters 보도에 따르면 주 수자원관리위원회의 1차 시범 모니터링은 시료 채취 프로토콜 개발 지연과 재정 부족으로 아직 시작되지 않았고(“has not yet started”), 위원회 미세플라스틱 웹페이지는 2025년 12월 이후 갱신 없이 새 일정도 제시하지 못했습니다. 검출 하한은 20µm(유럽과 동일)이며 농업용수는 법 적용 대상이 아닙니다.'
     ],
     actions: [
       '미국 수도·정수 고객사의 시험법(20µm, FTIR/Raman) 요구에 맞춘 원료 용출 자료 준비',
@@ -1366,7 +1373,8 @@ const REGS = [
     summary: [
       '2026년 7월 3일 공포된 “아름다운 중국 건설 15차 5개년 규획”에 미세플라스틱이 명시됐습니다. POPs·내분비교란물질·항생제와 함께 “협동 관리·리스크 관리체계”를 구축한다는 문구입니다.',
       '이전 14차 5개년이 “플라스틱 오염 전 과정 관리”였다면, 15차는 미세플라스틱을 신오염물질 체계 안으로 넣은 것이 특징입니다. 세부 기준·감독 방식은 후속 부속 문서로 나올 가능성이 큽니다.',
-      '중국은 규획(계획) → 부처 실시방안 → 지방 조례 순으로 움직입니다. 지금 단계는 “방향 확정, 세부 미정”으로 읽는 것이 맞습니다.'
+      '중국은 규획(계획) → 부처 실시방안 → 지방 조례 순으로 움직입니다. 지금 단계는 “방향 확정, 세부 미정”으로 읽는 것이 맞습니다.',
+      '2026-12-09~10 중앙경제공작회의는 “고형폐기물과 신오염물질 종합관리 강화”를 명시했고, MEE는 15차 5개년 신오염물질 전문 모니터링 계획과 전국 신오염물질 모니터링 네트워크 구축을 예고했습니다. 상하이·하이난·허난은 지방 중점관리 신오염물질 목록에 미세플라스틱을 15번 항목으로 포함하고 있습니다(2026-12 기준).'
     ],
     actions: [
       '중국 고객사와 “15차 5개년 미세플라스틱 조항”을 화제로 후속 실시방안 모니터링 합의',
@@ -1401,7 +1409,7 @@ const REGS = [
   },
   {
     id: 'cn-soil-standard', ctry: 'CN', status: 'pending',
-    title: '중국 토양·수질 미세플라스틱 시범조사와 분석표준 제정 추진',
+    title: '중국 토양·수질 미세플라스틱 시범조사·시험표준 추진 — 강제 한도 없이 권고표준(GB/T) 정비',
     short: '토양·수질 MP 표준',
     authority: '生态环境部 (MEE)', instrument: '土壤微塑料污染试点调查工作方案 · 분석표준 제정',
     published: '2025 (시범조사) · 표준 초안 진행 중', effective: '표준 미확정',
@@ -1414,7 +1422,8 @@ const REGS = [
     summary: [
       '중국은 톈진·쓰촨·간쑤에서 농경지 토양 미세플라스틱 시범조사를 진행하며 비닐 멀치 사용·잔막 회수의 영향을 평가하고 있습니다.',
       '동시에 수질(레이저 적외선 이미징), 토양(FTIR 현미경), 해양 모니터링 기술규범 표준을 제정·예비연구 중입니다. 표준이 확정되면 시험·인증 수요가 생깁니다.',
-      '농업용 코팅·멀치필름 고객사에는 “표준 확정 전 선제 데이터 확보”가 기회입니다.'
+      '농업용 코팅·멀치필름 고객사에는 “표준 확정 전 선제 데이터 확보”가 기회입니다.',
+      '2026년에도 권고표준(GB/T) 정비가 이어졌습니다. GB/T 22047-2026(토양 플라스틱 생분해도)이 2026-12-01 시행, GB/T 47330-2026·GB/T 19276.1/.2-2026(수중 생분해)이 2026-10-01 시행, 세탁 미세섬유 시험법 GB/T 47769.1·47769.3-2026이 2027-02-01 시행됩니다. MEE의 토양 미세플라스틱 측정법(FTIR 현미경) 초안은 2026년 3월 의견수렴(4-17 마감) 후 아직 확정되지 않았고, 후베이성 대기 미세플라스틱 표준(DB42/T 2511-2026)은 2026-04-13 시행됐습니다. 강제 한도는 아직 없습니다.'
     ],
     actions: [
       '농업용 코팅·멀치 고객사에 중국 표준 동향 공유',
@@ -1785,11 +1794,11 @@ const REGS = [
   /* ============================ GLOBAL ============================ */
   {
     id: 'gl-treaty', ctry: 'GL', status: 'pending', sev: 'watch',
-    title: 'UN 플라스틱 협약 — INC-5.3 신임 의장 선출(2026-02), INC-5.4 대기',
+    title: 'UN 플라스틱 협약 — INC-5.4 나이로비 2027-03-14 개회, 2차 협상문(2026-11-29) 논의 중',
     short: 'UN 플라스틱 협약 협상',
     authority: 'UNEP · INC', instrument: '국제 법적 구속력 있는 플라스틱 오염 협약(협상 중)',
-    published: 'INC-5.3 2026-02-07 (제네바) · Aid to Negotiations 2판 2026-11-29', effective: '미채택 (협상 진행)',
-    nextDate: null,
+    published: 'INC-5.3 2026-02-07 (제네바) · Aid to Negotiations 2판 2026-11-29 · INC-5.4 2027-03-14~23 (나이로비)', effective: '미채택 (협상 진행)',
+    nextDate: '2027-03-14',
     scope: '플라스틱 전주기 — 제품·화학물질·배출·폐기물·무역',
     limit: '제6조(플라스틱 제품)에 “의도적으로 첨가된 미세플라스틱을 함유한 제품”이 규제 기준 후보로 포함(괄호 문안)',
     exempt: '미확정',
@@ -1798,7 +1807,8 @@ const REGS = [
     summary: [
       '2025년 8월 INC-5.2가 합의에 실패한 뒤, 2026년 2월 7일 INC-5.3에서 칠레의 Julio Cordano 대사가 신임 의장으로 선출됐습니다. 이 회의는 조직·의장 선출만 처리했고 실질 협상은 없었습니다.',
       '2026년 8월 1차, 11월 29일 2차 “Aid to Negotiations”(의장 비공식 참고문서)가 나왔습니다. 제6조 플라스틱 제품 기준에 “의도적으로 첨가된 미세플라스틱 함유”가 후보로 남아 있고, 제8조는 미세플라스틱을 포함한 배출·누출 저감을 다룹니다.',
-      'INC-5.4가 다음 협상 라운드입니다. 조약이 채택되면 각국이 국내법으로 옮기는 과정에서 EU·한국 규제가 더 강화되는 방향으로 정렬될 가능성이 큽니다.'
+      'INC-5.4가 다음 협상 라운드입니다. 조약이 채택되면 각국이 국내법으로 옮기는 과정에서 EU·한국 규제가 더 강화되는 방향으로 정렬될 가능성이 큽니다.',
+      '2026-12-09~10 비공식 대표단장 회의에서 2차 Aid to Negotiations(33개 조항 대부분 괄호)가 논의됐고, EU는 1차 플라스틱 생산을 범위에서 빼는 문안을 “용납할 수 없다”고 비판했습니다(2026-12-10). 대표단장 대면 회의가 2027-01-28~30 나이로비에서, 본 협상 INC-5.4가 2027-03-14~23 나이로비에서 열립니다.'
     ],
     actions: [
       'INC-5.4 일정·Aid to Negotiations 개정판 추적',
@@ -2033,7 +2043,8 @@ const EN_REG = {
       'The June 2026 amendment (1) clarifies the medicinal product exemption, (2) adds an exemption for PPORD (product and process oriented research and development) up to 1 tonne per year and (3) restates the solid-matrix exemption as "permanently bound to a solid matrix that persists for at least one year".',
       'Coatings, inks and adhesives mostly fall under the solid-matrix exemption (5(c)), but the amended provision only applies from 22 June 2028. Until then the earlier wording governs, so it is safer to hold evidence of "fixed after curing" such as cure conditions and migration testing.',
       'Customers and regulatory consultants increasingly ask for post-2026 material, so internal regulatory review notes should be kept aligned with the latest amendment.',
-      'ECHA published version 2.0 of its explanatory guide on entry 78 on 2 December 2026. It implements the amendment: the medicinal-products derogation covers clinical trials, the PPORD exemption (up to 1 t/y) carries no IFUD or reporting duty, IFUD must accompany every supply (a paper SDS where the SDS carries it), and the next annual emissions report is due 31 May 2027 for 2026 data.'
+      'ECHA published version 2.0 of its explanatory guide on entry 78 on 2 December 2026. It implements the amendment: the medicinal-products derogation covers clinical trials, the PPORD exemption (up to 1 t/y) carries no IFUD or reporting duty, IFUD must accompany every supply (a paper SDS where the SDS carries it), and the next annual emissions report is due 31 May 2027 for 2026 data.',
+      'Version 2.0 also adds borderline cases: glitter gel pens, water beads, bath slimes, glittered candles and Styrofoam-bead slimes or play foam are within entry 78, while fake fur on plush toys, filling beads in soft toys, plastic gems, hole-less sequins, stickers, polyester pom-poms and snow globes are out of scope. Uses lasting less than one year, such as a manicure film, cannot use the solid-matrix exemption (5(c)) from 22 June 2028; the guide also sets out the Article 12 reporting duty of an Only Representative (OR) for non-EU manufacturers and links to the pictogram and marking requirements in Article 10 of the pellet Regulation (EU) 2025/2365.'
     ],
     actions: [
       'Re-review the solid-matrix basis for coatings, inks and adhesives against the "persists at least one year" condition',
@@ -2075,10 +2086,11 @@ const EN_REG = {
     scope: 'All packaging placed on the EU market, including food-contact packaging',
     limit: 'PFAS limits for food-contact packaging apply immediately · all packaging recyclable and recycled-content targets by 2030',
     exempt: 'Some single-use packaging restricted from 2030; reuse targets phased in',
-    report: 'Report on hazardous substances in packaging (Art. 5(2)) by 2026-12-31 · harmonised labelling from 2028',
+    report: 'Art. 5(2) report legally due 2026-12-31 (expected Q1 2027) · harmonised labelling act expected Q2 2027 · EPR representative duty suspended until 1 Jan 2032',
     summary: [
       'PPWR official timeline: OJ 22 Jan 2025 · in force 11 Feb 2025 · general application 12 Aug 2026 · Art. 5(2) Commission/ECHA substances-of-concern report 31 Dec 2026 · recyclability and recycled-content targets 1 Jan 2030.',
-      'ECHA published its Article 5(2) report on substances of concern (SoC) in packaging on 9 December 2026. No final list or priority ranking is fixed yet (it may feed future REACH restrictions or design-for-recycling criteria), and the Commission’s report to the European Parliament and Council is legally due on 31 December 2026.',
+      'ECHA published its Article 5(2) report on substances of concern (SoC) in packaging on 9 December 2026. It screened more than 6,000 packaging-related chemicals, narrowed them to about 2,500, identified about 700 potential SoCs and shortlisted about 100, but data gaps on concentrations, uses and intentional vs non-intentionally added status (IAS/NIAS) prevented a conclusive list or priority ranking. ECHA recommends targeted, material-by-material assessment and the REACH restriction roadmap; the Commission’s Article 5(2) report to the European Parliament and Council is legally due on 31 December 2026 but is expected to slip to Q1 2027.',
+      'Meanwhile Regulation (EU) 2026/2859, published in the Official Journal on 23 December 2026, suspends the Article 45(3) EPR authorised-representative duty until 1 January 2032 for EU-established producers placing less than 1 tonne of packaging per calendar year in another Member State (in force 26 December 2026; third-country producers keep the existing duty, and authorities can require a representative if the producer breaches EPR obligations).',
       'PPWR has applied since 12 August 2026. PFAS limits for food-contact packaging (25 ppb each, 250 ppb sum, 50 ppm) took effect the same day, so packaging above the limits can no longer be placed on the EU market.',
       'Microplastics are not directly banned by PPWR, but the review of hazardous substances in packaging and the report due 31 December 2026 (Art. 5(2)) include the potential release of microplastics as an item to assess. Recyclability and recycled-content requirements directly affect ink, coating and adhesive design, including de-inkability and repulpability.',
       'For ink and coating suppliers, giving customers recyclable packaging design guidance (deinking, lower barrier, mono-material) is itself a sales opportunity.'
@@ -2088,7 +2100,7 @@ const EN_REG = {
       'Obtain repulpability and de-inkability data for plastic and paper packaging',
       'Prepare material to answer customer requests for raw-material data for the PPWR hazardous substances report due 2026-12-31'
     ],
-    links: ['EUR-Lex full text (2025/40)', 'EC news on start of application (2026-08-11)', 'PPWR implementation timeline']
+    links: ['EUR-Lex full text (2025/40)', 'EC news on start of application (2026-08-11)', 'PPWR implementation timeline', 'ECHA Art. 5(2) substances-of-concern report (DOI)', 'Regulation (EU) 2026/2859 (EPR representative suspension)']
   },
   'eu-paint-emissions': {
     title: 'Unintentional microplastic releases from paints and coatings — the largest source, under separate review',
@@ -2159,12 +2171,12 @@ const EN_REG = {
     links: ['FDA Microbead-Free Waters Act FAQ', 'Full text of the law (Congress.gov)']
   },
   'us-ccl6-ucmr6': {
-    title: 'Microplastics in the EPA CCL 6 draft — a path to UCMR 6 (2027–2031)',
+    title: 'Microplastics in the EPA CCL 6 draft — final UCMR 6 set to omit them (Dec 2026)',
     short: 'CCL 6 · UCMR 6 monitoring',
     authority: 'U.S. EPA',
     instrument: 'Safe Drinking Water Act · CCL 6 / UCMR 6',
-    published: 'CCL 6 draft 2026-04-02 · UCMR 6 draft 2026-07',
-    effective: 'UCMR 6 monitoring period 2027–2031, if finalised',
+    published: 'CCL 6 draft 2026-04-02 · UCMR 6 draft 2026-07 · EPA SAB briefing 2026-12-07',
+    effective: 'UCMR 6 monitoring period 2027–2031 (microplastics set to be excluded)',
     scope: 'Public water systems, depending on system size',
     limit: 'CCL 6 includes microplastics as a chemical group (75 chemicals, 9 microbes, 4 groups)',
     exempt: 'Sample-based monitoring for small water systems',
@@ -2172,7 +2184,8 @@ const EN_REG = {
     summary: [
       'Microplastics were included as a chemical group in the draft sixth Contaminant Candidate List published by EPA on 2 April 2026. Listing on the CCL is the step before inclusion in the Unregulated Contaminant Monitoring Rule, or UCMR.',
       'However, microplastics and nanoplastics were left out of the draft UCMR 6, covering 30 contaminants, issued in July 2026. Despite a late-2025 petition by seven governors and a request from 14 state attorneys general, EPA decided not to monitor them.',
-      'So the accurate reading is not "regulation confirmed" but "whether monitoring is included will be decided before the 2027 monitoring cycle begins".'
+      'So the accurate reading is not "regulation confirmed" but "whether monitoring is included will be decided before the 2027 monitoring cycle begins".',
+      'At the EPA Science Advisory Board briefing on 7 December 2026, EPA said it could not feasibly require microplastics monitoring within the UCMR 6 framework at this time and would finalise UCMR 6 without microplastics, without committing to include them in UCMR 7. A GAO report released on 10 December 2026 found foundational gaps in microplastics health and environmental research (no agreed definitions, methods or reference materials; only 12 of 60 toxicity studies met quality criteria), and EPA set a 3 February 2027 deadline for research grants on measurement methods.'
     ],
     actions: [
       'Track testing demands for microplastics from US water utility and food-contact customers',
@@ -2194,7 +2207,8 @@ const EN_REG = {
     summary: [
       'In late 2025, seven governors, from Michigan, New Jersey, Delaware, Illinois, Maryland, Wisconsin and Connecticut, petitioned for drinking water microplastics monitoring, and the MAHA coalition made the same request in March 2026. EPA said in April 2026 that it would consider microplastics a priority contaminant group, but excluded them from the July UCMR 6 draft.',
       'In response, Representative Tlaib introduced the Monitor Microplastics Now Act (H.R. 10947) on 29 October 2026 and Representative Mace introduced the PURGE Act (H.R. 10957) on 5 November. Both are in committee and are not law.',
-      'In the US the federal regulatory gap is filled by states such as California and Illinois together with litigation and petitions. Track federal activity at the bill stage, but handle actual compliance through state law and customer requirements.'
+      'In the US the federal regulatory gap is filled by states such as California and Illinois together with litigation and petitions. Track federal activity at the bill stage, but handle actual compliance through state law and customer requirements.',
+      'At the EPA Science Advisory Board briefing on 7 December 2026 EPA maintained that it would finalise UCMR 6 without microplastics despite the seven governors’ petition and requests from state attorneys general. Pressure for standardised measurement grew with the GAO report of 10 December 2026 and Senator Merkley’s letter urging NIST to establish a standard test method.'
     ],
     actions: [
       'Base US customer responses on state law and purchasing specifications rather than federal law',
@@ -2237,7 +2251,8 @@ const EN_REG = {
     summary: [
       'California required a definition, test methods and four-year monitoring of microplastics in drinking water through SB 1422 in 2018. The Division of Drinking Water runs quarterly testing at about 30 water systems under its policy handbook.',
       'SB 1147 in 2024 directed OEHHA to develop safety-level guidance for microplastics in drinking water and bottled water. It is still monitoring and guidance, not a regulatory limit.',
-      'The reports note cost and technical limits of about USD 2,000 per sample and a detection limit of 20–50 µm. That is the basis for entering the analysis and reduction technology market.'
+      'The reports note cost and technical limits of about USD 2,000 per sample and a detection limit of 20–50 µm. That is the basis for entering the analysis and reduction technology market.',
+      'However, CalMatters reported on 16 December 2026 that the State Water Board’s first sampling phase had not yet started, delayed by development of the sampling protocol and a lack of funding, and that its microplastics web page had not been updated since December 2025 and showed no new start date. The detection floor is 20 µm (the same as Europe), and agricultural water is outside the law.'
     ],
     actions: [
       'Prepare raw-material migration data matching the test methods of US water utility and water-treatment customers (20 µm, FTIR and Raman)',
@@ -2346,7 +2361,8 @@ const EN_REG = {
     summary: [
       'Microplastics are named in the Beautiful China 15th Five-Year Plan issued on 3 July 2026. The text commits to a coordinated management and risk management system alongside POPs, endocrine disruptors and antibiotics.',
       'Where the 14th plan focused on whole-process management of plastic pollution, the 15th brings microplastics into the new pollutants framework. Detailed standards and supervision methods are likely to follow in supporting documents.',
-      'China moves from plan to ministerial implementation measures to local regulations. At this stage the direction is set and the details are not.'
+      'China moves from plan to ministerial implementation measures to local regulations. At this stage the direction is set and the details are not.',
+      'The Central Economic Work Conference of 9–10 December 2026 called for strengthening integrated management of solid waste and new pollutants, and MEE has signalled a dedicated 15th Five-Year Plan monitoring programme and a national new-pollutant monitoring network. Shanghai, Hainan and Henan already list microplastics as item 15 in their local priority new-pollutant lists (as of December 2026).'
     ],
     actions: [
       'Agree with Chinese customers to monitor follow-up measures on the 15th plan microplastics clause',
@@ -2375,7 +2391,7 @@ const EN_REG = {
     links: ['MEE reply to a CPPCC proposal (2025-07-24)']
   },
   'cn-soil-standard': {
-    title: 'China moves on pilot soil and water microplastics surveys and analytical standards',
+    title: 'China moves on pilot soil and water microplastics surveys and standards — voluntary GB/T methods, no binding limit yet',
     short: 'Soil and water MP standards',
     authority: 'Ministry of Ecology and Environment (MEE)',
     instrument: 'Work plan for pilot soil microplastic survey · development of analytical standards',
@@ -2388,7 +2404,8 @@ const EN_REG = {
     summary: [
       'China is running a pilot survey of microplastics in farmland soil in Tianjin, Sichuan and Gansu, assessing the effects of plastic mulch use and residual film recovery.',
       'In parallel it is developing standards for water using laser infrared imaging, for soil using FTIR microscopy, and for marine monitoring. Once fixed, the standards will create testing and certification demand.',
-      'For agricultural coating and mulch film customers there is a chance to gather data before the standards are fixed.'
+      'For agricultural coating and mulch film customers there is a chance to gather data before the standards are fixed.',
+      'Voluntary GB/T standards advanced in 2026: GB/T 22047-2026 (soil biodegradation of plastics) applies from 1 December 2026; GB/T 47330-2026 and GB/T 19276.1/.2-2026 (aquatic biodegradation) from 1 October 2026; and textile washing microfibre methods GB/T 47769.1 and 47769.3-2026 from 1 February 2027. MEE’s draft soil microplastics method (FTIR microscopy) went through consultation in March 2026 (closed 17 April) and is not final, while Hubei’s ambient-air standard DB42/T 2511-2026 applies from 13 April 2026. There is still no binding limit.'
     ],
     actions: [
       'Share Chinese standards developments with agricultural coating and mulch customers',
@@ -2703,11 +2720,11 @@ const EN_REG = {
     links: ['Ministry of the Environment and METI material (pellets)']
   },
   'gl-treaty': {
-    title: 'UN plastics treaty — new chair elected at INC-5.3 in 2026-02, INC-5.4 awaited',
+    title: 'UN plastics treaty — INC-5.4 opens in Nairobi on 14 March 2027; second Aid to Negotiations (29 Nov 2026) under discussion',
     short: 'UN plastics treaty negotiations',
     authority: 'UNEP · INC',
     instrument: 'International legally binding instrument on plastic pollution (under negotiation)',
-    published: 'INC-5.3 2026-02-07 (Geneva) · Aid to Negotiations, 2nd edition 2026-11-29',
+    published: 'INC-5.3 2026-02-07 (Geneva) · Aid to Negotiations, 2nd edition 2026-11-29 · INC-5.4 14–23 March 2027 (Nairobi)',
     effective: 'Not adopted; negotiations ongoing',
     scope: 'Whole plastics life cycle — products, chemicals, releases, waste and trade',
     limit: 'Article 6 on plastic products includes products containing intentionally added microplastics as a candidate criterion, in bracketed text',
@@ -2716,7 +2733,8 @@ const EN_REG = {
     summary: [
       'After INC-5.2 failed to reach agreement in August 2025, Ambassador Julio Cordano of Chile was elected chair at INC-5.3 on 7 February 2026. That meeting dealt only with organisation and the chair election, with no substantive negotiation.',
       'A first Aid to Negotiations, the chair’s informal reference document, appeared in August 2026 and a second on 29 November 2026. Article 6 on plastic products retains containing intentionally added microplastics as a candidate criterion, and Article 8 covers release and leakage reduction including microplastics.',
-      'INC-5.4 is the next negotiating round. If the treaty is adopted, transposition into national law is likely to align EU and Korean rules in a stricter direction.'
+      'INC-5.4 is the next negotiating round. If the treaty is adopted, transposition into national law is likely to align EU and Korean rules in a stricter direction.',
+      'At the informal heads-of-delegation meeting of 9–10 December 2026 the second Aid to Negotiations (33 articles, nearly all bracketed) was discussed, and the EU rejected a draft that leaves primary plastic production out of scope as “unacceptable” (10 December 2026). An in-person heads-of-delegation meeting runs in Nairobi on 28–30 January 2027, followed by INC-5.4 in Nairobi on 14–23 March 2027.'
     ],
     actions: [
       'Track the INC-5.4 schedule and new editions of the Aid to Negotiations',
@@ -2992,7 +3010,7 @@ function clip(s, n) {
 function applyStaticLang() {
   const en = isEn();
   document.documentElement.lang = en ? 'en' : 'ko';
-  document.title = en ? 'Microplastics RegMonitor v1.2 — Global microplastics regulation monitor · BYK product impact' : 'Microplastics RegMonitor v1.2 — 글로벌 미세플라스틱 규제 모니터 · BYK 제품 영향';
+  document.title = en ? 'Microplastics RegMonitor v1.3 — Global microplastics regulation monitor · BYK product impact' : 'Microplastics RegMonitor v1.3 — 글로벌 미세플라스틱 규제 모니터 · BYK 제품 영향';
   $$('[data-en]').forEach(function (el) {
     if (!el.hasAttribute('data-ko')) el.setAttribute('data-ko', el.innerHTML);
     el.innerHTML = en ? el.getAttribute('data-en') : el.getAttribute('data-ko');
@@ -3045,7 +3063,7 @@ const state = {
 };
 
 /* ---------------- 4b. 주간 갱신 ---------------- */
-const APP_VER = 'v1.2';
+const APP_VER = 'v1.3';
 const LS_LAST_SYNC = 'mpr.lastSync.v1';
 const WEEKLY_DAY = 1;              /* 매주 월요일 */
 const WEEKLY_HOUR = 8;             /* 08:00 KST */
