@@ -4,37 +4,35 @@
     "owner": "JK",
     "tagline": "JK의 1인 AI 회사",
     "version": "1.0.0",
-    "latestDate": "2026-12-28",
-    "updatedAt": "2026-12-29T00:02:00+09:00",
-    "source": "2026-12-23 ~ 2026-12-28 업무 기록 요약",
+    "latestDate": "2026-12-29",
+    "updatedAt": "2026-12-30T00:02:00+09:00",
+    "source": "2026-12-23 ~ 2026-12-29 업무 기록 요약",
     "routines": {
-      "active": 13,
-      "paused": 9,
+      "active": 6,
+      "paused": 14,
       "items": [
-        "☀️ 아침 브리핑",
-        "🎤 K-컬처 2편 발행",
-        "🐶 반려동물 케어 쇼츠 2편",
-        "💎 해외 수익화 Top10 · 인생지혜",
-        "💵 글로벌 수익 기회 조사",
-        "📅 오전·오후 중요일정 알림",
-        "📈 주식·블로그 매일 발행",
-        "📬 아웃리치 회신 감시",
-        "📰 코리아타임즈 영어코치 업데이트",
-        "📱 아침 앱 목록 업데이트",
-        "🛡️ 사기예방 쇼츠 2편",
-        "🥐 트렌드 한입 쇼츠 1편",
-        "🧪 ChemReg Radar 월간 보고서"
+        "🏢 AI 사무실 일일 업무기록·MBS/MTS 동기화",
+        "💰 프로젝트 momey 매일 아침 7시 진행 보고",
+        "📅 매일 오전·오후 중요일정 · 필수 할일 알림",
+        "📬 coater18 아웃리치 회신 감시",
+        "📱 매일 아침 앱 목록 업데이트",
+        "🧪 ChemReg Radar 월간 종합 보고서 발송"
       ],
       "pausedItems": [
-        "🐾 강아지·아기 고양이 15초 쇼츠",
-        "👗 AI 패션 쇼츠",
-        "💳 소액입금 확인",
-        "📈 업비트 1주 시뮬레이션 검증",
-        "📑 국내외 증권사 리포트",
-        "📰 4대 테마 쇼츠",
-        "📺 대기 영상 업로드",
-        "🚨 오늘의 사건사고",
-        "🛒 디지털 상품 등록 재개"
+        "🎤 K-컬처 아이돌·음악·영화·한국문화 매일 2편 발행",
+        "🐶 강아지·고양이 케어 매일 쇼츠 2편 업로드",
+        "🐾 강아지·아기 고양이 매일 15초 쇼츠 1편 제작",
+        "👗 AI 패션 쇼츠 매일 자체 제작·게시",
+        "💎 해외 수익화 Top10 및 인생지혜 매일 글·영상 발행",
+        "💵 글로벌 수익 기회 매일 조사 (피클팀 09:30 KST 이관)",
+        "📈 주식 유튜브·멀티카테고리 블로그 매일 발행",
+        "📑 국내외 증권사 리포트 매일 3건 정리",
+        "📰 4대 테마 Top3 매일 15초 쇼츠 1편 제작",
+        "📰 코리아타임즈 영어코치 매일 기사 업데이트",
+        "📺 유튜브 한도 해제 후 대기 영상 업로드",
+        "🚨 오늘의 사건사고 2건 매일 유튜브 영상 업로드",
+        "🛡️ 사기예방 매일 쇼츠 2편 제작",
+        "🥐 트렌드 한입 매일 쇼츠 1편 제작"
       ]
     }
   },
@@ -1245,6 +1243,142 @@
       "status": "done",
       "summary": "AI 사무실 7번째 부서 최종점검팀 신설 — 자료 Fact-Check, 앱 오류 검증·수정, 제휴·판매 링크 정상 작동 확인, 저작권·보안 게이트 4대 검수를 모든 산출물에 적용하고 매 작업 완료 보고에 ✅ 최종점검 결과를 포함합니다.",
       "links": []
+    },
+    {
+      "id": "mbs-20261229-project-momey",
+      "date": "2026-12-29",
+      "time": "05:37",
+      "title": "프로젝트 momey 착수 · 피클팀 전원 참여 및 런치 키트 v1.1·사전 준비 패키지 납품",
+      "dept": "money",
+      "owner": "피클팀 전원",
+      "status": "doing",
+      "summary": "런치 키트 v1.1 및 사전 준비 패키지(10파일·앱 5종 수익화 검토표·보안 0건) 납품 완료. 매일 07:00 KST JK 선보고 가동 중.",
+      "links": [
+        {
+          "label": "런치 키트 v1.1",
+          "url": "https://drive.google.com/drive/folders/1ZvXO-0WGUApIEf0Qz6HS3ItH_ZshurCA"
+        },
+        {
+          "label": "사전 준비 패키지",
+          "url": "https://drive.google.com/drive/folders/16TcAeeKo2VPzbtgZyKUZrAQ7rwGyHqtx"
+        }
+      ]
+    },
+    {
+      "id": "mbs-20261229-incident-v2",
+      "date": "2026-12-29",
+      "time": "11:31",
+      "title": "제2회 오늘의 사건사고 v2 (W1·W2 보정) 3개 채널 공개 완료",
+      "dept": "video",
+      "owner": "피클팀(꿀떡)·JE 측",
+      "status": "done",
+      "summary": "독립 실측 검수 PASS 및 W1·W2 보정 반영 후 YouTube·한글 블로그·영문 블로그 3개 채널 정상 공개 완료.",
+      "links": [
+        {
+          "label": "YouTube",
+          "url": "https://youtu.be/adx9yUB5X4Q"
+        },
+        {
+          "label": "한글 블로그",
+          "url": "https://trendhanipjk.blogspot.com/2026/12/2026-12-29-7-6.html"
+        },
+        {
+          "label": "영문 블로그",
+          "url": "https://trendmoneyjk.blogspot.com/2026/12/todays-incidents-dec-29-2026-leverkusen.html"
+        }
+      ]
+    },
+    {
+      "id": "mbs-20261229-kmong-23-approved",
+      "date": "2026-12-29",
+      "time": "13:21",
+      "title": "크몽 서비스 23건 승인 완료 (직장인 AI 강의 30강 포함)",
+      "dept": "money",
+      "owner": "JK",
+      "status": "done",
+      "summary": "Gmail 승인 알림 기준 총 23건 서비스 승인 확인 (직장인 AI 강의 30강 교안 153쪽·PPT 308장, 2027 1인사업자 N잡러 수익화 플래너 등).",
+      "links": []
+    },
+    {
+      "id": "mbs-20261229-new-3opt-proposal",
+      "date": "2026-12-29",
+      "time": "16:17",
+      "title": "신규 수익화 아이템 3안 비교 기획안 v1 납품 및 A+B 단계별 확정",
+      "dept": "money",
+      "owner": "피클팀(꿀떡)",
+      "status": "done",
+      "summary": "26종 PDF 재브랜딩 중단 후 수익화 아이디어 소스로만 활용. 3안 기획안 납품(MD5 3/3·보안 0건) 후 JK 님이 A+B 단계별(1주차 A안 MVP → 2주차 B안) 확정.",
+      "links": [
+        {
+          "label": "3안 기획안 폴더",
+          "url": "https://drive.google.com/drive/folders/1JN5AYXbRGVi3or6dVVBcYjx3CI6rbqdH"
+        }
+      ]
+    },
+    {
+      "id": "mbs-20261229-p7-v12",
+      "date": "2026-12-29",
+      "time": "16:03",
+      "title": "쇼핑쇼츠 공장 v1.2 (P7 v1.2) 소재 아카이브 탭 추가 및 QA PASS",
+      "dept": "app",
+      "owner": "피클팀(꿀떡)",
+      "status": "done",
+      "summary": "최상단 소재 아카이브 탭(13필드 자동 매핑) 추가 및 P7-L1/L2 해소 완료. jsdom 636/636·Playwright 107/107·validator 24/24·보안 17/17 PASS.",
+      "links": [
+        {
+          "label": "P7 v1.2 폴더",
+          "url": "https://drive.google.com/drive/folders/1byqm3L7xTPXAmJKzza1c_7jYS5Hh0BSD"
+        }
+      ]
+    },
+    {
+      "id": "mbs-20261229-blog-day2",
+      "date": "2026-12-29",
+      "time": "17:13",
+      "title": "Medium·Substack 9편 시리즈 Day 2(3편) 공개 발행 완료",
+      "dept": "content",
+      "owner": "JE 측·AI팀",
+      "status": "done",
+      "summary": "HBM4E, Three 2027 reports, 10 ways to earn online in 2026 3편이 Medium·Substack에 정상 공개됐고 독자 답글 2건 수신 확인.",
+      "links": []
+    },
+    {
+      "id": "mbs-20261229-invisible-induction",
+      "date": "2026-12-29",
+      "time": "15:47",
+      "title": "인비저블 인덕션 쇼핑쇼츠(20초) 납품 — 쿠팡 링크·게시 승인 대기",
+      "dept": "video",
+      "owner": "피클팀(꿀떡)",
+      "status": "waiting",
+      "summary": "실제 AI 동적 영상 5컷·고정 카메라 20.00초 납품(25/25 MD5 일치·validator 24/24 PASS·보안 0건). 실제 쿠팡 링크 및 3채널 공개 승인 대기.",
+      "links": [
+        {
+          "label": "영상 폴더",
+          "url": "https://drive.google.com/drive/folders/1C-f8pRoiU8dZOisIpjC7qtmaRCuPpy3Q"
+        }
+      ]
+    },
+    {
+      "id": "mbs-20261229-babyshark-qa-hold",
+      "date": "2026-12-29",
+      "time": "06:19",
+      "title": "아기상어·핑크퐁 쇼핑쇼츠 20편 전량 납품 및 컴플라이언스 QA HOLD",
+      "dept": "qa",
+      "owner": "JE 측",
+      "status": "waiting",
+      "summary": "20/20 전량 납품(615/615 PASS) 후 읽기 전용 QA 결과 HOLD (V로그·AI 모델 움직임 20/20 FAIL, Made for Kids·상표/표시광고 검토 대기).",
+      "links": []
+    },
+    {
+      "id": "mbs-20261229-apps-opt-audit",
+      "date": "2026-12-29",
+      "time": "06:12",
+      "title": "모든 앱 최적화 읽기 전용 점검 완료 (HIGH 2건·MEDIUM 3건)",
+      "dept": "qa",
+      "owner": "JE 측",
+      "status": "done",
+      "summary": "CRITICAL 0건, ShortFlow v1.5 119/119 PASS·롱폼 메이커 v1.5 154/154 PASS. HIGH 2건(SF-01 샘플 번호 교체·LF-01 모바일 OOM) 수정 권고.",
+      "links": []
     }
   ],
   "decisions": [
@@ -1465,6 +1599,36 @@
       "decision": "AI 사무실에 7번째 부서 최종점검팀(qa)을 신설해 모든 자료의 Fact-Check, 앱 오류 검증·수정, 제휴·판매 링크 정상 작동 확인, 저작권·보안 게이트를 필수로 통과시킨 뒤 보고합니다.",
       "reason": "검수 없이 나간 산출물의 수치 오류·앱 오류·깨진 제휴링크·민감정보 노출을 막고 품질을 일정하게 유지하기 위해서입니다.",
       "next": "모든 작업 완료 보고에 '✅ 최종점검(Fact-Check·앱 오류·링크·보안)' 결과를 반드시 포함"
+    },
+    {
+      "id": "mts-20261229-project-momey-ab",
+      "date": "2026-12-29",
+      "area": "수익화",
+      "owner": "JK",
+      "title": "[결정] 신규 수익화 아이템 A+B 단계별 진행 확정",
+      "decision": "26종 PDF P0 패치·재브랜딩을 중단하고 아이디어 소스로만 활용하며, 신규 3안 비교 기획안 중 A+B 단계별(1주차 A안 MVP → 2주차 B안) 진행으로 확정했습니다.",
+      "reason": "기존 자산 재활용과 수익화 실행 속도를 동시에 높이기 위해서입니다.",
+      "next": "클로드 A안 보완 7건·챗GPT F1~F5 수정 반영 후 2주차 B안 착수"
+    },
+    {
+      "id": "mts-20261229-video-no-shake-ai-motion",
+      "date": "2026-12-29",
+      "area": "운영규칙",
+      "owner": "JK",
+      "title": "[운영규칙] 화면 흔들기 제외 및 AI 모델 직접 움직임 적용",
+      "decision": "쇼츠·V로그 제작 시 Ken Burns나 핸드헬드 화면 흔들기 대신 고정된 화면에서 AI 모델이 실제로 제품을 사용하는 것처럼 움직이게 만듭니다.",
+      "reason": "시청 몰입도와 실사용 V로그 완성도를 높이기 위해서입니다.",
+      "next": "신규 쇼핑쇼츠 제작 및 QA 체크리스트에 필수 적용"
+    },
+    {
+      "id": "mts-20261229-token-saving-heartbeat-12h",
+      "date": "2026-12-29",
+      "area": "운영규칙",
+      "owner": "JK",
+      "title": "[운영규칙] 백그라운드 점검 12h 확대 및 글로벌 수익 조사 이관",
+      "decision": "JK 토큰 절약을 위해 백그라운드 점검 주기를 12시간으로 늘리고 글로벌 수익 기회 매일 조사를 피클팀(매일 09:30 KST)으로 이관했습니다.",
+      "reason": "JK 측 일일 토큰 사용량을 최소화하면서도 핵심 정기 보고는 유지하기 위해서입니다.",
+      "next": "프로젝트 momey는 매일 07:00 KST JK 선보고 유지"
     }
   ],
   "manuals": [
