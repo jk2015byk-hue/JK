@@ -15,7 +15,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-crr2026v02'; style-src 'unsafe-inline'; img-src 'self'; font-src 'none'; connect-src https://api.openai.com https://generativelanguage.googleapis.com https://api.gdeltproject.org https://www.federalregister.gov https://api.openalex.org https://api.crossref.org https://api.groq.com https://openrouter.ai https://api.anthropic.com; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
-<title>ChemReg Radar v0.8 — 5개국 규제·정부정책 알림 비서 (KR/EN) · BYK 제품 영향</title>
+<title>ChemReg Radar v0.9 — 5개국 규제·정부정책 알림 비서 (KR/EN) · BYK 제품 영향</title>
 <style nonce="crr2026v02">
   :root{
     --navy:#11314F; --navy-2:#1B4468; --ink:#16202B; --muted:#5C6B7A;
@@ -436,7 +436,7 @@
       <div class="logo">🧪</div>
       <div>
         <h1>ChemReg Radar</h1>
-        <small>REGULATORY &amp; POLICY ASSISTANT · v0.8 · 5 COUNTRY · KR/EN · GROQ AI · WEEKLY</small>
+        <small>REGULATORY &amp; POLICY ASSISTANT · v0.9 · 5 COUNTRY · KR/EN · GROQ AI · WEEKLY</small>
       </div>
     </div>
 
@@ -1539,7 +1539,8 @@ const COUNTRY_REGS = [
     summary: [
       'CLP에 내분비계 장애(ED), PBT/vPvB, PMT/vPvM 4개 유해성 등급이 새로 들어왔습니다. 물질은 2025년 5월 1일, 혼합물은 2026년 5월 1일부터 의무 적용됩니다.',
       '2026년 5월 1일 이전에 시장에 출하된 혼합물은 2028년 5월 1일까지 기존 분류·표시를 유지할 수 있습니다. 그 이후에는 재고 포함 신규 등급으로 SDS·라벨을 갱신해야 합니다.',
-      'D4·D5·D6, 일부 실록산·계면활성제·UV 필터가 PBT/vPvB 또는 ED로 분류될 수 있어, 코팅·화장품 원료의 SDS 2·3·9·12항과 라벨을 다시 확인해야 합니다.'
+      'D4·D5·D6, 일부 실록산·계면활성제·UV 필터가 PBT/vPvB 또는 ED로 분류될 수 있어, 코팅·화장품 원료의 SDS 2·3·9·12항과 라벨을 다시 확인해야 합니다.',
+      '2026-12-29 규정 (EU) 2026/2655(Chemicals Omnibus VI)로 CLP가 추가 개정됐습니다: 10 mL 이하 소포장 라벨 완화(2027-01-18), 라벨 갱신 최대 15개월(2028-07-19), 광고·원거리 판매·주유소 라벨(2028-07-19), 공급자 디지털 연락처·조건부 디지털 라벨(2030-01-19). 2024/2865의 2027-01-01 의무(신규 등급 혼합물 성분 식별·유통업자 PCN)는 연기되지 않습니다.'
     ],
     actions: [
       '원료별 PBT/vPvB·PMT/vPvM·ED 분류 여부를 공급사 SDS 최신본으로 확인',
@@ -1550,7 +1551,8 @@ const COUNTRY_REGS = [
     clauses: [
       { ref: 'Commission Delegated Regulation (EU) 2023/707 — 신규 유해성 등급', url: 'https://eur-lex.europa.eu/eli/reg_del/2023/707/oj' },
       { ref: 'ECHA 신규 유해성 등급 안내', url: 'https://echa.europa.eu/new-hazard-classes' },
-      { ref: 'Regulation (EU) 2024/2865 — CLP 개정', url: 'https://eur-lex.europa.eu/eli/reg/2024/2865/oj' }
+      { ref: 'Regulation (EU) 2024/2865 — CLP 개정', url: 'https://eur-lex.europa.eu/eli/reg/2024/2865/oj' },
+      { ref: 'Regulation (EU) 2026/2655 — CLP 개정 (OJ 2026-12-29)', url: 'https://eur-lex.europa.eu/eli/reg/2026/2655/oj/eng' }
     ]
   },
   {
@@ -1674,7 +1676,9 @@ const COUNTRY_REGS = [
     summary: [
       '미국에 신규 화학물질을 제조·수입하려면 EPA에 사전제조신고(PMN)를 내고 90일 검토를 거쳐야 합니다. 기존화학물질도 SNUR(중요신규용도규칙) 대상이면 용도별 사전 통지·제한이 적용됩니다.',
       '한국에서 원료를 수출하더라도 미국 수입자가 PMN·SNUR 의무를 지므로, 성분이 TSCA 목록에 있는지와 SNUR 대상 용도인지 확인을 요청받습니다.',
-      '2026년에도 EPA는 PFAS·용제류 SNUR을 계속 갱신하고 있어, 미국향 신제품·용도 변경 시 사전 검토가 필요합니다.'
+      '2026년에도 EPA는 PFAS·용제류 SNUR을 계속 갱신하고 있어, 미국향 신제품·용도 변경 시 사전 검토가 필요합니다.',
+      '2026-12-23 EPA가 TSCA 제8(a)(7)조 PFAS 보고 규칙 개정 최종규칙을 OMB에 제출했습니다(미게재). 0.1% de minimis·수입 기사·부산물·불순물·R&D·비분리 중간체 면제가 확정되면 대상이 131,411개사에서 255개사로 줄 수 있으나, 보고 개시 2027-01-31(backstop)은 그대로입니다.',
+      '2026-12-23 TSCA 위해성평가 절차 규칙(40 CFR 702) 최종 개정이 즉시 발효됐습니다(조건별 위해성 판단 복귀, 모든 조건·노출경로 고려 의무 삭제). 2026-12-14에는 SNUR 배치 26-1(19개 물질)이 발효됐고, 배치 25-3.5e는 2027-01-04 발효 예정입니다.'
     ],
     actions: [
       '미국향 신규 원료의 TSCA 목록 등재 여부 확인',
@@ -1685,7 +1689,9 @@ const COUNTRY_REGS = [
     clauses: [
       { ref: 'EPA TSCA 신규화학물질 검토', url: 'https://www.epa.gov/reviewing-new-chemicals-under-toxic-substances-control-act-tsca' },
       { ref: 'EPA SNUR 안내', url: 'https://www.epa.gov/chemicals-under-tsca/significant-new-use-rules' },
-      { ref: 'TSCA §5 — 신규화학물질', url: 'https://www.law.cornell.edu/uscode/text/15/2604' }
+      { ref: 'TSCA §5 — 신규화학물질', url: 'https://www.law.cornell.edu/uscode/text/15/2604' },
+      { ref: 'Federal Register 91 FR 85962 — TSCA 위해성평가 절차 최종규칙 (2026-12-23)', url: 'https://www.federalregister.gov/documents/2026/12/23/2026-26197/procedures-for-chemical-risk-evaluation-under-the-toxic-substances-control-act-tsca' },
+      { ref: 'Bergeson & Campbell — TSCA 8(a)(7) 최종규칙 OMB 제출 (2026-12-29)', url: 'https://www.lawbc.com/omb-reviewing-final-rule-that-will-amend-tsca-section-8a7-pfas-reporting-rule/' }
     ]
   },
   {
@@ -1728,7 +1734,8 @@ const COUNTRY_REGS = [
     summary: [
       '중국이 2026년 8월 6일 화장품 안전 일반요구 강제국가표준 GB 7916—2026을 발표했습니다. 2028년 1월 1일 시행되며 1987년 표준을 대체합니다.',
       '어린이 화장품 미생물 한도가 일반 제품보다 10배 엄격해지고(≤100 CFU/g), 기술적으로 불가피한 금지물질 혼입은 한도 또는 안전성 평가로 관리해야 합니다.',
-      '화장품 등록·备案 시 원료 안전정보 코드와 전성분 표시가 계속 요구되므로, 원료 공급사는 성분·안전성 자료를 중국 고객사에 제공해야 합니다.'
+      '화장품 등록·备案 시 원료 안전정보 코드와 전성분 표시가 계속 요구되므로, 원료 공급사는 성분·안전성 자료를 중국 고객사에 제공해야 합니다.',
+      '2026-12-01 NMPA 公告 2026년 제113호로 4개 표준이 《化妆品安全技术规范》에 반영됐습니다: 丁基乙酰氨基丙酸乙酯(驱蚊酯, CAS 52304-36-6) 금지원료 신설(2028-12-01 시행), CI 42090·CI 42520·CI 19140(酸性黄23号) 준용 염모제 신규 허용 및 CI 19140 食品黄4号 착색제 항목 개정(즉시 시행).'
     ],
     actions: [
       '중국향 화장품 원료의 금지·제한 물질 및 미생물 기준 적합성 확인',
@@ -1739,7 +1746,8 @@ const COUNTRY_REGS = [
     clauses: [
       { ref: 'GB 7916—2026 화장품 안전 일반요구 (2028-01-01 시행)', url: 'https://yjj.beijing.gov.cn/yjj/xxcx/kpxc/hzp36/744134589/index.html' },
       { ref: 'NMPA 화장품 감독관리조례(CSAR)', url: 'https://www.nmpa.gov.cn/' },
-      { ref: '화장품 등록·备案 정보서비스 플랫폼', url: 'https://zwfw.nmpa.gov.cn/' }
+      { ref: '화장품 등록·备案 정보서비스 플랫폼', url: 'https://zwfw.nmpa.gov.cn/' },
+      { ref: 'NMPA 公告 2026년 제113호 (2026-12-01)', url: 'https://www.nidc.org.cn/nifdc/bshff/hzhpbzh/hzhpbzhtzgg/202612021611512309384.html' }
     ]
   },
   {
@@ -1784,7 +1792,7 @@ const COUNTRY_REGS = [
       '기존에 취급하던 사업장은 표시·수입신고 2026-07-01, 취급기준 2027-01-01, 화학사고예방관리계획서·영업허가 2028-01-01 등 항목별 유예기한을 적용받습니다.',
       '코팅·잉크·첨가제 원료 중 신규 지정 물질이 있으면 취급시설 기준·종사자 교육·장외영향 정보를 갱신해야 합니다.',
       '2026-12-07 화학물질안전원공고 제2026-120호로 인체등유해성물질 지정고시 개정안이 재행정예고됐습니다(의견 2026-12-17까지). 신규 64종 지정·기존 3종 개정이 담겼고, 큐멘 0.1~1.0% 함유 연료 혼합물은 「석유 및 석유대체연료 사업법」과의 중복규제를 피하도록 2028-01-01 시행·2년 경과조치를 적용합니다.',
-      '2026-12-16 화학물질안전원고시 제2026-21호「화학물질의 유해성심사결과」가 즉시 시행됐습니다(신규물질 46종 유해성심사 결과 추가, 63종 갱신, 염화에틸포름산염 평가 결과 추가, 경과조치 없음). 12-07 재행정예고한 인체등유해성물질 64종 지정 개정안은 2026-12-28 기준 확정 고시 전이므로 공포·시행 시점을 계속 확인해야 합니다.'
+      '2026-12-16 화학물질안전원고시 제2026-21호「화학물질의 유해성심사결과」가 즉시 시행됐습니다(신규물질 46종 유해성심사 결과 추가, 63종 갱신, 염화에틸포름산염 평가 결과 추가, 경과조치 없음). 12-07 재행정예고한 인체등유해성물질 64종 지정 개정안은 2026-12-29 고시 제2026-22호로 확정됐습니다(시행 2027-03-30). 같은 날 고시 제2026-23호(분류·표시)는 즉시 시행됐고, 12-28에는 신규 64종 규정수량 개정안이 행정예고(의견 2027-01-18)됐습니다.'
     ],
     actions: [
       '국내 취급 원료를 인체등유해성물질 지정고시와 대조',
@@ -1796,6 +1804,9 @@ const COUNTRY_REGS = [
       { ref: '화학물질관리법 (2025-08-07 개정)', url: 'https://www.law.go.kr/법령/화학물질관리법' },
       { ref: '인체등유해성물질 지정고시 (2026-09-18 개정)', url: 'https://www.law.go.kr/LSW/flDownload.do?flSeq=169420471' },
       { ref: '화학물질안전원공고 제2026-120호 재행정예고 (2026-12-07)', url: 'https://opinion.lawmaking.go.kr/gcom/admpp/47920' },
+      { ref: '화학물질안전원고시 제2026-22호 — 64종 신규 지정 (2026-12-29, 시행 2027-03-30)', url: 'https://www.safety-as.com/bbs/board.php?bo_table=briefing&wr_id=2694' },
+      { ref: '화학물질안전원고시 제2026-23호 — 분류·표시 개정 (2026-12-29)', url: 'https://www.chemnavi.or.kr/chemnavi/spkreach/archivesdetail.do?category=2&idx=83466' },
+      { ref: '규정수량 개정안 행정예고 공고 제2026-123호 (2026-12-28)', url: 'https://www.safety-as.com/bbs/board.php?bo_table=briefing&wr_id=2693' },
       { ref: '화학물질안전원 화관법 안내', url: 'https://www.nics.go.kr/' }
     ]
   },
@@ -1948,7 +1959,8 @@ const COUNTRY_REGS = [
     summary: [
       '일본 화장품은 후생노동성 「화장품 기준」의 금지원료 30종, 보존제·자외선흡수제·타르색소 positive list, 성분별 한도를 따라야 합니다.',
       '화심법은 PFOS·PFOA·PFHxS와 관련 물질을 제1종 특정화학물질로 규제해 제조·수입·사용을 제한합니다. 화장품 원료에 불소계 성분이 있으면 화심법과 화장품 기준을 함께 확인해야 합니다.',
-      '일본 화장품은 사전 허가보다 제조판매업자의 자기책임·기준 적합성 확인이 중심이므로, 원료 공급사가 성분·안전성 자료를 제공하는 역할이 큽니다.'
+      '일본 화장품은 사전 허가보다 제조판매업자의 자기책임·기준 적합성 확인이 중심이므로, 원료 공급사가 성분·안전성 자료를 제공하는 역할이 큽니다.',
+      '2026-12-25 환경성 2027년도 예산에 PFAS 대책 추진비 10억 8,500만 엔이 계상됐습니다(유해성 평가 연구·정보 수집, 지역진단·역학연구 지원기법 개발 등). 2026-11-22부터는 LC-PFCA·MCCP가 화심법 제1종 특정화학물질로 추가되어 일본향 화장품 원료의 불소계 성분도 함께 확인해야 합니다.'
     ],
     actions: [
       '일본향 화장품 원료의 금지원료·positive list·한도 적합성 확인',
@@ -1959,7 +1971,167 @@ const COUNTRY_REGS = [
     clauses: [
       { ref: '후생노동성 화장품 기준', url: 'https://www.mhlw.go.jp/web/t_doc?dataId=81aa1263&dataType=0&pageNo=1' },
       { ref: '화장품 기준 개정 (2024-07-12)', url: 'https://www.japal.org/dom/amendment/20240731012024073101.html' },
-      { ref: '일본 화장품 규제 개요 (2026-08 갱신)', url: 'https://cosmetic.chemlinked.com/cosmepedia/japan-cosmetic-regulation' }
+      { ref: '일본 화장품 규제 개요 (2026-08 갱신)', url: 'https://cosmetic.chemlinked.com/cosmepedia/japan-cosmetic-regulation' },
+      { ref: '환경성 2027년도 예산 PFAS 대책비 (2026-12-25)', url: 'https://www.okinawatimes.co.jp/articles/-/1997474' }
+    ]
+  },
+  {
+    id: 'r31',
+    title: 'EU Chemicals Omnibus VI — 규정 (EU) 2026/2655: CLP·화장품·비료제품 개정, 2027-01-18 발효',
+    authority: 'European Parliament & Council · CLP (EC) 1272/2008, Cosmetics (EC) 1223/2009, FPR (EU) 2019/1009, (EU) 2024/2865',
+    published: '2026-11-25 채택 / 2026-12-29 OJ 공포 (L 2026/2655)',
+    effective: '2027-01-18 발효 — CLP 2027-01-18·2028-07-19·2030-01-19, 화장품 일부 조항 2027-01-18, 비료 2029-07-19',
+    transition: '단계 적용. 2024/2865의 2027-01-01 의무(혼합물 성분 식별·PCN)는 연기되지 않음',
+    nextDate: '2027-01-18',
+    severity: 'watch',
+    tags: ['CLP', '화장품', '라벨'],
+    summary: [
+      '2026년 12월 29일 EU 관보에 규정 (EU) 2026/2655(Chemicals Omnibus VI의 최종 부분)가 게재됐습니다. CLP(EC 1272/2008), 2024년 CLP 개정(2024/2865), 화장품 규정(EC 1223/2009), 비료제품 규정(2019/1009)을 단순화합니다.',
+      'CLP: 10 mL 이하 소포장 라벨 간소화(2027-01-18), 라벨 갱신 기한 최대 15개월(2028-07-19), 광고·원거리 판매·주유소 라벨(2028-07-19), 2030-01-19부터 공급자 디지털 연락처·전화번호 표시 유연화와 조건부 디지털 라벨.',
+      '화장품: 염료·보존제·UV 필터의 부속서 IV·V·VI 수록 요청 절차 신설(SCCS 의견 12개월), CMR 물질 예외 신청·평가 절차 정비, 식물(곰팡이·조류·지의류 포함) 추출물 중 CMR 함유 성분의 SCCS 평가, 나노물질 사전 신고, 원거리 판매 시 성분·주의사항 표시 명확화.',
+      '발효는 2027-01-18이며 조항별 적용일이 다릅니다(CLP 2027-01-18 / 2028-07-19 / 2030-01-19, 화장품 일부 2027-01-18, 비료 2029-07-19). 2027-01-01부터 적용되는 2024/2865의 별도 의무(신규 등급 혼합물 성분 식별, 유통업자 PCN)는 연기되지 않습니다.'
+    ],
+    actions: [
+      '2027-01-18 적용 소포장 라벨·재고 전환 조항 확인',
+      '화장품 원료의 CMR·나노물질·식물추출물 자료와 예외 신청 일정 점검',
+      '2028-07-19 라벨 갱신(15개월)·광고·원거리 판매 표시 개정을 고객사 일정에 반영'
+    ],
+    products: { p2: 'indirect', p3: 'indirect', p5: 'direct', p8: 'indirect' },
+    clauses: [
+      { ref: 'Regulation (EU) 2026/2655 (EUR-Lex)', url: 'https://eur-lex.europa.eu/eli/reg/2026/2655/oj/eng' },
+      { ref: 'REACH24H — EU CLP 2026/2655 정리 (2026-12-31)', url: 'https://en.reach24h.com/news/industry-news/chemical/eu-clp-2026-simplification' }
+    ]
+  },
+  {
+    id: 'r32',
+    title: 'EU REACH CMR 제한 갱신 — 규정 (EU) 2026/2754, 2027-01-06 발효',
+    authority: 'European Commission · REACH (EC) 1907/2006 Annex XVII entries 28-30',
+    published: '2026-12-16 채택 / 2026-12-17 OJ (L 2026/2754)',
+    effective: '2027-01-06 발효(일부 즉시) / 일부 조항 2027-02-01 적용',
+    transition: 'CLP 22차 ATP(2024/2564, 2026-05-01 적용)·23차 ATP(2025/1222, 2027-02-01 적용) 신규 CMR 분류 반영. 조기 적용 가능',
+    nextDate: '2027-01-06',
+    severity: 'watch',
+    tags: ['REACH', 'CMR', '제한'],
+    summary: [
+      '2026년 12월 17일 EU 관보에 집행위 규정 (EU) 2026/2754가 게재됐습니다. REACH 부속서 XVII 제28~30항(대중 공급용 CMR 1A/1B 물질·혼합물 제한)의 부록 1·2·4·6을 CLP 22차·23차 ATP의 신규 조화 분류에 맞춰 갱신합니다.',
+      '2027-01-06 발효하며, CLP 22차 ATP(2024/2564) 분류 물질은 발효일부터, 23차 ATP(2025/1222) 분류 물질은 2027-02-01부터 제한이 적용됩니다. 3개 물질의 CAS 번호 정정과 납 낚싯추·아산화질소 예외(부록 11)도 포함됩니다.',
+      '코팅·잉크·첨가제 원료 중 새로 CMR 1A/1B로 분류된 물질의 SDS·라벨(CLP)과 대중 공급 제품의 함량 한도를 2027-02-01 전까지 확인해야 합니다.'
+    ],
+    actions: [
+      '원료 목록을 CLP 22·23차 ATP 신규 CMR 분류와 대조',
+      '2027-01-06·2027-02-01 전 SDS·라벨·고객 통지 갱신',
+      '대중 공급 제품의 CMR 함량 한도 준수 확인'
+    ],
+    products: { p3: 'direct', p8: 'direct', p10: 'indirect' },
+    clauses: [
+      { ref: 'Commission Regulation (EU) 2026/2754 (EUR-Lex)', url: 'https://eur-lex.europa.eu/eli/reg/2026/2754/oj' },
+      { ref: 'CIRS — 2026/2754 요약 (2026-12-22)', url: 'https://www.cirs-group.com/en/chemicals/eu-publishes-regulation-eu-2026-or-2754-amending-reach-annex-xvii-new-cmr-restrictions-lead-fishing-weights-and-nitrous-oxide-rules' }
+    ]
+  },
+  {
+    id: 'r33',
+    title: 'EU 크로뮴(VI) 물질 제한 — RAC·SEAC 최종 의견 집행위 제출 (2026-12-08)',
+    authority: 'ECHA · RAC/SEAC → European Commission (REACH restriction, Cr(VI) oxides, oxyacids and salts)',
+    published: '2026-12-08 (최종 의견 패키지 공개·집행위 제출)',
+    effective: '미정 — 집행위 제안(2027년 예상) → REACH 위원회 → 관보 게재',
+    transition: 'SEAC는 36개월 이상 전환기간 권고, RO2(근로자 0.5·1 µg/m³, 배출 0.25 kg 공기·1.5 kg 물/년) 지지. RAC는 근로자 0.1 µg/m³ 제안',
+    nextDate: '',
+    severity: 'watch',
+    tags: ['크로뮴', '제한', '안료'],
+    summary: [
+      '2026년 12월 8일 ECHA가 특정 크로뮴(VI) 물질(산화물·옥시산·염)의 REACH 제한안에 대한 RAC·SEAC 최종 의견을 집행위에 제출하고 공개했습니다. 해당 물질은 발암성이 알려져 SVHC·승인목록에 올라 있으며(크롬산바륨 제외), 크롬 도금·표면처리·안료 등에 쓰입니다.',
+      'RAC는 문턱값이 없다고 보고 근로자 노출 0.1 µg/m³, 배출 0.25 kg(공기)·0.15 kg(물)/년의 더 엄격한 조건을 제안했습니다. SEAC는 제한 옵션 2(근로자 0.5·1 µg/m³, 배출 0.25 kg 공기·1.5 kg 물/년)가 균형적이라며 36개월 이상 전환기간을 권고했습니다.',
+      '아직 법적 제한은 아니며 집행위 제안은 2027년으로 예상됩니다. 크롬산염계 부식방지 안료·크롬 도금 관련 코팅 원료의 대체(인산아연 등) 검토와 공급망 영향 점검이 필요합니다.'
+    ],
+    actions: [
+      'Cr(VI) 함유 안료·부식방지 첨가제·크롬도금 공급망 해당 여부 확인',
+      'Cr(VI) 무함유 대체 안료·부식방지 기술자료 준비',
+      '집행위 제안(2027년) 및 전환기간 모니터링'
+    ],
+    products: { p5: 'direct', p10: 'direct', p3: 'indirect' },
+    clauses: [
+      { ref: 'ECHA Cr(VI) 최종 의견 요약 (2026-12-08)', url: 'https://www.useforesight.io/news/echa-final-chromium-vi-restriction-opinions-2026' },
+      { ref: 'ADCR — ECHA final Cr(VI) opinion (2026-12-08)', url: 'https://www.adcr-consortium.eu/echa-publish-final-cr-vi-restriction-opinion-on-8-december-2026' }
+    ]
+  },
+  {
+    id: 'r34',
+    title: '미국 TSCA 위해성평가 절차 규칙 최종 개정 — 40 CFR 702, 2026-12-23 즉시 발효',
+    authority: 'U.S. EPA · TSCA section 6(b), 40 CFR Part 702 Subpart B (91 FR 85962)',
+    published: '2026-12-23 (연방관보 게재·발효)',
+    effective: '2026-12-23 즉시 발효 — 진행 중 평가에도 가능한 범위 적용',
+    transition: '2024년 개정 재검토: 조건별 위해성 판단(2017년 방식) 복귀, 모든 조건·노출경로 고려 의무 삭제, 요청 제조사 정보부담 축소',
+    nextDate: '',
+    severity: 'info',
+    tags: ['TSCA', '위해성평가', '미국'],
+    summary: [
+      'EPA가 2026년 12월 23일 TSCA 화학물질 위해성평가 절차 규칙(40 CFR 702) 최종 개정을 연방관보에 게재하고 즉시 발효했습니다. 2024년 개정을 재검토해 평가 범위·위해성 판단 방식을 되돌렸습니다.',
+      '모든 조건과 노출경로를 예외 없이 고려하도록 한 2024년 조항을 삭제하고, 화학물질 전체에 대한 단일 판단 대신 용도·조건별로 위해성을 판단하는 2017년 방식으로 복귀했습니다. 작업장 노출 통제 등 이용 가능한 정보도 판단에 반영하고 제조사 요청 평가의 정보제출 부담을 줄였습니다.',
+      'EPA의 향후 화학물질 평가·규제 우선순위(용도별 접근)에 영향을 줄 수 있어 미국 고객사 대응 자료를 점검할 필요가 있습니다.'
+    ],
+    actions: [
+      '미국 고객사와 공유하는 TSCA 평가·규제 동향 자료 갱신',
+      'PFAS·용제 등 평가 중 물질의 용도별 위해성 판단 변화 모니터링',
+      'TSCA SNUR 26-1(2026-12-14 발효)·25-3.5e(2027-01-04 발효) 해당 여부 확인'
+    ],
+    products: { p1: 'indirect', p3: 'indirect', p8: 'indirect' },
+    clauses: [
+      { ref: 'Federal Register 91 FR 85962 (2026-12-23)', url: 'https://www.federalregister.gov/documents/2026/12/23/2026-26197/procedures-for-chemical-risk-evaluation-under-the-toxic-substances-control-act-tsca' },
+      { ref: 'EPA 보도자료 (2026-12-22)', url: 'https://www.epa.gov/newsreleases/epa-finalizes-amended-framework-rule-tsca-chemical-risk-evaluations' }
+    ]
+  },
+  {
+    id: 'r35',
+    title: '중국 화장품 안전기술규범 4개 표준 — 驱蚊酯 금지원료 신설(2028-12-01), 염모제 3종 추가(즉시)',
+    authority: '중국 국가약품감독관리국(NMPA) · 公告 2026년 제113호 / 《化妆品安全技术规范》',
+    published: '2026-11-29 (공고일) / 2026-12-01 (공개)',
+    effective: 'CI 42090·CI 42520·CI 19140(염모·착색) 즉시 시행 / 丁基乙酰氨基丙酸乙酯 2028-12-01 시행',
+    transition: '금지원료는 2028-12-01까지 유예, 조기 시행 장려',
+    nextDate: '2028-12-01',
+    severity: 'watch',
+    tags: ['중국', '화장품', '안전기준'],
+    summary: [
+      '2026년 12월 1일 NMPA 公告 2026년 제113호로 4개 표준이 《化妆品安全技术规范》에 반영됐습니다. 丁基乙酰氨基丙酸乙酯(驱蚊酯, CAS 52304-36-6)는 화장품 금지원료(표1 제1298호)로 신설되어 2028-12-01부터 시행됩니다.',
+      '酸性蓝9号(CI 42090), 碱性紫2号(CI 42520), 酸性黄23号(CI 19140)가 준용 염모제(표7)로 신규 추가됐고 CI 19140의 食品黄4号 착색제 항목이 개정됐습니다. 이 3개 표준은 공포일부터 즉시 시행됩니다.',
+      '중국향 화장품·원료에서 방충 성분(驱蚊酯) 함유 여부와 염모·착색 색소 목록을 확인해야 합니다. 방충 목적 제품은 화장품이 아니라 농약(农药) 관리 대상이라는 입장도 함께 안내됐습니다.'
+    ],
+    actions: [
+      '중국향 제품·원료의 驱蚊酯 함유 여부 및 2028-12-01 대비책 확인',
+      '염모·착색 색소 목록(CI 42090·42520·19140) 개정 반영',
+      '고객사 등록·备案 자료 갱신 지원'
+    ],
+    products: { p5: 'direct', p6: 'indirect', p7: 'indirect' },
+    clauses: [
+      { ref: 'NMPA 公告 2026년 제113호 (재게시)', url: 'https://www.nidc.org.cn/nifdc/bshff/hzhpbzh/hzhpbzhtzgg/202612021611512309384.html' },
+      { ref: 'CIRS — 4개 표준 요약 및 Q&A (2026-12-04)', url: 'https://zhg.cirs-group.com/news/detail/g68gdpub76kg' }
+    ]
+  },
+  {
+    id: 'r36',
+    title: '한국 화관법 유해화학물질 64종 신규 지정 확정 — 고시 2026-22 (2027-03-30 시행)·분류표시 즉시 시행',
+    authority: '기후에너지환경부 · 화학물질안전원 (화평법·화관법)',
+    published: '2026-12-29 (고시 제2026-22호·제2026-23호) / 2026-12-28 (규정수량 행정예고 공고 제2026-123호)',
+    effective: '고시 2026-22: 2027-03-30 시행 / 고시 2026-23: 2026-12-29 즉시 시행 / 규정수량 의견 2027-01-18',
+    transition: '신규 지정 물질 취급자는 지정고시 부칙의 경과조치(확인·표시·수입신고·판매자 고지, 취급기준, 사고예방계획서 등) 적용',
+    nextDate: '2027-03-30',
+    severity: 'watch',
+    tags: ['화관법', '유해화학물질', '등록'],
+    summary: [
+      '화학물질안전원이 2026년 12월 29일 고시 제2026-22호로 인체급성유해성·인체만성유해성·생태유해성물질 64종을 신규 지정했습니다(기존 3종 명칭·함량기준 정비, 큐멘 0.1~1.0% 연료 혼합물 부칙 조정 포함). 시행일은 2027-03-30입니다.',
+      '같은 날 고시 제2026-23호 「화학물질의 분류 및 표시 등에 관한 규정」이 개정·즉시 시행되어 신규 64종의 분류·표시사항이 신설됐습니다. 12월 28일에는 신규 64종의 규정수량 개정안이 행정예고(의견 2027-01-18)됐습니다(22종 일반기준, 42종 별도기준, 19종 저확산 규정수량; 기존 4종 정비).',
+      '2027-01-01에는 2025년 개편분 취급기준과 2026-03-27 지정 74종의 확인·표시·수입신고·판매자 고지 기한이 도래합니다. 국내 취급·수입 원료를 64종 지정고시와 대조하고 규정수량 대비 최대보유량을 점검해야 합니다.'
+    ],
+    actions: [
+      '국내 취급·수입 원료를 고시 2026-22 64종 목록과 대조',
+      '2027-01-18까지 규정수량 개정안 의견 제출 여부 검토',
+      '2027-03-30 전 분류·표시·SDS·수입신고·판매자 고지 대비'
+    ],
+    products: { p3: 'direct', p8: 'direct', p10: 'indirect' },
+    clauses: [
+      { ref: '화학물질안전원고시 제2026-22호 (2026-12-29)', url: 'https://www.safety-as.com/bbs/board.php?bo_table=briefing&wr_id=2694' },
+      { ref: '고시 제2026-22호 시행일 2027-03-30 (ChemLinked DB)', url: 'https://chemical.chemlinked.com/database/view/2981' },
+      { ref: '화학물질안전원고시 제2026-23호 (2026-12-29)', url: 'https://www.chemnavi.or.kr/chemnavi/spkreach/archivesdetail.do?category=2&idx=83466' },
+      { ref: '규정수량 개정안 행정예고 공고 제2026-123호 (2026-12-28)', url: 'https://www.safety-as.com/bbs/board.php?bo_table=briefing&wr_id=2693' }
     ]
   }
 ];
@@ -1982,7 +2154,13 @@ Object.assign(REG_META, {
   r27: { cat: 'register', region: 'jp', scope: '일본 내 화학물질 제조·수입 사업자', limit: '연 1톤 이상 연간 신고, 신규물질 사전 신고' },
   r28: { cat: 'register', region: 'jp', scope: '일본 내 화학물질 취급·공급 사업장', limit: '라벨·SDS·리스크평가, 약 2,900물질' },
   r29: { cat: 'register', region: 'jp', scope: 'PRTR 제1종 지정화학물질 취급 사업장', limit: '연 1톤 이상 배출량 신고, 매년 6월 30일' },
-  r30: { cat: 'cosmetic', region: 'jp', scope: '일본 화장품·원료', limit: '금지원료 30종·positive list·PFAS 규제' }
+  r30: { cat: 'cosmetic', region: 'jp', scope: '일본 화장품·원료', limit: '금지원료 30종·positive list·PFAS 규제' },
+  r31: { cat: 'register', region: 'eu', scope: 'EU CLP·화장품·비료제품 제조·수입·유통', limit: '소포장 라벨·라벨 갱신 15개월·CMR 예외·디지털 라벨, 2027-01-18 발효' },
+  r32: { cat: 'register', region: 'eu', scope: 'EU REACH 부속서 XVII 제28~30항 CMR 물질·혼합물', limit: 'CMR 1A/1B 대중 공급 제한, 2027-01-06 발효(일부 2027-02-01)' },
+  r33: { cat: 'register', region: 'eu', scope: 'EU 크로뮴(VI) 산화물·옥시산·염 사용 사업장', limit: '제한안 의견서 — 근로자 노출 0.1~1 µg/m³, 배출 한도 논의' },
+  r34: { cat: 'register', region: 'us', scope: '미국 TSCA 위해성평가 대상 화학물질', limit: '40 CFR 702 절차 개정 — 조건별 위해성 판단, 2026-12-23 즉시 발효' },
+  r35: { cat: 'cosmetic', region: 'cn', scope: '중국 화장품·원료', limit: '驱蚊酯 금지(2028-12-01)·염모제 3종 추가(즉시)' },
+  r36: { cat: 'register', region: 'kr', scope: '국내 유해화학물질 취급·수입 사업장', limit: '64종 신규 지정(2027-03-30), 규정수량 의견 2027-01-18' }
 });
 
 /* ---------------- 4b. government policy announcements (v0.5) ----------------
@@ -2535,8 +2713,8 @@ function applyStaticLang() {
   const en = isEn();
   document.documentElement.lang = en ? 'en' : 'ko';
   document.title = en
-    ? 'ChemReg Radar v0.8 — 5-jurisdiction chemical & cosmetics regulatory and policy monitor'
-    : 'ChemReg Radar v0.8 — 5개국 화학·화장품 규제·정책 알림 비서';
+    ? 'ChemReg Radar v0.9 — 5-jurisdiction chemical & cosmetics regulatory and policy monitor'
+    : 'ChemReg Radar v0.9 — 5개국 화학·화장품 규제·정책 알림 비서';
   $$('[data-en]').forEach(function (el) {
     if (!el.hasAttribute('data-ko')) el.setAttribute('data-ko', el.innerHTML);
     el.innerHTML = en ? el.getAttribute('data-en') : el.getAttribute('data-ko');
@@ -2589,6 +2767,85 @@ const EN_TAG = {
 };
 
 const EN_REG = {
+  r31: {
+    title: 'EU Chemicals Omnibus VI — Regulation (EU) 2026/2655 amending CLP, cosmetics and fertilising products (in force 18 Jan 2027)',
+    authority: 'European Parliament & Council · CLP (EC) 1272/2008, Cosmetics (EC) 1223/2009, FPR (EU) 2019/1009, (EU) 2024/2865',
+    published: 'Adopted 25 Nov 2026 / OJ 29 Dec 2026 (L 2026/2655)',
+    effective: 'In force 18 Jan 2027 — CLP 18 Jan 2027 / 19 Jul 2028 / 19 Jan 2030; some cosmetics provisions 18 Jan 2027; fertilising products 19 Jul 2029',
+    transition: 'Staged application. The 1 Jan 2027 duties under 2024/2865 (mixture ingredient identification, distributor PCN) are not postponed',
+    summary: ['Regulation (EU) 2026/2655, the final part of the Chemicals Omnibus VI, was published in the EU Official Journal on 29 December 2026. It simplifies the CLP Regulation (EC) 1272/2008 and its 2024 revision (2024/2865), the Cosmetics Regulation (EC) 1223/2009 and the Fertilising Products Regulation (EU) 2019/1009.',
+      'CLP: simplified labelling for small packages up to 10 mL (18 Jan 2027); maximum label-update period of 15 months (19 Jul 2028); advertising, distance-sales and filling-station labelling (19 Jul 2028); flexible digital supplier contact details and conditional digital-only labelling (19 Jan 2030).',
+      'Cosmetics: new procedure to request inclusion of colorants, preservatives and UV filters in Annexes IV, V and VI (SCCS opinion within 12 months); revised CMR derogation procedure; SCCS assessment of plant-derived substances containing CMR constituents; nanomaterial notification; clearer ingredient and warning display for distance sales.',
+      'Entry into force is 18 January 2027 with different application dates by provision (CLP 18 Jan 2027 / 19 Jul 2028 / 19 Jan 2030; some cosmetics provisions 18 Jan 2027; fertilising products 19 Jul 2029). Separate duties under 2024/2865 applying from 1 Jan 2027 are not postponed.'
+    ],
+    actions: ['Confirm the 18 Jan 2027 small-package label and stock-transition provisions', 'Review CMR, nanomaterial and plant-extract data and derogation timelines for cosmetic ingredients', 'Reflect the 19 Jul 2028 label-update (15 months), advertising and distance-sales rules in customer plans'],
+    scope: 'EU CLP, cosmetics and fertilising products', limit: 'Small-package labels, 15-month label updates, CMR derogations, digital labels; in force 18 Jan 2027'
+  },
+  r32: {
+    title: 'EU REACH CMR restrictions updated — Regulation (EU) 2026/2754, in force 6 Jan 2027',
+    authority: 'European Commission · REACH (EC) 1907/2006 Annex XVII entries 28-30',
+    published: 'Adopted 16 Dec 2026 / OJ 17 Dec 2026 (L 2026/2754)',
+    effective: 'In force 6 Jan 2027 (some provisions immediately) / some provisions apply from 1 Feb 2027',
+    transition: 'Reflects new harmonised CMR classifications of CLP ATP 22 (2024/2564, applies 1 May 2026) and ATP 23 (2025/1222, applies 1 Feb 2027). Early application possible',
+    summary: ['Commission Regulation (EU) 2026/2754 was published in the EU Official Journal on 17 December 2026. It updates Appendices 1, 2, 4 and 6 of REACH Annex XVII entries 28–30 (consumer supply of CMR 1A/1B substances and mixtures) to the new harmonised classifications of CLP ATPs 22 and 23.',
+      'It enters into force on 6 January 2027; substances classified by CLP ATP 22 (2024/2564) are restricted from that date and those under ATP 23 (2025/1222) from 1 February 2027. It also corrects CAS numbers for three substances and adds derogations for lead fishing sinkers and nitrous oxide (Appendix 11).',
+      'Check SDS and labels (CLP) for raw materials newly classified as CMR 1A/1B in coating, ink and additive supply, and consumer-product concentration limits before 1 February 2027.'
+    ],
+    actions: ['Compare the raw material list with the new CMR classifications of ATPs 22 and 23', 'Update SDS, labels and customer notices before 6 Jan and 1 Feb 2027', 'Confirm CMR concentration limits for consumer products'],
+    scope: 'REACH Annex XVII entries 28-30 CMR substances and mixtures', limit: 'CMR 1A/1B consumer restriction; in force 6 Jan 2027 (partly 1 Feb 2027)'
+  },
+  r33: {
+    title: 'EU chromium(VI) restriction — final RAC and SEAC opinions sent to the Commission (8 Dec 2026)',
+    authority: 'ECHA · RAC/SEAC → European Commission (REACH restriction, Cr(VI) oxides, oxyacids and salts)',
+    published: '8 Dec 2026 (final opinion package published and sent to the Commission)',
+    effective: 'Not set — Commission proposal expected in 2027, then REACH Committee and OJ publication',
+    transition: 'SEAC recommends a transition period of at least 36 months and supports RO2 (workers 0.5/1 µg/m³; emissions 0.25 kg air and 1.5 kg water per year). RAC proposes 0.1 µg/m³',
+    summary: ['On 8 December 2026 ECHA sent to the Commission and published the final RAC and SEAC opinions on the REACH restriction proposal for certain chromium(VI) substances (oxides, oxyacids and salts). They are known carcinogens, SVHCs and on the Authorisation List (except barium chromate), used in chrome plating, surface treatment and pigments.',
+      'RAC found no threshold and proposed stricter conditions: worker exposure of 0.1 µg/m³ and annual emission limits of 0.25 kg to air and 0.15 kg to water. SEAC considered restriction option 2 (workers 0.5/1 µg/m³; 0.25 kg to air and 1.5 kg to water per year) proportionate and recommended a transition period of more than 36 months.',
+      'No restriction is in force yet; the Commission proposal is expected in 2027. Chromate anticorrosive pigments and chrome-plating supply chains should evaluate alternatives such as zinc phosphate.'
+    ],
+    actions: ['Check whether Cr(VI) pigments, anticorrosive additives or chrome plating are in the supply chain', 'Prepare technical data on Cr(VI)-free pigments and anticorrosives', 'Monitor the Commission proposal expected in 2027 and transition periods'],
+    scope: 'EU sites using chromium(VI) oxides, oxyacids and salts', limit: 'Opinion — worker exposure 0.1–1 µg/m³, emission limits under discussion'
+  },
+  r34: {
+    title: 'US TSCA risk evaluation procedural rule finalised — 40 CFR 702, effective 23 Dec 2026',
+    authority: 'U.S. EPA · TSCA section 6(b), 40 CFR Part 702 Subpart B (91 FR 85962)',
+    published: '23 Dec 2026 (Federal Register; effective same day)',
+    effective: '23 Dec 2026 (immediately) — applied to in-progress evaluations to the extent practicable',
+    transition: 'Reconsiders the 2024 rule: returns to condition-of-use risk determinations (2017 approach), removes the duty to consider every condition and exposure pathway, scales back information duties for requesting manufacturers',
+    summary: ['EPA published the final amendments to the TSCA risk evaluation procedural rule (40 CFR 702) on 23 December 2026, effective immediately. It reconsiders the 2024 amendments and reverses the approach to scope and risk determinations.',
+      'It removes the 2024 provisions requiring EPA to consider every condition of use and every exposure route and pathway without exception, and returns to the 2017 approach of determining unreasonable risk per condition of use rather than a single determination for the chemical substance. EPA will also consider reasonably available information such as occupational exposure controls and reduced information obligations on requesting manufacturers.',
+      'This can affect EPA risk evaluation and regulatory priorities (use-by-use approach) and should be considered in materials prepared for US customers.'
+    ],
+    actions: ['Update TSCA evaluation and regulatory trend materials shared with US customers', 'Monitor use-by-use determinations for substances under evaluation such as PFAS and solvents', 'Check applicability of TSCA SNUR batch 26-1 (effective 14 Dec 2026) and 25-3.5e (effective 4 Jan 2027)'],
+    scope: 'Chemicals subject to TSCA risk evaluation', limit: '40 CFR 702 revised — condition-of-use determinations; effective 23 Dec 2026'
+  },
+  r35: {
+    title: 'China cosmetics safety standards — four standards added: insect repellent prohibited (1 Dec 2028), three hair dyes permitted (immediate)',
+    authority: 'China NMPA · Announcement No. 113 of 2026 / Cosmetics Safety Technical Specification',
+    published: '29 Nov 2026 (announcement) / 1 Dec 2026 (published)',
+    effective: 'CI 42090, CI 42520, CI 19140 (hair dye/colorant) immediately / ethyl butylacetylaminopropionate from 1 Dec 2028',
+    transition: 'Prohibition deferred to 1 Dec 2028; early application encouraged',
+    summary: ['On 1 December 2026 NMPA Announcement No. 113 of 2026 added four standards to the Cosmetics Safety Technical Specification. Ethyl butylacetylaminopropionate (insect repellent, CAS 52304-36-6) is newly listed as a prohibited ingredient (Table 1, No. 1298), effective 1 December 2028.',
+      'Acid Blue 9 (CI 42090), Basic Violet 2 (CI 42520) and Acid Yellow 23 (CI 19140) were added as permitted hair dyes (Table 7), and the CI 19140 entry as Food Yellow 4 colorant was revised. These three standards apply immediately.',
+      'Check China-facing cosmetics and raw materials for the insect repellent and review hair-dye and colorant lists. Products claiming insect repellency are managed as pesticides, not cosmetics.'
+    ],
+    actions: ['Check China-facing products and raw materials for the insect repellent and plan for 1 Dec 2028', 'Update hair-dye and colorant lists (CI 42090, 42520, 19140)', 'Support customers with registration/filing updates'],
+    scope: 'Cosmetics and ingredients in China', limit: 'Insect repellent prohibited (1 Dec 2028) · three hair dyes added (immediate)'
+  },
+  r36: {
+    title: 'Korea CCA — 64 hazardous substances newly designated (Notice 2026-22, effective 30 Mar 2027); classification/labelling effective immediately',
+    authority: 'Ministry of Climate, Energy and Environment · NICS (K-REACH / CCA)',
+    published: '29 Dec 2026 (Notices 2026-22 and 2026-23) / 28 Dec 2026 (quantity-threshold notice 2026-123)',
+    effective: 'Notice 2026-22: 30 Mar 2027 / Notice 2026-23: 29 Dec 2026 immediately / quantity thresholds comments by 18 Jan 2027',
+    transition: 'Existing handlers of newly designated substances get the transitional periods in the notice annex (confirmation, labelling, import report, seller notice, handling standards, prevention plan)',
+    summary: ['On 29 December 2026 NICS Notice No. 2026-22 newly designated 64 substances as acutely hazardous, chronically hazardous or ecologically hazardous (with amendments to three existing entries and the cumene fuel-mixture annex). It takes effect on 30 March 2027.',
+      'Notice No. 2026-23 amending the classification and labelling regulation was issued and took effect the same day, adding classification and labelling for the 64 substances. On 28 December 2026 NICS proposed quantity thresholds for the 64 substances (comments by 18 January 2027): 22 under the general rule, 42 under separate criteria and 19 with low-dispersion thresholds, plus amendments to four existing entries.',
+      'On 1 January 2027 the handling standards for the 2025 revision and the confirmation, labelling, import-report and seller-notice deadlines for the 74 substances designated on 27 March 2026 fall due. Compare domestically handled raw materials with the 64-substance list and check maximum quantities against the thresholds.'
+    ],
+    actions: ['Compare domestically handled/imported raw materials with the 64 substances in Notice 2026-22', 'Decide whether to comment on the quantity-threshold proposal by 18 Jan 2027', 'Prepare classification, labelling, SDS, import reporting and seller notices before 30 Mar 2027'],
+    scope: 'Domestic hazardous chemical handling/import sites', limit: '64 new substances (30 Mar 2027); quantity thresholds comments by 18 Jan 2027'
+  },
   r1: {
     title: 'PPWR PFAS limits for food-contact packaging enter into force (EU 2025/40)',
     authority: 'European Commission · DG ENV', published: 'OJ 22 Jan 2025 · in force 11 Feb 2025',
@@ -2779,7 +3036,8 @@ const EN_REG = {
     transition: 'Mixtures placed before 1 May 2026 may keep the old classification and labelling until 1 May 2028',
     summary: ['CLP gained four hazard classes: endocrine disruption (ED), PBT/vPvB and PMT/vPvM. They are mandatory for substances from 1 May 2025 and mixtures from 1 May 2026.',
       'Mixtures placed on the market before 1 May 2026 may keep the old classification and labelling until 1 May 2028, after which SDS and labels must reflect the new classes, including stock.',
-      'D4/D5/D6 and some siloxanes, surfactants and UV filters may be classified as PBT/vPvB or ED, so sections 2, 3, 9 and 12 of SDS and labels for coating/cosmetic raw materials need review.'],
+      'D4/D5/D6 and some siloxanes, surfactants and UV filters may be classified as PBT/vPvB or ED, so sections 2, 3, 9 and 12 of SDS and labels for coating/cosmetic raw materials need review.',
+      'Regulation (EU) 2026/2655 (Chemicals Omnibus VI) of 29 December 2026 further amends CLP: reduced small-package labelling up to 10 mL (18 Jan 2027), maximum label-update period of 15 months (19 Jul 2028), advertising, distance-sales and filling-station labelling (19 Jul 2028), and digital supplier contacts and conditional digital-only labelling (19 Jan 2030). The 1 Jan 2027 duties under 2024/2865 are not postponed.'],
     actions: ['Check PBT/vPvB, PMT/vPvM and ED classification per raw material in the latest supplier SDS',
       'Reflect the new classes in mixture SDS and labels for supply after 1 May 2028',
       'Provide classification basis data to customers for their PIF/SDS updates'],
@@ -2839,7 +3097,9 @@ const EN_REG = {
     effective: 'Ongoing — PMN before manufacture/import; SNUR notice and restrictions per use', transition: '90-day PMN review (extendable); check SNUR before commercial manufacture',
     summary: ['Manufacturing or importing a new chemical substance in the US requires a premanufacture notice (PMN) and a 90-day EPA review. Existing substances covered by a significant new use rule (SNUR) require notice and face restrictions per use.',
       'Even when raw materials are exported from Korea, the US importer carries the PMN/SNUR duty, so suppliers are asked whether components are on the TSCA inventory and whether a use is subject to a SNUR.',
-      'EPA continued to update PFAS and solvent SNURs through 2026, so new products or new uses for the US need an early review.'],
+      'EPA continued to update PFAS and solvent SNURs through 2026, so new products or new uses for the US need an early review.',
+      'On 23 December 2026 EPA sent the final rule revising the TSCA 8(a)(7) PFAS reporting rule to OMB (unpublished). Proposed exemptions (0.1% de minimis, imported articles, byproducts, impurities, R&D, non-isolated intermediates) could cut affected firms from 131,411 to 255, but the 31 January 2027 backstop start date stands.',
+      'On 23 December 2026 the TSCA risk evaluation procedural rule (40 CFR 702) final amendments took effect immediately (condition-of-use determinations restored; the duty to consider every condition and exposure pathway removed). SNUR batch 26-1 (19 substances) took effect on 14 December 2026 and batch 25-3.5e takes effect on 4 January 2027.'],
     actions: ['Check TSCA inventory status of new US-facing raw materials',
       'Review SNUR applicability before new products or use changes',
       'Give US importers composition, use and exposure data for PMN/SNUR responses'],
@@ -2863,7 +3123,8 @@ const EN_REG = {
     effective: '1 Jan 2028 / replaces GB 7916-1987', transition: 'Products made or imported before that date may be sold until expiry',
     summary: ['China issued mandatory national standard GB 7916—2026 on cosmetics general safety requirements on 6 August 2026, effective 1 January 2028 and replacing the 1987 standard.',
       'Microbiological limits for children’s cosmetics become ten times stricter than general products (≤100 CFU/g), and technically unavoidable prohibited substances must be controlled by limits or safety assessment.',
-      'Registration and filing still require ingredient safety information codes and full ingredient labelling, so raw material suppliers must give Chinese customers composition and safety data.'],
+      'Registration and filing still require ingredient safety information codes and full ingredient labelling, so raw material suppliers must give Chinese customers composition and safety data.',
+      'On 1 December 2026 NMPA Announcement No. 113 of 2026 added four standards to the Cosmetics Safety Technical Specification: ethyl butylacetylaminopropionate (insect repellent, CAS 52304-36-6) is a newly prohibited ingredient (from 1 Dec 2028), CI 42090, CI 42520 and CI 19140 (Acid Yellow 23) are newly permitted hair dyes, and the CI 19140 colorant entry is revised (immediate).'],
     actions: ['Check Chinese-facing cosmetic raw materials against prohibited/restricted lists and microbiological limits',
       'Prepare microbiological and safety data for children’s cosmetic ingredients',
       'Support customers’ registration/filing updates before 1 Jan 2028'],
@@ -2891,7 +3152,7 @@ const EN_REG = {
       'Existing handlers get item-specific deferrals: labelling and import notification 1 July 2026, handling standards 1 January 2027, and chemical accident prevention plan and business licence 1 January 2028.',
       'If newly designated substances appear in coating, ink or additive raw materials, facility standards, worker training and off-site impact information must be updated.',
       'On 7 December 2026 NICS re-opened the administrative notice (Notice 2026-120) on the hazardous-substance designation list, with comments due 17 December 2026: 64 new substances and 3 amendments. Fuel mixtures containing 0.1–1.0% cumene get a 1 January 2028 application date and a two-year transition to avoid overlap with the petroleum products act.',
-      'On 16 December 2026 NICS Notice 2026-21 on hazard review results took effect immediately: hazard review results for 46 new substances, updates for 63 listed substances and an evaluation result for ethyl chloroformate, with no transition period. The 64-substance designation amendment re-notified on 7 December had not been finally promulgated as of 28 December 2026, so its publication and application dates need continued tracking.'],
+      'On 16 December 2026 NICS Notice 2026-21 on hazard review results took effect immediately: hazard review results for 46 new substances, updates for 63 listed substances and an evaluation result for ethyl chloroformate, with no transition period. The 64-substance designation amendment re-notified on 7 December was finalised by NICS Notice 2026-22 on 29 December 2026 (effective 30 March 2027). Notice 2026-23 on classification and labelling took effect the same day, and quantity thresholds for the 64 substances were proposed on 28 December (comments by 18 January 2027).'],
     actions: ['Compare domestically handled raw materials with the designation notices',
       'Check facilities, storage and labelling for substances due under handling standards on 1 Jan 2027',
       'Notify importers and customers of classification and SDS changes'],
@@ -2965,7 +3226,8 @@ const EN_REG = {
     effective: 'Ongoing — conformity check before manufacture/import', transition: 'Standards Annex 1 (30 prohibited) and Annexes 2–4 (limits, positive lists). PFOS/PFOA/PFHxS are Class I specified substances',
     summary: ['Japanese cosmetics must follow the MHLW Cosmetics Standards: 30 prohibited ingredients, positive lists for preservatives, UV absorbers and tar colours, and per-ingredient limits.',
       'CSCL regulates PFOS, PFOA and PFHxS and related substances as Class I specified chemicals, restricting manufacture, import and use. Fluorinated cosmetic ingredients need checks under both CSCL and the cosmetics standards.',
-      'Japanese cosmetics rely on the manufacturer-seller’s own responsibility and conformity checks rather than pre-approval, so raw material suppliers play a large role in providing composition and safety data.'],
+      'Japanese cosmetics rely on the manufacturer-seller’s own responsibility and conformity checks rather than pre-approval, so raw material suppliers play a large role in providing composition and safety data.',
+      'On 25 December 2026 the Ministry of the Environment included JPY 1.085 billion for PFAS measures in the FY2027 budget (hazard research, information collection, regional diagnosis and epidemiology support). Since 22 November 2026 LC-PFCAs and MCCP are Class I specified substances under CSCL, so fluorinated cosmetic ingredients for Japan need checking under both regimes.'],
     actions: ['Check Japan-facing cosmetic ingredients against prohibited/positive lists and limits',
       'Verify PFOS/PFOA/PFHxS status of fluorinated ingredients',
       'Prepare composition and safety documents for Japanese manufacturer-seller requests'],
@@ -3181,6 +3443,12 @@ const EN_REG = {
 };
 
 const EN_META = {
+  r31: { scope: 'EU CLP, cosmetics and fertilising products', limit: 'Small-package labels, 15-month label updates, CMR derogations, digital labels; in force 18 Jan 2027' },
+  r32: { scope: 'REACH Annex XVII entries 28-30 CMR substances and mixtures', limit: 'CMR 1A/1B consumer restriction; in force 6 Jan 2027 (partly 1 Feb 2027)' },
+  r33: { scope: 'EU sites using chromium(VI) oxides, oxyacids and salts', limit: 'Opinion — worker exposure 0.1–1 µg/m³, emission limits under discussion' },
+  r34: { scope: 'Chemicals subject to TSCA risk evaluation', limit: '40 CFR 702 revised — condition-of-use determinations; effective 23 Dec 2026' },
+  r35: { scope: 'Cosmetics and ingredients in China', limit: 'Insect repellent prohibited (1 Dec 2028) · three hair dyes added (immediate)' },
+  r36: { scope: 'Domestic hazardous chemical handling/import sites', limit: '64 new substances (30 Mar 2027); quantity thresholds comments by 18 Jan 2027' },
   r1: { scope: 'Food-contact packaging and packaging components (incl. inks and coatings)', limit: 'Individual PFAS 25 ppb / sum 250 ppb / polymeric 50 ppm' },
   r2: { scope: 'Products with D4·D5·D6 ≥0.1% (cosmetics, coatings)', limit: '0.1% w/w each' },
   r3: { scope: 'All PFAS (universal restriction proposal)', limit: 'Not fixed · 18 months / 6.5 / 13.5-year derogations' },
@@ -5100,8 +5368,8 @@ function wireOptA() {
 document.addEventListener('DOMContentLoaded', wireOptA);
 
 /* ---------------- 16d. 주간 갱신 표시 ---------------- */
-const APP_VER = 'v0.8';
-const DB_VER = '2026-12-28';                 /* 내장 규제 DB 최종 확인일 */
+const APP_VER = 'v0.9';
+const DB_VER = '2027-01-01';                 /* 내장 규제 DB 최종 확인일 */
 const LS_LAST_SYNC = 'crr.lastSync.v1';
 const WEEKLY_DAY = 1;                        /* 매주 월요일 */
 const WEEKLY_HOUR = 8;                       /* 08:00 KST */
