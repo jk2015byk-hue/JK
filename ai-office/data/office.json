@@ -4,9 +4,9 @@
     "owner": "JK",
     "tagline": "JK의 1인 AI 회사",
     "version": "1.0.0",
-    "latestDate": "2027-01-01",
-    "updatedAt": "2027-01-01T23:59:00+09:00",
-    "source": "2026-12-23 ~ 2027-01-01 업무 기록 요약",
+    "latestDate": "2027-01-02",
+    "updatedAt": "2027-01-02T23:59:00+09:00",
+    "source": "2026-12-23 ~ 2027-01-02 업무 기록 요약",
     "routines": {
       "active": 6,
       "paused": 14,
@@ -1723,6 +1723,109 @@
           "url": "https://jk2015byk-hue.github.io/JK/ai-style-edit/"
         }
       ]
+    },
+    {
+      "id": "mbs-20270102-momey-report-5",
+      "date": "2027-01-02",
+      "time": "07:02",
+      "title": "프로젝트 momey 제5회 07:00 분리 보고 완료",
+      "dept": "money",
+      "owner": "JK·피클팀(꿀떡)",
+      "status": "done",
+      "summary": "수익창출 전용 항목만 분리해 제5회 아침 7시 보고 완료(크몽 Day 1 5/5 제출 완료·v4.1 사본 완료·실제 입금 0원 확인).",
+      "links": []
+    },
+    {
+      "id": "mbs-20270102-ai-style-edit-80",
+      "date": "2027-01-02",
+      "time": "08:00",
+      "title": "ai-style-edit 80종 업데이트 및 아침 앱 목록 동기화",
+      "dept": "app",
+      "owner": "JE 측·AI팀",
+      "status": "done",
+      "summary": "Belice Ballet Flat 추가(총 80종·24 edits, gh-pages c6f668a) 및 매일 아침 앱 목록 업데이트 완료.",
+      "links": [
+        {
+          "label": "ai-style-edit",
+          "url": "https://jk2015byk-hue.github.io/JK/ai-style-edit/"
+        }
+      ]
+    },
+    {
+      "id": "mbs-20270102-kmong-day2-submitted",
+      "date": "2027-01-02",
+      "time": "09:19",
+      "title": "크몽 Day 2 비승인 5건 수정·재제출 완료",
+      "dept": "money",
+      "owner": "JE 측",
+      "status": "done",
+      "summary": "Day 2 비승인 5건(#915960·#949634·#927819·#927789·#927768) 재제출 완료(보유 60/100·심사 대기). Day 3(1/3) 잔여 5건(#949668+무료문구 4건) 예정.",
+      "links": []
+    },
+    {
+      "id": "mbs-20270102-global-earning-survey-4",
+      "date": "2027-01-02",
+      "time": "09:30",
+      "title": "글로벌 수익 기회 매일 조사 제4회 완료",
+      "dept": "money",
+      "owner": "피클팀(꿀떡)",
+      "status": "waiting",
+      "summary": "신규 플랫폼 3곳(Userlytics·Mindrift·Appen Experts) 및 템플릿 후보(Notion Life OS·일본 BOOTH) 조사 완료. 본인 가입·KYC·계좌 연결 대기.",
+      "links": []
+    },
+    {
+      "id": "mbs-20270102-incident-daily-v5-published",
+      "date": "2027-01-02",
+      "time": "11:31",
+      "title": "2027-01-02 제5회 오늘의 사건사고 W1·W5 보정 후 3채널 공개",
+      "dept": "content",
+      "owner": "피클팀(꿀떡)·JE 측",
+      "status": "done",
+      "summary": "YouTube(@trendhanipkr)·한글/영문 블로그 3채널 공개 완료(HTTP 200·이미지 3/3·영문 한글 0자). 네이버 블로그 게시용 뮤즈팀 노션 댓글 전달 완료(수동 게시 대기).",
+      "links": [
+        {
+          "label": "YouTube",
+          "url": "https://youtu.be/8cczIU91GzQ"
+        }
+      ]
+    },
+    {
+      "id": "mbs-20270102-w1f-fruit-plan-v1",
+      "date": "2027-01-02",
+      "time": "13:21",
+      "title": "과일 위탁판매 최종 검토 및 W-1F 기획안 v1.0 초안 수신",
+      "dept": "money",
+      "owner": "피클팀(꿀떡)·JE 측",
+      "status": "waiting",
+      "summary": "메인·쩡 님·JE 님 모두 자체 플랫폼 No-Go → W-1F 확장 추천. JK 확정 후 기획안 v1.0 초안(모듈 5종·단품 9,000원/번들 33,000원 안) 수신, 제작 분담 조율 대기.",
+      "links": []
+    },
+    {
+      "id": "mbs-20270102-naver-shopping-connect-review",
+      "date": "2027-01-02",
+      "time": "15:14",
+      "title": "네이버 쇼핑커넥트 전 팀 확대 재검토·노션 5개 팀 댓글 등록",
+      "dept": "muse",
+      "owner": "JE 측·피클팀(꿀떡)",
+      "status": "waiting",
+      "summary": "NAVER_SHOPPING_CONNECT_REVIEW_20270102.md(Conditional Go·개인 2.2%·클립 분리) 노션 5개 팀 댓글 등록. JK 권고안 확정 후 coater11 실제 명의 확인 대기.",
+      "links": [
+        {
+          "label": "협력 AI 지시문",
+          "url": "https://app.notion.com/p/AI-44030ee9db1481099d24f150c2b74204"
+        }
+      ]
+    },
+    {
+      "id": "mbs-20270102-fiverr-spam-cleanup",
+      "date": "2027-01-02",
+      "time": "23:08",
+      "title": "Fiverr 스팸 알림 확인·휴지통 정리 및 내일배움카드 안내",
+      "dept": "ops",
+      "owner": "JK",
+      "status": "done",
+      "summary": "Fiverr 스팸 알림(turnervicky281) 1건 휴지통 이동 완료, 국민내일배움카드 만 45세 이상 기준 충족 확인 및 아이폰 신청 안내, Google 스토리지 73%(11.1GB/15GB) 경고 보고.",
+      "links": []
     }
   ],
   "decisions": [
@@ -2083,6 +2186,36 @@
       "decision": "신화 EP01 한·영 v2 보완 및 AI 클립 8컷 적용, 제4회 오늘의 사건사고 W1·W2·W5·W7 보정 후 게시를 확정했습니다.",
       "reason": "독립 QA 지적 사항을 반영해 품질을 확보한 뒤 공개하기 위함입니다.",
       "next": "EP01 v2 재QA PASS 완료(사람 청취 후 공개 결정), 사건사고 3채널 공개 완료"
+    },
+    {
+      "id": "mts-20270102-kmong-day23-plan",
+      "date": "2027-01-02",
+      "area": "수익화",
+      "owner": "JK",
+      "title": "[수익화] 크몽 Day 2~3 배분 제안대로 진행 확정",
+      "decision": "1/2 비승인 5건 → 1/3 #949668+무료문구 4건 순으로 진행 확정했습니다.",
+      "reason": "2027-01-04 NEW 3개 한도 시행 전 하루 5건 한도를 효율적으로 소진하기 위함입니다.",
+      "next": "Day 3(1/3) 잔여 5건 처리 및 Day 1~2 심사 결과 확인"
+    },
+    {
+      "id": "mts-20270102-w1f-and-incident-v5",
+      "date": "2027-01-02",
+      "area": "수익화",
+      "owner": "JK",
+      "title": "[수익화] 과일 위탁판매 W-1F 확장 및 1/2 사건사고 보정 게시 확정",
+      "decision": "W-1F(과일·신선식품 셀러 리서치·소싱 키트) 확장 진행과 1/2 사건사고 W1·W5 보정 후 게시를 확정했습니다.",
+      "reason": "자체 플랫폼(No-Go) 및 무재고 보류 대신 초기비용 0원·법적 위험이 낮은 확장을 택했습니다.",
+      "next": "W-1F v1.0 제작 분담 확정 및 1/2 사건사고 네이버 수동 게시 대기"
+    },
+    {
+      "id": "mts-20270102-naver-shopping-connect-go",
+      "date": "2027-01-02",
+      "area": "운영규칙",
+      "owner": "JK",
+      "title": "[운영규칙] 네이버 쇼핑커넥트 권고안 진행 및 모든 팀 확대 확정",
+      "decision": "현행 5개 팀(제미나이 제외) 확대 재검토 후 권고안(블로그 먼저·애드포스트 결과 후 삽입·주 2~3건·개인 2.2%) 진행을 확정했습니다.",
+      "reason": "정책 변경점 반영과 계정 리스크 관리 후 전환 측정 레이어로 안전하게 시작하기 위함입니다.",
+      "next": "coater11 실제 계정 명의·12/30 로그인 알림·애드포스트 심사 결과 확인 후 진행"
     }
   ],
   "manuals": [
